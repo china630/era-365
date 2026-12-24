@@ -420,7 +420,7 @@ Saxla still inserts package rows before seating. If seating throws, those rows a
 
 A pinned procedure day is not abandoned on the first `day_full`, `same_day`, `no_staff`, or `closed` answer. Those answers step to the next slot on that civil day. The afternoon retry runs only after that pass still has nothing. A pin that is then moved keeps `physioFields.seatMiss` (rejected day, search clock, scanner reason, slot counts, landing day). The same snapshot is returned as `seatMisses` and written on the `package_assign` audit.
 
-The first Save still asks for the start day and hour (default rounds up to the next **half hour** — see Amendment 2026-12-23 §1). A later Save does not reopen that dialog. Search uses the remembered `startHm` as a lower bound (`saxlaRepeatClock`): on **today**, if the remembered time is still ahead, search starts there; if it has already passed, search starts at `max(remembered, next half-hour from now)` so no slot lies in the past; on **later course days** the remembered half-hour is kept. The search does not return to clinic opening and does not reopen a morning that has already passed on today. Audit keeps remembered `startHm` and today's clamped `searchHm` (legacy `startHour` / `searchHour` on `package_assign`, including commit).
+The first Save still asks for the start day and hour (default rounds up to the next **half hour** — see Amendment 2026-12-23 §1). A later Save does not reopen that dialog. Remembered `startHm` / `courseSearchHm` applies only on the **course start day** (`startYmd` / `startOn`, default today) — see Amendment 2026-12-24c. Audit keeps remembered `startHm` and today's clamped `searchHm` (legacy `startHour` / `searchHour` on `package_assign`, including commit).
 
 ## Amendment 2026-10-22 — unpaid extra route (SCREEN)
 
@@ -611,13 +611,20 @@ After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **stick
 4. **Day reasons.** `procedure-slot-scan` rolls up `patient_rest` and `rest_before_close` separately from generic `rule`; `rest_before_close` covers mandatory guest rest after the previous slot when no time remains before civil close on a short day.
 5. **Tests.** `__tests__/package-assign-unseated-ledger.spec.ts`, `procedure-slot-scan.spec.ts` (rest rollup). AC-CLI-ASSIGN stays 🟡.
 
-## Amendment 2026-12-24b — courseSearchHm on short days, ledger rollup, seated card count
+## Amendment 2026-12-24b — unseated ledger rollup and seated card count
 
-1. **Short days.** After Saxla, `courseSearchHm` (`rememberedStartHm` / V3 `rememberedStartHm`) still prefers seating on or after that clock on normal days. On a day whose civil close is **at or before** that hm (short Saturday `09:00–13:00`, etc.), the scanner **does not skip** the day: `courseDaySearchStart` floors search at `dayOpen` on future days, or at `now` (grid-rounded up) when that short day is **today**, never in the past.
-2. **Morning fallback.** If no slot fits in `[startHm..close]` on a day (afternoon full, rest, etc.), `scanProcedureSlots` may retry once per day in `[dayOpen..startHm)` on future days (same “no past” rule for today). Preferred window stays first; free mornings are not lost to unseated.
-3. **Ledger collapse.** `collapseUnseatedLedgerMisses` merges identical footer rows (same SKU + reason + day verdict signature) into one line with summed qty (`5 × …`). Course-wide rollups without per-day `days[]` hide misleading horizon-tail `ymd` (`lastYmd`); copy uses `packageAssignUnplacedCourseScope` (“kurs üzrə” / ru / en).
-4. **Card count.** `PackageAssignedAgg.seatedQty` and the gray circle on a procedure card count only seated rows (`resourceId` set or status past `PROPOSED`), not in-package `PROPOSED` without a cabin. Classic modal: gray circle and blue package line use `seatedQty`; v3 middle column uses the same rule in `countOf`.
-5. **Tests.** `procedure-slot-scan.spec.ts` (short Saturday + morning fallback), `package-assign-unseated-ledger.spec.ts`, `cli57-package-assign.spec.ts` (`packageAssignOrderSeatedOnPlan`), `package-assign-v3-plan.spec.ts` (`v3SearchFloorHm`). AC-CLI-ASSIGN stays 🟡.
+1. **Ledger collapse.** `collapseUnseatedLedgerMisses` merges identical footer rows (same SKU + reason + day verdict signature) into one line with summed qty (`5 × …`). Course-wide rollups without per-day `days[]` hide misleading horizon-tail `ymd` (`lastYmd`); copy uses `packageAssignUnplacedCourseScope` (“kurs üzrə” / ru / en).
+2. **Card count.** `PackageAssignedAgg.seatedQty` and the gray circle on a procedure card count only seated rows (`resourceId` set or status past `PROPOSED`), not in-package `PROPOSED` without a cabin. Classic modal: gray circle and blue package line use `seatedQty`; v3 middle column uses the same rule in `countOf`.
+3. **Tests.** `package-assign-unseated-ledger.spec.ts`, `cli57-package-assign.spec.ts` (`packageAssignOrderSeatedOnPlan`). AC-CLI-ASSIGN stays 🟡.
+
+## Amendment 2026-12-24c — `startHm` only on course start day
+
+1. **Scope.** Remembered Saxla clock (`startHm` / `courseSearchHm` / `rememberedStartHm`) limits search **only** on `startYmd` (`startOn` from the dialog, else `todayYmd`). The UI still stores the hour for the next assign; it does not carry to later civil days.
+2. **First day.** On `ymd === startYmd`: search from `max(open, startHm)` when `startYmd > todayYmd`; on today `max(now, open, startHm)` (grid-snapped). When `startHm` is at/past that day's civil close (short Saturday), that day has no slots; scanning continues on the next working day from `dayOpen`.
+3. **Later days.** On `ymd > startYmd` every working day (incl. short Saturday) opens at `dayOpen` only (never in the past on today).
+4. **V2.** `procedure-slot-scan` (`courseDaySearchStart`, `courseStartYmd` on `scanProcedureSlots` / `CabinScanBag`); classic commit and extras pass `courseStartYmd`.
+5. **V3.** `V3PlanInput.courseStartYmd`; `v3SearchFloorHm` floors with remembered hm only when `ymd === courseStartYmd`, else `windows[0]`.
+6. **Tests.** `procedure-slot-scan.spec.ts` (`courseDaySearchStart`, `courseStartYmd` scan), `package-assign-v3-plan.spec.ts` (`v3SearchFloorHm`). AC-CLI-ASSIGN stays 🟡.
 
 ## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
 

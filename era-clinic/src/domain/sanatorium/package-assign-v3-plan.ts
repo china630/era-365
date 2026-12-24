@@ -1,4 +1,4 @@
-import { parseBakuDateTime } from "@/lib/baku-day";
+import { bakuDateKey, parseBakuDateTime } from "@/lib/baku-day";
 import {
   clampSaxlaStartNotInPast,
   formatSaxlaHm,
@@ -71,6 +71,8 @@ export type V3PlanInput = {
   searchStartHm?: string;
   /** Remembered course clock for future stay days (staff choice or prior audit). */
   rememberedStartHm?: string;
+  /** Saxla first placement day; remembered hm applies only here. */
+  courseStartYmd?: string;
 };
 
 export type V3Lane = {
@@ -300,16 +302,21 @@ export function v3SearchFloorHm(input: V3PlanInput, ymd: string): string | undef
   if (ymd < input.todayYmd) return undefined;
   const open = input.windows[0];
   const close = input.windows[input.windows.length - 1];
+  const startYmd = input.courseStartYmd ?? input.todayYmd;
+  if (ymd > startYmd) {
+    return open;
+  }
   const remembered = input.rememberedStartHm ?? input.searchStartHm;
-  if (!remembered && !input.searchStartHm) return undefined;
+  if (!remembered && !input.searchStartHm) return open;
   if (ymd === input.todayYmd) {
     const floor = input.searchStartHm ?? remembered;
-    if (close && floor && floor >= close) return input.searchStartHm ?? open;
+    if (close && floor && floor >= close) return undefined;
     return floor;
   }
-  if (!remembered) return open;
-  if (close && remembered >= close) return open;
-  return remembered > (open ?? "00:00") ? remembered : open;
+  const floor = remembered ?? input.searchStartHm;
+  if (!floor) return open;
+  if (close && floor >= close) return undefined;
+  return floor > (open ?? "00:00") ? floor : open;
 }
 
 function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
@@ -419,10 +426,15 @@ export function v3PlanInputWithRequestStart(
     priorHm,
     startAt,
   });
+  const courseStartYmd =
+    request.startOn && request.startOn >= input.todayYmd
+      ? request.startOn
+      : bakuDateKey(startAt);
   return {
     ...input,
     rememberedStartHm: clocks.rememberedStartHm,
     searchStartHm: clocks.searchStartHm,
+    courseStartYmd,
   };
 }
 

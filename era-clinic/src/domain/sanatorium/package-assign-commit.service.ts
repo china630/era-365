@@ -6,7 +6,7 @@ import {
 } from "@/domain/sanatorium/assign-line-guard";
 import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
 import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
-import { parseBakuDateTime } from "@/lib/baku-day";
+import { bakuDateKey, parseBakuDateTime } from "@/lib/baku-day";
 import {
   clampSaxlaStartNotInPast,
   formatSaxlaHm,
@@ -120,7 +120,11 @@ export async function commitPackageAssign(
       startOn: input.startOn,
       startHm: input.startHm,
     });
-    const courseBagFields = courseSearchHm ? { courseSearchHm } : {};
+    const placementStart = startAt ?? (await resolvePackageStart(episodeId, null));
+    const courseBagFields = {
+      ...(courseSearchHm ? { courseSearchHm } : {}),
+      courseStartYmd: bakuDateKey(placementStart),
+    };
     const sharedSeatBag =
       assigned && assigned.seatingDeadlineMs != null
         ? {

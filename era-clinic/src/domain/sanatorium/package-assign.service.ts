@@ -2490,6 +2490,7 @@ export async function assignPackageProcedures(
     deadlineMs: seatingDeadlineMs,
     seatingBudgetMs,
     courseSearchHm: rememberedHm,
+    courseStartYmd: bakuDateKey(startAt),
   };
   const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);

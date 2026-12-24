@@ -19,9 +19,13 @@ A red `+` beside the old `+` opens `PackageAssignV3Modal` for the same staff who
 
 `PackageAssignUnseatedLedger` matches the classic modal (2026-12-24 assign ADR): localized catalog procedure names, single-session count label, merge of unseated misses across repeated Saxla in one open window, and `rest_before_close` day copy from `procedure-slot-scan`.
 
-## Amendment 2026-12-24b — short days, ledger rollup, seated circle
+## Amendment 2026-12-24b — ledger rollup, seated circle
 
-Same rules as classic assign ADR 2026-12-24b: `v3SearchFloorHm` floors remembered hm at day open when hm is at/past that day's last offered window; middle-column totals count seated dots only (`cabinId` or `time`), not unplaced package `PROPOSED` rows; unseated footer uses collapsed ledger lines and course-scope copy without fake `lastYmd`.
+Same rules as classic assign ADR 2026-12-24b: middle-column totals count seated dots only (`cabinId` or `time`); unseated footer uses collapsed ledger lines and course-scope copy without fake `lastYmd`.
+
+## Amendment 2026-12-24c — start day only
+
+Same as classic ADR 2026-12-24c: `courseStartYmd` on plan input and commit cabin bag; `v3SearchFloorHm` applies remembered hm only on that day; later days offer from `09:00` (first clinic window).
 
 ## Amendment 2026-12-23 — start picker, overlay, open after save
 

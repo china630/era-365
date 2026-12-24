@@ -561,6 +561,7 @@ export async function commitPackageAssignV3(
         deadlineMs: saveDeadlineMs,
         seatingBudgetMs,
         courseSearchHm: clocks.rememberedHm,
+        courseStartYmd: bakuDateKey(startAt),
       };
       const episode = await prisma.clinicalEpisode.findUnique({
         where: { id: episodeId },
