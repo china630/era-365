@@ -1,3 +1,5 @@
+**Closeout (2026-12-24 CLI-57 startHm first day, PR #210 `5047f9c78`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays **SCREEN** (seating engine rule; same modals) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-24 CLI-57 assign fixes PR #210):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays **SCREEN** (ledger/seating honesty; same modals) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 PR #198 merged to `dev`, `2f6e63ceb`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Merged #198; rollup stays 🟡. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.

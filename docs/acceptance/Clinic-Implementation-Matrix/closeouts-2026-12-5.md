@@ -1,4 +1,6 @@
-**Closeout (2026-12-24 CLI-57 room-604 assign fixes, PR #210 `1b9b8e6dd`/`222849b6c`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `procedure-slot-scan` short civil day + morning fallback; `collapseUnseatedLedgerMisses` + course-scope footer copy; `seatedQty` / v3 seated dots on cards; units jest **1493** + `check:acceptance:strict` — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-24 CLI-57 startHm first day only, PR #210 `5047f9c78`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Remembered `courseSearchHm` applies only on `courseStartYmd`; later days scan from `dayOpen` (V2 `procedure-slot-scan` + V3 `v3SearchFloorHm`; morning fallback removed); jest **1493** + `check:acceptance:strict` — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-24 CLI-57 room-604 assign fixes, PR #210 `1b9b8e6dd`/`222849b6c`/`4e1679a1c`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Unseated ledger parity; `collapseUnseatedLedgerMisses` + course-scope footer; `seatedQty` / v3 seated dots; acceptance docs sync — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 PR #198 merged to `dev`, `2f6e63ceb`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Pre-merge branch CI **23/23 green** on `9d15c8c84`; feature landed via #198. `check:acceptance:strict` PASS — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
