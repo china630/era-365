@@ -38,6 +38,7 @@ export type PlacementFailureReason =
   | "checkout_noon"
   | "rule"
   | "patient_rest"
+  | "rest_before_close"
   | "no_slot"
   | "past"
   | "not_scheduled"
@@ -220,6 +221,9 @@ export type PlacementBlockCounts = {
   cabin_busy: number;
   staff_busy: number;
   rule: number;
+  patient_rest: number;
+  lunch: number;
+  rest_before_close: number;
 };
 
 /** One civil day's verdict. Cabin/staff free windows are Baku `HH:MM–HH:MM` ranges on that ymd. */
@@ -655,6 +659,32 @@ export function restGap(
   return false;
 }
 
+/** True when mandatory guest rest after an existing slot leaves no time before civil day close. */
+function guestRestExtendsPastDayClose(
+  slots: ScanPatientSlot[],
+  startAt: Date,
+  durationMin: number,
+  endLimitHour: number,
+): boolean {
+  const key = bakuDateKey(startAt);
+  const dayClose = bakuWallTime(bakuDayBounds(key).start, endLimitHour);
+  const existing = slots.filter(
+    (slot) => slot.countsForRest && bakuDateKey(slot.start) === key,
+  );
+  for (const slot of existing) {
+    const need = Math.max(0, slot.patientRestMinutes);
+    if (need <= 0) continue;
+    if (startAt.getTime() < slot.end.getTime()) continue;
+    const earliestStart = new Date(slot.end.getTime() + need * 60_000);
+    const candidateStart = new Date(Math.max(startAt.getTime(), earliestStart.getTime()));
+    const candidateEnd = new Date(candidateStart.getTime() + durationMin * 60_000);
+    if (earliestStart.getTime() >= dayClose.getTime() || candidateEnd.getTime() > dayClose.getTime()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export type CandidateSlotInput = {
   order: ScanOrder;
   slotStart: Date;
@@ -836,6 +866,9 @@ export function evaluateCandidateSlot(
     return fail("rule", true);
   }
   if (restGap(input.patientSlots, slotStart, slotEnd, order.patientRestMinutes)) {
+    if (guestRestExtendsPastDayClose(input.patientSlots, slotStart, order.durationMin, endLimit)) {
+      return fail("rest_before_close", true);
+    }
     return fail("patient_rest", true);
   }
 
@@ -910,6 +943,9 @@ export function placementBlockReason(
   if (blocks.same_day > 0) return "same_day";
   if (blocks.closed > 0) return "closed";
   if (!sawStaffPool) return "no_staff";
+  if (blocks.rest_before_close > 0) return "rest_before_close";
+  if (blocks.patient_rest > 0) return "patient_rest";
+  if (blocks.lunch > 0) return "lunch";
   const ranked = (Object.entries(blocks) as Array<[PlacementFailureReason, number]>)
     .filter(([, count]) => count > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -931,7 +967,10 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "closed") blocks.closed += 1;
   else if (reason === "staff_busy") blocks.staff_busy += 1;
   else if (reason === "cabin_busy" || reason === "group_hold") blocks.cabin_busy += 1;
-  else if (reason === "rule" || reason === "patient_rest" || reason === "lunch") blocks.rule += 1;
+  else if (reason === "rule") blocks.rule += 1;
+  else if (reason === "patient_rest") blocks.patient_rest += 1;
+  else if (reason === "lunch") blocks.lunch += 1;
+  else if (reason === "rest_before_close") blocks.rest_before_close += 1;
 }
 
 function emptyBlockCounts(): PlacementBlockCounts {
@@ -943,6 +982,9 @@ function emptyBlockCounts(): PlacementBlockCounts {
     cabin_busy: 0,
     staff_busy: 0,
     rule: 0,
+    patient_rest: 0,
+    lunch: 0,
+    rest_before_close: 0,
   };
 }
 
@@ -1810,7 +1852,19 @@ export function scanProcedureSlots(input: {
         orderId: order.id,
         procedureCode: order.procedureCode,
         procedureName: order.procedureName,
-        reason: hitAttemptCap && blocks.day_full + blocks.same_day + blocks.cabin_busy + blocks.rule + blocks.staff_busy + blocks.no_staff + blocks.closed === 0
+        reason:
+          hitAttemptCap &&
+          blocks.day_full +
+            blocks.same_day +
+            blocks.cabin_busy +
+            blocks.rule +
+            blocks.patient_rest +
+            blocks.rest_before_close +
+            blocks.lunch +
+            blocks.staff_busy +
+            blocks.no_staff +
+            blocks.closed ===
+            0
           ? "no_slot"
           : placementBlockReason(opened, sawStaffPool, blocks),
         ymd: lastYmd || order.pinYmd || undefined,

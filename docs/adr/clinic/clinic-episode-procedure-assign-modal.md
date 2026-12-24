@@ -603,6 +603,14 @@ A package session that does not seat returns one verdict for every civil day the
 
 After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **sticky bottom** `PackageAssignUnseatedLedger` for every miss returned on the last save (seat misses plus package-unplaced rows). Each line is procedure + qty when needed + per-day reasons with full `DD.MM.YYYY` dates (`assignDayLabelFull`), the localized reason, and when present `cabinFree` / `staffFree` window text from `days[]` (stored on commit audit too). There is no manual-place button on that block. `same_day` in copy applies only when that code is actually seated on that day.
 
+## Amendment 2026-12-24 — unseated ledger copy and session merge
+
+1. **Count.** `PackageAssignUnseatedLedger` always shows how many sessions failed to seat for that SKU (`packageAssignUnplacedSessionCount`), including a single miss (`qty === 1`).
+2. **Titles.** Procedure names in the footer use the active-locale catalog map (`balances` / `procedure-types` / v3 `catalog`), not the raw order label from seating.
+3. **Merge.** Repeated Saxla while the modal stays open merges misses by `procedureCode`: a save replaces misses only for procedures touched on that save; untouched unseated rows stay until seated or the modal closes.
+4. **Day reasons.** `procedure-slot-scan` rolls up `patient_rest` and `rest_before_close` separately from generic `rule`; `rest_before_close` covers mandatory guest rest after the previous slot when no time remains before civil close on a short day.
+5. **Tests.** `__tests__/package-assign-unseated-ledger.spec.ts`, `procedure-slot-scan.spec.ts` (rest rollup). AC-CLI-ASSIGN stays 🟡.
+
 ## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
 
 1. **Scan.** After seating, each `days[]` row may include `cabinFree` and `staffFree` string arrays (`HH:MM–HH:MM`, Asia/Baku on that `ymd`). They come from `dayFreeResourceWindows` on the same allocations/staff pool the scan used (not a wider search; seating budget unchanged).

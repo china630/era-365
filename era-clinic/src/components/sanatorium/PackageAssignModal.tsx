@@ -57,6 +57,7 @@ import {
   type AssignToastLine,
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
+import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
 import {
   bathTransferEnvelope,
   isBathTransferQuota,
@@ -693,6 +694,7 @@ export function PackageAssignModal({
     setLaneTarget({});
     setStaySeatMax(0);
     setSaveOutcome(null);
+    setUnseatedLedger([]);
     setFormLane(null);
     setMasseurSaved({});
     setMasseurOptions({});
@@ -785,6 +787,17 @@ export function PackageAssignModal({
       formCode
     );
   }, [formCode, formBurnPool, balances, poolEligible, allCodes]);
+
+  const procedureNamesByCode = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const row of balances) {
+      if (row.procedureCode && row.procedureName) map[row.procedureCode] = row.procedureName;
+    }
+    for (const row of allCodes) {
+      if (row.value && row.label && !map[row.value]) map[row.value] = row.label;
+    }
+    return map;
+  }, [balances, allCodes]);
 
   const formFulfillment = useMemo(() => {
     const quota = formBurnPool || formCode;
@@ -2100,11 +2113,30 @@ export function PackageAssignModal({
           releaseExtrasHold = true;
         }
       }
-      if (outcomeMisses.length > 0) {
-        setUnseatedLedger(outcomeMisses);
-      } else {
-        setUnseatedLedger([]);
+      const touchedProcedures = new Set<string>();
+      if (sendLines) {
+        for (const row of lines) {
+          if (row.qty > 0 && row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
       }
+      if (sendExtras) {
+        for (const row of extras) {
+          if (row.qty > 0 && row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
+        for (const row of extraRemovals) {
+          if (row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
+      }
+      for (const row of adjust) {
+        if (row.procedureCode) touchedProcedures.add(row.procedureCode);
+      }
+      for (const miss of outcomeMisses) {
+        const key = miss.procedureCode || miss.procedureName;
+        if (key) touchedProcedures.add(key);
+      }
+      setUnseatedLedger((prev) =>
+        mergeUnseatedLedgerMisses(prev, outcomeMisses, touchedProcedures),
+      );
       if (payload.softWarn) setSoftWarn(String(payload.softWarn));
       setSeatingContinued(payload.seatingContinued === true);
       if (sendLines || sendExtras) setCourseStarted(true);
@@ -3850,6 +3882,7 @@ export function PackageAssignModal({
       <PackageAssignUnseatedLedger
         misses={unseatedLedger}
         title={tPhysio("packageAssignUnplacedTitle")}
+        procedureNamesByCode={procedureNamesByCode}
         t={(key, values) => tPhysio(key, values)}
       />
       </div>

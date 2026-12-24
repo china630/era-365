@@ -799,7 +799,18 @@ describe("evaluateCandidateSlot", () => {
 });
 
 describe("placementBlockReason", () => {
-  const empty = { day_full: 0, same_day: 0, no_staff: 0, closed: 0, staff_busy: 0, cabin_busy: 0, rule: 0 };
+  const empty = {
+    day_full: 0,
+    same_day: 0,
+    no_staff: 0,
+    closed: 0,
+    staff_busy: 0,
+    cabin_busy: 0,
+    rule: 0,
+    patient_rest: 0,
+    lunch: 0,
+    rest_before_close: 0,
+  };
 
   it("prefers day_full when the package cap rejected every slot", () => {
     expect(placementBlockReason(true, false, { ...empty, day_full: 12 })).toBe("day_full");
@@ -808,6 +819,60 @@ describe("placementBlockReason", () => {
   it("still reports no_staff when the duty pool was empty", () => {
     expect(placementBlockReason(true, false, empty)).toBe("no_staff");
   });
+
+  it("prefers patient_rest over generic rule when both were scanned", () => {
+    expect(
+      placementBlockReason(true, true, { ...empty, rule: 40, patient_rest: 3 }),
+    ).toBe("patient_rest");
+  });
+
+  it("prefers rest_before_close over rule on a short day", () => {
+    expect(
+      placementBlockReason(true, true, { ...empty, rule: 8, rest_before_close: 2 }),
+    ).toBe("rest_before_close");
+  });
+});
+
+describe("short Saturday guest rest before close", () => {
+  const saturday = "2026-12-26";
+
+  it("classifies rest past 13:00 close as rest_before_close, not rule", () => {
+    const saturdayOrder: ScanOrder = {
+      ...order(),
+      patientRestMinutes: 15,
+      durationMin: 30,
+      dayEndHour: 13,
+      dayWindowByYmd: new Map([[saturday, { startHour: 9, endHour: 13 }]]),
+    };
+    const verdict = evaluateCandidateSlot({
+      order: saturdayOrder,
+      slotStart: parseBakuDateTime(saturday, "12:56"),
+      slotEnd: parseBakuDateTime(saturday, "12:59"),
+      packageCap: 8,
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        [`type-1|${saturday}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-OTHER",
+          start: parseBakuDateTime(saturday, "12:00"),
+          end: parseBakuDateTime(saturday, "12:55"),
+          patientRestMinutes: 15,
+          inPackage: true,
+          countsForRest: true,
+        },
+      ],
+      rotationContext: [],
+      allocations: [],
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("rest_before_close");
+  });
+
 });
 
 describe("isDayInvariantPinMiss", () => {

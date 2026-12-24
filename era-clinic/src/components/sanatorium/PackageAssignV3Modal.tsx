@@ -43,6 +43,7 @@ import {
   type AssignToastLine,
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
+import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 import {
   defaultSaxlaDialogStart,
@@ -398,6 +399,8 @@ export function PackageAssignV3Modal({
   useEffect(() => {
     if (!open) return;
     setForm(null);
+    setUnseatedLedger([]);
+    setSaveOutcome(null);
     let cancelled = false;
     void preview({});
     void refreshAssign();
@@ -465,6 +468,17 @@ export function PackageAssignV3Modal({
   function displayName(code: string, fallback?: string): string {
     return typeNames[code] || rowOf(code)?.name || fallback || code;
   }
+
+  const procedureNamesByCode = useMemo(() => {
+    const map: Record<string, string> = { ...typeNames };
+    for (const row of catalog) {
+      if (row.code && row.name) map[row.code] = row.name;
+    }
+    for (const row of balances) {
+      if (row.procedureCode && row.procedureName) map[row.procedureCode] = row.procedureName;
+    }
+    return map;
+  }, [typeNames, catalog, balances]);
 
   function setTarget(code: string, nextCount: number) {
     const lanes = (request.lanes ?? []).filter((lane) => !(lane.procedureCode === code && lane.kind === "package"));
@@ -767,6 +781,7 @@ export function PackageAssignV3Modal({
     requested: AssignToastLine[],
     seatMisses: AssignToastMiss[],
     unplaced: Array<{ procedureCode: string; procedureName: string; qty: number; days?: AssignToastMiss["days"]; reason?: string }>,
+    touchedProcedureKeys: Iterable<string>,
   ) {
     const misses: AssignToastMiss[] = [...seatMisses];
     for (const row of unplaced) {
@@ -778,9 +793,9 @@ export function PackageAssignV3Modal({
         days: row.days,
       });
     }
+    setUnseatedLedger((prev) => mergeUnseatedLedgerMisses(prev, misses, touchedProcedureKeys));
     if (misses.length > 0) {
       setSaveOutcome({ requested, misses });
-      setUnseatedLedger(misses);
       const placedLines = buildPackageAssignPlacedLines(requested, misses, (key, values) =>
         t(key, values),
       );
@@ -790,7 +805,20 @@ export function PackageAssignV3Modal({
       return;
     }
     setSaveOutcome(null);
-    setUnseatedLedger([]);
+  }
+
+  function collectTouchedProcedureKeys(requested: AssignToastLine[]): Set<string> {
+    const keys = new Set<string>();
+    for (const lane of request.lanes ?? []) {
+      if (lane.autoTarget > 0 && lane.procedureCode) keys.add(lane.procedureCode);
+    }
+    for (const add of request.cellAdds ?? []) {
+      if (add.procedureCode) keys.add(add.procedureCode);
+    }
+    for (const row of requested) {
+      if (row.procedureCode) keys.add(row.procedureCode);
+    }
+    return keys;
   }
 
   async function runSave(start?: { date: string; hm: string }) {
@@ -829,7 +857,12 @@ export function PackageAssignV3Modal({
             plan?.catalog.find((c) => c.code === row.procedureCode)?.name ?? row.procedureCode,
           qty: 1,
         }));
-      publishSeatOutcome(requested, seatMisses, unplaced);
+      const touched = collectTouchedProcedureKeys(requested);
+      for (const miss of [...seatMisses, ...unplaced]) {
+        const key = miss.procedureCode || ("procedureName" in miss ? miss.procedureName : undefined);
+        if (key) touched.add(key);
+      }
+      publishSeatOutcome(requested, seatMisses, unplaced, touched);
       await preview(request);
       await refreshAssign();
       onSaved();
@@ -2016,6 +2049,7 @@ export function PackageAssignV3Modal({
       <PackageAssignUnseatedLedger
         misses={unseatedLedger}
         title={t("packageAssignUnplacedTitle")}
+        procedureNamesByCode={procedureNamesByCode}
         t={(key, values) => t(key, values)}
       />
       {hoverSeat && hoverBox ? (

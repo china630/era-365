@@ -2592,7 +2592,8 @@ export async function assignPackageProcedures(
         seatMisses.push(
           ...seriesSeat.seatMisses.map((miss) => ({
             ...miss,
-            procedureName: miss.procedureName || miss.procedureCode,
+            procedureName:
+              nameByCode.get(miss.procedureCode) || miss.procedureName || miss.procedureCode,
           })),
         );
         placedIds.push(...seriesSeat.placedIds);

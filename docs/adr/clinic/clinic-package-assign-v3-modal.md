@@ -15,6 +15,10 @@ A red `+` beside the old `+` opens `PackageAssignV3Modal` for the same staff who
 - Super-admin reschedule on the episode card lists only days and times `legalMoveTargets` accepts, and saves through v3 commit. Other roles keep the existing picker. The old reschedule route is unchanged.
 - Zone edit from the dot stays on `v3/session-params` (PR-4). A partial regime from this window would clear apply mode, so this window does not send one.
 
+## Amendment 2026-12-24 — unseated footer parity
+
+`PackageAssignUnseatedLedger` matches the classic modal (2026-12-24 assign ADR): localized catalog procedure names, single-session count label, merge of unseated misses across repeated Saxla in one open window, and `rest_before_close` day copy from `procedure-slot-scan`.
+
 ## Amendment 2026-12-23 — start picker, overlay, open after save
 
 - **Start:** before commit, the footer may ask start day + half-hour (`startOn` / `startHm`) using the same `saxlaClinicDays` / `defaultSaxlaDialogStart` rules as the classic modal.
