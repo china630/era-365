@@ -519,6 +519,14 @@ export function mergeParamLines(labels: string[]): string[] {
 }
 
 /** One right-column card per SKU + quota + regime. Done sessions stay on that card. */
+/** In-package PROPOSED without a cabin is on the plan as unseated; card counts use seated rows only. */
+export function packageAssignOrderSeatedOnPlan(o: {
+  resourceId: string | null;
+  status: string;
+}): boolean {
+  return o.resourceId != null || o.status !== "PROPOSED";
+}
+
 export function assignedAggGroupKey(o: {
   procedureCode: string;
   packageQuotaCode?: string | null;
@@ -600,6 +608,8 @@ export type PackageAssignedAgg = {
   movableOrderIds?: string[];
   /** Earliest session of this regime. Cards sort by this. */
   addedAt?: string;
+  /** Rows with a cabin or post-PROPOSED status — excludes unseated PROPOSED. */
+  seatedQty?: number;
 };
 
 export type StayPlanMark = {
@@ -1017,6 +1027,7 @@ export async function getPackageAssignSnapshot(
       manuallyAdjusted: true,
       checkedInAt: true,
       schedulingMode: true,
+      resourceId: true,
       resource: { select: { name: true } },
       note: true,
       bodyPart: true,
@@ -1235,9 +1246,11 @@ export async function getPackageAssignSnapshot(
       !started &&
       bakuDateKey(o.scheduledAt) >= todayBakuYmd() &&
       (o.status === "PROPOSED" || o.status === "SCHEDULED");
+    const seatedOnPlan = packageAssignOrderSeatedOnPlan(o);
     const prev = batchMap.get(key);
     if (prev) {
       prev.qty += 1;
+      if (seatedOnPlan) prev.seatedQty = (prev.seatedQty ?? 0) + 1;
       if (started) prev.doneQty = (prev.doneQty ?? 0) + 1;
       if (o.createdAt.toISOString() < (prev.addedAt ?? "")) prev.addedAt = o.createdAt.toISOString();
       if (movable) prev._movable.push({ id: o.id, at: o.scheduledAt.getTime() });
@@ -1270,6 +1283,7 @@ export async function getPackageAssignSnapshot(
         ),
         regimeKey,
         doneQty: started ? 1 : 0,
+        seatedQty: seatedOnPlan ? 1 : 0,
         addedAt: o.createdAt.toISOString(),
         _movable: movable ? [{ id: o.id, at: o.scheduledAt.getTime() }] : [],
       });
@@ -2476,6 +2490,7 @@ export async function assignPackageProcedures(
     deadlineMs: seatingDeadlineMs,
     seatingBudgetMs,
     courseSearchHm: rememberedHm,
+    courseStartYmd: bakuDateKey(startAt),
   };
   const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);
@@ -2592,7 +2607,8 @@ export async function assignPackageProcedures(
         seatMisses.push(
           ...seriesSeat.seatMisses.map((miss) => ({
             ...miss,
-            procedureName: miss.procedureName || miss.procedureCode,
+            procedureName:
+              nameByCode.get(miss.procedureCode) || miss.procedureName || miss.procedureCode,
           })),
         );
         placedIds.push(...seriesSeat.placedIds);

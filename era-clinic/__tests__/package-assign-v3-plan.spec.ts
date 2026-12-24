@@ -5,6 +5,7 @@ import {
   legalMoveTargets,
   planAssignV3,
   v3PlanInputWithRequestStart,
+  v3SearchFloorHm,
   replacementContraindicated,
   type V3CatalogRow,
   type V3PlanInput,
@@ -251,16 +252,19 @@ describe("package assign v3 plan", () => {
     expect(plan.placed).toEqual([]);
   });
 
-  it("applies remembered searchStartHm on future stay days", () => {
+  it("applies remembered hm only on course start day for legal moves", () => {
     const input: V3PlanInput = {
       ...board([seat({ orderId: "a", procedureCode: "NAFTALAN", ymd: "2026-12-14" })], [nafta]),
       searchStartHm: "10:30",
       rememberedStartHm: "10:30",
+      courseStartYmd: "2026-12-14",
       windows: ["09:00", "09:30", "10:00", "10:30", "11:00"],
     };
-    const targets = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
-    expect(targets.length).toBeGreaterThan(0);
-    expect(targets.every((slot) => slot.time >= "10:30")).toBe(true);
+    const onStart = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-14");
+    const later = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
+    expect(onStart.every((slot) => slot.time >= "10:30")).toBe(true);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.map((slot) => slot.time).sort()[0]).toBe("09:00");
   });
 
   it("does not place auto lanes before chosen Saxla start day", () => {
@@ -269,6 +273,7 @@ describe("package assign v3 plan", () => {
       {
         ...base,
         todayYmd: "2026-12-14",
+        windows: ["09:00", "09:30", "10:00", "10:30", "11:00"],
         searchStartHm: "14:30",
         rememberedStartHm: "10:30",
         days: [
@@ -289,18 +294,32 @@ describe("package assign v3 plan", () => {
     if (plan.placed[0]) expect(plan.placed[0].time >= "10:30").toBe(true);
   });
 
-  it("floors future stay days on remembered hm when today's search was bumped", () => {
+  it("v3SearchFloorHm uses open on days after course start", () => {
+    const shortWindows = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];
+    const input: V3PlanInput = {
+      ...board([], [nafta]),
+      todayYmd: "2026-12-24",
+      courseStartYmd: "2026-12-24",
+      searchStartHm: "13:00",
+      rememberedStartHm: "13:00",
+      windows: shortWindows,
+    };
+    expect(v3SearchFloorHm(input, "2026-12-26")).toBe("09:00");
+    expect(v3SearchFloorHm(input, "2026-12-24")).toBeUndefined();
+  });
+
+  it("v3SearchFloorHm opens later stay days at 09:00 when today search was bumped", () => {
     const input: V3PlanInput = {
       ...board([seat({ orderId: "a", procedureCode: "NAFTALAN", ymd: "2026-12-14" })], [nafta]),
       todayYmd: "2026-12-14",
+      courseStartYmd: "2026-12-14",
       searchStartHm: "14:30",
       rememberedStartHm: "10:30",
       windows: ["09:00", "09:30", "10:00", "10:30", "11:00", "14:00", "14:30"],
     };
     const targets = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
     expect(targets.length).toBeGreaterThan(0);
-    expect(targets.every((slot) => slot.time >= "10:30")).toBe(true);
-    expect(targets.map((slot) => slot.time).sort()[0]).toBe("10:30");
+    expect(targets.map((slot) => slot.time).sort()[0]).toBe("09:00");
   });
 
   it("offers no rest-day slot when moving a bath", () => {

@@ -57,6 +57,7 @@ import {
   type AssignToastLine,
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
+import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
 import {
   bathTransferEnvelope,
   isBathTransferQuota,
@@ -162,6 +163,8 @@ export type PackageAssignedAgg = {
   siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
   regimeKey?: string;
   doneQty?: number;
+  /** Seated on plan (cabin or past PROPOSED) — gray circle / package line. */
+  seatedQty?: number;
   movableOrderIds?: string[];
   /** Earliest session of this regime — lane sort (matches stay grid createdAt). */
   addedAt?: string;
@@ -693,6 +696,7 @@ export function PackageAssignModal({
     setLaneTarget({});
     setStaySeatMax(0);
     setSaveOutcome(null);
+    setUnseatedLedger([]);
     setFormLane(null);
     setMasseurSaved({});
     setMasseurOptions({});
@@ -785,6 +789,17 @@ export function PackageAssignModal({
       formCode
     );
   }, [formCode, formBurnPool, balances, poolEligible, allCodes]);
+
+  const procedureNamesByCode = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const row of balances) {
+      if (row.procedureCode && row.procedureName) map[row.procedureCode] = row.procedureName;
+    }
+    for (const row of allCodes) {
+      if (row.value && row.label && !map[row.value]) map[row.value] = row.label;
+    }
+    return map;
+  }, [balances, allCodes]);
 
   const formFulfillment = useMemo(() => {
     const quota = formBurnPool || formCode;
@@ -2100,11 +2115,30 @@ export function PackageAssignModal({
           releaseExtrasHold = true;
         }
       }
-      if (outcomeMisses.length > 0) {
-        setUnseatedLedger(outcomeMisses);
-      } else {
-        setUnseatedLedger([]);
+      const touchedProcedures = new Set<string>();
+      if (sendLines) {
+        for (const row of lines) {
+          if (row.qty > 0 && row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
       }
+      if (sendExtras) {
+        for (const row of extras) {
+          if (row.qty > 0 && row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
+        for (const row of extraRemovals) {
+          if (row.procedureCode) touchedProcedures.add(row.procedureCode);
+        }
+      }
+      for (const row of adjust) {
+        if (row.procedureCode) touchedProcedures.add(row.procedureCode);
+      }
+      for (const miss of outcomeMisses) {
+        const key = miss.procedureCode || miss.procedureName;
+        if (key) touchedProcedures.add(key);
+      }
+      setUnseatedLedger((prev) =>
+        mergeUnseatedLedgerMisses(prev, outcomeMisses, touchedProcedures),
+      );
       if (payload.softWarn) setSoftWarn(String(payload.softWarn));
       setSeatingContinued(payload.seatingContinued === true);
       if (sendLines || sendExtras) setCourseStarted(true);
@@ -3289,7 +3323,8 @@ export function PackageAssignModal({
                   const kept = lane.assigned ? keptOfAssigned(lane.assigned) : 0;
                   const totalGoal = lane.targetQty + lane.extraQty;
                   /** Seated on board: package fact + unpaid extras + paid extras. */
-                  const seatedTotal = lane.factQty + lane.extraQty + lane.paidQty;
+                  const packageSeated = lane.assigned?.seatedQty ?? lane.factQty;
+                  const seatedTotal = packageSeated + lane.extraQty + lane.paidQty;
                   const minusFloor = lane.assigned ? kept : 0;
                   const targetMinusDisabled = laneMinusDisabled({
                     unpaidQty: lane.extraQty,
@@ -3377,9 +3412,9 @@ export function PackageAssignModal({
                         <span
                           className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
                           title={tPhysio("stayPlanPackage")}
-                          aria-label={`${tPhysio("fromPackage")}: ${lane.factQty}`}
+                          aria-label={`${tPhysio("fromPackage")}: ${packageSeated}`}
                         >
-                          {lane.factQty}
+                          {packageSeated}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 py-1">
@@ -3850,6 +3885,7 @@ export function PackageAssignModal({
       <PackageAssignUnseatedLedger
         misses={unseatedLedger}
         title={tPhysio("packageAssignUnplacedTitle")}
+        procedureNamesByCode={procedureNamesByCode}
         t={(key, values) => tPhysio(key, values)}
       />
       </div>

@@ -421,10 +421,14 @@ export async function prescribeExtras(
     (await resolveCourseSearchHmForEpisode(episodeId, {
       explicitStartAt: explicitStartAt ?? null,
     }));
-  const cabinBagForSeat =
-    courseSearchHm != null ? { ...baseCabinBag, courseSearchHm } : baseCabinBag;
+  const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
+  const courseStartYmd = bakuDateKey(explicitStartAt ?? searchStart);
+  const cabinBagForSeat = {
+    ...baseCabinBag,
+    ...(courseSearchHm != null ? { courseSearchHm } : {}),
+    courseStartYmd,
+  };
   if (planFirst && ids.length > 0) {
-    const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
     const created = await prisma.procedureOrder.findMany({
       where: { id: { in: ids } },
       select: { id: true, schedulingMode: true },

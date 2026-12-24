@@ -1,4 +1,4 @@
-import { parseBakuDateTime } from "@/lib/baku-day";
+import { bakuDateKey, parseBakuDateTime } from "@/lib/baku-day";
 import {
   clampSaxlaStartNotInPast,
   formatSaxlaHm,
@@ -71,6 +71,8 @@ export type V3PlanInput = {
   searchStartHm?: string;
   /** Remembered course clock for future stay days (staff choice or prior audit). */
   rememberedStartHm?: string;
+  /** Saxla first placement day; remembered hm applies only here. */
+  courseStartYmd?: string;
 };
 
 export type V3Lane = {
@@ -296,25 +298,36 @@ function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, s
   return course.filter((day) => day.ymd > last);
 }
 
-function searchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
+export function v3SearchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
   if (ymd < input.todayYmd) return undefined;
   const open = input.windows[0];
+  const close = input.windows[input.windows.length - 1];
+  const startYmd = input.courseStartYmd ?? input.todayYmd;
+  if (ymd > startYmd) {
+    return open;
+  }
   const remembered = input.rememberedStartHm ?? input.searchStartHm;
-  if (!remembered && !input.searchStartHm) return undefined;
-  if (ymd === input.todayYmd) return input.searchStartHm ?? remembered;
-  if (!remembered) return open;
-  return remembered > (open ?? "00:00") ? remembered : open;
+  if (!remembered && !input.searchStartHm) return open;
+  if (ymd === input.todayYmd) {
+    const floor = input.searchStartHm ?? remembered;
+    if (close && floor && floor >= close) return undefined;
+    return floor;
+  }
+  const floor = remembered ?? input.searchStartHm;
+  if (!floor) return open;
+  if (close && floor >= close) return undefined;
+  return floor > (open ?? "00:00") ? floor : open;
 }
 
 function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
   if (!input.windows.includes(time)) return false;
-  const floor = searchFloorHm(input, ymd);
+  const floor = v3SearchFloorHm(input, ymd);
   if (floor && time < floor) return false;
   return true;
 }
 
 function offeredWindows(input: V3PlanInput, ymd: string): string[] {
-  const floor = searchFloorHm(input, ymd);
+  const floor = v3SearchFloorHm(input, ymd);
   if (floor) return input.windows.filter((time) => time >= floor);
   return input.windows;
 }
@@ -413,10 +426,15 @@ export function v3PlanInputWithRequestStart(
     priorHm,
     startAt,
   });
+  const courseStartYmd =
+    request.startOn && request.startOn >= input.todayYmd
+      ? request.startOn
+      : bakuDateKey(startAt);
   return {
     ...input,
     rememberedStartHm: clocks.rememberedStartHm,
     searchStartHm: clocks.searchStartHm,
+    courseStartYmd,
   };
 }
 
