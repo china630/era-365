@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-24 | Clinic CLI-57 PR #210 (`1b9b8e6dd`/`222849b6c`): unseated ledger parity; `courseSearchHm` short-day + morning fallback; collapse duplicate misses; seated-only card circle (classic+v3). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`8b2ebd0aa`): hotel reservation create/patch fan-out actor on stay-product (coverage only). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`260e685bc`): unseated ledger shows per-day reason + `cabinFree`/`staffFree`; hotel amend actor on quota-drop; lifecycle episode-only room. Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`4525c45f8`): `package-assign-miss-reason.spec` expects full `DD.MM.YYYY` per-day miss lines (`assignDayLabelFull`). Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
