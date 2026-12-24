@@ -5,6 +5,7 @@ import {
   legalMoveTargets,
   planAssignV3,
   v3PlanInputWithRequestStart,
+  v3SearchFloorHm,
   replacementContraindicated,
   type V3CatalogRow,
   type V3PlanInput,
@@ -269,6 +270,7 @@ describe("package assign v3 plan", () => {
       {
         ...base,
         todayYmd: "2026-12-14",
+        windows: ["09:00", "09:30", "10:00", "10:30", "11:00"],
         searchStartHm: "14:30",
         rememberedStartHm: "10:30",
         days: [
@@ -287,6 +289,18 @@ describe("package assign v3 plan", () => {
     });
     expect(plan.placed.every((row) => row.ymd >= "2026-12-15")).toBe(true);
     if (plan.placed[0]) expect(plan.placed[0].time >= "10:30").toBe(true);
+  });
+
+  it("v3SearchFloorHm opens future short-day windows at 09:00 when remembered hm is at close", () => {
+    const shortWindows = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];
+    const input: V3PlanInput = {
+      ...board([], [nafta]),
+      todayYmd: "2026-12-24",
+      searchStartHm: "13:00",
+      rememberedStartHm: "13:00",
+      windows: shortWindows,
+    };
+    expect(v3SearchFloorHm(input, "2026-12-26")).toBe("09:00");
   });
 
   it("floors future stay days on remembered hm when today's search was bumped", () => {

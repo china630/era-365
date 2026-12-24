@@ -163,6 +163,8 @@ export type PackageAssignedAgg = {
   siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
   regimeKey?: string;
   doneQty?: number;
+  /** Seated on plan (cabin or past PROPOSED) — gray circle / package line. */
+  seatedQty?: number;
   movableOrderIds?: string[];
   /** Earliest session of this regime — lane sort (matches stay grid createdAt). */
   addedAt?: string;
@@ -3321,7 +3323,8 @@ export function PackageAssignModal({
                   const kept = lane.assigned ? keptOfAssigned(lane.assigned) : 0;
                   const totalGoal = lane.targetQty + lane.extraQty;
                   /** Seated on board: package fact + unpaid extras + paid extras. */
-                  const seatedTotal = lane.factQty + lane.extraQty + lane.paidQty;
+                  const packageSeated = lane.assigned?.seatedQty ?? lane.factQty;
+                  const seatedTotal = packageSeated + lane.extraQty + lane.paidQty;
                   const minusFloor = lane.assigned ? kept : 0;
                   const targetMinusDisabled = laneMinusDisabled({
                     unpaidQty: lane.extraQty,
@@ -3409,9 +3412,9 @@ export function PackageAssignModal({
                         <span
                           className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
                           title={tPhysio("stayPlanPackage")}
-                          aria-label={`${tPhysio("fromPackage")}: ${lane.factQty}`}
+                          aria-label={`${tPhysio("fromPackage")}: ${packageSeated}`}
                         >
-                          {lane.factQty}
+                          {packageSeated}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 py-1">

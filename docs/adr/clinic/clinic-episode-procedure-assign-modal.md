@@ -611,6 +611,14 @@ After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **stick
 4. **Day reasons.** `procedure-slot-scan` rolls up `patient_rest` and `rest_before_close` separately from generic `rule`; `rest_before_close` covers mandatory guest rest after the previous slot when no time remains before civil close on a short day.
 5. **Tests.** `__tests__/package-assign-unseated-ledger.spec.ts`, `procedure-slot-scan.spec.ts` (rest rollup). AC-CLI-ASSIGN stays 🟡.
 
+## Amendment 2026-12-24b — courseSearchHm on short days, ledger rollup, seated card count
+
+1. **Short days.** After Saxla, `courseSearchHm` (`rememberedStartHm` / V3 `rememberedStartHm`) still prefers seating on or after that clock on normal days. On a day whose civil close is **at or before** that hm (short Saturday `09:00–13:00`, etc.), the scanner **does not skip** the day: `courseDaySearchStart` floors search at `dayOpen` on future days, or at `now` (grid-rounded up) when that short day is **today**, never in the past.
+2. **Morning fallback.** If no slot fits in `[startHm..close]` on a day (afternoon full, rest, etc.), `scanProcedureSlots` may retry once per day in `[dayOpen..startHm)` on future days (same “no past” rule for today). Preferred window stays first; free mornings are not lost to unseated.
+3. **Ledger collapse.** `collapseUnseatedLedgerMisses` merges identical footer rows (same SKU + reason + day verdict signature) into one line with summed qty (`5 × …`). Course-wide rollups without per-day `days[]` hide misleading horizon-tail `ymd` (`lastYmd`); copy uses `packageAssignUnplacedCourseScope` (“kurs üzrə” / ru / en).
+4. **Card count.** `PackageAssignedAgg.seatedQty` and the gray circle on a procedure card count only seated rows (`resourceId` set or status past `PROPOSED`), not in-package `PROPOSED` without a cabin. Classic modal: gray circle and blue package line use `seatedQty`; v3 middle column uses the same rule in `countOf`.
+5. **Tests.** `procedure-slot-scan.spec.ts` (short Saturday + morning fallback), `package-assign-unseated-ledger.spec.ts`, `cli57-package-assign.spec.ts` (`packageAssignOrderSeatedOnPlan`), `package-assign-v3-plan.spec.ts` (`v3SearchFloorHm`). AC-CLI-ASSIGN stays 🟡.
+
 ## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
 
 1. **Scan.** After seating, each `days[]` row may include `cabinFree` and `staffFree` string arrays (`HH:MM–HH:MM`, Asia/Baku on that `ymd`). They come from `dayFreeResourceWindows` on the same allocations/staff pool the scan used (not a wider search; seating budget unchanged).

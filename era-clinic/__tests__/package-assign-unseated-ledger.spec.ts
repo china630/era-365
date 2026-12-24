@@ -4,6 +4,7 @@ jest.mock("@era/satellite-kit/ui", () => ({
 }));
 
 import {
+  collapseUnseatedLedgerMisses,
   formatUnseatedLedgerLine,
   mergeUnseatedLedgerMisses,
   resolveUnseatedMissProcedureName,
@@ -15,6 +16,7 @@ const t = (key: string, values?: Record<string, string | number>) => {
   if (key === "packageAssignUnplacedSessionCount") return `${values?.count} seans oturmadı`;
   if (key === "packageAssignMissRule") return "rule";
   if (key === "packageAssignDayLine") return `${values?.date} — ${values?.reason}`;
+  if (key === "packageAssignUnplacedCourseScope") return "kurs üzrə";
   return key;
 };
 
@@ -42,6 +44,37 @@ describe("resolveUnseatedMissProcedureName", () => {
     expect(
       resolveUnseatedMissProcedureName(miss, { ELEKTRO: "Elektroterapiya" }),
     ).toBe("Elektroterapiya");
+  });
+});
+
+describe("collapseUnseatedLedgerMisses", () => {
+  it("merges duplicate misses into one line with multiplied qty", () => {
+    const miss: AssignToastMiss = {
+      procedureCode: "MASSAGE",
+      procedureName: "Klasik massaj",
+      reason: "no_slot",
+      ymd: "2027-01-05",
+    };
+    const collapsed = collapseUnseatedLedgerMisses([miss, miss, miss, miss, miss]);
+    expect(collapsed).toHaveLength(1);
+    expect(collapsed[0]?.qty).toBe(5);
+    expect(collapsed[0]?.ymd).toBeUndefined();
+  });
+
+  it("hides misleading lastYmd on course-wide rollup", () => {
+    const line = formatUnseatedLedgerLine(
+      {
+        procedureCode: "MASSAGE",
+        procedureName: "Klasik massaj",
+        qty: 5,
+        reason: "no_slot",
+        ymd: "2027-01-05",
+      },
+      t,
+    );
+    expect(line).toContain("5 × Klasik massaj");
+    expect(line).toContain("kurs üzrə");
+    expect(line).not.toContain("2027-01-05");
   });
 });
 

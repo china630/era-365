@@ -3,6 +3,7 @@
 import { TEXT_MUTED_CLASS } from "@era/satellite-kit/ui";
 import type { AssignToastMiss } from "@/lib/package-assign-toasts";
 import {
+  collapseUnseatedLedgerMisses,
   formatUnseatedLedgerLine,
   localizeUnseatedMisses,
 } from "@/lib/package-assign-unseated-ledger";
@@ -20,7 +21,8 @@ export function PackageAssignUnseatedLedger({
   /** Active-locale catalog titles keyed by procedure code. */
   procedureNamesByCode?: ReadonlyMap<string, string> | Readonly<Record<string, string>>;
 }) {
-  const rows = procedureNamesByCode ? localizeUnseatedMisses(misses, procedureNamesByCode) : misses;
+  const localized = procedureNamesByCode ? localizeUnseatedMisses(misses, procedureNamesByCode) : misses;
+  const rows = collapseUnseatedLedgerMisses(localized);
   if (!rows.length) return null;
   return (
     <div className="mt-auto shrink-0 border-t border-[#E8EEF4] bg-[#FFFBF8] pt-2">

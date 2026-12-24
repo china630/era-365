@@ -458,7 +458,12 @@ export function PackageAssignV3Modal({
   );
 
   function countOf(code: string, inPackage: boolean): number {
-    return (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && seat.inPackage === inPackage).length;
+    return (plan?.seats ?? []).filter(
+      (seat) =>
+        seat.procedureCode === code &&
+        seat.inPackage === inPackage &&
+        (Boolean(seat.cabinId) || Boolean(seat.time)),
+    ).length;
   }
 
   function rowOf(code: string): CatalogRow | undefined {

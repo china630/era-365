@@ -19,6 +19,10 @@ A red `+` beside the old `+` opens `PackageAssignV3Modal` for the same staff who
 
 `PackageAssignUnseatedLedger` matches the classic modal (2026-12-24 assign ADR): localized catalog procedure names, single-session count label, merge of unseated misses across repeated Saxla in one open window, and `rest_before_close` day copy from `procedure-slot-scan`.
 
+## Amendment 2026-12-24b — short days, ledger rollup, seated circle
+
+Same rules as classic assign ADR 2026-12-24b: `v3SearchFloorHm` floors remembered hm at day open when hm is at/past that day's last offered window; middle-column totals count seated dots only (`cabinId` or `time`), not unplaced package `PROPOSED` rows; unseated footer uses collapsed ledger lines and course-scope copy without fake `lastYmd`.
+
 ## Amendment 2026-12-23 — start picker, overlay, open after save
 
 - **Start:** before commit, the footer may ask start day + half-hour (`startOn` / `startHm`) using the same `saxlaClinicDays` / `defaultSaxlaDialogStart` rules as the classic modal.

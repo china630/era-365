@@ -296,25 +296,31 @@ function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, s
   return course.filter((day) => day.ymd > last);
 }
 
-function searchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
+export function v3SearchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
   if (ymd < input.todayYmd) return undefined;
   const open = input.windows[0];
+  const close = input.windows[input.windows.length - 1];
   const remembered = input.rememberedStartHm ?? input.searchStartHm;
   if (!remembered && !input.searchStartHm) return undefined;
-  if (ymd === input.todayYmd) return input.searchStartHm ?? remembered;
+  if (ymd === input.todayYmd) {
+    const floor = input.searchStartHm ?? remembered;
+    if (close && floor && floor >= close) return input.searchStartHm ?? open;
+    return floor;
+  }
   if (!remembered) return open;
+  if (close && remembered >= close) return open;
   return remembered > (open ?? "00:00") ? remembered : open;
 }
 
 function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
   if (!input.windows.includes(time)) return false;
-  const floor = searchFloorHm(input, ymd);
+  const floor = v3SearchFloorHm(input, ymd);
   if (floor && time < floor) return false;
   return true;
 }
 
 function offeredWindows(input: V3PlanInput, ymd: string): string[] {
-  const floor = searchFloorHm(input, ymd);
+  const floor = v3SearchFloorHm(input, ymd);
   if (floor) return input.windows.filter((time) => time >= floor);
   return input.windows;
 }
