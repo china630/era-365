@@ -643,3 +643,11 @@ The assign modals build the doctor form from `inferPhysioTypeGate(code, name)`. 
 4. **Sites.** A non-empty `allowedSiteCodes` is that stored list plus `inferPhysioTypeGate(...).allowedSiteCodes`. A chip the form draws from the gate is not `SITE_NOT_ALLOWED` because the row lagged. An empty stored list stays unrestricted (legacy pre-seed). Bath-fill chips on a hidden naftalan picker stay allowed. `ensurePlanningDefaults` does not write these columns. `seed-physio-catalog` still replaces them with the live gate.
 5. **Tests.** `__tests__/assign-line-guard.spec.ts`, `__tests__/physio-order-fields.spec.ts`, Postgres `src/__tests__/integration/package-assign-safety.integration.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
 
+## Amendment 2026-12-25 — package balance «+» always opens add form
+
+1. **Balance row `+` (Paket qalığı).** The blue `+` on every balance line (pool/group such as `SVC-FIZIO` and concrete SKUs such as `SVC-VANNA`) always opens the selection/add form (`openForm` / pool picker). It never increments an assigned lane silently (regression after PR #198 `plusFromBalance`).
+2. **Form submit merge.** When the doctor confirms a procedure that is already on the assigned table, qty merges into that existing lane instead of spawning a second card: exact `procedureCode` + menu quota + regime fingerprint first; when only one assigned lane exists for that SKU and quota, merge there (room 903 bath — no spurious second card for a different zone chip).
+3. **Stay ceiling.** Merged adds use the same `maxGoalForCode` / `refuseNoStayRoom` path as unified lane `+` (`bumpLanePlus`), not an unbounded goal bump.
+4. **V3 parity.** `PackageAssignV3Modal` balance `+` opens the procedure form or inline pool picker; single-SKU pick from a pool opens the form. Fill-all on a pool still bulk-sets target; assigned rows already merge per code in `setTarget`.
+5. **Tests.** `__tests__/package-assign-form-merge.spec.ts`. AC-CLI-ASSIGN stays 🟡.
+

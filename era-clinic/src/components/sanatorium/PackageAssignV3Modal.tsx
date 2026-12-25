@@ -541,7 +541,7 @@ export function PackageAssignV3Modal({
       setSkuPick({ block: balance.procedureCode, mode: "one" });
       return;
     }
-    placePackage(code, 1);
+    openForm("procedure", code);
   }
 
   function onBalanceAll(balance: BalanceRow) {
@@ -1589,8 +1589,13 @@ export function PackageAssignV3Modal({
                               className="text-left text-[12px] text-[#1F4E79]"
                               disabled={busy}
                               onClick={() => {
-                                placePackage(member.code, skuPick.mode === "all" ? rem : 1);
+                                const qty = skuPick.mode === "all" ? rem : 1;
                                 setSkuPick(null);
+                                if (skuPick.mode === "all") {
+                                  placePackage(member.code, qty);
+                                  return;
+                                }
+                                openForm("procedure", member.code);
                               }}
                             >
                               {member.name}
