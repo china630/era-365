@@ -118,6 +118,11 @@ import {
 import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
 import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
+import {
+  findAssignedFormMergeTarget,
+  packageFormMergedGoal,
+  type FormMergeAssignedRow,
+} from "@/domain/sanatorium/package-assign-form-merge";
 import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
 export type PackageBalanceRow = {
@@ -1155,27 +1160,6 @@ export function PackageAssignModal({
     });
   }
 
-  function assignedForBalance(procedureCode: string): PackageAssignedAgg | undefined {
-    return assigned.find(
-      (row) =>
-        row.procedureCode === procedureCode ||
-        menuQuotaForAssigned(row) === procedureCode ||
-        (row.packageQuotaCode
-          ? parseTransferQuota(row.packageQuotaCode)?.fromCode === procedureCode
-          : false),
-    );
-  }
-
-  function plusFromBalance(procedureCode: string) {
-    const existing = assignedForBalance(procedureCode);
-    const rem = draftRemaining.get(procedureCode) ?? balances.find((b) => b.procedureCode === procedureCode)?.remaining ?? 0;
-    if (existing && rem > 0 && (draftRemaining.get(menuQuotaForAssigned(existing)) ?? rem) > 0) {
-      applyAssignedGoal(existing, currentGoalForAssigned(existing) + 1);
-      return;
-    }
-    openForm(procedureCode);
-  }
-
   function openForm(code: string, fillAllQty = false) {
     if (leaveOpenFormAlone(code)) return;
     const bal = balances.find((b) => b.procedureCode === code);
@@ -1244,6 +1228,30 @@ export function PackageAssignModal({
 
   function pushDraft(line: Omit<DraftLine, "key">) {
     setDraft((prev) => mergeDraft(prev, line));
+  }
+
+  function mergeOrPushPackageLine(line: Omit<DraftLine, "key">): boolean {
+    const mergeTarget = findAssignedFormMergeTarget(
+      assigned as FormMergeAssignedRow[],
+      line,
+      (row) => menuQuotaForAssigned(row as PackageAssignedAgg),
+    ) as PackageAssignedAgg | undefined;
+    if (!mergeTarget) {
+      pushDraft(line);
+      return false;
+    }
+    const goal = currentGoalForAssigned(mergeTarget);
+    const merged = packageFormMergedGoal(
+      goal,
+      line.qty,
+      maxGoalForCode(mergeTarget.procedureCode, mergeTarget.qty),
+    );
+    if (!merged.ok) {
+      refuseNoStayRoom(mergeTarget.procedureCode);
+      return true;
+    }
+    applyAssignedGoal(mergeTarget, merged.nextGoal);
+    return true;
   }
 
   function openTransferForSku(code: string): string | null {
@@ -1502,7 +1510,7 @@ export function PackageAssignModal({
     });
     const detail = formDetail();
     if (plan.inPackageQty >= 1) {
-      pushDraft({
+      mergeOrPushPackageLine({
         procedureCode: formCode,
         procedureName: formName,
         qty: plan.inPackageQty,
@@ -1568,7 +1576,7 @@ export function PackageAssignModal({
       }
       if (refuseWrongSex(sku.code)) return;
       const physio = gateToPhysio(sku.code, sku.name);
-      pushDraft({
+      mergeOrPushPackageLine({
         procedureCode: sku.code,
         procedureName: sku.name,
         qty,
@@ -1584,7 +1592,7 @@ export function PackageAssignModal({
     }
     const name = bal?.procedureName ?? code;
     const physio = gateToPhysio(code, name);
-    pushDraft({
+    mergeOrPushPackageLine({
       procedureCode: code,
       procedureName: name,
       qty,
@@ -2867,7 +2875,7 @@ export function PackageAssignModal({
                         type="button"
                         className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
                         disabled={rem < 1 || busy || formSlotOpen}
-                        onClick={() => plusFromBalance(b.procedureCode)}
+                        onClick={() => openForm(b.procedureCode)}
                         title={
                           finishFormTitle ??
                           (picker ? labels.pickPoolSku ?? tPhysio("packageAssignPoolHint") : undefined)

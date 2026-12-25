@@ -27,6 +27,10 @@ Same rules as classic assign ADR 2026-12-24b: middle-column totals count seated 
 
 Same as classic ADR 2026-12-24c: `courseStartYmd` on plan input and commit cabin bag; `v3SearchFloorHm` applies remembered hm only on that day; later days offer from `09:00` (first clinic window).
 
+## Amendment 2026-12-25 — balance «+» opens form
+
+Package balance **+** opens the procedure add form (or inline pool SKU list for block rows). It does not silently bump `setTarget`. A single pick from the pool list opens the form; fill-all still bulk-sets target. See classic assign ADR 2026-12-25 for merge rules on the production modal.
+
 ## Amendment 2026-12-23 — start picker, overlay, open after save
 
 - **Start:** before commit, the footer may ask start day + half-hour (`startOn` / `startHm`) using the same `saxlaClinicDays` / `defaultSaxlaDialogStart` rules as the classic modal.
