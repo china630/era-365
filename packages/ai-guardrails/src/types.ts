@@ -40,6 +40,8 @@ export interface GuardContext {
   locale: GuardLocale;
   conversationId: string;
   requestId: string;
+  /** Bound outbound recipient for `message_send` checks (ADR §12.2.7). */
+  conversationRecipientId?: string;
 }
 
 export interface GuardDecision {
@@ -208,6 +210,14 @@ export interface AiGuardrailsConfigResolved {
   };
   routing: {
     sendMode: Record<string, "draft_only" | "auto_send">;
+    matrixOverrides: Record<
+      string,
+      {
+        requiresHuman?: boolean;
+        draftOnly?: boolean;
+        agentMayReply?: boolean;
+      }
+    >;
   };
   actions: {
     allowlist: string[];
@@ -216,6 +226,7 @@ export interface AiGuardrailsConfigResolved {
     };
     maxActionsPerConversation: number;
     maxActionsPerHour: number;
+    maxAmountChangePerAction: number;
   };
   output: {
     priceTolerancePct: number;

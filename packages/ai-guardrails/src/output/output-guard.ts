@@ -10,11 +10,9 @@ import type {
   PresidioClient,
 } from "../types";
 import { maskPii } from "../input/pii-detectors";
-import { createPiiMap } from "../input/pii-redactor";
-import { maskPresidioEntities } from "../input/presidio-client";
+import { maskTextForModel } from "../input/model-mask";
 import { applyHybridFallback } from "../resilience/hybrid-fallback";
 import { applyGuardMode } from "../mode";
-import { callHeavyLayer } from "../resilience/heavy-layer";
 import { priceOutOfTolerance } from "./facts-check";
 import { detectOutputLeaks } from "./leak-check";
 import { detectUnconfirmedPromises } from "./promise-check";
@@ -29,32 +27,23 @@ export async function checkOutput(
 ): Promise<OutputCheckResult> {
   const reasons: string[] = [];
   let draft = input.draft;
+  const originalDraft = input.draft;
 
   const priceIssue = priceOutOfTolerance(draft, input.facts, config.output.priceTolerancePct);
   if (priceIssue) reasons.push(priceIssue);
 
   reasons.push(...detectOutputLeaks(draft, config.pii.profile));
 
-  const promiseIssue = detectUnconfirmedPromises(draft, Boolean(input.facts));
+  const promiseIssue = detectUnconfirmedPromises(draft, input.facts);
   if (promiseIssue) reasons.push(promiseIssue);
 
   let presidioFailed = false;
+  let presidioRedacted = false;
   if (config.pii.presidioEnabled && adapters.presidio) {
-    const presidioOutcome = await callHeavyLayer(
-      () => adapters.presidio!.analyze(draft, ctx.locale),
-      {
-        timeoutMs: config.heavyLayers.timeoutMs,
-        retryBudgetMs: config.heavyLayers.retryBudgetMs,
-      },
-    );
-    if (presidioOutcome.ok) {
-      const { maskSpan } = createPiiMap("model");
-      draft = maskPresidioEntities(draft, presidioOutcome.value, (kind, slice) =>
-        maskSpan("EMAIL", slice),
-      );
-    } else {
-      presidioFailed = true;
-    }
+    const presidioMask = await maskTextForModel(draft, config, ctx, adapters.presidio);
+    draft = presidioMask.text;
+    presidioFailed = presidioMask.degraded;
+    presidioRedacted = presidioMask.presidioApplied;
   }
 
   const deterministicBlocked = reasons.length > 0;
@@ -88,6 +77,10 @@ export async function checkOutput(
   }
 
   let redactedDraft: string | undefined;
+  if (presidioRedacted && draft !== originalDraft) {
+    redactedDraft = draft;
+    if (verdict === "allow") verdict = "redact";
+  }
   if (verdict === "redact" || reasons.includes("PII_IN_OUTPUT")) {
     redactedDraft = maskPii(draft, config.pii.profile, "model").text;
     verdict = "redact";

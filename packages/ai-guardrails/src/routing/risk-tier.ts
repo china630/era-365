@@ -90,5 +90,6 @@ export function classifyScenarioFromHint(
   for (const k of supportKeys) {
     if (h.includes(k)) return k;
   }
+  if (!hint?.trim()) return "QUESTION";
   return "OTHER";
 }

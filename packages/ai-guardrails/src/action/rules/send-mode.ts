@@ -7,10 +7,11 @@ export function sendModeBlocksAuto(
   actionType: string,
 ): string | null {
   if (actionType !== "message_send") return null;
+  const configured =
+    config.routing.sendMode[scenario] ?? config.routing.sendMode.default;
   const mode =
-    config.routing.sendMode[scenario] ??
-    config.routing.sendMode.default ??
-    "draft_only";
+    configured ??
+    (ctx.surface === "CRM" ? "draft_only" : "auto_send");
   if (mode === "draft_only") return "DRAFT_ONLY_SEND_BLOCKED";
   return null;
 }

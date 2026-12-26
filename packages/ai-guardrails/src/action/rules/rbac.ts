@@ -10,7 +10,6 @@ const ACTION_PERMISSIONS: Record<string, string> = {
 };
 
 export function rbacViolation(ctx: GuardContext, payload: ToolCallPayload): string | null {
-  if (ctx.actor.kind === "CUSTOMER") return null;
   const required = ACTION_PERMISSIONS[payload.actionType];
   if (!required) return null;
   const perms = ctx.actor.permissions ?? [];

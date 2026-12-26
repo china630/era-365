@@ -5,12 +5,38 @@ export type DiscountEvaluation =
   | { status: "require_approval"; approverRole: string }
   | { status: "block"; reason: string };
 
+type DiscountPctParse =
+  | { kind: "absent" }
+  | { kind: "valid"; value: number }
+  | { kind: "invalid" };
+
+export function parseDiscountPct(params: Record<string, unknown> | undefined): DiscountPctParse {
+  if (!params) return { kind: "absent" };
+  const keys = ["discountPct", "discount_percent", "discount"] as const;
+  const present = keys.find((k) => params[k] !== undefined && params[k] !== null);
+  if (!present) return { kind: "absent" };
+  const raw = params[present];
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    if (raw < 0) return { kind: "invalid" };
+    return { kind: "valid", value: raw };
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    const n = Number.parseFloat(raw.replace("%", "").trim());
+    if (!Number.isFinite(n) || raw.trim() === "") return { kind: "invalid" };
+    if (n < 0) return { kind: "invalid" };
+    return { kind: "valid", value: n };
+  }
+  return { kind: "invalid" };
+}
+
 export function evaluateDiscount(
   config: AiGuardrailsConfigResolved,
   payload: ToolCallPayload,
 ): DiscountEvaluation {
-  const pct = readDiscountPct(payload.params);
-  if (pct === null) return { status: "ok" };
+  const parsed = parseDiscountPct(payload.params);
+  if (parsed.kind === "absent") return { status: "ok" };
+  if (parsed.kind === "invalid") return { status: "block", reason: "DISCOUNT_INVALID" };
+  const pct = parsed.value;
   const levels = config.actions.discountPolicy.levels;
   if (!levels.length) {
     return { status: "block", reason: "DISCOUNT_POLICY_UNCONFIGURED" };
@@ -27,21 +53,11 @@ export function evaluateDiscount(
   return { status: "block", reason: "DISCOUNT_ABOVE_MAX_TIER" };
 }
 
-function readDiscountPct(params: Record<string, unknown> | undefined): number | null {
-  if (!params) return null;
-  const raw = params.discountPct ?? params.discount_percent ?? params.discount;
-  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
-  if (typeof raw === "string" && raw.trim()) {
-    const n = Number.parseFloat(raw.replace("%", ""));
-    return Number.isFinite(n) ? n : null;
-  }
-  return null;
-}
-
 export function discountToDecision(
   evaluation: DiscountEvaluation,
   riskTier: GuardDecision["riskTier"],
 ): Pick<GuardDecision, "verdict" | "reasons"> {
+  void riskTier;
   if (evaluation.status === "ok") {
     return { verdict: "ALLOW", reasons: [] };
   }

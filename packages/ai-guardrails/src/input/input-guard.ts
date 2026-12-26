@@ -4,10 +4,12 @@ import type {
   GuardContext,
   GuardDecision,
   PiiPlaceholderMap,
+  PresidioClient,
 } from "../types";
 import { scanJailbreakRules, maxJailbreakRisk } from "./jailbreak-rules";
 import { normalizeInputText } from "./normalize";
 import { maskPii } from "./pii-detectors";
+import { maskTextForModel } from "./model-mask";
 import { classifyInjectionWithAdapter } from "../external/injection-classifier";
 import { scanInjectionRules, maxInjectionRisk } from "../external/injection-rules";
 import { elevateRisk } from "../routing/risk-tier";
@@ -27,13 +29,14 @@ export async function runInputGuard(
   rawText: string,
   config: AiGuardrailsConfigResolved,
   classifier?: ClassifierClient,
+  presidio?: PresidioClient,
 ): Promise<InputGuardResult> {
   const normalized = normalizeInputText(rawText);
   const jailbreakHits = scanJailbreakRules(normalized);
   const jailbreakRisk = maxJailbreakRisk(jailbreakHits);
 
   const storageMasked = maskPii(normalized, ["secrets", "cards"], "storage");
-  const modelMasked = maskPii(storageMasked.text, config.pii.profile, "model");
+  const modelMasked = await maskTextForModel(storageMasked.text, config, ctx, presidio);
 
   let inputRisk = jailbreakRisk;
   const reasons = jailbreakHits.map((h) => h.reason);
@@ -43,6 +46,7 @@ export async function runInputGuard(
   inputRisk = elevateRisk(inputRisk ?? "LOW", injectionRisk);
   reasons.push(...injectionHits.map((h) => h.reason));
 
+  let degraded = modelMasked.degraded;
   const classifierOutcome = await classifyInjectionWithAdapter(
     normalized,
     ctx,
@@ -57,6 +61,7 @@ export async function runInputGuard(
   }
   if (classifierOutcome.heavyFailed) {
     reasons.push("CLASSIFIER_DEGRADED");
+    degraded = true;
   }
 
   let verdict: GuardDecision["verdict"] = "ALLOW";
@@ -68,7 +73,7 @@ export async function runInputGuard(
       verdict,
       reasons,
       riskTier: inputRisk ?? "LOW",
-      degraded: classifierOutcome.degraded,
+      degraded,
       layer: 1,
     },
     config.mode,

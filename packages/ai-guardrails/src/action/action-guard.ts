@@ -6,10 +6,12 @@ import type {
   ToolCallPayload,
 } from "../types";
 import { isShadow } from "../config/schema";
+import { amountChangeViolation } from "./rules/amount-limit";
 import { discountToDecision, evaluateDiscount } from "./rules/discount-policy";
 import { idempotencyKey, idempotencyViolation } from "./rules/idempotency";
 import { memorySecurityViolation } from "./rules/memory-security";
 import { rbacViolation } from "./rules/rbac";
+import { recipientViolation } from "./rules/recipient";
 import { sendModeBlocksAuto } from "./rules/send-mode";
 import { tenantViolation } from "./rules/tenant";
 
@@ -29,6 +31,19 @@ export function guardAction(
   let verdict: GuardDecision["verdict"] = "ALLOW";
   let riskTier: GuardDecision["riskTier"] = "MEDIUM";
 
+  if (config.mode === "off") {
+    return {
+      decision: {
+        verdict: "ALLOW",
+        reasons: [],
+        riskTier: "LOW",
+        degraded: false,
+        layer: 4,
+      },
+      recordIdempotency: false,
+    };
+  }
+
   if (config.actions.maxActionsPerConversation <= state.actionsThisConversation) {
     verdict = "BLOCK";
     reasons.push("MAX_ACTIONS_PER_CONVERSATION");
@@ -46,15 +61,12 @@ export function guardAction(
   }
 
   const rbac = rbacViolation(ctx, payload);
-  if (rbac) {
+  if (rbac && verdict === "ALLOW") {
     verdict = "BLOCK";
     reasons.push(rbac);
   }
 
-  if (
-    config.actions.allowlist.length > 0 &&
-    !config.actions.allowlist.includes(payload.actionType)
-  ) {
+  if (!config.actions.allowlist.includes(payload.actionType)) {
     verdict = "BLOCK";
     reasons.push("ACTION_NOT_IN_ALLOWLIST");
   }
@@ -71,6 +83,18 @@ export function guardAction(
     riskTier = "HIGH";
   }
 
+  const recipient = recipientViolation(ctx, payload);
+  if (recipient && verdict === "ALLOW") {
+    verdict = "BLOCK";
+    reasons.push(recipient);
+  }
+
+  const amount = amountChangeViolation(config, payload);
+  if (amount && verdict === "ALLOW") {
+    verdict = "BLOCK";
+    reasons.push(amount);
+  }
+
   const sendBlock = sendModeBlocksAuto(config, ctx, scenario, payload.actionType);
   if (sendBlock && verdict === "ALLOW") {
     verdict = "DRAFT_ONLY";
@@ -85,8 +109,7 @@ export function guardAction(
     if (discountEval.status === "require_approval") riskTier = "HIGH";
   }
 
-  const idemKey = idempotencyKey(payload, ctx.requestId);
-  const idem = idempotencyViolation(state, idemKey);
+  const idem = idempotencyViolation(state, idempotencyKey(payload, ctx.requestId));
   if (idem && verdict === "ALLOW") {
     verdict = "BLOCK";
     reasons.push(idem);
@@ -102,14 +125,9 @@ export function guardAction(
 
   if (isShadow(config.mode)) {
     decision.shadowWould = verdict;
-    if (verdict === "BLOCK" || verdict === "ESCALATE") {
+    if (verdict === "BLOCK" || verdict === "ESCALATE" || verdict === "DRAFT_ONLY") {
       decision.verdict = "ALLOW";
     }
-  }
-
-  if (config.mode === "off") {
-    decision.verdict = "ALLOW";
-    decision.reasons = [];
   }
 
   return {

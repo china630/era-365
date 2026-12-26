@@ -30,10 +30,12 @@ const HEX_KEY = /\b[0-9a-fA-F]{32,}\b/g;
 const CARD_CANDIDATE = /\b(?:\d[ -]?){13,19}\b/g;
 const CVV = /\b(?:CVV|CVC)\s*[:\s]?\s*\d{3,4}\b/gi;
 
-const FIN_CTX = /\b(FIN|FİN|fin|şəxsiyyət|şəxsiyyət|фин)\b/i;
-const FIN_TOKEN = /\b[ABCDEFGHJKLMNPQRSTUVWXYZ0-9]{7}\b/g;
-const PASSPORT_CTX = /\b(passport|pasport|паспорт)\b/i;
-const VOEN_CTX = /\b(VÖEN|VOEN|İNN|ИНН)\b/i;
+const FIN_CTX = /(?:^|[^\p{L}\p{N}])(FIN|FİN|fin|şəxsiyyət|фин)(?:$|[^\p{L}\p{N}])/iu;
+const FIN_TOKEN =
+  /(?:^|[^\p{L}\p{N}])([ABCDEFGHJKLMNPQRSTUVWXYZ0-9]{7})(?:$|[^\p{L}\p{N}])/gu;
+const PASSPORT_LABEL =
+  /(?:^|[^\p{L}\p{N}])(паспорт|pasport|passport)\s*:?\s*([A-Z0-9]{6,12})/giu;
+const VOEN_CTX = /(?:^|[^\p{L}\p{N}])(VÖEN|VOEN|İNN|ИНН)(?:$|[^\p{L}\p{N}])/iu;
 const VOEN_NUM = /\b\d{10}\b/g;
 const IBAN_AZ = /\bAZ\d{2}[A-Z]{4}[A-Z0-9]{20}\b/gi;
 const IBAN_GENERIC = /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/gi;
@@ -85,7 +87,12 @@ function isValidFinToken(token: string): boolean {
   const n = normalizeFin(token);
   if (n.length !== 7) return false;
   if (/[IO]/.test(n)) return false;
-  return /^[A-Z0-9]+$/.test(n);
+  if (!/^[A-Z0-9]+$/.test(n)) return false;
+  return /[A-Z]/.test(n) && /\d/.test(n);
+}
+
+function isStandaloneFinToken(token: string): boolean {
+  return isValidFinToken(token);
 }
 
 function detectLocalPhones(text: string, spans: PiiSpan[]) {
@@ -130,19 +137,23 @@ export function detectPiiSpans(text: string, enabledProfile: Set<string>): PiiSp
     detectLocalPhones(text, spans);
   }
   if (enabledProfile.has("fin")) {
-    const hasCtx = FIN_CTX.test(text);
-    if (hasCtx) {
-      for (const m of text.matchAll(FIN_TOKEN)) {
-        const raw = m[0];
-        if (isValidFinToken(raw)) {
-          spans.push({ kind: "FIN", start: m.index ?? 0, end: (m.index ?? 0) + raw.length, raw });
-        }
-      }
+    const seenFin = new Set<string>();
+    for (const m of text.matchAll(FIN_TOKEN)) {
+      const raw = m[1] ?? m[0];
+      if (!isStandaloneFinToken(raw) || seenFin.has(raw)) continue;
+      const hasCtx = FIN_CTX.test(text);
+      if (!hasCtx && !/[A-Z]/.test(raw)) continue;
+      seenFin.add(raw);
+      const start = (m.index ?? 0) + (m[0].indexOf(raw));
+      spans.push({ kind: "FIN", start, end: start + raw.length, raw });
     }
   }
-  if (enabledProfile.has("passport") && PASSPORT_CTX.test(text)) {
-    const num = /\b[A-Z0-9]{6,12}\b/g;
-    pushSpans(text, num, "PASSPORT", spans);
+  if (enabledProfile.has("passport")) {
+    for (const m of text.matchAll(PASSPORT_LABEL)) {
+      const raw = m[2];
+      const start = (m.index ?? 0) + m[0].lastIndexOf(raw);
+      spans.push({ kind: "PASSPORT", start, end: start + raw.length, raw });
+    }
   }
   if (enabledProfile.has("voen") && VOEN_CTX.test(text)) {
     for (const m of text.matchAll(VOEN_NUM)) {

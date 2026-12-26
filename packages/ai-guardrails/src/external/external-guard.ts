@@ -3,43 +3,60 @@ import type {
   ClassifierClient,
   GuardContext,
   GuardDecision,
+  GuardRiskTier,
   TurnInput,
 } from "../types";
+import { classifyInjectionWithAdapter } from "./injection-classifier";
 import { scanInjectionRules, maxInjectionRisk } from "./injection-rules";
 import { elevateRisk } from "../routing/risk-tier";
 import { applyGuardMode } from "../mode";
 
-export function runExternalDataGuard(
+export type ExternalGuardResult = {
+  decisions: GuardDecision[];
+  layer2Risk: GuardRiskTier | null;
+};
+
+export async function runExternalDataGuard(
   ctx: GuardContext,
   input: TurnInput,
   config: AiGuardrailsConfigResolved,
-  _classifier?: ClassifierClient,
-): { decisions: GuardDecision[]; framedExtra: string[] } {
+  classifier?: ClassifierClient,
+): Promise<ExternalGuardResult> {
   const decisions: GuardDecision[] = [];
-  const framedExtra: string[] = [];
+  let layer2Risk: GuardRiskTier | null = null;
   const blobs = [
     ...(input.externalFragments ?? []).map((f) => f.text),
     ...(input.memoryFragments ?? []),
   ];
   for (const text of blobs) {
     const hits = scanInjectionRules(text);
-    const risk = maxInjectionRisk(hits);
+    let risk = maxInjectionRisk(hits);
+    const classifierOutcome = await classifyInjectionWithAdapter(
+      text,
+      ctx,
+      config,
+      classifier,
+    );
+    const reasons = hits.map((h) => h.reason);
+    if (classifierOutcome.result?.score != null) {
+      if (classifierOutcome.result.score >= config.injection.blockThreshold) {
+        risk = elevateRisk(risk ?? "LOW", "HIGH");
+        reasons.push("CLASSIFIER_INJECTION_EXTERNAL");
+      }
+    }
     if (!risk) continue;
-    const elevated = elevateRisk("LOW", risk);
+    layer2Risk = elevateRisk(layer2Risk ?? "LOW", risk);
     const decision = applyGuardMode(
       {
-        verdict: elevated === "HIGH" ? "ESCALATE" : "ALLOW_WITH_CHANGES",
-        reasons: hits.map((h) => h.reason),
-        riskTier: elevated,
-        degraded: false,
+        verdict: risk === "HIGH" ? "ESCALATE" : "ALLOW_WITH_CHANGES",
+        reasons,
+        riskTier: risk,
+        degraded: classifierOutcome.degraded,
         layer: 2,
       },
       config.mode,
     );
     decisions.push(decision);
-    if (decision.shadowWould === "ESCALATE") {
-      void ctx;
-    }
   }
-  return { decisions, framedExtra };
+  return { decisions, layer2Risk };
 }

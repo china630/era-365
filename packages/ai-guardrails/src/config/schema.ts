@@ -36,6 +36,15 @@ export const aiGuardrailsConfigSchema = z.object({
   routing: z
     .object({
       sendMode: z.record(z.enum(["draft_only", "auto_send"])).default({}),
+      matrixOverrides: z
+        .record(
+          z.object({
+            requiresHuman: z.boolean().optional(),
+            draftOnly: z.boolean().optional(),
+            agentMayReply: z.boolean().optional(),
+          }),
+        )
+        .default({}),
     })
     .default({}),
   actions: z
@@ -48,6 +57,7 @@ export const aiGuardrailsConfigSchema = z.object({
         .default({ levels: [] }),
       maxActionsPerConversation: z.number().int().positive().default(50),
       maxActionsPerHour: z.number().int().positive().default(200),
+      maxAmountChangePerAction: z.number().positive().default(1_000_000),
     })
     .default({}),
   output: z

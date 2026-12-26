@@ -1,4 +1,6 @@
 import type { GuardContext, GuardDecision, GuardRiskTier, AiGuardrailsConfigResolved } from "../types";
+import { applyGuardMode } from "../mode";
+import { applyMatrixOverrides } from "./matrix-overrides";
 import { defaultMatrixRoute } from "./policy-matrix";
 import {
   classifyScenarioFromHint,
@@ -10,23 +12,33 @@ import {
 export function routeTurn(
   ctx: GuardContext,
   scenarioHint: string | undefined,
-  inputRisk: GuardRiskTier | null,
+  combinedInputRisk: GuardRiskTier | null,
   config: AiGuardrailsConfigResolved,
 ): { decision: GuardDecision; route: ReturnType<typeof defaultMatrixRoute> } {
   const scenario = classifyScenarioFromHint(ctx.surface, scenarioHint);
-  const baseRoute = defaultMatrixRoute(ctx.surface, scenario);
+  const baseRoute = applyMatrixOverrides(
+    defaultMatrixRoute(ctx.surface, scenario),
+    config,
+    String(scenario),
+  );
   let riskTier = baseRoute.riskTier;
   if (ctx.surface === "CRM") {
     riskTier = elevateRisk(riskTier, riskForCrmScenario(scenario as never));
   } else {
     riskTier = elevateRisk(riskTier, riskForSupportScenario(scenario as never));
   }
-  riskTier = elevateRisk(riskTier, inputRisk);
+  riskTier = elevateRisk(riskTier, combinedInputRisk);
 
+  const defaultSend =
+    ctx.surface === "CRM"
+      ? baseRoute.draftOnly
+        ? "draft_only"
+        : "auto_send"
+      : "auto_send";
   const sendMode =
     config.routing.sendMode[String(scenario)] ??
-    config.routing.sendMode["default"] ??
-    (baseRoute.draftOnly ? "draft_only" : "auto_send");
+    config.routing.sendMode.default ??
+    defaultSend;
 
   let verdict: GuardDecision["verdict"] = "ALLOW";
   const reasons: string[] = [];
@@ -38,14 +50,19 @@ export function routeTurn(
     reasons.push("DRAFT_ONLY_MATRIX");
   }
 
-  return {
-    route: { ...baseRoute, riskTier, draftOnly: sendMode === "draft_only" || baseRoute.draftOnly },
-    decision: {
+  const decision = applyGuardMode(
+    {
       verdict,
       reasons,
       riskTier,
       degraded: false,
       layer: 3,
     },
+    config.mode,
+  );
+
+  return {
+    route: { ...baseRoute, riskTier, draftOnly: sendMode === "draft_only" || baseRoute.draftOnly },
+    decision,
   };
 }

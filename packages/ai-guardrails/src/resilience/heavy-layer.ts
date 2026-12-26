@@ -12,6 +12,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function runWithTimeout<T>(fn: () => Promise<T>, timeoutMs: number): Promise<T> {
+  if (timeoutMs <= 0) throw new Error("heavy_layer_timeout");
   return await Promise.race([
     fn(),
     new Promise<T>((_, reject) => {
@@ -20,23 +21,29 @@ async function runWithTimeout<T>(fn: () => Promise<T>, timeoutMs: number): Promi
   ]);
 }
 
-/** One fast retry within retryBudgetMs (ADR §10.2). */
+/** One fast retry; total elapsed must stay within retryBudgetMs (ADR §10.2). */
 export async function callHeavyLayer<T>(
   fn: () => Promise<T>,
   options: HeavyLayerOptions,
 ): Promise<HeavyLayerOutcome<T>> {
   const started = Date.now();
   let attempts = 0;
-  const tryOnce = async (): Promise<T> => {
+  const budget = options.retryBudgetMs;
+
+  const attempt = async (timeoutMs: number): Promise<T> => {
     attempts += 1;
-    return runWithTimeout(fn, options.timeoutMs);
+    const remaining = budget - (Date.now() - started);
+    const capped = Math.min(timeoutMs, Math.max(remaining, 0));
+    return runWithTimeout(fn, capped);
   };
+
   try {
-    const value = await tryOnce();
+    const firstTimeout = Math.min(options.timeoutMs, budget);
+    const value = await attempt(firstTimeout);
     return { ok: true, value, attempts, elapsedMs: Date.now() - started };
   } catch (firstErr) {
     const elapsed = Date.now() - started;
-    const remaining = options.retryBudgetMs - elapsed;
+    const remaining = budget - elapsed;
     if (remaining <= 0) {
       return {
         ok: false,
@@ -47,7 +54,7 @@ export async function callHeavyLayer<T>(
     }
     await sleep(Math.min(remaining, 50));
     try {
-      const value = await tryOnce();
+      const value = await attempt(Math.min(options.timeoutMs, remaining));
       return { ok: true, value, attempts, elapsedMs: Date.now() - started };
     } catch (retryErr) {
       return {
