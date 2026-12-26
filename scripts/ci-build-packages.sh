@@ -19,6 +19,8 @@ build_pkg era-fiscal
 build_pkg satellite-kit
 build_pkg ai-guardrails
 (cd packages/ai-guardrails && npm test)
+build_pkg ai-agent-memory
+(cd packages/ai-agent-memory && npm test)
 # CRM Nest/Next import @era/integrations-kit from dist (file: link).
 build_pkg integrations-kit
 
