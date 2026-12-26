@@ -2,6 +2,8 @@
 
 Measured gate: `npm run qa:shell` (`e2e/shell-parity`). One app: `npm run qa:shell -- --project=clinic`. Workers are always 1. The gate is blocking in CI.
 
+Satellite Playwright cookies use per-service `era_<service>_session` names from `e2e/shell-parity/apps.json` (`sessionCookie`), aligned with unified staff auth (not legacy `era_session`). Finance uses `era_finance_session`.
+
 The numbers below are the contract. A page that misses one is a failure unless `e2e/shell-parity/allowlist/<app>.json` lists that assertion, viewport, route and locale. An allowlist entry whose measurement now matches the contract fails as stale and must be deleted.
 
 ## Decided (owner, 2026-12-06 23:45)
