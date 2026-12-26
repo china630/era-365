@@ -98,10 +98,25 @@ export async function proxyToControlPlane(input: {
     }
   }
 
-  const body =
+  let body =
     input.request.method === "GET" || input.request.method === "HEAD"
       ? undefined
       : await input.request.arrayBuffer();
+
+  if (
+    input.request.method === "POST" &&
+    input.upstreamPath === "/v1/support/conversations" &&
+    body
+  ) {
+    try {
+      const parsed = JSON.parse(new TextDecoder().decode(body)) as Record<string, unknown>;
+      delete parsed.satellite;
+      parsed.satellite = "finance_core";
+      body = new TextEncoder().encode(JSON.stringify(parsed)).buffer;
+    } catch {
+      body = new TextEncoder().encode(JSON.stringify({ satellite: "finance_core" })).buffer;
+    }
+  }
 
   const upstream = await fetch(target.toString(), {
     method: input.request.method,

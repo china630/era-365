@@ -1,12 +1,14 @@
-import { getBearerOrCookieToken } from "../auth/middleware-helpers";
+import { readSatelliteStaffSession } from "../auth/get-satellite-session";
 import { mintStaffCpSessionTokens } from "../auth/orchestrator-staff-auth";
-import { authCookieName, verifySatelliteSession } from "../auth/session";
+import { authCookieName, verifyStaffAccessSession } from "../auth/session";
+import { getBearerOrCookieToken } from "../auth/middleware-helpers";
 import type { KitHeaderSource } from "../http/kit-call";
 import { kitJson, type KitHttpResult } from "../tenancy/organization-bind";
 import {
   resolveControlPlaneBearerToken,
   resolveOrchestratorBaseUrl,
 } from "../tenancy/resolve-orchestrator-url";
+import { getSupportBffBindings } from "./support-bff-bindings";
 
 const FORWARD_REQUEST_HEADERS = new Set([
   "accept",
@@ -46,14 +48,6 @@ export function resolveSupportStaffProxyPath(segments: string[]): string | null 
   return path;
 }
 
-export function resolveSupportSatelliteKeyFromEnv(): string {
-  return (
-    process.env.ERA_SATELLITE_KEY?.trim() ||
-    process.env.ERA_SUPPORT_SATELLITE_KEY?.trim() ||
-    ""
-  );
-}
-
 function cookieReader(header: string | null) {
   const jar = new Map<string, string>();
   for (const part of (header ?? "").split(";")) {
@@ -91,14 +85,16 @@ async function rewriteConversationCreateBody(
   satelliteKey: string,
 ): Promise<ArrayBuffer | undefined> {
   if (method !== "POST" || upstreamPath !== "/v1/support/conversations") return body;
-  if (!satelliteKey) return body;
   try {
     const text = body ? new TextDecoder().decode(body) : "{}";
     const parsed = JSON.parse(text) as Record<string, unknown>;
-    parsed.satellite = satelliteKey;
+    delete parsed.satellite;
+    if (satelliteKey) parsed.satellite = satelliteKey;
     return new TextEncoder().encode(JSON.stringify(parsed)).buffer;
   } catch {
-    return new TextEncoder().encode(JSON.stringify({ satellite: satelliteKey })).buffer;
+    return new TextEncoder().encode(
+      JSON.stringify(satelliteKey ? { satellite: satelliteKey } : {}),
+    ).buffer;
   }
 }
 
@@ -109,35 +105,39 @@ export type SupportBffInput = {
   body?: ArrayBuffer;
   search?: string;
   cookieName?: string;
-  satelliteKey?: string;
 };
 
 /**
- * BFF: verify local staff httpOnly session, mint Orchestrator CP bearer S2S,
- * proxy `GET/POST /v1/support/*` (staff paths only). Overwrites `satellite`
- * on conversation create from server env — client values are not trusted.
+ * BFF: live staff session (DB row + sessionVersion), mint Orchestrator CP bearer S2S,
+ * proxy staff `/v1/support/*` only. Server `satelliteKey` overwrites conversation create.
  */
 export async function proxySupportStaffBff(input: SupportBffInput): Promise<KitHttpResult> {
   const upstreamPath = resolveSupportStaffProxyPath(input.pathSegments);
   if (!upstreamPath) return kitJson({ error: "Forbidden path" }, 403);
 
-  const token = getBearerOrCookieToken(
-    cookieReader(input.headers.get("cookie")),
-    input.headers,
-    input.cookieName ?? authCookieName(),
-  );
-  if (!token) return kitJson({ error: "Unauthorized" }, 401);
+  const { satelliteKey, loadStaffUser } = getSupportBffBindings();
 
-  let sub: string;
-  let organizationId: string;
-  try {
-    const session = await verifySatelliteSession(token);
-    sub = session.sub?.trim() ?? "";
-    organizationId = session.organizationId?.trim() ?? "";
-  } catch {
-    return kitJson({ error: "Invalid session" }, 401);
-  }
+  const staff = await readSatelliteStaffSession({
+    cookies: cookieReader(input.headers.get("cookie")),
+    headers: input.headers,
+    cookieName: input.cookieName ?? authCookieName(),
+    billingGate: false,
+    verifyAccessToken: verifyStaffAccessSession,
+    loadUser: loadStaffUser,
+  });
+  if (!staff) return kitJson({ error: "Unauthorized" }, 401);
+
+  const sub = staff.session.sub?.trim() ?? "";
+  const organizationId = staff.session.organizationId?.trim() ?? "";
   if (!sub || !organizationId) return kitJson({ error: "Unauthorized" }, 401);
+
+  if (
+    upstreamPath === "/v1/support/conversations" &&
+    input.method.toUpperCase() === "POST" &&
+    !satelliteKey
+  ) {
+    return kitJson({ error: "Support satellite not configured" }, 503);
+  }
 
   const serviceToken = resolveControlPlaneBearerToken();
   if (!serviceToken) return kitJson({ error: "Support proxy unavailable" }, 503);
@@ -150,7 +150,6 @@ export async function proxySupportStaffBff(input: SupportBffInput): Promise<KitH
   });
   if (!cpTokens?.accessToken) return kitJson({ error: "Unauthorized" }, 401);
 
-  const satelliteKey = (input.satelliteKey ?? resolveSupportSatelliteKeyFromEnv()).trim();
   const rewrittenBody = await rewriteConversationCreateBody(
     upstreamPath,
     input.method.toUpperCase(),

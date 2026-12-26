@@ -1,4 +1,11 @@
+import { kitResultToNext } from "../tenancy/organization-bind";
 import { handleSupportBffRequest } from "./support-bff-route";
+import {
+  SUPPORT_BFF_EXPRESS_MOUNT_PATH,
+  configureSupportBff,
+  getSupportBffBindings,
+  type SupportBffBindings,
+} from "./support-bff-bindings";
 
 type ExpressRequest = {
   method?: string;
@@ -27,6 +34,8 @@ type Bridge = {
   sendRouteError: (res: ExpressResponse, err: unknown) => Promise<void>;
 };
 
+export type RegisterExpressSupportBffOptions = SupportBffBindings;
+
 export function supportBffKitResultFromExpress(
   httpReq: ExpressRequest,
 ): Promise<import("../tenancy/organization-bind").KitHttpResult> {
@@ -49,20 +58,27 @@ function webRequest(httpReq: ExpressRequest): Request {
   return new Request(url, init);
 }
 
-/** Mount `GET`+`POST /api/support/*` on an Express app (industry satellite kit routes). */
-export function registerExpressSupportBff(http: ExpressApp, bridge: Bridge): void {
+/** Mount `GET`+`POST` support BFF on an Express app (industry satellite kit routes). */
+export function registerExpressSupportBff(
+  http: ExpressApp,
+  bridge: Bridge,
+  options?: RegisterExpressSupportBffOptions,
+): void {
+  if (options) configureSupportBff(options);
+  else getSupportBffBindings();
   const handler = async (httpReq: ExpressRequest, httpRes: ExpressResponse) => {
     try {
-      const web = await bridge.runWithNestHttp(httpReq, async () =>
+      const kitResult = await bridge.runWithNestHttp(httpReq, async () =>
         bridge.runWithStaffTenantIfPresent(httpReq, async () =>
           handleSupportBffRequest(webRequest(httpReq)),
         ),
       );
-      if (web instanceof Response) await bridge.sendWebResponse(httpRes, web);
+      const web = await kitResultToNext(kitResult);
+      await bridge.sendWebResponse(httpRes, web);
     } catch (err) {
       await bridge.sendRouteError(httpRes, err);
     }
   };
-  http.get("/api/support/*", handler);
-  http.post("/api/support/*", handler);
+  http.get(SUPPORT_BFF_EXPRESS_MOUNT_PATH, handler);
+  http.post(SUPPORT_BFF_EXPRESS_MOUNT_PATH, handler);
 }

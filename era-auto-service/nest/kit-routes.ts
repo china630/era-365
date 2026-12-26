@@ -5,6 +5,7 @@ import {
   platformLinksGet,
 } from "@era/satellite-kit";
 import { GET as billingStatusGet } from "@era/satellite-kit/billing/status-route";
+import "./support-bff-config";
 import { registerExpressSupportBff } from "@era/satellite-kit/support/register-express-support-bff";
 import { prisma } from "@/lib/prisma";
 import { runWithNestHttp, runWithStaffTenantIfPresent, sendRouteError, sendWebResponse } from "./bridge";

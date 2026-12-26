@@ -23,6 +23,7 @@ import {
 import { apiFetch } from "./api-client";
 import { FALLBACK_CURRENCY_CODES } from "./currencies";
 import { isPublicWebPath } from "./public-routes";
+import { dispatchOpsOrganizationChanged } from "@era/satellite-kit/ui";
 
 export type OrgSummary = {
   id: string;
@@ -358,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         await hydrateFromSession();
       }
+      dispatchOpsOrganizationChanged();
     },
     [applyProfileCache, hydrateFromSession, login],
   );

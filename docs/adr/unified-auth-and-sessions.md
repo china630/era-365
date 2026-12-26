@@ -15,7 +15,7 @@ Today:
 - Staff identity keys differ: Orchestrator and Finance use PostgreSQL UUID (`uuid_generate_v4()`); hotel uses Prisma `uuid()`; nine other satellites use `cuid()` for local staff rows.
 - Session transport differs: most satellites use httpOnly cookies via `AUTH_COOKIE_NAME` (kit default `era_session` when unset); Orchestrator web stores CP JWTs in `localStorage` (`era_orch_access_token` / `era_orch_refresh_token` per `era-orchestrator/apps/web/lib/orch-api.ts`); Finance web stores ERP JWT in `sessionStorage` / JS cookie `erafinance_access_token` and CP tokens in `erafinance_cp_*`, with `/auth/cp-handoff` one-time tickets ([cp-finance-handoff.md](./cp-finance-handoff.md)).
 - Industry SSO uses HMAC tickets (`POST /auth/satellite-sso-ticket`, `POST /api/auth/sso/exchange`) — good for launcher deep links, but not a substitute for one password registry.
-- Support chat (`SupportChatWidget` in `packages/satellite-kit`) expects a staff **bearer** token passed from each shell; satellites without a portable bearer cannot call `POST /v1/support/*` natively.
+- Support chat (`SupportChatWidget` in `packages/satellite-kit`) uses a same-origin BFF (`/api/support` or Finance `/cp`) with **httpOnly** staff sessions; the BFF runs `readSatelliteStaffSession` + `verifyStaffAccessSession` (rejects agency/buyer/guest JWT actor claims), mints CP tokens S2S, and overwrites `satellite` on conversation create from `configureSupportBff` / Finance `finance_core`.
 
 Owner-approved target: **one password registry**, **unified login UX**, **one session cookie standard per service**, **cross-system UUID** for every staff principal, **multi-org + holding** in a shared contract, **clean migration** (no long-lived compatibility shims), and **native Support** auth on the orchestrator user id.
 
@@ -181,7 +181,7 @@ Agency and buyer passwords may remain in Orchestrator portal account tables unti
 | **PR 2** | Orchestrator + `packages/satellite-kit` + `@era/contracts` | Shared login component, S2S verify, multi-org switch contract, `era_orchestrator_session`, BFF support bearer |
 | **PR 3** | `era-finance-core` | `era_finance_session` httpOnly; remove `cp-handoff` / `sessionStorage` tokens; multi-org/holding e2e |
 | **PR 4** | Ten industry satellites + `era-bank` | UUID migration, `era_<service>_session` enforcement, shared `/login`, jest + e2e |
-| **PR 5** | Support + Gemini | Native support on all eleven shells; per-satellite Gemini overrides |
+| **PR 5** | Support + Gemini | Native support on eleven staff shells; kit `support/bff-bindings`, live staff session gate, Express `/api/support/*path`; per-satellite Gemini overrides on Orchestrator |
 
 ## Consequences
 

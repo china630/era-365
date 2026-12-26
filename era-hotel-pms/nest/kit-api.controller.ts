@@ -1,3 +1,4 @@
+import "./support-bff-config";
 import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { readBillingStatusFrom } from "@era/satellite-kit/billing/status-route";

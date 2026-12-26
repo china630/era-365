@@ -11,6 +11,13 @@ describe("unified auth support staff BFF (static contract)", () => {
       fs.readFileSync(path.join(repo, "packages/satellite-kit/package.json"), "utf8"),
     );
     assert.ok(pkg.exports["./support/bff-route"]);
+    assert.ok(pkg.exports["./support/bff-bindings"]);
+    const bindings = fs.readFileSync(
+      path.join(repo, "packages/satellite-kit/src/support/support-bff-bindings.ts"),
+      "utf8",
+    );
+    assert.match(bindings, /SUPPORT_BFF_EXPRESS_MOUNT_PATH/);
+    assert.match(bindings, /\/api\/support\/\*path/);
     const defaults = fs.readFileSync(
       path.join(repo, "packages/satellite-kit/src/ui/support-chat-defaults.ts"),
       "utf8",
@@ -41,6 +48,9 @@ describe("unified auth support staff BFF (static contract)", () => {
   it("industry kit routes register support BFF", () => {
     const crm = fs.readFileSync(path.join(repo, "era-crm/nest/kit-routes.ts"), "utf8");
     assert.match(crm, /registerExpressSupportBff/);
+    assert.match(crm, /support-bff-config/);
+    const crmCfg = fs.readFileSync(path.join(repo, "era-crm/nest/support-bff-config.ts"), "utf8");
+    assert.match(crmCfg, /industry_crm/);
     const hotel = fs.readFileSync(
       path.join(repo, "era-hotel-pms/nest/kit-api.controller.ts"),
       "utf8",

@@ -136,6 +136,8 @@ export { useControlPlaneSubscription, type ControlPlaneQuotaSnapshot } from "./u
 export { useSatelliteOpsSession, type SatelliteOpsSession } from "./use-satellite-ops-session";
 export {
   OPS_NAV_PROFILE_REFRESH_EVENT,
+  OPS_NAV_ORGANIZATION_CHANGED_EVENT,
+  dispatchOpsOrganizationChanged,
   opsNavProfileFromMe,
   opsNavRowGated,
   opsNavRowVisible,

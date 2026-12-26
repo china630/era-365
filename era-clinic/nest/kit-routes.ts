@@ -1,3 +1,4 @@
+import "./support-bff-config";
 import type { Request as ExpressRequest, Response as ExpressResponse } from "express";
 import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import {

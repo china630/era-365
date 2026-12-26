@@ -2,7 +2,10 @@
 
 import { Headphones } from "lucide-react";
 import { useEffect, useState } from "react";
-import { OPS_NAV_PROFILE_REFRESH_EVENT } from "./use-ops-nav-profile";
+import {
+  OPS_NAV_ORGANIZATION_CHANGED_EVENT,
+  OPS_NAV_PROFILE_REFRESH_EVENT,
+} from "./use-ops-nav-profile";
 
 export type SupportChatWidgetProps = {
   apiBase?: string | null;
@@ -116,7 +119,11 @@ export function SupportChatWidget({
       setError(false);
     };
     window.addEventListener(OPS_NAV_PROFILE_REFRESH_EVENT, reset);
-    return () => window.removeEventListener(OPS_NAV_PROFILE_REFRESH_EVENT, reset);
+    window.addEventListener(OPS_NAV_ORGANIZATION_CHANGED_EVENT, reset);
+    return () => {
+      window.removeEventListener(OPS_NAV_PROFILE_REFRESH_EVENT, reset);
+      window.removeEventListener(OPS_NAV_ORGANIZATION_CHANGED_EVENT, reset);
+    };
   }, []);
 
   useEffect(() => {
