@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | PR #229 Acceptance Standard closeout (post-merge #227): COVERAGE `CRM-AI-01`/`UNIFIED-AUTH-01` actors jest **291**; IM AC-CRM-AI-GUARD + AC-CRM-AUTH-UNIFIED 🟡; PRM/Sprint sync; `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-26 | PR #229 merge `origin/master` (`7c8a89433` PR #227 unified auth): changelog conflict only; CRM-AI-01 enforce + UNIFIED-AUTH-01 COVERAGE retained. AC 🟡. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-26 | CRM PR #7 review fix: enforce `draft_only` distinguishes allowed vs blocked staff drafts; `crm-llm-assist-draft.spec.ts`; payment/discount/PII/outbound-fault regressions; COVERAGE note. AC-CRM-AI-GUARD 🟡. `check:acceptance:strict` PASS. |
 | 2026-12-26 | CRM PR #7 (ADR 17.7): `llm_assist` guardrails default **`enforce`** + **`draft_only`**; fail-closed draft on violations/pipeline faults; `crm-guardrails-failopen.spec.ts`; COVERAGE/IM/PRM/Sprint; AC-CRM-AI-GUARD 🟡. No gate/sell/`crm.yaml`. `check:acceptance:strict`. `era-readiness-matrix` N/A. |
