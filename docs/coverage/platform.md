@@ -12,6 +12,14 @@ Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_
 
 ---
 
+## Shared AI guardrails library (`@era/ai-guardrails`)
+
+| ID | Capability | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-------|----------|----------|------------|--------|---------|
+| PLAT-AI-GUARD-01 | Five-layer AI guardrails package (`packages/ai-guardrails`): input/external/routing/action/output, `shadow`/`enforce`, PII+Presidio adapters, unit negatives | — | — | — | — | HEADLESS | **2026-12-26** PR #219 — library + jest (131 tests: `pre-merge-audit.spec.ts`, `promise-check.spec.ts`, `recipient.spec.ts`, passport/`pii.spec.ts`). Live-probe regressions (Cyrillic promises, dialog recipient, passport filler words). Not wired into `era-orchestrator` support or `era-crm` yet (ADR PR #3 / #6–#7). AC-PLAT-AI-GUARD 🟡 out of BE rollup. No UAT-SMOKE. Does not change CP-SUPPORT-01 API status. Presidio container rollout separate (DevOps). |
+
+---
+
 ## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
 
 | ID | Capability | OpsUI | SatAdmin | Status | Blocker |
