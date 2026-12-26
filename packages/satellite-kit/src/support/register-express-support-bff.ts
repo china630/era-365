@@ -10,11 +10,14 @@ type ExpressRequest = {
 
 type ExpressResponse = unknown;
 
+type ExpressMount = (
+  path: string,
+  handler: (req: ExpressRequest, res: ExpressResponse) => void | Promise<void>,
+) => void;
+
 type ExpressApp = {
-  all: (
-    path: string,
-    handler: (req: ExpressRequest, res: ExpressResponse) => void | Promise<void>,
-  ) => void;
+  get: ExpressMount;
+  post: ExpressMount;
 };
 
 type Bridge = {
@@ -46,9 +49,9 @@ function webRequest(httpReq: ExpressRequest): Request {
   return new Request(url, init);
 }
 
-/** Mount `ALL /api/support/*` on an Express app (industry satellite kit routes). */
+/** Mount `GET`+`POST /api/support/*` on an Express app (industry satellite kit routes). */
 export function registerExpressSupportBff(http: ExpressApp, bridge: Bridge): void {
-  http.all("/api/support/*", async (httpReq: ExpressRequest, httpRes: ExpressResponse) => {
+  const handler = async (httpReq: ExpressRequest, httpRes: ExpressResponse) => {
     try {
       const web = await bridge.runWithNestHttp(httpReq, async () =>
         bridge.runWithStaffTenantIfPresent(httpReq, async () =>
@@ -59,5 +62,7 @@ export function registerExpressSupportBff(http: ExpressApp, bridge: Bridge): voi
     } catch (err) {
       await bridge.sendRouteError(httpRes, err);
     }
-  });
+  };
+  http.get("/api/support/*", handler);
+  http.post("/api/support/*", handler);
 }

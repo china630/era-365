@@ -1,5 +1,5 @@
 import type { Request as ExpressRequest, Response as ExpressResponse } from "express";
-import { All, Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
+import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import {
   createOrganizationBindHandlers,
   createRuntimeConfigHandlers,
@@ -56,10 +56,16 @@ export class ClinicKitController {
     return this.send(req, res, () => readBillingStatusFrom(expressKitHeaders(req)));
   }
 
-  @All("api/support/*")
+  @Get("api/support/*")
   @HttpCode(200)
-  supportBff(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
-    return this.send(req, res, () => supportBffKitResultFromExpress(req));
+  supportBffGet(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
+    return this.supportBffSend(req, res);
+  }
+
+  @Post("api/support/*")
+  @HttpCode(200)
+  supportBffPost(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
+    return this.supportBffSend(req, res);
   }
 
   @Get("api/internal/v1/runtime-config")
@@ -84,6 +90,10 @@ export class ClinicKitController {
   @HttpCode(200)
   bindPostRoute(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
     return this.send(req, res, () => bindWrite(req));
+  }
+
+  private supportBffSend(req: ExpressRequest, res: ExpressResponse) {
+    return this.send(req, res, () => supportBffKitResultFromExpress(req));
   }
 
   private async send(

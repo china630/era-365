@@ -1,4 +1,4 @@
-import { All, Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
+import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { readBillingStatusFrom } from "@era/satellite-kit/billing/status-route";
 import { supportBffKitResultFromExpress } from "@era/satellite-kit/support/register-express-support-bff";
@@ -42,10 +42,16 @@ export class KitApiController {
     return send(req, res, () => readBillingStatusFrom(expressKitHeaders(req)));
   }
 
-  @All("api/support/*")
+  @Get("api/support/*")
   @HttpCode(200)
-  supportBff(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
-    return send(req, res, () => supportBffKitResultFromExpress(req));
+  supportBffGet(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    return supportBffSend(req, res);
+  }
+
+  @Post("api/support/*")
+  @HttpCode(200)
+  supportBffPost(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    return supportBffSend(req, res);
   }
 
   @Get("api/internal/v1/runtime-config")
@@ -71,6 +77,10 @@ export class KitApiController {
   bindPost(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     return send(req, res, () => organizationBind.writeFrom(expressKitHeaders(req), req.body));
   }
+}
+
+function supportBffSend(req: Request, res: Response) {
+  return send(req, res, () => supportBffKitResultFromExpress(req));
 }
 
 async function send(httpReq: Request, httpRes: Response, run: () => Promise<KitHttpResult>) {
