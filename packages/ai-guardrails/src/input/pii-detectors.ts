@@ -33,8 +33,19 @@ const CVV = /\b(?:CVV|CVC)\s*[:\s]?\s*\d{3,4}\b/gi;
 const FIN_CTX = /(?:^|[^\p{L}\p{N}])(FIN|FİN|fin|şəxsiyyət|фин)(?:$|[^\p{L}\p{N}])/iu;
 const FIN_TOKEN =
   /(?:^|[^\p{L}\p{N}])([ABCDEFGHJKLMNPQRSTUVWXYZ0-9]{7})(?:$|[^\p{L}\p{N}])/gu;
-const PASSPORT_LABEL =
-  /(?:^|[^\p{L}\p{N}])(паспорт|pasport|passport)\s*:?\s*([A-Z0-9]{6,12})/giu;
+/** Passport id must include a digit (avoids matching the English word "number"). */
+const PASSPORT_NUMBER = "[A-Z0-9]*\\d[A-Z0-9]{4,10}";
+const PASSPORT_SKIP =
+  "(?:[\\s,]+(?:number|no|№|серия|номер|паспорта|seriya|nomera?|nomer))?";
+const PASSPORT_LABEL = new RegExp(
+  `(?:^|[^\\p{L}\\p{N}])` +
+    `(?:серия\\s+паспорта|(?:паспорт|pasport|passport))` +
+    `(?:${PASSPORT_SKIP})*` +
+    `[\\s,:№#-]*` +
+    `(${PASSPORT_NUMBER})` +
+    `(?=$|[^\\p{L}\\p{N}])`,
+  "giu",
+);
 const VOEN_CTX = /(?:^|[^\p{L}\p{N}])(VÖEN|VOEN|İNN|ИНН)(?:$|[^\p{L}\p{N}])/iu;
 const VOEN_NUM = /\b\d{10}\b/g;
 const IBAN_AZ = /\bAZ\d{2}[A-Z]{4}[A-Z0-9]{20}\b/gi;
@@ -150,7 +161,8 @@ export function detectPiiSpans(text: string, enabledProfile: Set<string>): PiiSp
   }
   if (enabledProfile.has("passport")) {
     for (const m of text.matchAll(PASSPORT_LABEL)) {
-      const raw = m[2];
+      const raw = m[1];
+      if (!raw) continue;
       const start = (m.index ?? 0) + m[0].lastIndexOf(raw);
       spans.push({ kind: "PASSPORT", start, end: start + raw.length, raw });
     }

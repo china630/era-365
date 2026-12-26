@@ -11,7 +11,7 @@ The control plane already owns identity, audit, notifications, `SystemConfig`, a
 
 ## Decision
 
-1. **One control-plane module.** Conversations, messages, tracker items, item links, and hourly reports live in the orchestrator database (`era-orchestrator/apps/api/src/support/`). Satellites do not store support rows. They mount `SupportChatWidget` from `EraAppShellLayout` and call `POST /v1/support/*` with the staff bearer token when a base URL is configured.
+1. **One control-plane module.** Conversations, messages, tracker items, item links, and hourly reports live in the orchestrator database (`era-orchestrator/apps/api/src/support/`). Satellites do not store support rows. They mount `SupportChatWidget` from `EraAppHeader` / `EraAppRouteShell` and call `POST /v1/support/*` with the staff bearer token when a base URL is configured.
 
 2. **Channels.** `IN_APP`, `WHATSAPP`, and `TELEGRAM`. In-app threads are created by the signed-in user and stay scoped to that user and `organizationId`. WhatsApp and Telegram webhooks are public only after a signature or secret-token check. The verify material is read from `EraManagedSecret` (`SUPPORT_WHATSAPP_APP_SECRET`, `SUPPORT_WHATSAPP_VERIFY_TOKEN`, `SUPPORT_TELEGRAM_WEBHOOK_SECRET`) and, for those channel names only, from `SystemConfig` when the value is a plain string. Until that material exists, the webhook acknowledges and drops the payload. It does not create a conversation. Outbound replies use an adapter: in-app is stored for the widget; WhatsApp and Telegram stay `unconfigured` or `mock` until `support.channels.live` is true and credentials are present. The MVP does not ship a production provider call by default.
 
@@ -25,7 +25,7 @@ The control plane already owns identity, audit, notifications, `SystemConfig`, a
 
 7. **Hourly report.** `@nestjs/schedule` runs at minute 0 in `Asia/Baku`. The job aggregates the open hour, refreshes impact (`severity weight × report count × organization count`), and upserts `support_hourly_reports`. Super-admins can run the same job from `POST /v1/support/admin/reports/generate`. The platform console page `/support` lists conversations, items, and reports.
 
-8. **Shell.** The widget is a bottom-right button. The panel is `role="region"`, not a full-screen `role="dialog"`, and it is closed on mount. `EraAppHeader` is unchanged.
+8. **Shell.** The launcher sits in `EraAppHeader` immediately left of the notification bell (`support` slot before `notifications`). The panel is anchored under the header control (top-right popover), uses `data-era-support-panel`, is not a full-screen `role="dialog"`, and is closed on mount. `EraAppShellLayout` does not render a floating corner control.
 
 ## Risks
 

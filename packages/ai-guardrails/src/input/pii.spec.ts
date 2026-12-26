@@ -48,4 +48,22 @@ describe("layer 1 PII redaction", () => {
     expect(luhnOk("4242424242424242")).toBe(true);
     expect(luhnOk("1234567890123456")).toBe(false);
   });
+
+  const passportSamples = [
+    { label: "English number keyword", text: "passport number C01234567", id: "C01234567" },
+    { label: "Cyrillic №", text: "паспорт № AA1234567", id: "AA1234567" },
+    { label: "серия паспорта", text: "серия паспорта AA1234567", id: "AA1234567" },
+    { label: "comma after label", text: "мой паспорт, AA1234567", id: "AA1234567" },
+  ];
+
+  it.each(passportSamples)("masks passport ($label)", ({ text, id }) => {
+    const masked = maskPii(text, ["passport"], "model").text;
+    expect(masked).not.toContain(id);
+  });
+
+  it("does not treat the word number as passport id", () => {
+    const masked = maskPii("passport number C01234567", ["passport"], "model").text;
+    expect(masked).toMatch(/number/i);
+    expect(masked).not.toContain("C01234567");
+  });
 });

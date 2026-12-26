@@ -252,13 +252,16 @@ Authenticated satellite routes use **`EraAppRouteShell`** / **`EraAppShellLayout
 
 ### Header — right cluster (left → right)
 
+Contract order: **status → plan → language → support → bell → organization → profile** (`EraAppHeader` DOM: `tierBar`, `locale`, `support`, `notifications`, `organization`, `profile`).
+
 | Order | Element | Finance | Satellites |
 |-------|---------|---------|------------|
-| 1 | Locale | `LanguageSwitcher` / `SatelliteHeaderLocale` | **`SatelliteHeaderLocale`** — buttons **AZ**, **RU**, **EN** |
-| 2 | Organization | **`OrgSwitcher`** dropdown (holdings, switch org) | **Static label** (`HeaderOrganization variant="label"`) from platform session |
-| 3 | Notifications | `InAppNotificationBell` | `SatelliteNotificationBell` |
-| 4 | Profile menu | Avatar icon → Profile, Settings, Logout | `HeaderProfileMenu` (avatar only in bar) |
-| 5 | Tier usage | `HeaderTierUsageBar` (quota % bars) | `useControlPlaneSubscription` or app snapshot; hidden without org |
+| 1 | Status / plan | `FinanceHeaderStatus` + subscription strip | App tier snapshot in `tierBar` |
+| 2 | Locale | `LanguageSwitcher` / `SatelliteHeaderLocale` | **`SatelliteHeaderLocale`** — buttons **AZ**, **RU**, **EN** |
+| 3 | Support | `SupportChatWidget` | **`SupportChatWidget`** (`EraAppRouteShell` by default) |
+| 4 | Notifications | `InAppNotificationBell` | `SatelliteNotificationBell` |
+| 5 | Organization | **`OrgSwitcher`** dropdown (holdings, switch org) | **Static label** (`HeaderOrganization variant="label"`) from platform session |
+| 6 | Profile menu | Avatar icon → Profile, Settings, Logout | `HeaderProfileMenu` (avatar only in bar) |
 
 Kit exports: `EraAppHeader`, `EraAppSidebar`, `EraAppShellLayout`, `EraAppRouteShell`, `HeaderProfileMenu`, `HeaderOrganization`, `HeaderTierUsageBar`, `useControlPlaneSubscription`. Details: [`UI_PLAYBOOK_SATELLITES.md`](docs/UI_PLAYBOOK_SATELLITES.md).
 

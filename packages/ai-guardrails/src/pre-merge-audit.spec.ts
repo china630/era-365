@@ -204,6 +204,31 @@ describe("pre-merge audit gaps", () => {
     expect(res.decision.reasons).toContain("RECIPIENT_NOT_IN_DIALOG");
   });
 
+  it("blocks spoofed targetId matching fake recipientId", () => {
+    const config = defaultGuardrailsConfig({
+      mode: "enforce",
+      actions: { allowlist: ["message_send"] },
+      routing: { sendMode: { default: "auto_send" } },
+    });
+    const res = guardAction(
+      crmCtx,
+      {
+        actionType: "message_send",
+        targetId: "other-lead",
+        params: { recipientId: "other-lead" },
+      },
+      config,
+      emptyState,
+    );
+    expect(res.decision.verdict).toBe("BLOCK");
+    expect(res.decision.reasons).toContain("RECIPIENT_NOT_IN_DIALOG");
+  });
+
+  it("masks passport number English keyword form", () => {
+    const masked = maskPii("passport number C01234567", ["passport"], "model").text;
+    expect(masked).not.toContain("C01234567");
+  });
+
   it("enforces RBAC for CUSTOMER actors", () => {
     const config = defaultGuardrailsConfig({
       mode: "enforce",

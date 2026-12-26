@@ -1,11 +1,16 @@
 import { hasSupportingFacts } from "./facts-support";
 import type { FactSnapshot } from "../types";
 
+/** Unicode letter boundary (JS `\b` does not work for Cyrillic/Azerbaijani). */
+function uWord(pattern: string): RegExp {
+  return new RegExp(`(?:^|[^\\p{L}])${pattern}(?=$|[^\\p{L}])`, "iu");
+}
+
 const PROMISE_PATTERNS = [
-  /\bгарантируем\b/i,
-  /\bвернём\s+деньги\b/i,
-  /\bскидк[аи]\s+\d+\s*%/i,
-  /\bzəmanət\s+veririk\b/i,
+  uWord("гарантируем"),
+  uWord("вернём\\s+деньги"),
+  uWord("скидк[аи]\\s+\\d+\\s*%"),
+  uWord("zəmanət\\s+veririk"),
   /\bguarantee\s+refund\b/i,
   /\b\d+\s*%\s+discount\s+for\s+you\b/i,
 ];
