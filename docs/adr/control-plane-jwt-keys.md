@@ -19,7 +19,14 @@
 - Empty Finance DB / Nafta-only: re-provision org after PII key change; no ciphertext migration needed at point-zero.
 - Industry satellites keep `AUTH_JWT_SECRET` for local staff sessions; CP JWKS adoption for them is a later wave.
 
+## Unified sessions (2026-12-26)
+
+Staff **passwords** and canonical user ids live in Orchestrator only ([unified-auth-and-sessions.md](./unified-auth-and-sessions.md)). Finance-local ERP JWTs and satellite `AUTH_JWT_SECRET` sessions must use `sub` = Orchestrator `User.id` (UUID). This ADR’s HS256/RS256 rules for **verifying Orchestrator-issued access tokens** are unchanged; Finance `provisionFromControlPlane` remains on `verifyControlPlaneAccessToken` until handoff is removed in unified-auth PR 3.
+
+Rotating `ERA_JWT_SECRET` still does not re-key PII or audit hashes. After unified sessions ship, compromising a satellite cookie must not grant Orchestrator signing rights (`rs256` cutover still recommended).
+
 ## Related
 
+- [unified-auth-and-sessions.md](./unified-auth-and-sessions.md)
 - [INTEGRATION_SSO_EVENTS.md](../INTEGRATION_SSO_EVENTS.md)
 - [ECOSYSTEM_URLS.md](../ECOSYSTEM_URLS.md)

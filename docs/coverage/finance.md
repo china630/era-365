@@ -6,6 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | `era_finance_session` + retire cp-handoff / `erafinance_access_token` | [ADR](../adr/unified-auth-and-sessions.md) | PR 3 | Y `/login` + legacy handoff | — | Y | — | BLOCKED | ADR accepted PR1 |
 | FIN-CIT-01 | Natural person via MDM (HR/CP) | TZ §28.2 | Y | — | Y | Y | — | SHIPPED | — |
 | FIN-HR-MDM-01 | Employee payroll mirror + MDM person read-through | ADR | Y | — | Y | Y | — | SHIPPED | Plan D — no local FIN/name |
 | FIN-HR-AL-01 | Aktiv list report (JSON + Excel) MDM ops-profile read-through | TZ | Y | Y `/employees` export | Y | Y | — | API | WS1 restore; full PersonHrProfile batch deferred |

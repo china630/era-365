@@ -38,3 +38,9 @@ Update **this** file when a crm capability changes. Index: [`docs/COVERAGE_MATRI
 | CRM-RPT-01 | Funnel reports | Doc Y · OpsUI Y `/reports` · SatAdmin — · OrgOwner Y (read) · SuperAdmin — | API | History + dwell + first response; optional `pipelineId` filter; zero-state bar + goals DatePicker (UI deepen 2026-11-30); Demo open — **not SHIPPED**. AC-CRM-RPT 🟡 |
 | CRM-SCOPE-01 | Record-level lead scope own/group/all | Doc Y · OpsUI Y · SatAdmin Y access · OrgOwner — · SuperAdmin — | API | List ownerId-intersect; LEADS_EXPORT≠all; orphans gated; task complete scoped; SSE RINGING scoped; UAT open — **not SHIPPED**. AC-CRM-SCOPE 🟡 |
 | CRM-ACT-01 | Lead activity timeline | Doc Y · OpsUI Y `/leads/[id]` timeline · SatAdmin — · OrgOwner — · SuperAdmin — | API | Writers (normalizer/stage/convert) + lead-card feed SCREEN; card actions toast via kit (second-pass); UAT open — not SHIPPED. AC-CRM-ACT 🟡 |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Local `/login`, `era_*_session`, Orchestrator UUID `sub` | [ADR](../adr/unified-auth-and-sessions.md) | BLOCKED | PR 2–5; PLATFORM-AUTH-UNIFIED in shared.md |

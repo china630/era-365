@@ -37,3 +37,9 @@ Update **this** file when a fnb capability changes. Index: [`docs/COVERAGE_MATRI
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | FNB-RBAC-01 | F&B role×permission matrix + custom roles (Variant A) | OpsUI nav by grant | SatAdmin `/admin/access` | API | UI class SCREEN; AC-FNB-RBAC 🟡; UAT open — not SHIPPED. Catalog v7: `admin:master_data` dropped. Audit, links, and limits are their own screens. Buffet cost and integration writes use the existing buffet and integration keys. A missing screen grant opens `/access-denied`; the session stays. PIN sessions still return to the floor. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Local `/login`, `era_*_session`, Orchestrator UUID `sub` | [ADR](../adr/unified-auth-and-sessions.md) | BLOCKED | PR 2–5; PLATFORM-AUTH-UNIFIED in shared.md |

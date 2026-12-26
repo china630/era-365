@@ -11,7 +11,15 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 **Related:** [READINESS_MATRIX.md](../READINESS_MATRIX.md) · [NAFTA_DOC_API_UI_AUDIT.md](../NAFTA_DOC_API_UI_AUDIT.md) · [UI_PLAYBOOK_SATELLITES.md](../UI_PLAYBOOK_SATELLITES.md) · [LOCAL_UAT_GAP_CHECKLIST.md](../LOCAL_UAT_GAP_CHECKLIST.md)
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-26
+
+---
+
+## Unified staff auth (cross-cutting)
+
+| ID | Capability | Doc | Notes |
+|----|------------|-----|-------|
+| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. Implementation PRs 2–5. Supersedes Finance handoff ADR. Per-satellite rows: `UNIFIED-AUTH-01` in each coverage file. |
 
 ---
 
