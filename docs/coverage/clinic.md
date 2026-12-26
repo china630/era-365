@@ -6,6 +6,7 @@ Update **this** file when a clinic capability changes. Index: [`docs/COVERAGE_MA
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_*_session` (Orchestrator UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | PR 2–5 (code) | Y `/login` today | — | Y SSO launcher | — | BLOCKED | ADR accepted PR1; see PLATFORM-AUTH-UNIFIED in shared.md |
 | CLI-GUEST-CARE-01 | Internal guest-care S2S (timetable/results/episodes) for hotel Care proxy | Y /api/internal/v1/guest-care/* service-token + org filter; published results only | — | — | — | — | API | Hotel proxy consumer; not guest UI; AC-CLI-GUEST-CARE 🟡; not SHIPPED |
 | CLI-01 | Practitioners ops catalog (specialty, slots) | PRD M2 | Y | — | Y `/admin/master-data` (Facility nav; bare URL = practitioners tab; `?tab=` sync) | — | — | SHIPPED | Ops edit only; hire via CP Workforce. Reception/admin (staffKind NONE) are not practitioner rows. Inactive staff hidden unless the list filter is on. |
 | CLI-WF-01 | Practitioner hire (CP workforce → provision) | ADR cp-core-workforce-hub | Y CP hire + STAFF_PROVISIONED | — | — | Y (payroll mirror optional) | — | SHIPPED | UAT: Workspace hire → clinic DOCTOR login |

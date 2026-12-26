@@ -6,6 +6,7 @@ Update **this** file when a hotel capability changes. Index: [`docs/COVERAGE_MAT
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_*_session` (Orchestrator UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | PR 2–5 (code) | Y `/login` today | — | Y SSO launcher | — | BLOCKED | ADR accepted PR1; see PLATFORM-AUTH-UNIFIED in shared.md |
 | HOT-MDM-01 | Guest create/edit MDM link + masked ops-profile | ADR | Y | Y GuestCardModal | Y | — | — | SHIPPED | UAT-SMOKE §2; link sends first/middle/last + ISO nationality (not OTHER collapse) |
 
 ## era-hotel-pms (highlights)

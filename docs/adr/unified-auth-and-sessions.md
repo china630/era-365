@@ -1,0 +1,200 @@
+# ADR: Unified auth and sessions (staff contour)
+
+**Status:** Accepted  
+**Date:** 2026-12-26  
+**Supersedes (in part):** [cp-finance-handoff.md](./cp-finance-handoff.md) (Finance JWT handoff and dual browser tokens)  
+**Related:** [control-plane-jwt-keys.md](./control-plane-jwt-keys.md) · [INTEGRATION_SSO_EVENTS.md](../INTEGRATION_SSO_EVENTS.md) · [cp-ai-support-center.md](./cp-ai-support-center.md) · [holdings-control-plane.md](./holdings-control-plane.md)
+
+## Context
+
+ERA 365 has one control plane (`era-orchestrator`) and eleven staff-facing applications that operators treat as one product: Orchestrator web, Finance ERP, and ten industry satellites (`INDUSTRY_SATELLITE_KEYS` in `era-orchestrator/apps/api/src/subscription/satellite-keys.constants.ts`).
+
+Today:
+
+- Passwords for platform staff live in multiple places (Orchestrator `User`, satellite-local `User` / `OpsUser`, Finance `User`, legacy `sso:no-password` rows).
+- Staff identity keys differ: Orchestrator and Finance use PostgreSQL UUID (`uuid_generate_v4()`); hotel uses Prisma `uuid()`; nine other satellites use `cuid()` for local staff rows.
+- Session transport differs: most satellites use httpOnly cookies via `AUTH_COOKIE_NAME` (kit default `era_session` when unset); Orchestrator web stores CP JWTs in `localStorage` (`era_orch_access_token` / `era_orch_refresh_token` per `era-orchestrator/apps/web/lib/orch-api.ts`); Finance web stores ERP JWT in `sessionStorage` / JS cookie `erafinance_access_token` and CP tokens in `erafinance_cp_*`, with `/auth/cp-handoff` one-time tickets ([cp-finance-handoff.md](./cp-finance-handoff.md)).
+- Industry SSO uses HMAC tickets (`POST /auth/satellite-sso-ticket`, `POST /api/auth/sso/exchange`) — good for launcher deep links, but not a substitute for one password registry.
+- Support chat (`SupportChatWidget` in `packages/satellite-kit`) expects a staff **bearer** token passed from each shell; satellites without a portable bearer cannot call `POST /v1/support/*` natively.
+
+Owner-approved target: **one password registry**, **unified login UX**, **one session cookie standard per service**, **cross-system UUID** for every staff principal, **multi-org + holding** in a shared contract, **clean migration** (no long-lived compatibility shims), and **native Support** auth on the orchestrator user id.
+
+## Decision
+
+### 1. Single user and password registry (1A)
+
+1. **Source of truth:** All **staff**, **accountant**, and **owner** credentials (email + password hash, lockout, password lifecycle flags) live **only** in Orchestrator `User` (`era-orchestrator/packages/database/prisma/schema.prisma`, `@id @db.Uuid`).
+2. **Cross-system id:** Every orchestrator staff user has one **`sub` UUID** reused everywhere. Satellite and Finance local tables store **operational** fields only (role, permissions, PIN, branch, display name cache) keyed by that UUID — not a second password SoR.
+3. **Eleven staff session services** (ten `INDUSTRY_SATELLITE_KEYS` + `finance_core`):
+
+| # | Product | Repo folder | `satelliteKey` | Local staff table (ops profile) |
+|---|---------|-------------|----------------|----------------------------------|
+| 1 | Finance ERP | `era-finance-core` | `finance_core` | `User` (@db.Uuid) — operational mirror, not password SoR after cutover |
+| 2 | Hotel PMS | `era-hotel-pms` | `industry_hotel_pms` | `User` (@default(uuid()) today; PK = Orch UUID after alignment) |
+| 3 | Clinic | `era-clinic` | `industry_clinic` | `User` (cuid today → UUID) |
+| 4 | F&B POS | `era-fnb-pos` | `industry_fnb_pos` | `User` (cuid → UUID) |
+| 5 | Retail POS | `era-retail-pos` | `industry_retail` | `User` (cuid → UUID) |
+| 6 | Logistics | `era-logistics` | `industry_logistics` | `User` (cuid → UUID) |
+| 7 | Construction | `era-construction` | `industry_construction` | `User` (cuid → UUID) |
+| 8 | CRM | `era-crm` | `industry_crm` | `User` (cuid → UUID) |
+| 9 | Auto service | `era-auto-service` | `industry_auto_service` | `User` (cuid → UUID) |
+| 10 | Wholesale | `era-wholesale` | `industry_wholesale` | `User` (cuid → UUID) |
+| 11 | Bank (ops satellite) | `era-bank` | `industry_banking` | `OpsUser` (cuid → UUID; no `User` model) |
+
+**Orchestrator web** (`era-orchestrator`, control plane) participates in the same cookie standard (`era_orchestrator_session`) but is not one of the eleven satellite/finance data-plane services.
+
+**Not staff eleven:** `era-bank-core` (headless engine), `era-bank-dbo` (customer channel), `era-data-hub`, `apps/era-lab-connector` — separate auth contours (see §6).
+
+4. **Provisioning:** Workforce hire / SSO / local login all resolve to the same Orchestrator `User.id`. Satellite `STAFF_PROVISIONED` and local rows link via `controlPlaneUserId` (new column name in PR 4; until then `cpEmploymentId` + email matching are bridge-only).
+
+### 2. Unified login forms (2B)
+
+#### 2.1 Orchestrator `/login`
+
+- Canonical platform entry: `https://app.era-365.online/login` (`era-orchestrator/apps/web/app/login/page.tsx`).
+- Performs Orchestrator `POST /auth/login` (`era-orchestrator/apps/api/src/auth/auth.controller.ts`).
+- After login, launcher SSO to satellites continues to use `POST /auth/satellite-sso-ticket` + `/sso/callback` → `POST /api/auth/sso/exchange` (unchanged contract, but session JWT `sub` must be Orchestrator UUID).
+
+#### 2.2 Local `/login` on every satellite and Finance
+
+- Each of the eleven apps exposes **`/login`** with one **shared** form component in `@era/satellite-kit/ui` (email, password, org selector when needed, i18n az/ru/en).
+- **Server path:** satellite/finance API verifies credentials **server-to-server** against Orchestrator (`POST /auth/login` or dedicated `POST /internal/v1/auth/verify-credentials` in PR 2), then mints a **local** httpOnly session JWT (existing `AUTH_JWT_SECRET` / org-scoped claims) and sets the service cookie (§3.1).
+- **Tablets/terminals** that cannot round-trip through Orchestrator UI use this local form (F&B PIN flow remains separate after password logout per existing kit rules).
+- **No** redirect of authed satellite staff to Orchestrator for day-to-day ops login except optional “Forgot password” deep link to Orchestrator settings (PR 2).
+
+### 3. Unified session, multi-org, and holdings (3A)
+
+#### 3.1 httpOnly cookie standard (eleven data-plane services + orchestrator web)
+
+**Rule:** Each app uses exactly one httpOnly staff session cookie named `era_<service>_session`. The bare name `era_session` is **forbidden** in production (kit default may remain only until PR 4 migration). Finance retires `erafinance_access_token` in `sessionStorage`, JS cookie, and CP handoff ticket ingress.
+
+| Service | Target cookie | Current default / notes |
+|---------|---------------|-------------------------|
+| Orchestrator web (CP) | `era_orchestrator_session` | `localStorage` `era_orch_*` → migrate to httpOnly BFF (PR 2) |
+| Finance web | `era_finance_session` | `erafinance_access_token` + `erafinance_cp_*` + `/auth/cp-handoff` |
+| Hotel PMS | `era_hotel_session` | Compose `HOTEL_AUTH_COOKIE_NAME`; code fallback `era_session` in `.env.example` |
+| Clinic | `era_clinic_session` | `era-clinic/.env.example` |
+| F&B POS | `era_fnb_session` | Compose; OpenAPI `fnb-pos-api-v1.yaml`; some tests say `era_fb_session` (alias removed at cutover) |
+| Retail POS | `era_retail_session` | `AUTH_COOKIE_NAME` unset → `era_session` |
+| Logistics | `era_logistics_session` | unset → `era_session` |
+| Construction | `era_construction_session` | unset → `era_session` |
+| CRM | `era_crm_session` | unset → `era_session` |
+| Auto service | `era_auto_service_session` | unset → `era_session` |
+| Wholesale | `era_wholesale_session` | unset → `era_session` |
+| Bank ops | `era_bank_session` | unset → `era_session`; staff model `OpsUser` |
+
+Cookie attributes (PR 2 contract): `HttpOnly`, `Secure` in production, `SameSite=Lax`, `Path=/`, domain per deployment host map in [ECOSYSTEM_URLS.md](../ECOSYSTEM_URLS.md).
+
+**Finance CP billing proxies:** After cutover, Finance web calls Orchestrator `/cp/*` using a **server-side** CP token exchange bound to the same staff session — not a second client-held CP access token in `sessionStorage`.
+
+#### 3.2 Shared auth session contract (`@era/contracts` + satellite-kit)
+
+Staff session JWT (all eleven) embeds at minimum:
+
+- `sub` — Orchestrator `User.id` (UUID string)
+- `email`
+- `organizationId` — active org UUID
+- `role` / `roles[]` / `isOwner` — satellite operational mapping
+- `financeRole` — when entitled (OWNER, ADMIN, ACCOUNTANT, …)
+- `permissions[]` — satellite catalog keys (Variant A, unchanged)
+- `sessionVersion` — orchestrator-driven invalidation (password reset / force change)
+
+**Multi-org:**
+
+- List memberships: Orchestrator `GET /memberships` (Bearer) — proxied from Finance when `ERA_CONTROL_PLANE_RBAC_PROXY=true`.
+- Switch org: `POST /auth/switch-organization` with `{ organizationId }` → new access token claims; each app re-issues its httpOnly cookie.
+- **Visibility:** UI lists **only** organizations the user belongs to. If exactly one org, hide the switcher. Holding consolidation does not imply access to child org ERP without membership.
+
+**Holdings:** Live permission for consolidated reporting uses Orchestrator `GET /internal/v1/holdings?userId=` / `GET /internal/v1/holdings/:id?userId=` ([holdings-control-plane.md](./holdings-control-plane.md)). Finance remains consumer only.
+
+### 4. Clean migration and tests (4A)
+
+#### 4.1 UUID migration (nine satellites + bank ops)
+
+**Already UUID-aligned:** Orchestrator `User`, Finance `User`, Hotel `User`.
+
+**Migrate local primary key to Orchestrator UUID:**
+
+| Repo | Staff model | Current `@id` | Tables referencing staff id (non-exhaustive; migrate all FKs) |
+|------|-------------|---------------|----------------------------------------------------------------|
+| `era-clinic` | `User` | cuid | `UserLogin`, `Practitioner.userId`, `SatelliteAuditLog.userId`, … |
+| `era-fnb-pos` | `User` | cuid | `SatelliteAuditLog`, workforce `StaffRoster` links, … |
+| `era-retail-pos` | `User` | cuid | `UserLogin`, `SatelliteAuditLog`, … |
+| `era-crm` | `User` | cuid | `Lead.ownerId`, `UserTelephonyExtension`, `UserGroupMember`, `SatelliteAuditLog`, … |
+| `era-wholesale` | `User` | cuid | `SatelliteAuditLog`, … |
+| `era-logistics` | `User` | cuid | `SatelliteAuditLog`, … |
+| `era-construction` | `User` | cuid | `SatelliteAuditLog`, … |
+| `era-auto-service` | `User` | cuid | `SatelliteAuditLog`, … |
+| `era-bank` | `OpsUser` | cuid | `OpsSession.opsUserId`, `OpsActionLog.opsUserId`, `SatelliteAuditLog.userId` |
+
+**DB migration plan (per satellite database):**
+
+1. **Backup:** pg_dump snapshot per DB; verify restore on staging.
+2. **Mapping table:** `_auth_user_id_map (old_id text PK, new_id uuid NOT NULL, orch_user_id uuid NOT NULL, migrated_at timestamptz)` populated from Orchestrator email + org employment join (scripted dry-run report, no silent auto-create in prod).
+3. **Dry-run:** SQL transaction rolled back; counts of orphan FKs, duplicate emails, mismatched org.
+4. **Maintenance window:** force logout all staff sessions (acceptable one-time).
+5. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
+6. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
+7. **Decommission:** drop `_auth_user_id_map` after sign-off.
+
+No dual-read of cuid + uuid in session JWTs after cutover.
+
+#### 4.2 Tests (required before SHIPPED)
+
+New e2e suite (PR 2–5, `e2e/unified-auth/`):
+
+| Scenario | Assert |
+|----------|--------|
+| Direct local login | Each satellite `/login` + Finance `/login` → httpOnly target cookie; API `GET /api/auth/me` returns Orch UUID `sub` |
+| Tablet login | F&B terminal password path uses local form + cookie (no Orchestrator UI hop) |
+| SSO from Orchestrator | Launcher ticket → `/sso/callback` → same `sub` as password login |
+| Finance multi-org | Two memberships → switcher visible; switch org updates `organizationId`; holding report only when `canViewReports` |
+| Visibility isolation | User A cannot list or switch to org B without membership |
+| Logout | Clears service cookie; refresh fails |
+| Support | Widget `POST /v1/support/conversations` with session-derived auth (§5) |
+
+### 5. Native support chat (5A)
+
+1. **Auth:** `POST /v1/support/*` (non-webhook) authenticates staff via the **unified Orchestrator UUID** in the staff session (BFF forwards `Authorization: Bearer` minted from httpOnly cookie or server session). `userId` + `organizationId` on `support_conversations` reference Orchestrator ids.
+2. **Remove** any satellite-side proxy tokens, `SUPPORT_TOKEN_SECRET`, or `actorExternalId` workaround introduced for pre-unified auth (none in master today; widgets use `accessToken` prop).
+3. **Gemini config:**
+   - **Default:** one platform `SUPPORT_GEMINI_API_KEY` in `era_managed_secrets` + `SystemConfig` `support.gemini.chat_model` / `support.gemini.synthesis_model` ([cp-ai-support-center.md](./cp-ai-support-center.md)).
+   - **Optional overrides:** `support.gemini.<satelliteKey>.api_key_secret` and/or `support.gemini.<satelliteKey>.chat_model` for per-vertical tuning (PR 5).
+
+### 6. Separate external user contours (isolated)
+
+These **must not** share staff cookies, staff UUIDs, or Support staff auth:
+
+| Contour | Entry | Session | SoR |
+|---------|-------|---------|-----|
+| Hotel agency portal | Orch `/agency/login` → hotel `/agency/*` | `era_agency_session` | `AgencyPortalAccount` |
+| Finance trade-credit buyer | Orch `/buyer/login` → Finance `/buyer` | `era_buyer_session` | `BuyerPortalAccount` |
+| Hotel guests / clients mobile | Guest app / portal tokens | device or portal token (not staff JWT) | hotel guest care APIs |
+
+Agency and buyer passwords may remain in Orchestrator portal account tables until a later ADR; they are **not** part of the eleven staff services.
+
+### 7. Rollout plan (PR chain)
+
+| PR | Scope | Outcome |
+|----|--------|---------|
+| **PR 1** (this document) | ADR + documentation chain | Accepted architecture; no runtime code |
+| **PR 2** | Orchestrator + `packages/satellite-kit` + `@era/contracts` | Shared login component, S2S verify, multi-org switch contract, `era_orchestrator_session`, BFF support bearer |
+| **PR 3** | `era-finance-core` | `era_finance_session` httpOnly; remove `cp-handoff` / `sessionStorage` tokens; multi-org/holding e2e |
+| **PR 4** | Ten industry satellites + `era-bank` | UUID migration, `era_<service>_session` enforcement, shared `/login`, jest + e2e |
+| **PR 5** | Support + Gemini | Native support on all eleven shells; per-satellite Gemini overrides |
+
+## Consequences
+
+- One password rotation and lockout policy for staff (Orchestrator).
+- JWT signing keys ADR ([control-plane-jwt-keys.md](./control-plane-jwt-keys.md)) still governs CP access tokens; Finance-local ERP JWT remains `ERA_JWT_SECRET` but `sub` is always the Orchestrator user UUID.
+- Rolling deploy requires coordinated logout; no infinite dual-token period.
+- Bank ops migration renames `OpsUser.id` but keeps branch-bound RBAC model.
+
+## References (code anchors)
+
+- Orchestrator login: `era-orchestrator/apps/api/src/auth/auth.service.ts` (`login`, `switchOrganization`)
+- Satellite SSO exchange: `packages/satellite-kit/src/auth/sso-exchange.ts` (`executeSatelliteSsoExchange`)
+- Finance session keys: `era-finance-core/apps/web/lib/session-keys.ts`
+- Finance handoff: `era-finance-core/apps/web` `/auth/cp-handoff`, `era-orchestrator/apps/web/lib/open-finance.ts`
+- Cookie helper: `packages/satellite-kit/src/auth/session.ts` (`authCookieName`)
+- Support widget: `packages/satellite-kit/src/ui/SupportChatWidget.tsx`

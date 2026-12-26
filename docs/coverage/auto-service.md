@@ -19,3 +19,9 @@ Update **this** file when a auto-service capability changes. Index: [`docs/COVER
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | AS-RBAC-01 | Auto role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (settings, access; cron stays on its secret) | OpsUI nav by grant | SatAdmin `/admin/access` (`STO_MANAGER`) | API | UI class SCREEN; ADR auto-domain-permissions-and-rbac; AC-AUT-RBAC 🟡; UAT-SMOKE AS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Work orders, appointments, vehicles, parts, tools, and the bay calendar split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Local `/login`, `era_*_session`, Orchestrator UUID `sub` | [ADR](../adr/unified-auth-and-sessions.md) | BLOCKED | PR 2–5; PLATFORM-AUTH-UNIFIED in shared.md |

@@ -1,5 +1,7 @@
 # Control plane SSO & satellite event bus
 
+**Unified staff auth (target):** [ADR unified-auth-and-sessions.md](./adr/unified-auth-and-sessions.md). All eleven data-plane staff services use httpOnly `era_<service>_session` (no bare `era_session` in production). Orchestrator web uses `era_orchestrator_session`. Password SoR is Orchestrator `User` (UUID `sub`) on every app. Local `/login` on each satellite and Finance verifies credentials at Orchestrator server-side; launcher SSO remains HMAC ticket → `POST /api/auth/sso/exchange`. Multi-org: `GET /memberships`, `POST /auth/switch-organization` with strict org visibility. Finance retires `/auth/cp-handoff`, `erafinance_access_token`, and client-held CP JWTs (supersedes [cp-finance-handoff.md](./adr/cp-finance-handoff.md)). External contours (`era_agency_session`, `era_buyer_session`, guest tokens) stay isolated.
+
 ## Public hub (Orchestrator web)
 
 Marketing and onboarding routes live on **Orchestrator web** (`NEXT_PUBLIC_ORCH_WEB_URL`, default `:3000`): `/login`, `/register`, `/register-org`, `/kafe`, `/pricing`, `/help`, `/terms`, `/partner`. Finance and satellites link out via `orchPublicHref()`; Finance `/pricing` and `/register*` redirect to Orch. Canonical FAQ: Orch `/help`. See [ECOSYSTEM_URLS.md](./ECOSYSTEM_URLS.md).
@@ -35,9 +37,9 @@ Marketing and onboarding routes live on **Orchestrator web** (`NEXT_PUBLIC_ORCH_
 - **Exchange:** Finance `POST /api/auth/buyer-sso/exchange` → cookie `era_buyer_session`. Must **not** map into Finance OWNER/ADMIN/ACCOUNTANT or wholesale sales roles.
 - **Scope:** Finance `/buyer/*` and buyer-scoped APIs only. UI entry: Orch `/buyer/login` → Finance launch URL.
 
-- **Issuer:** `era-orchestrator` (`POST /auth/login`, `POST /auth/token/refresh`, `POST /auth/sso/exchange`, `POST /auth/finance-handoff`)
+- **Issuer:** `era-orchestrator` (`POST /auth/login`, `POST /auth/token/refresh`, `POST /auth/sso/exchange`, `POST /auth/switch-organization`, `GET /memberships`; `POST /auth/finance-handoff` **legacy until unified-auth PR 3**)
 - **Consumer:** `era-finance-core` — `ControlPlaneAuthGuard` and `provisionFromControlPlane` both use `verifyControlPlaneAccessToken` (`ERA_JWT_SECRET` / JWKS, `iss`, `aud`)
-- **Handoff:** browser → Orchestrator one-time Redis ticket (`POST /auth/finance-handoff`) → Finance `/auth/cp-handoff` redeems at Orchestrator → stores **CP access + refresh** in `sessionStorage` (`erafinance_cp_*`) → `POST /auth/cp-provision` mints Finance-local session (`erafinance_access_token`). Legacy `?token=` only when CP access JWT is still valid (also stored as CP access for billing proxies).
+- **Session (target):** Finance staff cookie `era_finance_session` (httpOnly), `sub` = Orchestrator user UUID. **Legacy handoff (until PR 3):** browser → Orchestrator one-time Redis ticket (`POST /auth/finance-handoff`) → Finance `/auth/cp-handoff` redeems at Orchestrator → stores **CP access + refresh** in `sessionStorage` (`erafinance_cp_*`) → `POST /auth/cp-provision` mints Finance-local session (`erafinance_access_token`). Do not extend this path for new features.
 - **Super-admin:** handoff ticket falls back to the first Orchestrator membership when the JWT has no `organizationId`. Finance `cp-provision` for a normal owner **always** uses/provisions `claims.organizationId` (same UUID as Orchestrator). It must **not** attach the oldest Finance seed org. Super-admin without org may use the platform placeholder org. Fail closed if CP org provision fails. VÖEN is optional when provisioning from the control plane.
 - **Finance login form:** if the local user is missing or has `sso:no-password`, Finance verifies email+password at Orchestrator `POST /auth/login` and then runs the same `cp-provision` path as workspace Open. A local bcrypt password is used only when one is actually set. After ensuring `currencies.code=AZN` (`organizations_currency_fkey`), a missing Finance row for the CP org UUID is provisioned — never silently remapped to Nafta/demo.
 - **Dual browser tokens:** Finance ERP APIs use the Finance-local JWT. Control-plane proxies (`resolveApiUrl` → `/cp/v1/subscription`, billing, partner, …) use the CP JWT. A 401 from Orchestrator must **not** clear the Finance session or redirect to `/login` (soft-fail + optional `POST /cp/auth/token/refresh`).
@@ -125,9 +127,12 @@ Industry apps call **`executeSatelliteSsoExchange(body, prisma)`** from `package
 
 After `POST /api/auth/sso/exchange` on a satellite, session JWT includes:
 
+- `sub` — Orchestrator `User.id` (UUID; after unified-auth PR 4 local `User.id` matches this)
 - `role` — mapped satellite code (`BUSINESS_OWNER` or `SATELLITE_OPERATOR`)
 - `roles[]` — includes both when owner
 - `organizationId`, `isOwner`, `financeRole`
+
+Staff httpOnly cookie per app: `era_hotel_session`, `era_clinic_session`, `era_fnb_session`, `era_retail_session`, `era_logistics_session`, `era_construction_session`, `era_crm_session`, `era_auto_service_session`, `era_wholesale_session`, `era_bank_session` (set `AUTH_COOKIE_NAME` to these values; forbid bare `era_session` in production).
 
 Use `requireRole(session, 'BUSINESS_OWNER')` for executive routes (pilot: `era-retail-pos/app/executive`).
 

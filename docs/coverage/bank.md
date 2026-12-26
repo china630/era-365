@@ -6,6 +6,7 @@ Update **this** file when a bank capability changes. Index: [`docs/COVERAGE_MATR
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_*_session` (Orchestrator UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | PR 2–5 (code) | Y `/login` today | — | Y SSO launcher | — | BLOCKED | ADR accepted PR1; see PLATFORM-AUTH-UNIFIED in shared.md |
 | BANK-MDM-01 | CIF natural + UBO resolve | ADR D4 | Y | Y CIF modal | Y API | — | — | SHIPPED | — |
 | BANK-GL-01 | GL trial balance ops `/gl` | TZ | Y | Y `/gl` | — | Y exec | — | API | playbook 🟡 |
 | BANK-PAY-APPR-01 | Payment staff approve SoD | TZ | Y | Y queue + list SoD + reject reason | — | — | — | API | PENDING_APPROVAL; live rails STUB |
