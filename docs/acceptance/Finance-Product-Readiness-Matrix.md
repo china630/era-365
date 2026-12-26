@@ -10,7 +10,11 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-10 page column):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `/admin/links` uses the shared column. No new screen. Rollup stays Demo ❌. `finance.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-26 unified staff auth PR3 audit):** Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. SSO/token hardening (BFF exchange route, safe `session_version` migration, CP mint S2S) — no SHOW / Pilot flip. Rollup stays Demo ❌. `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 unified staff auth PR3):** `/login` + `/sso/callback` SCREEN (httpOnly BFF; no JS JWT). AC-FIN-AUTH-UNIFIED 🟡 out of BE rollup.
+
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `/admin/links` uses the shared column. No new screen. Rollup stays Demo ❌. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 encrypted store):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays Demo ❌. No new finance screen. Production does not read the five finance-held managed names from env. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
@@ -74,6 +78,7 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
+| Staff login + launcher SSO | `/login` (`StaffLoginForm` → BFF), `/sso/callback` | 🟡 — SCREEN; AC-FIN-AUTH-UNIFIED 🟡; cp-handoff retired; not SHOW without UAT-SMOKE multi-org |
 | GL / invoices / adjustments | `/chart-of-accounts`, `/sales/invoices`, `/accounting/adjustments` | 🟡 — due dates render `дд.мм.гггг`; date fields use the finance calendar. Does not move Gate, UI 🟡, Demo ❌, Pilot, or edition |
 | List chrome | finance registries, report result tables, audit-history modal, `/hr/analytics` month grid | 🟡 — empty result keeps the header and one muted row (`FinanceEmptyTableRow`, or the day-grid caption). Warehouse filters that already reload sit in `EraListFilterBar`. Does not move Gate, Demo, Pilot, or Sell |
 | P&L and trial-balance profit proxy | `/reporting` sums `601` with `601.*` (AC-FIN-DAY) | 🟡 — same reports; not a new SHOW |

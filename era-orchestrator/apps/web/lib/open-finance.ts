@@ -1,5 +1,8 @@
 import { financeWebUrl } from "@era/satellite-kit/platform/industry-modules";
-import type { SatelliteSsoTicket } from "@era/satellite-kit/auth/sso-launch";
+import {
+  buildSatelliteSsoLaunchUrlFromTicket,
+  type SatelliteSsoTicket,
+} from "@era/satellite-kit/auth/sso-launch";
 import { ensureOrchSession, orchFetch } from "./orch-api";
 
 /**
@@ -62,9 +65,10 @@ export function isSafeFinanceHandoffNextPath(nextPath: string): boolean {
   return SAFE_RELATIVE_PATH.test(nextPath);
 }
 
-/** One-time ticket handoff only — no client-held CP JWT in query strings. */
+/** HMAC satellite SSO launch — no CP handoff tickets or client-held JWTs. */
 export async function buildFinanceHandoffUrl(
   nextPath?: string,
+  organizationId?: string,
 ): Promise<FinanceHandoffResult> {
   const base = financeWebUrl();
   if (!base) return { ok: false, reason: "finance_unavailable" };
@@ -73,26 +77,28 @@ export async function buildFinanceHandoffUrl(
     return { ok: false, reason: "needs_relogin" };
   }
 
-  const url = new URL("/auth/cp-handoff", base.replace(/\/$/, ""));
-  if (nextPath && isSafeFinanceHandoffNextPath(nextPath)) {
-    url.searchParams.set("next", nextPath);
-  }
   try {
-    const res = await orchFetch("/auth/finance-handoff", {
+    const ticketRes = await orchFetch("/auth/satellite-sso-ticket", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        organizationId ? { organizationId } : {},
+      ),
     });
-    if (res.ok) {
-      const data = (await res.json()) as { ticket?: string };
-      if (data.ticket) {
-        url.searchParams.set("ticket", data.ticket);
-        return { ok: true, url: url.toString() };
-      }
-      return { ok: false, reason: "handoff_failed" };
-    }
-    if (res.status === 401) {
+    if (ticketRes.status === 401) {
       return { ok: false, reason: "needs_relogin" };
     }
-    return { ok: false, reason: "handoff_failed" };
+    if (!ticketRes.ok) {
+      return { ok: false, reason: "handoff_failed" };
+    }
+    const ticket = (await ticketRes.json()) as SatelliteSsoTicket;
+    let url = buildSatelliteSsoLaunchUrlFromTicket(base.replace(/\/$/, ""), ticket);
+    if (nextPath && isSafeFinanceHandoffNextPath(nextPath)) {
+      const parsed = new URL(url);
+      parsed.searchParams.set("next", nextPath);
+      url = parsed.toString();
+    }
+    return { ok: true, url };
   } catch {
     return { ok: false, reason: "handoff_failed" };
   }

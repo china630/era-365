@@ -34,6 +34,13 @@ import { SwitchOrgDto } from "./dto/switch-org.dto";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import type { AuthUser } from "./types/auth-user";
 import { ControlPlaneClient } from "../control-plane/control-plane.client";
+import {
+  FINANCE_STAFF_REFRESH_COOKIE,
+  clearFinanceStaffSessionCookies,
+  setFinanceCpProxyCookies,
+  setFinanceStaffSessionCookies,
+  stripStaffTokensFromLoginBody,
+} from "./auth-staff-cookies";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -91,40 +98,54 @@ export class AuthController {
     return body;
   }
 
+  private applyStaffSessionCookies(
+    res: Response,
+    out: {
+      accessToken: string;
+      refreshToken: string;
+      cpAccessToken?: string;
+      cpRefreshToken?: string;
+    },
+  ): void {
+    setFinanceStaffSessionCookies(res, {
+      accessToken: out.accessToken,
+      refreshToken: out.refreshToken,
+    });
+    if (out.cpAccessToken) {
+      setFinanceCpProxyCookies(res, {
+        accessToken: out.cpAccessToken,
+        refreshToken: out.cpRefreshToken,
+      });
+    }
+  }
+
   @Public()
   @Throttle({ default: { limit: 40, ttl: 60_000 } })
   @Post("login")
-  @ApiOperation({ summary: "Вход, access token в теле, refresh в HttpOnly cookie" })
+  @ApiOperation({
+    summary:
+      "Unified staff login (Orchestrator credentials). Session JWT in httpOnly era_finance_session; no tokens in JSON.",
+  })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
     const out = await this.auth.login(dto);
-    this.auth.setRefreshCookie(res, out.refreshToken);
-    const { refreshToken: _r, ...body } = out;
-    return body;
+    this.applyStaffSessionCookies(res, out);
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @Public()
   @Throttle({ default: { limit: 40, ttl: 60_000 } })
-  @Post("cp-provision")
-  @ApiOperation({
-    summary:
-      "Control-plane SSO ingress: mint a Finance-local session from an Orchestrator access token (provisions local user + org)",
-  })
-  async cpProvision(
-    @Headers("authorization") authorization: string | undefined,
+  @Post("sso/exchange")
+  @ApiOperation({ summary: "Launcher SSO ingress (HMAC ticket → Finance staff session)" })
+  async staffSsoExchange(
+    @Body() body: Record<string, unknown>,
     @Res({ passthrough: true }) res: Response,
   ) {
-    try {
-      const out = await this.auth.provisionFromControlPlane(authorization);
-      this.auth.setRefreshCookie(res, out.refreshToken);
-      const { refreshToken: _r, ...body } = out;
-      return body;
-    } catch (e) {
-      if (e instanceof HttpException) throw e;
-      throw new BadRequestException("Cannot open Finance session");
-    }
+    const out = await this.auth.exchangeStaffSso(body);
+    this.applyStaffSessionCookies(res, out);
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @Public()
@@ -172,11 +193,12 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const token = req.cookies?.refresh_token as string | undefined;
+    const token =
+      (req.cookies?.[FINANCE_STAFF_REFRESH_COOKIE] as string | undefined) ??
+      (req.cookies?.refresh_token as string | undefined);
     const out = await this.auth.refreshFromCookie(token);
-    this.auth.setRefreshCookie(res, out.refreshToken);
-    const { refreshToken: _r, ...body } = out;
-    return body;
+    this.applyStaffSessionCookies(res, out);
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -184,6 +206,7 @@ export class AuthController {
   @Post("logout")
   @ApiOperation({ summary: "Очистить refresh cookie (access можно отбросить на клиенте)" })
   logout(@Res({ passthrough: true }) res: Response) {
+    clearFinanceStaffSessionCookies(res);
     this.auth.clearRefreshCookie(res);
     return { ok: true };
   }
@@ -242,9 +265,8 @@ export class AuthController {
       dto.organizationId,
       authorization,
     );
-    this.auth.setRefreshCookie(res, out.refreshToken);
-    const { refreshToken: _r, ...body } = out;
-    return body;
+    this.applyStaffSessionCookies(res, out);
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @UseGuards(JwtAuthGuard)

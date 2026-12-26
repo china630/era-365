@@ -2,11 +2,18 @@
 
 Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
 
-## era-clinic (`CLI-*`)
-### MDM natural-person identity
+## Unified staff auth (era-finance-core)
+
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` + retire cp-handoff / `erafinance_access_token` | [ADR](../adr/unified-auth-and-sessions.md) | PR 3 | Y `/login` + legacy handoff | — | Y | — | BLOCKED | ADR accepted PR1 |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + web BFF `POST /api/auth/sso/exchange` + `/cp` proxy refresh (`fin-bff-session` 6 tests; `auth-staff-login` incl. `sessionVersion` refresh) | Y `/login` (`StaffLoginForm`) + `/sso/callback` | — | Y local login + launcher SSO | — | API | Migration `session_version` only on `users`; BFF reads upstream `Set-Cookie` (no JWT in JSON); launcher SSO mints `era_finance_cp_*` via orch S2S; `sessionVersion` on refresh; cp-handoff open-redirect blocked; multi-org UAT-SMOKE open |
+
+## Finance ↔ clinic (`CLI-*`)
+
+### MDM natural-person identity
+
+| ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
 | FIN-CIT-01 | Natural person via MDM (HR/CP) | TZ §28.2 | Y | — | Y | Y | — | SHIPPED | — |
 | FIN-HR-MDM-01 | Employee payroll mirror + MDM person read-through | ADR | Y | — | Y | Y | — | SHIPPED | Plan D — no local FIN/name |
 | FIN-HR-AL-01 | Aktiv list report (JSON + Excel) MDM ops-profile read-through | TZ | Y | Y `/employees` export | Y | Y | — | API | WS1 restore; full PersonHrProfile batch deferred |

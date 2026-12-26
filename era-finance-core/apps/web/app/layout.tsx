@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { Providers } from "./providers";
 import { AppShell } from "./app-shell";
 import { ExtensionBridge } from "../components/extension-bridge";
+import { FIN_ACCESS_COOKIE } from "../lib/fin-bff-cookies";
 import { isBarePublicWebPath, isChromelessAppPath, isPublicWebPath } from "../lib/public-routes";
 
 /** Auth and pathname come from middleware; avoid stale static layout without `x-erafinance-pathname`. */
@@ -22,7 +23,7 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const headerStore = await headers();
-  const token = cookieStore.get("erafinance_access_token")?.value;
+  const token = cookieStore.get(FIN_ACCESS_COOKIE)?.value;
   const pathname = headerStore.get("x-erafinance-pathname") ?? "";
   const publicPath = isPublicWebPath(pathname);
   const barePublicLayout = isBarePublicWebPath(pathname);

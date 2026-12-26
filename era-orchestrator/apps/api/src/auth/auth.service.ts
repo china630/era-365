@@ -42,6 +42,21 @@ export class AuthService {
     private readonly trialProvision: TrialProvisionService,
   ) {}
 
+  async resolveStaffUserByEmail(email: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      select: { id: true, email: true, sessionVersion: true },
+    });
+    if (!user) {
+      throw new UnauthorizedException("Staff user not found");
+    }
+    return {
+      userId: user.id,
+      email: user.email,
+      sessionVersion: user.sessionVersion ?? 0,
+    };
+  }
+
   async verifyCredentialsForService(dto: {
     email: string;
     password: string;
@@ -748,6 +763,46 @@ export class AuthService {
       expiresAt,
     });
     return { ticket, expiresAt: new Date(expiresAt).toISOString() };
+  }
+
+  /**
+   * S2S: mint Orchestrator staff JWT pair after Finance validated satellite SSO
+   * (CP `/cp` proxy cookies — no password and no second SSO consume).
+   */
+  async mintStaffCpSessionTokens(input: {
+    userId: string;
+    organizationId: string;
+  }): Promise<{ accessToken: string; refreshToken: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: input.userId },
+    });
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+    const membership = await this.prisma.organizationMembership.findFirst({
+      where: {
+        userId: input.userId,
+        organizationId: input.organizationId,
+        deletedAt: null,
+      },
+    });
+    if (!membership) {
+      throw new UnauthorizedException("Organization access denied");
+    }
+    const claims = await this.buildClaims({
+      sub: user.id,
+      email: user.email,
+      organizationId: input.organizationId,
+      role: membership.role,
+      isSuperAdmin: user.isSuperAdmin,
+      organizationRoleId: membership.organizationRoleId,
+    });
+    const accessToken = await this.issueAccessToken(claims);
+    const refreshToken = await this.issueRefreshToken(
+      user.id,
+      input.organizationId,
+    );
+    return { accessToken, refreshToken };
   }
 
   async redeemFinanceHandoffTicket(ticket: string): Promise<{

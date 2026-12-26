@@ -11,12 +11,15 @@ import {
 } from "react";
 import {
   ACCESS_FLAGS_KEY,
-  ACCESS_TOKEN_KEY,
-  ACCESS_TOKEN_COOKIE_KEY,
   ORGS_KEY,
   USER_KEY,
-  clearControlPlaneTokens,
 } from "./session-keys";
+import {
+  FIN_SESSION_MARKER,
+  finLogout,
+  refreshFinAccessToken,
+  subscribeFinSession,
+} from "./fin-api";
 import { apiFetch } from "./api-client";
 import { FALLBACK_CURRENCY_CODES } from "./currencies";
 import { isPublicWebPath } from "./public-routes";
@@ -27,14 +30,12 @@ export type OrgSummary = {
   taxId: string;
   currency: string;
   role: string;
-  /** NAS plan / organization type from API */
   kind: "COMMERCIAL" | "BUDGET" | "NGO";
 };
 
 export type AuthUser = {
   id: string;
   email: string;
-  /** null — сессия без выбранной организации (выбор в модалке; онбординг новой org — на Orchestrator). */
   role: string | null;
   organizationId: string | null;
   firstName: string | null;
@@ -42,19 +43,14 @@ export type AuthUser = {
   fullName: string | null;
   avatarUrl: string | null;
   phone?: string | null;
-  /** Prisma `UserLocale`: AZ | RU */
   locale?: "AZ" | "RU";
-  /** Глобальный супер-админ платформы. */
   isSuperAdmin?: boolean;
-  /** Control-plane org owner bypass. */
   isOwner?: boolean;
 };
 
-/** Сводные флаги доступа (сервер: GET /auth/me). */
 export type SessionAccessFlags = {
   canPostAccounting: boolean;
   canViewHoldingReports: boolean;
-  /** CP catalog keys from JWT / role template. */
   permissions?: string[];
 };
 
@@ -64,51 +60,119 @@ const DEFAULT_ACCESS_FLAGS: SessionAccessFlags = {
   permissions: [],
 };
 
+type SessionUserPayload = {
+  id: string;
+  email: string;
+  organizationId: string | null;
+  role: string | null;
+  isSuperAdmin?: boolean;
+  isOwner?: boolean;
+};
+
 type AuthContextValue = {
   ready: boolean;
+  /** `FIN_SESSION_MARKER` when httpOnly session is active — not a JWT. */
   token: string | null;
   user: AuthUser | null;
   organizations: OrgSummary[];
   organizationId: string | null;
-  /** Active ISO currency codes from `GET /api/system/currencies` (fallback when logged out). */
   currencyCodes: readonly string[];
-  /** Права для UI (касса/банк/проводки, отчёты холдинга). */
   access: SessionAccessFlags;
-  login: (accessToken: string, user: AuthUser, organizations: OrgSummary[]) => void;
+  login: (user: AuthUser, organizations: OrgSummary[], access?: SessionAccessFlags) => void;
   logout: () => Promise<void>;
   switchOrganization: (organizationId: string) => Promise<void>;
   refreshSession: () => Promise<void>;
-  /** Только для isSuperAdmin: вход от имени пользователя (поддержка). */
   impersonateAsUser: (targetUserId: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function setAccessTokenCookie(token: string) {
-  const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
-  const secure = isHttps ? "; Secure" : "";
-  document.cookie = `${ACCESS_TOKEN_COOKIE_KEY}=${encodeURIComponent(token)}; Path=/; SameSite=Lax${secure}`;
+function redirectToLoginIfAppShell(): void {
+  if (typeof window === "undefined") return;
+  const pathname = window.location.pathname;
+  if (isPublicWebPath(pathname)) return;
+  window.location.replace("/login?reason=expired");
 }
 
-function clearAccessTokenCookie() {
-  const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
-  const secure = isHttps ? "; Secure" : "";
-  document.cookie = `${ACCESS_TOKEN_COOKIE_KEY}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secure}`;
+function mergeSessionUser(base: SessionUserPayload, full?: AuthUser | null): AuthUser {
+  if (full) return full;
+  return {
+    id: base.id,
+    email: base.email,
+    role: base.role,
+    organizationId: base.organizationId,
+    firstName: null,
+    lastName: null,
+    fullName: null,
+    avatarUrl: null,
+    isSuperAdmin: base.isSuperAdmin,
+    isOwner: base.isOwner,
+  };
 }
 
-function readAccessTokenFromCookie(): string | null {
-  if (typeof document === "undefined") return null;
-  const parts = document.cookie.split("; ");
-  for (const part of parts) {
-    if (!part.startsWith(`${ACCESS_TOKEN_COOKIE_KEY}=`)) continue;
-    const raw = part.slice(ACCESS_TOKEN_COOKIE_KEY.length + 1);
-    try {
-      return decodeURIComponent(raw);
-    } catch {
-      return raw;
+async function fetchSession(): Promise<{
+  authenticated: boolean;
+  user: SessionUserPayload | null;
+  expiresAt: number | null;
+}> {
+  const sessionRes = await fetch("/api/auth/session", {
+    credentials: "include",
+    cache: "no-store",
+  });
+  if (!sessionRes.ok) {
+    const refreshed = await fetch("/api/auth/refresh", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!refreshed.ok) {
+      return { authenticated: false, user: null, expiresAt: null };
     }
+    const retry = await fetch("/api/auth/session", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
+    const body = (await retry.json()) as {
+      authenticated?: boolean;
+      user?: SessionUserPayload | null;
+      expiresAt?: number | null;
+    };
+    return {
+      authenticated: Boolean(body.authenticated && body.user),
+      user: body.user ?? null,
+      expiresAt: body.expiresAt ?? null,
+    };
   }
-  return null;
+  const body = (await sessionRes.json()) as {
+    authenticated?: boolean;
+    user?: SessionUserPayload | null;
+    expiresAt?: number | null;
+  };
+  if (!body.authenticated || !body.user) {
+    const rotated = await fetch("/api/auth/refresh", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!rotated.ok) {
+      return { authenticated: false, user: null, expiresAt: null };
+    }
+    const retry = await fetch("/api/auth/session", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
+    const next = (await retry.json()) as typeof body;
+    return {
+      authenticated: Boolean(next.authenticated && next.user),
+      user: next.user ?? null,
+      expiresAt: next.expiresAt ?? null,
+    };
+  }
+  return {
+    authenticated: true,
+    user: body.user ?? null,
+    expiresAt: body.expiresAt ?? null,
+  };
 }
 
 async function fetchCurrencyCodesFromApi(): Promise<string[]> {
@@ -127,130 +191,135 @@ async function fetchCurrencyCodesFromApi(): Promise<string[]> {
   }
 }
 
+async function fetchMeProfile(): Promise<{
+  user: AuthUser;
+  organizations: OrgSummary[];
+  access: SessionAccessFlags;
+} | null> {
+  const res = await apiFetch("/api/auth/me");
+  if (!res.ok) return null;
+  const data = (await res.json()) as {
+    user: AuthUser;
+    organizations: OrgSummary[];
+    access?: SessionAccessFlags;
+  };
+  return {
+    user: data.user,
+    organizations: data.organizations ?? [],
+    access: data.access ?? DEFAULT_ACCESS_FLAGS,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [organizations, setOrganizations] = useState<OrgSummary[]>([]);
-  const [access, setAccess] =
-    useState<SessionAccessFlags>(DEFAULT_ACCESS_FLAGS);
+  const [access, setAccess] = useState<SessionAccessFlags>(DEFAULT_ACCESS_FLAGS);
   const [currencyCodes, setCurrencyCodes] = useState<string[]>(() => [
     ...FALLBACK_CURRENCY_CODES,
   ]);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
 
-  /** Гидратация из sessionStorage — мгновенный UI; полный список орг подтягивается ниже с сервера. */
-  useEffect(() => {
-    try {
-      let t = sessionStorage.getItem(ACCESS_TOKEN_KEY);
-      if (!t) {
-        t = readAccessTokenFromCookie();
-        if (t) sessionStorage.setItem(ACCESS_TOKEN_KEY, t);
-      }
-      const u = sessionStorage.getItem(USER_KEY);
-      const o = sessionStorage.getItem(ORGS_KEY);
-      const a = sessionStorage.getItem(ACCESS_FLAGS_KEY);
-      // Orphan token (no user payload) — clear to avoid blank login screen
-      if (t && !u) {
-        sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-        clearAccessTokenCookie();
-        t = null;
-      }
-      setToken(t);
-      if (t) {
-        setAccessTokenCookie(t);
-      }
-      if (u) {
-        setUser(JSON.parse(u) as AuthUser);
-      }
-      if (o) {
-        try {
-          setOrganizations(JSON.parse(o) as OrgSummary[]);
-        } catch {
-          setOrganizations([]);
-        }
-      }
-      if (a) {
-        try {
-          setAccess({ ...DEFAULT_ACCESS_FLAGS, ...JSON.parse(a) });
-        } catch {
-          setAccess(DEFAULT_ACCESS_FLAGS);
-        }
-      }
-    } finally {
-      setReady(true);
-    }
-  }, []);
+  const applyProfileCache = useCallback(
+    (profile: {
+      user: AuthUser;
+      organizations: OrgSummary[];
+      access: SessionAccessFlags;
+    }) => {
+      sessionStorage.setItem(USER_KEY, JSON.stringify(profile.user));
+      sessionStorage.setItem(ORGS_KEY, JSON.stringify(profile.organizations));
+      sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(profile.access));
+      setUser(profile.user);
+      setOrganizations(profile.organizations);
+      setAccess(profile.access);
+      void fetchCurrencyCodesFromApi().then(setCurrencyCodes);
+    },
+    [],
+  );
 
-  /**
-   * Всегда синхронизируем пользователя и список организаций с `/api/auth/me`, если есть токен.
-   * Раньше при наличии ORGS_KEY запрос не делался — список залипал (например, одна компания после
-   * добавления второй), переключатель в шапке скрывался (length <= 1).
-   */
-  useEffect(() => {
-    if (!ready || !token) return;
-    if (typeof window !== "undefined" && isPublicWebPath(window.location.pathname)) {
-      return;
+  const hydrateFromSession = useCallback(async () => {
+    const session = await fetchSession();
+    if (!session.authenticated || !session.user) {
+      setToken(null);
+      setUser(null);
+      setOrganizations([]);
+      setAccess(DEFAULT_ACCESS_FLAGS);
+      setSessionExpiresAt(null);
+      return false;
     }
+    setToken(FIN_SESSION_MARKER);
+    setSessionExpiresAt(session.expiresAt);
+    if (typeof window !== "undefined" && !isPublicWebPath(window.location.pathname)) {
+      const profile = await fetchMeProfile();
+      if (profile) {
+        applyProfileCache(profile);
+      } else {
+        setUser(mergeSessionUser(session.user));
+      }
+    } else {
+      try {
+        const u = sessionStorage.getItem(USER_KEY);
+        if (u) setUser(JSON.parse(u) as AuthUser);
+        else setUser(mergeSessionUser(session.user));
+      } catch {
+        setUser(mergeSessionUser(session.user));
+      }
+    }
+    return true;
+  }, [applyProfileCache]);
+
+  useEffect(() => {
     let cancelled = false;
-    void (async () => {
-      const res = await apiFetch("/api/auth/me");
-      if (cancelled || !res.ok) return;
-      const data = (await res.json()) as {
-        user: AuthUser;
-        organizations: OrgSummary[];
-        access?: SessionAccessFlags;
-      };
-      const flags = data.access ?? DEFAULT_ACCESS_FLAGS;
-      sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-      sessionStorage.setItem(ORGS_KEY, JSON.stringify(data.organizations));
-      sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(flags));
-      setUser(data.user);
-      setOrganizations(data.organizations);
-      setAccess(flags);
-      void fetchCurrencyCodesFromApi().then((codes) => {
-        if (!cancelled) setCurrencyCodes(codes);
-      });
-    })();
+    async function boot() {
+      try {
+        if (typeof window !== "undefined") {
+          try {
+            const o = sessionStorage.getItem(ORGS_KEY);
+            if (o) setOrganizations(JSON.parse(o) as OrgSummary[]);
+            const a = sessionStorage.getItem(ACCESS_FLAGS_KEY);
+            if (a) setAccess({ ...DEFAULT_ACCESS_FLAGS, ...JSON.parse(a) });
+          } catch {
+            /* ignore stale cache */
+          }
+        }
+        await hydrateFromSession();
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    }
+    void boot();
     return () => {
       cancelled = true;
     };
-  }, [ready, token]);
+  }, [hydrateFromSession]);
 
   const login = useCallback(
-    (accessToken: string, u: AuthUser, orgs: OrgSummary[]) => {
-      sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-      sessionStorage.setItem(USER_KEY, JSON.stringify(u));
+    (nextUser: AuthUser, orgs: OrgSummary[], flags?: SessionAccessFlags) => {
+      const nextFlags = flags ?? DEFAULT_ACCESS_FLAGS;
+      sessionStorage.setItem(USER_KEY, JSON.stringify(nextUser));
       sessionStorage.setItem(ORGS_KEY, JSON.stringify(orgs));
-      sessionStorage.removeItem(ACCESS_FLAGS_KEY);
-      // Local Finance password login is not a CP handoff — drop any stale Orch JWTs.
-      clearControlPlaneTokens();
-      setToken(accessToken);
-      setAccessTokenCookie(accessToken);
-      setUser(u);
+      sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(nextFlags));
+      setToken(FIN_SESSION_MARKER);
+      setUser(nextUser);
       setOrganizations(orgs);
-      setAccess(DEFAULT_ACCESS_FLAGS);
+      setAccess(nextFlags);
       void fetchCurrencyCodesFromApi().then(setCurrencyCodes);
     },
     [],
   );
 
   const logout = useCallback(async () => {
-    try {
-      await apiFetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      /* ignore */
-    }
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    await finLogout();
     sessionStorage.removeItem(USER_KEY);
     sessionStorage.removeItem(ORGS_KEY);
     sessionStorage.removeItem(ACCESS_FLAGS_KEY);
-    clearControlPlaneTokens();
     setToken(null);
     setUser(null);
     setOrganizations([]);
     setAccess(DEFAULT_ACCESS_FLAGS);
     setCurrencyCodes([...FALLBACK_CURRENCY_CODES]);
-    clearAccessTokenCookie();
+    setSessionExpiresAt(null);
     try {
       window.location.replace("/login");
     } catch {
@@ -258,77 +327,111 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const switchOrganization = useCallback(async (organizationId: string) => {
-    const res = await apiFetch("/api/auth/switch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organizationId }),
-    });
-    if (!res.ok) {
-      throw new Error(`switch failed: ${res.status}`);
-    }
-    const data = (await res.json()) as {
-      accessToken: string;
-      user: AuthUser;
-      organizations: OrgSummary[];
-      access?: SessionAccessFlags;
-    };
-    const flags = data.access ?? DEFAULT_ACCESS_FLAGS;
-    sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-    sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    sessionStorage.setItem(ORGS_KEY, JSON.stringify(data.organizations));
-    sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(flags));
-    setToken(data.accessToken);
-    setAccessTokenCookie(data.accessToken);
-    setUser(data.user);
-    setOrganizations(data.organizations);
-    setAccess(flags);
-    void fetchCurrencyCodesFromApi().then(setCurrencyCodes);
-  }, []);
+  const switchOrganization = useCallback(
+    async (organizationId: string) => {
+      const res = await fetch("/api/auth/switch-organization", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId }),
+      });
+      if (!res.ok) {
+        throw new Error(`switch failed: ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        user?: SessionUserPayload | AuthUser | null;
+        organizations?: OrgSummary[];
+        access?: SessionAccessFlags;
+      };
+      setToken(FIN_SESSION_MARKER);
+      if (data.user) {
+        const profile = await fetchMeProfile();
+        if (profile) {
+          applyProfileCache(profile);
+        } else {
+          login(
+            mergeSessionUser(data.user as SessionUserPayload),
+            data.organizations ?? [],
+            data.access,
+          );
+        }
+      } else {
+        await hydrateFromSession();
+      }
+    },
+    [applyProfileCache, hydrateFromSession, login],
+  );
 
   const refreshSession = useCallback(async () => {
-    const res = await apiFetch("/api/auth/me");
-    if (!res.ok) return;
-    const data = (await res.json()) as {
-      user: AuthUser;
-      organizations: OrgSummary[];
-      access?: SessionAccessFlags;
-    };
-    const flags = data.access ?? DEFAULT_ACCESS_FLAGS;
-    sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    sessionStorage.setItem(ORGS_KEY, JSON.stringify(data.organizations));
-    sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(flags));
-    setUser(data.user);
-    setOrganizations(data.organizations);
-    setAccess(flags);
-    void fetchCurrencyCodesFromApi().then(setCurrencyCodes);
-  }, []);
+    const profile = await fetchMeProfile();
+    if (!profile) return;
+    applyProfileCache(profile);
+  }, [applyProfileCache]);
 
-  const impersonateAsUser = useCallback(async (targetUserId: string) => {
-    const res = await apiFetch(`/api/admin/impersonate/${targetUserId}`, {
-      method: "POST",
+  const impersonateAsUser = useCallback(
+    async (targetUserId: string) => {
+      const res = await apiFetch(`/api/admin/impersonate/${targetUserId}`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        throw new Error(`impersonate failed: ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        user?: AuthUser;
+        organizations?: OrgSummary[];
+        access?: SessionAccessFlags;
+      };
+      if (data.user) {
+        login(data.user, data.organizations ?? [], data.access);
+        return;
+      }
+      await hydrateFromSession();
+    },
+    [hydrateFromSession, login],
+  );
+
+  useEffect(() => {
+    return subscribeFinSession({
+      onExpired: () => {
+        setToken(null);
+        setUser(null);
+        setOrganizations([]);
+        setAccess(DEFAULT_ACCESS_FLAGS);
+        setSessionExpiresAt(null);
+        redirectToLoginIfAppShell();
+      },
+      onRefreshed: () => {
+        void hydrateFromSession();
+      },
     });
-    if (!res.ok) {
-      throw new Error(`impersonate failed: ${res.status}`);
+  }, [hydrateFromSession]);
+
+  useEffect(() => {
+    if (!token || sessionExpiresAt == null) return;
+    const delay = Math.max(5_000, sessionExpiresAt - Date.now() - 90_000);
+    const id = window.setTimeout(() => {
+      void refreshFinAccessToken().then(() => {
+        void hydrateFromSession();
+      });
+    }, delay);
+    return () => window.clearTimeout(id);
+  }, [token, sessionExpiresAt, hydrateFromSession]);
+
+  useEffect(() => {
+    if (!ready || !token) return;
+    if (typeof window !== "undefined" && isPublicWebPath(window.location.pathname)) {
+      return;
     }
-    const data = (await res.json()) as {
-      accessToken: string;
-      user: AuthUser;
-      organizations: OrgSummary[];
-      access?: SessionAccessFlags;
+    let cancelled = false;
+    void (async () => {
+      const profile = await fetchMeProfile();
+      if (cancelled || !profile) return;
+      applyProfileCache(profile);
+    })();
+    return () => {
+      cancelled = true;
     };
-    const flags = data.access ?? DEFAULT_ACCESS_FLAGS;
-    sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-    sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    sessionStorage.setItem(ORGS_KEY, JSON.stringify(data.organizations));
-    sessionStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(flags));
-    setToken(data.accessToken);
-    setAccessTokenCookie(data.accessToken);
-    setUser(data.user);
-    setOrganizations(data.organizations);
-    setAccess(flags);
-    void fetchCurrencyCodesFromApi().then(setCurrencyCodes);
-  }, []);
+  }, [ready, token, applyProfileCache]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
