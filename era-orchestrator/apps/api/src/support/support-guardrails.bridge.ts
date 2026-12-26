@@ -4,6 +4,7 @@ import type { SupportChannel } from "@era365/database";
 import {
   checkOutputTurn,
   createRuntimeState,
+  customerHoldMessage,
   guardActionTurn,
   redactForModelProfile,
   runTurn,
@@ -18,7 +19,7 @@ import {
 import { createChainedAuditLog } from "../audit/audit-chain";
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemConfigService } from "../system-config/system-config.service";
-import { normalizeLocale, type SupportLocale } from "./support.types";
+import { normalizeLocale } from "./support.types";
 import {
   defaultSupportGuardrailsPlatformConfig,
   mergeGuardrailsConfig,
@@ -29,7 +30,6 @@ import {
 export type SupportGuardInbound = {
   ctx: GuardContext;
   requestId: string;
-  storageText: string;
   turn: TurnPipelineResult;
   configMode: string;
 };
@@ -37,16 +37,47 @@ export type SupportGuardInbound = {
 export type SupportGuardOutbound = {
   replyText: string;
   shadowWouldBlock: boolean;
+  enforceBlocked: boolean;
+  draftOnly: boolean;
+  /** Unsent model draft when draftOnly in enforce mode. */
+  heldDraft?: string;
   outputReasons: string[];
   layerSummaries: { layer: number; verdict: string; reasons: string[]; shadowWould?: string }[];
 };
 
-const RUNTIME = new Map<string, GuardRuntimeState>();
+type RuntimeEntry = {
+  state: GuardRuntimeState;
+  lastUsedMs: number;
+  hourBucket: number;
+};
+
+const RUNTIME = new Map<string, RuntimeEntry>();
+const RUNTIME_MAX_ENTRIES = 8_000;
+const RUNTIME_IDLE_TTL_MS = 4 * 60 * 60 * 1000;
 
 function channelToGuard(channel: SupportChannel): GuardChannel {
   if (channel === "WHATSAPP") return "WHATSAPP";
   if (channel === "TELEGRAM") return "TELEGRAM";
   return "IN_APP";
+}
+
+function hourBucket(nowMs = Date.now()): number {
+  return Math.floor(nowMs / 3_600_000);
+}
+
+function evictRuntimeStale(): void {
+  const now = Date.now();
+  for (const [id, entry] of RUNTIME) {
+    if (now - entry.lastUsedMs > RUNTIME_IDLE_TTL_MS) {
+      RUNTIME.delete(id);
+    }
+  }
+  if (RUNTIME.size <= RUNTIME_MAX_ENTRIES) return;
+  const sorted = [...RUNTIME.entries()].sort((a, b) => a[1].lastUsedMs - b[1].lastUsedMs);
+  const trim = sorted.length - RUNTIME_MAX_ENTRIES;
+  for (let i = 0; i < trim; i += 1) {
+    RUNTIME.delete(sorted[i]![0]);
+  }
 }
 
 @Injectable()
@@ -65,18 +96,24 @@ export class SupportGuardrailsBridge {
     locale: string | null;
     externalThreadId: string | null;
     senderUserId: string | null;
+    forOutbound?: boolean;
   }): { ctx: GuardContext; requestId: string } {
     const locale = normalizeLocale(input.locale) as GuardLocale;
     const requestId = randomUUID();
+    const permissions = input.forOutbound
+      ? ["support.messages.send"]
+      : input.senderUserId
+        ? ["support.use"]
+        : [];
     return {
       requestId,
       ctx: {
         surface: "SUPPORT",
         organizationId: input.organizationId,
         actor: {
-          kind: input.senderUserId ? "STAFF" : "CUSTOMER",
+          kind: input.forOutbound ? "AI" : input.senderUserId ? "STAFF" : "CUSTOMER",
           userId: input.senderUserId ?? undefined,
-          permissions: input.senderUserId ? ["support.use"] : [],
+          permissions,
         },
         channel: channelToGuard(input.channel),
         locale,
@@ -88,23 +125,52 @@ export class SupportGuardrailsBridge {
   }
 
   runtimeFor(conversationId: string): GuardRuntimeState {
-    let state = RUNTIME.get(conversationId);
-    if (!state) {
-      state = createRuntimeState();
-      RUNTIME.set(conversationId, state);
+    evictRuntimeStale();
+    const now = Date.now();
+    const bucket = hourBucket(now);
+    let entry = RUNTIME.get(conversationId);
+    if (!entry || entry.hourBucket !== bucket) {
+      entry = { state: createRuntimeState(), lastUsedMs: now, hourBucket: bucket };
+      RUNTIME.set(conversationId, entry);
+    } else {
+      entry.lastUsedMs = now;
     }
-    return state;
+    return entry.state;
   }
 
   async resolveConfig(organizationId: string | null) {
-    const platformRaw = await this.systemConfig.getJson(SUPPORT_AI_GUARDRAILS_PLATFORM_KEY);
     let config = defaultSupportGuardrailsPlatformConfig();
-    config = mergeGuardrailsConfig(config, platformRaw);
-    if (organizationId) {
-      const orgRaw = await this.systemConfig.getJson(supportAiGuardrailsOrgKey(organizationId));
-      config = mergeGuardrailsConfig(config, orgRaw);
+    try {
+      const platformRaw = await this.systemConfig.getJson(SUPPORT_AI_GUARDRAILS_PLATFORM_KEY);
+      const merged = mergeGuardrailsConfig(config, platformRaw);
+      if (platformRaw !== null && merged === config && platformRaw !== undefined) {
+        this.log.warn("support.ai_guardrails platform config invalid; using safe defaults");
+      }
+      config = merged;
+    } catch (err) {
+      this.log.warn(
+        err instanceof Error ? err.message : "support.ai_guardrails platform read failed",
+      );
+      config = defaultSupportGuardrailsPlatformConfig();
     }
-    return config;
+    if (!organizationId) return config;
+    try {
+      const orgRaw = await this.systemConfig.getJson(supportAiGuardrailsOrgKey(organizationId));
+      if (orgRaw === null || orgRaw === undefined) return config;
+      const before = config;
+      const merged = mergeGuardrailsConfig(config, orgRaw);
+      if (merged === before) {
+        this.log.warn(
+          `support.ai_guardrails org override invalid for ${organizationId}; ignored`,
+        );
+      }
+      return merged;
+    } catch (err) {
+      this.log.warn(
+        err instanceof Error ? err.message : `support.ai_guardrails org read failed (${organizationId})`,
+      );
+      return config;
+    }
   }
 
   private adapters(organizationId: string | null): GuardAdapters {
@@ -149,7 +215,6 @@ export class SupportGuardrailsBridge {
     return {
       ctx,
       requestId,
-      storageText: turn.storageText,
       turn,
       configMode: config.mode,
     };
@@ -160,8 +225,21 @@ export class SupportGuardrailsBridge {
     scenario: string;
     draftReply: string;
     externalThreadId: string | null;
+    channel: SupportChannel;
+    locale: string | null;
+    organizationId: string | null;
+    senderUserId: string | null;
   }): Promise<SupportGuardOutbound> {
-    const { ctx, turn } = input.inbound;
+    const { turn } = input.inbound;
+    const { ctx } = this.buildContext({
+      conversationId: input.inbound.ctx.conversationId,
+      organizationId: input.organizationId,
+      channel: input.channel,
+      locale: input.locale,
+      externalThreadId: input.externalThreadId,
+      senderUserId: input.senderUserId,
+      forOutbound: true,
+    });
     const adapters = this.adapters(ctx.organizationId);
     const config = await adapters.config.getConfig(ctx.organizationId);
     const state = this.runtimeFor(ctx.conversationId);
@@ -217,19 +295,30 @@ export class SupportGuardrailsBridge {
         output.layerDecision.shadowWould,
         action.decision.shadowWould,
         ...turn.decisions.map((d) => d.shadowWould),
-      ].some(
-        (v) => v === "BLOCK" || v === "ESCALATE" || v === "DRAFT_ONLY",
-      );
+      ].some((v) => v === "BLOCK" || v === "ESCALATE" || v === "DRAFT_ONLY");
 
+    const hold = customerHoldMessage(ctx.locale);
     let replyText = input.draftReply;
+    let enforceBlocked = false;
+    let draftOnly = false;
+    let heldDraft: string | undefined;
+
     if (config.mode === "enforce") {
       const actionBlocked =
-        action.decision.verdict === "BLOCK" ||
-        action.decision.verdict === "ESCALATE" ||
-        action.decision.verdict === "DRAFT_ONLY";
+        action.decision.verdict === "BLOCK" || action.decision.verdict === "ESCALATE";
+      const draftOnlyVerdict =
+        action.decision.verdict === "DRAFT_ONLY" ||
+        action.decision.shadowWould === "DRAFT_ONLY";
       const outputBlocked = output.verdict === "block" || output.verdict === "escalate";
-      if (actionBlocked || outputBlocked) {
-        replyText = output.redactedDraft ?? "";
+
+      if (draftOnlyVerdict) {
+        draftOnly = true;
+        heldDraft = input.draftReply;
+        replyText = hold;
+        enforceBlocked = true;
+      } else if (actionBlocked || outputBlocked) {
+        enforceBlocked = true;
+        replyText = output.redactedDraft?.trim() ? output.redactedDraft : hold;
       } else if (output.redactedDraft) {
         replyText = output.redactedDraft;
       }
@@ -238,12 +327,14 @@ export class SupportGuardrailsBridge {
     return {
       replyText,
       shadowWouldBlock,
+      enforceBlocked,
+      draftOnly,
+      heldDraft,
       outputReasons: output.reasons,
       layerSummaries,
     };
   }
 
-  /** Mask snippet for logs / audit excerpts (never raw PII). */
   maskSnippet(text: string): string {
     return redactForModelProfile(text, [
       "secrets",

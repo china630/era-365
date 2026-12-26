@@ -2,6 +2,7 @@ import {
   type AiGuardrailsConfigResolved,
   type GuardMode,
   parseGuardrailsConfig,
+  safeParseGuardrailsConfig,
 } from "@era/ai-guardrails";
 
 /** Platform-wide defaults; override via `system_config` (Super Admin JSON). */
@@ -53,12 +54,11 @@ function parseGuardMode(value: unknown): GuardMode | undefined {
   return undefined;
 }
 
-export function mergeGuardrailsConfig(
+function buildMergeInput(
   base: AiGuardrailsConfigResolved,
-  patch: unknown,
-): AiGuardrailsConfigResolved {
-  if (!isRecord(patch)) return base;
-  const input = {
+  patch: Record<string, unknown>,
+): unknown {
+  return {
     mode: parseGuardMode(patch.mode) ?? base.mode,
     policyVersion:
       typeof patch.policyVersion === "string" ? patch.policyVersion : base.policyVersion,
@@ -88,12 +88,12 @@ export function mergeGuardrailsConfig(
           ...patch.actions,
           discountPolicy: isRecord(patch.actions.discountPolicy)
             ? {
-                levels:
-                  Array.isArray(
-                    (patch.actions.discountPolicy as { levels?: unknown }).levels,
-                  )
-                    ? ((patch.actions.discountPolicy as { levels: unknown }).levels as AiGuardrailsConfigResolved["actions"]["discountPolicy"]["levels"])
-                    : base.actions.discountPolicy.levels,
+                levels: Array.isArray(
+                  (patch.actions.discountPolicy as { levels?: unknown }).levels,
+                )
+                  ? ((patch.actions.discountPolicy as { levels: unknown })
+                      .levels as AiGuardrailsConfigResolved["actions"]["discountPolicy"]["levels"])
+                  : base.actions.discountPolicy.levels,
               }
             : base.actions.discountPolicy,
         }
@@ -103,5 +103,14 @@ export function mergeGuardrailsConfig(
       ? { ...base.heavyLayers, ...patch.heavyLayers }
       : base.heavyLayers,
   };
-  return parseGuardrailsConfig(input);
+}
+
+/** Returns base unchanged when patch is missing or fails Zod safeParse. */
+export function mergeGuardrailsConfig(
+  base: AiGuardrailsConfigResolved,
+  patch: unknown,
+): AiGuardrailsConfigResolved {
+  if (!isRecord(patch)) return base;
+  const parsed = safeParseGuardrailsConfig(buildMergeInput(base, patch));
+  return parsed.success ? parsed.data : base;
 }
