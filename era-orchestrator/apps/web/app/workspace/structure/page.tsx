@@ -25,10 +25,8 @@ import { useRequireAuth } from "../../../lib/use-require-auth";
 import { orchFetch } from "../../../lib/orch-api";
 import {
   buildFinanceHandoffUrl,
-  ensureFreshOrchAccessToken,
   fetchSatelliteLaunchUrl,
   fetchSatelliteSsoTicket,
-  getOrchAccessToken,
 } from "../../../lib/open-finance";
 import {
   industryNavItemForKey,
@@ -117,11 +115,11 @@ export default function StructurePage() {
   const load = useCallback(async () => {
     // Prefer storage token: after switchOrganization, React `token` may still be stale
     // until re-render while setOrchTokens already wrote the new JWT.
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     setLoading(true);
     try {
-      const res = await orchFetch("/v1/structure/tree", { token: access });
+      const res = await orchFetch("/v1/structure/tree");
       if (!res.ok) {
         toast.error(t("loadFailed"));
         return;
@@ -133,7 +131,7 @@ export default function StructurePage() {
   }, [token, t]);
 
   useEffect(() => {
-    if (ready && (token || getOrchAccessToken())) void load();
+    if (ready && token) void load();
   }, [ready, token, load]);
 
   const activeOrg: OrgNode | null = useMemo(() => {
@@ -193,7 +191,7 @@ export default function StructurePage() {
   }
 
   async function createDepartment() {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     const name = deptName.trim();
     if (!name) {
@@ -207,7 +205,6 @@ export default function StructurePage() {
     setBusy(true);
     try {
       const res = await orchFetch("/v1/structure/departments", {
-        token: access,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
@@ -232,7 +229,7 @@ export default function StructurePage() {
   }
 
   async function setSatSuspend(satelliteKey: string, suspend: boolean) {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     const ok = window.confirm(suspend ? t("confirmSuspendSat") : t("confirmResumeSat"));
     if (!ok) return;
@@ -241,7 +238,6 @@ export default function StructurePage() {
       const res = await orchFetch(
         `/v1/structure/satellites/${encodeURIComponent(satelliteKey)}/suspend`,
         {
-          token: access,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ suspend }),
@@ -259,12 +255,11 @@ export default function StructurePage() {
   }
 
   async function setOutletStatus(id: string, status: "ACTIVE" | "SUSPENDED") {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     setBusy(true);
     try {
       const res = await orchFetch(`/v1/structure/outlets/${encodeURIComponent(id)}`, {
-        token: access,
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
@@ -281,7 +276,7 @@ export default function StructurePage() {
   }
 
   async function saveOutletName() {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access || !editOutlet) return;
     const name = editName.trim();
     if (!name) {
@@ -293,7 +288,6 @@ export default function StructurePage() {
       const res = await orchFetch(
         `/v1/structure/outlets/${encodeURIComponent(editOutlet.id)}`,
         {
-          token: access,
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name }),
@@ -312,13 +306,12 @@ export default function StructurePage() {
   }
 
   async function deleteOutlet(id: string) {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     if (!window.confirm(t("confirmDeleteOutlet"))) return;
     setBusy(true);
     try {
       const res = await orchFetch(`/v1/structure/outlets/${encodeURIComponent(id)}`, {
-        token: access,
         method: "DELETE",
       });
       if (!res.ok) {
@@ -333,7 +326,7 @@ export default function StructurePage() {
   }
 
   async function createOutlet() {
-    const access = getOrchAccessToken() ?? token;
+    const access = token;
     if (!access) return;
     const satelliteKey = outletForm.satelliteKey.trim();
     const code = outletForm.code.trim().toUpperCase();
@@ -350,7 +343,6 @@ export default function StructurePage() {
     setBusy(true);
     try {
       const res = await orchFetch("/v1/structure/outlets", {
-        token: access,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ satelliteKey, code, name }),
@@ -392,13 +384,12 @@ export default function StructurePage() {
 
     const organizationId = user.organizationId;
     void (async () => {
-      const access = await ensureFreshOrchAccessToken();
-      if (!access) {
+      if (!token) {
         popup?.close();
         window.location.assign("/login?reason=session_expired");
         return;
       }
-      const fromRegistry = await fetchSatelliteLaunchUrl(access, satelliteKey);
+      const fromRegistry = await fetchSatelliteLaunchUrl(satelliteKey);
       const item = sys ? industryNavItemForKey(sys) : null;
       const base =
         fromRegistry?.baseUrl ?? (item ? satelliteUrlForItem(item) : null);
@@ -409,7 +400,7 @@ export default function StructurePage() {
         else toast.error(t("openFailed"));
         return;
       }
-      const ticket = await fetchSatelliteSsoTicket(access, organizationId);
+      const ticket = await fetchSatelliteSsoTicket(organizationId);
       if (!ticket) {
         popup?.close();
         toast.error(t("openFailed"));

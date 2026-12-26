@@ -60,18 +60,28 @@ function RegisterForm() {
         setError(parseApiError(await res.text().catch(() => null), t("registerFailed")));
         return;
       }
-      const data = (await res.json()) as {
-        accessToken: string;
-        refreshToken?: string;
-        user: { id: string; email: string; organizationId: string | null };
-        claims?: { isSuperAdmin?: boolean };
-      };
-      login(data.accessToken, {
-        id: data.user.id,
-        email: data.user.email,
-        organizationId: null,
-        isSuperAdmin: data.claims?.isSuperAdmin,
-      }, data.refreshToken);
+      const loginRes = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      if (!loginRes.ok) {
+        setError(t("registerFailed"));
+        return;
+      }
+      const session = (await loginRes.json()) as { user?: { id: string; email: string; organizationId?: string | null; isSuperAdmin?: boolean; role?: string | null } };
+      if (!session.user) {
+        setError(t("registerFailed"));
+        return;
+      }
+      login({
+        id: session.user.id,
+        email: session.user.email,
+        organizationId: session.user.organizationId ?? null,
+        role: session.user.role ?? null,
+        isSuperAdmin: session.user.isSuperAdmin,
+      });
       router.replace("/organizations");
     } finally {
       setBusy(false);

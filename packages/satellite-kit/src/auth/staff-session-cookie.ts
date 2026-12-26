@@ -6,12 +6,10 @@ import {
 
 export { type StaffSessionServiceKey };
 
-/** Resolve configured staff session cookie (env override before ADR name). */
+/** Canonical ADR cookie name for a staff service (`era_<service>_session`). */
 export function resolveStaffSessionCookieName(
   service: StaffSessionServiceKey,
 ): string {
-  const envName = process.env.AUTH_COOKIE_NAME?.trim();
-  if (envName) return envName;
   return contractCookieName(service);
 }
 

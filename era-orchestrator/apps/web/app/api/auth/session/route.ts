@@ -1,40 +1,51 @@
 import { NextResponse } from "next/server";
+import {
+  accessExpiresAtMs,
+  sessionUserFromAccessToken,
+} from "../../../../lib/orch-bff-jwt";
+import {
+  applyRefreshedTokensToResponse,
+  refreshOrchestratorTokensFromCookies,
+} from "../../../../lib/orch-bff-refresh-upstream";
 import { readOrchBffTokens } from "../../../../lib/orch-bff-server";
 
-function decodePayload(token: string): Record<string, unknown> | null {
-  const segment = token.split(".")[1];
-  if (!segment) return null;
-  try {
-    const b64 = segment.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-    const json = Buffer.from(padded, "base64").toString("utf8");
-    const payload = JSON.parse(json) as unknown;
-    return payload && typeof payload === "object"
-      ? (payload as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
+export async function GET() {
+  let { accessToken, refreshToken } = await readOrchBffTokens();
+  if (!accessToken && refreshToken) {
+    const rotated = await refreshOrchestratorTokensFromCookies();
+    if (rotated.ok) {
+      accessToken = rotated.accessToken;
+      const res = NextResponse.json(buildSessionBody(accessToken, true));
+      applyRefreshedTokensToResponse(res, {
+        accessToken: rotated.accessToken,
+        refreshToken: rotated.refreshToken,
+      });
+      return res;
+    }
   }
+  if (!accessToken) {
+    return NextResponse.json({
+      authenticated: false,
+      user: null,
+      expiresAt: null,
+    });
+  }
+  return NextResponse.json(buildSessionBody(accessToken, Boolean(refreshToken)));
 }
 
-export async function GET() {
-  const { accessToken } = await readOrchBffTokens();
-  if (!accessToken) {
-    return NextResponse.json({ accessToken: null, user: null });
+function buildSessionBody(accessToken: string, hasRefresh: boolean) {
+  const user = sessionUserFromAccessToken(accessToken);
+  if (!user) {
+    return {
+      authenticated: false,
+      user: null,
+      expiresAt: null,
+    };
   }
-  const payload = decodePayload(accessToken);
-  return NextResponse.json({
-    accessToken,
-    user: payload
-      ? {
-          id: payload.sub,
-          email: payload.email,
-          organizationId: payload.organizationId ?? null,
-          role: payload.role ?? null,
-          isSuperAdmin: payload.isSuperAdmin === true,
-          isOwner: payload.isOwner === true,
-          permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
-        }
-      : null,
-  });
+  return {
+    authenticated: true,
+    user,
+    expiresAt: accessExpiresAtMs(accessToken),
+    hasRefresh,
+  };
 }

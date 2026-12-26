@@ -16,7 +16,7 @@ import {
   parseApiError,
 } from "@era/satellite-kit/ui";
 import { useAuth } from "../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../lib/orch-api";
+import { orchFetch } from "../../lib/orch-api";
 import { useRequireAuth } from "../../lib/use-require-auth";
 
 type HoldingOrg = { id: string; name: string };
@@ -34,7 +34,7 @@ type HoldingMember = {
 };
 
 export default function HoldingsPage() {
-  const { ready, user } = useRequireAuth();
+  const { ready, user, token } = useRequireAuth();
   const { memberships } = useAuth();
   const t = useTranslations("holdings");
   const tCommon = useTranslations("common");
@@ -58,7 +58,6 @@ export default function HoldingsPage() {
     Array<{ userId: string; email: string }>
   >([]);
 
-  const token = getOrchAccessToken();
   const selected = holdings.find((h) => h.id === selectedId) ?? null;
   const isOwner = selected != null && user?.id === selected.ownerId;
 
@@ -73,7 +72,7 @@ export default function HoldingsPage() {
 
   const loadHoldings = useCallback(async () => {
     if (!token) return;
-    const res = await orchFetch("/v1/holdings", { token });
+    const res = await orchFetch("/v1/holdings");
     if (!res.ok) {
       setError(parseApiError(await res.text().catch(() => null), t("loadFailed")));
       return;
@@ -89,8 +88,8 @@ export default function HoldingsPage() {
   const loadMembers = useCallback(async (holdingId: string) => {
     if (!token) return;
     const [memRes, candRes] = await Promise.all([
-      orchFetch(`/v1/holdings/${holdingId}/members`, { token }),
-      orchFetch(`/v1/holdings/${holdingId}/member-candidates`, { token }),
+      orchFetch(`/v1/holdings/${holdingId}/members`),
+      orchFetch(`/v1/holdings/${holdingId}/member-candidates`),
     ]);
     if (!memRes.ok) {
       setMembers([]);
@@ -109,7 +108,7 @@ export default function HoldingsPage() {
   useEffect(() => {
     if (!ready || !token) return;
     void loadHoldings();
-  }, [ready, token, loadHoldings]);
+  }, [ready, loadHoldings]);
 
   useEffect(() => {
     if (!selectedId || !isOwner) {
@@ -154,7 +153,7 @@ export default function HoldingsPage() {
     try {
       const res = await orchFetch(
         `/v1/holdings/${selectedId}/organizations/${attachOrgId}`,
-        { method: "POST", token },
+        { method: "POST" },
       );
       if (!res.ok) {
         setError(parseApiError(await res.text().catch(() => null), t("attachFailed")));
@@ -174,7 +173,7 @@ export default function HoldingsPage() {
     try {
       const res = await orchFetch(
         `/v1/holdings/${selectedId}/organizations/${organizationId}`,
-        { method: "DELETE", token },
+        { method: "DELETE" },
       );
       if (!res.ok) {
         setError(parseApiError(await res.text().catch(() => null), t("detachFailed")));
@@ -226,7 +225,7 @@ export default function HoldingsPage() {
     try {
       const res = await orchFetch(
         `/v1/holdings/${selectedId}/members/${userId}`,
-        { method: "DELETE", token },
+        { method: "DELETE" },
       );
       if (!res.ok) {
         setError(parseApiError(await res.text().catch(() => null), t("memberFailed")));

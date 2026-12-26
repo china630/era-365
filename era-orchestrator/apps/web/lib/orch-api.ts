@@ -1,4 +1,7 @@
-/** @deprecated Tokens live in httpOnly cookies; use in-memory slot from `/api/auth/session`. */
+/** Marker value when the httpOnly cookie session is active (not a JWT). */
+export const ORCH_SESSION_MARKER = "__orch_cookie_session__";
+
+/** @deprecated No longer stored in localStorage. */
 export const ORCH_TOKEN_KEY = "era_orch_access_token";
 /** @deprecated */
 export const ORCH_REFRESH_KEY = "era_orch_refresh_token";
@@ -8,64 +11,46 @@ export const ORCH_API_URL =
 
 const BFF_PREFIX = "/api/cp";
 
-let memoryAccessToken: string | null = null;
-
-export function getOrchAccessToken(): string | null {
-  if (typeof window === "undefined") return memoryAccessToken;
-  return memoryAccessToken;
-}
-
-export function getOrchRefreshToken(): string | null {
-  return null;
-}
-
-export function setOrchTokens(accessToken: string, _refreshToken?: string | null): void {
-  memoryAccessToken = accessToken;
-  sessionExpiredLatch = false;
-}
-
-export function clearOrchTokens(): void {
-  memoryAccessToken = null;
-}
-
-export function setMemoryOrchAccessToken(token: string | null): void {
-  memoryAccessToken = token;
-}
-
-function decodeJwtJsonSegment(segment: string): Record<string, unknown> | null {
-  try {
-    const b64 = segment.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-    return JSON.parse(atob(padded)) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-export function accessTokenExpiresAtMs(token: string): number | null {
-  const payload = decodeJwtJsonSegment(token.split(".")[1] ?? "");
-  return typeof payload?.exp === "number" ? payload.exp * 1000 : null;
-}
-
-export function tokenAlgorithm(token: string): string | null {
-  const header = decodeJwtJsonSegment(token.split(".")[0] ?? "");
-  return typeof header?.alg === "string" ? header.alg : null;
-}
-
-export function isAccessTokenUsable(token: string, skewMs = 120_000): boolean {
-  const exp = accessTokenExpiresAtMs(token);
-  if (exp == null) return true;
-  return exp - Date.now() > skewMs;
-}
-
 type OrchSessionListener = {
   onExpired?: () => void;
-  onRefreshed?: (accessToken: string) => void;
+  onRefreshed?: () => void;
 };
 
 const sessionListeners = new Set<OrchSessionListener>();
 let sessionExpiredLatch = false;
-let refreshInFlight: Promise<string | null> | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
+
+export function getOrchAccessToken(): null {
+  return null;
+}
+
+export function getOrchRefreshToken(): null {
+  return null;
+}
+
+export function setOrchTokens(_accessToken?: string, _refreshToken?: string | null): void {
+  sessionExpiredLatch = false;
+}
+
+export function clearOrchTokens(): void {
+  sessionExpiredLatch = false;
+}
+
+export function setMemoryOrchAccessToken(_token: string | null): void {
+  /* no-op: tokens are httpOnly only */
+}
+
+export function accessTokenExpiresAtMs(_token: string): number | null {
+  return null;
+}
+
+export function tokenAlgorithm(_token: string): string | null {
+  return null;
+}
+
+export function isAccessTokenUsable(_token: string, _skewMs = 120_000): boolean {
+  return false;
+}
 
 export function subscribeOrchSession(listener: OrchSessionListener): () => void {
   sessionListeners.add(listener);
@@ -77,14 +62,13 @@ export function subscribeOrchSession(listener: OrchSessionListener): () => void 
 export function notifyOrchSessionExpired(): void {
   if (sessionExpiredLatch) return;
   sessionExpiredLatch = true;
-  clearOrchTokens();
   for (const listener of sessionListeners) {
     listener.onExpired?.();
   }
 }
 
-async function performRefresh(): Promise<string | null> {
-  if (typeof window === "undefined") return null;
+async function performRefresh(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
   try {
     const res = await fetch("/api/auth/refresh", {
       method: "POST",
@@ -92,48 +76,62 @@ async function performRefresh(): Promise<string | null> {
     });
     if (!res.ok) {
       notifyOrchSessionExpired();
-      return null;
+      return false;
     }
-    const data = (await res.json()) as { accessToken?: string };
-    if (!data.accessToken) {
+    const data = (await res.json()) as { authenticated?: boolean };
+    if (!data.authenticated) {
       notifyOrchSessionExpired();
-      return null;
+      return false;
     }
-    setOrchTokens(data.accessToken);
+    sessionExpiredLatch = false;
     for (const listener of sessionListeners) {
-      listener.onRefreshed?.(data.accessToken);
+      listener.onRefreshed?.();
     }
-    return data.accessToken;
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 
-export async function refreshOrchAccessToken(): Promise<string | null> {
+export async function refreshOrchAccessToken(): Promise<null> {
+  await ensureOrchSession();
+  return null;
+}
+
+/** Ensures a valid httpOnly session (refreshing when needed). */
+export async function ensureOrchSession(): Promise<boolean> {
   if (refreshInFlight) return refreshInFlight;
-  refreshInFlight = performRefresh().finally(() => {
+  refreshInFlight = (async () => {
+    try {
+      const sessionRes = await fetch("/api/auth/session", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (sessionRes.ok) {
+        const body = (await sessionRes.json()) as { authenticated?: boolean };
+        if (body.authenticated) return true;
+      }
+      return performRefresh();
+    } catch {
+      return false;
+    }
+  })().finally(() => {
     refreshInFlight = null;
   });
   return refreshInFlight;
 }
 
-export async function ensureFreshOrchAccessToken(): Promise<string | null> {
-  if (typeof window === "undefined") return null;
-  const current = getOrchAccessToken();
-  if (current && isAccessTokenUsable(current)) {
-    return current;
-  }
-  const refreshed = await refreshOrchAccessToken();
-  if (refreshed) return refreshed;
-  if (current && isAccessTokenUsable(current, 0)) return current;
+/** @deprecated Use `ensureOrchSession()` — JWTs are not exposed to browser JS. */
+export async function ensureFreshOrchAccessToken(): Promise<null> {
+  await ensureOrchSession();
   return null;
 }
 
 export type OrchFetchInit = RequestInit & {
+  /** Ignored for same-origin BFF (cookie session). Used only with `direct: true`. */
   token?: string | null;
-  /** Skip 401 → refresh → retry (refresh endpoint itself). */
   skipAuthRetry?: boolean;
-  /** Call orchestrator API directly with Bearer (rare; default is same-origin BFF). */
+  /** Call orchestrator API directly (agency/buyer contours only). */
   direct?: boolean;
 };
 
@@ -161,14 +159,13 @@ export async function orchFetch(
     });
   };
 
-  const bearer = token ?? memoryAccessToken;
-  const first = await send(direct ? bearer : null);
+  const first = await send(direct ? token : null);
   if (skipAuthRetry || direct || first.status !== 401) {
     return first;
   }
 
-  const fresh = await refreshOrchAccessToken();
-  if (!fresh) {
+  const refreshed = await performRefresh();
+  if (!refreshed) {
     notifyOrchSessionExpired();
     return first;
   }
@@ -181,5 +178,4 @@ export async function orchFetch(
 
 export async function orchLogout(): Promise<void> {
   await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-  clearOrchTokens();
 }

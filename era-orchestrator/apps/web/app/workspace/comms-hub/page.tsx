@@ -13,7 +13,7 @@ import {
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import { useRequireAuth } from "../../../lib/use-require-auth";
 import { useAuth } from "../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../lib/orch-api";
+import { orchFetch } from "../../../lib/orch-api";
 import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
 
 type Recipient = { userId: string; email: string | null };
@@ -65,12 +65,12 @@ export default function CommsHubPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const accessToken = () => getOrchAccessToken() ?? token;
+  const sessionActive = () => Boolean(token);
 
   const loadThreads = useCallback(async () => {
-    const access = accessToken();
+    const access = sessionActive();
     if (!access) return;
-    const res = await orchFetch("/v1/comms/threads", { token: access }).catch(
+    const res = await orchFetch("/v1/comms/threads", {}).catch(
       () => null,
     );
     if (!res?.ok) {
@@ -83,9 +83,9 @@ export default function CommsHubPage() {
   }, [t, token]);
 
   const loadRecipients = useCallback(async () => {
-    const access = accessToken();
+    const access = sessionActive();
     if (!access) return;
-    const res = await orchFetch("/v1/comms/recipients", { token: access }).catch(
+    const res = await orchFetch("/v1/comms/recipients", {}).catch(
       () => null,
     );
     if (!res?.ok) {
@@ -98,11 +98,10 @@ export default function CommsHubPage() {
 
   const openThread = useCallback(
     async (threadId: string) => {
-      const access = accessToken();
+      const access = sessionActive();
       if (!access) return;
       setSelectedId(threadId);
       const res = await orchFetch(`/v1/comms/threads/${threadId}`, {
-        token: access,
       }).catch(() => null);
       if (!res?.ok) {
         setError(t("loadFailed"));
@@ -112,7 +111,6 @@ export default function CommsHubPage() {
       const data = (await res.json()) as ThreadDetail;
       setDetail(data);
       await orchFetch(`/v1/comms/threads/${threadId}/read`, {
-        token: access,
         method: "POST",
         body: "{}",
       }).catch(() => null);
@@ -143,7 +141,7 @@ export default function CommsHubPage() {
 
   async function onCompose(e: FormEvent) {
     e.preventDefault();
-    const access = accessToken();
+    const access = sessionActive();
     if (!access) return;
     const s = subject.trim();
     const b = body.trim();
@@ -155,7 +153,6 @@ export default function CommsHubPage() {
     setError(null);
     try {
       const res = await orchFetch("/v1/comms/threads", {
-        token: access,
         method: "POST",
         body: JSON.stringify({
           subject: s,
@@ -180,7 +177,7 @@ export default function CommsHubPage() {
 
   async function onReply(e: FormEvent) {
     e.preventDefault();
-    const access = accessToken();
+    const access = sessionActive();
     if (!access || !selectedId) return;
     const b = replyBody.trim();
     if (!b) return;
@@ -188,7 +185,6 @@ export default function CommsHubPage() {
     setError(null);
     try {
       const res = await orchFetch(`/v1/comms/threads/${selectedId}/reply`, {
-        token: access,
         method: "POST",
         body: JSON.stringify({ body: b }),
       });

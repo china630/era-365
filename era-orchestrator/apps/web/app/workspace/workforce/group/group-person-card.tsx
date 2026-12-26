@@ -13,7 +13,6 @@ import {
 import { useAuth } from "../../../../lib/auth-context";
 import {
   buildFinanceHandoffUrl,
-  ensureFreshOrchAccessToken,
 } from "../../../../lib/open-finance";
 import { bakuDateDisplay } from "@era/satellite-kit/time";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
@@ -160,9 +159,7 @@ export function GroupPersonCard({
       if (user?.organizationId !== organizationId) {
         await switchOrganization(organizationId);
       }
-      const token = await ensureFreshOrchAccessToken();
       const result = await buildFinanceHandoffUrl(
-        token,
         `/employees?cpEmploymentId=${employmentId}`,
       );
       if (!result.ok) {

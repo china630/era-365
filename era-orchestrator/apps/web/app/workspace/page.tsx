@@ -23,10 +23,8 @@ import {
 import { EARLY_ACCESS_MODULES } from "../../components/early-access/modules.config";
 import {
   buildFinanceHandoffUrl,
-  ensureFreshOrchAccessToken,
   fetchSatelliteLaunchUrl,
   fetchSatelliteSsoTicket,
-  getOrchAccessToken,
 } from "../../lib/open-finance";
 import type { PublicPricingResponse } from "../../lib/public-pricing-types";
 import { fetchPublicPricingSnapshot } from "../../lib/pricing/fetch-public-pricing";
@@ -172,15 +170,8 @@ function SystemCard({
     const popup = window.open("", "_blank");
     const organizationId = user.organizationId;
     void (async () => {
-      // Same as Finance: refresh near-expiry access token before minting SSO ticket.
-      const token = await ensureFreshOrchAccessToken();
-      if (!token) {
-        popup?.close();
-        window.location.assign("/login?reason=session_expired");
-        return;
-      }
       const fromRegistry = satelliteKey
-        ? await fetchSatelliteLaunchUrl(token, satelliteKey)
+        ? await fetchSatelliteLaunchUrl(satelliteKey)
         : null;
       const base = fromRegistry?.baseUrl ?? satelliteUrlForItem(item);
       if (!base) {
@@ -188,7 +179,7 @@ function SystemCard({
         toast.error(t("launchUrlMissing"));
         return;
       }
-      const ticket = await fetchSatelliteSsoTicket(token, organizationId);
+      const ticket = await fetchSatelliteSsoTicket(organizationId);
       if (!ticket) {
         popup?.close();
         window.alert("SSO ticket failed. Try again or re-login.");
@@ -355,7 +346,7 @@ function countStructure(tree: {
 }
 
 export default function WorkspacePage() {
-  const { ready, user } = useRequireAuth();
+  const { ready, user, token } = useRequireAuth();
   const { memberships } = useAuth();
   const { snapshot, loading, refresh } = useSubscription();
   const t = useTranslations("workspace");
@@ -384,10 +375,9 @@ export default function WorkspacePage() {
       setStructureSummary(null);
       return;
     }
-    const access = getOrchAccessToken();
-    if (!access) return;
+    if (!token) return;
     let cancelled = false;
-    void orchFetch("/v1/structure/tree", { token: access })
+    void orchFetch("/v1/structure/tree")
       .then(async (res) => {
         if (!res.ok || cancelled) return;
         const tree = (await res.json()) as Parameters<typeof countStructure>[0];
@@ -399,7 +389,7 @@ export default function WorkspacePage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, user?.organizationId, snapshot?.satelliteEntitlements?.length]);
+  }, [ready, token, user?.organizationId, snapshot?.satelliteEntitlements?.length]);
 
   /** Only connected/active satellites on the home grid; discovery via Add modal. */
   const primaryKeys = WORKSPACE_SYSTEMS.map((s) => s.key).filter(
@@ -426,12 +416,10 @@ export default function WorkspacePage() {
   async function enableWorkforce(
     confirmLateMonth?: "start_now" | "defer_to_first",
   ) {
-    const token = getOrchAccessToken();
     if (!token) return;
     setAddingWorkforce(true);
     try {
       const res = await orchFetch("/v1/billing/toggle-module", {
-        token,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -495,12 +483,10 @@ export default function WorkspacePage() {
     if (!meta) return null;
 
     async function connectSatellite() {
-      const token = getOrchAccessToken();
       if (!token) return;
       setConnectingKey(key);
       try {
         const res = await orchFetch("/v1/subscription/connect-satellite", {
-          token,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ satelliteKey: workspaceSatelliteKey(key) }),

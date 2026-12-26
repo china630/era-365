@@ -13,7 +13,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useRequireAuth } from "../../../lib/use-require-auth";
 import { useAuth } from "../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../lib/orch-api";
+import { orchFetch } from "../../../lib/orch-api";
 import { DocumentsNav } from "../../../components/documents/documents-nav";
 
 type Lookup = {
@@ -51,18 +51,18 @@ export default function DocumentsPage() {
   const [orgUnitId, setOrgUnitId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const access = () => getOrchAccessToken() ?? token;
+  const sessionActive = () => Boolean(token);
 
   const load = useCallback(async () => {
-    const tokenValue = access();
+    const tokenValue = sessionActive();
     if (!tokenValue) return;
     const params = new URLSearchParams();
     if (kind) params.set("kind", kind);
     if (status) params.set("status", status);
     const [listRes, lookRes, linkRes] = await Promise.all([
-      orchFetch(`/v1/documents/cases?${params}`, { token: tokenValue }),
-      orchFetch("/v1/documents/lookups", { token: tokenValue }),
-      orchFetch("/v1/documents/cases", { token: tokenValue }),
+      orchFetch(`/v1/documents/cases?${params}`),
+      orchFetch("/v1/documents/lookups"),
+      orchFetch("/v1/documents/cases"),
     ]);
     if (!listRes.ok) {
       setError(t("loadFailed"));
@@ -83,11 +83,10 @@ export default function DocumentsPage() {
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
-    const tokenValue = access();
+    const tokenValue = sessionActive();
     if (!tokenValue || !title.trim() || !authorEmploymentId) return;
     setError(null);
     const res = await orchFetch("/v1/documents/cases", {
-      token: tokenValue,
       method: "POST",
       body: JSON.stringify({
         kind,

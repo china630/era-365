@@ -24,7 +24,7 @@ export function CreateOrganizationModal({
   const router = useRouter();
   const t = useTranslations("organizations");
   const tCommon = useTranslations("common");
-  const { login, token } = useAuth();
+  const { login, token, switchOrganization } = useAuth();
   const [name, setName] = useState("");
   const [taxId, setTaxId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,6 @@ export function CreateOrganizationModal({
       }
       const res = await orchFetch("/auth/register-organization", {
         method: "POST",
-        token,
         body: JSON.stringify({
           name: name.trim(),
           taxId: digits,
@@ -69,12 +68,17 @@ export function CreateOrganizationModal({
         return;
       }
       const data = (await res.json()) as {
-        accessToken: string;
-        refreshToken?: string;
-        claims: {
+        user?: {
+          id: string;
+          email: string;
+          organizationId: string | null;
+          role?: string | null;
+          isSuperAdmin?: boolean;
+        };
+        claims?: {
+          organizationId: string;
           sub: string;
           email: string;
-          organizationId: string;
           role: string;
           isSuperAdmin?: boolean;
         };
@@ -84,13 +88,20 @@ export function CreateOrganizationModal({
       } catch {
         // ignore
       }
-      login(data.accessToken, {
-        id: data.claims.sub,
-        email: data.claims.email,
-        organizationId: data.claims.organizationId,
-        role: data.claims.role,
-        isSuperAdmin: data.claims.isSuperAdmin,
-      }, data.refreshToken);
+      if (data.user) {
+        login(data.user);
+      } else if (data.claims) {
+        login({
+          id: data.claims.sub,
+          email: data.claims.email,
+          organizationId: data.claims.organizationId,
+          role: data.claims.role,
+          isSuperAdmin: data.claims.isSuperAdmin,
+        });
+      }
+      if (data.claims?.organizationId) {
+        await switchOrganization(data.claims.organizationId);
+      }
       onClose();
       router.push("/workspace");
     } finally {

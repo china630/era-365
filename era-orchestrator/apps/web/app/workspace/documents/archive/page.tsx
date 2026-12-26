@@ -11,7 +11,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
 import { useAuth } from "../../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../../lib/orch-api";
+import { orchFetch } from "../../../../lib/orch-api";
 import { DocumentsNav } from "../../../../components/documents/documents-nav";
 
 const KINDS = ["SITE", "ROOM", "RACK", "SHELF", "BOX", "FOLDER"];
@@ -29,9 +29,9 @@ export default function DocumentArchivePage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue) return;
-    const res = await orchFetch("/v1/documents/locations", { token: tokenValue });
+    const res = await orchFetch("/v1/documents/locations", {});
     if (!res.ok) setError(t("loadFailed"));
     else setRows((await res.json()) as Location[]);
   }, [token, t]);
@@ -42,10 +42,9 @@ export default function DocumentArchivePage() {
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue || !name.trim()) return;
     const res = await orchFetch("/v1/documents/locations", {
-      token: tokenValue,
       method: "POST",
       body: JSON.stringify({ name: name.trim(), kind, parentId: parentId || undefined }),
     });

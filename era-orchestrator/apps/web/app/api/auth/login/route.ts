@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  clearOrchCookieOptions,
   orchAccessCookieOptions,
   orchRefreshCookieOptions,
   ORCH_ACCESS_COOKIE,
   ORCH_REFRESH_COOKIE,
 } from "../../../../lib/orch-bff-cookies";
+import { sessionUserFromAccessToken } from "../../../../lib/orch-bff-jwt";
 import { orchApiUrl } from "../../../../lib/orch-bff-server";
 
 export async function POST(req: NextRequest) {
@@ -47,10 +47,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No access token" }, { status: 502 });
   }
 
+  const user =
+    sessionUserFromAccessToken(data.accessToken) ??
+    (data.user && typeof data.user === "object"
+      ? {
+          id: String(data.user.id ?? ""),
+          email: String(data.user.email ?? ""),
+          organizationId:
+            typeof data.user.organizationId === "string"
+              ? data.user.organizationId
+              : null,
+          role: null,
+          isSuperAdmin: false,
+          isOwner: false,
+          permissions: [] as string[],
+        }
+      : null);
+
   const res = NextResponse.json({
-    user: data.user,
-    claims: data.claims,
-    accessToken: data.accessToken,
+    authenticated: true,
+    user,
+    claims: data.claims ?? null,
   });
   res.cookies.set(ORCH_ACCESS_COOKIE, data.accessToken, orchAccessCookieOptions());
   if (data.refreshToken) {

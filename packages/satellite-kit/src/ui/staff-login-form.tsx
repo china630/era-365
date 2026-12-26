@@ -136,7 +136,7 @@ export function StaffLoginForm({
 
   if (memberships && memberships.length > 1) {
     return (
-      <p className={CARD_CONTAINER_CLASS}>
+      <div className={CARD_CONTAINER_CLASS}>
         <form className={AUTH_FORM_STACK_CLASS} onSubmit={handleOrgPick}>
           <h1 className="text-xl font-semibold text-[#2C3E50]">
             {labels.pickOrganizationTitle}
@@ -171,7 +171,7 @@ export function StaffLoginForm({
           </button>
         </form>
         {localeControl}
-      </p>
+      </div>
     );
   }
 

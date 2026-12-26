@@ -162,8 +162,8 @@ export function OrchHeader({
       support={
         signedIn ? (
           <SupportChatWidget
-            apiBase={resolveSupportApiBase()}
-            accessToken={token}
+            apiBase="/api/cp"
+            cookieSession
             satellite="orchestrator-web"
           />
         ) : undefined

@@ -282,6 +282,13 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException("User not found");
     }
+    const tokenSessionVersion =
+      typeof (payload as { sessionVersion?: number }).sessionVersion === "number"
+        ? (payload as { sessionVersion?: number }).sessionVersion
+        : 0;
+    if (tokenSessionVersion !== (user.sessionVersion ?? 0)) {
+      throw new UnauthorizedException("Session expired");
+    }
 
     if (!payload.organizationId) {
       const claims = await this.buildClaims({
@@ -556,7 +563,10 @@ export class AuthService {
       where: { id: payload.sub },
       select: { sessionVersion: true },
     });
-    if ((payload.sessionVersion ?? 0) !== (user?.sessionVersion ?? 0)) {
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+    if ((payload.sessionVersion ?? 0) !== (user.sessionVersion ?? 0)) {
       throw new UnauthorizedException("Session expired");
     }
     return payload;
@@ -664,7 +674,7 @@ export class AuthService {
     );
   }
 
-  issueRefreshToken(
+  async issueRefreshToken(
     userId: string,
     organizationId: string | null,
   ): Promise<string> {
@@ -674,8 +684,20 @@ export class AuthService {
     if (!refreshSecret) {
       throw new UnauthorizedException("Refresh not configured");
     }
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { sessionVersion: true },
+    });
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
     return this.jwt.signAsync(
-      { sub: userId, organizationId, typ: "refresh" },
+      {
+        sub: userId,
+        organizationId,
+        typ: "refresh",
+        sessionVersion: user.sessionVersion ?? 0,
+      },
       {
         secret: refreshSecret,
         expiresIn: (this.config.get<string>("ERA_JWT_REFRESH_EXPIRES") ??
