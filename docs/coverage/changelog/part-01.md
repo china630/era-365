@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | PR #218: CP-SUPPORT-01 launcher moved from floating corner to header `support` slot (left of bell); shell-parity contract + kit `support-chat-widget.contract.test.ts`. Finance keeps unconfigured placeholder (no browser API base). Status API, not SHIPPED. AC-CP-SUPPORT 🟡 out of BE rollup. No Scaffold ✅ / SHOW / gate / sell / `platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-25 | Clinic CLI-57: package balance «+» always opens add form (classic + v3); form submit merges qty into existing assigned lane (`package-assign-form-merge`; regresses PR #198 `plusFromBalance`). ADR assign 2026-12-25; units `package-assign-form-merge.spec.ts`. Stays SCREEN. AC-CLI-ASSIGN 🟡. |
 | 2026-12-23 | PR #201 merged to `dev` (`85855c832`): Omnitech fiscal policy + durable queue + hotel API 6.20 prepay offset (charge gross cap, `settle-prepay-offset`, `PER_TENDER` / `SINGLE`); platform Sync `fiscalSettings`; satellites queue wiring. COVERAGE hotel HOT-CASH + platform deepen; Implementation/Product closeouts; CI 23/23 on `4b8e1cf95`. No Scaffold ✅ / Pilot / `hotel.yaml` sell change. `era-readiness-matrix` N/A. |
 | 2026-12-23 | PR #198 merged to `dev` (`2f6e63ceb`): CLI-57 Saxla/501/807/room + hotel actor fan-out; AC-CLI-ASSIGN 🟡; no gate/sell change. |

@@ -9,6 +9,8 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-26 support header launcher, PR #218):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Header launcher (SCREEN) does not lift UI or Demo to ✅. Finance chat stays placeholder until a dedicated wiring PR. AC-CP-SUPPORT stays 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-21 programmatic SEO):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Public `/{locale}/compare|integrations|use-cases` and Super Admin `/pseo` are SCREEN and do not lift UI or Demo to ✅. AC-CP-SITE stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡 (worst of Gate ✅, BE 🟡, UI 🟡, Demo 🟡, Pilot [ ]). `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-21 org membership deactivation):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. `/settings/team` deactivate, restore, and history are SCREEN and do not lift UI or Demo to ✅. Restore, invite, and access approval cannot assign `OWNER`. Buyer-portal admin JWT requires an active membership. AC-CP-TEAM-ACCESS stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡 (worst of Gate ✅, BE 🟡, UI 🟡, Demo 🟡, Pilot [ ]). `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.

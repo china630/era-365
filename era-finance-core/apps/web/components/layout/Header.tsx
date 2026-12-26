@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import {
   EraAppHeader,
   HeaderProfileMenu,
+  SupportChatWidget,
   type HeaderProfileMenuItem,
 } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
@@ -144,6 +145,7 @@ export function MainHeader({
         ) : undefined
       }
       locale={ready && token ? <LanguageSwitcher /> : undefined}
+      support={ready && token ? <SupportChatWidget /> : undefined}
       notifications={
         ready && token && notificationsBell ? (
           <div className="shrink-0">{notificationsBell}</div>

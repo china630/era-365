@@ -34,6 +34,9 @@ export function measureShell() {
     });
     const aria = labels.join(" ");
     if (/\bAZ\b/.test(text) && /\bRU\b/.test(text) && /\bEN\b/.test(text)) return "language";
+    if (el.querySelector('[data-era-support-launcher="true"]')) return "support";
+    if (el.getAttribute("data-era-slot") === "support") return "support";
+    if (/support|dəstək|техподдерж|destək/i.test(aria)) return "support";
     if (/notification|bildiri|уведом|bell/i.test(aria)) return "bell";
     if (/account menu|profile|hesab|аккаунт/i.test(aria)) return "profile";
     if (

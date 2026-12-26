@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SupportChatWidget, type SupportChatWidgetProps } from "./SupportChatWidget";
 import {
   APP_HEADER_OFFSET_CLASS,
   APP_SIDEBAR_COLLAPSED_OFFSET_CLASS,
@@ -74,8 +73,6 @@ export type EraAppShellLayoutProps = {
   sidebarCollapsed?: boolean;
   onCloseMobileNav?: () => void;
   className?: string;
-  /** Floating help control. Closed until the user opens it. Does not change the header. */
-  support?: SupportChatWidgetProps;
 };
 
 /** Finance-style shell: fixed header + sidebar offset + scrollable main. */
@@ -87,7 +84,6 @@ export function EraAppShellLayout({
   sidebarCollapsed = false,
   onCloseMobileNav,
   className = "",
-  support,
 }: EraAppShellLayoutProps) {
   const mainOffset = sidebarCollapsed
     ? APP_SIDEBAR_COLLAPSED_OFFSET_CLASS
@@ -119,7 +115,6 @@ export function EraAppShellLayout({
       >
         <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
       </div>
-      <SupportChatWidget {...support} />
     </div>
   );
 }

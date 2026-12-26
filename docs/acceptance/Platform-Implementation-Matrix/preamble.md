@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-26 support header launcher, PR #218):** AC-CP-SUPPORT stays Scaffold **🟡** and **out of BE rollup**. Kit contract asserts header mount (not floating shell control). Finance shows the unconfigured placeholder only; no implicit env API base in the widget. `platform-web` still passes explicit `apiBase`/`accessToken`. No PRD AC sentence and no field UAT — not Scaffold ✅. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 Omnitech org fiscal policy):** AC-CP-PAY-METHODS stays Scaffold **🟡** (no PRD AC sentence for deposit prepay vs ordinary sale or mixed-tender mode). Orch `GET/PATCH …/fiscal-settings` + Payments UI Omnitech policy card; Sync `fiscalSettings` on runtime-config. Satellites consume via kit; live KKM field-intent — not Scaffold ✅. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech 6.20 + queue IN_FLIGHT):** `@era/fiscal` Omnitech driver API **6.20** prepay application on `sale`; queue `IN_FLIGHT` + `tryAcquireForSend` so background drain cannot double-send. No new platform Scaffold ✅. Proof: kit `omnitech.test.ts` / `fiscal-queue.test.ts`. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
