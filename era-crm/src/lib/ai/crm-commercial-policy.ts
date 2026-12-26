@@ -3,14 +3,11 @@ import type { AiGuardrailsConfigResolved } from "@era/ai-guardrails";
 /** Tenant commercial limits — no hardcoded discount percentages in code paths. */
 export type CrmCommercialPolicy = {
   discountLevels: { maxDiscountPct: number; approverRole: string | null }[];
-  /** Optional floor above which any discount needs the first approver role. */
-  approvalThresholdPct?: number;
   allowedPaymentTerms: string[];
 };
 
 export const DEFAULT_COMMERCIAL_POLICY: CrmCommercialPolicy = {
-  discountLevels: [{ maxDiscountPct: 5, approverRole: null }],
-  approvalThresholdPct: 5,
+  discountLevels: [],
   allowedPaymentTerms: ["PREPAID", "NET_14", "NET_30"],
 };
 
@@ -28,16 +25,12 @@ export function readCommercialPolicy(rawJson?: string | null): CrmCommercialPoli
                 : String(l.approverRole),
           }))
           .filter((l) => Number.isFinite(l.maxDiscountPct))
-      : DEFAULT_COMMERCIAL_POLICY.discountLevels;
+      : [];
     const terms = Array.isArray(parsed.allowedPaymentTerms)
       ? parsed.allowedPaymentTerms.map((t) => String(t).toUpperCase()).filter(Boolean)
       : DEFAULT_COMMERCIAL_POLICY.allowedPaymentTerms;
     return {
-      discountLevels: levels.length ? levels : DEFAULT_COMMERCIAL_POLICY.discountLevels,
-      approvalThresholdPct:
-        parsed.approvalThresholdPct != null
-          ? Math.min(100, Math.max(0, Number(parsed.approvalThresholdPct)))
-          : DEFAULT_COMMERCIAL_POLICY.approvalThresholdPct,
+      discountLevels: levels,
       allowedPaymentTerms: terms.length ? terms : DEFAULT_COMMERCIAL_POLICY.allowedPaymentTerms,
     };
   } catch {

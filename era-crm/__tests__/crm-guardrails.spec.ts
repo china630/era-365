@@ -39,6 +39,19 @@ function orgSettings(
 }
 
 describe("crm-commercial-policy", () => {
+  it("defaults missing commercialPolicyJson to empty discount levels", () => {
+    const policy = readCommercialPolicy(null);
+    expect(policy.discountLevels).toEqual([]);
+    const resolved = resolveCrmGuardrailsConfig(orgSettings(policy));
+    expect(resolved.actions.discountPolicy.levels).toEqual([]);
+    const evaluation = evaluateDiscount(resolved, {
+      actionType: "message_send",
+      targetId: "chat-1",
+      params: { discountPct: 3 },
+    });
+    expect(evaluation).toEqual({ status: "block", reason: "DISCOUNT_POLICY_UNCONFIGURED" });
+  });
+
   it("reads tenant discount levels from JSON without code constants", () => {
     const policy = readCommercialPolicy(
       JSON.stringify({
@@ -67,7 +80,7 @@ describe("crm-guardrails.config", () => {
     const cfg = defaultCrmGuardrailsConfig(DEFAULT_COMMERCIAL_POLICY);
     expect(cfg.mode).toBe("shadow");
     expect(cfg.routing.sendMode.default).toBe("draft_only");
-    expect(cfg.actions.discountPolicy.levels[0]?.maxDiscountPct).toBe(5);
+    expect(cfg.actions.discountPolicy.levels).toEqual([]);
   });
 
   it("honors AI_GUARDRAILS_MODE=enforce for CRM", () => {

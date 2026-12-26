@@ -440,27 +440,15 @@ export function registerIntegrationsRoutes(http: Express) {
         res.status(404).json({ error: "Not found" });
         return null;
       }
-      if (conversation.leadId) {
-        await requireLeadScope(
-          organizationId,
-          userId,
-          conversation.leadId,
-          session,
-        );
-      } else {
-        const {
-          resolveLeadScopeFromGrants,
-          assertOrphanRecordAccess,
-        } = await import("@/lib/integrations/lead-scope");
-        assertOrphanRecordAccess({
-          scope: resolveLeadScopeFromGrants({
-            permissions: session?.permissions ?? [],
-            isOwner: session?.isOwner === true,
-          }),
-          userId: String(userId ?? ""),
-          assigneeOrUserId: conversation.assigneeId,
-        });
-      }
+      const { assertConversationInStaffScope } = await import(
+        "@/lib/integrations/conversation-scope"
+      );
+      await assertConversationInStaffScope({
+        organizationId,
+        userId,
+        conversation,
+        session,
+      });
       const items = await prisma.message.findMany({
         where: { organizationId, conversationId: conversation.id },
         orderBy: { sentAt: "asc" },
@@ -563,22 +551,36 @@ export function registerIntegrationsRoutes(http: Express) {
   http.post("/api/conversations/:id/ai/draft", (req, res) => {
     void withSession(req, res, async (organizationId, userId, session) => {
       assertPermission(session, PERMISSIONS.LLM_ASSIST_DRAFT);
+      const conversation = await prisma.conversation.findFirst({
+        where: { id: String(req.params.id), organizationId },
+      });
+      if (!conversation) {
+        res.status(404).json({ error: "Not found" });
+        return null;
+      }
+      const { assertConversationInStaffScope } = await import(
+        "@/lib/integrations/conversation-scope"
+      );
+      await assertConversationInStaffScope({
+        organizationId,
+        userId,
+        conversation,
+        session,
+      });
       const body = req.body as {
         scenarioHint?: string;
         locale?: "az" | "ru" | "en";
-        simulateDiscountPct?: number;
       };
       const { draftConversationReply } = await import("@/lib/ai/crm-llm-assist.service");
       try {
         return await draftConversationReply({
           organizationId,
-          conversationId: String(req.params.id),
+          conversationId: conversation.id,
           staffUserId: String(userId ?? ""),
           permissions: session?.permissions ?? [],
           roleCode: session?.roleCode,
           locale: body.locale,
           scenarioHint: body.scenarioHint,
-          simulateDiscountPct: body.simulateDiscountPct,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -605,14 +607,15 @@ export function registerIntegrationsRoutes(http: Express) {
         res.status(404).json({ error: "Not found" });
         return null;
       }
-      if (conversation.leadId) {
-        await requireLeadScope(
-          organizationId,
-          userId,
-          conversation.leadId,
-          session,
-        );
-      }
+      const { assertConversationInStaffScope } = await import(
+        "@/lib/integrations/conversation-scope"
+      );
+      await assertConversationInStaffScope({
+        organizationId,
+        userId,
+        conversation,
+        session,
+      });
       if (body.status === "CLOSED") {
         const updated = await prisma.conversation.update({
           where: { id: conversation.id },

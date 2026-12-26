@@ -114,14 +114,15 @@ export class CrmGuardrailsBridge {
     };
   }
 
-  runtimeFor(conversationId: string): GuardRuntimeState {
+  runtimeFor(organizationId: string, conversationId: string): GuardRuntimeState {
     evictRuntimeStale();
     const now = Date.now();
     const bucket = hourBucket(now);
-    let entry = RUNTIME.get(conversationId);
+    const runtimeKey = `${organizationId}:${conversationId}`;
+    let entry = RUNTIME.get(runtimeKey);
     if (!entry || entry.hourBucket !== bucket) {
       entry = { state: createRuntimeState(), lastUsedMs: now, hourBucket: bucket };
-      RUNTIME.set(conversationId, entry);
+      RUNTIME.set(runtimeKey, entry);
     } else {
       entry.lastUsedMs = now;
     }
@@ -212,7 +213,7 @@ export class CrmGuardrailsBridge {
       forOutbound: true,
     });
     const adapters = this.adapters(org, input.staffUserId);
-    const state = this.runtimeFor(ctx.conversationId);
+    const state = this.runtimeFor(ctx.organizationId ?? "", ctx.conversationId);
     const layerSummaries: CrmGuardOutbound["layerSummaries"] = [];
 
     for (const d of turn.decisions) {
