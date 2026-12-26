@@ -1,6 +1,6 @@
 import type { PiiSpan } from "./pii-detectors";
 
-/** Product / module tokens that must not be treated as person names (ADR §8.4.9 / §10.4). */
+/** Product / module / UI tokens — not person names (ADR §8.4.9 / §10.4). */
 const ALLOWLIST_PHRASES = [
   "era 365",
   "era core",
@@ -9,6 +9,7 @@ const ALLOWLIST_PHRASES = [
   "support chat",
   "data hub",
   "google gemini",
+  "google workspace",
   "finance core",
   "f&b pos",
   "retail pos",
@@ -21,9 +22,43 @@ const ALLOWLIST_PHRASES = [
   "support center",
   "night audit",
   "channel manager",
+  "sales invoice",
+  "room type",
+  "reset password",
+  "knowledge base",
+  "credit note",
+  "trial balance",
+  "check in",
+  "check out",
+  "purchase order",
 ];
 
-const NON_NAME_LEAD = new Set([
+/** Role or intro words immediately before a name — not part of the PII span. */
+const ROLE_PREFIX = new Set([
+  "client",
+  "customer",
+  "user",
+  "guest",
+  "patient",
+  "manager",
+  "admin",
+  "doctor",
+  "menecer",
+  "menedzher",
+  "müştəri",
+  "mustəri",
+  "musteri",
+  "istifadəçi",
+  "istifadeci",
+  "qonaq",
+  "mənəcər",
+  "mənecer",
+  "клиент",
+  "пользователь",
+  "гость",
+  "пациент",
+  "менеджер",
+  "врач",
   "use",
   "open",
   "database",
@@ -37,24 +72,16 @@ const NON_NAME_LEAD = new Set([
   "from",
   "to",
   "about",
-  "manager",
-  "menecer",
-  "menedzher",
-  "менеджер",
-  "mənecer",
-  "mənəcər",
   "əlaqə",
   "üçün",
   "please",
   "with",
   "via",
+  "менеджер",
 ]);
 
-const TOKEN_PATTERNS = [
-  /[A-Z][a-z]{1,28}(?:['-][A-Z][a-z]{1,28})?/g,
-  /[А-ЯЁ][а-яё]{1,28}/gu,
-  /[A-ZƏŞÇĞÖÜİ][a-zəışçğöü]{1,28}/gu,
-];
+const WORD_RE =
+  /[\p{Lu}][\p{L}]{1,28}(?:['\u2019-][\p{Lu}][\p{L}]{1,28})?/gu;
 
 type WordToken = { word: string; start: number; end: number };
 
@@ -74,7 +101,7 @@ function isAllowlistedPhrase(raw: string): boolean {
 function looksLikeTechnicalToken(word: string): boolean {
   if (/^\d/.test(word)) return true;
   if (word.length <= 2) return true;
-  if (/^[A-ZА-ЯЁ]{2,}$/.test(word)) return true;
+  if (/^[A-ZА-ЯЁƏŞÇĞÖÜİ]{2,}$/u.test(word)) return true;
   if (/[0-9_]/.test(word)) return true;
   return false;
 }
@@ -84,26 +111,18 @@ function isLikelyPersonName(raw: string): boolean {
   const parts = raw.trim().split(/\s+/);
   if (parts.length !== 2) return false;
   const lead = normalizePhrase(parts[0] ?? "");
-  if (NON_NAME_LEAD.has(lead)) return false;
+  if (ROLE_PREFIX.has(lead)) return false;
   if (parts.some((p) => looksLikeTechnicalToken(p))) return false;
   return parts.every((p) => /[\p{L}]/u.test(p) && p.length >= 2);
 }
 
 function tokensForText(text: string): WordToken[] {
-  const seen = new Set<number>();
   const out: WordToken[] = [];
-  for (const re of TOKEN_PATTERNS) {
-    const flags = re.flags.includes("g") ? re.flags : `${re.flags}g`;
-    const global = new RegExp(re.source, flags);
-    for (const m of text.matchAll(global)) {
-      const start = m.index ?? 0;
-      if (seen.has(start)) continue;
-      seen.add(start);
-      const word = m[0];
-      out.push({ word, start, end: start + word.length });
-    }
+  for (const m of text.matchAll(WORD_RE)) {
+    const start = m.index ?? 0;
+    out.push({ word: m[0], start, end: start + m[0].length });
   }
-  return out.sort((a, b) => a.start - b.start);
+  return out;
 }
 
 function gapIsWhitespaceOnly(text: string, from: number, to: number): boolean {
@@ -122,10 +141,13 @@ function spansFromTokens(text: string, tokens: WordToken[]): PiiSpan[] {
   for (let i = 0; i + 1 < tokens.length; i += 1) {
     const first = tokens[i]!;
     const second = tokens[i + 1]!;
-    if (NON_NAME_LEAD.has(normalizePhrase(first.word)) && i + 2 < tokens.length) {
+    if (ROLE_PREFIX.has(normalizePhrase(first.word)) && i + 2 < tokens.length) {
       const third = tokens[i + 2]!;
       const titled = pairSpan(text, second, third);
       if (titled) spans.push(titled);
+      continue;
+    }
+    if (ROLE_PREFIX.has(normalizePhrase(first.word))) {
       continue;
     }
     const direct = pairSpan(text, first, second);
@@ -136,6 +158,5 @@ function spansFromTokens(text: string, tokens: WordToken[]): PiiSpan[] {
 
 /** Deterministic full-name detection for AZ/RU/EN when `presidio_names` is enabled. */
 export function detectPresidioNameSpans(text: string): PiiSpan[] {
-  const tokens = tokensForText(text);
-  return spansFromTokens(text, tokens);
+  return spansFromTokens(text, tokensForText(text));
 }

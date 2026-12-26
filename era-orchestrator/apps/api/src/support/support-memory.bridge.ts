@@ -1,4 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import type { SupportChannel } from "@era365/database";
 import {
   MemoryReader,
   MemoryWriter,
@@ -11,8 +13,17 @@ import {
 import type { GuardContext } from "@era/ai-guardrails";
 import { createChainedAuditLog } from "../audit/audit-chain";
 import { PrismaService } from "../prisma/prisma.service";
+import { buildEpisodeProblemsByOrganization } from "./support-memory-episode";
+import { normalizeLocale } from "./support.types";
 
-const EMBEDDING_DIMENSIONS = 32;
+/** Matches `vector(384)` in migration `20261226153000_agent_memory_pgvector`. */
+const EMBEDDING_DIMENSIONS = 384;
+
+function channelToGuard(channel: SupportChannel): GuardContext["channel"] {
+  if (channel === "WHATSAPP") return "WHATSAPP";
+  if (channel === "TELEGRAM") return "TELEGRAM";
+  return "IN_APP";
+}
 
 export function supportScenarioCode(category: string): string {
   if (category === "CRITICAL_INCIDENT") return "SUPPORT_CRITICAL_INCIDENT";
@@ -71,29 +82,60 @@ export class SupportMemoryBridge {
     return merged;
   }
 
-  async writeClosedSupportItem(input: {
-    ctx: GuardContext;
+  async writeClosedItemEpisodes(input: {
     itemId: string;
-    title: string;
-    description: string;
     outcome: "RESOLVED" | "REJECTED";
+    actorUserId: string;
   }): Promise<void> {
-    if (!input.ctx.organizationId) {
-      return;
-    }
-    const problem = `${input.title}\n${input.description}`.slice(0, 4000);
-    try {
-      await this.writer.writeEpisode(input.ctx, {
-        sourceType: "SUPPORT_ITEM",
-        sourceId: input.itemId,
-        problem,
-        actions: "Support tracker item closed",
-        outcome: input.outcome === "REJECTED" ? "LOST" : "RESOLVED",
-      });
-    } catch (err) {
-      this.log.warn(
-        err instanceof Error ? err.message : "support memory episode write failed",
-      );
+    const links = await this.prisma.supportItemLink.findMany({
+      where: { itemId: input.itemId },
+      include: {
+        conversation: {
+          select: {
+            id: true,
+            organizationId: true,
+            channel: true,
+            locale: true,
+            externalThreadId: true,
+          },
+        },
+        message: { select: { body: true } },
+      },
+    });
+    const problems = buildEpisodeProblemsByOrganization(
+      links.map((link) => ({
+        organizationId: link.conversation.organizationId,
+        messageBody: link.message.body,
+      })),
+    );
+    for (const [organizationId, problem] of problems) {
+      const sampleLink =
+        links.find((l) => l.conversation.organizationId === organizationId) ?? links[0];
+      if (!sampleLink) continue;
+      const conv = sampleLink.conversation;
+      const ctx: GuardContext = {
+        surface: "SUPPORT",
+        organizationId,
+        actor: { kind: "STAFF", userId: input.actorUserId },
+        channel: channelToGuard(conv.channel),
+        locale: normalizeLocale(conv.locale) as GuardContext["locale"],
+        conversationId: conv.id,
+        requestId: randomUUID(),
+        conversationRecipientId: conv.externalThreadId ?? undefined,
+      };
+      try {
+        await this.writer.writeEpisode(ctx, {
+          sourceType: "SUPPORT_ITEM",
+          sourceId: input.itemId,
+          problem,
+          actions: "Support tracker item closed",
+          outcome: input.outcome === "REJECTED" ? "LOST" : "RESOLVED",
+        });
+      } catch (err) {
+        this.log.warn(
+          err instanceof Error ? err.message : "support memory episode write failed",
+        );
+      }
     }
   }
 

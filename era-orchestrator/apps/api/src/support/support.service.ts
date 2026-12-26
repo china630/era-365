@@ -233,29 +233,11 @@ export class SupportService {
       (status === "DONE" || status === "REJECTED") &&
       existing.status !== status
     ) {
-      const link = await this.prisma.supportItemLink.findFirst({
-        where: { itemId: id },
-        orderBy: { createdAt: "desc" },
-        include: { conversation: true },
+      await this.memory.writeClosedItemEpisodes({
+        itemId: id,
+        outcome: status === "REJECTED" ? "REJECTED" : "RESOLVED",
+        actorUserId: actor.sub,
       });
-      const orgId = link?.conversation.organizationId ?? null;
-      if (orgId) {
-        const { ctx } = this.guardrails.buildContext({
-          conversationId: link?.conversationId ?? id,
-          organizationId: orgId,
-          channel: link?.conversation.channel ?? "IN_APP",
-          locale: link?.conversation.locale ?? null,
-          externalThreadId: link?.conversation.externalThreadId ?? null,
-          senderUserId: actor.sub,
-        });
-        await this.memory.writeClosedSupportItem({
-          ctx,
-          itemId: id,
-          title: existing.title,
-          description: existing.description,
-          outcome: status === "REJECTED" ? "REJECTED" : "RESOLVED",
-        });
-      }
     }
     return updated;
   }

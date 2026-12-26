@@ -13,30 +13,46 @@ const FULL_PROFILE = new Set([
 ]);
 
 describe("presidio_names detection", () => {
-  it("masks Latin full names", () => {
-    const text = "Please contact Ivan Petrov about billing.";
+  function expectFullNameMasked(text: string, parts: string[]) {
     const masked = maskPii(text, ["presidio_names"], "model").text;
-    expect(masked).not.toContain("Ivan Petrov");
+    for (const part of parts) {
+      expect(masked).not.toContain(part);
+    }
     expect(masked).toMatch(/\[PII:NAME:\d+\]/);
+  }
+
+  it("masks Latin full names", () => {
+    expectFullNameMasked("Please contact Ivan Petrov about billing.", ["Ivan", "Petrov"]);
   });
 
-  it("masks Cyrillic full names", () => {
-    const text = "Менеджер Чингиз Ширинов перезвонит.";
-    const masked = maskPii(text, ["presidio_names"], "model").text;
-    expect(masked).not.toContain("Чингиз Ширинов");
+  it("masks names after English role prefix", () => {
+    expectFullNameMasked("Client Ivan Petrov wrote about billing.", ["Ivan", "Petrov"]);
+    expect(maskPii("Client Ivan Petrov wrote", ["presidio_names"], "model").text).toMatch(
+      /^Client /,
+    );
   });
 
-  it("masks Azerbaijani full names", () => {
-    const text = "Əlaqə üçün Əli Məmmədov yazın.";
-    const masked = maskPii(text, ["presidio_names"], "model").text;
-    expect(masked).not.toContain("Əli Məmmədov");
+  it("masks Cyrillic full names and after role prefix", () => {
+    expectFullNameMasked("Менеджер Чингиз Ширинов перезвонит.", ["Чингиз", "Ширинов"]);
+    expectFullNameMasked("Клиент Чингиз Ширинов позвонил.", ["Чингиз", "Ширинов"]);
   });
 
-  it("does not mask ERA product and technical phrases", () => {
+  it("masks Azerbaijani full names including extended Latin", () => {
+    expectFullNameMasked("Əlaqə üçün Əli Məmmədov yazın.", ["Əli", "Məmmədov"]);
+    expectFullNameMasked("Müştəri Elçin Əliyev müraciət etdi.", ["Elçin", "Əliyev"]);
+    expectFullNameMasked("Aygün Qasımova zəng edəcək.", ["Aygün", "Qasımova"]);
+  });
+
+  it("does not mask ERA product and business phrases", () => {
     const samples = [
       "Use Hotel PMS for reservations",
       "Database is PostgreSQL",
       "Open Support Chat in ERA 365",
+      "Sales Invoice line item",
+      "Room Type configuration",
+      "Reset Password flow",
+      "Knowledge Base article",
+      "Google Workspace SSO",
     ];
     for (const text of samples) {
       const spans = detectPiiSpans(text, FULL_PROFILE);
@@ -53,7 +69,8 @@ describe("presidio_names detection", () => {
       ["presidio_names", "cards", "email", "phone"],
       "model",
     ).text;
-    expect(masked).not.toContain("Ivan Petrov");
+    expect(masked).not.toContain("Ivan");
+    expect(masked).not.toContain("Petrov");
     expect(masked).not.toContain("4242424242424242");
     expect(masked).not.toContain("user@example.com");
     expect(masked).not.toContain("+994501112233");
