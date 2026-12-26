@@ -4,13 +4,14 @@ import path from "node:path";
 const root = path.join(__dirname, "..");
 
 describe("hotel shell contract", () => {
-  it("sets body font to 13px and page title line-height to 28px", () => {
+  it("sets desktop root scale and body 1rem typography and page title line-height to 1.75rem", () => {
     const layout = fs.readFileSync(path.join(root, "app/layout.tsx"), "utf8");
     const css = fs.readFileSync(path.join(root, "app/globals.css"), "utf8");
-    expect(layout).toContain("text-[13px]");
+    expect(layout).toContain("text-base");
     expect(css).toContain('font-family: "Segoe UI", system-ui, sans-serif');
-    expect(css).toContain("font-size: 13px");
-    expect(css).toMatch(/body h1\s*\{[^}]*line-height:\s*28px\s*!important/s);
+    expect(css).toContain("era-desktop-root-scale");
+    expect(css).toContain("font-size: 1rem");
+    expect(css).toMatch(/body h1\s*\{[^}]*line-height:\s*1\.75rem\s*!important/s);
     expect(css).toContain("align-self: flex-start");
   });
 

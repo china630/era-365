@@ -36,7 +36,7 @@ export default async function RootLayout({
         <meta name="theme-color" content="#2C3E50" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${APP_SHELL_CLASS} text-[13px]`}>
+      <body className={`${APP_SHELL_CLASS} text-base`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SatelliteAppProviders>
             <SatelliteRootChrome>

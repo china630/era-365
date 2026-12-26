@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
 @source "../../../../packages/satellite-kit/src/**/*.{js,ts,jsx,tsx}";
 @source "../../node_modules/@era/satellite-kit/dist/**/*.{js,mjs}";
 
@@ -11,7 +12,7 @@
   body {
     background-color: #ebedf0;
     color: #111827;
-    font-size: 0.8125rem; /* 13px — DESIGN.md compact baseline */
+    font-size: 1rem;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
       Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
   }
@@ -152,14 +153,14 @@
    body font and the @layer base stack were system-ui / #111827. */
 body {
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 1rem;
   color: #34495e;
   background-color: #ebedf0;
 }
 
-/* Shell contract: page title line-height is 28px. */
+/* Shell contract: page title line-height tracks PageHeader `leading-7`. */
 body h1 {
-  line-height: 28px !important;
+  line-height: 1.75rem !important;
 }
 
 /* Title block is a flex item. With a taller action button, center alignment

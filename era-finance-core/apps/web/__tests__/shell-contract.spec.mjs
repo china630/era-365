@@ -9,14 +9,15 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), "utf8");
 }
 
-test("body is 13px Segoe UI and the page title line-height is 28px", () => {
+test("body uses 1rem Segoe UI and the page title line-height tracks leading-7", () => {
   const layout = read("app/layout.tsx");
   const css = read("app/globals.css");
-  assert.match(layout, /text-\[13px\]/);
+  assert.match(layout, /text-base/);
   assert.doesNotMatch(layout, /fontFamily:\s*"system-ui"/);
+  assert.match(css, /era-desktop-root-scale/);
   assert.match(css, /font-family:\s*"Segoe UI", system-ui, sans-serif/);
-  assert.match(css, /font-size:\s*13px/);
-  assert.match(css, /body h1\s*\{[^}]*line-height:\s*28px\s*!important/s);
+  assert.match(css, /font-size:\s*1rem/);
+  assert.match(css, /body h1\s*\{[^}]*line-height:\s*1\.75rem\s*!important/s);
   assert.match(css, /align-self:\s*flex-start/);
 });
 

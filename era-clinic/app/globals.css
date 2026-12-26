@@ -2,18 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
+
 body {
   @apply bg-[#EBEDF0] text-[#34495E] antialiased;
   /* Unlayered so it wins over the preflight stack. The Tailwind
      font-['Segoe_UI',...] utility is stripped of quotes by the compiler
      and does not set font-family. */
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 1rem;
 }
 
 /* Shell contract: page title line-height is 28px. Beats PageHeader `leading-tight` (25px). */
 body h1 {
-  line-height: 28px !important;
+  line-height: 1.75rem !important;
 }
 
 /* Title block is a flex item. With a taller action button, center alignment
