@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, Post } from "@nestjs/common";
+import { Body, Controller, Headers, NotFoundException, Post } from "@nestjs/common";
 import { AuthRateLimited } from "./decorators/auth-rate-limited.decorator";
 import { Public } from "./decorators/public.decorator";
 import { AuthService } from "./auth.service";
@@ -19,5 +19,19 @@ export class InternalAuthController {
   ) {
     assertMatchingServiceToken(authorization, xServiceToken);
     return this.auth.verifyCredentialsForService(body);
+  }
+
+  @Post("resolve-staff-email")
+  resolveStaffEmail(
+    @Body() body: { email?: string },
+    @Headers("authorization") authorization?: string,
+    @Headers("x-service-token") xServiceToken?: string,
+  ) {
+    assertMatchingServiceToken(authorization, xServiceToken);
+    const email = body.email?.trim().toLowerCase() ?? "";
+    if (!email) {
+      throw new NotFoundException("Staff user not found");
+    }
+    return this.auth.resolveStaffUserByEmail(email);
   }
 }

@@ -42,6 +42,21 @@ export class AuthService {
     private readonly trialProvision: TrialProvisionService,
   ) {}
 
+  async resolveStaffUserByEmail(email: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      select: { id: true, email: true, sessionVersion: true },
+    });
+    if (!user) {
+      throw new UnauthorizedException("Staff user not found");
+    }
+    return {
+      userId: user.id,
+      email: user.email,
+      sessionVersion: user.sessionVersion ?? 0,
+    };
+  }
+
   async verifyCredentialsForService(dto: {
     email: string;
     password: string;

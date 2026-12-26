@@ -1,5 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import type { VerifyStaffCredentialsResponse } from "@era/contracts";
+import { verifyStaffCredentialsWithOrchestrator } from "@era/satellite-kit";
 import type { ValidateEntitlementResponse } from "./control-plane.types";
 import {
   resolveControlPlaneServiceToken,
@@ -114,20 +116,63 @@ export class ControlPlaneClient {
     }
   }
 
-  /** Verify email+password against Orchestrator so SSO users can use the Finance login form. */
-  async loginWithPassword(
+  async resolveStaffUserByEmail(email: string): Promise<{
+    userId: string;
+    email: string;
+    sessionVersion: number;
+  }> {
+    const token = this.serviceToken();
+    if (!token) {
+      throw new Error("Missing orchestrator service token");
+    }
+    return this.forward({
+      method: "POST",
+      path: "/internal/v1/auth/resolve-staff-email",
+      body: { email },
+    });
+  }
+
+  async verifyStaffCredentials(input: {
+    email: string;
+    password: string;
+    organizationId?: string;
+  }): Promise<VerifyStaffCredentialsResponse> {
+    const token = this.serviceToken();
+    if (!token) {
+      throw new Error("Missing orchestrator service token for verify-credentials");
+    }
+    return verifyStaffCredentialsWithOrchestrator(
+      {
+        controlPlaneBaseUrl: this.baseUrl(),
+        serviceToken: token,
+      },
+      input,
+    );
+  }
+
+  /** Orchestrator password login — CP access + refresh for BFF billing proxy. */
+  async loginWithPasswordTokens(
     email: string,
     password: string,
-  ): Promise<string | null> {
+    organizationId?: string,
+  ): Promise<{ accessToken: string; refreshToken?: string } | null> {
     try {
       const res = await fetch(`${this.baseUrl()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, organizationId }),
       });
       if (!res.ok) return null;
-      const data = (await res.json()) as { accessToken?: string };
-      return data.accessToken?.trim() || null;
+      const data = (await res.json()) as {
+        accessToken?: string;
+        refreshToken?: string;
+      };
+      const accessToken = data.accessToken?.trim();
+      if (!accessToken) return null;
+      return {
+        accessToken,
+        refreshToken: data.refreshToken?.trim() || undefined,
+      };
     } catch (err) {
       this.logger.warn(
         `Orchestrator password login failed: ${
@@ -136,6 +181,15 @@ export class ControlPlaneClient {
       );
       return null;
     }
+  }
+
+  /** @deprecated Use verifyStaffCredentials + loginWithPasswordTokens */
+  async loginWithPassword(
+    email: string,
+    password: string,
+  ): Promise<string | null> {
+    const out = await this.loginWithPasswordTokens(email, password);
+    return out?.accessToken ?? null;
   }
 
   /**

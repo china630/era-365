@@ -25,6 +25,11 @@ import {
   defaultPermissionsForCpRole,
   sessionHasAnyCpPermission,
 } from "@era/contracts";
+import {
+  consumeSsoSignatureOnce,
+  resolveVerifiedSsoFinanceRole,
+  ssoExchangeBodySchema,
+} from "@era/satellite-kit";
 import * as bcrypt from "bcrypt";
 import type { Response } from "express";
 import { OrgStructureService } from "../hr/org-structure.service";
@@ -874,50 +879,214 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const email = dto.email.toLowerCase();
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-    });
-    const hasLocalPassword =
-      !!user && user.passwordHash !== "sso:no-password";
-    if (hasLocalPassword) {
-      const ok = await bcrypt.compare(dto.password, user.passwordHash);
-      if (!ok) {
-        throw new UnauthorizedException("Invalid credentials");
-      }
-    } else {
-      const orchToken = await this.controlPlane.loginWithPassword(
+    const email = dto.email.toLowerCase().trim();
+    let verified;
+    try {
+      verified = await this.controlPlane.verifyStaffCredentials({
         email,
-        dto.password,
-      );
-      if (!orchToken) {
-        throw new UnauthorizedException("Invalid credentials");
-      }
-      return this.provisionFromControlPlane(`Bearer ${orchToken}`);
-    }
-    if (!user) {
+        password: dto.password,
+        organizationId: dto.organizationId,
+      });
+    } catch {
       throw new UnauthorizedException("Invalid credentials");
     }
-    const memberships = await this.prisma.organizationMembership.findMany({
-      where: { userId: user.id, deletedAt: null },
-      orderBy: { joinedAt: "asc" },
-      include: { organization: true },
+
+    const user = await this.ensureLocalUserForOrchestratorStaff({
+      orchestratorUserId: verified.userId,
+      email: verified.email,
+      sessionVersion: verified.sessionVersion,
     });
-    const orgs = await this.listOrganizationsForUser(user.id);
-    if (memberships.length === 0) {
-      const tokens = await this.signTokenPairWithoutOrg(user.id);
-      return {
+
+    const cpTokens = await this.controlPlane.loginWithPasswordTokens(
+      email,
+      dto.password,
+      verified.active.organizationId ?? undefined,
+    );
+
+  const orgId = verified.active.organizationId;
+  const role = this.financeRoleFromClaim(
+      verified.active.financeRole ?? verified.active.role,
+    );
+
+    let sessionOut: Awaited<ReturnType<AuthService["buildStaffSessionResponse"]>>;
+    if (orgId) {
+      await this.resolveOrProvisionControlPlaneOrg(orgId, user.id, role);
+      sessionOut = await this.buildStaffSessionResponse({
+        userId: user.id,
+        organizationId: orgId,
+        role,
+        sessionVersion: verified.sessionVersion,
+        permissions: verified.active.permissions,
+        isOwner: verified.active.isOwner,
+      });
+    } else {
+      const orgs = await this.listOrganizationsForUser(user.id);
+      const tokens = await this.signTokenPairWithoutOrg(
+        user.id,
+        verified.sessionVersion,
+      );
+      const fresh = await this.prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
+        user.id,
+      );
+      sessionOut = {
         ...tokens,
-        user: this.toPublicUserNoOrg(user),
+        user: this.toPublicUserNoOrg(fresh),
         organizations: orgs,
+        access: this.sessionAccessFlags(
+          null,
+          null,
+          canViewHoldingReports,
+          verified.active.permissions,
+          verified.active.isOwner,
+          Boolean(fresh.isSuperAdmin),
+        ),
       };
     }
-    const first = memberships[0];
-    const tokens = await this.signTokenPair(user.id, first.organizationId);
+
+    return {
+      ...sessionOut,
+      ...(cpTokens
+        ? {
+            cpAccessToken: cpTokens.accessToken,
+            cpRefreshToken: cpTokens.refreshToken,
+          }
+        : {}),
+    };
+  }
+
+  private async ensureLocalUserForOrchestratorStaff(input: {
+    orchestratorUserId: string;
+    email: string;
+    sessionVersion: number;
+  }) {
+    const email = input.email.toLowerCase().trim();
+    const byId = await this.prisma.user.findUnique({
+      where: { id: input.orchestratorUserId },
+    });
+    if (byId) {
+      if (byId.email.toLowerCase() !== email) {
+        throw new UnauthorizedException("Staff identity mismatch");
+      }
+      return this.prisma.user.update({
+        where: { id: input.orchestratorUserId },
+        data: {
+          sessionVersion: input.sessionVersion,
+          passwordHash: "sso:no-password",
+        },
+      });
+    }
+    const byEmail = await this.prisma.user.findUnique({ where: { email } });
+    if (byEmail && byEmail.id !== input.orchestratorUserId) {
+      throw new UnauthorizedException(
+        "Staff identity requires control-plane alignment",
+      );
+    }
+    if (byEmail) {
+      return this.prisma.user.update({
+        where: { id: byEmail.id },
+        data: {
+          sessionVersion: input.sessionVersion,
+          passwordHash: "sso:no-password",
+        },
+      });
+    }
+    return this.prisma.user.create({
+      data: {
+        id: input.orchestratorUserId,
+        email,
+        passwordHash: "sso:no-password",
+        sessionVersion: input.sessionVersion,
+      },
+    });
+  }
+
+  async exchangeStaffSso(raw: Record<string, unknown>) {
+    const body = ssoExchangeBodySchema.parse(raw);
+    const expiresAtSec =
+      body.expiresAt > 1e12
+        ? Math.floor(body.expiresAt / 1000)
+        : body.expiresAt;
+    if (Math.floor(Date.now() / 1000) > expiresAtSec) {
+      throw new UnauthorizedException("SSO ticket expired");
+    }
+    const financeRole = resolveVerifiedSsoFinanceRole({
+      email: body.email,
+      organizationId: body.organizationId,
+      expiresAt: expiresAtSec,
+      signature: body.signature,
+      financeRole: body.financeRole,
+      jti: body.jti,
+    });
+    if (!financeRole) {
+      throw new UnauthorizedException("Invalid SSO signature");
+    }
+    if (!consumeSsoSignatureOnce(body.signature, expiresAtSec)) {
+      throw new UnauthorizedException("SSO ticket already used");
+    }
+
+    const orchStaff = await this.controlPlane.resolveStaffUserByEmail(
+      body.email,
+    );
+    const user = await this.ensureLocalUserForOrchestratorStaff({
+      orchestratorUserId: orchStaff.userId,
+      email: orchStaff.email,
+      sessionVersion: orchStaff.sessionVersion,
+    });
+    const role = this.financeRoleFromClaim(financeRole);
+    await this.resolveOrProvisionControlPlaneOrg(
+      body.organizationId,
+      user.id,
+      role,
+    );
+  const permissions = defaultPermissionsForCpRole(String(role));
+    return this.buildStaffSessionResponse({
+      userId: user.id,
+      organizationId: body.organizationId,
+      role,
+      sessionVersion: orchStaff.sessionVersion,
+      permissions,
+      isOwner: role === UserRole.OWNER,
+    });
+  }
+
+  private async buildStaffSessionResponse(input: {
+    userId: string;
+    organizationId: string;
+    role: UserRole;
+    sessionVersion: number;
+    permissions: string[];
+    isOwner: boolean;
+  }) {
+    await this.ensureOrgMembership(input.userId, input.organizationId, input.role);
+    const tokens = await this.signTokenPair(
+      input.userId,
+      input.organizationId,
+      input.sessionVersion,
+    );
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: input.userId },
+    });
+    const orgs = await this.listOrganizationsForUser(input.userId);
+    const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
+      input.userId,
+    );
     return {
       ...tokens,
-      user: this.toPublicUser(user, first.organizationId, first.role),
+      user: this.toPublicUser(user, input.organizationId, input.role),
       organizations: orgs,
+      access: this.sessionAccessFlags(
+        input.organizationId,
+        input.role,
+        canViewHoldingReports,
+        input.permissions.length
+          ? input.permissions
+          : defaultPermissionsForCpRole(String(input.role)),
+        input.isOwner || input.role === UserRole.OWNER,
+        Boolean(user.isSuperAdmin),
+      ),
     };
   }
 
@@ -1380,18 +1549,26 @@ export class AuthService {
   }
 
   /** Сессия без контекста организации (создание компании через POST /auth/organizations). */
-  private async signTokenPairWithoutOrg(userId: string) {
+  private async signTokenPairWithoutOrg(
+    userId: string,
+    sessionVersion?: number,
+  ) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
+    const version = sessionVersion ?? user.sessionVersion ?? 0;
     const accessToken = await this.jwt.signAsync({
       sub: user.id,
       email: user.email,
       organizationId: null,
       role: null,
+      roles: [],
+      permissions: [],
+      isOwner: false,
+      sessionVersion: version,
     });
     const refreshToken = await this.jwt.signAsync(
-      { sub: user.id, typ: "refresh", organizationId: null },
+      { sub: user.id, typ: "refresh", organizationId: null, sessionVersion: version },
       {
         secret: this.refreshSecret,
         expiresIn: (this.config.get<string>("JWT_REFRESH_EXPIRES") ?? "7d") as any,
@@ -1400,7 +1577,11 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private async signTokenPair(userId: string, organizationId: string) {
+  private async signTokenPair(
+    userId: string,
+    organizationId: string,
+    sessionVersion?: number,
+  ) {
     const m = await this.prisma.organizationMembership.findUnique({
       where: {
         userId_organizationId: { userId, organizationId },
@@ -1412,16 +1593,27 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
+    const version = sessionVersion ?? user.sessionVersion ?? 0;
+    const role = m.role;
+    const permissions = defaultPermissionsForCpRole(String(role));
     const accessToken = await this.jwt.signAsync({
       sub: user.id,
       email: user.email,
       organizationId,
-      role: m.role,
-      permissions: defaultPermissionsForCpRole(String(m.role)),
+      role,
+      roles: [String(role)],
+      financeRole: role,
+      permissions,
       isOwner: m.role === UserRole.OWNER,
+      sessionVersion: version,
     });
     const refreshToken = await this.jwt.signAsync(
-      { sub: user.id, typ: "refresh", organizationId },
+      {
+        sub: user.id,
+        typ: "refresh",
+        organizationId,
+        sessionVersion: version,
+      },
       {
         secret: this.refreshSecret,
         expiresIn: (this.config.get<string>("JWT_REFRESH_EXPIRES") ?? "7d") as any,
@@ -1694,12 +1886,19 @@ export class AuthService {
     role: UserRole | null;
     permissions?: string[];
     isOwner?: boolean;
+    sessionVersion?: number;
   }): Promise<AuthUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
     if (!user) {
       throw new UnauthorizedException();
+    }
+    if (
+      payload.sessionVersion != null &&
+      (user.sessionVersion ?? 0) !== payload.sessionVersion
+    ) {
+      throw new UnauthorizedException("Session expired");
     }
     if (!payload.organizationId) {
       return {

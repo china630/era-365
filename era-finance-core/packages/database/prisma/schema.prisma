@@ -1876,6 +1876,8 @@ model User {
   /// *
   ///    * Глобальный супер-админ платформы (без привязки к org в JWT).
   isSuperAdmin                   Boolean                    @default(false) @map("is_super_admin")
+  /// Mirrored from Orchestrator `User.sessionVersion` for unified staff JWT invalidation.
+  sessionVersion                 Int                        @default(0) @map("session_version")
   fullNameCipher                 String?                    @map("full_name_cipher")
   avatarUrl                      String?                    @map("avatar_url")
   firstNameCipher                String?                    @map("first_name_cipher")

@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | Unified auth PR 3: Finance `era_finance_session` + web BFF; Orchestrator launcher SSO to `/sso/callback`; `resolve-staff-email` internal; cp-handoff retired; buyer portal unchanged. UNIFIED-AUTH-01 finance → API. `fin-bff-session` + `auth-staff-login` jest. |
 | 2026-12-26 | PR #219 live-probe (`7cf97a532`): Cyrillic `UNCONFIRMED_PROMISE` boundaries, dialog `conversationRecipientId` anti-spoof, passport PII regex + 131 jest. PLAT-AI-GUARD-01 / AC-PLAT-AI-GUARD 🟡 unchanged. Merge `master` (PR #218 docs/UI). `check:acceptance:strict` PASS. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | PR #218: CP-SUPPORT-01 launcher moved from floating corner to header `support` slot (left of bell); shell-parity contract + kit `support-chat-widget.contract.test.ts`. Finance keeps unconfigured placeholder (no browser API base). Status API, not SHIPPED. AC-CP-SUPPORT 🟡 out of BE rollup. No Scaffold ✅ / SHOW / gate / sell / `platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | Platform PLAT-AI-GUARD-01: PR #219 `@era/ai-guardrails` HEADLESS library + AC-PLAT-AI-GUARD 🟡; orchestrator CP-SUPPORT-01 note only (wiring PR #3). Sprint-Index S-AI-GUARD. Product/Implementation closeouts. `check:acceptance:strict` PASS. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |

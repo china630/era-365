@@ -8,6 +8,7 @@ import type { OrchestratorMembershipDto } from "@era/contracts";
 import {
   StaffLoginForm,
   type StaffLoginFormLabels,
+  type StaffLoginSubmitInput,
   showApiError,
 } from "@era/satellite-kit/ui";
 import { emitClientApiError } from "../../lib/api-client";
@@ -162,7 +163,11 @@ function LoginFormInner() {
           ))}
         </datalist>
       }
-      onSubmitCredentials={async ({ email, password, organizationId }) => {
+      onSubmitCredentials={async ({
+        email,
+        password,
+        organizationId,
+      }: StaffLoginSubmitInput) => {
         try {
           const res = await fetch("/api/auth/login", {
             method: "POST",
@@ -193,7 +198,11 @@ function LoginFormInner() {
           return { ok: false as const, error: t("auth.loginFailed") };
         }
       }}
-      onCompleteLogin={async ({ email, password, organizationId }) => {
+      onCompleteLogin={async ({
+        email,
+        password,
+        organizationId,
+      }: StaffLoginSubmitInput) => {
         const res = await fetch("/api/auth/login", {
           method: "POST",
           credentials: "include",
