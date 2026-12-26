@@ -465,6 +465,8 @@ model User {
   globalPersonId    String?    @map("global_person_id")
   financeEmployeeId String?    @unique @map("finance_employee_id")
   cpEmploymentId    String?    @unique @map("cp_employment_id")
+  controlPlaneUserId String?   @unique @map("control_plane_user_id") @db.Uuid
+  sessionVersion    Int        @default(0) @map("session_version")
   lastLoginAt       DateTime?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt

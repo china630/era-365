@@ -413,6 +413,10 @@
       "path": "/api/auth/logout"
     },
     {
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
       "method": "GET",
       "path": "/api/auth/me"
     },

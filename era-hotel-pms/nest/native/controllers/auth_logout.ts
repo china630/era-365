@@ -1,8 +1,8 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { cookieSeconds, runWithStaffTenantIfPresent } from "../../bridge";
-
-const COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "era_session";
+import { clearSatelliteStaffSessionCookies } from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
+import { runWithStaffTenantIfPresent } from "../../bridge";
 
 @Controller()
 export class AuthLogoutController {
@@ -10,7 +10,7 @@ export class AuthLogoutController {
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: true }) httpRes: Response) {
     return runWithStaffTenantIfPresent(httpReq, async () => {
-      cookieSeconds(httpRes, COOKIE_NAME, "", 0);
+      clearSatelliteStaffSessionCookies(httpRes, SAT_STAFF_SERVICE);
       return { ok: true };
     });
   }

@@ -3310,6 +3310,10 @@ model Role {
 
 model User {
   id                String        @id @default(cuid())
+  /// Orchestrator `User.id` (JWT `sub` after unified staff auth).
+  controlPlaneUserId String?      @unique @map("control_plane_user_id") @db.Uuid
+  /// Mirrored from Orchestrator `User.sessionVersion`.
+  sessionVersion    Int           @default(0) @map("session_version")
   organizationId    String
   login             String
   email             String?

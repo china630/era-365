@@ -45,6 +45,7 @@ import { AdminRolesController } from "./controllers/admin_roles";
 import { AdminRolesCodeController } from "./controllers/admin_roles__code";
 import { AdminRolesCodePermissionsController } from "./controllers/admin_roles__code_permissions";
 import { AuthLoginController } from "./controllers/auth_login";
+import { AuthRefreshController } from "./controllers/auth_refresh";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthPinController } from "./controllers/auth_pin";
@@ -198,6 +199,7 @@ import { KitApiController } from "../kit-api.controller";
     AdminRolesCodeController,
     AdminRolesCodePermissionsController,
     AuthLoginController,
+    AuthRefreshController,
     AuthLogoutController,
     AuthMeController,
     AuthPinController,

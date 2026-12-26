@@ -1,8 +1,16 @@
 /** Lifted from nest/generated/auth_login.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, isSatelliteUserLoginAllowed, describeLoginHostBinding, signSatelliteSession } from "@era/satellite-kit";
-import { authenticateFnbStaffLogin, ensureFnbSystemRoles, findUserWithRoleById, touchUserLastLogin } from "@/lib/fnb-auth.service";
+import {
+  authenticateUnifiedIndustryStaffLogin,
+  describeLoginHostBinding,
+  finishUnifiedStaffLoginCookies,
+  isSatelliteUserLoginAllowed,
+  satelliteRuntimeConfig,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
+import { ensureFnbSystemRoles, findUserWithRoleById, touchUserLastLogin } from "@/lib/fnb-auth.service";
+import { prisma } from "@/lib/prisma";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { ALL_PERMISSIONS, effectiveRolePermissions } from "@/lib/auth/permissions";
@@ -23,18 +31,23 @@ export class AuthLoginController {
       
 
   
-    const auth = await authenticateFnbStaffLogin({ headers: { get: (name) => nestHeader(httpReq, name) }, body: httpReq.body });
+    const auth = await authenticateUnifiedIndustryStaffLogin({
+      headers: { get: (name) => nestHeader(httpReq, name) },
+      body: httpReq.body,
+      prisma,
+      isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      satelliteKey: SAT_STAFF_SERVICE,
+    });
     if (!auth.ok) {
       return sendJson(httpRes, { error: auth.error }, auth.status);
     }
-    const user = auth.user;
     const organizationId = auth.organizationId;
 
     const profile = await getFnbOrgProfile(organizationId);
     const edition = resolveFnbEdition(profile.edition);
     await ensureFnbSystemRoles(organizationId, edition);
 
-    const refreshed = await findUserWithRoleById(user.id);
+    const refreshed = await findUserWithRoleById(auth.user.id);
     if (!refreshed || !isSatelliteUserLoginAllowed(refreshed)) {
       return sendJson(httpRes, { error: "Invalid credentials" }, 401);
     }
@@ -55,27 +68,31 @@ export class AuthLoginController {
           edition,
         );
 
-    const token = await signSatelliteSession({
-      sub: refreshed.id,
-      login: refreshed.login,
-      email: refreshed.email ?? undefined,
-      role: refreshed.role.code,
-      fullName: refreshed.fullName,
-      organizationId,
-      permissions,
-    });
-    cookieSeconds(httpRes, authCookieName(), token, 60 * 60 * 8);
-    return sendJson(httpRes, {
-      user: {
-        id: refreshed.id,
+    const publicBody = await finishUnifiedStaffLoginCookies({
+      res: httpRes,
+      service: SAT_STAFF_SERVICE,
+      orchestratorUserId: auth.orchestratorUserId,
+      sessionVersion: auth.sessionVersion,
+      session: {
         login: refreshed.login,
-        fullName: refreshed.fullName,
+        email: refreshed.email ?? undefined,
         role: refreshed.role.code,
+        fullName: refreshed.fullName,
         organizationId,
         permissions,
       },
-      token,
+      jsonBody: {
+        user: {
+          id: auth.orchestratorUserId,
+          login: refreshed.login,
+          fullName: refreshed.fullName,
+          role: refreshed.role.code,
+          organizationId,
+          permissions,
+        },
+      },
     });
+    return sendJson(httpRes, publicBody, 200);
   
         });
       })();

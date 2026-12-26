@@ -3,7 +3,7 @@
 Capability rows are one file per satellite. Update that file. Do not paste rows back into this index.
 IDs (`CLI-57`, `HOT-*`, and the same first-column IDs) are unchanged. Acceptance IDs (`AC-*`) stay in `docs/acceptance/`.
 
-Cross-cutting staff auth: [PLATFORM-AUTH-UNIFIED](./coverage/shared.md#unified-staff-auth-cross-cutting) · [ADR unified-auth-and-sessions](./adr/unified-auth-and-sessions.md).
+Cross-cutting staff auth: [PLATFORM-AUTH-UNIFIED](./coverage/shared.md#unified-staff-auth-cross-cutting) · [ADR unified-auth-and-sessions](./adr/unified-auth-and-sessions.md) · AC/PRM [Industry unified auth](./acceptance/Industry-Unified-Auth-Implementation-Matrix.md).
 
 Find a row:
 

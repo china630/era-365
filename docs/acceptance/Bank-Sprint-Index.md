@@ -4,6 +4,8 @@
 **Readiness:** [`Bank-Product-Readiness-Matrix.md`](./Bank-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Bank-Implementation-Matrix.md`](./Bank-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current **line** rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Pilot lab [x] · Pilot field [ ] · edition `mvp` · Sell: Full commercial CBS (FC/XO lab done; YC-E adapters; field ⏸) · ≠ ga / ≠ pilot_ready  
 **DBO Nest boot (2026-12-10):** the bank-dbo Nest process loads `era_managed_secrets` before it listens. BANK-DBO-OTP-01 stays STUB. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  

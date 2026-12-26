@@ -19,7 +19,10 @@ import {
   type CookieReader,
   type HeaderReader,
 } from "../auth/middleware-helpers";
+import { readCookieHeader } from "../auth/cookie-header";
 import { authCookieName, signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
+
+export { readCookieHeader } from "../auth/cookie-header";
 
 export {
   SatelliteMutationAuditInterceptor,
@@ -86,25 +89,6 @@ function headerReader(req: SatelliteNestRequest): HeaderReader {
       return null;
     },
   };
-}
-
-/** Express does not fill `req.cookies` until a parser runs. The guard reads the header itself. */
-export function readCookieHeader(header: string | null | undefined): Record<string, string> {
-  const cookies: Record<string, string> = {};
-  if (!header) return cookies;
-  for (const part of header.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq <= 0) continue;
-    const name = part.slice(0, eq).trim();
-    const value = part.slice(eq + 1).trim();
-    if (!name) continue;
-    try {
-      cookies[name] = decodeURIComponent(value);
-    } catch {
-      cookies[name] = value;
-    }
-  }
-  return cookies;
 }
 
 function cookieBag(req: SatelliteNestRequest): Record<string, string | undefined> {

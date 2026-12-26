@@ -39,6 +39,8 @@ test("shell contract", async ({ browser }) => {
     routes: string[];
     summaryHome?: boolean;
     outletCookie?: boolean;
+    /** Per ADR unified-auth: `era_<service>_session` (not legacy `era_session`). */
+    sessionCookie?: string;
   };
   const permissions = fs.existsSync(permsPath)
     ? (JSON.parse(fs.readFileSync(permsPath, "utf8")) as string[])
@@ -120,7 +122,8 @@ test("shell contract", async ({ browser }) => {
         { name: "era_i18n_lang", value: locale, domain: "127.0.0.1", path: "/" },
       ];
       if (app.auth === "satellite" && satelliteToken) {
-        cookies.push({ name: "era_session", value: satelliteToken, domain: "127.0.0.1", path: "/" });
+        const sessionName = app.sessionCookie ?? "era_session";
+        cookies.push({ name: sessionName, value: satelliteToken, domain: "127.0.0.1", path: "/" });
       }
       if (app.outletCookie) {
         cookies.push({
@@ -131,8 +134,9 @@ test("shell contract", async ({ browser }) => {
         });
       }
       if (app.auth === "finance") {
+        const financeCookie = app.sessionCookie ?? "era_finance_session";
         cookies.push({
-          name: "era_finance_session",
+          name: financeCookie,
           value: shapeToken,
           domain: "127.0.0.1",
           path: "/",

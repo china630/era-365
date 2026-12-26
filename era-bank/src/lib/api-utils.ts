@@ -85,12 +85,16 @@ export async function getSatelliteSession(): Promise<SatelliteStaffSessionPayloa
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
-    loadUser: async ({ sub }) => {
-      const user = await prisma.opsUser.findUnique({
-        where: { id: sub },
+    loadUser: async ({ sub, organizationId }) => {
+      const user = await prisma.opsUser.findFirst({
+        where: {
+          organizationId,
+          OR: [{ controlPlaneUserId: sub }, { id: sub }],
+        },
         select: {
           organizationId: true,
           status: true,
+          sessionVersion: true,
           opsRole: { select: { code: true, permissionsJson: true } },
         },
       });
@@ -98,6 +102,7 @@ export async function getSatelliteSession(): Promise<SatelliteStaffSessionPayloa
         ? {
             organizationId: user.organizationId,
             active: user.status === "ACTIVE",
+            sessionVersion: user.sessionVersion,
             opsRole: user.opsRole,
           }
         : null;

@@ -4,15 +4,14 @@
  * Local front uses FNB_FRONT_PORT (default 3202). If Docker holds 3202, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.FNB_NEST_URL ?? "http://127.0.0.1:13202";
 const nextOrigin = process.env.FNB_NEXT_URL ?? "http://127.0.0.1:23202";
 const port = Number(process.env.FNB_FRONT_PORT ?? 3202);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

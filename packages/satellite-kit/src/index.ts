@@ -194,9 +194,51 @@ export {
   type StaffSessionServiceKey,
 } from "./auth/staff-session-cookie";
 export {
+  satelliteStaffAccessCookieName,
+  satelliteStaffRefreshCookieName,
+  satelliteStaffAccessCookieOptions,
+  satelliteStaffRefreshCookieOptions,
+  satelliteStaffClearCookieOptions,
+  resolveStaffSessionAccessCookieName,
+  satelliteStaffBffClearCookieOptions,
+} from "./auth/satellite-staff-cookie-names";
+export { stripSatelliteStaffTokensFromBody } from "./auth/strip-satellite-staff-tokens";
+export {
+  decodeSatelliteStaffJwtPayload,
+  sessionUserFromSatelliteAccessToken,
+  sessionUserFromVerifiedSatelliteAccessToken,
+  satelliteAccessExpiresAtMs,
+  assertSafeStaffAuthRedirectPath,
+} from "./auth/satellite-staff-jwt-decode";
+export { prismaStaffUserSubOrControlPlane } from "./auth/prisma-staff-sub-where";
+export {
+  signSatelliteRefreshToken,
+  verifySatelliteRefreshToken,
+  assertLiveSessionVersion,
+  type SatelliteRefreshPayload,
+} from "./auth/satellite-staff-refresh";
+export {
+  setSatelliteStaffSessionCookies,
+  clearSatelliteStaffSessionCookies,
+} from "./auth/satellite-staff-express-cookies";
+export {
+  isSatelliteStaffAuthBffPath,
+  satelliteFrontOriginForPath,
+} from "./auth/front-proxy-staff-auth";
+export {
+  authenticateUnifiedIndustryStaffLogin,
+  orchestratorStaffAuthClientFromEnv,
+  type UnifiedIndustryStaffLoginResult,
+  type UnifiedStaffUserRow,
+} from "./auth/unified-industry-staff-login";
+export { finishUnifiedStaffLoginCookies } from "./auth/finish-unified-staff-login";
+export { parseSatelliteStaffCookiesFromUpstreamHeaders } from "./bff/parse-upstream-staff-cookies";
+export { handleSatelliteStaffRefreshRequest } from "./nest/satellite-staff-refresh-handler";
+export {
   listOrchestratorMemberships,
   switchOrchestratorOrganization,
   verifyStaffCredentialsWithOrchestrator,
+  resolveOrchestratorStaffUserIdByEmail,
   type OrchestratorStaffAuthClientOptions,
 } from "./auth/orchestrator-staff-auth";
 export {
