@@ -54,13 +54,14 @@ Reference implementations:
 
 ### Header right cluster (ERA / legacy ElektraWeb: read **right → left** = Profile → Organization → Bell → Locale)
 
-Canonical order, left to right, is the code order: **status → plan → language → bell → organization → profile**. Plan is the tier slot. Language is AZ / RU / EN. Page title is 20px. Every satellite home is `/`. Finance `/admin/data` uses the same shell. See [UI_SHELL_CONTRACT.md](./UI_SHELL_CONTRACT.md) and `npm run qa:shell`.
+Canonical order, left to right, is the code order: **status → plan → language → support → bell → organization → profile**. Plan is the tier slot. Language is AZ / RU / EN. Support is `SupportChatWidget` in the header. Page title is 20px. Every satellite home is `/`. Finance `/admin/data` uses the same shell. See [UI_SHELL_CONTRACT.md](./UI_SHELL_CONTRACT.md) and `npm run qa:shell`.
 
 ```mermaid
 flowchart LR
   S[Status] --> PL[Plan]
   PL --> L[Language AZ/RU/EN]
-  L --> N[Bell]
+  L --> SP[Support]
+  SP --> N[Bell]
   N --> O[Organization]
   O --> P[Profile]
 ```
@@ -71,6 +72,7 @@ flowchart LR
 | Filter menus | — | **`FilterMenuButton`** — 1–3 compact toolbar filters (grouping/period/horizon) |
 | List filter panel | — | **`EraListFilterBar`** — multi-field filters under `PageHeader`; `Field`/`FieldSelect` labels on top; instant apply + inline Reset |
 | Organization | `HeaderOrganizationSwitcher` (`variant="switcher"`) | `HeaderOrganization variant="label"` + `organizationName` from SSO/session |
+| Support | `SupportChatWidget` in header | **`SupportChatWidget`** via `EraAppRouteShell` (default) or custom header |
 | Notifications | `InAppNotificationBell` | **`SatelliteNotificationBell`** on Hotel + industry shells (Wave A/B) |
 | Profile | `HeaderProfileMenu` | `HeaderProfileMenu` (avatar icon) + logout via `/api/auth/logout` |
 | Tier bar | `HeaderSubscriptionStrip` → `HeaderTierUsageBar` | `useControlPlaneSubscription()` or app billing snapshot |

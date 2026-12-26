@@ -2,7 +2,7 @@
  * Shell-parity contract. One object, imported by the gate.
  *
  * Decided by the owner (2026-12-06 23:45) and hardcoded here:
- * - Header right cluster, left to right: status, plan, language, bell, organization, profile
+ * - Header right cluster, left to right: status, plan, language, support, bell, organization, profile
  *   (the code's tier slot is "plan"; the locale slot is "language").
  * - Page title is 20px on every web UI, including Finance.
  * - Every industry satellite has a summary home at `/` (hotel and bank included).
@@ -25,7 +25,7 @@ function desktopPx(legacy16pxBaseline) {
 }
 
 export const SHELL_CONTRACT = {
-  headerRightOrder: ["status", "plan", "language", "bell", "organization", "profile"],
+  headerRightOrder: ["status", "plan", "language", "support", "bell", "organization", "profile"],
   pageTitleFontSizePx: desktopPx(20),
   pageTitleFontWeight: "600",
   pageTitleLineHeightPx: desktopPx(28),

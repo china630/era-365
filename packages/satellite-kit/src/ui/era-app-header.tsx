@@ -16,6 +16,7 @@ export type EraAppHeaderProps = {
   left?: ReactNode;
   profile?: ReactNode;
   organization?: ReactNode;
+  support?: ReactNode;
   notifications?: ReactNode;
   locale?: ReactNode;
   tierBar?: ReactNode;
@@ -23,8 +24,8 @@ export type EraAppHeaderProps = {
 };
 
 /**
- * Fixed app header — ERA / Finance order (read right→left): Profile → Org → Bell → Locale → TierBar.
- * DOM (LTR): tierBar, locale, notifications, organization, profile.
+ * Fixed app header — ERA / Finance order (read right→left): Profile → Org → Bell → Support → Locale → TierBar.
+ * DOM (LTR): tierBar, locale, support, notifications, organization, profile.
  * TierBar (trial/quota) sits left of the language panel and is clickable.
  */
 export function EraAppHeader({
@@ -34,6 +35,7 @@ export function EraAppHeader({
   left,
   profile,
   organization,
+  support,
   notifications,
   locale,
   tierBar,
@@ -72,6 +74,7 @@ export function EraAppHeader({
         <div className="flex min-w-0 shrink-0 flex-nowrap items-center gap-2 sm:gap-3">
           {tierBar}
           {locale}
+          {support}
           {notifications}
           {organization}
           {profile}
