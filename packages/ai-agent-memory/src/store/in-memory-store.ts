@@ -119,7 +119,8 @@ export class InMemoryVectorMemoryStore implements VectorMemoryStore {
         !(
           e.sourceType === record.sourceType &&
           e.sourceId === record.sourceId &&
-          e.organizationId === scope.organizationId
+          e.organizationId === scope.organizationId &&
+          e.surface === scope.surface
         ),
     );
     this.episodes.push(row);
@@ -137,7 +138,8 @@ export class InMemoryVectorMemoryStore implements VectorMemoryStore {
       if (
         row.sourceType === sourceType &&
         row.sourceId === sourceId &&
-        row.organizationId === scope.organizationId
+        row.organizationId === scope.organizationId &&
+        row.surface === scope.surface
       ) {
         row.outcome = "INVALIDATED";
         count += 1;

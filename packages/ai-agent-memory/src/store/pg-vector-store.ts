@@ -41,7 +41,17 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
           SELECT 1 FROM pg_extension WHERE extname = 'vector'
         ) AS exists`,
       );
-      pgvectorAvailable = Boolean(res.rows[0]?.exists);
+      const extensionInstalled = Boolean(res.rows[0]?.exists);
+      if (extensionInstalled) {
+        const colRes = await this.pool.query<{ n: number }>(
+          `SELECT COUNT(*)::int AS n
+           FROM information_schema.columns
+           WHERE table_schema = 'public'
+             AND table_name IN ('agent_memory_semantic', 'agent_memory_episode')
+             AND column_name = 'embedding'`,
+        );
+        pgvectorAvailable = (colRes.rows[0]?.n ?? 0) >= 2;
+      }
     } catch {
       pgvectorAvailable = false;
     }
@@ -50,6 +60,11 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
       embeddingDimensions: this.options.embeddingDimensions,
     };
     return this.capabilities;
+  }
+
+  /** Test hook: force capability re-probe after schema changes. */
+  resetCapabilityCache(): void {
+    this.capabilities = null;
   }
 
   private async vectorMode(): Promise<"pgvector" | "fallback"> {
@@ -379,6 +394,10 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
     const mode = await this.vectorMode();
     const limit = Math.min(3, options.limit);
     const now = options.now ?? new Date();
+    const outcomeClause =
+      options.outcomeFilter && options.outcomeFilter.length > 0
+        ? ` AND outcome = ANY($6::text[])`
+        : "";
     if (mode === "pgvector" && options.queryEmbedding?.length) {
       try {
         const res = await this.pool.query<EpisodicSearchRow>(
@@ -390,10 +409,17 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
              AND surface = $2
              AND (expires_at IS NULL OR expires_at > $3)
              AND outcome <> 'INVALIDATED'
-             AND embedding IS NOT NULL
+             AND embedding IS NOT NULL${outcomeClause}
            ORDER BY embedding <=> $5::vector
            LIMIT $4`,
-          [scope.organizationId, scope.surface, now, limit, vectorLiteral(options.queryEmbedding)],
+          [
+            scope.organizationId,
+            scope.surface,
+            now,
+            limit,
+            vectorLiteral(options.queryEmbedding),
+            ...(options.outcomeFilter?.length ? [options.outcomeFilter] : []),
+          ],
         );
         return res.rows.map((row) => ({
           kind: "EPISODIC",
@@ -453,6 +479,10 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
     options: MemorySearchOptions,
   ): Promise<RetrievedMemoryFragment[]> {
     const now = options.now ?? new Date();
+    const outcomeClause =
+      options.outcomeFilter && options.outcomeFilter.length > 0
+        ? ` AND outcome = ANY($4::text[])`
+        : "";
     const res = await this.pool.query<EpisodicRow & { embedding_data: number[] | null }>(
       `SELECT id, organization_id, surface, problem_redacted, actions_redacted, outcome,
               created_at, embedding_data
@@ -460,8 +490,13 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
        WHERE organization_id = $1
          AND surface = $2
          AND (expires_at IS NULL OR expires_at > $3)
-         AND outcome <> 'INVALIDATED'`,
-      [scope.organizationId!, scope.surface, now],
+         AND outcome <> 'INVALIDATED'${outcomeClause}`,
+      [
+        scope.organizationId!,
+        scope.surface,
+        now,
+        ...(options.outcomeFilter?.length ? [options.outcomeFilter] : []),
+      ],
     );
     const keywords = tokenize(options.keywords?.join(" ") ?? options.queryText ?? "");
     const queryVec = options.queryEmbedding ?? [];

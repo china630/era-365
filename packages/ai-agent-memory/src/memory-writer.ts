@@ -6,6 +6,8 @@ import {
 import {
   DEFAULT_PII_SCRUB_VERSION,
   assertNoRawPiiPatterns,
+  redactJsonForMemoryStorage,
+  redactStringListForMemoryStorage,
   redactTextForMemoryStorage,
 } from "./redact";
 import type {
@@ -24,13 +26,22 @@ export class MemoryWriter {
     write: SemanticMemoryWrite,
   ): Promise<void> {
     const scope = scopeFromGuardContext(ctx);
+    const titleRedacted = redactTextForMemoryStorage(write.title);
+    const sourcePathRedacted = redactTextForMemoryStorage(write.sourcePath);
     const contentRedacted = redactTextForMemoryStorage(write.content);
+    assertNoRawPiiPatterns(titleRedacted);
+    assertNoRawPiiPatterns(sourcePathRedacted);
     assertNoRawPiiPatterns(contentRedacted);
-    const embedding = await this.safeEmbed(`${write.title}\n${contentRedacted}`);
+    const embedding = await this.safeEmbed(`${titleRedacted}\n${contentRedacted}`);
     const piiVersion = this.deps.piiScrubVersion ?? DEFAULT_PII_SCRUB_VERSION;
     await this.deps.store.upsertSemantic(
       scope,
-      { ...write, content: contentRedacted },
+      {
+        ...write,
+        title: titleRedacted,
+        sourcePath: sourcePathRedacted,
+        content: contentRedacted,
+      },
       embedding,
       piiVersion,
     );
@@ -45,8 +56,10 @@ export class MemoryWriter {
     }
     const problemRedacted = redactTextForMemoryStorage(write.problem);
     const actionsRedacted = redactTextForMemoryStorage(write.actions);
+    const outcomeRedacted = redactTextForMemoryStorage(write.outcome);
     assertNoRawPiiPatterns(problemRedacted);
     assertNoRawPiiPatterns(actionsRedacted);
+    assertNoRawPiiPatterns(outcomeRedacted);
     const embedding = await this.safeEmbed(`${problemRedacted}\n${actionsRedacted}`);
     const piiVersion = this.deps.piiScrubVersion ?? DEFAULT_PII_SCRUB_VERSION;
     await this.deps.store.upsertEpisode(
@@ -55,6 +68,7 @@ export class MemoryWriter {
         ...write,
         problem: problemRedacted,
         actions: actionsRedacted,
+        outcome: outcomeRedacted,
       },
       embedding,
       piiVersion,
@@ -67,7 +81,13 @@ export class MemoryWriter {
       throw new MemoryScopeError("Procedural memory requires approvedBy");
     }
     const scope = scopeFromGuardContext(ctx);
-    await this.deps.store.upsertSop(scope, write);
+    const stepsJson = redactJsonForMemoryStorage(write.stepsJson);
+    const allowedActions = redactStringListForMemoryStorage(write.allowedActions);
+    await this.deps.store.upsertSop(scope, {
+      ...write,
+      stepsJson,
+      allowedActions,
+    });
     await this.auditWrite(ctx, "PROCEDURAL", "WRITE", 1);
   }
 

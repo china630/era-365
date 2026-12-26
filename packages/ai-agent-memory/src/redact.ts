@@ -26,3 +26,23 @@ export function assertNoRawPiiPatterns(text: string): void {
     );
   }
 }
+
+/** Scrub JSON-serializable SOP payloads before persistence. */
+export function redactJsonForMemoryStorage(value: unknown): unknown {
+  const serialized = typeof value === "string" ? value : JSON.stringify(value);
+  const redacted = redactTextForMemoryStorage(serialized);
+  assertNoRawPiiPatterns(redacted);
+  try {
+    return JSON.parse(redacted) as unknown;
+  } catch {
+    return redacted;
+  }
+}
+
+export function redactStringListForMemoryStorage(values: string[]): string[] {
+  return values.map((item) => {
+    const redacted = redactTextForMemoryStorage(item);
+    assertNoRawPiiPatterns(redacted);
+    return redacted;
+  });
+}

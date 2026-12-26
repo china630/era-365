@@ -48,8 +48,9 @@ CREATE TABLE IF NOT EXISTS "agent_memory_semantic" (
   CONSTRAINT "agent_memory_semantic_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS "agent_memory_semantic_org_surface_hash_key"
-  ON "agent_memory_semantic"("organization_id", "surface", "content_hash");
+DROP INDEX IF EXISTS "agent_memory_semantic_org_surface_hash_key";
+CREATE UNIQUE INDEX "agent_memory_semantic_org_surface_hash_key"
+  ON "agent_memory_semantic"("organization_id", "surface", "content_hash") NULLS NOT DISTINCT;
 
 CREATE INDEX IF NOT EXISTS "agent_memory_semantic_org_surface_status_idx"
   ON "agent_memory_semantic"("organization_id", "surface", "status");
