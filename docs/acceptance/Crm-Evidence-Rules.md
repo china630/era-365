@@ -20,7 +20,7 @@
 |----|------|----------|
 | AC-CRM-PIPE | `era-crm/__tests__/crm-pipe-negative.spec.ts` | UAT-SMOKE § Deny |
 | AC-CRM-PARTY | `era-crm/__tests__/crm-party-negative.spec.ts` | UAT-SMOKE § Deny |
-| AC-CRM-AI-GUARD | `era-crm/__tests__/crm-guardrails.spec.ts`, `crm-guardrails-failopen.spec.ts`, `crm-llm-assist-draft.spec.ts`, scope/PATCH RBAC specs | HEADLESS API; `draftConversationReply` enforce regressions (allowed/blocked/PII/fault); no field UAT |
+| AC-CRM-AI-GUARD | `era-crm/__tests__/crm-llm-assist-draft.spec.ts`, `crm-guardrails.spec.ts`, `crm-guardrails-failopen.spec.ts`, `crm-conversation-scope.spec.ts`, `crm-conversation-patch-rbac.spec.ts` | HEADLESS API; jest **290** pkg; `draftConversationReply` enforce regressions; no field UAT |
 | AC-CRM-WA | — (External vendor) | not Scaffold ✅ — **excluded from BE rollup** (Wave 8; Hotel INT) |
 
 ## Green Scaffold BE Wave 8 (2026-08-18)
