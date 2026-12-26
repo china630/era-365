@@ -132,10 +132,13 @@ test("shell contract", async ({ browser }) => {
       }
       if (app.auth === "finance") {
         cookies.push({
-          name: "erafinance_access_token",
+          name: "era_finance_session",
           value: shapeToken,
           domain: "127.0.0.1",
           path: "/",
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
         });
       }
       if (app.auth === "orch") {
@@ -261,6 +264,38 @@ test("shell contract", async ({ browser }) => {
             });
             return;
           }
+          if (app.auth === "finance") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                authenticated: true,
+                user: {
+                  id: financeMe.user.id,
+                  email: financeMe.user.email,
+                  organizationId: financeMe.user.organizationId,
+                  role: financeMe.user.role,
+                  isSuperAdmin: financeMe.user.isSuperAdmin,
+                  isOwner: financeMe.user.isOwner,
+                },
+                expiresAt: exp * 1000,
+                hasRefresh: true,
+              }),
+            });
+            return;
+          }
+        }
+        if (
+          request.method() === "POST" &&
+          (pathname === "/api/auth/refresh" || pathname.endsWith("/auth/refresh")) &&
+          app.auth === "finance"
+        ) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ ok: true }),
+          });
+          return;
         }
         if (pathname === "/api/auth/me" || pathname.endsWith("/auth/me")) {
           const body = app.auth === "finance" ? financeMe : me;
@@ -307,7 +342,9 @@ test("shell contract", async ({ browser }) => {
         page.on("console", onConsole);
         const shoot = async () => {
           const sessionPath =
-            app.auth === "orch" ? "/api/auth/session" : "/api/auth/me";
+            app.auth === "orch" || app.auth === "finance"
+              ? "/api/auth/session"
+              : "/api/auth/me";
           const meReady = page
             .waitForResponse(
               (res) => res.url().includes(sessionPath) && res.ok(),

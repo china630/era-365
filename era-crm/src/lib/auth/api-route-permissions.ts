@@ -38,6 +38,7 @@ export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
 export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/admin/links", [P.ADMIN_PIPELINE]],
   ["/api/admin/convert-settings", [P.ADMIN_PIPELINE]],
+  ["/api/admin/ai-policy", [P.ADMIN_PIPELINE]],
   ["/api/admin/webhooks", [P.ADMIN_INTEGRATIONS]],
   ["/api/admin/api-keys", [P.ADMIN_INTEGRATIONS]],
   ["/api/admin/api-keys/*", [P.ADMIN_INTEGRATIONS]],
@@ -87,6 +88,7 @@ export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/mdm/voen-lookup", [P.LEADS_WRITE, P.ADMIN_PIPELINE]],
   ["/api/inbox", [P.INBOX, P.CONVERSATIONS_READ]],
   ["/api/conversations", [P.CONVERSATIONS_READ, P.CONVERSATIONS_WRITE]],
+  ["/api/conversations/*/ai/draft", [P.LLM_ASSIST_DRAFT, P.CONVERSATIONS_READ]],
   ["/api/conversations/**", [P.CONVERSATIONS_READ, P.CONVERSATIONS_WRITE]],
   ["/api/calls", [P.CALLS_READ]],
   ["/api/calls/originate", [P.CALLS_ORIGINATE]],
