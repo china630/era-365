@@ -8,6 +8,8 @@ import { AuthService } from "./auth.service";
 describe("AuthService unified staff login", () => {
   const orchUserId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const orgId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const testJwtSecret = crypto.randomBytes(32).toString("hex");
+  const testRefreshSecret = crypto.randomBytes(32).toString("hex");
 
   function build() {
     const prisma = {
@@ -39,8 +41,8 @@ describe("AuthService unified staff login", () => {
     };
     const config = {
       get: jest.fn((key: string) => {
-        if (key === "ERA_JWT_SECRET") return "test-secret-min-32-chars-long!!"; // secrets-scan:allow test fixture ERA_JWT_SECRET
-        if (key === "JWT_REFRESH_SECRET") return "test-refresh-min-32-chars-long!!"; // secrets-scan:allow test fixture JWT_REFRESH_SECRET
+        if (key === "ERA_JWT_SECRET") return testJwtSecret;
+        if (key === "JWT_REFRESH_SECRET") return testRefreshSecret;
         if (key === "JWT_REFRESH_EXPIRES") return "7d";
         return undefined;
       }),
