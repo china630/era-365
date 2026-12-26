@@ -39,6 +39,10 @@ Update **this** file when a crm capability changes. Index: [`docs/COVERAGE_MATRI
 | CRM-SCOPE-01 | Record-level lead scope own/group/all | Doc Y · OpsUI Y · SatAdmin Y access · OrgOwner — · SuperAdmin — | API | List ownerId-intersect; LEADS_EXPORT≠all; orphans gated; task complete scoped; SSE RINGING scoped; UAT open — **not SHIPPED**. AC-CRM-SCOPE 🟡 |
 | CRM-ACT-01 | Lead activity timeline | Doc Y · OpsUI Y `/leads/[id]` timeline · SatAdmin — · OrgOwner — · SuperAdmin — | API | Writers (normalizer/stage/convert) + lead-card feed SCREEN; card actions toast via kit (second-pass); UAT open — not SHIPPED. AC-CRM-ACT 🟡 |
 
+## AI assist and agent memory (P2 / E12)
+
+**2026-12-26 (PR #4 / [#223](https://github.com/china630/era-365/pull/223) / PLAT-AI-MEMORY-01):** Shared `@era/ai-agent-memory` library (jest 18) and orchestrator migration `20261226153000_agent_memory_pgvector` are in repo ([ADR](../adr/ai-agent-memory-shared.md)). CRM-local memory tables and `llm_assist` (E12) read/write wiring stay deferred (ADR PR #6–#7). HEADLESS — no CRM UI/API change; OpsUI / SatAdmin / OrgOwner unchanged.
+
 ## Unified staff auth
 
 | ID | Capability | Doc | Status | Blocker |

@@ -19,6 +19,7 @@ COPY packages/era-storage packages/era-storage
 COPY packages/era-fiscal packages/era-fiscal
 COPY packages/satellite-kit packages/satellite-kit
 COPY packages/ai-guardrails packages/ai-guardrails
+COPY packages/ai-agent-memory packages/ai-agent-memory
 
 RUN cd packages/i18n-common && npm config set strict-ssl false \
   && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
@@ -26,7 +27,8 @@ RUN cd packages/i18n-common && npm config set strict-ssl false \
   && cd ../era-storage && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../era-fiscal && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../satellite-kit && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
-  && cd ../ai-guardrails && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done
+  && cd ../ai-guardrails && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
+  && cd ../ai-agent-memory && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done
 
 COPY era-orchestrator era-orchestrator
 
@@ -80,6 +82,7 @@ COPY --from=builder --chown=era:nodejs /workspace/packages/era-storage /packages
 COPY --from=builder --chown=era:nodejs /workspace/packages/era-fiscal /packages/era-fiscal
 COPY --from=builder --chown=era:nodejs /workspace/packages/satellite-kit /packages/satellite-kit
 COPY --from=builder --chown=era:nodejs /workspace/packages/ai-guardrails /packages/ai-guardrails
+COPY --from=builder --chown=era:nodejs /workspace/packages/ai-agent-memory /packages/ai-agent-memory
 # Keep packages/database/index.cjs from the repo. A previous inline stub
 # omitted site-catalog seeds, so public reads threw
 # "seedSiteContentV4 is not a function" and the site rendered empty menus.
