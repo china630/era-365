@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-26: PR #222 — unified auth PR2 (orchestrator BFF + S2S verify). ORCH-AUTH-UNIFIED / PLATFORM-AUTH-UNIFIED stay API until PR3–4. AC-CP-AUTH stays Scaffold ✅ (deepen only). Does not change rollup or sell. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-26: PR #221 — support `@era/ai-guardrails` default `shadow` (ADR PR #3); Dockerfile + fail-open + enforce hold; AC-CP-SUPPORT / AC-PLAT-AI-GUARD stay 🟡 out of BE rollup. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-26: PR #218 — support launcher in header `support` slot (shell-parity); Finance unconfigured placeholder only. AC-CP-SUPPORT stays 🟡 out of BE rollup. Does not change rollup or sell. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-26: `@era/ai-guardrails` library (PLAT-AI-GUARD-01 / AC-PLAT-AI-GUARD) landed in PR #219 — HEADLESS package + unit negatives only. Support/CRM integration stays future PR #3 / #6–#7. AC-PLAT-AI-GUARD 🟡 out of BE rollup (not Scaffold ✅). Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.
