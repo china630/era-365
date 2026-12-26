@@ -13,7 +13,7 @@ allow_with_note:
 ## Identity
 `packages/*` · no listen port · shared libraries built before apps.
 ## Owns
-`satellite-kit`, `era-contracts`, `era-fiscal`, `i18n-common`, `integrations-kit`, `clinic-domain`, `era-storage`.
+`satellite-kit`, `era-contracts`, `era-fiscal`, `i18n-common`, `integrations-kit`, `clinic-domain`, `era-storage`, `ai-guardrails`.
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
@@ -23,7 +23,7 @@ Apps import these packages. They must not import `era-*` apps.
 ## Commands
 `bash scripts/ci-build-packages.sh` from the repo root. Cloud profile `build` when generate needs a database URL.
 ## Invariants
-- Build order is contracts, clinic-domain, i18n-common, era-storage, era-fiscal, satellite-kit, integrations-kit.
+- Build order is contracts, clinic-domain, i18n-common, era-storage, era-fiscal, satellite-kit, ai-guardrails, integrations-kit.
 - A public API change must update every consumer in the same PR.
 ## Pitfalls
 - Consumers include orchestrator, finance, data-hub, bank-core, and every industry satellite.

@@ -1,6 +1,7 @@
 # ADR + ТЗ: общий контур защиты ИИ-агентов `@era/ai-guardrails` (ERA CRM + система поддержки ERA)
 
 **Status:** Accepted (решения утверждены Чингизом 2026-12-26)
+**Implementation:** PR #2 — `packages/ai-guardrails` (`@era/ai-guardrails`) in repo; support/CRM wiring remains PR #3 / #6–#7.
 **Date:** 2026-12-26
 **Scope:** `packages/ai-guardrails` (новый общий пакет), `era-crm`, `era-orchestrator/apps/api/src/support/`
 **Related:** [ai-agent-memory-shared.md](./ai-agent-memory-shared.md) · [cp-ai-support-center.md](./cp-ai-support-center.md) · [crm/01-integrations-architecture.md](./crm/01-integrations-architecture.md) · [crm/04-catalog-other.md](./crm/04-catalog-other.md) (E12 `llm_assist`, P2) · [crm/crm-domain-permissions-and-rbac.md](./crm/crm-domain-permissions-and-rbac.md) · [era-mutation-audit-standard.md](./era-mutation-audit-standard.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [pii-keyring-and-audit-epochs.md](./pii-keyring-and-audit-epochs.md) · [ECOSYSTEM_LAWS.md](../ECOSYSTEM_LAWS.md)
