@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | Platform desktop root rem scale (`html { font-size: 13px }` from lg via `@era/satellite-kit/ui/era-desktop-root-scale.css`; mobile 16px root; finance `PageHeader` `text-xl`; marketing `data-era-public-marketing` anti double-scale). Shell-parity contract geometry scaled by 13/16. **Actor columns unchanged** on all satellites. No PRD AC / negative path — **no Scaffold ✅** on Implementation-Matrix. Product-Readiness BE/UI/Demo/Pilot rollups unchanged. Gate/editions/`*.yaml` untouched. `era-readiness-matrix` N/A. |
 | 2026-12-23 | FIN-SKU-MAP-01 + FIN-02: hotel/clinic unknown qty SKU parks + mapping UI; day doc posts money/known lines; AC-FIN-DAY stays 🟡 (no negative-path UAT); sell/`ga` unchanged |
 | 2026-09-01 | Hotel middleware UTF-8-encodes `x-user-login` / `x-user-fullname` so Cyrillic/Azerbaijani staff names do not crash Edge `Headers#set`. |
 | 2026-09-01 | CP-WF-EMP-01: Login & access copy org ID + Open satellite `/login?organizationId=`; hotel staff-provision ensure Role; clinic card/import polish + kit login formExtras after password. Status API where previously API. |
