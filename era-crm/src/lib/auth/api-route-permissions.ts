@@ -28,6 +28,8 @@ export const AUTH_ONLY_API_ROUTES: readonly string[] = [
 export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
   /** Kit billing banner: verifies the session token itself, read-only status. */
   "/api/platform/billing-status",
+  /** Unified staff session refresh: kit handler reads refresh cookie. */
+  "/api/auth/refresh",
 ];
 
 /**

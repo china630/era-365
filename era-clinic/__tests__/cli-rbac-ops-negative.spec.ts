@@ -205,6 +205,8 @@ describe("staff route grep gate (gap closeout)", () => {
   const ALLOW_PREFIXES = [
     "/auth/login",
     "/auth/logout",
+    "/auth/refresh",
+    "/auth/session",
     "/auth/sso",
     "/auth/password",
     "/auth/me",
