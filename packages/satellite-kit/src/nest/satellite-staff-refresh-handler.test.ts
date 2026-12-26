@@ -11,7 +11,7 @@ describe("handleSatelliteStaffRefreshRequest", () => {
   const prevSecret = process.env.AUTH_JWT_SECRET;
 
   beforeEach(() => {
-    process.env.AUTH_JWT_SECRET = "test-jwt-secret-32chars-min!!";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
   });
 
   afterEach(() => {
