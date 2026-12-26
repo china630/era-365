@@ -18,6 +18,7 @@ import { SupportKnowledgeIndex } from "./support-knowledge";
 import { SupportOutbound } from "./support-outbound";
 import { SupportSecretReader } from "./support-secrets";
 import {
+  buildChatModelPrompt,
   buildChatUserPrompt,
   chatSystemPrompt,
   classifyHeuristic,
@@ -29,6 +30,11 @@ import {
   supportFingerprint,
   type ChatDecision,
 } from "./support-classify";
+import {
+  SupportGuardrailsBridge,
+  type SupportGuardInbound,
+  type SupportGuardOutbound,
+} from "./support-guardrails.bridge";
 import { bakuHourWindow, buildHourlyUserPrompt, composeHourlyReport, hourlySystemPrompt } from "./support-hourly";
 import { redactForModel, redactSecretsAndCards } from "./support-redact";
 import {
@@ -68,6 +74,7 @@ export class SupportService {
     private readonly knowledge: SupportKnowledgeIndex,
     private readonly secrets: SupportSecretReader,
     private readonly outbound: SupportOutbound,
+    private readonly guardrails: SupportGuardrailsBridge,
   ) {}
 
   async createConversation(user: EraJwtPayload, input: { satellite?: string; pagePath?: string; locale?: string }) {
@@ -362,12 +369,36 @@ export class SupportService {
       satellite: string | null;
       pagePath: string | null;
       channel: SupportChannel;
+      externalThreadId: string | null;
     },
     storedBody: string,
     senderUserId: string | null,
     metadata: Record<string, string> = {},
   ) {
     const locale = normalizeLocale(conversation.locale);
+    const heuristic = classifyHeuristic(storedBody);
+    const snippets = this.knowledge.retrieve(storedBody);
+    let inbound: SupportGuardInbound | null = null;
+    try {
+      inbound = await this.guardrails.runInbound({
+        conversationId: conversation.id,
+        organizationId: conversation.organizationId,
+        channel: conversation.channel,
+        locale: conversation.locale,
+        externalThreadId: conversation.externalThreadId,
+        senderUserId,
+        userText: storedBody,
+        scenarioHint: heuristic.category,
+        knowledgeSnippets: snippets.map((text, index) => ({
+          source: `knowledge:${index + 1}`,
+          text,
+        })),
+      });
+    } catch (err) {
+      const mode = await this.guardrails.resolveConfig(conversation.organizationId).then((c) => c.mode).catch(() => "shadow" as const);
+      this.log.warn(err instanceof Error ? err.message : "support guardrails inbound failed");
+      if (mode !== "shadow" && mode !== "off") throw err;
+    }
     const userMessage = await this.prisma.supportMessage.create({
       data: {
         conversationId: conversation.id,
@@ -377,13 +408,66 @@ export class SupportService {
         metadata,
       },
     });
-    const decision = await this.decide(storedBody, locale, conversation.satellite, conversation.pagePath);
+    const decision = await this.decide({
+      conversation,
+      inbound,
+      locale,
+      heuristic,
+      storedBody,
+      snippets,
+    });
+    let outboundGuard: SupportGuardOutbound | null = null;
+    if (inbound) {
+      try {
+        outboundGuard = await this.guardrails.runOutbound({
+          inbound,
+          scenario: decision.category,
+          draftReply: decision.reply,
+          externalThreadId: conversation.externalThreadId,
+          channel: conversation.channel,
+          locale: conversation.locale,
+          organizationId: conversation.organizationId,
+          senderUserId,
+        });
+      } catch (err) {
+        this.log.warn(err instanceof Error ? err.message : "support guardrails outbound failed");
+        if (inbound.configMode !== "shadow" && inbound.configMode !== "off") throw err;
+      }
+    }
+    const guardMode = inbound?.configMode ?? "off";
+    let aiBody = decision.reply;
+    const guardMeta: Record<string, unknown> = {
+      mode: guardMode,
+      requestId: inbound?.requestId ?? null,
+      riskTier: inbound?.turn.riskTier ?? null,
+      shadowWouldBlock: outboundGuard?.shadowWouldBlock ?? false,
+      layers: outboundGuard?.layerSummaries ?? [],
+      skipped: inbound ? false : true,
+    };
+    if (guardMode === "enforce" && outboundGuard) {
+      if (outboundGuard.draftOnly) {
+        guardMeta.draftOnly = true;
+        guardMeta.heldDraft = outboundGuard.heldDraft;
+        aiBody = outboundGuard.replyText;
+      } else if (outboundGuard.enforceBlocked) {
+        aiBody = outboundGuard.replyText;
+        guardMeta.enforceBlocked = true;
+      } else {
+        aiBody = outboundGuard.replyText.trim().length > 0 ? outboundGuard.replyText : decision.reply;
+      }
+    } else if (outboundGuard?.replyText.trim()) {
+      aiBody = outboundGuard.replyText;
+    }
     const aiMessage = await this.prisma.supportMessage.create({
       data: {
         conversationId: conversation.id,
         senderType: "AI",
-        body: decision.reply,
-        metadata: { source: decision.source, category: decision.category },
+        body: aiBody,
+        metadata: {
+          source: decision.source,
+          category: decision.category,
+          guardrails: guardMeta,
+        } as Prisma.InputJsonValue,
       },
     });
     const updated = await this.prisma.supportConversation.update({
@@ -403,24 +487,46 @@ export class SupportService {
     return { conversation: updated, userMessage, aiMessage, item, criticalNotified };
   }
 
-  private async decide(storedBody: string, locale: SupportLocale, satellite: string | null, pagePath: string | null): Promise<ChatDecision> {
-    const heuristic = classifyHeuristic(storedBody);
+  private async decide(input: {
+    conversation: {
+      satellite: string | null;
+      pagePath: string | null;
+    };
+    inbound: SupportGuardInbound | null;
+    locale: SupportLocale;
+    heuristic: ReturnType<typeof classifyHeuristic>;
+    storedBody: string;
+    snippets: string[];
+  }): Promise<ChatDecision> {
+    const storedBody = input.storedBody;
+    const { locale, heuristic, snippets } = input;
+    const { satellite, pagePath } = input.conversation;
     const fallback = fallbackReply(locale);
+    if (input.inbound?.turn.routedToHuman && input.inbound.configMode === "enforce") {
+      return { ...heuristic, reply: fallback, title: itemTitle(storedBody), source: "heuristic" };
+    }
+    const userPrompt = input.inbound
+      ? buildChatModelPrompt({
+          modelText: input.inbound.turn.modelText,
+          locale,
+          satellite,
+          pagePath,
+        })
+      : buildChatUserPrompt({
+          userText: storedBody,
+          snippets,
+          locale,
+          satellite,
+          pagePath,
+        });
     try {
-      const snippets = this.knowledge.retrieve(redactForModel(storedBody));
       const apiKey = await this.secrets.read(GEMINI_SECRET_NAME, false);
       const model = await this.secrets.modelName("chat");
       const generated = await this.gemini.complete({
         apiKey,
         model,
         system: chatSystemPrompt(locale),
-        user: buildChatUserPrompt({
-          userText: storedBody,
-          snippets,
-          locale,
-          satellite,
-          pagePath,
-        }),
+        user: userPrompt,
         fallback,
         json: true,
       });

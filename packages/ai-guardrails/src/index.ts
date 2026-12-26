@@ -3,6 +3,7 @@ export {
   aiGuardrailsConfigSchema,
   defaultGuardrailsConfig,
   parseGuardrailsConfig,
+  safeParseGuardrailsConfig,
   isEnforcing,
   isShadow,
 } from "./config/schema";

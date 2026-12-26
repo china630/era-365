@@ -83,6 +83,14 @@ export function parseGuardrailsConfig(
   return parsed as AiGuardrailsConfigResolved;
 }
 
+export function safeParseGuardrailsConfig(
+  input: unknown,
+): { success: true; data: AiGuardrailsConfigResolved } | { success: false } {
+  const parsed = aiGuardrailsConfigSchema.safeParse(input ?? {});
+  if (!parsed.success) return { success: false };
+  return { success: true, data: parsed.data as AiGuardrailsConfigResolved };
+}
+
 export function defaultGuardrailsConfig(
   overrides?: Partial<AiGuardrailsConfigInput>,
 ): AiGuardrailsConfigResolved {

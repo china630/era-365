@@ -12,6 +12,7 @@ import {
 } from "./support-outbound";
 import { SupportSecretReader } from "./support-secrets";
 import { SupportController } from "./support.controller";
+import { SupportGuardrailsBridge } from "./support-guardrails.bridge";
 import { SupportService } from "./support.service";
 import { SupportWebhooksController } from "./support-webhooks.controller";
 
@@ -19,6 +20,7 @@ import { SupportWebhooksController } from "./support-webhooks.controller";
   imports: [PrismaModule, SystemConfigModule],
   controllers: [SupportController, SupportAdminController, SupportWebhooksController],
   providers: [
+    SupportGuardrailsBridge,
     SupportService,
     SupportGeminiClient,
     SupportKnowledgeIndex,

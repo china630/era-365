@@ -9,6 +9,8 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-26 support guardrails shadow, PR #221):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HEADLESS guardrails contour does not lift UI/Demo. AC-CP-SUPPORT and AC-PLAT-AI-GUARD stay 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-26 support header launcher, PR #218):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Header launcher (SCREEN) does not lift UI or Demo to ✅. Finance chat stays placeholder until a dedicated wiring PR. AC-CP-SUPPORT stays 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-26 AI guardrails library, PR #219):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. PLAT-AI-GUARD-01 is HEADLESS (no actor screen). AC-PLAT-AI-GUARD stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A. Live-probe hardening (`7cf97a532`) does not change rollup layers.

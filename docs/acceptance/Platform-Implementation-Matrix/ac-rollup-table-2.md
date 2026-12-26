@@ -2,7 +2,7 @@
 |----|----------|----------|--------|
 | AC-CP-SECRETS | No PRD AC sentence; no HTTP 403 suite; production cutover is field-intent; UAT-SMOKE for `/settings/secrets` unsigned | Code | Out of BE rollup (🟡) |
 | AC-CP-SUPPORT | No PRD AC sentence; live WhatsApp/Telegram send still mock; UAT-SMOKE for `/support` and the launcher unsigned | Code | Out of BE rollup (🟡) |
-| AC-PLAT-AI-GUARD | Consumer wiring (support `shadow`, CRM `llm_assist`) open; Presidio service not in compose; no PRD AC sentence | Code | Out of BE rollup (🟡); library jest only (live-probe Cyrillic/recipient/passport landed PR #219 `7cf97a532`) |
+| AC-PLAT-AI-GUARD | CRM `llm_assist` wiring open (PR #6–#7); Presidio/classifier/judge infra open; no PRD AC sentence; support `shadow` landed PR #221 | Code | Out of BE rollup (🟡); library jest + orchestrator `support-guardrails*.spec.ts` |
 | AC-CP-AUTH | UAT RBAC lab signoff + launch-url SHIPPED | Code | Out of Scaffold ✅ (Pilot) |
 | AC-CP-RBAC | Field UAT matrix (Finance Wave 5 grant consume landed — AC-FIN-RBAC) | Code | Out of BE rollup (🟡 SCREEN) |
 | AC-CP-BILL | Field / owner billing UAT signoff; UAT-SMOKE UI for satellite HARD_BLOCK banner + 402 and super-admin "covered until"; TIER_3 Buffet toggle **without** manual Sync (E-C.7 + FB-5) — `synced` + F&B CP-first gate | Code | Out of Scaffold ✅ (Pilot) |
