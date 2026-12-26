@@ -41,7 +41,11 @@ Update **this** file when a crm capability changes. Index: [`docs/COVERAGE_MATRI
 
 ## AI assist and agent memory (P2 / E12)
 
-**2026-12-26 (PR #4 / [#223](https://github.com/china630/era-365/pull/223) / PLAT-AI-MEMORY-01):** Shared `@era/ai-agent-memory` library (jest 18) and orchestrator migration `20261226153000_agent_memory_pgvector` are in repo ([ADR](../adr/ai-agent-memory-shared.md)). CRM-local memory tables and `llm_assist` (E12) read/write wiring stay deferred (ADR PR #6–#7). HEADLESS — no CRM UI/API change; OpsUI / SatAdmin / OrgOwner unchanged.
+| ID | Capability | OpsUI | SatAdmin | API | Notes |
+|----|------------|-------|----------|-----|-------|
+| CRM-AI-01 | `llm_assist` guardrails + agent memory (E12) | — | Y `/api/admin/ai-policy` (commercial + guardrails JSON) | Y `POST /api/conversations/:id/ai/draft`; `PATCH /api/conversations/:id` (close → episodic); lead WON/LOST episodic | **2026-12-26 PR #6:** five `@era/ai-guardrails` layers default `shadow` (`AI_GUARDRAILS_MODE` / `CRM_AI_GUARDRAILS_MODE`, `CrmOrgSettings`), `draft_only` send mode, tenant `commercialPolicyJson` → `discountPolicy` (no hardcoded %). `@era/ai-agent-memory` in CRM DB (`vector(384)` migration `20261226174500_crm_ai_guardrails_memory`); per-org SQL scope; PII scrub on write; `__tests__/crm-guardrails.spec.ts`. HEADLESS API — inbox UI button deferred. AC-CRM-AI-GUARD 🟡; enforce `auto_send` → PR #7. Not SHIPPED. |
+
+**Prior:** **2026-12-26 (PR #4 / [#223](https://github.com/china630/era-365/pull/223) / PLAT-AI-MEMORY-01):** shared library + orch migration only ([ADR](../adr/ai-agent-memory-shared.md)).
 
 ## Unified staff auth
 

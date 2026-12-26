@@ -560,6 +560,79 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
+  http.post("/api/conversations/:id/ai/draft", (req, res) => {
+    void withSession(req, res, async (organizationId, userId, session) => {
+      assertPermission(session, PERMISSIONS.LLM_ASSIST_DRAFT);
+      const body = req.body as {
+        scenarioHint?: string;
+        locale?: "az" | "ru" | "en";
+        simulateDiscountPct?: number;
+      };
+      const { draftConversationReply } = await import("@/lib/ai/crm-llm-assist.service");
+      try {
+        return await draftConversationReply({
+          organizationId,
+          conversationId: String(req.params.id),
+          staffUserId: String(userId ?? ""),
+          permissions: session?.permissions ?? [],
+          roleCode: session?.roleCode,
+          locale: body.locale,
+          scenarioHint: body.scenarioHint,
+          simulateDiscountPct: body.simulateDiscountPct,
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (message === "NOT_FOUND") {
+          res.status(404).json({ error: "Not found" });
+          return null;
+        }
+        if (message === "LLM_ASSIST_DISABLED") {
+          res.status(403).json({ error: "LLM assist disabled for organization", code: "LLM_ASSIST_DISABLED" });
+          return null;
+        }
+        throw err;
+      }
+    });
+  });
+
+  http.patch("/api/conversations/:id", (req, res) => {
+    void withSession(req, res, async (organizationId, userId, session) => {
+      const body = req.body as { status?: string };
+      const conversation = await prisma.conversation.findFirst({
+        where: { id: String(req.params.id), organizationId },
+      });
+      if (!conversation) {
+        res.status(404).json({ error: "Not found" });
+        return null;
+      }
+      if (conversation.leadId) {
+        await requireLeadScope(
+          organizationId,
+          userId,
+          conversation.leadId,
+          session,
+        );
+      }
+      if (body.status === "CLOSED") {
+        const updated = await prisma.conversation.update({
+          where: { id: conversation.id },
+          data: { status: "CLOSED" },
+        });
+        const { writeConversationClosedEpisode } = await import(
+          "@/lib/ai/crm-memory-episode"
+        );
+        void writeConversationClosedEpisode({
+          organizationId,
+          conversationId: updated.id,
+          staffUserId: String(userId ?? ""),
+        });
+        return updated;
+      }
+      res.status(400).json({ error: "Unsupported patch" });
+      return null;
+    });
+  });
+
   http.get("/api/calls", (req, res) => {
     void withSession(req, res, async (organizationId, userId, session) => {
       const leadId =
@@ -1193,6 +1266,36 @@ export function registerIntegrationsRoutes(http: Express) {
     void withSession(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as Partial<ConvertSideEffects>;
       return saveConvertSideEffects(organizationId, body);
+    });
+  });
+
+  http.get("/api/admin/ai-policy", (req, res) => {
+    void withSession(req, res, async (organizationId, _userId, session) => {
+      requirePipelineAdmin(session);
+      const { loadCrmAiOrgSettings } = await import("@/lib/ai/crm-ai-settings");
+      const { resolveCrmGuardrailsConfig } = await import("@/lib/ai/crm-guardrails.config");
+      const org = await loadCrmAiOrgSettings(organizationId);
+      return {
+        commercialPolicy: org.commercialPolicy,
+        llmAssistEnabled: org.llmAssistEnabled,
+        guardrails: resolveCrmGuardrailsConfig(org),
+        aiGuardrailsPatch: org.aiGuardrailsPatch,
+      };
+    });
+  });
+
+  http.patch("/api/admin/ai-policy", (req, res) => {
+    void withSession(req, res, async (organizationId, _userId, session) => {
+      requirePipelineAdmin(session);
+      const body = (req.body ?? {}) as {
+        commercialPolicy?: Record<string, unknown>;
+        aiGuardrailsPatch?: Record<string, unknown>;
+      };
+      const { saveCrmAiOrgSettings } = await import("@/lib/ai/crm-ai-settings");
+      return saveCrmAiOrgSettings(organizationId, {
+        commercialPolicy: body.commercialPolicy as never,
+        aiGuardrailsPatch: body.aiGuardrailsPatch,
+      });
     });
   });
 

@@ -40,6 +40,7 @@
 | AC-CRM-RPT | Funnel reports | 🟡 | [ ] | CRM-RPT-01; funnel + goals DatePicker (UI deepen); dwell + first-response | **Out of BE rollup.** API/SCREEN; Demo open — not Scaffold ✅ |
 | AC-CRM-SCOPE | Record-level lead scope | 🟡 | [ ] | CRM-SCOPE-01; export≠all; orphans; complete; SSE RINGING scoped | **Out of BE rollup.** Scaffold ✅ blocked until PRD negatives + field UAT; stay 🟡 |
 | AC-CRM-ACT | Activity timeline | 🟡 | [ ] | CRM-ACT-01; writers + lead-card feed | **Out of BE rollup.** Feed on `/leads/[id]`; UAT open |
+| AC-CRM-AI-GUARD | LLM assist + five-layer guardrails + agent memory (E12) | 🟡 | [ ] | CRM-AI-01; ADR [ai-guardrails-shared](../../adr/ai-guardrails-shared.md); `era-crm/__tests__/crm-guardrails.spec.ts`; migration `20261226174500_crm_ai_guardrails_memory` | **Out of BE rollup.** Default `shadow` + `draft_only`; tenant commercial policy; per-org memory; no inbox UI — not Scaffold ✅; enforce PR #7 |
 
 **Edition / wave rollup (BE only)** = worst(PIPE, PARTY) → **✅**.  
 AC-CRM-WA remains 🟡 and is **out of Scaffold BE rollup** until vendor WhatsApp leaves External. Do **not** mark WA Scaffold ✅.  
