@@ -196,6 +196,7 @@ export class SupportGuardrailsBridge {
     userText: string;
     scenarioHint: string;
     knowledgeSnippets: { source: string; text: string }[];
+    memoryFragments?: string[];
   }): Promise<SupportGuardInbound> {
     const { ctx, requestId } = this.buildContext(input);
     const adapters = this.adapters(input.organizationId);
@@ -209,6 +210,7 @@ export class SupportGuardrailsBridge {
           source: s.source,
           text: s.text,
         })),
+        memoryFragments: input.memoryFragments,
       },
       adapters,
     );
@@ -345,6 +347,7 @@ export class SupportGuardrailsBridge {
       "iban",
       "phone",
       "email",
+      "presidio_names",
     ]);
   }
 

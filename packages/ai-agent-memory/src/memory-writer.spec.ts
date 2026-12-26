@@ -59,4 +59,25 @@ describe("MemoryWriter PII scrub", () => {
     );
     expect(hits[0]?.text).not.toContain("user@example.com");
   });
+
+  it("scrubs approvedBy and scenarioCode on SOP write", async () => {
+    const store = new InMemoryVectorMemoryStore({ dimensions: 8 });
+    const writer = new MemoryWriter({
+      store,
+      embeddings: createHashEmbeddingProvider(8),
+    });
+    await writer.writeSop(ctx(), {
+      scenarioCode: "CRM_QUOTE user@example.com",
+      stepsJson: [{ step: "collect" }],
+      allowedActions: ["create_quote_draft"],
+      version: 1,
+      approvedBy: "lead user@example.com",
+    });
+    const sop = await store.getActiveSop(
+      { organizationId: orgA, surface: "SUPPORT" },
+      "CRM_QUOTE [PII:EMAIL:1]",
+    );
+    expect(sop?.approvedBy).not.toContain("user@example.com");
+    expect(sop?.scenarioCode).not.toContain("user@example.com");
+  });
 });

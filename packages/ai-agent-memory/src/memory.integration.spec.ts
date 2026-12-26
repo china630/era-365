@@ -103,9 +103,16 @@ describe("@era/ai-agent-memory integration", () => {
     expect(hits[0]?.text).toMatch(/<untrusted-memory>/);
   });
 
-  it("prunes expired episodes", async () => {
-    const { writer } = buildStack();
+  it("prunes expired episodes only for the scoped organization", async () => {
+    const { writer, reader } = buildStack();
     const past = new Date(Date.now() - 86_400_000);
+    await writer.writeEpisode(guardCtx(orgB), {
+      sourceType: "SUPPORT_ITEM",
+      sourceId: "other-org",
+      problem: "Org B retained",
+      actions: "Done",
+      outcome: "RESOLVED",
+    });
     await writer.writeEpisode(guardCtx(orgA), {
       sourceType: "SUPPORT_ITEM",
       sourceId: "old",
@@ -114,8 +121,14 @@ describe("@era/ai-agent-memory integration", () => {
       outcome: "RESOLVED",
       expiresAt: past,
     });
-    const result = await writer.pruneExpired(new Date());
+    const result = await writer.pruneExpired(guardCtx(orgA), new Date());
     expect(result.episodes).toBe(1);
+    const orgBHits = await reader.retrieve(
+      guardCtx(orgB),
+      { text: "Org B retained" },
+      { maxChars: 4000 },
+    );
+    expect(orgBHits.some((h) => h.text.includes("Org B retained"))).toBe(true);
   });
 
   it("records audit without raw text", async () => {

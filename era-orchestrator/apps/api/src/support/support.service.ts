@@ -35,6 +35,7 @@ import {
   type SupportGuardInbound,
   type SupportGuardOutbound,
 } from "./support-guardrails.bridge";
+import { SupportMemoryBridge, supportScenarioCode } from "./support-memory.bridge";
 import { bakuHourWindow, buildHourlyUserPrompt, composeHourlyReport, hourlySystemPrompt } from "./support-hourly";
 import { redactForModel, redactSecretsAndCards } from "./support-redact";
 import {
@@ -75,6 +76,7 @@ export class SupportService {
     private readonly secrets: SupportSecretReader,
     private readonly outbound: SupportOutbound,
     private readonly guardrails: SupportGuardrailsBridge,
+    private readonly memory: SupportMemoryBridge,
   ) {}
 
   async createConversation(user: EraJwtPayload, input: { satellite?: string; pagePath?: string; locale?: string }) {
@@ -226,6 +228,35 @@ export class SupportService {
       status: updated.status,
       severity: updated.severity,
     });
+    if (
+      status &&
+      (status === "DONE" || status === "REJECTED") &&
+      existing.status !== status
+    ) {
+      const link = await this.prisma.supportItemLink.findFirst({
+        where: { itemId: id },
+        orderBy: { createdAt: "desc" },
+        include: { conversation: true },
+      });
+      const orgId = link?.conversation.organizationId ?? null;
+      if (orgId) {
+        const { ctx } = this.guardrails.buildContext({
+          conversationId: link?.conversationId ?? id,
+          organizationId: orgId,
+          channel: link?.conversation.channel ?? "IN_APP",
+          locale: link?.conversation.locale ?? null,
+          externalThreadId: link?.conversation.externalThreadId ?? null,
+          senderUserId: actor.sub,
+        });
+        await this.memory.writeClosedSupportItem({
+          ctx,
+          itemId: id,
+          title: existing.title,
+          description: existing.description,
+          outcome: status === "REJECTED" ? "REJECTED" : "RESOLVED",
+        });
+      }
+    }
     return updated;
   }
 
@@ -379,6 +410,24 @@ export class SupportService {
     const heuristic = classifyHeuristic(storedBody);
     const snippets = this.knowledge.retrieve(storedBody);
     let inbound: SupportGuardInbound | null = null;
+    const { ctx: guardCtx } = this.guardrails.buildContext({
+      conversationId: conversation.id,
+      organizationId: conversation.organizationId,
+      channel: conversation.channel,
+      locale: conversation.locale,
+      externalThreadId: conversation.externalThreadId,
+      senderUserId,
+    });
+    let memoryFragments: string[] = [];
+    try {
+      memoryFragments = await this.memory.retrieveFragments(
+        guardCtx,
+        storedBody,
+        supportScenarioCode(heuristic.category),
+      );
+    } catch (err) {
+      this.log.warn(err instanceof Error ? err.message : "support memory retrieve failed");
+    }
     try {
       inbound = await this.guardrails.runInbound({
         conversationId: conversation.id,
@@ -393,6 +442,7 @@ export class SupportService {
           source: `knowledge:${index + 1}`,
           text,
         })),
+        memoryFragments,
       });
     } catch (err) {
       const mode = await this.guardrails.resolveConfig(conversation.organizationId).then((c) => c.mode).catch(() => "shadow" as const);

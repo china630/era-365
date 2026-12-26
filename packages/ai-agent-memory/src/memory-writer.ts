@@ -81,10 +81,16 @@ export class MemoryWriter {
       throw new MemoryScopeError("Procedural memory requires approvedBy");
     }
     const scope = scopeFromGuardContext(ctx);
+    const scenarioCodeRedacted = redactTextForMemoryStorage(write.scenarioCode);
+    const approvedByRedacted = redactTextForMemoryStorage(write.approvedBy);
+    assertNoRawPiiPatterns(scenarioCodeRedacted);
+    assertNoRawPiiPatterns(approvedByRedacted);
     const stepsJson = redactJsonForMemoryStorage(write.stepsJson);
     const allowedActions = redactStringListForMemoryStorage(write.allowedActions);
     await this.deps.store.upsertSop(scope, {
       ...write,
+      scenarioCode: scenarioCodeRedacted,
+      approvedBy: approvedByRedacted,
       stepsJson,
       allowedActions,
     });
@@ -103,8 +109,13 @@ export class MemoryWriter {
     return count;
   }
 
-  async pruneExpired(before: Date): Promise<{ episodes: number; working: number }> {
-    return this.deps.store.pruneExpired(before);
+  async pruneExpired(
+    ctx: MemoryReaderCtx,
+    before: Date,
+  ): Promise<{ episodes: number; working: number }> {
+    const scope = scopeFromGuardContext(ctx);
+    assertTenantMemoryScope(scope, "pruneExpired");
+    return this.deps.store.pruneExpired(scope, before);
   }
 
   private async safeEmbed(text: string): Promise<number[] | null> {
