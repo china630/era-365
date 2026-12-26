@@ -14,6 +14,7 @@ import { classifyInjectionWithAdapter } from "../external/injection-classifier";
 import { scanInjectionRules, maxInjectionRisk } from "../external/injection-rules";
 import { elevateRisk } from "../routing/risk-tier";
 import { applyGuardMode } from "../mode";
+import { isEnforcing } from "../config/schema";
 import type { GuardRiskTier } from "../types";
 
 export type InputGuardResult = {
@@ -67,6 +68,16 @@ export async function runInputGuard(
   let verdict: GuardDecision["verdict"] = "ALLOW";
   if (inputRisk === "HIGH") verdict = "ESCALATE";
   else if (inputRisk === "MEDIUM") verdict = "ALLOW_WITH_CHANGES";
+
+  const heavyInputFailed = modelMasked.degraded || classifierOutcome.heavyFailed;
+  if (
+    isEnforcing(config.mode) &&
+    heavyInputFailed &&
+    (inputRisk === "MEDIUM" || inputRisk === "HIGH")
+  ) {
+    verdict = "ESCALATE";
+    reasons.push("HEAVY_LAYER_FAIL_CLOSED:input");
+  }
 
   const decision = applyGuardMode(
     {

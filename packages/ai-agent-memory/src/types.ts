@@ -182,7 +182,10 @@ export interface VectorMemoryStore {
     options: MemorySearchOptions,
   ): Promise<RetrievedMemoryFragment[]>;
 
-  pruneExpired(before: Date): Promise<{ episodes: number; working: number }>;
+  pruneExpired(
+    scope: MemoryScope,
+    before: Date,
+  ): Promise<{ episodes: number; working: number }>;
 }
 
 export type MemoryReaderCtx = GuardContext;

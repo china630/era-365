@@ -1,6 +1,10 @@
 /** Jest stub — kit barrel pulls jose ESM under CJS Jest. */
 const als: { organizationId?: string } = {};
 
+export function authCookieName(): string {
+  return process.env.AUTH_COOKIE_NAME ?? "era_hotel_session";
+}
+
 export function satelliteOrganizationId(): string {
   return process.env.ERA_SATELLITE_ORGANIZATION_ID || "test-org";
 }

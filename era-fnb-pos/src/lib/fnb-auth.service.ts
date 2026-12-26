@@ -29,18 +29,18 @@ export async function ensureFnbSystemRoles(
   await ensureSystemFnbRoles(prisma, organizationId, edition);
 }
 
-export function findUserWithRoleById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export function findUserWithRoleById(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+    },
     include: { role: true },
   });
 }
 
-export function findUserWithRoleBySub(sub: string) {
-  return prisma.user.findFirst({
-    where: { id: sub },
-    include: { role: true },
-  });
+export function findUserWithRoleBySub(sub: string, organizationId: string) {
+  return findUserWithRoleById(sub, organizationId);
 }
 
 export function touchUserLastLogin(userId: string) {

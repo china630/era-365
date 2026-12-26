@@ -23,9 +23,12 @@ export function findUserWithRoleById(userId: string) {
   });
 }
 
-export function findUserProfileById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export function findUserProfileById(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+    },
     select: { id: true, login: true, email: true, fullName: true },
   });
 }

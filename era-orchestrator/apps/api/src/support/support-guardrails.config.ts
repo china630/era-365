@@ -12,10 +12,17 @@ export function supportAiGuardrailsOrgKey(organizationId: string): string {
   return `support.ai_guardrails.org.${organizationId}`;
 }
 
+/** Process env override (`shadow` default, `enforce` when explicitly set). */
+export function resolveSupportGuardrailsEnvMode(): GuardMode | undefined {
+  const raw = process.env.AI_GUARDRAILS_MODE?.trim().toLowerCase();
+  if (raw === "off" || raw === "shadow" || raw === "enforce") return raw;
+  return undefined;
+}
+
 /** Safe support defaults: shadow mode, no heavy services until Presidio/classifier are deployed. */
 export function defaultSupportGuardrailsPlatformConfig(): AiGuardrailsConfigResolved {
   return parseGuardrailsConfig({
-    mode: "shadow",
+    mode: resolveSupportGuardrailsEnvMode() ?? "shadow",
     pii: {
       profile: [
         "secrets",
@@ -26,6 +33,7 @@ export function defaultSupportGuardrailsPlatformConfig(): AiGuardrailsConfigReso
         "iban",
         "phone",
         "email",
+        "presidio_names",
       ],
       presidioEnabled: false,
     },

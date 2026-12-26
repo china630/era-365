@@ -60,6 +60,10 @@
       "types": "./dist/auth/middleware-edge.d.ts",
       "default": "./dist/auth/middleware-edge.js"
     },
+    "./auth/cookie-header": {
+      "types": "./dist/auth/cookie-header.d.ts",
+      "default": "./dist/auth/cookie-header.js"
+    },
     "./auth/platform-super-admin": {
       "types": "./dist/auth/platform-super-admin.d.ts",
       "default": "./dist/auth/platform-super-admin.js"

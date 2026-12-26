@@ -1,5 +1,6 @@
 import { normalizeFin, normalizeVoen } from "@era/satellite-kit/security/pii-labels";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { detectPresidioNameSpans } from "./pii-names";
 
 export type PiiKind =
   | "SECRET"
@@ -9,7 +10,8 @@ export type PiiKind =
   | "FIN"
   | "PASSPORT"
   | "VOEN"
-  | "IBAN";
+  | "IBAN"
+  | "NAME";
 
 export type PiiSpan = {
   kind: PiiKind;
@@ -181,6 +183,9 @@ export function detectPiiSpans(text: string, enabledProfile: Set<string>): PiiSp
       const compact = m.replace(/\s/g, "").toUpperCase();
       return compact.length >= 15 && ibanMod97Ok(compact);
     });
+  }
+  if (enabledProfile.has("presidio_names")) {
+    spans.push(...detectPresidioNameSpans(text));
   }
   return mergeNonOverlapping(spans);
 }

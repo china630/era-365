@@ -520,16 +520,28 @@ export class PgVectorMemoryStore implements VectorMemoryStore {
     return scored.slice(0, Math.min(3, options.limit));
   }
 
-  async pruneExpired(before: Date): Promise<{ episodes: number; working: number }> {
+  async pruneExpired(
+    scope: MemoryScope,
+    before: Date,
+  ): Promise<{ episodes: number; working: number }> {
+    assertTenantMemoryScope(scope, "pruneExpired");
     const episodeRes = await this.pool.query(
-      `DELETE FROM agent_memory_episode WHERE expires_at IS NOT NULL AND expires_at <= $1`,
-      [before],
+      `DELETE FROM agent_memory_episode
+       WHERE organization_id = $1
+         AND surface = $2
+         AND expires_at IS NOT NULL
+         AND expires_at <= $3`,
+      [scope.organizationId, scope.surface, before],
     );
     let working = 0;
     try {
       const taskRes = await this.pool.query(
-        `DELETE FROM agent_task_state WHERE expires_at IS NOT NULL AND expires_at <= $1`,
-        [before],
+        `DELETE FROM agent_task_state
+         WHERE organization_id = $1
+           AND surface = $2
+           AND expires_at IS NOT NULL
+           AND expires_at <= $3`,
+        [scope.organizationId, scope.surface, before],
       );
       working = taskRes.rowCount ?? 0;
     } catch {

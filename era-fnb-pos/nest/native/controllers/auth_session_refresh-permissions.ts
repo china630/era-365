@@ -51,7 +51,7 @@ export class AuthSessionRefreshPermissionsController {
       return sendJson(httpRes, { ok: true, permissions });
     }
 
-    const user = await findUserWithRoleById(session.sub);
+    const user = await findUserWithRoleById(session.sub, organizationId);
     if (!user || user.status !== "ACTIVE") {
       return sendJson(httpRes, { error: "Unauthorized" }, 401);
     }

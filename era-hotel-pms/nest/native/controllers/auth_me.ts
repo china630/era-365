@@ -30,7 +30,7 @@ export class AuthMeController {
     // Wave 2: remap leftover legacy keys for active sessions (idempotent at v2).
     await ensureHotelRolesForOrganization(organizationId);
 
-    const user = await loadUserWithRole(session.sub);
+    const user = await loadUserWithRole(session.sub, organizationId);
     if (!user) throw new HttpException({ error: 'Unauthorized' }, 401);
 
     const profile = await loadHotelProfileSummary();

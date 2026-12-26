@@ -247,7 +247,7 @@ export class AuthController {
   @UseGuards(ConstructionStaffGuard)
   me(@Req() req: ConstructionRequest, @Staff() session: StaffSession) {
     return withStaffTenant(req, session, async () => {
-      const user = await findUserProfileById(session.sub);
+      const user = await findUserProfileById(session.sub, session.organizationId);
       if (!user) throw new NotFoundException({ error: "User not found" });
       return {
         id: user.id,

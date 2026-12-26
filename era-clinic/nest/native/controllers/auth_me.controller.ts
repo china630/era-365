@@ -33,7 +33,7 @@ export class AuthMeController {
   
     if (!session) { sendJson(httpRes, { error: "Unauthorized" }, 401); return; }
 
-    const user = await findSessionUserWithRole(session.sub);
+    const user = await findSessionUserWithRole(session.sub, session.organizationId);
     if (!user) { sendJson(httpRes, { error: "Unauthorized" }, 401); return; }
 
     const tenant = await findDefaultTenantCheckInSettings();

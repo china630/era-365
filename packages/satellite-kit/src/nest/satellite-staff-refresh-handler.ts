@@ -14,7 +14,7 @@ import {
 } from "../auth/satellite-staff-refresh";
 import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
 import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
-import { readCookieHeader } from "./satellite-nest";
+import { readCookieHeader } from "../auth/cookie-header";
 
 export type StaffRefreshUserRow = {
   id: string;
