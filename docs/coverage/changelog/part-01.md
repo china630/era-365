@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | CRM PR #7 review fix: enforce `draft_only` distinguishes allowed vs blocked staff drafts; `crm-llm-assist-draft.spec.ts`; payment/discount/PII/outbound-fault regressions; COVERAGE note. AC-CRM-AI-GUARD 🟡. `check:acceptance:strict` PASS. |
 | 2026-12-26 | CRM PR #7 (ADR 17.7): `llm_assist` guardrails default **`enforce`** + **`draft_only`**; fail-closed draft on violations/pipeline faults; `crm-guardrails-failopen.spec.ts`; COVERAGE/IM/PRM/Sprint; AC-CRM-AI-GUARD 🟡. No gate/sell/`crm.yaml`. `check:acceptance:strict`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | CRM PR #228: PATCH `/api/conversations/:id` close requires `api:conversations.write` in handler; `crm-conversation-patch-rbac.spec.ts`. COVERAGE note only; AC 🟡 unchanged. |
 | 2026-12-26 | CRM PR #228 audit on #6: empty commercial default (no 5% code); conversation scope on ai/draft + PATCH close; HTTP drops `simulateDiscountPct`; org-scoped guardrails runtime key; jest **274** (`crm-conversation-scope.spec.ts`). COVERAGE/IM/PRM/Sprint `S-AI-CRM`; AC-CRM-AI-GUARD 🟡. No gate/sell/`crm.yaml`. `check:acceptance:strict`. `era-readiness-matrix` N/A. |

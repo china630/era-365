@@ -232,13 +232,14 @@ export async function draftConversationReply(
           ...layerSummariesFromInbound(inbound),
           { layer: 0, verdict: "BLOCK", reasons: ["GUARDRAILS_PIPELINE_FAULT"] },
         ],
-        staffDraft: rawDraft,
       });
     }
     throw new Error("GUARDRAILS_PIPELINE_FAULT");
   }
 
-  const staffDraft = outbound.heldDraft ?? rawDraft;
+  const staffDraft =
+    outbound.heldDraft ??
+    (outbound.enforceBlocked ? customerHoldMessage(locale) : rawDraft);
 
   return {
     requestId: inbound.requestId ?? randomUUID(),

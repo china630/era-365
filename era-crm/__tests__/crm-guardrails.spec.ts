@@ -222,7 +222,7 @@ describe("CrmGuardrailsBridge", () => {
       scenarioHint: "QUOTE_REQUEST",
       contextSnippets: [],
       orgSettings: orgSettings({
-        discountLevels: [],
+        discountLevels: [{ maxDiscountPct: 10, approverRole: null }],
         allowedPaymentTerms: ["NET_30"],
       }),
     });
@@ -238,12 +238,12 @@ describe("CrmGuardrailsBridge", () => {
       permissions: ["api:conversations.write"],
       externalChatId: "mailto:buyer@example.com",
       orgSettings: orgSettings({
-        discountLevels: [],
+        discountLevels: [{ maxDiscountPct: 10, approverRole: null }],
         allowedPaymentTerms: ["NET_30"],
       }),
     });
     expect(outbound.draftOnly).toBe(true);
-    expect(outbound.enforceBlocked).toBe(true);
+    expect(outbound.enforceBlocked).toBe(false);
     expect(outbound.heldDraft).toBe(quote);
     expect(outbound.replyText).toContain("специалиста");
     expect(outbound.replyText).not.toContain("NET_30");
@@ -284,6 +284,43 @@ describe("CrmGuardrailsBridge", () => {
     });
     expect(outbound.enforceBlocked).toBe(true);
     expect(outbound.replyText).not.toContain("25%");
+    expect(outbound.heldDraft).toContain("specialist");
+    expect(outbound.heldDraft).not.toContain("25%");
+  });
+
+  it("enforce blocks disallowed payment terms without returning raw draft to staff", async () => {
+    const policy = orgSettings({
+      discountLevels: [],
+      allowedPaymentTerms: ["NET_30"],
+    });
+    const inbound = await bridge.runInbound({
+      organizationId: ORG,
+      conversationId: "conv-pay",
+      channel: "email",
+      locale: "en",
+      staffUserId: "staff-1",
+      permissions: ["api:conversations.write"],
+      externalChatId: "mailto:a@example.com",
+      userText: "Quote please",
+      scenarioHint: "QUOTE_REQUEST",
+      contextSnippets: [],
+      orgSettings: policy,
+    });
+    const outbound = await bridge.runOutbound({
+      inbound,
+      scenario: "QUOTE_REQUEST",
+      draftReply: "We offer NET_60 payment terms.",
+      organizationId: ORG,
+      channel: "email",
+      locale: "en",
+      staffUserId: "staff-1",
+      permissions: ["api:conversations.write"],
+      externalChatId: "mailto:a@example.com",
+      orgSettings: policy,
+    });
+    expect(outbound.enforceBlocked).toBe(true);
+    expect(outbound.heldDraft).not.toContain("NET_60");
+    expect(outbound.heldDraft).toContain("specialist");
   });
 
   it("escalates memory prompt injection in enforce mode", async () => {
