@@ -34,6 +34,6 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-INT-WAVE | Integrations kit + hygiene (ADR `docs/adr/crm/` + TZ) | [~] | vendor-06 W0–W7 + second-pass (recording apply, duplicate ACK, extensions i18n); API/SCREEN; MSM/Collabo/Apple blocked; Meta sandbox + keys UAT open; AC 🟡; not SHOW / Pilot / ga; sell unchanged |
 | S-USERS-UI | Staff users + provision + ops UI deepen | [~] | CRM-USERS-01 SCREEN; AC-CRM-USERS 🟡 out of BE rollup; demo seed; kanban/empty CTA; UAT open — not SHOW / Pilot / ga; `crm.yaml` untouched; sell unchanged |
 | S-UI-DEEPEN | CRM UI deepen W0–W6 (Class-A lists, pipeline CatalogField, inbox/access/reports/merge) | [~] | Stay SCREEN; second-pass toast/RBAC/i18n hygiene; UAT open — not SHOW / Pilot / ga; sell/`mvp` unchanged |
-| S-AI-CRM | CRM `llm_assist` guardrails + agent memory (CRM-AI-01 / E12) | [~] | PR #6/#228 HEADLESS API (`shadow`, `draft_only`); scope + empty-discount audit jest **274**; AC-CRM-AI-GUARD 🟡 out of BE rollup; no inbox UI; enforce PR #7 — not SHOW / Pilot / ga; sell unchanged |
+| S-AI-CRM | CRM `llm_assist` guardrails + agent memory (CRM-AI-01 / E12) | [~] | PR #6/#228 + PR #7/#229 enforce `draft_only`; merge master #227 (`051b9663f`) — auth + enforce coexist; jest **291**; AC-CRM-AI-GUARD 🟡 out of BE rollup; HEADLESS — not SHOW / Pilot / ga; sell/`crm.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
