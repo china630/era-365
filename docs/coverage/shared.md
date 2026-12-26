@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** `@era/contracts/auth`, satellite-kit `StaffLoginForm` + orchestrator S2S verify + `era_orchestrator_session` BFF. Finance + satellites PR3–4. |
+| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** (PR #222): `@era/contracts` staff-session, kit `StaffLoginForm`, orch S2S verify + hardened Next BFF (cookie-only session, `/api/cp` proxy allowlist). Jest `orch-bff-session.spec.ts` + `internal-auth.spec.ts`. Finance + industry satellites remain BLOCKED until PR3–4. |
 
 ---
 
