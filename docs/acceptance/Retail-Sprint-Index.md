@@ -4,6 +4,8 @@
 **Readiness:** [`Retail-Product-Readiness-Matrix.md`](./Retail-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Retail-Implementation-Matrix.md`](./Retail-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/marketplace field open  
 **Event token (2026-12-10):** production shift open uses only `SATELLITE_EVENT_SERVICE_TOKEN`. No new Scaffold ✅. Does not change the rollup. `retail.yaml` untouched. `era-readiness-matrix` N/A.

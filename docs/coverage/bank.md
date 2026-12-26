@@ -6,7 +6,7 @@ Update **this** file when a bank capability changes. Index: [`docs/COVERAGE_MATR
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | Unified staff login + `era_bank_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + `app/api/auth/*` BFF; `session_version` + `control_plane_user_id` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR4; agency/guest/buyer contours untouched; multi-org UAT open; not SHIPPED |
+| UNIFIED-AUTH-01 | Unified staff login + `era_bank_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest + BFF (`verifySatelliteSession` on GET /api/auth/session); `STAFF_SESSION_SERVICE_KEY` → `era_<service>_session`; `control_plane_user_id` + `session_version` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR #227 audit: cookie chain, session loaders, Nest `/api/auth/me`; `e2e/unified-auth/` + kit unit negatives; multi-org UAT open; guest/agency/buyer/portal untouched; not SHIPPED |
 | BANK-MDM-01 | CIF natural + UBO resolve | ADR D4 | Y | Y CIF modal | Y API | — | — | SHIPPED | — |
 | BANK-GL-01 | GL trial balance ops `/gl` | TZ | Y | Y `/gl` | — | Y exec | — | API | playbook 🟡 |
 | BANK-PAY-APPR-01 | Payment staff approve SoD | TZ | Y | Y queue + list SoD + reject reason | — | — | — | API | PENDING_APPROVAL; live rails STUB |

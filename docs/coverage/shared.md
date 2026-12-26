@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** orch BFF + S2S verify. **PR3** Finance BFF. **PR4** industry satellites + bank ops: Nest verify, Next `/api/auth/*` BFF, front-proxy staff routes; `control_plane_user_id` bridge (full cuid→UUID PK is maintenance-window). |
+| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** orch BFF + S2S verify. **PR3** Finance BFF. **PR4** industry + bank ops BFF. **PR #227 audit:** aligned cookie names, verified BFF session, `sessionVersion` loaders, Nest `/api/auth/me` routing — [Industry IM](../acceptance/Industry-Unified-Auth-Implementation-Matrix.md). |
 
 ---
 

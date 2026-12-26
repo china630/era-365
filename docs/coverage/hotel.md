@@ -6,7 +6,7 @@ Update **this** file when a hotel capability changes. Index: [`docs/COVERAGE_MAT
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | Unified staff login + `era_hotel_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + `app/api/auth/*` BFF; `session_version` + `control_plane_user_id` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR4; agency/guest/buyer contours untouched; multi-org UAT open; not SHIPPED |
+| UNIFIED-AUTH-01 | Unified staff login + `era_hotel_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest + BFF (`verifySatelliteSession` on GET /api/auth/session); `STAFF_SESSION_SERVICE_KEY` → `era_<service>_session`; `control_plane_user_id` + `session_version` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR #227 audit: cookie chain, session loaders, Nest `/api/auth/me`; `e2e/unified-auth/` + kit unit negatives; multi-org UAT open; guest/agency/buyer/portal untouched; not SHIPPED |
 | HOT-MDM-01 | Guest create/edit MDM link + masked ops-profile | ADR | Y | Y GuestCardModal | Y | — | — | SHIPPED | UAT-SMOKE §2; link sends first/middle/last + ISO nationality (not OTHER collapse) |
 
 ## era-hotel-pms (highlights)
