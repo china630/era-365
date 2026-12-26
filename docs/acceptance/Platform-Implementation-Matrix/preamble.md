@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-26 support guardrails shadow, PR #221 / ADR PR #3):** AC-CP-SUPPORT and AC-PLAT-AI-GUARD stay Scaffold **🟡** and **out of BE rollup**. Orchestrator support runs five `@era/ai-guardrails` layers in default `shadow` (`system_config`); negatives in `support-guardrails.spec.ts` / `support-guardrails-failopen.spec.ts` (safeParse fallback, RBAC clean Layer 4, enforce hold, newline storage). No PRD AC sentence and no field UAT — not Scaffold ✅. WhatsApp/Telegram send stays mock; `enforce` is config-only until PR #5 review. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-26 support header launcher, PR #218):** AC-CP-SUPPORT stays Scaffold **🟡** and **out of BE rollup**. Kit contract asserts header mount (not floating shell control). Finance shows the unconfigured placeholder only; no implicit env API base in the widget. `platform-web` still passes explicit `apiBase`/`accessToken`. No PRD AC sentence and no field UAT — not Scaffold ✅. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-26 AI guardrails library, PR #219):** AC-PLAT-AI-GUARD stays **🟡** and **out of BE rollup** (HEADLESS package; 131 jest incl. live-probe promise/recipient/passport). Not Scaffold ✅. Does not reopen AC-CP-SUPPORT. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.

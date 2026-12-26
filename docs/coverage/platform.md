@@ -16,7 +16,7 @@ Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_
 
 | ID | Capability | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-------|----------|----------|------------|--------|---------|
-| PLAT-AI-GUARD-01 | Five-layer AI guardrails package (`packages/ai-guardrails`): input/external/routing/action/output, `shadow`/`enforce`, PII+Presidio adapters, unit negatives | — | — | — | — | HEADLESS | **2026-12-26** PR #219 — library + jest (131 tests). **2026-12-26** PR #3 — orchestrator support runs all five layers in default `shadow` (`system_config` `support.ai_guardrails`); `support-guardrails.spec.ts`. CRM `llm_assist` still PR #6–#7. AC-PLAT-AI-GUARD 🟡 out of BE rollup. No UAT-SMOKE. Presidio/classifier/judge heavy layers off until infra (config toggles). |
+| PLAT-AI-GUARD-01 | Five-layer AI guardrails package (`packages/ai-guardrails`): input/external/routing/action/output, `shadow`/`enforce`, PII+Presidio adapters, unit negatives | — | — | — | — | HEADLESS | **2026-12-26** PR #219 — library + jest (131). **2026-12-26** PR #221 — orchestrator support `shadow` wiring + `support-guardrails*.spec.ts`; orch Dockerfile copies/builds package; `support.messages.send` RBAC for Layer 4. CRM `llm_assist` PR #6–#7. AC-PLAT-AI-GUARD 🟡. No UAT-SMOKE. Heavy layers off until infra. |
 
 ---
 
