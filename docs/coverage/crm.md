@@ -41,7 +41,7 @@ Update **this** file when a crm capability changes. Index: [`docs/COVERAGE_MATRI
 
 ## AI assist and agent memory (P2 / E12)
 
-**2026-12-26 (PR #4 / PLAT-AI-MEMORY-01):** Shared `@era/ai-agent-memory` library and orchestrator migration `20261226153000_agent_memory_pgvector` are in repo ([ADR](../adr/ai-agent-memory-shared.md)). CRM-local memory tables and `llm_assist` (E12) read/write wiring stay deferred (ADR PR #6–#7). HEADLESS — no CRM UI/API change in PR #4.
+**2026-12-26 (PR #4 / [#223](https://github.com/china630/era-365/pull/223) / PLAT-AI-MEMORY-01):** Shared `@era/ai-agent-memory` library (jest 18) and orchestrator migration `20261226153000_agent_memory_pgvector` are in repo ([ADR](../adr/ai-agent-memory-shared.md)). CRM-local memory tables and `llm_assist` (E12) read/write wiring stay deferred (ADR PR #6–#7). HEADLESS — no CRM UI/API change; OpsUI / SatAdmin / OrgOwner unchanged.
 
 ## Unified staff auth
 

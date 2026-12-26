@@ -22,7 +22,7 @@ Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_
 
 | ID | Capability | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-------|----------|----------|------------|--------|---------|
-| PLAT-AI-MEMORY-01 | Agent memory package (`packages/ai-agent-memory`): episodic/semantic/procedural contracts, tenant scope, PII scrub via `@era/ai-guardrails`, `PgVectorMemoryStore` + CI-safe migration (`embedding_data` fallback) | — | — | — | — | HEADLESS | **2026-12-26** PR #4 chain — library jest (tenant isolation, PII, ranking, TTL, pgvector fallback). Orchestrator SQL migration idempotent without pgvector. Not wired into support `retrieve` yet. Prod Postgres image `pgvector/pgvector:1.0.0-pg16-trixie` coordinated with DevOps. AC-PLAT-AI-MEMORY 🟡 out of BE rollup. |
+| PLAT-AI-MEMORY-01 | Agent memory package (`packages/ai-agent-memory`): episodic/semantic/procedural contracts, tenant scope, PII scrub via `@era/ai-guardrails`, `PgVectorMemoryStore` + CI-safe migration (`embedding_data` fallback) | — | — | — | — | HEADLESS | **2026-12-26** PR #4 / [#223](https://github.com/china630/era-365/pull/223) — jest **18** (`memory-writer`, `in-memory-store`, integration, `pg-vector-store`, ranking): tenant/PII on all write fields, surface isolation, outcome SQL filter, pgvector probe (extension+columns). Migration `20261226153000_agent_memory_pgvector` (`NULLS NOT DISTINCT` platform semantic upsert). Orch Dockerfile builds package. Not wired into support `retrieve` yet. Prod Postgres `pgvector/pgvector:1.0.0-pg16-trixie` with DevOps. AC-PLAT-AI-MEMORY 🟡 out of BE rollup. |
 
 ---
 
