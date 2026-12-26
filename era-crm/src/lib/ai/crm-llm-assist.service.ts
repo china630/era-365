@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { GuardLocale } from "@era/ai-guardrails";
+import { customerHoldMessage, parseDiscountPct } from "@era/ai-guardrails";
 import { prisma } from "@/lib/prisma";
 import { loadCrmAiOrgSettings } from "./crm-ai-settings";
-import { parseDiscountPct } from "@era/ai-guardrails";
+import { resolveCrmGuardrailsConfig } from "./crm-guardrails.config";
 import { crmGuardrailsBridge } from "./crm-guardrails.bridge";
+import type { CrmGuardInbound } from "./crm-guardrails.bridge";
 import { classifyCrmInboundText, crmScenarioCode } from "./crm-llm-classify";
 import { getCrmMemoryBridge } from "./crm-memory.bridge";
 
@@ -42,6 +44,46 @@ function stubDraft(locale: GuardLocale, scenario: string, inboundPreview: string
     return `Черновик (${scenario}) на сообщение: «${trimmed}». Проверьте перед отправкой.`;
   }
   return `Draft (${scenario}) for: "${trimmed}". Review before sending.`;
+}
+
+function isGuardFailClosedMode(mode: string): boolean {
+  return mode === "enforce";
+}
+
+function layerSummariesFromInbound(inbound: CrmGuardInbound): DraftReplyResult["layerSummaries"] {
+  return inbound.turn.decisions.map((d) => ({
+    layer: d.layer,
+    verdict: d.verdict,
+    reasons: d.reasons,
+    shadowWould: d.shadowWould,
+  }));
+}
+
+function blockedDraftReply(input: {
+  requestId: string;
+  scenario: string;
+  scenarioCode: string;
+  guardMode: string;
+  locale: GuardLocale;
+  layerSummaries: DraftReplyResult["layerSummaries"];
+  staffDraft?: string;
+  paymentTermsViolation?: string[];
+}): DraftReplyResult {
+  const hold = customerHoldMessage(input.locale);
+  const enforce = isGuardFailClosedMode(input.guardMode);
+  return {
+    requestId: input.requestId,
+    scenario: input.scenario,
+    scenarioCode: input.scenarioCode,
+    guardMode: input.guardMode,
+    draftText: hold,
+    staffDraft: input.staffDraft ?? hold,
+    shadowWouldBlock: false,
+    enforceBlocked: enforce,
+    draftOnly: true,
+    layerSummaries: input.layerSummaries,
+    paymentTermsViolation: input.paymentTermsViolation,
+  };
 }
 
 function parseDiscountFromDraft(draft: string, explicit?: number): number | undefined {
@@ -111,21 +153,50 @@ export async function draftConversationReply(
     }
   }
 
-  const inbound = await crmGuardrailsBridge.runInbound({
-    organizationId: input.organizationId,
-    conversationId: conversation.id,
-    channel: conversation.channel,
-    locale,
-    staffUserId: input.staffUserId,
-    permissions: input.permissions,
-    roleCode: input.roleCode,
-    externalChatId: conversation.externalChatId,
-    userText,
-    scenarioHint: scenario,
-    contextSnippets: snippets,
-    memoryFragments,
-    orgSettings: org,
-  });
+  const guardConfig = resolveCrmGuardrailsConfig(org);
+  let inbound: CrmGuardInbound;
+  try {
+    inbound = await crmGuardrailsBridge.runInbound({
+      organizationId: input.organizationId,
+      conversationId: conversation.id,
+      channel: conversation.channel,
+      locale,
+      staffUserId: input.staffUserId,
+      permissions: input.permissions,
+      roleCode: input.roleCode,
+      externalChatId: conversation.externalChatId,
+      userText,
+      scenarioHint: scenario,
+      contextSnippets: snippets,
+      memoryFragments,
+      orgSettings: org,
+    });
+  } catch {
+    if (isGuardFailClosedMode(guardConfig.mode)) {
+      return blockedDraftReply({
+        requestId: randomUUID(),
+        scenario,
+        scenarioCode,
+        guardMode: guardConfig.mode,
+        locale,
+        layerSummaries: [
+          { layer: 0, verdict: "BLOCK", reasons: ["GUARDRAILS_PIPELINE_FAULT"] },
+        ],
+      });
+    }
+    throw new Error("GUARDRAILS_PIPELINE_FAULT");
+  }
+
+  if (isGuardFailClosedMode(inbound.configMode) && inbound.turn.routedToHuman) {
+    return blockedDraftReply({
+      requestId: inbound.requestId,
+      scenario,
+      scenarioCode,
+      guardMode: inbound.configMode,
+      locale,
+      layerSummaries: layerSummariesFromInbound(inbound),
+    });
+  }
 
   const rawDraft = stubDraft(locale, scenario, inbound.turn.modelText || userText);
   const parsedDiscount = parseDiscountPct({
@@ -134,19 +205,38 @@ export async function draftConversationReply(
   const discountForGuard =
     parsedDiscount.kind === "valid" ? parsedDiscount.value : undefined;
 
-  const outbound = await crmGuardrailsBridge.runOutbound({
-    inbound,
-    scenario,
-    draftReply: rawDraft,
-    discountPct: discountForGuard,
-    organizationId: input.organizationId,
-    channel: conversation.channel,
-    locale,
-    staffUserId: input.staffUserId,
-    permissions: input.permissions,
-    externalChatId: conversation.externalChatId,
-    orgSettings: org,
-  });
+  let outbound;
+  try {
+    outbound = await crmGuardrailsBridge.runOutbound({
+      inbound,
+      scenario,
+      draftReply: rawDraft,
+      discountPct: discountForGuard,
+      organizationId: input.organizationId,
+      channel: conversation.channel,
+      locale,
+      staffUserId: input.staffUserId,
+      permissions: input.permissions,
+      externalChatId: conversation.externalChatId,
+      orgSettings: org,
+    });
+  } catch {
+    if (isGuardFailClosedMode(inbound.configMode)) {
+      return blockedDraftReply({
+        requestId: inbound.requestId,
+        scenario,
+        scenarioCode,
+        guardMode: inbound.configMode,
+        locale,
+        layerSummaries: [
+          ...layerSummariesFromInbound(inbound),
+          { layer: 0, verdict: "BLOCK", reasons: ["GUARDRAILS_PIPELINE_FAULT"] },
+        ],
+        staffDraft: rawDraft,
+      });
+    }
+    throw new Error("GUARDRAILS_PIPELINE_FAULT");
+  }
 
   const staffDraft = outbound.heldDraft ?? rawDraft;
 

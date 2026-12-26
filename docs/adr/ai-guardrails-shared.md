@@ -1,7 +1,7 @@
 # ADR + ТЗ: общий контур защиты ИИ-агентов `@era/ai-guardrails` (ERA CRM + система поддержки ERA)
 
 **Status:** Accepted (решения утверждены Чингизом 2026-12-26)
-**Implementation:** PR #2 — `packages/ai-guardrails` (`@era/ai-guardrails`) in repo; PR #3 — orchestrator support in default `shadow`; PR #5 — `presidio_names` completeness, `AI_GUARDRAILS_MODE`, support memory wire + `enforce`; CRM wiring remains PR #6–#7.
+**Implementation:** PR #2 — `packages/ai-guardrails` (`@era/ai-guardrails`) in repo; PR #3 — orchestrator support in default `shadow`; PR #5 — `presidio_names` completeness, `AI_GUARDRAILS_MODE`, support memory wire + `enforce`; PR #6 — CRM `llm_assist` wired in `shadow`; PR #7 — CRM default `enforce` (`draft_only` unchanged; `auto_send` still separate owner decision).
 **Date:** 2026-12-26
 **Scope:** `packages/ai-guardrails` (новый общий пакет), `era-crm`, `era-orchestrator/apps/api/src/support/`
 **Related:** [ai-agent-memory-shared.md](./ai-agent-memory-shared.md) · [cp-ai-support-center.md](./cp-ai-support-center.md) · [crm/01-integrations-architecture.md](./crm/01-integrations-architecture.md) · [crm/04-catalog-other.md](./crm/04-catalog-other.md) (E12 `llm_assist`, P2) · [crm/crm-domain-permissions-and-rbac.md](./crm/crm-domain-permissions-and-rbac.md) · [era-mutation-audit-standard.md](./era-mutation-audit-standard.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [pii-keyring-and-audit-epochs.md](./pii-keyring-and-audit-epochs.md) · [ECOSYSTEM_LAWS.md](../ECOSYSTEM_LAWS.md)
@@ -204,7 +204,7 @@
 ## 16. Порядок раскатки (решение 4.6)
 
 16.1. Поддержка: подключение в `shadow` → разбор журнала → перепроверка списка полей ПДн (8.4.10) → `enforce`.
-16.2. CRM: подключение при запуске `llm_assist`, старт в `shadow`, режим отправки `draft_only`.
+16.2. CRM: подключение при запуске `llm_assist`, старт в `shadow` (PR #6), перевод в `enforce` по умолчанию (PR #7); режим отправки `draft_only`; `AI_GUARDRAILS_MODE` / `CRM_AI_GUARDRAILS_MODE` / `CrmOrgSettings.ai_guardrails_json` могут ослабить до `shadow`/`off`.
 16.3. Память агента подключается после того, как guardrails работают в поддержке.
 
 ## 17. Пошаговый план PR

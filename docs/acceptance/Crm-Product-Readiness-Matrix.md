@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PR #7 enforce):** COVERAGE CRM-AI-01 default `enforce` + `draft_only`; IM AC-CRM-AI-GUARD 🟡 (`crm-guardrails.spec.ts` + `crm-guardrails-failopen.spec.ts`); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance:strict` PASS; `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PATCH write RBAC):** COVERAGE CRM-AI-01 PATCH note (`api:conversations.write`); IM proof `crm-conversation-patch-rbac.spec.ts`; AC-CRM-AI-GUARD 🟡 unchanged. PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance:strict` PASS; `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PR #228 audit):** COVERAGE CRM-AI-01 actors + scope/discount notes; IM AC-CRM-AI-GUARD 🟡 (no Scaffold ✅ — HEADLESS, no field UAT, enforce PR #7); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; Sprint `S-AI-CRM` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; engineering DELIVERY % unchanged → `era-readiness-matrix` N/A (not sell).
