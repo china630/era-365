@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import {
-  PseoIndexRoute,
-  pseoIndexMetadata,
-} from "../../../lib/site/pseo-route";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "@era/i18n-common";
+import { UseCasesHubView } from "../../../components/site/use-cases-hub-view";
+import { SitePublicShell } from "../../../components/site/site-public-shell";
+import { fetchPseoList } from "../../../lib/site/fetch-site-pseo";
+import { pseoIndexMetadata } from "../../../lib/site/pseo-route";
 
 export const revalidate = 120;
 
@@ -24,6 +26,13 @@ export default async function UseCasesIndexPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
-  return PseoIndexRoute({ localeRaw: locale, cluster: "use-cases" });
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+  const items = await fetchPseoList("use-cases", locale);
+  return (
+    <SitePublicShell locale={locale}>
+      <UseCasesHubView locale={locale} items={items} />
+    </SitePublicShell>
+  );
 }

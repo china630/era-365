@@ -29,6 +29,7 @@ import type {
 } from "../../lib/site/site-catalog-types";
 import { siteLocalePath } from "../../lib/site/locale-path";
 import { CalcExpertSections } from "./calc-page-view";
+import { CalcWizardPickMode } from "./calc-wizard-pick-mode";
 import { CalcStickyQuote, fmtAzn } from "./calc-sticky-quote";
 
 const DATA_HUB_KEYS = ["platform_reference_data", "platform_datahub_silver", "platform_datahub_gold"] as const;
@@ -325,11 +326,13 @@ export function CalcWizardView({
                       industrySlug={industrySlug}
                     />
                   ) : (
-                    <PickMode
+                    <CalcWizardPickMode
                       locale={locale}
                       copy={copy}
                       catalog={catalog}
                       industrySlug={industrySlug}
+                      presetLabel={(p) => presetLabel(p, locale)}
+                      scaleLabel={(preset, key) => scaleLabel(preset, key, locale)}
                       onIndustry={(slug) => {
                         setIndustrySlug(slug);
                         setScaleKey("");
@@ -390,7 +393,7 @@ export function CalcWizardView({
                 )}
               </div>
 
-              <div className="hidden lg:block">
+              <div className="hidden lg:sticky lg:top-[5.5rem] lg:block lg:self-start">
                 <CalcStickyQuote
                   locale={locale}
                   state={state}
@@ -473,124 +476,6 @@ function ModeSwitch({
   );
 }
 
-function PickMode({
-  locale,
-  copy,
-  catalog,
-  industrySlug,
-  onIndustry,
-  presets,
-  activePreset,
-  onPreset,
-  scaleKey,
-  onScale,
-  optionalModules,
-  modulesOn,
-  onToggleModule,
-  recommendedText,
-}: {
-  locale: Locale;
-  copy: ReturnType<typeof getCalcWizardCopy>;
-  catalog: SiteCatalogResponse;
-  industrySlug: string;
-  onIndustry: (slug: string) => void;
-  presets: PublicSiteIndustryPreset[];
-  activePreset: PublicSiteIndustryPreset | null;
-  onPreset: (p: PublicSiteIndustryPreset) => void;
-  scaleKey: string;
-  onScale: (key: string) => void;
-  optionalModules: Array<{ key: string; name: string; pricePerMonth: number }>;
-  modulesOn: Set<string>;
-  onToggleModule: (key: string) => void;
-  recommendedText: string;
-}) {
-  const steps = [copy.stepIndustry, copy.stepType, copy.stepScale, copy.stepNeeds];
-  return (
-    <>
-      <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
-        {steps.map((label) => (
-          <li
-            key={label}
-            className="rounded-full border border-[#D5DADF] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-[#5A6A75]"
-          >
-            {label}
-          </li>
-        ))}
-      </ol>
-
-      <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.industryTitle}</h3>
-      <ChipRow>
-        {catalog.industries.map((ind) => (
-          <Chip key={ind.slug} on={ind.slug === industrySlug} onClick={() => onIndustry(ind.slug)}>
-            {ind.name}
-          </Chip>
-        ))}
-      </ChipRow>
-
-      <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.typeTitle}</h3>
-      <p className="m-0 text-[13px] text-[#5A6A75]">{copy.typeHint}</p>
-      <ChipRow>
-        {presets.map((p) => (
-          <Chip
-            key={p.slug}
-            on={activePreset?.slug === p.slug}
-            onClick={() => onPreset(p)}
-          >
-            {presetLabel(p, locale)}
-          </Chip>
-        ))}
-        {industrySlug === "hotels" ? (
-          <Link
-            href={siteLocalePath(locale, "/industries/sanatoriums")}
-            className="inline-flex rounded-[10px] border border-[#D5DADF] bg-white px-3 py-2 text-sm font-medium text-[#34495E] no-underline"
-          >
-            {copy.sanatoriumLink}
-          </Link>
-        ) : null}
-      </ChipRow>
-
-      {activePreset && activePreset.scalePresets.length > 0 ? (
-        <>
-          <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.scaleTitle}</h3>
-          <p className="m-0 text-[13px] text-[#5A6A75]">{copy.scaleHint}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {activePreset.scalePresets.map((s) => (
-              <Chip key={s.key} on={scaleKey === s.key} onClick={() => onScale(s.key)}>
-                {scaleLabel(activePreset, s.key, locale)}
-              </Chip>
-            ))}
-          </div>
-        </>
-      ) : null}
-
-      {optionalModules.length > 0 ? (
-        <>
-          <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.needsTitle}</h3>
-          <div className="rounded-2xl border border-[#D5DADF] bg-white p-4">
-            {optionalModules.map((mod) => (
-              <label key={mod.key} className="flex gap-2 py-2 text-sm text-[#34495E]">
-                <input
-                  type="checkbox"
-                  checked={modulesOn.has(mod.key)}
-                  onChange={() => onToggleModule(mod.key)}
-                />
-                <span>
-                  {mod.name} — {fmtAzn(mod.pricePerMonth)}
-                </span>
-              </label>
-            ))}
-          </div>
-        </>
-      ) : null}
-
-      <div className="rounded-2xl border border-[#D5DADF] bg-white p-4">
-        <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.recommendedTitle}</h3>
-        <p className="m-0 mt-2 text-sm text-[#5A6A75]">{recommendedText}</p>
-      </div>
-    </>
-  );
-}
-
 function IndustrySoonPanel({
   locale,
   copy,
@@ -654,28 +539,3 @@ function BuildMode({
   );
 }
 
-function ChipRow({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-2">{children}</div>;
-}
-
-function Chip({
-  children,
-  on,
-  onClick,
-}: {
-  children: React.ReactNode;
-  on?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={`rounded-[10px] border px-3 py-2 text-sm font-medium ${
-        on ? "border-[#2980B9] bg-[#EBF5FB] font-semibold text-[#2471A3]" : "border-[#D5DADF] bg-white text-[#34495E]"
-      }`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
