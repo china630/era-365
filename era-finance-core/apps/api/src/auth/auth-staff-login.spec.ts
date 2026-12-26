@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
@@ -36,10 +37,19 @@ describe("AuthService unified staff login", () => {
         return signCount % 2 === 1 ? "erp-access" : "erp-refresh";
       }),
     };
-    const config = new ConfigService({
-      ERA_JWT_SECRET: "test-secret-at-least-32-chars-long!!",
-      JWT_REFRESH_SECRET: "test-secret-at-least-32-chars-long!!",
-    });
+    const config = {
+      get: jest.fn((key: string) => {
+        if (key === "ERA_JWT_SECRET") return "test-secret-min-32-chars-long!!"; // secrets-scan:allow test fixture ERA_JWT_SECRET
+        if (key === "JWT_REFRESH_SECRET") return "test-refresh-min-32-chars-long!!"; // secrets-scan:allow test fixture JWT_REFRESH_SECRET
+        if (key === "JWT_REFRESH_EXPIRES") return "7d";
+        return undefined;
+      }),
+      getOrThrow: jest.fn((key: string) => {
+        const v = (config.get as jest.Mock)(key);
+        if (v === undefined) throw new Error(`missing ${key}`);
+        return v;
+      }),
+    } as unknown as ConfigService;
     const service = new AuthService(
       prisma as never,
       jwt as unknown as JwtService,
