@@ -1,4 +1,9 @@
-@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
+/* Keep in sync with packages/satellite-kit/src/ui/era-desktop-root-scale.css */
+@media (min-width: 1024px) {
+  html {
+    font-size: 13px;
+  }
+}
 
 @tailwind base;
 @tailwind components;
