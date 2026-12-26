@@ -1,4 +1,8 @@
-import { type AiGuardrailsConfigResolved, parseGuardrailsConfig } from "@era/ai-guardrails";
+import {
+  type AiGuardrailsConfigResolved,
+  type GuardMode,
+  parseGuardrailsConfig,
+} from "@era/ai-guardrails";
 
 /** Platform-wide defaults; override via `system_config` (Super Admin JSON). */
 export const SUPPORT_AI_GUARDRAILS_PLATFORM_KEY = "support.ai_guardrails";
@@ -44,13 +48,18 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function parseGuardMode(value: unknown): GuardMode | undefined {
+  if (value === "off" || value === "shadow" || value === "enforce") return value;
+  return undefined;
+}
+
 export function mergeGuardrailsConfig(
   base: AiGuardrailsConfigResolved,
   patch: unknown,
 ): AiGuardrailsConfigResolved {
   if (!isRecord(patch)) return base;
   const input = {
-    mode: (typeof patch.mode === "string" ? patch.mode : undefined) ?? base.mode,
+    mode: parseGuardMode(patch.mode) ?? base.mode,
     policyVersion:
       typeof patch.policyVersion === "string" ? patch.policyVersion : base.policyVersion,
     pii: isRecord(patch.pii) ? { ...base.pii, ...patch.pii } : base.pii,
