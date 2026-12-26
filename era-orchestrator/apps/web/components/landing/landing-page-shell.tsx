@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import { PUBLIC_SITE_SCALE_ROOT_CLASS } from "../../lib/site/public-site-scale";
 
 export function LandingPageShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#F7F9FA]">
+    <div
+      className={`relative min-h-screen overflow-hidden bg-[#F7F9FA] ${PUBLIC_SITE_SCALE_ROOT_CLASS}`}
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-[#2980B9]/15 blur-3xl"

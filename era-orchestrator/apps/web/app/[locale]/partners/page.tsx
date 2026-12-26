@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@era/i18n-common";
 import { LocaleLegalArticle } from "../../../components/site/locale-legal-article";
+import { PartnersClientsSection } from "../../../components/site/partners-clients-section";
 import { SitePublicShell } from "../../../components/site/site-public-shell";
 import { getPartnersCopy } from "../../../lib/i18n/site-legal-pages-copy";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
@@ -41,6 +42,7 @@ export default async function LocalePartnersPage({
 
   return (
     <SitePublicShell locale={locale} catalog={catalog}>
+      <PartnersClientsSection locale={locale} />
       <LocaleLegalArticle locale={locale} copy={copy} />
     </SitePublicShell>
   );
