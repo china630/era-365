@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | CRM PR #228 audit on #6: empty commercial default (no 5% code); conversation scope on ai/draft + PATCH close; HTTP drops `simulateDiscountPct`; org-scoped guardrails runtime key; jest **274** (`crm-conversation-scope.spec.ts`). COVERAGE/IM/PRM/Sprint `S-AI-CRM`; AC-CRM-AI-GUARD 🟡. No gate/sell/`crm.yaml`. `check:acceptance:strict`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | PR #226 audit on #5: per-org episodic close (no cross-tenant `item.description`), `presidio_names` Unicode+roles+allowlist, embedder 384; jest guardrails 137 / memory 19 / support 38; Implementation/Product preamble + Sprint-Index S-SUPPORT/S-AI-*; `check:acceptance:strict`. AC rows 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | Unified auth PR3 audit (#225): safe `users.session_version` migration; SSO Next BFF; orch `mint-staff-cp-session`; sessionVersion refresh + CP proxy 401 retry. AC-FIN-AUTH-UNIFIED 🟡; no gate/sell/`finance.yaml`. `check:acceptance:strict` PASS. |
 | 2026-12-26 | Unified auth PR 3 closeout: Finance `era_finance_session` API + web BFF; AC-FIN-AUTH-UNIFIED 🟡; UNIFIED-AUTH-01 → API; Matrix/Sprint/PRODUCT unchanged rollup; `check:acceptance:strict`. cp-handoff retired; buyer unchanged. |

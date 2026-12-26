@@ -50,7 +50,7 @@
 | Sales goals (CRM-KPI-01) | `GET/POST /api/sales-goals`, `GET /api/sales-goals/:id/fact` | Plan-fact lite |
 | Payment status E5 (CRM-PAY-01) | `GET/PATCH /api/leads/:id/payment`, lead card | Display only; PSP orch/Finance |
 | Bot lite (CRM-BOT-01) | PipelineRule `actionJson.autoReply` | MESSAGE_IN → outbox; no visual builder |
-| LLM assist + guardrails (CRM-AI-01 / E12) | `POST /api/conversations/:id/ai/draft`, `GET/PATCH /api/admin/ai-policy`, `src/lib/ai/*` | `@era/ai-guardrails` default `shadow`, `@era/ai-agent-memory` episodic on lead WON/LOST + conversation CLOSED; ADR [ai-guardrails-shared](../adr/ai-guardrails-shared.md) PR #6 |
+| LLM assist + guardrails (CRM-AI-01 / E12) | `POST /api/conversations/:id/ai/draft`, `GET/PATCH /api/admin/ai-policy`, `src/lib/ai/*`, `conversation-scope.ts` | `@era/ai-guardrails` default `shadow`, empty tenant commercial JSON; scoped draft/patch/messages; `@era/ai-agent-memory` episodic; ADR [ai-guardrails-shared](../adr/ai-guardrails-shared.md) PR #6 / #228 |
 | PWA (CRM-PWA-01) | `/manifest.webmanifest`, `/sw.js` | Field installable shell |
 
 | Access matrix (CRM-RBAC-01) | `app/api/admin/roles`, `admin/roles/[code]`, `admin/roles/[code]/permissions`, `api/internal/v1/workforce/roles`, `admin/users`, `auth/session/refresh-permissions`, `auth/logout`; page `/admin/access` | `Role` (`isSystem`, `cloneFromCode`, `permissionCatalogVersion`), `SatelliteAuditLog`; catalog `src/lib/auth/permissions.ts`; page map `page-route-permissions.ts`; API map `api-route-permissions.ts` |
