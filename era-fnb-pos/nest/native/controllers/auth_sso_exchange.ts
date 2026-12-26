@@ -1,7 +1,17 @@
 /** Lifted from nest/generated/auth_sso_exchange.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import {
+  consumeSsoSignatureOnce,
+  enterSatelliteTenant,
+  finishUnifiedStaffLoginCookies,
+  orchestratorStaffAuthClientFromEnv,
+  resolveOrchestratorStaffUserIdByEmail,
+  resolveVerifiedSsoFinanceRole,
+  ssoExchangeBodySchema,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
+import { prisma } from "@/lib/prisma";
 import { ensureFnbSystemRoles, executeFnbSsoExchange, findUserWithRoleById } from "@/lib/fnb-auth.service";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -74,24 +84,48 @@ export class AuthSsoExchangeController {
           edition,
         );
 
-    const token = await signSatelliteSession({
-      sub: user.id,
-      login: user.login,
-      email: body.email,
-      role: user.role,
-      roles: user.roles,
-      fullName: user.fullName,
-      organizationId: body.organizationId,
-      isOwner,
-      financeRole: user.financeRole,
-      permissions,
-    });
+    const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
+      orchestratorStaffAuthClientFromEnv(),
+      body.email,
+    );
+    const localRow = await prisma.user.findUnique({ where: { id: dbUser.id } });
+    if (
+      localRow?.controlPlaneUserId &&
+      localRow.controlPlaneUserId !== orchStaff.userId
+    ) {
+      return sendJson(httpRes, { error: "Invalid SSO signature" }, 401);
+    }
+    if (localRow && !localRow.controlPlaneUserId) {
+      await prisma.user.update({
+        where: { id: localRow.id },
+        data: {
+          controlPlaneUserId: orchStaff.userId,
+          sessionVersion: orchStaff.sessionVersion,
+        },
+      });
+    }
 
-    cookieSeconds(httpRes, authCookieName(), token, 60 * 60 * 8);
-    return sendJson(httpRes, {
-      user: { ...user, permissions },
-      token,
+    const publicBody = await finishUnifiedStaffLoginCookies({
+      res: httpRes,
+      service: SAT_STAFF_SERVICE,
+      orchestratorUserId: orchStaff.userId,
+      sessionVersion: orchStaff.sessionVersion,
+      session: {
+        login: user.login,
+        email: body.email,
+        role: user.role,
+        roles: user.roles,
+        fullName: user.fullName,
+        organizationId: body.organizationId,
+        isOwner,
+        financeRole: user.financeRole,
+        permissions,
+      },
+      jsonBody: {
+        user: { ...user, id: orchStaff.userId, permissions },
+      },
     });
+    return sendJson(httpRes, publicBody, 200);
   
         });
       })();

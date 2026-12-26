@@ -2,6 +2,7 @@ import { register as register0 } from "./admin_links";
 import { register as register1 } from "./admin_roles";
 import { register as register2 } from "./admin_users";
 import { register as register3 } from "./auth_login";
+import { register as registerAuthRefresh } from "./auth_refresh";
 import { register as register4 } from "./auth_logout";
 import { register as register5 } from "./auth_me";
 import { register as register6 } from "./auth_session_refresh-permissions";
@@ -33,6 +34,7 @@ export function registerWholesaleRoutes(http: { get: Function; post: Function; p
   register1(http);
   register2(http);
   register3(http);
+  registerAuthRefresh(http);
   register4(http);
   register5(http);
   register6(http);

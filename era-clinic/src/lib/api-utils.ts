@@ -193,17 +193,27 @@ export type ClinicSessionUser = {
 
 export async function loadClinicSessionUser(session: {
   sub: string;
-}): Promise<ClinicSessionUser | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: session.sub },
+  organizationId: string;
+}): Promise<(ClinicSessionUser & { sessionVersion: number }) | null> {
+  const user = await prisma.user.findFirst({
+    where: {
+      organizationId: session.organizationId,
+      OR: [{ controlPlaneUserId: session.sub }, { id: session.sub }],
+    },
     select: {
       organizationId: true,
       status: true,
+      sessionVersion: true,
       role: { select: { code: true, permissionsJson: true } },
     },
   });
   return user
-    ? { organizationId: user.organizationId, active: user.status === "ACTIVE", role: user.role }
+    ? {
+        organizationId: user.organizationId,
+        active: user.status === "ACTIVE",
+        sessionVersion: user.sessionVersion,
+        role: user.role,
+      }
     : null;
 }
 

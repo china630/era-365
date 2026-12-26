@@ -1,6 +1,20 @@
 /** Jest stub — kit barrel pulls jose ESM under CJS Jest. */
 const als: { organizationId?: string } = {};
 
+export function authCookieName(): string {
+  return process.env.AUTH_COOKIE_NAME ?? "era_hotel_session";
+}
+
+export function clearSatelliteStaffSessionCookies(
+  res: { clearCookie?: (name: string, options?: unknown) => void },
+  _service: unknown,
+): void {
+  if (typeof res.clearCookie !== "function") return;
+  const access = authCookieName();
+  res.clearCookie(access, {});
+  res.clearCookie(access.replace(/_session$/, "_refresh_session"), {});
+}
+
 export function satelliteOrganizationId(): string {
   return process.env.ERA_SATELLITE_ORGANIZATION_ID || "test-org";
 }
@@ -173,6 +187,45 @@ export async function authenticateIndustryStaffLogin(): Promise<{
   error: string;
 }> {
   return { ok: false, status: 401, error: "Invalid credentials" };
+}
+
+export async function authenticateUnifiedIndustryStaffLogin(): Promise<{
+  ok: false;
+  status: 401;
+  error: string;
+}> {
+  return { ok: false, status: 401, error: "Invalid credentials" };
+}
+
+export async function finishUnifiedStaffLoginCookies(input: {
+  jsonBody: Record<string, unknown>;
+}): Promise<Record<string, unknown>> {
+  return input.jsonBody;
+}
+
+export async function handleSatelliteStaffRefreshRequest(): Promise<{
+  ok: false;
+  status: 401;
+  body: { error: string };
+}> {
+  return { ok: false, status: 401, body: { error: "Unauthorized" } };
+}
+
+export function orchestratorStaffAuthClientFromEnv(): {
+  controlPlaneBaseUrl: string;
+  serviceToken: string;
+} {
+  return { controlPlaneBaseUrl: "http://127.0.0.1:3999", serviceToken: "test-token" };
+}
+
+export async function resolveOrchestratorStaffUserIdByEmail(): Promise<{
+  userId: string;
+  sessionVersion: number;
+}> {
+  return {
+    userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    sessionVersion: 0,
+  };
 }
 
 export class SatelliteOrganizationUnboundError extends Error {

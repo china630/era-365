@@ -19,4 +19,4 @@ Update **this** file when a retail capability changes. Index: [`docs/COVERAGE_MA
 
 | ID | Capability | Doc | Status | Blocker |
 |----|------------|-----|--------|---------|
-| UNIFIED-AUTH-01 | Local `/login`, `era_*_session`, Orchestrator UUID `sub` | [ADR](../adr/unified-auth-and-sessions.md) | BLOCKED | PR 2–5; PLATFORM-AUTH-UNIFIED in shared.md |
+| UNIFIED-AUTH-01 | Unified staff login + `era_retail_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest + BFF (`verifySatelliteSession` on GET /api/auth/session); `STAFF_SESSION_SERVICE_KEY` → `era_<service>_session`; `control_plane_user_id` + `session_version` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR #227 + re-audit (`efb227011`): cookie chain, loaders, `/api/auth/me` + refresh-permissions `OR controlPlaneUserId|id`; Next `instrumentation*` → `sat-bff-config` (RSC cookies); kit `auth/cookie-header`; merge `master`. `e2e/unified-auth/` + kit negatives; multi-org UAT open; guest/agency/buyer/portal untouched; not SHIPPED |

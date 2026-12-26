@@ -17,9 +17,12 @@ export function createOpsSession(data: { opsUserId: string; branchId: string }) 
   return prisma.opsSession.create({ data });
 }
 
-export function findOpsUserWithRole(id: string) {
-  return prisma.opsUser.findUnique({
-    where: { id },
+export function findOpsUserWithRole(id: string, organizationId?: string) {
+  return prisma.opsUser.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: id }, { id }],
+    },
     include: { opsRole: true },
   });
 }

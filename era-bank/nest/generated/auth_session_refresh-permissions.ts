@@ -32,7 +32,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
     const organizationId = session.organizationId;
     await ensureSystemBankRoles(prisma, organizationId);
 
-    const user = await findOpsUserWithRole(session.sub);
+    const user = await findOpsUserWithRole(session.sub, session.organizationId);
     if (!user || user.status !== "ACTIVE") {
       return sendJson(httpRes, { error: "Unauthorized" }, 401);
     }

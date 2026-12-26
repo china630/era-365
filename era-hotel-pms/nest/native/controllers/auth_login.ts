@@ -1,22 +1,33 @@
 import { Controller, HttpCode, HttpException, Get, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { describeLoginHostBinding, signSatelliteSession } from "@era/satellite-kit";
+import {
+  authenticateUnifiedIndustryStaffLogin,
+  describeLoginHostBinding,
+  finishUnifiedStaffLoginCookies,
+  satelliteRuntimeConfig,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
-import { authenticateStaffLogin, completeStaffLoginAfterAuth } from "@/lib/services/hotel-auth.service";
-import { cookieSeconds, nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
-
-const COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "era_session";
+import { prisma } from "@/lib/prisma";
+import { completeStaffLoginAfterAuth } from "@/lib/services/hotel-auth.service";
+import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
 
 @Controller()
 export class AuthLoginController {
   @Post("api/auth/login")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: true }) httpRes: Response) {
+  async post_0(
+    @Req() httpReq: Request,
+    @Res({ passthrough: false }) httpRes: Response,
+  ) {
     return runWithStaffTenantIfPresent(httpReq, async () => {
-      const auth = await authenticateStaffLogin({
+      const auth = await authenticateUnifiedIndustryStaffLogin({
         headers: { get: (name: string) => nestHeader(httpReq, name) },
         body: httpReq.body,
+        prisma,
+        isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+        satelliteKey: SAT_STAFF_SERVICE,
       });
       if (!auth.ok) {
         throw new HttpException({ error: auth.error }, auth.status);
@@ -33,28 +44,32 @@ export class AuthLoginController {
       );
 
       const permissions = userPermissions(refreshed);
-      const token = await signSatelliteSession({
-        sub: refreshed.id,
-        login: refreshed.login,
-        role: refreshed.role.code,
-        fullName: refreshed.fullName,
-        email: refreshed.email ?? undefined,
-        organizationId,
-        permissions: permissions.length ? remapPermissionList(permissions) : undefined,
-      });
-
-      cookieSeconds(httpRes, COOKIE_NAME, token, 60 * 60 * 8);
-      return {
-        user: {
-          id: refreshed.id,
+      const permList = permissions.length ? remapPermissionList(permissions) : undefined;
+      const publicBody = await finishUnifiedStaffLoginCookies({
+        res: httpRes,
+        service: SAT_STAFF_SERVICE,
+        orchestratorUserId: auth.orchestratorUserId,
+        sessionVersion: auth.sessionVersion,
+        session: {
           login: refreshed.login,
-          fullName: refreshed.fullName,
+          email: refreshed.email ?? undefined,
           role: refreshed.role.code,
+          fullName: refreshed.fullName,
           organizationId,
-          permissions,
+          permissions: permList,
         },
-        token,
-      };
+        jsonBody: {
+          user: {
+            id: auth.orchestratorUserId,
+            login: refreshed.login,
+            fullName: refreshed.fullName,
+            role: refreshed.role.code,
+            organizationId,
+            permissions,
+          },
+        },
+      });
+      sendJson(httpRes, publicBody, 200);
     });
   }
 

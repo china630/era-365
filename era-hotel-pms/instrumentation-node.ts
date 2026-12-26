@@ -1,4 +1,5 @@
 export async function registerNode() {
+  await import("@/lib/sat-bff-config");
   const { bootManagedSecrets } = await import(
     /* webpackIgnore: true */ "@era/satellite-kit/secrets/store"
   );

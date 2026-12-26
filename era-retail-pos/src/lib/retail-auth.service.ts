@@ -7,9 +7,12 @@ export async function getUserWithRoleById(userId: string) {
   });
 }
 
-export async function getUserProfileById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export async function getUserProfileById(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+    },
     select: { id: true, login: true, email: true, fullName: true },
   });
 }

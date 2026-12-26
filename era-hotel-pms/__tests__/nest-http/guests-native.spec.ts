@@ -18,6 +18,7 @@ jest.mock("@/lib/services/guest.service", () => ({
 
 import { createGuest, listGuests } from "@/lib/services/guest.service";
 import { GuestsController } from "../../nest/native/controllers/guests";
+import { staffCookieHeader } from "./staff-cookie";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const PERSON = "person-1";
@@ -116,7 +117,7 @@ describe("native guest controllers", () => {
     expect(() => access.canActivate(guardContext({ url: "/api/guests" }) as never)).toThrow(UnauthorizedException);
     expect(
       access.canActivate(
-        guardContext({ url: "/api/guests", method: "GET", headers: { cookie: "era_session=staff" } }) as never,
+        guardContext({ url: "/api/guests", method: "GET", headers: { cookie: staffCookieHeader() } }) as never,
       ),
     ).toBe(true);
     await expect(

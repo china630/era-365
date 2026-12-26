@@ -209,6 +209,8 @@ model User {
   globalPersonId    String?   @map("global_person_id")
   financeEmployeeId String?   @unique @map("finance_employee_id")
   cpEmploymentId    String?   @unique @map("cp_employment_id")
+  controlPlaneUserId String?  @unique @map("control_plane_user_id") @db.Uuid
+  sessionVersion    Int       @default(0) @map("session_version")
   lastLoginAt       DateTime? @map("last_login_at")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")

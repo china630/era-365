@@ -4,6 +4,8 @@
 **Readiness:** [`Wholesale-Product-Readiness-Matrix.md`](./Wholesale-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Wholesale-Implementation-Matrix.md`](./Wholesale-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Sell: do not claim GA — pilot open  
 2026-12-10: production credit-limit calls require `FINANCE_INTERNAL_SERVICE_TOKEN`. No new Scaffold ✅. Rollup, Gate, Pilot, and `wholesale.yaml` unchanged.

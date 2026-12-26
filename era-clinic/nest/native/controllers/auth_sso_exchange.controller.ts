@@ -4,7 +4,17 @@ import {
   sendJson,
   withClinicHttp,
 } from "../../bridge";
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import {
+  consumeSsoSignatureOnce,
+  enterSatelliteTenant,
+  executeSatelliteSsoExchange,
+  finishUnifiedStaffLoginCookies,
+  orchestratorStaffAuthClientFromEnv,
+  resolveOrchestratorStaffUserIdByEmail,
+  resolveVerifiedSsoFinanceRole,
+  ssoExchangeBodySchema,
+} from "@era/satellite-kit";
+import { CLINIC_SATELLITE_KEY } from "@/lib/clinic-satellite-key";
 import { expressKitHeaders } from "../../express-kit-headers";
 import { jsonOk } from "@/lib/api-utils";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
@@ -66,27 +76,52 @@ export class AuthSsoExchangeController {
     if (dbUser) {
       await recordUserLogin({ id: dbUser.id, organizationId: body.organizationId, login: user.login }, expressKitHeaders(httpReq));
     }
-    const token = await signSatelliteSession({
-      sub: user.id,
-      login: user.login,
-      email: body.email,
-      role: user.role,
-      fullName: user.fullName,
-      organizationId: body.organizationId,
-      roles: user.roles,
-      isOwner: user.isOwner,
-      financeRole: user.financeRole,
-      permissions,
-    });
+    const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
+      orchestratorStaffAuthClientFromEnv(),
+      body.email,
+    );
+    const localRow = dbUser
+      ? await prisma.user.findUnique({ where: { id: dbUser.id } })
+      : null;
+    if (
+      localRow?.controlPlaneUserId &&
+      localRow.controlPlaneUserId !== orchStaff.userId
+    ) {
+      sendJson(httpRes, { error: "Invalid SSO signature" }, 401);
+      return;
+    }
+  if (localRow && !localRow.controlPlaneUserId) {
+      await prisma.user.update({
+        where: { id: localRow.id },
+        data: {
+          controlPlaneUserId: orchStaff.userId,
+          sessionVersion: orchStaff.sessionVersion,
+        },
+      });
+    }
 
-    const res = jsonOk({ user, token });
-    httpRes.cookie(authCookieName(), token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8 * 1000,
+    const res = jsonOk({
+      user: { ...user, id: orchStaff.userId },
     });
-    sendJson(httpRes, res.body, res.status); return;
+    const publicBody = await finishUnifiedStaffLoginCookies({
+      res: httpRes,
+      service: CLINIC_SATELLITE_KEY,
+      orchestratorUserId: orchStaff.userId,
+      sessionVersion: orchStaff.sessionVersion,
+      session: {
+        login: user.login,
+        email: body.email,
+        role: user.role,
+        fullName: user.fullName,
+        organizationId: body.organizationId,
+        roles: user.roles,
+        isOwner: user.isOwner,
+        financeRole: user.financeRole,
+        permissions,
+      },
+      jsonBody: res.body as Record<string, unknown>,
+    });
+    sendJson(httpRes, publicBody, res.status); return;
   
         });
   }

@@ -22,7 +22,7 @@ export class AuthMeController {
   
     if (!session) return sendJson(httpRes, { error: "Unauthorized" }, 401);
 
-    const user = await getUserProfileById(session.sub);
+    const user = await getUserProfileById(session.sub, session.organizationId);
     if (!user) return sendJson(httpRes, { error: "User not found" }, 404);
 
     return sendJson(httpRes, {

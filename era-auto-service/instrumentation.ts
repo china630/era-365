@@ -1,4 +1,5 @@
 export async function register() {
+  await import("@/lib/sat-bff-config");
   if (process.env.NEXT_RUNTIME === "edge") return;
   const { bootManagedSecrets } = await import(
     /* webpackIgnore: true */ "@era/satellite-kit/secrets/store"

@@ -19,6 +19,7 @@ import {
   verifySatelliteSession,
   type SatelliteSessionPayload,
 } from "./session";
+import { assertLiveSessionVersion } from "./satellite-staff-refresh";
 
 /** A verified staff session: the org is always present. */
 export type SatelliteStaffSessionPayload = SatelliteSessionPayload & { organizationId: string };
@@ -27,6 +28,8 @@ export type SatelliteStaffSessionPayload = SatelliteSessionPayload & { organizat
 export type SatelliteSessionUser = {
   organizationId: string | null | undefined;
   active: boolean;
+  /** Mirrored Orchestrator `User.sessionVersion` for unified staff JWT invalidation. */
+  sessionVersion?: number | null;
 };
 
 export type ReadSatelliteStaffSessionInput<U extends SatelliteSessionUser> = {
@@ -81,6 +84,11 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
   const user = await input.loadUser(session);
   if (!user || !user.active) return null;
   if (user.organizationId?.trim() !== organizationId) return null;
+  try {
+    assertLiveSessionVersion(user.sessionVersion, session.sessionVersion);
+  } catch {
+    return null;
+  }
 
   const gate = input.billingGate ?? assertSatelliteBillingAllows;
   if (gate && !isPlatformSuperAdminUser({ email: session.email, login: session.login })) {

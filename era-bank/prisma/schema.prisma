@@ -43,6 +43,8 @@ model OpsUser {
   opsRoleId      String
   opsRole        OpsRole        @relation(fields: [opsRoleId], references: [id])
   status         OpsUserStatus  @default(ACTIVE)
+  controlPlaneUserId String?    @unique @map("control_plane_user_id") @db.Uuid
+  sessionVersion Int            @default(0) @map("session_version")
   sessions       OpsSession[]
   actionLogs     OpsActionLog[]
   createdAt      DateTime       @default(now())

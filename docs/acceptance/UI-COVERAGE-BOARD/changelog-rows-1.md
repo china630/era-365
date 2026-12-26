@@ -1,5 +1,7 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | Industry PR #227 **re-audit** (`efb227011`): RSC cookie + `/api/auth/me` OR lookup; `/login` + `/sso/callback` unchanged **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
+| 2026-12-26 | Industry PR #227 unified staff auth audit: `/login` + `/sso/callback` (10 satellites + bank ops). **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
 | 2026-12-26 | Finance UNIFIED-AUTH-01: `/login` (StaffLoginForm + BFF) + `/sso/callback`; cp-handoff retired. **SCREEN**; COVERAGE **API**; AC-FIN-AUTH-UNIFIED 🟡. Not SHOW. Gate/Pilot/`finance.yaml` untouched. |
 | 2026-12-26 | CP-SUPPORT-01 launcher in header `support` slot (PR #218); Finance unconfigured placeholder. **SCREEN**; not SHOW. Gate/Pilot/`platform.yaml` untouched. |
 | 2026-12-24 | Clinic CLI-57 PR #210 (`5047f9c78`): remembered `startHm` only on `courseStartYmd`; later days from clinic open (classic scan + v3 plan). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |

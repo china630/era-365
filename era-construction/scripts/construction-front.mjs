@@ -4,15 +4,14 @@
  * Local front uses CONSTRUCTION_FRONT_PORT (default 3206). If Docker holds 3206, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.CONSTRUCTION_NEST_URL ?? "http://127.0.0.1:13206";
 const nextOrigin = process.env.CONSTRUCTION_NEXT_URL ?? "http://127.0.0.1:23206";
 const port = Number(process.env.CONSTRUCTION_FRONT_PORT ?? 3206);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {
