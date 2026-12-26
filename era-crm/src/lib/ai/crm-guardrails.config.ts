@@ -10,7 +10,7 @@ import {
   type CrmAiOrgSettings,
 } from "./crm-ai-settings";
 
-/** Process env override (`shadow` default, `enforce` when explicitly set). */
+/** Process env override (`enforce` default for CRM; set `shadow`/`off` to relax). */
 export function resolveCrmGuardrailsEnvMode(): GuardMode | undefined {
   const raw = process.env.AI_GUARDRAILS_MODE?.trim().toLowerCase();
   if (raw === "off" || raw === "shadow" || raw === "enforce") return raw;
@@ -26,7 +26,7 @@ export function defaultCrmGuardrailsConfig(
     ? commercialPolicyToDiscountLevels(commercialPolicy)
     : [];
   return parseGuardrailsConfig({
-    mode: resolveCrmGuardrailsEnvMode() ?? "shadow",
+    mode: resolveCrmGuardrailsEnvMode() ?? "enforce",
     pii: {
       profile: [
         "secrets",

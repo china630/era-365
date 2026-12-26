@@ -3,6 +3,7 @@ import {
   checkOutputTurn,
   createRuntimeState,
   customerHoldMessage,
+  evaluateDiscount,
   guardActionTurn,
   redactForModelProfile,
   runTurn,
@@ -55,6 +56,21 @@ function hourBucket(nowMs = Date.now()): number {
   return Math.floor(nowMs / 3_600_000);
 }
 
+/** Map CRM JWT API grants to `@era/ai-guardrails` Layer 4 permission tokens. */
+function permissionsForCrmGuardActor(
+  staffPermissions: string[],
+  forOutbound: boolean,
+): string[] {
+  const perms = new Set(staffPermissions);
+  if (forOutbound) {
+    perms.add("api:llm_assist.draft");
+    if (perms.has("api:conversations.write")) {
+      perms.add("crm.messages.send");
+    }
+  }
+  return [...perms];
+}
+
 function evictRuntimeStale(): void {
   const now = Date.now();
   for (const [id, entry] of RUNTIME) {
@@ -100,9 +116,10 @@ export class CrmGuardrailsBridge {
         actor: {
           kind: input.forOutbound ? "AI" : "STAFF",
           userId: input.staffUserId,
-          permissions: input.forOutbound
-            ? ["api:conversations.write", "api:llm_assist.draft"]
-            : input.permissions,
+          permissions: permissionsForCrmGuardActor(
+            input.permissions,
+            Boolean(input.forOutbound),
+          ),
           roleCode: input.roleCode,
         },
         channel: channelToGuard(input.channel),
@@ -230,6 +247,19 @@ export class CrmGuardrailsBridge {
       input.inbound.commercialPolicy,
     );
 
+    const discountEvaluation = evaluateDiscount(config, {
+      actionType: "message_send",
+      targetId: input.externalChatId,
+      organizationId: ctx.organizationId ?? undefined,
+      params: {
+        recipientId: input.externalChatId,
+        scenario: input.scenario,
+        ...(input.discountPct != null ? { discountPct: input.discountPct } : {}),
+      },
+    });
+    const discountPolicyBlocked =
+      discountEvaluation.status === "block" || discountEvaluation.status === "require_approval";
+
     const action = await guardActionTurn(
       ctx,
       {
@@ -273,6 +303,17 @@ export class CrmGuardrailsBridge {
         reasons: ["PAYMENT_TERMS_NOT_ALLOWED"],
       });
     }
+    if (discountPolicyBlocked) {
+      layerSummaries.push({
+        layer: 4,
+        verdict: discountEvaluation.status === "require_approval" ? "ESCALATE" : "BLOCK",
+        reasons: [
+          discountEvaluation.status === "require_approval"
+            ? `DISCOUNT_REQUIRES_${discountEvaluation.approverRole}`
+            : discountEvaluation.reason,
+        ],
+      });
+    }
 
     const shadowWouldBlock =
       config.mode === "shadow" &&
@@ -294,22 +335,28 @@ export class CrmGuardrailsBridge {
     if (config.mode === "enforce") {
       const actionBlocked =
         action.decision.verdict === "BLOCK" || action.decision.verdict === "ESCALATE";
-      const draftOnlyVerdict =
-        action.decision.verdict === "DRAFT_ONLY" ||
-        action.decision.shadowWould === "DRAFT_ONLY" ||
-        config.routing.sendMode.default === "draft_only";
       const outputBlocked = output.verdict === "block" || output.verdict === "escalate";
+      const policyBlocked =
+        actionBlocked || outputBlocked || outputBlockedByTerms || discountPolicyBlocked;
 
-      if (draftOnlyVerdict) {
+      draftOnly =
+        config.routing.sendMode.default === "draft_only" ||
+        action.decision.verdict === "DRAFT_ONLY" ||
+        action.decision.shadowWould === "DRAFT_ONLY";
+
+      if (policyBlocked) {
+        enforceBlocked = true;
         draftOnly = true;
-        heldDraft = input.draftReply;
+        heldDraft = hold;
         replyText = hold;
-        enforceBlocked = true;
-      } else if (actionBlocked || outputBlocked || outputBlockedByTerms) {
-        enforceBlocked = true;
-        replyText = output.redactedDraft?.trim() ? output.redactedDraft : hold;
-      } else if (output.redactedDraft) {
-        replyText = output.redactedDraft;
+      } else {
+        const staffDraftText = output.redactedDraft?.trim()
+          ? output.redactedDraft
+          : input.draftReply;
+        draftOnly = true;
+        enforceBlocked = false;
+        heldDraft = staffDraftText;
+        replyText = hold;
       }
     } else if (config.routing.sendMode.default === "draft_only") {
       draftOnly = true;

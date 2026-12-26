@@ -1,7 +1,7 @@
 # ADR + ТЗ: общая память ИИ-агентов (ERA CRM + система поддержки ERA)
 
 **Status:** Accepted (решения утверждены Чингизом 2026-12-26)
-**Implementation:** PR #4 — `packages/ai-agent-memory` (`@era/ai-agent-memory`), orchestrator migration `20261226153000_agent_memory_pgvector`; support/CRM read wiring remains follow-up PRs per §9.
+**Implementation:** PR #4 — `packages/ai-agent-memory` (`@era/ai-agent-memory`), orchestrator migration `20261226153000_agent_memory_pgvector`; PR #5 — support memory wire; PR #6–#7 — CRM episodic memory + guardrails (`enforce` default PR #7). SOP/procedural memory per §9 still open.
 **Date:** 2026-12-26
 **Scope:** `era-orchestrator` (поддержка, `apps/api/src/support/`), `era-crm`, общий доступ через `@era/ai-guardrails`
 **Related:** [ai-guardrails-shared.md](./ai-guardrails-shared.md) · [cp-ai-support-center.md](./cp-ai-support-center.md) · [crm/04-catalog-other.md](./crm/04-catalog-other.md) (E12 `llm_assist`, P2) · [era-mutation-audit-standard.md](./era-mutation-audit-standard.md) · [ECOSYSTEM_LAWS.md](../ECOSYSTEM_LAWS.md)

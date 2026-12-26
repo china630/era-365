@@ -17,7 +17,7 @@
 | AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
 | AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13205`. |
 | AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13206`. |
-| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
+| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: `e2e/unified-auth/` + kit BFF/session specs; stale `sessionVersion`; wrong cookie name. PR #229 merge with #227 — CRM-AI-01 enforce unchanged. **No** multi-org UAT → not Scaffold ✅. |
 | AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13208`. |
 | AC-WHL-AUTH-UNIFIED | Wholesale | `era_wholesale_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
 | AC-BANK-AUTH-UNIFIED | Bank ops | `era_bank_session` (`OpsUser`) | 🟡 | [ ] | UNIFIED-AUTH-01 API. **`era_bank_dbo`** / buyer contours untouched. |
