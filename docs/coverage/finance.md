@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | PR 3 | Y `/login` + `/sso/callback` | — | Y | — | API | BFF strips JWT from JSON; cp-handoff retired |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + web BFF (`fin-bff-session` jest, `auth-staff-login` jest) | Y `/login` (`StaffLoginForm`) + `/sso/callback` | — | Y local login + launcher SSO | — | API | BFF strips JWT/CP tokens from JSON; `/cp` proxy httpOnly `era_finance_cp_*`; cp-handoff retired; multi-org UAT-SMOKE open |
 | FIN-CIT-01 | Natural person via MDM (HR/CP) | TZ §28.2 | Y | — | Y | Y | — | SHIPPED | — |
 | FIN-HR-MDM-01 | Employee payroll mirror + MDM person read-through | ADR | Y | — | Y | Y | — | SHIPPED | Plan D — no local FIN/name |
 | FIN-HR-AL-01 | Aktiv list report (JSON + Excel) MDM ops-profile read-through | TZ | Y | Y `/employees` export | Y | Y | — | API | WS1 restore; full PersonHrProfile batch deferred |

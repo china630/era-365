@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Sell: do not claim GA — many FIN-* API-only  
+**Unified staff auth PR3 (2026-12-26):** `era_finance_session` API + web BFF; UNIFIED-AUTH-01 API; AC-FIN-AUTH-UNIFIED 🟡. No Scaffold ✅ / no SHOW. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot / Sell unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Satellite SKU park (2026-12-23):** unknown qty SKU parks; map `/inventory/satellite-sku-mapping`. FIN-SKU-MAP-01 SCREEN. AC-FIN-DAY stays 🟡. No new Scaffold ✅. Rollup stays Demo ❌. Gate / BE / UI 🟡 / Pilot / Sell unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Clinic consumables (2026-12-14):** day-document purpose `procedure_consumable` unchanged. Unknown SKU parked per 2026-12-23 wave (not document reject / not silent skip). No new Scaffold ✅. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Page column (2026-12-10):** `/admin/links` uses the shared column. No new Scaffold ✅. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
