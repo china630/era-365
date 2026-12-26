@@ -42,6 +42,38 @@ export class AuthService {
     private readonly trialProvision: TrialProvisionService,
   ) {}
 
+  async verifyCredentialsForService(dto: {
+    email: string;
+    password: string;
+    organizationId?: string;
+  }) {
+    const loginResult = await this.login({
+      email: dto.email,
+      password: dto.password,
+      organizationId: dto.organizationId,
+    });
+    const user = await this.prisma.user.findUnique({
+      where: { id: loginResult.user.id },
+      select: { sessionVersion: true },
+    });
+    const memberships = await this.listMemberships(loginResult.user.id);
+    const claims = loginResult.claims;
+    return {
+      userId: loginResult.user.id,
+      email: loginResult.user.email,
+      sessionVersion: user?.sessionVersion ?? 0,
+      memberships,
+      active: {
+        organizationId: claims.organizationId,
+        role: claims.role,
+        roles: claims.roles,
+        isOwner: claims.isOwner,
+        permissions: claims.permissions ?? [],
+        financeRole: claims.role,
+      },
+    };
+  }
+
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
@@ -520,6 +552,13 @@ export class AuthService {
       secret: verify.secret as never,
     });
     await this.assertMembershipStillActive(payload);
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { sessionVersion: true },
+    });
+    if ((payload.sessionVersion ?? 0) !== (user?.sessionVersion ?? 0)) {
+      throw new UnauthorizedException("Session expired");
+    }
     return payload;
   }
 
@@ -584,6 +623,11 @@ export class AuthService {
       });
     }
 
+    const versionRow = await this.prisma.user.findUnique({
+      where: { id: input.sub },
+      select: { sessionVersion: true },
+    });
+
     return {
       sub: input.sub,
       email: input.email,
@@ -593,6 +637,7 @@ export class AuthService {
       permissions,
       isOwner,
       isSuperAdmin: input.isSuperAdmin,
+      sessionVersion: versionRow?.sessionVersion ?? 0,
     };
   }
 

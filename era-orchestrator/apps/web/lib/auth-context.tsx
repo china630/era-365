@@ -10,13 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import {
-  ORCH_TOKEN_KEY,
   accessTokenExpiresAtMs,
   clearOrchTokens,
   getOrchAccessToken,
   isAccessTokenUsable,
   notifyOrchSessionExpired,
   orchFetch,
+  orchLogout,
   refreshOrchAccessToken,
   setOrchTokens,
   subscribeOrchSession,
@@ -110,49 +110,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     async function boot() {
-      const stored = localStorage.getItem(ORCH_TOKEN_KEY);
-      if (!stored) {
-        const refreshed = await refreshOrchAccessToken();
-        if (cancelled) return;
-        if (!refreshed) {
-          setReady(true);
-          return;
-        }
-        try {
-          setToken(refreshed);
-          setUser(userFromToken(refreshed));
-          setReady(true);
-          void loadMemberships(refreshed)
-            .then(setMemberships)
-            .catch(() => undefined);
-        } catch {
-          clearOrchTokens();
-          setReady(true);
-        }
-        return;
-      }
-      let access = stored;
-      if (!isAccessTokenUsable(stored, 30_000)) {
-        const refreshed = await refreshOrchAccessToken();
-        if (cancelled) return;
-        if (!refreshed) {
-          clearOrchTokens();
-          setReady(true);
-          redirectToLoginIfAppShell();
-          return;
-        }
-        access = refreshed;
-      }
       try {
+        const sessionRes = await fetch("/api/auth/session", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!sessionRes.ok) {
+          setReady(true);
+          return;
+        }
+        const session = (await sessionRes.json()) as {
+          accessToken?: string | null;
+          user?: OrchUser | null;
+        };
+        let access = session.accessToken ?? null;
+        if (access && !isAccessTokenUsable(access, 30_000)) {
+          access = await refreshOrchAccessToken();
+        }
+        if (cancelled) return;
+        if (!access) {
+          setReady(true);
+          return;
+        }
+        setOrchTokens(access);
         setToken(access);
-        setUser(userFromToken(access));
+        setUser(session.user ?? userFromToken(access));
         setReady(true);
-        void loadMemberships(access)
-          .then(setMemberships)
-          .catch(() => undefined);
+        void loadMemberships(access).then(setMemberships).catch(() => undefined);
       } catch {
-        clearOrchTokens();
-        setReady(true);
+        if (!cancelled) setReady(true);
       }
     }
     void boot();
@@ -190,6 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    void orchLogout();
     clearOrchTokens();
     setToken(null);
     setUser(null);
@@ -231,20 +219,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(id);
   }, [token]);
 
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== ORCH_TOKEN_KEY) return;
-      if (e.newValue == null) {
-        setToken(null);
-        setUser(null);
-        setMemberships([]);
-        redirectToLoginIfAppShell();
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
   const refreshMemberships = useCallback(async () => {
     const access = getOrchAccessToken() ?? token;
     if (!access) return;
@@ -260,9 +234,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (organizationId: string) => {
       const access = getOrchAccessToken() ?? token;
       if (!access) return;
-      const res = await orchFetch("/auth/switch-organization", {
+      const res = await fetch("/api/auth/switch-organization", {
         method: "POST",
-        token: access,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ organizationId }),
       });
       if (!res.ok) throw new Error("Switch organization failed");

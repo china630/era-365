@@ -40,6 +40,12 @@ export { FieldSection } from "./field-section";
 export { FieldPanel } from "./field-panel";
 export { FieldGroupBox } from "./field-group-box";
 export { buildAuthLoginLabels } from "./auth-login-labels";
+export { buildStaffLoginLabels, type StaffLoginFormLabels } from "./staff-login-labels";
+export {
+  StaffLoginForm,
+  type StaffLoginFormProps,
+  type StaffLoginSubmitInput,
+} from "./staff-login-form";
 export {
   AuthLoginCard,
   AUTH_FIELD_GROUP_CLASS,

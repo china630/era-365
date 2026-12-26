@@ -2594,6 +2594,7 @@ model User {
   lastNameCipher    String?  @map("last_name_cipher")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
+  sessionVersion    Int      @default(0) @map("session_version")
   memberships       OrganizationMembership[]
   membershipEvents  OrganizationMembershipEvent[] @relation("MembershipEventSubject")
   earlyAccessEvents EarlyAccessEvent[]

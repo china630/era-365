@@ -188,6 +188,18 @@ export {
   type SatelliteSessionPayload,
 } from "./auth/session";
 export {
+  clearStaffSessionCookieOptions,
+  resolveStaffSessionCookieName,
+  staffSessionCookieSetOptions,
+  type StaffSessionServiceKey,
+} from "./auth/staff-session-cookie";
+export {
+  listOrchestratorMemberships,
+  switchOrchestratorOrganization,
+  verifyStaffCredentialsWithOrchestrator,
+  type OrchestratorStaffAuthClientOptions,
+} from "./auth/orchestrator-staff-auth";
+export {
   readSatelliteStaffSession,
   type ReadSatelliteStaffSessionInput,
   type SatelliteSessionUser,

@@ -8,6 +8,7 @@ import { resolveJwtSecret } from "../security/jwt-secret.util";
 import { ReferralsModule } from "../referrals/referrals.module";
 import { SubscriptionTrialModule } from "../subscription/subscription-trial.module";
 import { AuthController } from "./auth.controller";
+import { InternalAuthController } from "./internal-auth.controller";
 import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
 import { AuthRateLimitInterceptor } from "./auth-rate-limit.interceptor";
 import { AuthRateLimitService } from "./auth-rate-limit.service";
@@ -31,7 +32,7 @@ import { WellKnownController } from "./well-known.controller";
       inject: [ConfigService],
     }),
   ],
-  controllers: [AuthController, WellKnownController],
+  controllers: [AuthController, InternalAuthController, WellKnownController],
   providers: [
     AuthService,
     HandoffTicketStore,

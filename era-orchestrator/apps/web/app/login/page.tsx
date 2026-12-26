@@ -54,9 +54,10 @@ function LoginForm() {
     if (!picker) return;
     setSwitchingId(organizationId);
     try {
-      const res = await orchFetch("/auth/switch-organization", {
+      const res = await fetch("/api/auth/switch-organization", {
         method: "POST",
-        token: picker.token,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ organizationId }),
       });
       if (!res.ok) {
@@ -93,8 +94,10 @@ function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await orchFetch("/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
       if (!res.ok) {
