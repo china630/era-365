@@ -2681,6 +2681,14 @@
       "path": "/api/spa/slots"
     },
     {
+      "method": "GET",
+      "path": "/api/support/{*path}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/support/{*path}"
+    },
+    {
       "method": "POST",
       "path": "/api/stock/movements"
     },

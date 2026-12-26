@@ -58,7 +58,10 @@ function nestApiPaths(): string[] {
     if (name.endsWith(".ts")) collectHttpPaths(path.join(NEST_GEN, name), out);
   }
   const kitRoutes = path.join(ROOT, "nest", "kit-routes.ts");
-  if (fs.existsSync(kitRoutes)) collectHttpPaths(kitRoutes, out);
+  if (fs.existsSync(kitRoutes)) {
+    collectHttpPaths(kitRoutes, out);
+    if (fs.readFileSync(kitRoutes, "utf8").includes("registerExpressSupportBff")) out.add("/api/support/x1");
+  }
   return [...out];
 }
 

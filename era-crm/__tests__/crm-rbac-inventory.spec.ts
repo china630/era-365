@@ -71,6 +71,10 @@ function collectNestApiPaths(): string[] {
     for (const m of src.matchAll(verbRe)) paths.add(expressToSample(m[1]!));
     for (const m of src.matchAll(mountRe)) paths.add(expressToSample(m[1]!));
   }
+  const kitRoutes = path.join(NEST, "kit-routes.ts");
+  if (fs.existsSync(kitRoutes) && fs.readFileSync(kitRoutes, "utf8").includes("registerExpressSupportBff")) {
+    paths.add("/api/support/x1");
+  }
   return [...paths].sort();
 }
 

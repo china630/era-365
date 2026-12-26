@@ -42,6 +42,8 @@ export type ReadSatelliteStaffSessionInput<U extends SatelliteSessionUser> = {
   enterTenant?: (ctx: SatelliteTenantContext) => void;
   /** Billing SOFT/HARD gate. Default asks the orchestrator; `false` skips (tests). */
   billingGate?: SatelliteBillingGate | false;
+  /** Default `verifySatelliteSession`; support BFF passes `verifyStaffAccessSession`. */
+  verifyAccessToken?: (token: string) => Promise<SatelliteSessionPayload>;
 };
 
 export type SatelliteStaffSession<U extends SatelliteSessionUser> = {
@@ -69,9 +71,10 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
   );
   if (!token) return null;
 
+  const verify = input.verifyAccessToken ?? verifySatelliteSession;
   let payload: SatelliteSessionPayload;
   try {
-    payload = await verifySatelliteSession(token);
+    payload = await verify(token);
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cachedSecret } from "../secrets/read";
 import { resolveStaffSessionAccessCookieName } from "./satellite-staff-cookie-names";
 
@@ -73,13 +73,7 @@ export async function signSatelliteSession(
     .sign(sessionKey());
 }
 
-export async function verifySatelliteSession(
-  token: string,
-): Promise<SatelliteSessionPayload> {
-  const { payload } = await jwtVerify(token, sessionKey());
-  if (payload.typ === "refresh") {
-    throw new Error("Refresh token cannot be used as access token");
-  }
+function sessionPayloadFromJwt(payload: JWTPayload): SatelliteSessionPayload {
   const sub = payload.sub;
   if (!sub || typeof sub !== "string") throw new Error("Invalid token subject");
   const rolesRaw = payload.roles;
@@ -112,4 +106,28 @@ export async function verifySatelliteSession(
     pin: payload.pin === true,
     outletId: payload.outletId ? String(payload.outletId) : undefined,
   };
+}
+
+export async function verifySatelliteSession(
+  token: string,
+): Promise<SatelliteSessionPayload> {
+  const { payload } = await jwtVerify(token, sessionKey());
+  if (payload.typ === "refresh") {
+    throw new Error("Refresh token cannot be used as access token");
+  }
+  return sessionPayloadFromJwt(payload);
+}
+
+/** Staff access JWT only — rejects agency/buyer/guest contour actor claims. */
+export async function verifyStaffAccessSession(
+  token: string,
+): Promise<SatelliteSessionPayload> {
+  const { payload } = await jwtVerify(token, sessionKey());
+  if (payload.typ === "refresh") {
+    throw new Error("Refresh token cannot be used as access token");
+  }
+  if (typeof payload.actor === "string" && payload.actor.length > 0) {
+    throw new Error("External contour token");
+  }
+  return sessionPayloadFromJwt(payload);
 }

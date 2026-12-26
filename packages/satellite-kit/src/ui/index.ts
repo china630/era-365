@@ -122,6 +122,7 @@ export {
   resolveSupportApiBase,
   type SupportChatWidgetProps,
 } from "./SupportChatWidget";
+export { staffSupportChatWidgetProps } from "./support-chat-defaults";
 export { HeaderProfileMenu, type HeaderProfileMenuItem, type HeaderProfileMenuProps } from "./header-profile-menu";
 export { HeaderOrganization, type HeaderOrganizationProps } from "./header-organization";
 export { HeaderTierUsageBar, type HeaderTierQuota, type HeaderTierUsageBarProps } from "./header-tier-usage-bar";
@@ -135,6 +136,8 @@ export { useControlPlaneSubscription, type ControlPlaneQuotaSnapshot } from "./u
 export { useSatelliteOpsSession, type SatelliteOpsSession } from "./use-satellite-ops-session";
 export {
   OPS_NAV_PROFILE_REFRESH_EVENT,
+  OPS_NAV_ORGANIZATION_CHANGED_EVENT,
+  dispatchOpsOrganizationChanged,
   opsNavProfileFromMe,
   opsNavRowGated,
   opsNavRowVisible,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   listOrchestratorMemberships,
+  mintStaffCpSessionTokens,
   switchOrchestratorOrganization,
   verifyStaffCredentialsWithOrchestrator,
 } from "./orchestrator-staff-auth";
@@ -53,6 +54,32 @@ describe("orchestrator-staff-auth client", () => {
       fetchImpl,
     });
     assert.equal(seenAuth, "Bearer user-jwt");
+  });
+
+  it("mint-staff-cp-session posts user and organization", async () => {
+    let body = "";
+    const fetchImpl = (async (_input, init) => {
+      body = String(init?.body ?? "");
+      return {
+        ok: true,
+        json: async () => ({
+          accessToken: "cp-access",
+          refreshToken: "cp-refresh",
+        }),
+      };
+    }) as typeof fetch;
+    const result = await mintStaffCpSessionTokens({
+      controlPlaneBaseUrl: base,
+      serviceToken: token,
+      userId: "00000000-0000-4000-8000-000000000001",
+      organizationId: "00000000-0000-4000-8000-000000000099",
+      fetchImpl,
+    });
+    assert.equal(result?.accessToken, "cp-access");
+    assert.deepEqual(JSON.parse(body), {
+      userId: "00000000-0000-4000-8000-000000000001",
+      organizationId: "00000000-0000-4000-8000-000000000099",
+    });
   });
 
   it("switch-organization sends organizationId", async () => {

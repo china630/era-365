@@ -88,6 +88,39 @@ export async function resolveOrchestratorStaffUserIdByEmail(
   };
 }
 
+const mintStaffCpSessionSchema = z.object({
+  accessToken: z.string().min(1),
+  refreshToken: z.string().min(1),
+});
+
+/** S2S mint Orchestrator staff JWTs for support / CP proxy (unified auth PR5). */
+export async function mintStaffCpSessionTokens(
+  opts: OrchestratorStaffAuthClientOptions & {
+    userId: string;
+    organizationId: string;
+  },
+): Promise<{ accessToken: string; refreshToken: string } | null> {
+  const userId = opts.userId.trim();
+  const organizationId = opts.organizationId.trim();
+  if (!userId || !organizationId) return null;
+  const fetchFn = opts.fetchImpl ?? fetch;
+  try {
+    const res = await fetchFn(
+      `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/mint-staff-cp-session`,
+      {
+        method: "POST",
+        headers: bearerHeaders(opts.serviceToken),
+        body: JSON.stringify({ userId, organizationId }),
+      },
+    );
+    if (!res.ok) return null;
+    const json: unknown = await res.json();
+    return mintStaffCpSessionSchema.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 export async function switchOrchestratorOrganization(
   opts: OrchestratorStaffAuthClientOptions & {
     accessToken: string;

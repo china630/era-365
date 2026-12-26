@@ -31,6 +31,8 @@ export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
   "/api/platform/billing-status",
   /** Unified staff session refresh: kit handler reads refresh cookie. */
   "/api/auth/refresh",
+  /** Kit support BFF: verifies staff session and mints CP tokens; proxies `/v1/support/*` only. */
+  "/api/support/*",
 ];
 
 /** Any-of grants per staff API. Unlisted paths deny. */
