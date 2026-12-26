@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-26 | PR #226 audit on #5: per-org episodic close (no cross-tenant `item.description`), `presidio_names` Unicode+roles+allowlist, embedder 384; jest guardrails 137 / memory 19 / support 38; Implementation/Product preamble + Sprint-Index S-SUPPORT/S-AI-*; `check:acceptance:strict`. AC rows 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | PR #5 support enforce + memory: `presidio_names`, `AI_GUARDRAILS_MODE`, `SupportMemoryBridge`, org-scoped prune; jest guardrails 136 / memory 19 / support 36; `check:acceptance:strict`. AC rows 🟡. No gate/sell. |
 | 2026-12-26 | Platform PLAT-AI-MEMORY-01 closeout: PR #223 review hardening (PII all write fields, pgvector column probe, surface/outcome SQL, `NULLS NOT DISTINCT`); jest 18; Implementation/Product preamble; `check:acceptance:strict` PASS. AC-PLAT-AI-MEMORY 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |
 | 2026-12-26 | Platform PLAT-AI-MEMORY-01: PR #4 `@era/ai-agent-memory` HEADLESS library + orch migration `20261226153000_agent_memory_pgvector` (pgvector-safe); AC-PLAT-AI-MEMORY 🟡; Sprint-Index S-AI-MEMORY. Support read wiring deferred. `check:acceptance` / `verify:coverage-split` on PR. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A. |
