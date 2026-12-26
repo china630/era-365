@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-26 unified auth PR2, PR #222):** AC-CP-AUTH stays Scaffold **✅** (existing `cp-auth-negative.spec.ts`; launch-url still API). Deepen only: Next BFF strips `accessToken`/`refreshToken` from JSON; httpOnly `era_orchestrator_session` + refresh cookie; hardened `/api/cp` proxy (no `internal`, header allowlist); orch-web `orch-bff-session.spec.ts`; API `internal-auth.spec.ts` + `VerifyCredentialsDto` + `sessionVersion` on refresh. **No new Scaffold ✅.** PLATFORM-AUTH-UNIFIED / ORCH-AUTH-UNIFIED stay **API** until finance + satellites adopt local `era_*_session` and field UAT. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-26 support header launcher, PR #218):** AC-CP-SUPPORT stays Scaffold **🟡** and **out of BE rollup**. Kit contract asserts header mount (not floating shell control). Finance shows the unconfigured placeholder only; no implicit env API base in the widget. `platform-web` still passes explicit `apiBase`/`accessToken`. No PRD AC sentence and no field UAT — not Scaffold ✅. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-26 AI guardrails library, PR #219):** AC-PLAT-AI-GUARD stays **🟡** and **out of BE rollup** (HEADLESS package; 131 jest incl. live-probe promise/recipient/passport). Not Scaffold ✅. Does not reopen AC-CP-SUPPORT. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
