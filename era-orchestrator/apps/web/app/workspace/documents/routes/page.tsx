@@ -12,7 +12,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
 import { useAuth } from "../../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../../lib/orch-api";
+import { orchFetch } from "../../../../lib/orch-api";
 import { DocumentsNav } from "../../../../components/documents/documents-nav";
 import { RouteCanvas } from "../../../../components/documents/route-canvas";
 
@@ -87,11 +87,11 @@ export default function DocumentRoutesPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue) return;
     const [tplRes, lookRes] = await Promise.all([
-      orchFetch("/v1/documents/templates", { token: tokenValue }),
-      orchFetch("/v1/documents/lookups", { token: tokenValue }),
+      orchFetch("/v1/documents/templates", {}),
+      orchFetch("/v1/documents/lookups", {}),
     ]);
     if (tplRes.ok) setRows((await tplRes.json()) as Template[]);
     else setError(t("loadFailed"));
@@ -108,10 +108,9 @@ export default function DocumentRoutesPage() {
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue || !name.trim()) return;
     const res = await orchFetch(editingId ? `/v1/documents/templates/${editingId}` : "/v1/documents/templates", {
-      token: tokenValue,
       method: editingId ? "PATCH" : "POST",
       body: JSON.stringify({
         name: name.trim(),
@@ -214,9 +213,9 @@ export default function DocumentRoutesPage() {
                 })));
               }}>{t("editTemplate")}</button>
               <button className={SECONDARY_BUTTON_CLASS} type="button" onClick={async () => {
-                const tokenValue = getOrchAccessToken() ?? token;
+                const tokenValue = token;
                 if (!tokenValue) return;
-                await orchFetch(`/v1/documents/templates/${row.id}`, { token: tokenValue, method: "DELETE" });
+                await orchFetch(`/v1/documents/templates/${row.id}`, {method: "DELETE" });
                 await load();
               }}>{t("delete")}</button>
             </div>
@@ -240,10 +239,9 @@ export default function DocumentRoutesPage() {
                   toStepOrder: step.stepOrder,
                 }))}
                 onMove={async (order, x, y) => {
-                  const tokenValue = getOrchAccessToken() ?? token;
+                  const tokenValue = token;
                   if (!tokenValue) return;
                   await orchFetch(`/v1/documents/templates/${row.id}/layout`, {
-                    token: tokenValue,
                     method: "PATCH",
                     body: JSON.stringify({ steps: [{ stepOrder: order, layoutX: x, layoutY: y }] }),
                   });

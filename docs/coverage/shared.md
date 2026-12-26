@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. Implementation PRs 2–5. Supersedes Finance handoff ADR. Per-satellite rows: `UNIFIED-AUTH-01` in each coverage file. |
+| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** `@era/contracts/auth`, satellite-kit `StaffLoginForm` + orchestrator S2S verify + `era_orchestrator_session` BFF. Finance + satellites PR3–4. |
 
 ---
 

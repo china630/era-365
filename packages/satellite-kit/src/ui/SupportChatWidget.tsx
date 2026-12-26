@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 export type SupportChatWidgetProps = {
   apiBase?: string | null;
   accessToken?: string | null;
+  /** Same-origin BFF (`/api/cp`) attaches httpOnly session; omit Bearer. */
+  cookieSession?: boolean;
   satellite?: string | null;
   locale?: "az" | "ru" | "en" | null;
 };
@@ -76,6 +78,7 @@ export function resolveSupportApiBase(): string {
 export function SupportChatWidget({
   apiBase,
   accessToken,
+  cookieSession = false,
   satellite,
   locale,
 }: SupportChatWidgetProps) {
@@ -93,7 +96,7 @@ export function SupportChatWidget({
   }, [locale]);
   const copy = COPY[locale ? readLocale(locale) : (documentLocale ?? "az")];
   const base = (apiBase?.trim() ?? "").replace(/\/$/, "");
-  const ready = Boolean(base && accessToken);
+  const ready = Boolean(base && (cookieSession || accessToken));
 
   useEffect(() => {
     if (!open) return;
@@ -116,12 +119,16 @@ export function SupportChatWidget({
     try {
       let id = conversationId;
       if (!id) {
+        const authHeaders: Record<string, string> = {
+          "content-type": "application/json",
+        };
+        if (!cookieSession && accessToken) {
+          authHeaders.authorization = `Bearer ${accessToken}`;
+        }
         const created = await fetch(`${base}/v1/support/conversations`, {
           method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${accessToken}`,
-          },
+          headers: authHeaders,
+          credentials: cookieSession ? "include" : "same-origin",
           body: JSON.stringify({
             satellite: readSatellite(satellite),
             pagePath: typeof window !== "undefined" ? window.location.pathname : "/",
@@ -134,12 +141,16 @@ export function SupportChatWidget({
         id = row.id;
         setConversationId(id);
       }
+      const postHeaders: Record<string, string> = {
+        "content-type": "application/json",
+      };
+      if (!cookieSession && accessToken) {
+        postHeaders.authorization = `Bearer ${accessToken}`;
+      }
       const posted = await fetch(`${base}/v1/support/conversations/${id}/messages`, {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${accessToken}`,
-        },
+        headers: postHeaders,
+        credentials: cookieSession ? "include" : "same-origin",
         body: JSON.stringify({ body }),
       });
       if (!posted.ok) throw new Error("post");

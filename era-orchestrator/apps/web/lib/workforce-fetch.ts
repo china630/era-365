@@ -1,30 +1,9 @@
-import { getOrchAccessToken } from "./orch-api";
-
-/** Extract the tenant org id from the orchestrator JWT (for x-organization-id header). */
-export function orgIdFromToken(token: string | null): string | null {
-  if (!token) return null;
-  try {
-    const claims = JSON.parse(atob(token.split(".")[1] ?? "")) as {
-      organizationId?: string | null;
-    };
-    return claims.organizationId ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function withAuthHeaders(init: RequestInit): RequestInit {
-  const token = getOrchAccessToken();
+function withCookieSession(init: RequestInit): RequestInit {
   const headers = new Headers(init.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  const orgId = orgIdFromToken(token);
-  if (orgId && !headers.has("x-organization-id")) {
-    headers.set("x-organization-id", orgId);
-  }
   if (!headers.has("Content-Type") && init.body) {
     headers.set("Content-Type", "application/json");
   }
-  return { ...init, headers };
+  return { ...init, headers, credentials: "include" };
 }
 
 export type WorkforceApiError = {
@@ -63,8 +42,8 @@ export async function parseWorkforceApiError(
 /** Fetch the CP Workforce hub API through the web proxy. */
 export function workforceFetch(path: string, init: RequestInit = {}) {
   return fetch(
-    `/api/platform/workforce/${path.replace(/^\//, "")}`,
-    withAuthHeaders(init),
+    `/api/cp/platform/v1/workforce/${path.replace(/^\//, "")}`,
+    withCookieSession(init),
   );
 }
 
@@ -85,8 +64,8 @@ export function parseOrgUnitItems<T extends { id: string; name: string }>(
 /** Fetch the MDM workforce (person identity) API through the web proxy. */
 export function mdmWorkforceFetch(path: string, init: RequestInit = {}) {
   return fetch(
-    `/api/platform/mdm/workforce/${path.replace(/^\//, "")}`,
-    withAuthHeaders(init),
+    `/api/cp/platform/v1/mdm/workforce/${path.replace(/^\//, "")}`,
+    withCookieSession(init),
   );
 }
 
@@ -124,11 +103,9 @@ export async function enableWorkforceModule(
   | { ok: true; synced: boolean; inGrace?: boolean; graceEndsAt?: string }
   | { ok: false; errorBody: unknown }
 > {
-  const { orchFetch } = await import("./orch-api");
-  const token = getOrchAccessToken();
-  if (!token) return { ok: false, errorBody: null };
+  const { ensureOrchSession, orchFetch } = await import("./orch-api");
+  if (!(await ensureOrchSession())) return { ok: false, errorBody: null };
   const res = await orchFetch("/v1/billing/toggle-module", {
-    token,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -146,9 +123,10 @@ export async function enableWorkforceModule(
     inGrace?: boolean;
     graceEndsAt?: string;
   } | null;
-  await fetch("/api/platform/workforce/scope/bootstrap", {
+  await fetch("/api/cp/platform/v1/workforce/scope/bootstrap", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
     body: "{}",
   }).catch(() => null);
   return {

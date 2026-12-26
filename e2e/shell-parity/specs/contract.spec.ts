@@ -138,6 +138,17 @@ test("shell contract", async ({ browser }) => {
           path: "/",
         });
       }
+      if (app.auth === "orch") {
+        cookies.push({
+          name: "era_orchestrator_session",
+          value: shapeToken,
+          domain: "127.0.0.1",
+          path: "/",
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        });
+      }
       await context.addCookies(cookies);
       await context.addInitScript(
         ({ loc, auth, token, userJson, orgsJson, flagsJson }) => {
@@ -160,7 +171,6 @@ test("shell contract", async ({ browser }) => {
             localStorage.setItem("erafinance_sidebar_collapsed", "0");
             if (!localStorage.getItem("era.lis.lang")) localStorage.setItem("era.lis.lang", loc);
             if (auth === "platform") localStorage.setItem("era_platform_access_token", token);
-            if (auth === "orch") localStorage.setItem("era_orch_access_token", token);
             if (auth === "finance") {
               sessionStorage.setItem("erafinance_access_token", token);
               sessionStorage.setItem("erafinance_user", userJson);
@@ -229,6 +239,29 @@ test("shell contract", async ({ browser }) => {
           });
           return;
         }
+        if (pathname === "/api/auth/session" || pathname.endsWith("/auth/session")) {
+          if (app.auth === "orch") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                authenticated: true,
+                user: {
+                  id: "u-demo",
+                  email: "owner@example.test",
+                  organizationId: "org-demo",
+                  role: "OrgOwner",
+                  isSuperAdmin: true,
+                  isOwner: true,
+                  permissions,
+                },
+                expiresAt: exp * 1000,
+                hasRefresh: true,
+              }),
+            });
+            return;
+          }
+        }
         if (pathname === "/api/auth/me" || pathname.endsWith("/auth/me")) {
           const body = app.auth === "finance" ? financeMe : me;
           await route.fulfill({
@@ -273,9 +306,11 @@ test("shell contract", async ({ browser }) => {
         };
         page.on("console", onConsole);
         const shoot = async () => {
+          const sessionPath =
+            app.auth === "orch" ? "/api/auth/session" : "/api/auth/me";
           const meReady = page
             .waitForResponse(
-              (res) => res.url().includes("/api/auth/me") && res.ok(),
+              (res) => res.url().includes(sessionPath) && res.ok(),
               { timeout: 20_000 },
             )
             .catch(() => undefined);

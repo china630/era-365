@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { readOrchBffTokens } from "../../../../lib/orch-bff-server";
 
 function decodePayload(token: string): Record<string, unknown> | null {
   const segment = token.split(".")[1];
@@ -22,10 +23,9 @@ function text(value: unknown): string | null {
  * Shell plan slot. Claims only — display, not an authorization decision.
  * The shell-parity gate replaces this response with the fixture edition.
  */
-export async function GET(req: NextRequest) {
-  const header = req.headers.get("authorization") ?? "";
-  const token = header.replace(/^Bearer\s+/i, "");
-  const payload = token ? decodePayload(token) : null;
+export async function GET() {
+  const { accessToken } = await readOrchBffTokens();
+  const payload = accessToken ? decodePayload(accessToken) : null;
   return NextResponse.json({
     email: text(payload?.email),
     organizationName: text(payload?.organizationName),

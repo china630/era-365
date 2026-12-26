@@ -34,5 +34,12 @@
     "localeAz": "AZ",
     "localeRu": "RU",
     "localeEn": "EN"
+  },
+  "staffLogin": {
+    "pickOrganizationTitle": "Şirkəti seçin",
+    "pickOrganizationHint": "Hesabınız bir neçə şirkətə bağlıdır. Daxil olmaq üçün birini seçin.",
+    "organization": "Şirkət",
+    "continue": "Davam et",
+    "forgotPassword": "Şifrəni unutmusunuz?"
   }
 }

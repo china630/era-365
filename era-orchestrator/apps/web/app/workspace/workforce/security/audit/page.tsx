@@ -17,8 +17,9 @@ import {
   PageHeader,
 } from "@era/satellite-kit/ui";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
-import { getOrchAccessToken, orchFetch } from "../../../../../lib/orch-api";
+import { orchFetch } from "../../../../../lib/orch-api";
 import { useRequireAuth } from "../../../../../lib/use-require-auth";
+import { workforceFetch } from "../../../../../lib/workforce-fetch";
 import { useListPagination } from "../../../../../lib/use-list-pagination";
 
 type AuditRow = {
@@ -51,10 +52,7 @@ const AUDIT_FILTER_ACTIONS = [
 ] as const;
 
 async function wfFetch(path: string) {
-  const token = getOrchAccessToken();
-  const res = await fetch(`/api/platform/workforce/${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const res = await workforceFetch(path);
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   return res.json();
 }
@@ -102,7 +100,7 @@ export default function WorkforceSecurityAuditPage() {
   useEffect(() => {
     if (!ready || !token) return;
     void (async () => {
-      const res = await orchFetch("/v1/holdings", { token });
+      const res = await orchFetch("/v1/holdings");
       if (!res.ok) return;
       const list = (await res.json()) as Array<{ id: string; name: string }>;
       setHoldings(list);

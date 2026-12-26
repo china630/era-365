@@ -101,9 +101,10 @@ export function OrchHeader({
     let cancelled = false;
     async function load() {
       try {
-        const headers = new Headers();
-        if (token) headers.set("Authorization", `Bearer ${token}`);
-        const res = await fetch("/api/auth/me", { cache: "no-store", headers });
+        const res = await fetch("/api/auth/me", {
+          cache: "no-store",
+          credentials: "include",
+        });
         if (!res.ok) return;
         const body = (await res.json()) as MeBody;
         const row = body.data && typeof body.data === "object" ? body.data : body;
@@ -161,8 +162,8 @@ export function OrchHeader({
       support={
         signedIn ? (
           <SupportChatWidget
-            apiBase={resolveSupportApiBase()}
-            accessToken={token}
+            apiBase="/api/cp"
+            cookieSession
             satellite="orchestrator-web"
           />
         ) : undefined

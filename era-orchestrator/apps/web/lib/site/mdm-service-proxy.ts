@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSecret } from "@era/satellite-kit/secrets";
 import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
+import { readOrchBffTokens } from "../orch-bff-server";
 
 /**
  * Node route (not Edge middleware). Edge cannot open Postgres, so the MDM
@@ -10,7 +11,11 @@ export async function proxyMdmService(
   request: NextRequest,
   destPath: string,
 ): Promise<NextResponse> {
-  const callerAuth = request.headers.get("authorization")?.trim() ?? "";
+  const cookieAuth = (await readOrchBffTokens()).accessToken;
+  const callerAuth =
+    cookieAuth != null
+      ? `Bearer ${cookieAuth}`
+      : (request.headers.get("authorization")?.trim() ?? "");
   if (!callerAuth.startsWith("Bearer ")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

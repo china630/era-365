@@ -11,4 +11,6 @@ export type EraJwtPayload = {
   isOwner: boolean;
   permissions?: string[];
   isSuperAdmin?: boolean;
+  /** Mirrors `users.session_version`; bumped on password reset / force change. */
+  sessionVersion?: number;
 };

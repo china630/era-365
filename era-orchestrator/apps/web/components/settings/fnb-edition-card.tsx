@@ -9,7 +9,8 @@ import {
   showSuccess,
 } from "@era/satellite-kit/ui";
 import { WorkforceConfirmDialog } from "../workspace/workforce-confirm-dialog";
-import { getOrchAccessToken, orchFetch } from "../../lib/orch-api";
+import { useAuth } from "../../lib/auth-context";
+import { orchFetch } from "../../lib/orch-api";
 
 type FnbEditionState = {
   hasFnb: boolean;
@@ -20,16 +21,16 @@ type FnbEditionState = {
 
 /** Owner-only: shows the F&B edition and upgrades ERA Kafe to full F&B. */
 export function FnbEditionCard() {
+  const { token } = useAuth();
   const t = useTranslations("settings.fnbEdition");
   const [state, setState] = useState<FnbEditionState | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const token = getOrchAccessToken();
     if (!token) return;
     let cancelled = false;
-    void orchFetch("/v1/fnb/edition", { token })
+    void orchFetch("/v1/fnb/edition")
       .then(async (res) => (res.ok ? ((await res.json()) as FnbEditionState) : null))
       .then((data) => {
         if (!cancelled && data) setState(data);
@@ -38,14 +39,13 @@ export function FnbEditionCard() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   async function upgrade() {
-    const token = getOrchAccessToken();
     if (!token) return;
     setBusy(true);
     try {
-      const res = await orchFetch("/v1/fnb/edition/upgrade", { token, method: "POST" });
+      const res = await orchFetch("/v1/fnb/edition/upgrade", { method: "POST" });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         showApiError(data, t("upgradeFailed"));

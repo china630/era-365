@@ -58,7 +58,6 @@ export default function RegisterOrgPage() {
       }
       const res = await orchFetch("/auth/register-organization", {
         method: "POST",
-        token,
         body: JSON.stringify({
           name: name.trim(),
           taxId: digits,
@@ -70,9 +69,14 @@ export default function RegisterOrgPage() {
         return;
       }
       const data = (await res.json()) as {
-        accessToken: string;
-        refreshToken?: string;
-        claims: {
+        user?: {
+          id: string;
+          email: string;
+          organizationId: string | null;
+          role?: string | null;
+          isSuperAdmin?: boolean;
+        };
+        claims?: {
           sub: string;
           email: string;
           organizationId: string;
@@ -85,13 +89,22 @@ export default function RegisterOrgPage() {
       } catch {
         // ignore
       }
-      login(data.accessToken, {
-        id: data.claims.sub,
-        email: data.claims.email,
-        organizationId: data.claims.organizationId,
-        role: data.claims.role,
-        isSuperAdmin: data.claims.isSuperAdmin,
-      }, data.refreshToken);
+      const claims = data.claims;
+      const u = data.user;
+      if (u) {
+        login(u);
+      } else if (claims) {
+        login({
+          id: claims.sub,
+          email: claims.email,
+          organizationId: claims.organizationId,
+          role: claims.role,
+          isSuperAdmin: claims.isSuperAdmin,
+        });
+      } else {
+        setError(t("registerFailed"));
+        return;
+      }
       router.replace("/workspace");
     } finally {
       setBusy(false);

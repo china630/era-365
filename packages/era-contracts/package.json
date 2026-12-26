@@ -26,6 +26,10 @@
     "./workforce": {
       "types": "./dist/workforce/index.d.ts",
       "default": "./dist/workforce/index.js"
+    },
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
     }
   },
   "scripts": {

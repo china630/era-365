@@ -1,0 +1,97 @@
+import type {
+  OrchestratorMembershipDto,
+  VerifyStaffCredentialsResponse,
+} from "@era/contracts";
+import {
+  orchestratorMembershipDtoSchema,
+  verifyStaffCredentialsRequestSchema,
+  verifyStaffCredentialsResponseSchema,
+} from "@era/contracts";
+import { z } from "zod";
+
+export type OrchestratorStaffAuthClientOptions = {
+  controlPlaneBaseUrl: string;
+  serviceToken: string;
+  fetchImpl?: typeof fetch;
+};
+
+function normalizeBase(base: string): string {
+  return base.replace(/\/$/, "");
+}
+
+function bearerHeaders(serviceToken: string): HeadersInit {
+  return {
+    Authorization: `Bearer ${serviceToken}`,
+    "Content-Type": "application/json",
+  };
+}
+
+export async function verifyStaffCredentialsWithOrchestrator(
+  opts: OrchestratorStaffAuthClientOptions,
+  body: { email: string; password: string; organizationId?: string },
+): Promise<VerifyStaffCredentialsResponse> {
+  const parsed = verifyStaffCredentialsRequestSchema.parse(body);
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/verify-credentials`,
+    {
+      method: "POST",
+      headers: bearerHeaders(opts.serviceToken),
+      body: JSON.stringify(parsed),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || `verify-credentials failed (${res.status})`);
+  }
+  const json: unknown = await res.json();
+  return verifyStaffCredentialsResponseSchema.parse(json);
+}
+
+const membershipListSchema = z.array(orchestratorMembershipDtoSchema);
+
+export async function listOrchestratorMemberships(
+  opts: OrchestratorStaffAuthClientOptions & { accessToken: string },
+): Promise<OrchestratorMembershipDto[]> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(`${normalizeBase(opts.controlPlaneBaseUrl)}/memberships`, {
+    headers: { Authorization: `Bearer ${opts.accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(`memberships failed (${res.status})`);
+  }
+  const json: unknown = await res.json();
+  return membershipListSchema.parse(json);
+}
+
+export async function switchOrchestratorOrganization(
+  opts: OrchestratorStaffAuthClientOptions & {
+    accessToken: string;
+    organizationId: string;
+  },
+): Promise<{
+  accessToken: string;
+  refreshToken?: string;
+  claims: Record<string, unknown>;
+}> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${normalizeBase(opts.controlPlaneBaseUrl)}/auth/switch-organization`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${opts.accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ organizationId: opts.organizationId }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`switch-organization failed (${res.status})`);
+  }
+  return (await res.json()) as {
+    accessToken: string;
+    refreshToken?: string;
+    claims: Record<string, unknown>;
+  };
+}

@@ -10,10 +10,8 @@ import { useAuth, type MembershipRow, type OrchUser } from "../../lib/auth-conte
 import { orchFetch } from "../../lib/orch-api";
 
 type PickerState = {
-  token: string;
   user: OrchUser;
   memberships: MembershipRow[];
-  refreshToken?: string;
 };
 
 function LoginForm() {
@@ -54,9 +52,10 @@ function LoginForm() {
     if (!picker) return;
     setSwitchingId(organizationId);
     try {
-      const res = await orchFetch("/auth/switch-organization", {
+      const res = await fetch("/api/auth/switch-organization", {
         method: "POST",
-        token: picker.token,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ organizationId }),
       });
       if (!res.ok) {
@@ -64,23 +63,14 @@ function LoginForm() {
         return;
       }
       const data = (await res.json()) as {
-        accessToken: string;
-        refreshToken?: string;
-        claims: {
-          sub: string;
-          email: string;
-          organizationId: string;
-          role: string;
-          isSuperAdmin?: boolean;
-        };
+        user?: OrchUser | null;
       };
-      login(data.accessToken, {
-        id: data.claims.sub,
-        email: data.claims.email,
-        organizationId: data.claims.organizationId,
-        role: data.claims.role,
-        isSuperAdmin: Boolean(data.claims.isSuperAdmin),
-      }, data.refreshToken ?? picker.refreshToken);
+      if (data.user) {
+        login(data.user);
+      } else {
+        setError(tAuth("loginFailed"));
+        return;
+      }
       setPicker(null);
       router.replace("/workspace");
     } finally {
@@ -93,8 +83,10 @@ function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await orchFetch("/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
       if (!res.ok) {
@@ -102,29 +94,17 @@ function LoginForm() {
         return;
       }
       const data = (await res.json()) as {
-        accessToken: string;
-        refreshToken?: string;
-        user: { id: string; email: string; organizationId?: string | null };
+        user?: OrchUser | null;
         claims?: { isSuperAdmin?: boolean; role?: string };
       };
-      const claims =
-        data.claims ??
-        (() => {
-          try {
-            return JSON.parse(atob(data.accessToken.split(".")[1] ?? "")) as {
-              isSuperAdmin?: boolean;
-              role?: string;
-            };
-          } catch {
-            return {};
-          }
-        })();
+      if (!data.user) {
+        setError(tAuth("loginFailed"));
+        return;
+      }
       const nextUser: OrchUser = {
-        id: data.user.id,
-        email: data.user.email,
-        organizationId: data.user.organizationId ?? null,
-        role: claims.role ?? null,
-        isSuperAdmin: Boolean(claims.isSuperAdmin),
+        ...data.user,
+        role: data.user.role ?? data.claims?.role ?? null,
+        isSuperAdmin: data.user.isSuperAdmin ?? Boolean(data.claims?.isSuperAdmin),
       };
 
       // Onboarding routing by company count (0 / 1 / N). A multi-company user
@@ -133,7 +113,7 @@ function LoginForm() {
       // sent to the blocking onboarding.
       let memberships: MembershipRow[] = [];
       try {
-        const memRes = await orchFetch("/memberships", { token: data.accessToken });
+        const memRes = await orchFetch("/memberships");
         if (memRes.ok) {
           memberships = (await memRes.json()) as MembershipRow[];
         }
@@ -145,15 +125,13 @@ function LoginForm() {
         // Defer login() until a company is picked so the redirect effect does
         // not fire and the modal can force a choice.
         setPicker({
-          token: data.accessToken,
           user: nextUser,
           memberships,
-          refreshToken: data.refreshToken,
         });
         return;
       }
 
-      login(data.accessToken, nextUser, data.refreshToken);
+      login(nextUser);
       if (memberships.length === 1) {
         router.replace(nextUser.organizationId ? "/workspace" : "/organizations");
       } else if (memberships.length === 0) {
