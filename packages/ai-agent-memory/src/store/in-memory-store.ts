@@ -264,12 +264,18 @@ export class InMemoryVectorMemoryStore implements VectorMemoryStore {
     return scored.slice(0, Math.min(3, options.limit));
   }
 
-  async pruneExpired(before: Date): Promise<{ episodes: number; working: number }> {
+  async pruneExpired(
+    scope: MemoryScope,
+    before: Date,
+  ): Promise<{ episodes: number; working: number }> {
+    assertTenantMemoryScope(scope, "pruneExpired");
     const beforeTime = before.getTime();
     const kept: StoredEpisode[] = [];
     let episodes = 0;
     for (const row of this.episodes) {
-      if (row.expiresAt && row.expiresAt.getTime() <= beforeTime) {
+      const inScope =
+        row.organizationId === scope.organizationId && row.surface === scope.surface;
+      if (inScope && row.expiresAt && row.expiresAt.getTime() <= beforeTime) {
         episodes += 1;
       } else {
         kept.push(row);

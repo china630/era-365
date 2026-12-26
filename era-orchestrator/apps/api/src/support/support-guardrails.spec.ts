@@ -1,5 +1,9 @@
 import { SupportGuardrailsBridge } from "./support-guardrails.bridge";
-import { mergeGuardrailsConfig, defaultSupportGuardrailsPlatformConfig } from "./support-guardrails.config";
+import {
+  mergeGuardrailsConfig,
+  defaultSupportGuardrailsPlatformConfig,
+  resolveSupportGuardrailsEnvMode,
+} from "./support-guardrails.config";
 import type { SystemConfigService } from "../system-config/system-config.service";
 import type { PrismaService } from "../prisma/prisma.service";
 import { redactSecretsAndCards } from "./support-redact";
@@ -29,6 +33,21 @@ function bridgeWithConfig(platform: unknown, org?: Record<string, unknown>) {
 }
 
 describe("support-guardrails.config", () => {
+  const envMode = process.env.AI_GUARDRAILS_MODE;
+
+  afterEach(() => {
+    if (envMode === undefined) delete process.env.AI_GUARDRAILS_MODE;
+    else process.env.AI_GUARDRAILS_MODE = envMode;
+  });
+
+  it("defaults to shadow unless AI_GUARDRAILS_MODE is enforce", () => {
+    delete process.env.AI_GUARDRAILS_MODE;
+    expect(defaultSupportGuardrailsPlatformConfig().mode).toBe("shadow");
+    process.env.AI_GUARDRAILS_MODE = "enforce";
+    expect(resolveSupportGuardrailsEnvMode()).toBe("enforce");
+    expect(defaultSupportGuardrailsPlatformConfig().mode).toBe("enforce");
+  });
+
   it("falls back to base when merge patch fails Zod safeParse", () => {
     const base = defaultSupportGuardrailsPlatformConfig();
     const merged = mergeGuardrailsConfig(base, {
@@ -88,6 +107,24 @@ describe("SupportGuardrailsBridge", () => {
     expect(layer1?.verdict).toBe("ALLOW");
     expect(layer1?.shadowWould).toBe("ESCALATE");
     expect(inbound.turn.modelText).toContain("<untrusted-user>");
+  });
+
+  it("frames memory fragments as untrusted-memory in inbound model text", async () => {
+    const { bridge } = bridgeWithConfig(null);
+    const inbound = await bridge.runInbound({
+      conversationId: "conv-mem",
+      organizationId: "org-1",
+      channel: "IN_APP",
+      locale: "en",
+      externalThreadId: null,
+      senderUserId: "u1",
+      userText: "How do I export?",
+      scenarioHint: "QUESTION",
+      knowledgeSnippets: [],
+      memoryFragments: ["Prior fix: use Settings → Export"],
+    });
+    expect(inbound.turn.modelText).toContain("<untrusted-memory>");
+    expect(inbound.turn.modelText).toContain("Prior fix");
   });
 
   it("masks PII before model-facing text and never writes raw email to audit", async () => {
