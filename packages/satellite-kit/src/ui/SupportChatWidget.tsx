@@ -92,7 +92,7 @@ export function SupportChatWidget({
     setDocumentLocale(raw === "ru" || raw === "en" ? raw : "az");
   }, [locale]);
   const copy = COPY[locale ? readLocale(locale) : (documentLocale ?? "az")];
-  const base = (apiBase?.trim() || resolveSupportApiBase()).replace(/\/$/, "");
+  const base = (apiBase?.trim() ?? "").replace(/\/$/, "");
   const ready = Boolean(base && accessToken);
 
   useEffect(() => {
