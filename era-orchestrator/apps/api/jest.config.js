@@ -17,6 +17,8 @@ module.exports = {
   },
   testEnvironment: "node",
   moduleNameMapper: {
+    "^@era/ai-guardrails$":
+      "<rootDir>/../../../../packages/ai-guardrails/dist/index.js",
     "^@era/satellite-kit/security/(.*)$":
       "<rootDir>/../../../../packages/satellite-kit/dist/security/$1.js",
     "^@era/satellite-kit/auth/guest-identity-token$":

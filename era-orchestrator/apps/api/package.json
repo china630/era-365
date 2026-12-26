@@ -10,6 +10,7 @@
     "test": "jest --ci"
   },
   "dependencies": {
+    "@era/ai-guardrails": "file:../../../packages/ai-guardrails",
     "@era/contracts": "file:../../../packages/era-contracts",
     "@era/fiscal": "file:../../../packages/era-fiscal",
     "@era/satellite-kit": "file:../../../packages/satellite-kit",
