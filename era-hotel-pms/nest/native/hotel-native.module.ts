@@ -60,6 +60,7 @@ import { AgencyReservationsController } from "./controllers/agency_reservations"
 import { AgencyReservationsIdAttachmentsController } from "./controllers/agency_reservations__id_attachments";
 import { AuthAgencySsoExchangeController } from "./controllers/auth_agency-sso_exchange";
 import { AuthLoginController } from "./controllers/auth_login";
+import { AuthRefreshController } from "./controllers/auth_refresh";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthSessionRefreshPermissionsController } from "./controllers/auth_session_refresh-permissions";
@@ -482,6 +483,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AgencyReservationsIdAttachmentsController,
     AuthAgencySsoExchangeController,
     AuthLoginController,
+    AuthRefreshController,
     AuthLogoutController,
     AuthMeController,
     AuthSessionRefreshPermissionsController,

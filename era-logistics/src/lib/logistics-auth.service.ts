@@ -1,16 +1,18 @@
 import {
-  authenticateIndustryStaffLogin,
+  authenticateUnifiedIndustryStaffLogin,
   executeSatelliteSsoExchange,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 
 export async function authenticateLogisticsStaffLogin(request: Request) {
-  return authenticateIndustryStaffLogin({
+  return authenticateUnifiedIndustryStaffLogin({
     request,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+    satelliteKey: SAT_STAFF_SERVICE,
   });
 }
 

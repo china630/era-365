@@ -1,13 +1,19 @@
 import { Controller, HttpCode, HttpException, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { consumeSsoSignatureOnce, resolveVerifiedSsoFinanceRole, ssoExchangeBodySchema, signSatelliteSession } from "@era/satellite-kit";
+import {
+  consumeSsoSignatureOnce,
+  finishUnifiedStaffLoginCookies,
+  orchestratorStaffAuthClientFromEnv,
+  resolveOrchestratorStaffUserIdByEmail,
+  resolveVerifiedSsoFinanceRole,
+  ssoExchangeBodySchema,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { prisma } from "@/lib/prisma";
 import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
 import { provisionSsoFinanceUser } from "@/lib/services/hotel-auth.service";
-import { cookieSeconds, nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
-
-const COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "era_session";
+import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
 
 /**
  * SEC-SSO-02/01: Orchestrator mints HMAC (v2/v3); replay guard via consumeSsoSignatureOnce.
@@ -17,7 +23,10 @@ const COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "era_session";
 export class AuthSsoExchangeController {
   @Post("api/auth/sso/exchange")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: true }) httpRes: Response) {
+  async post_0(
+    @Req() httpReq: Request,
+    @Res({ passthrough: false }) httpRes: Response,
+  ) {
     return runWithStaffTenantIfPresent(httpReq, async () => {
       const body = ssoExchangeBodySchema.parse(httpReq.body);
       if (body.expiresAt < Math.floor(Date.now() / 1000)) {
@@ -63,32 +72,57 @@ export class AuthSsoExchangeController {
         { headers: { get: (name: string) => nestHeader(httpReq, name) } },
       );
 
-      const permissions = userPermissions(user);
-      const token = await signSatelliteSession({
-        sub: user.id,
-        login: user.login,
-        role: user.role.code,
-        fullName: user.fullName,
-        email,
-        organizationId,
-        permissions: permissions.length ? remapPermissionList(permissions) : undefined,
-        isOwner: isOwner || undefined,
-      });
+      const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
+        orchestratorStaffAuthClientFromEnv(),
+        body.email,
+      );
+      const localRow = await prisma.user.findUnique({ where: { id: user.id } });
+      if (
+        localRow?.controlPlaneUserId &&
+        localRow.controlPlaneUserId !== orchStaff.userId
+      ) {
+        throw new HttpException({ error: "Invalid SSO signature" }, 401);
+      }
+      if (localRow && !localRow.controlPlaneUserId) {
+        await prisma.user.update({
+          where: { id: localRow.id },
+          data: {
+            controlPlaneUserId: orchStaff.userId,
+            sessionVersion: orchStaff.sessionVersion,
+          },
+        });
+      }
 
-      cookieSeconds(httpRes, COOKIE_NAME, token, 60 * 60 * 8);
-      return {
-        user: {
-          id: user.id,
+      const permissions = userPermissions(user);
+      const permList = permissions.length ? remapPermissionList(permissions) : undefined;
+      const publicBody = await finishUnifiedStaffLoginCookies({
+        res: httpRes,
+        service: SAT_STAFF_SERVICE,
+        orchestratorUserId: orchStaff.userId,
+        sessionVersion: orchStaff.sessionVersion,
+        session: {
           login: user.login,
-          fullName: user.fullName,
+          email,
           role: user.role.code,
+          fullName: user.fullName,
           organizationId,
-          isPlatformSuperAdmin,
-          financeRole,
-          permissions,
+          permissions: permList,
+          isOwner: isOwner || undefined,
         },
-        token,
-      };
+        jsonBody: {
+          user: {
+            id: orchStaff.userId,
+            login: user.login,
+            fullName: user.fullName,
+            role: user.role.code,
+            organizationId,
+            isPlatformSuperAdmin,
+            financeRole,
+            permissions,
+          },
+        },
+      });
+      sendJson(httpRes, publicBody, 200);
     });
   }
 }

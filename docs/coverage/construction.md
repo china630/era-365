@@ -23,4 +23,4 @@ Update **this** file when a construction capability changes. Index: [`docs/COVER
 
 | ID | Capability | Doc | Status | Blocker |
 |----|------------|-----|--------|---------|
-| UNIFIED-AUTH-01 | Local `/login`, `era_*_session`, Orchestrator UUID `sub` | [ADR](../adr/unified-auth-and-sessions.md) | BLOCKED | PR 2–5; PLATFORM-AUTH-UNIFIED in shared.md |
+| UNIFIED-AUTH-01 | Unified staff login + `era_construction_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + `app/api/auth/*` BFF; `session_version` + `control_plane_user_id` migration | Y `/login` + `/sso/callback` | — | Y launcher SSO | — | API | PR4; agency/guest/buyer contours untouched; multi-org UAT open; not SHIPPED |

@@ -1,0 +1,83 @@
+import type { StaffSessionServiceKey } from "@era/contracts";
+import type { ExpressCookieResponse } from "../auth/express-cookie-response";
+import {
+  setSatelliteStaffSessionCookies,
+  clearSatelliteStaffSessionCookies,
+} from "../auth/satellite-staff-express-cookies";
+import {
+  satelliteStaffRefreshCookieName,
+} from "../auth/satellite-staff-cookie-names";
+import {
+  assertLiveSessionVersion,
+  signSatelliteRefreshToken,
+  verifySatelliteRefreshToken,
+} from "../auth/satellite-staff-refresh";
+import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
+import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
+
+export type StaffRefreshUserRow = {
+  id: string;
+  sessionVersion?: number | null;
+  active: boolean;
+  sessionPayload: Omit<SatelliteSessionPayload, "sessionVersion">;
+};
+
+type RefreshRequest = {
+  cookies?: Record<string, string | undefined>;
+};
+
+export async function handleSatelliteStaffRefreshRequest(input: {
+  req: RefreshRequest;
+  res: ExpressCookieResponse;
+  service: StaffSessionServiceKey;
+  loadUserForRefresh: (sub: string, organizationId: string | null) => Promise<StaffRefreshUserRow | null>;
+}): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; status: number; body: Record<string, unknown> }> {
+  const cookieName = satelliteStaffRefreshCookieName(input.service);
+  const token =
+    (input.req.cookies?.[cookieName] as string | undefined) ?? undefined;
+  if (!token) {
+    return { ok: false, status: 401, body: { error: "Missing refresh token" } };
+  }
+  let refreshClaims;
+  try {
+    refreshClaims = await verifySatelliteRefreshToken(token);
+  } catch {
+    clearSatelliteStaffSessionCookies(input.res, input.service);
+    return { ok: false, status: 401, body: { error: "Invalid refresh token" } };
+  }
+  const user = await input.loadUserForRefresh(
+    refreshClaims.sub,
+    refreshClaims.organizationId,
+  );
+  if (!user?.active) {
+    clearSatelliteStaffSessionCookies(input.res, input.service);
+    return { ok: false, status: 401, body: { error: "User not found" } };
+  }
+  try {
+    assertLiveSessionVersion(user.sessionVersion, refreshClaims.sessionVersion);
+  } catch {
+    clearSatelliteStaffSessionCookies(input.res, input.service);
+    return { ok: false, status: 401, body: { error: "Session revoked" } };
+  }
+  const sessionVersion = user.sessionVersion ?? refreshClaims.sessionVersion ?? 0;
+  const accessToken = await signSatelliteSession({
+    ...user.sessionPayload,
+    sessionVersion,
+  });
+  const refreshToken = await signSatelliteRefreshToken({
+    sub: refreshClaims.sub,
+    organizationId: refreshClaims.organizationId,
+    sessionVersion,
+  });
+  setSatelliteStaffSessionCookies(input.res, input.service, {
+    accessToken,
+    refreshToken,
+  });
+  const body = stripSatelliteStaffTokensFromBody({
+    user: { id: refreshClaims.sub },
+    authenticated: true,
+    accessToken,
+    refreshToken,
+  });
+  return { ok: true, body };
+}

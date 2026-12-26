@@ -1,0 +1,76 @@
+import { NextRequest, NextResponse } from "next/server";
+import { parseSatelliteStaffCookiesFromUpstreamHeaders } from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
+import {
+  satelliteStaffAccessCookieOptions,
+  satelliteStaffRefreshCookieOptions,
+  satelliteStaffAccessCookieName,
+  satelliteStaffRefreshCookieName,
+  sessionUserFromSatelliteAccessToken,
+} from "@era/satellite-kit";
+import { satNestApiUrl } from "@/lib/sat-bff-server";
+
+export async function POST(req: NextRequest) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const upstream = await fetch(satNestApiUrl("/api/auth/sso/exchange"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await upstream.text();
+  if (!upstream.ok) {
+    return new NextResponse(text, {
+      status: upstream.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  const data = JSON.parse(text) as Record<string, unknown>;
+  const cookies = parseSatelliteStaffCookiesFromUpstreamHeaders(
+    upstream.headers,
+    SAT_STAFF_SERVICE,
+  );
+  if (!cookies.accessToken) {
+    return NextResponse.json({ error: "No access token" }, { status: 502 });
+  }
+  const user =
+    sessionUserFromSatelliteAccessToken(cookies.accessToken) ??
+    (data.user && typeof data.user === "object"
+      ? {
+          id: String((data.user as Record<string, unknown>).id ?? ""),
+          email: String((data.user as Record<string, unknown>).email ?? ""),
+          organizationId:
+            typeof (data.user as Record<string, unknown>).organizationId === "string"
+              ? ((data.user as Record<string, unknown>).organizationId as string)
+              : null,
+          role:
+            typeof (data.user as Record<string, unknown>).role === "string"
+              ? ((data.user as Record<string, unknown>).role as string)
+              : null,
+          login: null,
+          fullName: null,
+          isOwner: false,
+          permissions: [],
+        }
+      : null);
+  const res = NextResponse.json({
+    authenticated: true,
+    user,
+    data: { ...data, token: undefined, accessToken: undefined, refreshToken: undefined },
+  });
+  const accessName = satelliteStaffAccessCookieName(SAT_STAFF_SERVICE);
+  const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+  res.cookies.set(accessName, cookies.accessToken, satelliteStaffAccessCookieOptions(SAT_STAFF_SERVICE));
+  if (cookies.refreshToken) {
+    res.cookies.set(
+      refreshName,
+      cookies.refreshToken,
+      satelliteStaffRefreshCookieOptions(SAT_STAFF_SERVICE),
+    );
+  }
+  return res;
+}

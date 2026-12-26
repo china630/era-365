@@ -4,7 +4,14 @@ import {
   sendJson,
   withClinicHttp,
 } from "../../bridge";
-import { authCookieName, authenticateIndustryStaffLogin, describeLoginHostBinding, runWithSatelliteTenant, satelliteRuntimeConfig, signSatelliteSession } from "@era/satellite-kit";
+import {
+  authenticateUnifiedIndustryStaffLogin,
+  describeLoginHostBinding,
+  finishUnifiedStaffLoginCookies,
+  runWithSatelliteTenant,
+  satelliteRuntimeConfig,
+} from "@era/satellite-kit";
+import { CLINIC_SATELLITE_KEY } from "@/lib/clinic-satellite-key";
 import { expressKitHeaders } from "../../express-kit-headers";
 import { jsonOk } from "@/lib/api-utils";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
@@ -25,11 +32,12 @@ export class AuthLoginController {
     await withClinicHttp(httpReq, async () => {
     try {
     const headers = expressKitHeaders(httpReq);
-    const auth = await authenticateIndustryStaffLogin({
+    const auth = await authenticateUnifiedIndustryStaffLogin({
       headers,
       body: httpReq.body,
       prisma,
       isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      satelliteKey: CLINIC_SATELLITE_KEY,
     });
     if (!auth.ok) {
       sendJson(httpRes, { error: auth.error }, auth.status); return;
@@ -53,32 +61,31 @@ export class AuthLoginController {
       { id: user.id, organizationId, login: user.login },
       headers,
     );
-    const token = await signSatelliteSession({
-      sub: user.id,
-      login: user.login,
-      email: user.email ?? undefined,
-      role: user.role.code,
-      fullName: user.fullName,
-      organizationId,
-      permissions,
-    });
     const enabledPresets = await getEnabledPresets();
     const res = jsonOk({
       user: {
-        id: user.id,
+        id: auth.orchestratorUserId,
         login: user.login,
         fullName: user.fullName,
         role: user.role.code,
         organizationId,
       },
-      token,
       enabledPresets,
     });
-    httpRes.cookie(authCookieName(), token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8 * 1000,
+    const publicBody = await finishUnifiedStaffLoginCookies({
+      res: httpRes,
+      service: CLINIC_SATELLITE_KEY,
+      orchestratorUserId: auth.orchestratorUserId,
+      sessionVersion: auth.sessionVersion,
+      session: {
+        login: user.login,
+        email: user.email ?? undefined,
+        role: user.role.code,
+        fullName: user.fullName,
+        organizationId,
+        permissions,
+      },
+      jsonBody: res.body as Record<string, unknown>,
     });
     httpRes.cookie(PRESETS_COOKIE, serializePresetsCookie(enabledPresets), {
       httpOnly: false,
@@ -86,7 +93,7 @@ export class AuthLoginController {
       path: "/",
       maxAge: 60 * 60 * 24 * 30 * 1000,
     });
-    sendJson(httpRes, res.body, res.status); return;
+    sendJson(httpRes, publicBody, res.status); return;
     } catch (err) {
       console.error("[auth/login] tenant bootstrap failed", organizationId, err);
       sendJson(
