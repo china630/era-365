@@ -121,6 +121,15 @@ export async function updateLeadStage(
       toStage: stage,
     });
   }
+  if (stage === "WON" || stage === "LOST") {
+    const { writeLeadClosedEpisode } = await import("@/lib/ai/crm-memory-episode");
+    void writeLeadClosedEpisode({
+      organizationId: updated.organizationId,
+      leadId: id,
+      outcome: stage,
+      staffUserId: opts?.authorId ?? "system",
+    });
+  }
   return updated;
 }
 

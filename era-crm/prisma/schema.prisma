@@ -729,6 +729,8 @@ model TenantApiKey {
 model CrmOrgSettings {
   organizationId           String   @id @map("organization_id")
   convertSideEffectsJson   String   @default("{}") @map("convert_side_effects_json")
+  aiGuardrailsJson         String   @default("{}") @map("ai_guardrails_json")
+  commercialPolicyJson     String   @default("{}") @map("commercial_policy_json")
   updatedAt                DateTime @updatedAt @map("updated_at")
 }
 

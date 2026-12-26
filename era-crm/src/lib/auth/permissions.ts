@@ -26,6 +26,7 @@ export const PERMISSIONS = {
   INBOX_READ: "api:inbox.read",
   CONVERSATIONS_READ: "api:conversations.read",
   CONVERSATIONS_WRITE: "api:conversations.write",
+  LLM_ASSIST_DRAFT: "api:llm_assist.draft",
   CALLS_READ: "api:calls.read",
   CALLS_ORIGINATE: "api:calls.originate",
   CALLS_RECORDINGS: "api:calls.recordings",
@@ -87,7 +88,7 @@ export const ROLE_ALIASES: Record<string, RoleCode> = {
   REP: ROLE_CODES.FIELD_REP,
 };
 
-export const PERMISSION_CATALOG_VERSION = 4;
+export const PERMISSION_CATALOG_VERSION = 5;
 
 export const READ_OF_WRITE: Readonly<Record<string, Permission>> = {
   [PERMISSIONS.INBOX]: PERMISSIONS.INBOX_READ,
@@ -154,6 +155,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       PERMISSIONS.INBOX,
       PERMISSIONS.INBOX_READ,
       PERMISSIONS.CONVERSATIONS_READ,
+      PERMISSIONS.LLM_ASSIST_DRAFT,
       PERMISSIONS.CONVERSATIONS_WRITE,
       PERMISSIONS.CALLS_READ,
       PERMISSIONS.CALLS_ORIGINATE,
@@ -194,6 +196,7 @@ const AGENT_TEMPLATE: readonly Permission[] = [
   PERMISSIONS.INBOX,
   PERMISSIONS.CONVERSATIONS_READ,
   PERMISSIONS.CONVERSATIONS_WRITE,
+  PERMISSIONS.LLM_ASSIST_DRAFT,
   PERMISSIONS.CALLS_READ,
   PERMISSIONS.CALLS_ORIGINATE,
   PERMISSIONS.TASKS_READ,
@@ -239,6 +242,7 @@ export const ENTITY_ACCESS_MATRIX: {
     cells: {
       view: [PERMISSIONS.CONVERSATIONS_READ],
       change: [PERMISSIONS.CONVERSATIONS_WRITE],
+      operate: [PERMISSIONS.LLM_ASSIST_DRAFT],
     },
   },
   {
