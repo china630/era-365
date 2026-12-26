@@ -8,7 +8,7 @@ The numbers below are the contract. A page that misses one is a failure unless `
 
 | Constant | Value |
 |---|---|
-| Header, left to right | status, plan, language, bell, organization, profile |
+| Header, left to right | status, plan, language, support, bell, organization, profile |
 | Page title | 20px / 600 / `#34495E` / line-height 28px, top at y=80, including Finance |
 | Satellite home | every industry satellite, hotel and bank included, serves a summary home at `/` inside this shell |
 | Finance super-admin | `/admin/data` uses this shell; extra navigation is visible only to a super-admin |

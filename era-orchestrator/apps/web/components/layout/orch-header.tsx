@@ -7,6 +7,8 @@ import { bakuTimeLabel } from "@era/satellite-kit/time";
 import {
   EraAppHeader,
   HeaderProfileMenu,
+  SupportChatWidget,
+  resolveSupportApiBase,
   type HeaderProfileMenuItem,
 } from "@era/satellite-kit/ui";
 import { OrchLanguageSwitcher } from "../locale/orch-language-switcher";
@@ -156,6 +158,15 @@ export function OrchHeader({
         ) : undefined
       }
       locale={ready && token ? <OrchLanguageSwitcher /> : undefined}
+      support={
+        signedIn ? (
+          <SupportChatWidget
+            apiBase={resolveSupportApiBase()}
+            accessToken={token}
+            satellite="orchestrator-web"
+          />
+        ) : undefined
+      }
       notifications={
         signedIn ? (
           <div className="shrink-0">

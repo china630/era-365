@@ -8,6 +8,8 @@ import {
   HeaderOrganization,
   HeaderProfileMenu,
   SatelliteNotificationBell,
+  SupportChatWidget,
+  type SupportChatWidgetProps,
 } from "@era/satellite-kit/ui";
 import { OrchLanguageSwitcher } from "../locale/orch-language-switcher";
 import type { OrchUser } from "@/lib/auth-context";
@@ -71,6 +73,7 @@ export function PlatformHeader({
   token,
   user,
   onLogout,
+  supportChat,
 }: {
   onToggleMobileNav: () => void;
   mobileNavOpen: boolean;
@@ -79,6 +82,7 @@ export function PlatformHeader({
   token: string | null;
   user: OrchUser | null;
   onLogout: () => void | Promise<void>;
+  supportChat?: SupportChatWidgetProps;
 }) {
   const t = useTranslations("nav");
   const tHeader = useTranslations("header");
@@ -121,6 +125,7 @@ export function PlatformHeader({
         </>
       }
       locale={<OrchLanguageSwitcher />}
+      support={supportChat ? <SupportChatWidget {...supportChat} /> : null}
       notifications={
         <SatelliteNotificationBell
           labels={{
