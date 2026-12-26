@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-26: `@era/ai-guardrails` library (PLAT-AI-GUARD-01 / AC-PLAT-AI-GUARD) landed in PR #219 — HEADLESS package + unit negatives only. Support/CRM integration stays future PR #3 / #6–#7. AC-PLAT-AI-GUARD 🟡 out of BE rollup (not Scaffold ✅). Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-21: org membership deactivation is API/SCREEN on `/settings/team`. AC-CP-TEAM-ACCESS stays 🟡 out of BE rollup (not Scaffold ✅). Restore, invite, and access approval reject OWNER and roles cloned from OWNER. Buyer-portal admin JWT requires an active membership. AC-CP-WF is not reopened. Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-11: omnichannel support is API/SCREEN. AC-CP-SUPPORT stays 🟡 out of BE rollup (not Scaffold ✅). Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-10: managed secrets are read inside the caller, and each Nest process loads the snapshot before `NestFactory.create`. AC-CP-SECRETS stays 🟡 out of BE rollup (not Scaffold ✅). No new screen. Rollup stays Gate ✅ · BE 🟡 · UI 🟡 · Demo 🟡 · Pilot [ ]. `platform.yaml` untouched.  
@@ -61,5 +62,6 @@ Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code
 | S-SITE | Public marketing site (CP-SITE-01/02/03 / AC-CP-SITE) | [~] | 2026-12-21 — Stage 1 catalog 13×20 + locale llms; CP-SITE-03 pSEO `site_pseo_pages`, Super Admin `/pseo`, wave-1 ~276 pages. AC 🟡 out of BE rollup; COVERAGE API; UI SCREEN; UAT open; **not** gate/sell/`ga`; `era-readiness-matrix` N/A |
 | S-SECRETS | Encrypted store for nine platform secrets (CP-SECRETS-01) | [~] | 2026-12-10 — table + SuperAdmin `/settings/secrets` (name, source, date; no value). Production ignores env. pg reader is server-only. AC-CP-SECRETS 🟡 out of BE rollup. Not Scaffold ✅, not SHIPPED, not Pilot. Gate/sell/`platform.yaml` unchanged |
 | S-SUPPORT | Omnichannel AI support (CP-SUPPORT-01 / AC-CP-SUPPORT) | [~] | 2026-12-11 — in-app launcher in 13 shells, `platform-web` `/support`, tracker, hourly report. WhatsApp/Telegram send stays mock. AC 🟡 out of BE rollup. COVERAGE API. UI SCREEN. UAT open. Not Scaffold ✅, not SHIPPED, not Pilot. Gate/sell/`platform.yaml` unchanged |
+| S-AI-GUARD | Shared AI guardrails package (PLAT-AI-GUARD-01 / AC-PLAT-AI-GUARD) | [~] | 2026-12-26 — PR #219 `packages/ai-guardrails` five layers + `pre-merge-audit.spec.ts`. Orchestrator `shadow` + CRM `llm_assist` wiring deferred. AC 🟡 out of BE rollup. HEADLESS. Not Scaffold ✅, not SHIPPED, not Pilot. Gate/sell/`platform.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
