@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + web BFF (`fin-bff-session` jest, `auth-staff-login` jest) | Y `/login` (`StaffLoginForm`) + `/sso/callback` | — | Y local login + launcher SSO | — | API | BFF strips JWT/CP tokens from JSON; `/cp` proxy httpOnly `era_finance_cp_*`; cp-handoff retired; multi-org UAT-SMOKE open |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + web BFF `POST /api/auth/sso/exchange` + `/cp` proxy refresh (`fin-bff-session` 6 tests; `auth-staff-login` incl. `sessionVersion` refresh) | Y `/login` (`StaffLoginForm`) + `/sso/callback` | — | Y local login + launcher SSO | — | API | Migration `session_version` only on `users`; BFF reads upstream `Set-Cookie` (no JWT in JSON); launcher SSO mints `era_finance_cp_*` via orch S2S; `sessionVersion` on refresh; cp-handoff open-redirect blocked; multi-org UAT-SMOKE open |
 
 ## Finance ↔ clinic (`CLI-*`)
 
