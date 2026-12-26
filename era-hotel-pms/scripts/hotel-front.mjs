@@ -5,15 +5,14 @@
  * Nest listens on 13201. Next listens on 23201. The container publishes 3201.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.HOTEL_NEST_URL ?? "http://127.0.0.1:13201";
 const nextOrigin = process.env.HOTEL_NEXT_URL ?? "http://127.0.0.1:23201";
 const port = Number(process.env.HOTEL_FRONT_PORT ?? 3220);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

@@ -64,6 +64,30 @@ export async function listOrchestratorMemberships(
   return membershipListSchema.parse(json);
 }
 
+export async function resolveOrchestratorStaffUserIdByEmail(
+  opts: OrchestratorStaffAuthClientOptions,
+  email: string,
+): Promise<{ userId: string; sessionVersion: number }> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/resolve-staff-email`,
+    {
+      method: "POST",
+      headers: bearerHeaders(opts.serviceToken),
+      body: JSON.stringify({ email }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`resolve-staff-email failed (${res.status})`);
+  }
+  const json = (await res.json()) as { id?: string; sessionVersion?: number };
+  if (!json.id) throw new Error("resolve-staff-email missing id");
+  return {
+    userId: json.id,
+    sessionVersion: json.sessionVersion ?? 0,
+  };
+}
+
 export async function switchOrchestratorOrganization(
   opts: OrchestratorStaffAuthClientOptions & {
     accessToken: string;

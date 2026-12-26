@@ -1,4 +1,10 @@
-import { authCookieName, authenticateIndustryStaffLogin, jsonLoginHostBinding, satelliteRuntimeConfig, signSatelliteSession } from "@era/satellite-kit";
+import {
+  authenticateUnifiedIndustryStaffLogin,
+  finishUnifiedStaffLoginCookies,
+  jsonLoginHostBinding,
+  satelliteRuntimeConfig,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
@@ -25,10 +31,11 @@ export function register(http: { get: Function; post: Function; put: Function; p
       };
 
   
-    const auth = await authenticateIndustryStaffLogin({
+    const auth = await authenticateUnifiedIndustryStaffLogin({
       request,
       prisma,
       isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      satelliteKey: SAT_STAFF_SERVICE,
     });
     if (!auth.ok) {
       return sendJson(httpRes, { error: auth.error }, auth.status);
@@ -50,34 +57,33 @@ export function register(http: { get: Function; post: Function; put: Function; p
       isOwner,
     });
 
-    const token = await signSatelliteSession({
-      sub: user.id,
-      login: user.login,
-      email: user.email ?? undefined,
-      role: user.role.code,
-      fullName: user.fullName,
-      organizationId,
-      isOwner,
-      permissions,
-    });
     const res = jsonOk({
       user: {
-        id: user.id,
+        id: auth.orchestratorUserId,
         login: user.login,
         fullName: user.fullName,
         role: user.role.code,
         organizationId,
         permissions,
       },
-      token,
     });
-    res.cookies.set(authCookieName(), token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8,
+    const publicBody = await finishUnifiedStaffLoginCookies({
+      res: httpRes,
+      service: SAT_STAFF_SERVICE,
+      orchestratorUserId: auth.orchestratorUserId,
+      sessionVersion: auth.sessionVersion,
+      session: {
+        login: user.login,
+        email: user.email ?? undefined,
+        role: user.role.code,
+        fullName: user.fullName,
+        organizationId,
+        isOwner,
+        permissions,
+      },
+      jsonBody: res.body as Record<string, unknown>,
     });
-    return sendWebResponse(httpRes, res);
+    return sendJson(httpRes, publicBody, res.status);
   
         });
       });

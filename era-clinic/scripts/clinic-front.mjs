@@ -5,15 +5,14 @@
  * Nest listens on 13203. Next listens on 23203. The container publishes 3203.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.CLINIC_NEST_URL ?? "http://127.0.0.1:13203";
 const nextOrigin = process.env.CLINIC_NEXT_URL ?? "http://127.0.0.1:23203";
 const port = Number(process.env.CLINIC_FRONT_PORT ?? 3222);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

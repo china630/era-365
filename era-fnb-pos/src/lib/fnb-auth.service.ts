@@ -1,9 +1,10 @@
 import {
-  authenticateIndustryStaffLogin,
+  authenticateUnifiedIndustryStaffLogin,
   executeSatelliteSsoExchange,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemFnbRoles, resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import type { FnbEdition } from "@/lib/auth/permissions";
@@ -12,11 +13,12 @@ export async function authenticateFnbStaffLogin(input: {
   headers: { get(name: string): string | null };
   body: unknown;
 }) {
-  return authenticateIndustryStaffLogin({
+  return authenticateUnifiedIndustryStaffLogin({
     headers: input.headers,
     body: input.body,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+    satelliteKey: SAT_STAFF_SERVICE,
   });
 }
 
@@ -27,18 +29,18 @@ export async function ensureFnbSystemRoles(
   await ensureSystemFnbRoles(prisma, organizationId, edition);
 }
 
-export function findUserWithRoleById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export function findUserWithRoleById(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+    },
     include: { role: true },
   });
 }
 
-export function findUserWithRoleBySub(sub: string) {
-  return prisma.user.findFirst({
-    where: { id: sub },
-    include: { role: true },
-  });
+export function findUserWithRoleBySub(sub: string, organizationId: string) {
+  return findUserWithRoleById(sub, organizationId);
 }
 
 export function touchUserLastLogin(userId: string) {

@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cachedSecret } from "../secrets/read";
+import { resolveStaffSessionAccessCookieName } from "./satellite-staff-cookie-names";
 
 export type SatelliteSessionPayload = {
   sub: string;
@@ -38,7 +39,7 @@ function sessionKey(): Uint8Array {
 }
 
 export function authCookieName(): string {
-  return process.env.AUTH_COOKIE_NAME ?? "era_session";
+  return resolveStaffSessionAccessCookieName();
 }
 
 export async function signSatelliteSession(
@@ -76,6 +77,9 @@ export async function verifySatelliteSession(
   token: string,
 ): Promise<SatelliteSessionPayload> {
   const { payload } = await jwtVerify(token, sessionKey());
+  if (payload.typ === "refresh") {
+    throw new Error("Refresh token cannot be used as access token");
+  }
   const sub = payload.sub;
   if (!sub || typeof sub !== "string") throw new Error("Invalid token subject");
   const rolesRaw = payload.roles;

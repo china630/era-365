@@ -77,7 +77,7 @@ export class AuthMeController {
           if (fresh.length > 0 || permissions.length === 0) permissions = fresh;
         }
       } else {
-        const user = await findUserWithRoleBySub(session.sub);
+        const user = await findUserWithRoleBySub(session.sub, organizationId);
         if (user) {
           fullName = user.fullName;
           login = user.login;

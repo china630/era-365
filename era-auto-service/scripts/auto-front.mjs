@@ -4,15 +4,14 @@
  * Local front uses AUTO_FRONT_PORT (default 3208). If Docker holds 3208, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.AUTO_NEST_URL ?? "http://127.0.0.1:13208";
 const nextOrigin = process.env.AUTO_NEXT_URL ?? "http://127.0.0.1:23208";
 const port = Number(process.env.AUTO_FRONT_PORT ?? 3208);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

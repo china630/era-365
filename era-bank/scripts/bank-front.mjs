@@ -4,15 +4,14 @@
  * Local front uses BANK_FRONT_PORT (default 3210). If Docker holds 3210, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.BANK_NEST_URL ?? "http://127.0.0.1:13210";
 const nextOrigin = process.env.BANK_NEXT_URL ?? "http://127.0.0.1:23210";
 const port = Number(process.env.BANK_FRONT_PORT ?? 3210);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

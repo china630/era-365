@@ -4,6 +4,8 @@
 **Readiness:** [`Hotel-Product-Readiness-Matrix.md`](../Hotel-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Hotel-Implementation-Matrix.md`](../Hotel-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
 **e-reg queue poll (2026-12-16):** tabs reuse the funnel. In-house, not AZE, missing scan stays visible. Read-only poll inside the GMS window. Filing default 15 calendar days (Migration Code art. 21.2). OpsUI Y `/migration`. SatAdmin Y `/settings/migration`. OrgOwner and SuperAdmin —. AC-HOT-EREG stays 🟡 and out of the BE rollup. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.

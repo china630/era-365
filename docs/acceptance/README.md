@@ -11,7 +11,7 @@
 |-----------|-------------|
 | «можно показывать / пилот / продавать / Product Readiness» (любой продукт) | `*-Product-Readiness-Matrix.md` below |
 | «готовность банка / модуля banking_*» (слои Gate/BE/UI/Demo/Pilot) | [`Bank-Product-Readiness-Matrix.md`](./Bank-Product-Readiness-Matrix.md) — **Line summary** + **Modules × layers** |
-| Scaffold / AC / backend matrix | `*-Implementation-Matrix.md` |
+| Scaffold / AC / backend matrix | `*-Implementation-Matrix.md` · industry staff auth PR4: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) |
 | «полный банк / чего нет / OUT scope» | [`Bank-Capability-Inventory.md`](./Bank-Capability-Inventory.md) |
 | «BE Lite / Deep bank API» | [`Bank-BE-Roadmap.md`](./Bank-BE-Roadmap.md) |
 | «матрица готовности API / §4 / consumer / обнови READINESS» | [`docs/READINESS_MATRIX.md`](../READINESS_MATRIX.md) + skill `era-readiness-matrix` |
