@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  sessionUserFromSatelliteAccessToken,
+  sessionUserFromVerifiedSatelliteAccessToken,
   satelliteAccessExpiresAtMs,
 } from "@era/satellite-kit";
 import { readSatBffTokens, satNestApiUrl } from "@/lib/sat-bff-server";
@@ -15,7 +15,7 @@ import {
 
 export async function GET() {
   let { accessToken, refreshToken } = await readSatBffTokens();
-  let user = accessToken ? sessionUserFromSatelliteAccessToken(accessToken) : null;
+  let user = accessToken ? await sessionUserFromVerifiedSatelliteAccessToken(accessToken) : null;
   if ((!accessToken || !user) && refreshToken) {
     const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
     const upstream = await fetch(satNestApiUrl("/api/auth/refresh"), {
@@ -28,7 +28,7 @@ export async function GET() {
         SAT_STAFF_SERVICE,
       );
       accessToken = cookies.accessToken ?? null;
-      user = accessToken ? sessionUserFromSatelliteAccessToken(accessToken) : null;
+      user = accessToken ? await sessionUserFromVerifiedSatelliteAccessToken(accessToken) : null;
       if (accessToken && user) {
         const res = NextResponse.json({
           authenticated: true,

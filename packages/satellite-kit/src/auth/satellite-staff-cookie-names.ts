@@ -43,3 +43,19 @@ export function satelliteStaffClearCookieOptions(
 ): ReturnType<typeof staffSessionCookieAttributes> & { maxAge: 0 } {
   return { ...cookieOpts(0), maxAge: 0 };
 }
+
+/** Access cookie name for this process (`STAFF_SESSION_SERVICE_KEY` → `era_<service>_session`). */
+export function resolveStaffSessionAccessCookieName(): string {
+  const raw = process.env.STAFF_SESSION_SERVICE_KEY?.trim();
+  if (raw) {
+    return staffSessionCookieName(raw as StaffSessionServiceKey);
+  }
+  return process.env.AUTH_COOKIE_NAME?.trim() || "era_session";
+}
+
+/** Next.js `cookies.set` clear options (seconds-based maxAge from contracts). */
+export function satelliteStaffBffClearCookieOptions(
+  service: StaffSessionServiceKey,
+): ReturnType<typeof staffSessionCookieAttributes> & { maxAge: 0 } {
+  return satelliteStaffClearCookieOptions(service);
+}

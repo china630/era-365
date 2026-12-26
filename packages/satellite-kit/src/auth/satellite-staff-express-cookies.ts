@@ -8,6 +8,17 @@ import {
   satelliteStaffRefreshCookieOptions,
 } from "./satellite-staff-cookie-names";
 
+/** Express `res.cookie` maxAge is milliseconds; contracts use seconds. */
+function expressCookieOpts(
+  attrs: ReturnType<typeof satelliteStaffAccessCookieOptions>,
+): Record<string, unknown> {
+  const { maxAge, ...rest } = attrs;
+  return {
+    ...rest,
+    ...(maxAge != null ? { maxAge: maxAge * 1000 } : {}),
+  };
+}
+
 export function setSatelliteStaffSessionCookies(
   res: ExpressCookieResponse,
   service: StaffSessionServiceKey,
@@ -16,12 +27,12 @@ export function setSatelliteStaffSessionCookies(
   res.cookie(
     satelliteStaffAccessCookieName(service),
     tokens.accessToken,
-    satelliteStaffAccessCookieOptions(service),
+    expressCookieOpts(satelliteStaffAccessCookieOptions(service)),
   );
   res.cookie(
     satelliteStaffRefreshCookieName(service),
     tokens.refreshToken,
-    satelliteStaffRefreshCookieOptions(service),
+    expressCookieOpts(satelliteStaffRefreshCookieOptions(service)),
   );
 }
 
@@ -29,7 +40,7 @@ export function clearSatelliteStaffSessionCookies(
   res: ExpressCookieResponse,
   service: StaffSessionServiceKey,
 ): void {
-  const cleared = satelliteStaffClearCookieOptions(service);
+  const cleared = expressCookieOpts(satelliteStaffClearCookieOptions(service));
   res.clearCookie(satelliteStaffAccessCookieName(service), cleared);
   res.clearCookie(satelliteStaffRefreshCookieName(service), cleared);
 }

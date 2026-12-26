@@ -7,6 +7,7 @@ import { jwtVerify } from "jose";
 import { cachedSecret } from "../secrets/read";
 import { resolveHostBoundLoginOrganizationId } from "../tenancy/login-hostname-memory";
 import { orchWebUrl } from "../platform/orch-web-url";
+import { staffSessionCookieName, type StaffSessionServiceKey } from "@era/contracts";
 import { STAFF_ACCESS_DENIED_PATH } from "./role-forbidden";
 
 export { STAFF_ACCESS_DENIED_PATH } from "./role-forbidden";
@@ -121,7 +122,11 @@ export function eraPathnameRequestHeaders(
 }
 
 export function authCookieName(): string {
-  return process.env.AUTH_COOKIE_NAME ?? "era_session";
+  const raw = process.env.STAFF_SESSION_SERVICE_KEY?.trim();
+  if (raw) {
+    return staffSessionCookieName(raw as StaffSessionServiceKey);
+  }
+  return process.env.AUTH_COOKIE_NAME?.trim() || "era_session";
 }
 
 function jwtSecret(): Uint8Array {

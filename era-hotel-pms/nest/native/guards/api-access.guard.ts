@@ -1,8 +1,10 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
+import { authCookieName } from "@era/satellite-kit";
+import "@/lib/sat-bff-config";
 import { hotelAuthKind, type HotelAuthKind } from "../public-api.manifest";
 
-const STAFF_COOKIE = process.env.AUTH_COOKIE_NAME ?? "era_session";
+const STAFF_COOKIE = authCookieName();
 const AGENCY_COOKIE = "era_agency_session";
 
 function header(req: Request, name: string): string {

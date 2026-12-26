@@ -14,6 +14,7 @@ import {
 } from "../auth/satellite-staff-refresh";
 import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
 import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
+import { readCookieHeader } from "./satellite-nest";
 
 export type StaffRefreshUserRow = {
   id: string;
@@ -24,7 +25,25 @@ export type StaffRefreshUserRow = {
 
 type RefreshRequest = {
   cookies?: Record<string, string | undefined>;
+  headers?: { cookie?: string | null | undefined };
 };
+
+function refreshTokenFromRequest(
+  req: RefreshRequest,
+  cookieName: string,
+): string | undefined {
+  const fromBag = req.cookies?.[cookieName];
+  if (fromBag) return fromBag;
+  const header =
+    req.headers?.cookie ??
+    (req as { headers?: { get?: (name: string) => string | null } }).headers?.get?.(
+      "cookie",
+    );
+  if (typeof header === "string" && header.length > 0) {
+    return readCookieHeader(header)[cookieName];
+  }
+  return undefined;
+}
 
 export async function handleSatelliteStaffRefreshRequest(input: {
   req: RefreshRequest;
@@ -33,8 +52,7 @@ export async function handleSatelliteStaffRefreshRequest(input: {
   loadUserForRefresh: (sub: string, organizationId: string | null) => Promise<StaffRefreshUserRow | null>;
 }): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; status: number; body: Record<string, unknown> }> {
   const cookieName = satelliteStaffRefreshCookieName(input.service);
-  const token =
-    (input.req.cookies?.[cookieName] as string | undefined) ?? undefined;
+  const token = refreshTokenFromRequest(input.req, cookieName);
   if (!token) {
     return { ok: false, status: 401, body: { error: "Missing refresh token" } };
   }

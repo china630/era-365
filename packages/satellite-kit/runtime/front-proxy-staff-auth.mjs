@@ -5,9 +5,7 @@ const STAFF_BFF_EXACT = new Set([
   "/api/auth/logout",
   "/api/auth/refresh",
   "/api/auth/session",
-  "/api/auth/me",
   "/api/auth/sso/exchange",
-  "/api/auth/switch-organization",
 ]);
 
 const NEST_AUTH_PREFIX_DENY = [

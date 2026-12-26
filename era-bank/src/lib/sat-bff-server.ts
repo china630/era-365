@@ -8,7 +8,7 @@ import { SAT_STAFF_SERVICE } from "./sat-bff-config";
 export const SATELLITE_NEST_URL =
   process.env.SATELLITE_NEST_URL ??
   process.env.BANK_NEST_URL ??
-  "http://127.0.0.1:13211";
+  "http://127.0.0.1:13210";
 
 export function satNestApiUrl(apiPath: string): string {
   const base = SATELLITE_NEST_URL.replace(/\/$/, "");

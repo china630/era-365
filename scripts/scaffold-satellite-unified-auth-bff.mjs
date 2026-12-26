@@ -13,12 +13,12 @@ const SATELLITES = [
   { dir: "era-hotel-pms", service: "industry_hotel_pms", nestEnv: "HOTEL_NEST_URL", defaultNest: "http://127.0.0.1:13201" },
   { dir: "era-fnb-pos", service: "industry_fnb_pos", nestEnv: "FNB_NEST_URL", defaultNest: "http://127.0.0.1:13202" },
   { dir: "era-retail-pos", service: "industry_retail", nestEnv: "RETAIL_NEST_URL", defaultNest: "http://127.0.0.1:13204" },
-  { dir: "era-logistics", service: "industry_logistics", nestEnv: "LOGISTICS_NEST_URL", defaultNest: "http://127.0.0.1:13206" },
-  { dir: "era-construction", service: "industry_construction", nestEnv: "CONSTRUCTION_NEST_URL", defaultNest: "http://127.0.0.1:13207" },
-  { dir: "era-crm", service: "industry_crm", nestEnv: "CRM_NEST_URL", defaultNest: "http://127.0.0.1:13208" },
-  { dir: "era-auto-service", service: "industry_auto_service", nestEnv: "AUTO_NEST_URL", defaultNest: "http://127.0.0.1:13210" },
+  { dir: "era-logistics", service: "industry_logistics", nestEnv: "LOGISTICS_NEST_URL", defaultNest: "http://127.0.0.1:13205" },
+  { dir: "era-construction", service: "industry_construction", nestEnv: "CONSTRUCTION_NEST_URL", defaultNest: "http://127.0.0.1:13206" },
+  { dir: "era-crm", service: "industry_crm", nestEnv: "CRM_NEST_URL", defaultNest: "http://127.0.0.1:13207" },
+  { dir: "era-auto-service", service: "industry_auto_service", nestEnv: "AUTO_NEST_URL", defaultNest: "http://127.0.0.1:13208" },
   { dir: "era-wholesale", service: "industry_wholesale", nestEnv: "WHOLESALE_NEST_URL", defaultNest: "http://127.0.0.1:13209" },
-  { dir: "era-bank", service: "industry_banking", nestEnv: "BANK_NEST_URL", defaultNest: "http://127.0.0.1:13211" },
+  { dir: "era-bank", service: "industry_banking", nestEnv: "BANK_NEST_URL", defaultNest: "http://127.0.0.1:13210" },
 ];
 
 const targets = process.argv.slice(2).length
@@ -37,6 +37,10 @@ function libSatBffConfig(service) {
   return `import type { StaffSessionServiceKey } from "@era/contracts";
 
 export const SAT_STAFF_SERVICE: StaffSessionServiceKey = "${service}";
+
+if (!process.env.STAFF_SESSION_SERVICE_KEY) {
+  process.env.STAFF_SESSION_SERVICE_KEY = SAT_STAFF_SERVICE;
+}
 `;
 }
 
@@ -159,8 +163,8 @@ function routeLogout() {
 import {
   satelliteStaffAccessCookieName,
   satelliteStaffRefreshCookieName,
+  satelliteStaffBffClearCookieOptions,
 } from "@era/satellite-kit";
-import { cookies } from "next/headers";
 import { SAT_STAFF_SERVICE } from "../../../lib/sat-bff-config";
 import { satNestApiUrl, readSatBffTokens } from "../../../lib/sat-bff-server";
 
@@ -175,12 +179,11 @@ export async function POST() {
     }).catch(() => undefined);
   }
   const res = NextResponse.json({ ok: true });
-  const jar = await cookies();
-  const cleared = { maxAge: 0 };
+  const clearOpts = satelliteStaffBffClearCookieOptions(SAT_STAFF_SERVICE);
   const access = satelliteStaffAccessCookieName(SAT_STAFF_SERVICE);
   const refresh = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
-  res.cookies.set(access, "", { ...cleared, httpOnly: true, path: "/" });
-  res.cookies.set(refresh, "", { ...cleared, httpOnly: true, path: "/" });
+  res.cookies.set(access, "", clearOpts);
+  res.cookies.set(refresh, "", clearOpts);
   return res;
 }
 `;
@@ -242,7 +245,7 @@ export async function POST() {
 function routeSession() {
   return `import { NextResponse } from "next/server";
 import {
-  sessionUserFromSatelliteAccessToken,
+  sessionUserFromVerifiedSatelliteAccessToken,
   satelliteAccessExpiresAtMs,
 } from "@era/satellite-kit";
 import { readSatBffTokens, satNestApiUrl } from "../../../lib/sat-bff-server";
@@ -257,7 +260,7 @@ import {
 
 export async function GET() {
   let { accessToken, refreshToken } = await readSatBffTokens();
-  let user = accessToken ? sessionUserFromSatelliteAccessToken(accessToken) : null;
+  let user = accessToken ? await sessionUserFromVerifiedSatelliteAccessToken(accessToken) : null;
   if ((!accessToken || !user) && refreshToken) {
     const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
     const upstream = await fetch(satNestApiUrl("/api/auth/refresh"), {
@@ -270,7 +273,7 @@ export async function GET() {
         SAT_STAFF_SERVICE,
       );
       accessToken = cookies.accessToken ?? null;
-      user = accessToken ? sessionUserFromSatelliteAccessToken(accessToken) : null;
+      user = accessToken ? await sessionUserFromVerifiedSatelliteAccessToken(accessToken) : null;
       if (accessToken && user) {
         const res = NextResponse.json({
           authenticated: true,

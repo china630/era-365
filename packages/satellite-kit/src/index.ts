@@ -199,14 +199,18 @@ export {
   satelliteStaffAccessCookieOptions,
   satelliteStaffRefreshCookieOptions,
   satelliteStaffClearCookieOptions,
+  resolveStaffSessionAccessCookieName,
+  satelliteStaffBffClearCookieOptions,
 } from "./auth/satellite-staff-cookie-names";
 export { stripSatelliteStaffTokensFromBody } from "./auth/strip-satellite-staff-tokens";
 export {
   decodeSatelliteStaffJwtPayload,
   sessionUserFromSatelliteAccessToken,
+  sessionUserFromVerifiedSatelliteAccessToken,
   satelliteAccessExpiresAtMs,
   assertSafeStaffAuthRedirectPath,
 } from "./auth/satellite-staff-jwt-decode";
+export { prismaStaffUserSubOrControlPlane } from "./auth/prisma-staff-sub-where";
 export {
   signSatelliteRefreshToken,
   verifySatelliteRefreshToken,

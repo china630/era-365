@@ -41,9 +41,12 @@ export async function ensureHotelRolesForOrganization(organizationId: string) {
   await ensureSystemHotelRoles(prisma, organizationId);
 }
 
-export async function loadUserWithRole(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export async function loadUserWithRole(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+    },
     include: { role: true },
   });
 }

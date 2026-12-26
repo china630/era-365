@@ -1,4 +1,5 @@
 export const runtime = "nodejs";
+import "@/lib/sat-bff-config";
 import { NextResponse } from 'next/server';
 import {
   agencyAuthCookieName,

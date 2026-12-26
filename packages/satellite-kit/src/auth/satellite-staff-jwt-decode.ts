@@ -1,3 +1,5 @@
+import { verifySatelliteSession } from "./session";
+
 export function decodeSatelliteStaffJwtPayload(
   token: string,
 ): Record<string, unknown> | null {
@@ -11,6 +13,35 @@ export function decodeSatelliteStaffJwtPayload(
     return payload && typeof payload === "object"
       ? (payload as Record<string, unknown>)
       : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function sessionUserFromVerifiedSatelliteAccessToken(
+  accessToken: string,
+): Promise<{
+  id: string;
+  email: string;
+  organizationId: string | null;
+  role: string | null;
+  login: string | null;
+  fullName: string | null;
+  isOwner: boolean;
+  permissions: string[];
+} | null> {
+  try {
+    const payload = await verifySatelliteSession(accessToken);
+    return {
+      id: payload.sub,
+      email: payload.email ?? "",
+      organizationId: payload.organizationId ?? null,
+      role: payload.role ?? null,
+      login: payload.login ?? null,
+      fullName: payload.fullName ?? null,
+      isOwner: payload.isOwner === true,
+      permissions: payload.permissions ?? [],
+    };
   } catch {
     return null;
   }

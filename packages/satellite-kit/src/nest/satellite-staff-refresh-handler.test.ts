@@ -1,0 +1,58 @@
+import { describe, it, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import {
+  signSatelliteRefreshToken,
+} from "../auth/satellite-staff-refresh";
+import { satelliteStaffRefreshCookieName } from "../auth/satellite-staff-cookie-names";
+import { handleSatelliteStaffRefreshRequest } from "./satellite-staff-refresh-handler";
+
+describe("handleSatelliteStaffRefreshRequest", () => {
+  const service = "industry_crm" as const;
+  const prevSecret = process.env.AUTH_JWT_SECRET;
+
+  beforeEach(() => {
+    process.env.AUTH_JWT_SECRET = "test-jwt-secret-32chars-min!!";
+  });
+
+  afterEach(() => {
+    if (prevSecret === undefined) delete process.env.AUTH_JWT_SECRET;
+    else process.env.AUTH_JWT_SECRET = prevSecret;
+  });
+
+  it("reads refresh token from Cookie header when req.cookies is missing", async () => {
+    const refresh = await signSatelliteRefreshToken({
+      sub: "orch-user-id",
+      organizationId: "org-1",
+      sessionVersion: 2,
+    });
+    const name = satelliteStaffRefreshCookieName(service);
+    const cookiesSet: string[] = [];
+    const res = {
+      cookie(n: string) {
+        cookiesSet.push(n);
+      },
+      clearCookie() {},
+    };
+    const result = await handleSatelliteStaffRefreshRequest({
+      service,
+      res,
+      req: {
+        headers: { cookie: `${name}=${refresh}` },
+      },
+      loadUserForRefresh: async () => ({
+        id: "local-cuid",
+        active: true,
+        sessionVersion: 2,
+        sessionPayload: {
+          sub: "orch-user-id",
+          login: "u",
+          role: "ADMIN",
+          fullName: "U",
+          organizationId: "org-1",
+        },
+      }),
+    });
+    assert.equal(result.ok, true);
+    assert.ok(cookiesSet.length >= 1);
+  });
+});

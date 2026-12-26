@@ -40,4 +40,13 @@ describe("front-proxy-staff-auth", () => {
       false,
     );
   });
+
+  it("keeps /api/auth/me and switch-organization on Nest", () => {
+    assert.equal(isSatelliteStaffAuthBffPath("/api/auth/me"), false);
+    assert.equal(isSatelliteStaffAuthBffPath("/api/auth/switch-organization"), false);
+    assert.equal(
+      satelliteFrontOriginForPath("/api/auth/me", "http://next", "http://nest"),
+      "http://nest",
+    );
+  });
 });

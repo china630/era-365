@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseSatelliteStaffCookiesFromUpstreamHeaders } from "@era/satellite-kit";
-import { SAT_STAFF_SERVICE } from "../../../lib/sat-bff-config";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import {
   satelliteStaffAccessCookieOptions,
   satelliteStaffRefreshCookieOptions,
@@ -8,7 +8,7 @@ import {
   satelliteStaffRefreshCookieName,
   sessionUserFromSatelliteAccessToken,
 } from "@era/satellite-kit";
-import { satNestApiUrl } from "../../../lib/sat-bff-server";
+import { satNestApiUrl } from "@/lib/sat-bff-server";
 
 export async function POST(req: NextRequest) {
   let body: unknown;

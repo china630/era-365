@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import {
   satelliteStaffAccessCookieName,
   satelliteStaffRefreshCookieName,
+  satelliteStaffBffClearCookieOptions,
 } from "@era/satellite-kit";
-import { cookies } from "next/headers";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { satNestApiUrl, readSatBffTokens } from "@/lib/sat-bff-server";
 
@@ -18,11 +18,10 @@ export async function POST() {
     }).catch(() => undefined);
   }
   const res = NextResponse.json({ ok: true });
-  const jar = await cookies();
-  const cleared = { maxAge: 0 };
+    const clearOpts = satelliteStaffBffClearCookieOptions(SAT_STAFF_SERVICE);
   const access = satelliteStaffAccessCookieName(SAT_STAFF_SERVICE);
   const refresh = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
-  res.cookies.set(access, "", { ...cleared, httpOnly: true, path: "/" });
-  res.cookies.set(refresh, "", { ...cleared, httpOnly: true, path: "/" });
+  res.cookies.set(access, "", clearOpts);
+  res.cookies.set(refresh, "", clearOpts);
   return res;
 }
