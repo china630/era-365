@@ -11,35 +11,39 @@ import {
 } from "../../../../lib/fin-bff-cookies";
 import { sessionUserFromAccessToken } from "../../../../lib/fin-bff-jwt";
 import { finApiUrl } from "../../../../lib/fin-bff-server";
+import { parseFinStaffCookiesFromUpstreamHeaders } from "../../../../lib/fin-bff-upstream-cookies";
 
 type LoginUpstream = {
-  accessToken?: string;
-  refreshToken?: string;
-  cpAccessToken?: string;
-  cpRefreshToken?: string;
   user?: Record<string, unknown>;
   organizations?: unknown;
   access?: unknown;
   expiresAt?: string;
 };
 
-function applyLoginCookies(res: NextResponse, data: LoginUpstream): void {
-  if (!data.accessToken) return;
-  res.cookies.set(FIN_ACCESS_COOKIE, data.accessToken, finAccessCookieOptions());
-  if (data.refreshToken) {
-    res.cookies.set(FIN_REFRESH_COOKIE, data.refreshToken, finRefreshCookieOptions());
+function applyLoginCookies(
+  res: NextResponse,
+  tokens: {
+    accessToken: string;
+    refreshToken?: string;
+    cpAccessToken?: string;
+    cpRefreshToken?: string;
+  },
+): void {
+  res.cookies.set(FIN_ACCESS_COOKIE, tokens.accessToken, finAccessCookieOptions());
+  if (tokens.refreshToken) {
+    res.cookies.set(FIN_REFRESH_COOKIE, tokens.refreshToken, finRefreshCookieOptions());
   }
-  if (data.cpAccessToken) {
+  if (tokens.cpAccessToken) {
     res.cookies.set(
       FIN_CP_ACCESS_COOKIE,
-      data.cpAccessToken,
+      tokens.cpAccessToken,
       finCpAccessCookieOptions(),
     );
   }
-  if (data.cpRefreshToken) {
+  if (tokens.cpRefreshToken) {
     res.cookies.set(
       FIN_CP_REFRESH_COOKIE,
-      data.cpRefreshToken,
+      tokens.cpRefreshToken,
       finCpRefreshCookieOptions(),
     );
   }
@@ -75,11 +79,12 @@ export async function POST(req: NextRequest) {
     });
   }
   const data = JSON.parse(text) as LoginUpstream;
-  if (!data.accessToken) {
+  const cookies = parseFinStaffCookiesFromUpstreamHeaders(upstream.headers);
+  if (!cookies.accessToken) {
     return NextResponse.json({ error: "No access token" }, { status: 502 });
   }
 
-  const jwtUser = sessionUserFromAccessToken(data.accessToken);
+  const jwtUser = sessionUserFromAccessToken(cookies.accessToken);
   const user =
     jwtUser ??
     (data.user && typeof data.user === "object"
@@ -100,21 +105,18 @@ export async function POST(req: NextRequest) {
         }
       : null);
 
-  const {
-    accessToken: _a,
-    refreshToken: _r,
-    cpAccessToken: _cpa,
-    cpRefreshToken: _cpr,
-    ...publicBody
-  } = data;
-
   const res = NextResponse.json({
     authenticated: true,
     user,
-    organizations: publicBody.organizations ?? [],
-    access: publicBody.access ?? null,
-    expiresAt: publicBody.expiresAt ?? null,
+    organizations: data.organizations ?? [],
+    access: data.access ?? null,
+    expiresAt: data.expiresAt ?? null,
   });
-  applyLoginCookies(res, data);
+  applyLoginCookies(res, {
+    accessToken: cookies.accessToken,
+    refreshToken: cookies.refreshToken,
+    cpAccessToken: cookies.cpAccessToken,
+    cpRefreshToken: cookies.cpRefreshToken,
+  });
   return res;
 }

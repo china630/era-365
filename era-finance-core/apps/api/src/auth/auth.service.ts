@@ -30,6 +30,7 @@ import {
   resolveVerifiedSsoFinanceRole,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
+import { ZodError } from "zod";
 import * as bcrypt from "bcrypt";
 import type { Response } from "express";
 import { OrgStructureService } from "../hr/org-structure.service";
@@ -1004,7 +1005,15 @@ export class AuthService {
   }
 
   async exchangeStaffSso(raw: Record<string, unknown>) {
-    const body = ssoExchangeBodySchema.parse(raw);
+    let body;
+    try {
+      body = ssoExchangeBodySchema.parse(raw);
+    } catch (err) {
+      if (err instanceof ZodError) {
+        throw new BadRequestException("Invalid SSO exchange body");
+      }
+      throw err;
+    }
     const expiresAtSec =
       body.expiresAt > 1e12
         ? Math.floor(body.expiresAt / 1000)
@@ -1042,7 +1051,7 @@ export class AuthService {
       role,
     );
   const permissions = defaultPermissionsForCpRole(String(role));
-    return this.buildStaffSessionResponse({
+    const sessionOut = await this.buildStaffSessionResponse({
       userId: user.id,
       organizationId: body.organizationId,
       role,
@@ -1050,6 +1059,19 @@ export class AuthService {
       permissions,
       isOwner: role === UserRole.OWNER,
     });
+    const cpTokens = await this.controlPlane.mintStaffCpSessionTokens(
+      user.id,
+      body.organizationId,
+    );
+    return {
+      ...sessionOut,
+      ...(cpTokens
+        ? {
+            cpAccessToken: cpTokens.accessToken,
+            cpRefreshToken: cpTokens.refreshToken,
+          }
+        : {}),
+    };
   }
 
   private async buildStaffSessionResponse(input: {
@@ -1098,6 +1120,7 @@ export class AuthService {
       sub: string;
       typ?: string;
       organizationId?: string | null;
+      sessionVersion?: number;
     };
     try {
       payload = await this.jwt.verifyAsync(refreshToken, {
@@ -1115,6 +1138,11 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException("User not found");
     }
+    const liveVersion = user.sessionVersion ?? 0;
+    const tokenVersion = payload.sessionVersion ?? 0;
+    if (liveVersion !== tokenVersion) {
+      throw new UnauthorizedException("Session revoked");
+    }
 
     const orgIdFromPayload = payload.organizationId;
 
@@ -1130,7 +1158,11 @@ export class AuthService {
       if (!m) {
         throw new UnauthorizedException("Organization access revoked");
       }
-      const tokens = await this.signTokenPair(user.id, orgIdFromPayload);
+      const tokens = await this.signTokenPair(
+        user.id,
+        orgIdFromPayload,
+        liveVersion,
+      );
       const orgs = await this.listOrganizationsForUser(user.id);
       return {
         ...tokens,
@@ -1144,7 +1176,11 @@ export class AuthService {
       orderBy: { joinedAt: "asc" },
     });
     if (first) {
-      const tokens = await this.signTokenPair(user.id, first.organizationId);
+      const tokens = await this.signTokenPair(
+        user.id,
+        first.organizationId,
+        liveVersion,
+      );
       const orgs = await this.listOrganizationsForUser(user.id);
       return {
         ...tokens,
@@ -1153,7 +1189,7 @@ export class AuthService {
       };
     }
 
-    const tokens = await this.signTokenPairWithoutOrg(user.id);
+    const tokens = await this.signTokenPairWithoutOrg(user.id, liveVersion);
     const orgs = await this.listOrganizationsForUser(user.id);
     return {
       ...tokens,

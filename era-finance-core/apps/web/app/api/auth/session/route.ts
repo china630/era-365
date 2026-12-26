@@ -11,7 +11,8 @@ import { readFinBffTokens } from "../../../../lib/fin-bff-server";
 
 export async function GET() {
   let { accessToken, refreshToken } = await readFinBffTokens();
-  if (!accessToken && refreshToken) {
+  const accessUser = accessToken ? sessionUserFromAccessToken(accessToken) : null;
+  if ((!accessToken || !accessUser) && refreshToken) {
     const rotated = await refreshFinanceTokensFromCookies();
     if (rotated.ok) {
       accessToken = rotated.accessToken;
@@ -20,7 +21,7 @@ export async function GET() {
       return res;
     }
   }
-  if (!accessToken) {
+  if (!accessToken || !accessUser) {
     return NextResponse.json({
       authenticated: false,
       user: null,

@@ -61,6 +61,32 @@ function fakeRefreshJwt(sessionVersion = 1): string {
   return `hdr.${b64urlJson(payload)}.sig`;
 }
 
+function upstreamAuthHeaders(tokens: {
+  accessToken: string;
+  refreshToken?: string;
+  cpAccessToken?: string;
+  cpRefreshToken?: string;
+}): Headers {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  headers.append(
+    "set-cookie",
+    `${FIN_ACCESS_COOKIE}=${tokens.accessToken}; Path=/; HttpOnly`,
+  );
+  if (tokens.refreshToken) {
+    headers.append(
+      "set-cookie",
+      `${FIN_REFRESH_COOKIE}=${tokens.refreshToken}; Path=/; HttpOnly`,
+    );
+  }
+  if (tokens.cpAccessToken) {
+    headers.append(
+      "set-cookie",
+      `${FIN_CP_ACCESS_COOKIE}=${tokens.cpAccessToken}; Path=/; HttpOnly`,
+    );
+  }
+  return headers;
+}
+
 beforeEach(() => {
   process.env.FINANCE_API_URL = UPSTREAM;
   process.env.CONTROL_PLANE_URL = CP_UPSTREAM;
@@ -78,14 +104,18 @@ describe("finance BFF session", () => {
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          accessToken: access,
-          refreshToken: refresh,
-          cpAccessToken: cpAccess,
-          cpRefreshToken: cpRefresh,
           user: { id: "user-1", email: "u@example.com" },
           organizations: [],
         }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
+        {
+          status: 200,
+          headers: upstreamAuthHeaders({
+            accessToken: access,
+            refreshToken: refresh,
+            cpAccessToken: cpAccess,
+            cpRefreshToken: cpRefresh,
+          }),
+        },
       ),
     );
 
@@ -112,6 +142,22 @@ describe("finance BFF session", () => {
     expect(refreshCookie?.value).toBe(refresh);
     expect(refreshCookie?.httpOnly).toBe(true);
     expect(res.cookies.get(FIN_CP_ACCESS_COOKIE)?.value).toBe(cpAccess);
+  });
+
+  it("session treats expired access JWT as unauthenticated and uses refresh", async () => {
+    const expired = fakeAccessJwt(Math.floor(Date.now() / 1000) - 60);
+    const fresh = fakeAccessJwt();
+    (refreshFinanceTokensFromCookies as jest.Mock).mockResolvedValue({
+      ok: true,
+      accessToken: fresh,
+      refreshToken: fakeRefreshJwt(),
+    });
+    mockCookieJar.set(FIN_ACCESS_COOKIE, expired);
+    mockCookieJar.set(FIN_REFRESH_COOKIE, fakeRefreshJwt());
+    const sessionRes = await sessionGet();
+    expect(refreshFinanceTokensFromCookies).toHaveBeenCalled();
+    const sessionJson = (await sessionRes.json()) as Record<string, unknown>;
+    expect(sessionJson.authenticated).toBe(true);
   });
 
   it("refresh and session responses omit tokens", async () => {
@@ -145,12 +191,16 @@ describe("finance BFF session", () => {
     jest.spyOn(global, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          accessToken: newAccess,
-          refreshToken: newRefresh,
           user: { id: "user-1", email: "u@example.com", organizationId: "org-2" },
           organizations: [],
         }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
+        {
+          status: 200,
+          headers: upstreamAuthHeaders({
+            accessToken: newAccess,
+            refreshToken: newRefresh,
+          }),
+        },
       ),
     );
 

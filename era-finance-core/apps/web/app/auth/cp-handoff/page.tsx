@@ -10,7 +10,11 @@ export default function CpHandoffRetiredPage() {
 
   useEffect(() => {
     const next = params.get("next");
-    const target = next && next.startsWith("/") ? `/login?next=${encodeURIComponent(next)}` : "/login";
+    const safeNext =
+      next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+    const target = safeNext
+      ? `/login?next=${encodeURIComponent(safeNext)}`
+      : "/login";
     router.replace(target);
   }, [params, router]);
 

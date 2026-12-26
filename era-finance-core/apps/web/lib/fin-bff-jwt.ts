@@ -25,6 +25,10 @@ export function sessionUserFromAccessToken(accessToken: string): {
 } | null {
   const payload = decodeJwtPayload(accessToken);
   if (!payload) return null;
+  const exp = payload.exp;
+  if (typeof exp === "number" && exp * 1000 <= Date.now()) {
+    return null;
+  }
   const sub = payload.sub;
   if (typeof sub !== "string" || !sub) return null;
   return {

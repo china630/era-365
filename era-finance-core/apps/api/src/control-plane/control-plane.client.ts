@@ -116,6 +116,28 @@ export class ControlPlaneClient {
     }
   }
 
+  async mintStaffCpSessionTokens(
+    userId: string,
+    organizationId: string,
+  ): Promise<{ accessToken: string; refreshToken?: string } | null> {
+    const token = this.serviceToken();
+    if (!token) return null;
+    try {
+      return await this.forward({
+        method: "POST",
+        path: "/internal/v1/auth/mint-staff-cp-session",
+        body: { userId, organizationId },
+      });
+    } catch (err) {
+      this.logger.warn(
+        `mint-staff-cp-session failed: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+      return null;
+    }
+  }
+
   async resolveStaffUserByEmail(email: string): Promise<{
     userId: string;
     email: string;

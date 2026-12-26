@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  applyCpRefreshedTokensToResponse,
+  refreshFinanceCpTokensFromCookies,
+} from "../../../lib/fin-bff-refresh-upstream";
 import { readFinBffTokens } from "../../../lib/fin-bff-server";
 import {
   proxyToControlPlane,
@@ -12,12 +16,30 @@ async function proxy(req: NextRequest, pathSegments: string[]) {
   if (!upstreamPath) {
     return NextResponse.json({ error: "Forbidden path" }, { status: 403 });
   }
-  const { cpAccessToken } = await readFinBffTokens();
-  return proxyToControlPlane({
+  let { cpAccessToken } = await readFinBffTokens();
+  let response = await proxyToControlPlane({
     request: req,
     upstreamPath,
     accessToken: cpAccessToken,
   });
+  if (response.status === 401) {
+    const rotated = await refreshFinanceCpTokensFromCookies();
+    if (rotated.ok) {
+      cpAccessToken = rotated.accessToken;
+      response = await proxyToControlPlane({
+        request: req,
+        upstreamPath,
+        accessToken: cpAccessToken,
+      });
+      const wrapped = new NextResponse(response.body, {
+        status: response.status,
+        headers: response.headers,
+      });
+      applyCpRefreshedTokensToResponse(wrapped, rotated);
+      return wrapped;
+    }
+  }
+  return response;
 }
 
 type RouteCtx = { params: Promise<{ path: string[] }> };

@@ -14,6 +14,7 @@ import {
   finApiUrl,
   readFinBffTokens,
 } from "./fin-bff-server";
+import { parseFinStaffCookiesFromUpstreamHeaders } from "./fin-bff-upstream-cookies";
 
 export type RefreshUpstreamResult =
   | {
@@ -37,19 +38,15 @@ export async function refreshFinanceTokensFromCookies(): Promise<RefreshUpstream
     },
   });
   if (!upstream.ok) return { ok: false };
-  const data = (await upstream.json()) as {
-    accessToken?: string;
-    refreshToken?: string;
-    cpAccessToken?: string;
-    cpRefreshToken?: string;
-  };
-  if (!data.accessToken) return { ok: false };
+  const fromCookies = parseFinStaffCookiesFromUpstreamHeaders(upstream.headers);
+  const accessToken = fromCookies.accessToken;
+  if (!accessToken) return { ok: false };
   return {
     ok: true,
-    accessToken: data.accessToken,
-    refreshToken: data.refreshToken,
-    cpAccessToken: data.cpAccessToken,
-    cpRefreshToken: data.cpRefreshToken,
+    accessToken,
+    refreshToken: fromCookies.refreshToken,
+    cpAccessToken: fromCookies.cpAccessToken,
+    cpRefreshToken: fromCookies.cpRefreshToken,
   };
 }
 
@@ -77,6 +74,24 @@ export async function refreshFinanceCpTokensFromCookies(): Promise<{
     accessToken: data.accessToken,
     refreshToken: data.refreshToken,
   };
+}
+
+export function applyCpRefreshedTokensToResponse(
+  res: import("next/server").NextResponse,
+  tokens: { accessToken: string; refreshToken?: string },
+): void {
+  res.cookies.set(
+    FIN_CP_ACCESS_COOKIE,
+    tokens.accessToken,
+    finCpAccessCookieOptions(),
+  );
+  if (tokens.refreshToken) {
+    res.cookies.set(
+      FIN_CP_REFRESH_COOKIE,
+      tokens.refreshToken,
+      finCpRefreshCookieOptions(),
+    );
+  }
 }
 
 export function applyRefreshedTokensToResponse(

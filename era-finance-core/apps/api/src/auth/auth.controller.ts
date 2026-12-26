@@ -39,6 +39,7 @@ import {
   clearFinanceStaffSessionCookies,
   setFinanceCpProxyCookies,
   setFinanceStaffSessionCookies,
+  stripStaffTokensFromLoginBody,
 } from "./auth-staff-cookies";
 
 @ApiTags("auth")
@@ -131,7 +132,7 @@ export class AuthController {
   ) {
     const out = await this.auth.login(dto);
     this.applyStaffSessionCookies(res, out);
-    return out;
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @Public()
@@ -144,7 +145,7 @@ export class AuthController {
   ) {
     const out = await this.auth.exchangeStaffSso(body);
     this.applyStaffSessionCookies(res, out);
-    return out;
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @Public()
@@ -197,8 +198,7 @@ export class AuthController {
       (req.cookies?.refresh_token as string | undefined);
     const out = await this.auth.refreshFromCookie(token);
     this.applyStaffSessionCookies(res, out);
-    const { refreshToken: _r, ...body } = out;
-    return body;
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -266,8 +266,7 @@ export class AuthController {
       authorization,
     );
     this.applyStaffSessionCookies(res, out);
-    const { refreshToken: _r, ...body } = out;
-    return body;
+    return stripStaffTokensFromLoginBody(out);
   }
 
   @UseGuards(JwtAuthGuard)

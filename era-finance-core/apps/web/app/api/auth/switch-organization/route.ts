@@ -11,6 +11,7 @@ import {
 } from "../../../../lib/fin-bff-cookies";
 import { sessionUserFromAccessToken } from "../../../../lib/fin-bff-jwt";
 import { finApiUrl, readFinBffTokens } from "../../../../lib/fin-bff-server";
+import { parseFinStaffCookiesFromUpstreamHeaders } from "../../../../lib/fin-bff-upstream-cookies";
 
 export async function POST(req: NextRequest) {
   const { accessToken } = await readFinBffTokens();
@@ -43,20 +44,17 @@ export async function POST(req: NextRequest) {
     });
   }
   const data = JSON.parse(text) as {
-    accessToken?: string;
-    refreshToken?: string;
-    cpAccessToken?: string;
-    cpRefreshToken?: string;
     user?: Record<string, unknown>;
     organizations?: unknown;
     access?: unknown;
     expiresAt?: string;
   };
-  if (!data.accessToken) {
+  const cookies = parseFinStaffCookiesFromUpstreamHeaders(upstream.headers);
+  if (!cookies.accessToken) {
     return NextResponse.json({ error: "No access token" }, { status: 502 });
   }
 
-  const jwtUser = sessionUserFromAccessToken(data.accessToken);
+  const jwtUser = sessionUserFromAccessToken(cookies.accessToken);
   const user =
     jwtUser ??
     (data.user && typeof data.user === "object"
@@ -70,21 +68,25 @@ export async function POST(req: NextRequest) {
     access: data.access ?? null,
     expiresAt: data.expiresAt ?? null,
   });
-  res.cookies.set(FIN_ACCESS_COOKIE, data.accessToken, finAccessCookieOptions());
-  if (data.refreshToken) {
-    res.cookies.set(FIN_REFRESH_COOKIE, data.refreshToken, finRefreshCookieOptions());
+  res.cookies.set(FIN_ACCESS_COOKIE, cookies.accessToken, finAccessCookieOptions());
+  if (cookies.refreshToken) {
+    res.cookies.set(
+      FIN_REFRESH_COOKIE,
+      cookies.refreshToken,
+      finRefreshCookieOptions(),
+    );
   }
-  if (data.cpAccessToken) {
+  if (cookies.cpAccessToken) {
     res.cookies.set(
       FIN_CP_ACCESS_COOKIE,
-      data.cpAccessToken,
+      cookies.cpAccessToken,
       finCpAccessCookieOptions(),
     );
   }
-  if (data.cpRefreshToken) {
+  if (cookies.cpRefreshToken) {
     res.cookies.set(
       FIN_CP_REFRESH_COOKIE,
-      data.cpRefreshToken,
+      cookies.cpRefreshToken,
       finCpRefreshCookieOptions(),
     );
   }

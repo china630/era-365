@@ -38,6 +38,7 @@ describe("AuthService unified staff login", () => {
         signCount += 1;
         return signCount % 2 === 1 ? "erp-access" : "erp-refresh";
       }),
+      verifyAsync: jest.fn(),
     };
     const config = {
       get: jest.fn((key: string) => {
@@ -155,5 +156,24 @@ describe("AuthService unified staff login", () => {
     await expect(
       service.login({ email: "staff@example.com", password: "x" }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("refreshFromCookie rejects stale sessionVersion", async () => {
+    const { service, prisma, jwt } = build();
+    prisma.user.findUnique.mockResolvedValue({
+      id: orchUserId,
+      email: "staff@example.com",
+      sessionVersion: 2,
+    });
+    jwt.verifyAsync.mockResolvedValue({
+      sub: orchUserId,
+      typ: "refresh",
+      organizationId: orgId,
+      sessionVersion: 1,
+    });
+
+    await expect(service.refreshFromCookie("refresh.jwt")).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });
