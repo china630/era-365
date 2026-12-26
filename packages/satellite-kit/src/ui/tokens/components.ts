@@ -142,10 +142,10 @@ export const TABLE_ROW_ICON_BTN_CLASS =
   "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent bg-transparent transition-colors hover:bg-[#EBEDF0] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/25 disabled:pointer-events-none disabled:opacity-50";
 
 export const SIDEBAR_LINK_CLASS =
-  "flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-[#34495E] transition hover:bg-[#E2E5E9]";
+  "flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium text-[#34495E] transition hover:bg-[#E2E5E9]";
 
 export const SIDEBAR_LINK_ACTIVE_CLASS =
-  "flex items-center gap-2 rounded-lg bg-[#2980B9]/10 px-3 py-2 text-[13px] font-semibold text-[#2980B9]";
+  "flex items-center gap-2 rounded-lg bg-[#2980B9]/10 px-3 py-2 text-base font-semibold text-[#2980B9]";
 
 export const FORM_FIELD_GROUP_CLASS = "min-w-0 space-y-1";
 

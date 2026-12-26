@@ -1,3 +1,5 @@
+@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,7 +16,7 @@ body {
   background: #ebedf0;
   color: #34495e;
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 18px;
 }
 

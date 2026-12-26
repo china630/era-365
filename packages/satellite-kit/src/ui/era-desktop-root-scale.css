@@ -1,0 +1,16 @@
+/**
+ * ERA desktop density: 13px root rem baseline (~81.25% of 16px) from lg up.
+ * Mobile/tablet keeps the browser default 16px. Do not use CSS zoom.
+ *
+ * Public marketing (era-365.online) sets data-era-public-marketing on <html>
+ * so a single compact layer can apply there without stacking on this root scale.
+ */
+@media (min-width: 1024px) {
+  html {
+    font-size: 13px;
+  }
+
+  html[data-era-public-marketing="true"] {
+    font-size: 16px;
+  }
+}

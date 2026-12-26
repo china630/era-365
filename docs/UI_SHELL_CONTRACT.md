@@ -25,7 +25,7 @@ The numbers below are the contract. A page that misses one is a failure unless `
 | Header content inset | same horizontal padding as main (`px-3` / `sm:px-6`), so the title and the top-menu content share a left edge |
 | Page column | full width of the padded main; no second padding and no `max-width` centering. Room plan and the clinic resource matrix stay full width of that column; the title is still `PageHeader` |
 | Main padding at 390 | bottom 96 |
-| Body | 13px, font-family starts with `"Segoe UI"`, background `#EBEDF0`, text `#34495E` |
+| Body | 13px on desktop (`html { font-size: 13px }` from lg + `body { font-size: 1rem }`; mobile stays 16px root), font-family starts with `"Segoe UI"`, background `#EBEDF0`, text `#34495E` |
 | Sidebar link | height 35.5, 13px, weight 600 active / 500 inactive, active colour `#2980B9` |
 | Scroll | the document does not scroll; `main` does |
 | Overlays | no `position: fixed; inset: 0` with `role="dialog"` outside `[data-era-modal]`. Full-screen boards keep the header visible |
@@ -34,9 +34,15 @@ The numbers below are the contract. A page that misses one is a failure unless `
 
 Screenshots are artefacts. Pixel goldens are optional (`UPDATE_BASELINE=1`) and are not the pass/fail criterion.
 
+## Desktop root scale
+
+SSOT: `packages/satellite-kit/src/ui/era-desktop-root-scale.css` (import `@era/satellite-kit/ui/era-desktop-root-scale.css` in every ops `globals.css`). Public marketing on `era-365.online` sets `data-era-public-marketing="true"` on `<html>` via `LandingPageShell` so global 13px root does not stack with `PUBLIC_SITE_SCALE_ROOT_CLASS` (`era-orchestrator/apps/web/lib/site/public-site-scale.ts`). Never use CSS `zoom`.
+
+Measured desktop geometry in the gate is the legacy 16px-root contract multiplied by `13/16` because shell chrome uses rem.
+
 ## Still open
 
-Body size 13px on orch-web, and keeping the header above full-screen boards, are the recommended values hardcoded above. They were not part of the 23:45 decision.
+Keeping the header above full-screen boards is a recommended value; it was not part of the 23:45 decision.
 
 ## Refreshing the allowlist
 

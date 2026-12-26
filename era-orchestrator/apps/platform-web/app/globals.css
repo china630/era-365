@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
 @source "../../../../packages/satellite-kit/src/**/*.{js,ts,jsx,tsx}";
 @source "../../node_modules/@era/satellite-kit/dist/**/*.{js,mjs}";
 @source "./**/*.{js,ts,jsx,tsx,mdx}";
@@ -109,12 +110,12 @@
    and does not set font-family. */
 body {
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 1rem;
 }
 
-/* Shell contract: page title line-height is 28px. Beats PageHeader `leading-tight` (25px). */
+/* Shell contract: page title line-height tracks PageHeader `leading-7`. */
 body h1 {
-  line-height: 28px !important;
+  line-height: 1.75rem !important;
 }
 
 /* Title block is a flex item. With a taller action button, center alignment

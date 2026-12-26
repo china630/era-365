@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${APP_SHELL_CLASS} text-[13px]`} style={{ margin: 0 }}>
+      <body className={`${APP_SHELL_CLASS} text-base`} style={{ margin: 0 }}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
