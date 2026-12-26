@@ -2,7 +2,7 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout (2026-12-26 PR #227 audit):** Staff login surfaces (`/login`, `/sso/callback`) already **SCREEN** on industry satellites; unified httpOnly sessions deepen **API** honesty (COVERAGE `UNIFIED-AUTH-01` = **API**). **No** line flips Gate, Demo, Pilot, Edition, or Sell claim. Per-line UI rollup stays **🟡** (SCREEN until UAT-SMOKE multi-org). Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (all AC-*-AUTH-UNIFIED **🟡**, out of BE rollup).
+**Closeout (2026-12-26 PR #227 audit + re-audit `efb227011`):** Staff login surfaces (`/login`, `/sso/callback`) already **SCREEN** on industry satellites; unified httpOnly sessions deepen **API** honesty (COVERAGE `UNIFIED-AUTH-01` = **API**; re-audit: `/api/auth/me` OR lookup, RSC cookie via instrumentation, kit `cookie-header`). **No** line flips Gate, Demo, Pilot, Edition, or Sell claim. Per-line UI rollup stays **🟡** (SCREEN until UAT-SMOKE multi-org). Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (all AC-*-AUTH-UNIFIED **🟡**, out of BE rollup).
 
 | Line | Gate | BE | UI (staff login) | Demo | Pilot | Edition / Sell |
 |------|------|----|------------------|------|-------|----------------|
