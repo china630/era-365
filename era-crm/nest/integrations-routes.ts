@@ -599,6 +599,7 @@ export function registerIntegrationsRoutes(http: Express) {
 
   http.patch("/api/conversations/:id", (req, res) => {
     void withSession(req, res, async (organizationId, userId, session) => {
+      assertPermission(session, PERMISSIONS.CONVERSATIONS_WRITE);
       const body = req.body as { status?: string };
       const conversation = await prisma.conversation.findFirst({
         where: { id: String(req.params.id), organizationId },
