@@ -5,6 +5,16 @@ export function authCookieName(): string {
   return process.env.AUTH_COOKIE_NAME ?? "era_hotel_session";
 }
 
+export function clearSatelliteStaffSessionCookies(
+  res: { clearCookie?: (name: string, options?: unknown) => void },
+  _service: unknown,
+): void {
+  if (typeof res.clearCookie !== "function") return;
+  const access = authCookieName();
+  res.clearCookie(access, {});
+  res.clearCookie(access.replace(/_session$/, "_refresh_session"), {});
+}
+
 export function satelliteOrganizationId(): string {
   return process.env.ERA_SATELLITE_ORGANIZATION_ID || "test-org";
 }

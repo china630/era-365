@@ -7,6 +7,7 @@ import { HotelStaffGuard } from "../../nest/native/guards/staff.guard";
 import { PlacementFreezeGuard } from "../../nest/native/guards/placement-freeze.guard";
 import { hotelAuthKind } from "../../nest/native/public-api.manifest";
 import { HOTEL_SESSION_KEY } from "../../nest/native/session";
+import { staffCookieHeader } from "./staff-cookie";
 
 jest.mock("@/lib/request-organization", () => ({
   requestOrganizationId: () => "11111111-1111-4111-8111-111111111111",
@@ -43,6 +44,7 @@ import { createReservation, listReservations } from "@/lib/services/reservation.
 import { checkoutReservation } from "@/lib/services/checkout.service";
 import { postRoomNight } from "@/lib/services/reservation-pricing.service";
 import { ReservationsController } from "../../nest/native/controllers/reservations";
+import { staffCookieHeader } from "./staff-cookie";
 import { ReservationsIdCheckOutController } from "../../nest/native/controllers/reservations__id_check-out";
 import { ReservationsIdPricingPostNightController } from "../../nest/native/controllers/reservations__id_pricing_post-night";
 import { ReservationsIdDepositsApplyController } from "../../nest/native/controllers/reservations__id_deposits_apply";
@@ -158,7 +160,7 @@ describe("native reservation controllers", () => {
     ).toThrow(UnauthorizedException);
     expect(
       access.canActivate(
-        guardContext({ url: "/api/reservations", method: "GET", headers: { cookie: "era_session=staff" } }) as never,
+        guardContext({ url: "/api/reservations", method: "GET", headers: { cookie: staffCookieHeader() } }) as never,
       ),
     ).toBe(true);
 
