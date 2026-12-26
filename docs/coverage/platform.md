@@ -18,6 +18,12 @@ Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_
 |----|------------|-------|----------|----------|------------|--------|---------|
 | PLAT-AI-GUARD-01 | Five-layer AI guardrails package (`packages/ai-guardrails`): input/external/routing/action/output, `shadow`/`enforce`, PII+Presidio adapters, unit negatives | — | — | — | — | HEADLESS | **2026-12-26** PR #219 — library + jest (131). **2026-12-26** PR #221 — orchestrator support `shadow` wiring + `support-guardrails*.spec.ts`; orch Dockerfile copies/builds package; `support.messages.send` RBAC for Layer 4. CRM `llm_assist` PR #6–#7. AC-PLAT-AI-GUARD 🟡. No UAT-SMOKE. Heavy layers off until infra. |
 
+## Shared AI agent memory library (`@era/ai-agent-memory`)
+
+| ID | Capability | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-------|----------|----------|------------|--------|---------|
+| PLAT-AI-MEMORY-01 | Agent memory package (`packages/ai-agent-memory`): episodic/semantic/procedural contracts, tenant scope, PII scrub via `@era/ai-guardrails`, `PgVectorMemoryStore` + CI-safe migration (`embedding_data` fallback) | — | — | — | — | HEADLESS | **2026-12-26** PR #4 chain — library jest (tenant isolation, PII, ranking, TTL, pgvector fallback). Orchestrator SQL migration idempotent without pgvector. Not wired into support `retrieve` yet. Prod Postgres image `pgvector/pgvector:1.0.0-pg16-trixie` coordinated with DevOps. AC-PLAT-AI-MEMORY 🟡 out of BE rollup. |
+
 ---
 
 ## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
