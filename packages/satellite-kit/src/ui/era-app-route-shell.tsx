@@ -6,6 +6,7 @@ import { DEFAULT_BARE_PUBLIC_PAGE_PREFIXES } from "../auth/middleware-helpers";
 import { EraAppHeader, type EraAppHeaderProps } from "./era-app-header";
 import { EraAppShellLayout, EraAppSidebar } from "./era-app-shell-layout";
 import { SupportChatWidget, type SupportChatWidgetProps } from "./SupportChatWidget";
+import { staffSupportChatWidgetProps } from "./support-chat-defaults";
 import { EraOpsContent } from "./era-ops-content";
 import { EraOpsSidebarSections } from "./era-ops-sidebar-sections";
 import { EraOpsSidebarNav } from "./era-ops-sidebar";
@@ -112,7 +113,7 @@ export function EraAppRouteShell({
 
   const supportLauncher =
     supportChat === false ? null : (
-      <SupportChatWidget {...(supportChat ?? {})} />
+      <SupportChatWidget {...(supportChat ?? staffSupportChatWidgetProps())} />
     );
 
   return (

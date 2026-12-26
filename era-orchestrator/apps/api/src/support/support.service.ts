@@ -552,8 +552,9 @@ export class SupportService {
           pagePath,
         });
     try {
-      const apiKey = await this.secrets.read(GEMINI_SECRET_NAME, false);
-      const model = await this.secrets.modelName("chat");
+      const satelliteKey = input.conversation.satellite;
+      const apiKey = await this.secrets.geminiApiKey(satelliteKey);
+      const model = await this.secrets.modelName("chat", satelliteKey);
       const generated = await this.gemini.complete({
         apiKey,
         model,

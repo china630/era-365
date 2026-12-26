@@ -1,6 +1,7 @@
-import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
+import { All, Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { readBillingStatusFrom } from "@era/satellite-kit/billing/status-route";
+import { supportBffKitResultFromExpress } from "@era/satellite-kit/support/register-express-support-bff";
 import {
   createOrganizationBindHandlers,
   createRuntimeConfigHandlers,
@@ -39,6 +40,12 @@ export class KitApiController {
   @HttpCode(200)
   billing(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     return send(req, res, () => readBillingStatusFrom(expressKitHeaders(req)));
+  }
+
+  @All("api/support/*")
+  @HttpCode(200)
+  supportBff(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    return send(req, res, () => supportBffKitResultFromExpress(req));
   }
 
   @Get("api/internal/v1/runtime-config")

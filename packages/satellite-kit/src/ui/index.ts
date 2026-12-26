@@ -122,6 +122,7 @@ export {
   resolveSupportApiBase,
   type SupportChatWidgetProps,
 } from "./SupportChatWidget";
+export { staffSupportChatWidgetProps } from "./support-chat-defaults";
 export { HeaderProfileMenu, type HeaderProfileMenuItem, type HeaderProfileMenuProps } from "./header-profile-menu";
 export { HeaderOrganization, type HeaderOrganizationProps } from "./header-organization";
 export { HeaderTierUsageBar, type HeaderTierQuota, type HeaderTierUsageBarProps } from "./header-tier-usage-bar";

@@ -1,5 +1,5 @@
 import type { Request as ExpressRequest, Response as ExpressResponse } from "express";
-import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
+import { All, Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import {
   createOrganizationBindHandlers,
   createRuntimeConfigHandlers,
@@ -8,6 +8,7 @@ import {
 } from "@era/satellite-kit";
 import { expressKitHeaders } from "./express-kit-headers";
 import { readBillingStatusFrom } from "@era/satellite-kit/billing/status-route";
+import { supportBffKitResultFromExpress } from "@era/satellite-kit/support/register-express-support-bff";
 import { prisma } from "@/lib/prisma";
 import { upsertClinicCutoverPolicy } from "@/domain/physio/clinic-cutover.service";
 import { ensureClinicCatalogIfEmpty } from "@/domain/catalog/ensure-clinic-catalog-from-templates";
@@ -53,6 +54,12 @@ export class ClinicKitController {
   @HttpCode(200)
   billing(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
     return this.send(req, res, () => readBillingStatusFrom(expressKitHeaders(req)));
+  }
+
+  @All("api/support/*")
+  @HttpCode(200)
+  supportBff(@Req() req: ExpressRequest, @Res({ passthrough: false }) res: ExpressResponse) {
+    return this.send(req, res, () => supportBffKitResultFromExpress(req));
   }
 
   @Get("api/internal/v1/runtime-config")

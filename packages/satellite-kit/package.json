@@ -172,6 +172,14 @@
       "types": "./dist/billing/billing-status-route.d.ts",
       "default": "./dist/billing/billing-status-route.js"
     },
+    "./support/bff-route": {
+      "types": "./dist/support/support-bff-route.d.ts",
+      "default": "./dist/support/support-bff-route.js"
+    },
+    "./support/register-express-support-bff": {
+      "types": "./dist/support/register-express-support-bff.d.ts",
+      "default": "./dist/support/register-express-support-bff.js"
+    },
     "./nest": {
       "types": "./dist/nest/satellite-nest.d.ts",
       "default": "./dist/nest/satellite-nest.js"

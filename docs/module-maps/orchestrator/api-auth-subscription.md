@@ -41,7 +41,7 @@
 | `GET /v1/comms/threads/:id` | `comms.controller.ts` — thread detail (participant only) |
 | `POST /v1/comms/threads/:id/reply` | `comms.controller.ts` — reply + notify |
 | `POST /v1/comms/threads/:id/read` | `comms.controller.ts` — mark read |
-| `GET/POST /v1/support/conversations` | `support.controller.ts` — signed-in in-app threads, tenant-scoped |
+| `GET/POST /v1/support/conversations` | `support.controller.ts` — JWT `sub` + `organizationId` on `support_conversations`; industry/finance shells reach via satellite `/api/support` or Finance `/cp` BFF (no browser bearer) |
 | `POST /v1/support/conversations/:id/messages` | `support.controller.ts` — user message, Gemini or deterministic fallback, dedup into `support_items` |
 | `GET/PATCH /v1/support/admin/conversations` | `support-admin.controller.ts` — super-admin inbox, status, category, channel reply |
 | `GET/PATCH /v1/support/admin/items` | `support-admin.controller.ts` — bug and feature tracker |

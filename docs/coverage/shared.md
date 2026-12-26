@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** orch BFF + S2S verify. **PR3** Finance BFF. **PR4** industry + bank ops BFF. **PR #227 audit + re-audit (`efb227011`):** cookie chain, verified BFF session, loaders + `/api/auth/me` OR lookup, Next instrumentation for RSC cookies, kit `auth/cookie-header` — [Industry IM](../acceptance/Industry-Unified-Auth-Implementation-Matrix.md). **PR #227 e2e (`f7e693085` + `ac07de0df`):** shell-parity + geometry Playwright cookies aligned to `era_<service>_session`; Finance contract mocks `GET /api/auth/session` + `POST /api/auth/refresh` (fixtures only; actor/API/UI columns unchanged; product auth unchanged). |
+| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** orch BFF + S2S verify. **PR3** Finance BFF. **PR4** industry + bank ops BFF. **PR5** native support on all eleven staff shells: `@era/satellite-kit/support/bff-route`, S2S `mint-staff-cp-session`, per-satellite Gemini overrides on orchestrator. **PR #227** audits + industry e2e cookie align (see [Industry IM](../acceptance/Industry-Unified-Auth-Implementation-Matrix.md)). |
 
 ---
 

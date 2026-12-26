@@ -145,7 +145,15 @@ export function MainHeader({
         ) : undefined
       }
       locale={ready && token ? <LanguageSwitcher /> : undefined}
-      support={ready && token ? <SupportChatWidget /> : undefined}
+      support={
+        ready && token ? (
+          <SupportChatWidget
+            apiBase="/cp"
+            cookieSession
+            satellite="finance_core"
+          />
+        ) : undefined
+      }
       notifications={
         ready && token && notificationsBell ? (
           <div className="shrink-0">{notificationsBell}</div>
