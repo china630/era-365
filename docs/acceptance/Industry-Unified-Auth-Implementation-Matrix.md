@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 `d367b695b`):** Kit `assignUserRoleWithStaffCredentialSync` on retail/construction/logistics/wholesale/auto-service + CRM generated PATCH; SatAdmin promotion password on access/settings role forms; ADR F&B login PIN after terminal; logistics RBAC gate test. Negatives: `assign-staff-role-credential.test.ts`, `sync-orchestrator-staff-tier.test`, `user-password-cp-sync`, `logistics-rbac-doors`. **AC-*-AUTH-UNIFIED stay 🟡** (no field promotion matrix UAT). Gate / Pilot / `*.yaml` **unchanged**. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 review `81e66f4ad`):** Optional `plainPassword` on S2S upsert; **STAFF→MANAGER** promotion rejected without complex password (orch + SatAdmin forms); Finance recent-login datalist. Negatives: `staff-password-policy.spec`, `sync-orchestrator-staff-tier.test`, hotel `user-password-cp-sync`. AC-* **🟡**; gate/sell unchanged.
 
 **Closeout (2026-12-27 PR #231 review-2):** `users.staff_credential_class` + S2S `staffCredentialClass` (manager tier vs portal `USER`); Finance `/login` + API `orgNo`; kit `staffCredentialClassForRoleCode`. AC-* **🟡**; gate/sell unchanged.
@@ -41,11 +43,11 @@
 |-------|---------|--------|----------|-------------|------------------|
 | AC-CLI-AUTH-UNIFIED | Clinic | `era_clinic_session` httpOnly BFF + Orchestrator UUID `sub` | 🟡 | [ ] | UNIFIED-AUTH-01 API. PR #231 + `eab35ad32`: browser httpOnly only; nurse/lab JSON `token`; legacy `era_session` on refresh-permissions; migration runbook. Agency/guest/buyer/portal untouched. |
 | AC-HOT-AUTH-UNIFIED | Hotel | `era_hotel_session` (+ agency contour isolated) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same negatives as clinic row. `era_agency_session` unchanged. |
-| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Waiter PIN on `/login` when terminal cookie live; `/api/auth/pin` + CP verify; terminal bind revokes manager refresh (`014a75d74`). Deferred TD: non-F&B tablets (ADR §4.1.5). |
-| AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
-| AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13205`. |
-| AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13206`. |
-| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: `e2e/unified-auth/` + kit BFF/session specs; stale `sessionVersion`; wrong cookie name. PR #229 merge with #227 — CRM-AI-01 enforce unchanged. **No** multi-org UAT → not Scaffold ✅. |
-| AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13208`. |
-| AC-WHL-AUTH-UNIFIED | Wholesale | `era_wholesale_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
+| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Waiter PIN on `POST /api/auth/login` **after** terminal activation; rejects PIN before `TERMINAL_REQUIRED`; `/api/auth/pin` optional path. Deferred TD: non-F&B tablets (ADR §4.1.5). |
+| AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: `patchOrganizationUser` CP-before-local; promotion without password → 400; `assign-staff-role-credential.test.ts`. **No** field UAT → not Scaffold ✅. |
+| AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13205`. Same promotion negatives as retail on `assignOrganizationUserRole`. |
+| AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13206`. Promotion sync on Nest `PATCH users`. |
+| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: generated + `updateOrgUser` promotion gate; access-page password field. PR #229 merge — CRM-AI-01 unchanged. **No** multi-org UAT → not Scaffold ✅. |
+| AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13208`. Generated admin PATCH + access promotion password. |
+| AC-WHL-AUTH-UNIFIED | Wholesale | `era_wholesale_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same promotion sync as logistics. |
 | AC-BANK-AUTH-UNIFIED | Bank ops | `era_bank_session` (`OpsUser`) | 🟡 | [ ] | UNIFIED-AUTH-01 API. **`era_bank_dbo`** / buyer contours untouched. |

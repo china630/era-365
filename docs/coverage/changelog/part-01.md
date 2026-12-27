@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-27 | PR #231 Acceptance closeout (`d367b695b`): promotion CP sync all satellite role assigns; COVERAGE retail/construction/logistics/wholesale/auto-service/crm/fnb; Industry IM/PRM; ADR F&B login PIN; `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 CI `858f8f9e3`: client SatAdmin imports tier helpers from `@era/satellite-kit/ui` (next build); no COVERAGE/gate change. |
 | 2026-12-27 | PR #231 review Acceptance closeout (`81e66f4ad`): promotion password gate; Finance recent logins; COVERAGE clinic/crm + IM/PRM/Sprint; `check:acceptance:strict` PASS. |
 | 2026-12-27 | PR #231 review closeout (`eab35ad32`): Finance BFF identifier; migration Prisma7/SQL/cp_employment_id; workforce alias sync; clinic browser token strip + legacy refresh cookie. COVERAGE clinic/finance/orch/shared; AC unchanged 🟡. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
