@@ -10,6 +10,7 @@ import { AuthRateLimited } from "./decorators/auth-rate-limited.decorator";
 import { Public } from "./decorators/public.decorator";
 import { AuthService } from "./auth.service";
 import { VerifyCredentialsDto } from "./dto/verify-credentials.dto";
+import { SyncStaffCredentialDto } from "./dto/sync-staff-credential.dto";
 import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
 
 @Public()
@@ -40,6 +41,16 @@ export class InternalAuthController {
       throw new NotFoundException("Staff user not found");
     }
     return this.auth.resolveStaffUserByEmail(email);
+  }
+
+  @Post("sync-staff-credential")
+  syncStaffCredential(
+    @Body() body: SyncStaffCredentialDto,
+    @Headers("authorization") authorization?: string,
+    @Headers("x-service-token") xServiceToken?: string,
+  ) {
+    assertMatchingServiceToken(authorization, xServiceToken);
+    return this.auth.syncStaffCredentialFromSatellite(body);
   }
 
   @Post("mint-staff-cp-session")

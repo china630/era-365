@@ -17,7 +17,7 @@ export function wantsStaffLoginTokenInBody(
   const ua = (get("user-agent") ?? "").toLowerCase();
   const isBrowserStaffForm =
     ua.includes("mozilla") || mode === "navigate" || mode === "same-origin";
-  if (isBrowserStaffForm && get("x-era-standalone-auth") !== "1") {
+  if (isBrowserStaffForm) {
     return false;
   }
   if (get("x-era-standalone-auth") === "1") return true;

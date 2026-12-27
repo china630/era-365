@@ -18,6 +18,7 @@ import {
   buildStaffSyntheticEmail,
   normalizeStaffLoginAliasValue,
 } from "../apps/api/src/auth/staff-identifier.util";
+import { addStaffPasswordCredential } from "../apps/api/src/auth/staff-password-registry";
 import {
   resolveStaffMigrateSqlProfile,
   type SatelliteStaffRow,
@@ -58,7 +59,7 @@ async function writeBackControlPlaneUserId(
   );
 }
 
-async function ensureOrgMembership(
+async function ensureOrgMembershipForNewUser(
   userId: string,
   organizationId: string,
   report: { conflicts: string[]; membershipsEnsured: number },
@@ -111,10 +112,8 @@ async function resolveOrchUserId(row: SatelliteStaffRow): Promise<string | null>
       where: { id: row.cpEmploymentId },
       select: { platformUserId: true, organizationId: true },
     });
-    if (employment?.platformUserId) {
-      if (employment.organizationId === row.organizationId) {
-        return employment.platformUserId;
-      }
+    if (employment?.organizationId === row.organizationId) {
+      if (employment.platformUserId) return employment.platformUserId;
     }
   }
 
@@ -143,10 +142,32 @@ async function resolveOrchUserId(row: SatelliteStaffRow): Promise<string | null>
       where: { email: emailRaw },
       select: { id: true },
     });
-    if (byEmail) return byEmail.id;
+    if (byEmail) {
+      const mem = await orch.organizationMembership.findUnique({
+        where: {
+          userId_organizationId: {
+            userId: byEmail.id,
+            organizationId: row.organizationId,
+          },
+        },
+        select: { deletedAt: true },
+      });
+      if (mem && !mem.deletedAt) return byEmail.id;
+    }
   }
 
   return null;
+}
+
+async function linkEmploymentPlatformUser(
+  cpEmploymentId: string,
+  platformUserId: string,
+): Promise<void> {
+  if (dryRun) return;
+  await orch.workforceEmployment.updateMany({
+    where: { id: cpEmploymentId, platformUserId: null },
+    data: { platformUserId },
+  });
 }
 
 async function upsertAliasesSafe(
@@ -235,7 +256,10 @@ async function main() {
           select: { id: true },
         });
         userId = created.id;
-        await ensureOrgMembership(userId, row.organizationId, report);
+        await ensureOrgMembershipForNewUser(userId, row.organizationId, report);
+        if (row.cpEmploymentId) {
+          await linkEmploymentPlatformUser(row.cpEmploymentId, userId);
+        }
         report.createdUsers += 1;
       } else {
         userId = "__dry_run_new__";
@@ -261,21 +285,33 @@ async function main() {
       continue;
     }
 
-    if (!existing.passwordHash?.trim()) {
+    const primary = existing.passwordHash?.trim() ?? "";
+    const satelliteHash = row.passwordHash.trim();
+    const label = `satellite:${satelliteKey}:${row.id}`;
+    if (!primary || primary === "sso:no-password") {
       if (!dryRun) {
         await orch.user.update({
           where: { id: userId },
-          data: { passwordHash: row.passwordHash },
+          data: { passwordHash: satelliteHash },
         });
       }
-    } else if (existing.passwordHash !== row.passwordHash) {
+    } else if (primary !== satelliteHash) {
+      if (!dryRun) {
+        await addStaffPasswordCredential(orch as never, {
+          userId,
+          passwordHash: satelliteHash,
+          label,
+        });
+      }
       report.passwordConflicts += 1;
       report.conflicts.push(
-        `password:user=${userId} satellite=${row.id} hash differs (orch preserved)`,
+        `password:user=${userId} satellite=${row.id} preserved as alternate credential`,
       );
     }
 
-    await ensureOrgMembership(userId, row.organizationId, report);
+    if (row.cpEmploymentId) {
+      await linkEmploymentPlatformUser(row.cpEmploymentId, userId);
+    }
     await upsertAliasesSafe(userId, row, report);
 
     if (!row.controlPlaneUserId) {

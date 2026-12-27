@@ -30,8 +30,20 @@ describe("wantsStaffLoginTokenInBody", () => {
     );
   });
 
-  it("returns true for nurse body when standalone header is set", () => {
-    const h = new Headers({ "x-era-standalone-auth": "1" });
+  it("ignores standalone header for browser clients", () => {
+    const h = new Headers({
+      "x-era-standalone-auth": "1",
+      "user-agent": "Mozilla/5.0 (iPad)",
+      "sec-fetch-mode": "cors",
+    });
+    assert.equal(
+      wantsStaffLoginTokenInBody(h, { login: "nurse1", password: "x" }),
+      false,
+    );
+  });
+
+  it("returns true for okhttp without browser signals", () => {
+    const h = new Headers({ "user-agent": "okhttp/4.9" });
     assert.equal(
       wantsStaffLoginTokenInBody(h, { login: "nurse1", password: "x" }),
       true,

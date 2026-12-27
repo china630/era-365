@@ -806,6 +806,7 @@ export const ruTranslation = {
   },
   "auth": {
     "email": "Email",
+    "loginId": "Логин / телефон / email",
     "password": "Пароль",
     "firstName": "Имя",
     "lastName": "Фамилия",

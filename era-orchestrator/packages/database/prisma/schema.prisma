@@ -2609,7 +2609,8 @@ model User {
   commsParticipations CommsParticipant[]  @relation("CommsParticipantUser")
   supportConversations SupportConversation[] @relation("SupportConversationUser")
   supportMessagesSent SupportMessage[] @relation("SupportMessageSender")
-  staffLoginAliases    UserStaffLoginAlias[]
+  staffLoginAliases       UserStaffLoginAlias[]
+  staffPasswordCredentials UserStaffPasswordCredential[]
 
   @@map("users")
 }
@@ -2633,6 +2634,20 @@ model UserStaffLoginAlias {
   @@unique([organizationId, kind, normalizedValue])
   @@index([userId])
   @@map("user_staff_login_aliases")
+}
+
+/// Preserved satellite / secondary password hashes for the same orchestrator user (unified registry).
+model UserStaffPasswordCredential {
+  id           String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  passwordHash String    @map("password_hash")
+  label        String?   @db.VarChar(64)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_staff_password_credentials")
 }
 
 /// Org-scoped Control Home messaging (CP-COMMS-01). Not satellite integration channels.

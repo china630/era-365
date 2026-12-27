@@ -806,6 +806,7 @@ export const azTranslation = {
   },
   "auth": {
     "email": "E-poçt",
+    "loginId": "Giriş / telefon / e-poçt",
     "password": "Şifrə",
     "firstName": "Adınız",
     "lastName": "Soyadınız",

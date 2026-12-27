@@ -221,7 +221,13 @@ export {
   setSatelliteStaffSessionCookies,
   setSatelliteStaffSessionCookiesWithLegacy,
   clearSatelliteStaffSessionCookies,
+  clearSatelliteStaffSessionCookiesWithLegacy,
 } from "./auth/satellite-staff-express-cookies";
+export {
+  changeUnifiedStaffLocalPassword,
+  UnifiedLocalPasswordError,
+  UNIFIED_LOCAL_PASSWORD_MIN_LENGTH,
+} from "./auth/change-unified-staff-local-password";
 export {
   isSatelliteStaffAuthBffPath,
   satelliteFrontOriginForPath,
@@ -241,6 +247,7 @@ export {
   switchOrchestratorOrganization,
   verifyStaffCredentialsWithOrchestrator,
   resolveOrchestratorStaffUserIdByEmail,
+  syncStaffCredentialToControlPlane,
   type OrchestratorStaffAuthClientOptions,
 } from "./auth/orchestrator-staff-auth";
 export {

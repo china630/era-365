@@ -131,6 +131,30 @@ export async function mintStaffCpSessionTokens(
   }
 }
 
+export async function syncStaffCredentialToControlPlane(
+  opts: OrchestratorStaffAuthClientOptions,
+  body: {
+    userId: string;
+    passwordHash: string;
+    mode: "replace" | "add_alternate";
+    label?: string;
+  },
+): Promise<void> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/sync-staff-credential`,
+    {
+      method: "POST",
+      headers: bearerHeaders(opts.serviceToken),
+      body: JSON.stringify(body),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || `sync-staff-credential failed (${res.status})`);
+  }
+}
+
 export async function switchOrchestratorOrganization(
   opts: OrchestratorStaffAuthClientOptions & {
     accessToken: string;

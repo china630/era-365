@@ -192,6 +192,7 @@ export const enTranslation = {
   "ru": "RU",
   "auth": {
     "email": "Email",
+    "loginId": "Login / phone / email",
     "password": "Password",
     "firstName": "First name",
     "lastName": "Last name",

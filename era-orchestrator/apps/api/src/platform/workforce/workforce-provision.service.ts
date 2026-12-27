@@ -256,11 +256,15 @@ export class WorkforceProvisionService {
     });
 
     if (employment.satelliteStaffLogin && employment.satelliteStaffPinHash) {
+      const hirePhone = await this.mdm.getPersonPhoneForStaffAlias(
+        globalPersonId,
+        organizationId,
+      );
       const sync = await this.authService.syncPlatformStaffFromEmployment({
         employmentId: employment.id,
         organizationId,
         login: employment.satelliteStaffLogin,
-        phone: null,
+        phone: hirePhone,
         pinHash: employment.satelliteStaffPinHash,
       });
       if (sync.conflicts.length > 0) {
@@ -599,11 +603,15 @@ export class WorkforceProvisionService {
       }
       cpSaved = true;
       if (employment.satelliteStaffLogin && freshPinHash) {
+        const personPhone = await this.mdm.getPersonPhoneForStaffAlias(
+          employment.globalPersonId,
+          organizationId,
+        );
         const sync = await this.authService.syncPlatformStaffFromEmployment({
           employmentId: employment.id,
           organizationId,
           login: employment.satelliteStaffLogin,
-          phone: null,
+          phone: personPhone || null,
           pinHash: freshPinHash,
         });
         if (sync.conflicts.length > 0) {

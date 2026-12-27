@@ -13,6 +13,7 @@ import {
   verifyStaffCredentialsWithOrchestrator,
   type OrchestratorStaffAuthClientOptions,
 } from "./orchestrator-staff-auth";
+import { prismaStaffUserSubOrControlPlane } from "./prisma-staff-sub-where";
 import type { KitHeaderSource } from "../http/kit-call";
 
 export type UnifiedStaffUserRow = SatelliteUserRecord & {
@@ -69,8 +70,7 @@ async function loadStaffForOrchestratorUser(
     where: {
       organizationId,
       OR: [
-        { controlPlaneUserId: orchestratorUserId },
-        { id: orchestratorUserId },
+        ...prismaStaffUserSubOrControlPlane(orchestratorUserId).OR,
         { email: email.toLowerCase() },
       ],
     },

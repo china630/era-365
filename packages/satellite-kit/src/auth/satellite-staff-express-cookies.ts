@@ -46,17 +46,41 @@ export function clearSatelliteStaffSessionCookies(
   res.clearCookie(satelliteStaffRefreshCookieName(service), cleared);
 }
 
-/** Unified cookie names plus legacy `AUTH_COOKIE_NAME` / `era_session` for installed clients. */
+const LAB_LEGACY_ACCESS_COOKIE = "era_session";
+
+/** Unified cookie names plus legacy `era_session` / `AUTH_COOKIE_NAME` for installed clients (lab connector). */
 export function setSatelliteStaffSessionCookiesWithLegacy(
   res: ExpressCookieResponse,
   service: StaffSessionServiceKey,
   tokens: { accessToken: string; refreshToken: string },
 ): void {
   setSatelliteStaffSessionCookies(res, service, tokens);
+  const opts = expressCookieOpts(satelliteStaffAccessCookieOptions(service));
+  const refreshOpts = expressCookieOpts(
+    satelliteStaffRefreshCookieOptions(service),
+  );
+  const unified = satelliteStaffAccessCookieName(service);
+  const legacy = authCookieName();
+  if (LAB_LEGACY_ACCESS_COOKIE !== unified) {
+    res.cookie(LAB_LEGACY_ACCESS_COOKIE, tokens.accessToken, opts);
+    res.cookie(`${LAB_LEGACY_ACCESS_COOKIE}_refresh`, tokens.refreshToken, refreshOpts);
+  }
+  if (legacy !== unified && legacy !== LAB_LEGACY_ACCESS_COOKIE) {
+    res.cookie(legacy, tokens.accessToken, opts);
+  }
+}
+
+export function clearSatelliteStaffSessionCookiesWithLegacy(
+  res: ExpressCookieResponse,
+  service: StaffSessionServiceKey,
+): void {
+  clearSatelliteStaffSessionCookies(res, service);
+  const cleared = expressCookieOpts(satelliteStaffClearCookieOptions(service));
+  res.clearCookie(LAB_LEGACY_ACCESS_COOKIE, cleared);
+  res.clearCookie(`${LAB_LEGACY_ACCESS_COOKIE}_refresh`, cleared);
   const legacy = authCookieName();
   const unified = satelliteStaffAccessCookieName(service);
-  if (legacy !== unified) {
-    const opts = expressCookieOpts(satelliteStaffAccessCookieOptions(service));
-    res.cookie(legacy, tokens.accessToken, opts);
+  if (legacy !== unified && legacy !== LAB_LEGACY_ACCESS_COOKIE) {
+    res.clearCookie(legacy, cleared);
   }
 }

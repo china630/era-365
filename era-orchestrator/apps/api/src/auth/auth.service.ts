@@ -39,6 +39,11 @@ import {
   isStaffSyntheticEmail,
 } from "./staff-identifier.util";
 import { verifyStaffPasswordHash } from "./staff-password.util";
+import {
+  addStaffPasswordCredential,
+  replacePrimaryStaffPassword,
+  verifyStaffPasswordForUser,
+} from "./staff-password-registry";
 
 /** Valid bcrypt hash used only to equalize login timing when the user is missing. */
 const DUMMY_BCRYPT_HASH =
@@ -116,7 +121,7 @@ export class AuthService {
     );
     let ok = false;
     if (user) {
-      ok = await verifyStaffPasswordHash(dto.password, user.passwordHash);
+      ok = await verifyStaffPasswordForUser(this.prisma, user, dto.password);
     } else {
       await bcrypt.compare(dto.password, DUMMY_BCRYPT_HASH);
     }
@@ -599,20 +604,7 @@ export class AuthService {
         });
       }
     } else if (input.pinHash) {
-      const existing = await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: { passwordHash: true },
-      });
-      if (!existing?.passwordHash?.trim()) {
-        await this.prisma.user.update({
-          where: { id: userId },
-          data: { passwordHash: input.pinHash },
-        });
-      } else if (existing.passwordHash !== input.pinHash) {
-        conflicts.push(
-          `password:orch user ${userId} differs from employment pinHash (not overwritten)`,
-        );
-      }
+      await replacePrimaryStaffPassword(this.prisma, userId, input.pinHash);
       const userRow = await this.prisma.user.findUnique({
         where: { id: userId },
         select: { email: true },
@@ -636,6 +628,40 @@ export class AuthService {
     });
     conflicts.push(...aliasResult.conflicts);
     return { platformUserId: userId, conflicts };
+  }
+
+  /** S2S: satellite local password/PIN change or migration backfill. */
+  async syncStaffCredentialFromSatellite(input: {
+    userId: string;
+    passwordHash: string;
+    mode: "replace" | "add_alternate";
+    label?: string | null;
+  }): Promise<{ ok: true }> {
+    const userId = input.userId.trim();
+    if (!userId) {
+      throw new BadRequestException("userId required");
+    }
+    const hash = input.passwordHash?.trim();
+    if (!hash) {
+      throw new BadRequestException("passwordHash required");
+    }
+    const exists = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!exists) {
+      throw new BadRequestException("User not found");
+    }
+    if (input.mode === "replace") {
+      await replacePrimaryStaffPassword(this.prisma, userId, hash);
+    } else {
+      await addStaffPasswordCredential(this.prisma, {
+        userId,
+        passwordHash: hash,
+        label: input.label ?? null,
+      });
+    }
+    return { ok: true };
   }
 
   private resolveLoginMembership<

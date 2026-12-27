@@ -20,7 +20,9 @@ export type SatelliteSqlProfile = {
 
 const ACTIVE_PASSWORD_FILTER = `AND "passwordHash" IS NOT NULL AND "passwordHash" <> 'sso:no-password'`;
 
-/** Prisma default `"User"` table (clinic, hotel, retail, …). */
+const ACTIVE_PASSWORD_FILTER_SNAKE = `AND password_hash IS NOT NULL AND password_hash <> 'sso:no-password'`;
+
+/** Prisma default camelCase `"User"` table (clinic, hotel, retail, …). */
 const PRISMA_USER_SELECT = `
   SELECT
     id::text,
@@ -35,6 +37,23 @@ const PRISMA_USER_SELECT = `
   FROM "User"
   WHERE status = 'ACTIVE'
   ${ACTIVE_PASSWORD_FILTER}
+`;
+
+/** Snake_case User table (logistics, construction, CRM, auto-service, wholesale). */
+const SNAKE_USER_SELECT = `
+  SELECT
+    id::text,
+    organization_id::text AS "organizationId",
+    login,
+    email,
+    phone,
+    password_hash AS "passwordHash",
+    status::text AS status,
+    control_plane_user_id::text AS "controlPlaneUserId",
+    cp_employment_id::text AS "cpEmploymentId"
+  FROM "User"
+  WHERE status = 'ACTIVE'
+  ${ACTIVE_PASSWORD_FILTER_SNAKE}
 `;
 
 const FNB_USERS_SELECT = `
@@ -88,6 +107,14 @@ const WRITE_BACK_BANK = `
   WHERE id = $2
 `;
 
+const SNAKE_ORG_SATELLITES = new Set([
+  "industry_logistics",
+  "industry_construction",
+  "industry_crm",
+  "industry_auto_service",
+  "industry_wholesale",
+]);
+
 const PROFILES: Record<string, SatelliteSqlProfile> = {
   industry_fnb_pos: {
     key: "industry_fnb_pos",
@@ -105,9 +132,12 @@ export function resolveStaffMigrateSqlProfile(satelliteKey: string): SatelliteSq
   const key = satelliteKey.trim();
   const known = PROFILES[key];
   if (known) return known;
+  const loadActiveStaffSql = SNAKE_ORG_SATELLITES.has(key)
+    ? SNAKE_USER_SELECT
+    : PRISMA_USER_SELECT;
   return {
     key,
-    loadActiveStaffSql: PRISMA_USER_SELECT,
+    loadActiveStaffSql,
     writeBackControlPlaneUserIdSql: WRITE_BACK_USER,
   };
 }
