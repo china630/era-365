@@ -1,10 +1,7 @@
-import { hashPassword, verifyPassword } from "./password";
 import { prismaStaffUserSubOrControlPlane } from "./prisma-staff-sub-where";
-import {
-  resolveControlPlaneBearerToken,
-  resolveOrchestratorBaseUrl,
-} from "../tenancy/resolve-orchestrator-url";
-import { syncStaffCredentialToControlPlane } from "./orchestrator-staff-auth";
+import { verifyStaffCredentialsWithOrchestrator } from "./orchestrator-staff-auth";
+import { orchestratorStaffAuthClientFromEnv } from "./unified-industry-staff-login";
+import { setOrchestratorStaffPlainPassword } from "./provision-orchestrator-staff";
 
 export const UNIFIED_LOCAL_PASSWORD_MIN_LENGTH = 8;
 
@@ -19,9 +16,11 @@ export class UnifiedLocalPasswordError extends Error {
 
 type StaffUserRow = {
   id: string;
-  passwordHash: string;
+  login: string;
+  email?: string | null;
   status: string;
   controlPlaneUserId?: string | null;
+  organizationId?: string | null;
 };
 
 type UserDb = {
@@ -31,21 +30,23 @@ type UserDb = {
     }): Promise<StaffUserRow | null>;
     update(args: {
       where: { id: string };
-      data: { passwordHash: string };
+      data: { sessionVersion?: number; passwordHash?: string };
     }): Promise<unknown>;
   };
 };
 
+const SSO_NO_PASSWORD = "sso:no-password";
+
 /**
- * Change satellite-local password and push replace to orchestrator unified registry.
- * `sessionSub` is JWT `sub` (orchestrator UUID or legacy local id).
+ * Self-service password change: verify current credentials at orchestrator, set new password there only.
  */
 export async function changeUnifiedStaffLocalPassword(input: {
   prisma: unknown;
   sessionSub: string;
+  identifier: string;
+  organizationId: string;
   currentPassword: string;
   newPassword: string;
-  label?: string;
 }): Promise<void> {
   const next = input.newPassword;
   if (next.trim().length < UNIFIED_LOCAL_PASSWORD_MIN_LENGTH) {
@@ -63,34 +64,27 @@ export async function changeUnifiedStaffLocalPassword(input: {
   if (!user || user.status !== "ACTIVE") {
     throw new UnifiedLocalPasswordError("Unauthorized", 401);
   }
-  if (user.passwordHash === "sso:no-password") {
-    throw new UnifiedLocalPasswordError("SSO accounts have no local password", 403);
-  }
-  const ok = await verifyPassword(input.currentPassword, user.passwordHash);
-  if (!ok) {
+
+  const client = orchestratorStaffAuthClientFromEnv();
+  try {
+    await verifyStaffCredentialsWithOrchestrator(client, {
+      identifier: input.identifier.trim() || user.login,
+      password: input.currentPassword,
+      organizationId: input.organizationId,
+    });
+  } catch {
     throw new UnifiedLocalPasswordError("Current password is incorrect", 401);
   }
-  const passwordHash = await hashPassword(next);
+
+  const cpUserId = user.controlPlaneUserId?.trim() || input.sessionSub.trim();
+  const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+    userId: cpUserId,
+    plainPassword: next,
+    client,
+  });
+
   await db.user.update({
     where: { id: user.id },
-    data: { passwordHash },
+    data: { sessionVersion, passwordHash: SSO_NO_PASSWORD },
   });
-  const cpUserId = user.controlPlaneUserId?.trim() || input.sessionSub.trim();
-  if (ORCH_USER_UUID_RE.test(cpUserId)) {
-    await syncStaffCredentialToControlPlane(
-      {
-        controlPlaneBaseUrl: resolveOrchestratorBaseUrl(),
-        serviceToken: resolveControlPlaneBearerToken(),
-      },
-      {
-      userId: cpUserId,
-      passwordHash,
-      mode: "replace",
-      label: input.label,
-      },
-    );
-  }
 }
-
-const ORCH_USER_UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

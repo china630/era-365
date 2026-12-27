@@ -136,7 +136,7 @@ export async function syncStaffCredentialToControlPlane(
   body: {
     userId: string;
     passwordHash: string;
-    mode: "replace" | "add_alternate";
+    mode: "replace";
     label?: string;
   },
 ): Promise<void> {

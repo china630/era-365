@@ -5,10 +5,12 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
-  pushSatelliteStaffPasswordAfterPersist,
   resolveStaffSecret,
   StaffPinRequiredError,
+  upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
+
+const SSO_NO_PASSWORD = "sso:no-password";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { ensureSystemHotelRoles } from "@/lib/auth/ensure-system-hotel-roles";
@@ -89,13 +91,30 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
-    let passwordHash: string | undefined;
-    try {
-      ({ passwordHash } = await resolveStaffSecret(p));
-    } catch (err) {
-      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+    const plainPin = p.pin?.trim();
+    if (resolved.mode === "create" && !plainPin) {
+      try {
+        await resolveStaffSecret(p);
+      } catch (err) {
+        if (err instanceof StaffPinRequiredError) throw err;
         throw err;
       }
+    }
+
+    let controlPlaneUserId =
+      resolved.mode === "update" ? resolved.existing?.controlPlaneUserId ?? undefined : undefined;
+    let sessionVersion: number | undefined;
+    if (plainPin) {
+      const cp = await upsertOrchestratorStaffAccount({
+        organizationId,
+        login,
+        plainPassword: plainPin,
+        platformUserId: controlPlaneUserId,
+      });
+      controlPlaneUserId = cp.userId;
+      sessionVersion = cp.sessionVersion;
+    } else if (resolved.mode === "create") {
+      throw new StaffPinRequiredError();
     }
 
     if (resolved.mode === "update" && resolved.existing) {
@@ -105,47 +124,36 @@ export async function handleStaffProvisionEvent(event: unknown) {
           login,
           fullName: p.fullName,
           status: "ACTIVE",
-          ...(passwordHash ? { passwordHash } : {}),
+          passwordHash: SSO_NO_PASSWORD,
           globalPersonId,
           cpEmploymentId,
           roleId: role.id,
+          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
+          ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.positionTitle ? { positionTitle: p.positionTitle } : {}),
           ...(p.departmentName ? { department: p.departmentName } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
-      if (passwordHash) {
-        await pushSatelliteStaffPasswordAfterPersist({
-          prisma,
-          userId: resolved.existing.id,
-          satelliteKey: "industry_hotel_pms",
-          reason: "workforce-provision",
-        });
-      }
       return { satelliteUserId: resolved.existing.id };
     }
 
-    if (!passwordHash) throw new StaffPinRequiredError();
     const user = await prisma.user.create({
       data: {
+        ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
         organizationId,
         login,
         fullName: p.fullName,
-        passwordHash,
+        passwordHash: SSO_NO_PASSWORD,
         roleId: role.id,
         isCrossSystem: true,
         globalPersonId,
         cpEmploymentId,
+        ...(sessionVersion != null ? { sessionVersion } : {}),
         ...(p.positionTitle ? { positionTitle: p.positionTitle } : {}),
         ...(p.departmentName ? { department: p.departmentName } : {}),
         ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
       },
-    });
-    await pushSatelliteStaffPasswordAfterPersist({
-      prisma,
-      userId: user.id,
-      satelliteKey: "industry_hotel_pms",
-      reason: "workforce-provision",
     });
     return { satelliteUserId: user.id };
   }

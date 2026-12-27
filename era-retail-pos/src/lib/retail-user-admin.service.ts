@@ -1,5 +1,11 @@
-import { hashPassword, pushStaffPasswordHashToControlPlane } from "@era/satellite-kit";
+import {
+  rollbackOrchestratorStaffAccount,
+  StaffCredentialSyncError,
+  upsertOrchestratorStaffAccount,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+
+const SSO_NO_PASSWORD = "sso:no-password";
 
 export async function listUsersForOrganization(organizationId: string) {
   return prisma.user.findMany({
@@ -61,23 +67,39 @@ export async function createLocalUser(data: {
   password: string;
   roleId: string;
 }) {
-  const passwordHash = await hashPassword(data.password);
-  const user = await prisma.user.create({
-    data: {
+  let platformUserId: string;
+  try {
+    const cp = await upsertOrchestratorStaffAccount({
       organizationId: data.organizationId,
       login: data.login,
-      fullName: data.fullName,
-      passwordHash,
-      roleId: data.roleId,
-      status: "ACTIVE",
-    },
-  });
-  await pushStaffPasswordHashToControlPlane({
-    prisma,
-    localUser: user,
-    label: "satellite:industry_retail:admin-create",
-  });
-  return user;
+      plainPassword: data.password,
+    });
+    platformUserId = cp.userId;
+  } catch (err) {
+    const message =
+      err instanceof StaffCredentialSyncError
+        ? err.message
+        : "Control plane staff account create failed";
+    throw Object.assign(new Error(message), { status: 502 });
+  }
+
+  try {
+    return await prisma.user.create({
+      data: {
+        id: platformUserId,
+        organizationId: data.organizationId,
+        login: data.login,
+        fullName: data.fullName,
+        passwordHash: SSO_NO_PASSWORD,
+        controlPlaneUserId: platformUserId,
+        roleId: data.roleId,
+        status: "ACTIVE",
+      },
+    });
+  } catch (err) {
+    await rollbackOrchestratorStaffAccount(platformUserId).catch(() => undefined);
+    throw err;
+  }
 }
 
 export async function listUserLogins(input: {

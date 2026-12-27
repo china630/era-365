@@ -10,14 +10,17 @@ export { UnifiedLocalPasswordError as LocalPasswordError };
 
 export async function changeLocalPassword(input: {
   userId: string;
+  organizationId: string;
+  login: string;
   currentPassword: string;
   newPassword: string;
 }): Promise<void> {
   await changeUnifiedStaffLocalPassword({
     prisma,
     sessionSub: input.userId,
+    identifier: input.login,
+    organizationId: input.organizationId,
     currentPassword: input.currentPassword,
     newPassword: input.newPassword,
-    label: "satellite:industry_clinic",
   });
 }

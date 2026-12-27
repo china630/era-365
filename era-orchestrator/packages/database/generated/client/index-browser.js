@@ -1384,7 +1384,24 @@ exports.Prisma.UserScalarFieldEnum = {
   firstNameCipher: 'firstNameCipher',
   lastNameCipher: 'lastNameCipher',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  sessionVersion: 'sessionVersion'
+};
+
+exports.Prisma.UserStaffLoginAliasScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  normalizedValue: 'normalizedValue',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.UserStaffSatelliteImportScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.CommsThreadScalarFieldEnum = {
@@ -2469,6 +2486,11 @@ exports.OrgAddressKind = exports.$Enums.OrgAddressKind = {
   BRANCH: 'BRANCH'
 };
 
+exports.StaffLoginAliasKind = exports.$Enums.StaffLoginAliasKind = {
+  LOGIN: 'LOGIN',
+  PHONE: 'PHONE'
+};
+
 exports.DocLocationKind = exports.$Enums.DocLocationKind = {
   SITE: 'SITE',
   ROOM: 'ROOM',
@@ -2817,6 +2839,8 @@ exports.Prisma.ModelName = {
   FiscalHardwareDevice: 'FiscalHardwareDevice',
   OrgPaymentMethod: 'OrgPaymentMethod',
   User: 'User',
+  UserStaffLoginAlias: 'UserStaffLoginAlias',
+  UserStaffSatelliteImport: 'UserStaffSatelliteImport',
   CommsThread: 'CommsThread',
   CommsMessage: 'CommsMessage',
   CommsParticipant: 'CommsParticipant',

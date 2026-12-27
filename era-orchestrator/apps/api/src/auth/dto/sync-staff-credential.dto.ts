@@ -9,8 +9,8 @@ export class SyncStaffCredentialDto {
   @MinLength(1)
   passwordHash!: string;
 
-  @IsIn(["replace", "add_alternate"])
-  mode!: "replace" | "add_alternate";
+  @IsIn(["replace"])
+  mode!: "replace";
 
   @IsOptional()
   @IsString()

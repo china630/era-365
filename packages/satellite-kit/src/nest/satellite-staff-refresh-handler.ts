@@ -15,6 +15,7 @@ import {
 import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
 import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
 import { readCookieHeader } from "../auth/cookie-header";
+import { isStaffSessionSidRevoked } from "../auth/staff-session-revocation";
 
 export type StaffRefreshUserRow = {
   id: string;
@@ -59,6 +60,10 @@ export async function handleSatelliteStaffRefreshRequest(input: {
   let refreshClaims;
   try {
     refreshClaims = await verifySatelliteRefreshToken(token);
+    if (isStaffSessionSidRevoked(refreshClaims.sid)) {
+      clearSatelliteStaffSessionCookies(input.res, input.service);
+      return { ok: false, status: 401, body: { error: "Session revoked" } };
+    }
   } catch {
     clearSatelliteStaffSessionCookies(input.res, input.service);
     return { ok: false, status: 401, body: { error: "Invalid refresh token" } };

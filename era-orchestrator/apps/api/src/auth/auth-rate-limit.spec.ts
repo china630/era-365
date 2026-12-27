@@ -288,7 +288,6 @@ describe("login response identity (no enumeration)", () => {
             isSuperAdmin: false,
           }),
       },
-      userStaffPasswordCredential: { findMany: jest.fn().mockResolvedValue([]) },
       organizationMembership: { findMany: jest.fn() },
     };
     const svc = new AuthService(

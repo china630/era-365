@@ -1,8 +1,37 @@
 import type { PrismaClient } from "@era365/database";
-import {
-  addStaffPasswordCredential,
-  recordStaffCredentialTransferLabel,
-} from "../../apps/api/src/auth/staff-password-registry";
+
+const SSO_NO_PASSWORD = "sso:no-password";
+
+type OrchImportDb = Pick<PrismaClient, "user" | "userStaffSatelliteImport">;
+
+async function hasStaffSatelliteImportLabel(
+  orch: OrchImportDb,
+  input: { userId: string; label: string },
+): Promise<boolean> {
+  const label = input.label.trim();
+  if (!label) return false;
+  const row = await orch.userStaffSatelliteImport.findUnique({
+    where: { userId_label: { userId: input.userId, label } },
+    select: { id: true },
+  });
+  return Boolean(row);
+}
+
+async function recordStaffSatelliteImportLabel(
+  orch: OrchImportDb,
+  input: { userId: string; label: string },
+): Promise<void> {
+  const label = input.label.trim();
+  if (!label) return;
+  const existing = await orch.userStaffSatelliteImport.findUnique({
+    where: { userId_label: { userId: input.userId, label } },
+    select: { id: true },
+  });
+  if (existing) return;
+  await orch.userStaffSatelliteImport.create({
+    data: { userId: input.userId, label },
+  });
+}
 
 export async function transferSatellitePasswordToOrchestrator(
   orch: PrismaClient,
@@ -17,6 +46,10 @@ export async function transferSatellitePasswordToOrchestrator(
   const satelliteHash = input.row.passwordHash.trim();
   const label = `satellite:${input.satelliteKey}:${input.row.id}`;
 
+  if (!satelliteHash || satelliteHash === SSO_NO_PASSWORD) {
+    return { passwordConflicts: 0, conflicts };
+  }
+
   const existing = await orch.user.findUnique({
     where: { id: input.userId },
     select: { passwordHash: true },
@@ -27,13 +60,7 @@ export async function transferSatellitePasswordToOrchestrator(
 
   const primary = existing.passwordHash?.trim() ?? "";
 
-  const priorTransfer = await orch.userStaffPasswordCredential.findFirst({
-    where: { userId: input.userId, label },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, passwordHash: true, revokedAt: true },
-  });
-
-  if (priorTransfer) {
+  if (await hasStaffSatelliteImportLabel(orch, { userId: input.userId, label })) {
     if (primary && primary !== satelliteHash) {
       conflicts.push(
         `password:one-time-transfer-done user=${input.userId} satellite=${input.row.id} orch-primary authoritative`,
@@ -42,30 +69,14 @@ export async function transferSatellitePasswordToOrchestrator(
     return { passwordConflicts: 0, conflicts };
   }
 
-  const revokedSameHash = await orch.userStaffPasswordCredential.findFirst({
-    where: {
-      userId: input.userId,
-      passwordHash: satelliteHash,
-      revokedAt: { not: null },
-    },
-    select: { id: true },
-  });
-  if (revokedSameHash) {
-    conflicts.push(
-      `password:revoked-hash-not-restored user=${input.userId} satellite=${input.row.id}`,
-    );
-    return { passwordConflicts: 0, conflicts };
-  }
-
-  if (!primary || primary === "sso:no-password") {
+  if (!primary || primary === SSO_NO_PASSWORD) {
     if (!input.dryRun) {
       await orch.user.update({
         where: { id: input.userId },
         data: { passwordHash: satelliteHash },
       });
-      await recordStaffCredentialTransferLabel(orch as never, {
+      await recordStaffSatelliteImportLabel(orch, {
         userId: input.userId,
-        passwordHash: satelliteHash,
         label,
       });
     }
@@ -74,24 +85,16 @@ export async function transferSatellitePasswordToOrchestrator(
 
   if (primary === satelliteHash) {
     if (!input.dryRun) {
-      await recordStaffCredentialTransferLabel(orch as never, {
+      await recordStaffSatelliteImportLabel(orch, {
         userId: input.userId,
-        passwordHash: satelliteHash,
         label,
       });
     }
     return { passwordConflicts: 0, conflicts };
   }
 
-  if (!input.dryRun) {
-    await addStaffPasswordCredential(orch as never, {
-      userId: input.userId,
-      passwordHash: satelliteHash,
-      label,
-    });
-  }
   conflicts.push(
-    `password:user=${input.userId} satellite=${input.row.id} preserved as alternate credential`,
+    `password:conflict user=${input.userId} satellite=${input.row.id} orch-primary differs — stop and resolve`,
   );
   return { passwordConflicts: 1, conflicts };
 }

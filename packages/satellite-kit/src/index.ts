@@ -227,10 +227,17 @@ export {
 export { finishSatelliteStaffLogout } from "./auth/satellite-staff-logout";
 export { handleSatelliteStaffLogoutRequest } from "./auth/satellite-staff-logout-request";
 export {
-  pushStaffPasswordHashToControlPlane,
-  pushSatelliteStaffPasswordAfterPersist,
   StaffCredentialSyncError,
-} from "./auth/push-staff-password-to-control-plane";
+  upsertOrchestratorStaffAccount,
+  rollbackOrchestratorStaffAccount,
+  setOrchestratorStaffPlainPassword,
+} from "./auth/provision-orchestrator-staff";
+export {
+  revokeStaffSessionSid,
+  isStaffSessionSidRevoked,
+  clearStaffSessionRevocationsForTests,
+} from "./auth/staff-session-revocation";
+export { parseStaffLogoutTokenPinFlag } from "./auth/satellite-staff-logout-request";
 export {
   wantsLabLegacyStaffSessionCookies,
 } from "./auth/staff-standalone-token";

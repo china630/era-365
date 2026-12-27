@@ -8,8 +8,6 @@ import {
   satelliteStaffAccessCookieName,
 } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
-import { prisma } from "@/lib/prisma";
-import { loadClinicSessionUser } from "@/lib/api-utils";
 
 @Controller()
 export class AuthLogoutController {
@@ -20,17 +18,14 @@ export class AuthLogoutController {
     @Res({ passthrough: false }) httpRes: Response,
   ) {
     await withClinicHttp(httpReq, async () => {
-      const res = jsonOk({ ok: true });
       await handleSatelliteStaffLogoutRequest({
         res: httpRes,
         service: "industry_clinic",
-        prisma,
         cookies: expressCookieReader(httpReq),
         headers: expressKitHeaders(httpReq),
         cookieName: satelliteStaffAccessCookieName("industry_clinic"),
-        loadUser: loadClinicSessionUser,
       });
-      sendJson(httpRes, res.body, res.status);
+      sendJson(httpRes, jsonOk({ ok: true }).body, 200);
     });
   }
 }

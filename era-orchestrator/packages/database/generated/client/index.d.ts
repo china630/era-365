@@ -469,6 +469,16 @@ export type OrgPaymentMethod = $Result.DefaultSelection<Prisma.$OrgPaymentMethod
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UserStaffLoginAlias
+ * 
+ */
+export type UserStaffLoginAlias = $Result.DefaultSelection<Prisma.$UserStaffLoginAliasPayload>
+/**
+ * Model UserStaffSatelliteImport
+ * One-time satellite credential import marker (no password copy; orchestrator hash is SoR).
+ */
+export type UserStaffSatelliteImport = $Result.DefaultSelection<Prisma.$UserStaffSatelliteImportPayload>
+/**
  * Model CommsThread
  * Org-scoped Control Home messaging (CP-COMMS-01). Not satellite integration channels.
  */
@@ -1515,6 +1525,14 @@ export const OrgAddressKind: {
 export type OrgAddressKind = (typeof OrgAddressKind)[keyof typeof OrgAddressKind]
 
 
+export const StaffLoginAliasKind: {
+  LOGIN: 'LOGIN',
+  PHONE: 'PHONE'
+};
+
+export type StaffLoginAliasKind = (typeof StaffLoginAliasKind)[keyof typeof StaffLoginAliasKind]
+
+
 export const DocKind: {
   INCOMING: 'INCOMING',
   OUTGOING: 'OUTGOING',
@@ -2023,6 +2041,10 @@ export const OrgContactPurpose: typeof $Enums.OrgContactPurpose
 export type OrgAddressKind = $Enums.OrgAddressKind
 
 export const OrgAddressKind: typeof $Enums.OrgAddressKind
+
+export type StaffLoginAliasKind = $Enums.StaffLoginAliasKind
+
+export const StaffLoginAliasKind: typeof $Enums.StaffLoginAliasKind
 
 export type DocKind = $Enums.DocKind
 
@@ -3122,6 +3144,26 @@ export class PrismaClient<
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.userStaffLoginAlias`: Exposes CRUD operations for the **UserStaffLoginAlias** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserStaffLoginAliases
+    * const userStaffLoginAliases = await prisma.userStaffLoginAlias.findMany()
+    * ```
+    */
+  get userStaffLoginAlias(): Prisma.UserStaffLoginAliasDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userStaffSatelliteImport`: Exposes CRUD operations for the **UserStaffSatelliteImport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserStaffSatelliteImports
+    * const userStaffSatelliteImports = await prisma.userStaffSatelliteImport.findMany()
+    * ```
+    */
+  get userStaffSatelliteImport(): Prisma.UserStaffSatelliteImportDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.commsThread`: Exposes CRUD operations for the **CommsThread** model.
     * Example usage:
     * ```ts
@@ -4174,6 +4216,8 @@ export namespace Prisma {
     FiscalHardwareDevice: 'FiscalHardwareDevice',
     OrgPaymentMethod: 'OrgPaymentMethod',
     User: 'User',
+    UserStaffLoginAlias: 'UserStaffLoginAlias',
+    UserStaffSatelliteImport: 'UserStaffSatelliteImport',
     CommsThread: 'CommsThread',
     CommsMessage: 'CommsMessage',
     CommsParticipant: 'CommsParticipant',
@@ -4242,7 +4286,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "userStaffLoginAlias" | "userStaffSatelliteImport" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -10906,6 +10950,154 @@ export namespace Prisma {
           }
         }
       }
+      UserStaffLoginAlias: {
+        payload: Prisma.$UserStaffLoginAliasPayload<ExtArgs>
+        fields: Prisma.UserStaffLoginAliasFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserStaffLoginAliasFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserStaffLoginAliasFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          findFirst: {
+            args: Prisma.UserStaffLoginAliasFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserStaffLoginAliasFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          findMany: {
+            args: Prisma.UserStaffLoginAliasFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>[]
+          }
+          create: {
+            args: Prisma.UserStaffLoginAliasCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          createMany: {
+            args: Prisma.UserStaffLoginAliasCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserStaffLoginAliasCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>[]
+          }
+          delete: {
+            args: Prisma.UserStaffLoginAliasDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          update: {
+            args: Prisma.UserStaffLoginAliasUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserStaffLoginAliasDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserStaffLoginAliasUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserStaffLoginAliasUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>[]
+          }
+          upsert: {
+            args: Prisma.UserStaffLoginAliasUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffLoginAliasPayload>
+          }
+          aggregate: {
+            args: Prisma.UserStaffLoginAliasAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserStaffLoginAlias>
+          }
+          groupBy: {
+            args: Prisma.UserStaffLoginAliasGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserStaffLoginAliasGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserStaffLoginAliasCountArgs<ExtArgs>
+            result: $Utils.Optional<UserStaffLoginAliasCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserStaffSatelliteImport: {
+        payload: Prisma.$UserStaffSatelliteImportPayload<ExtArgs>
+        fields: Prisma.UserStaffSatelliteImportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserStaffSatelliteImportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserStaffSatelliteImportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          findFirst: {
+            args: Prisma.UserStaffSatelliteImportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserStaffSatelliteImportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          findMany: {
+            args: Prisma.UserStaffSatelliteImportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>[]
+          }
+          create: {
+            args: Prisma.UserStaffSatelliteImportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          createMany: {
+            args: Prisma.UserStaffSatelliteImportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserStaffSatelliteImportCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>[]
+          }
+          delete: {
+            args: Prisma.UserStaffSatelliteImportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          update: {
+            args: Prisma.UserStaffSatelliteImportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserStaffSatelliteImportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserStaffSatelliteImportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserStaffSatelliteImportUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>[]
+          }
+          upsert: {
+            args: Prisma.UserStaffSatelliteImportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserStaffSatelliteImportPayload>
+          }
+          aggregate: {
+            args: Prisma.UserStaffSatelliteImportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserStaffSatelliteImport>
+          }
+          groupBy: {
+            args: Prisma.UserStaffSatelliteImportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserStaffSatelliteImportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserStaffSatelliteImportCountArgs<ExtArgs>
+            result: $Utils.Optional<UserStaffSatelliteImportCountAggregateOutputType> | number
+          }
+        }
+      }
       CommsThread: {
         payload: Prisma.$CommsThreadPayload<ExtArgs>
         fields: Prisma.CommsThreadFieldRefs
@@ -15026,6 +15218,8 @@ export namespace Prisma {
     fiscalHardwareDevice?: FiscalHardwareDeviceOmit
     orgPaymentMethod?: OrgPaymentMethodOmit
     user?: UserOmit
+    userStaffLoginAlias?: UserStaffLoginAliasOmit
+    userStaffSatelliteImport?: UserStaffSatelliteImportOmit
     commsThread?: CommsThreadOmit
     commsMessage?: CommsMessageOmit
     commsParticipant?: CommsParticipantOmit
@@ -16492,6 +16686,7 @@ export namespace Prisma {
     departments: number
     agencyPropertyGrants: number
     buyerOrgGrants: number
+    staffLoginAliases: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16559,6 +16754,7 @@ export namespace Prisma {
     departments?: boolean | OrganizationCountOutputTypeCountDepartmentsArgs
     agencyPropertyGrants?: boolean | OrganizationCountOutputTypeCountAgencyPropertyGrantsArgs
     buyerOrgGrants?: boolean | OrganizationCountOutputTypeCountBuyerOrgGrantsArgs
+    staffLoginAliases?: boolean | OrganizationCountOutputTypeCountStaffLoginAliasesArgs
   }
 
   // Custom InputTypes
@@ -17020,6 +17216,13 @@ export namespace Prisma {
     where?: BuyerOrgGrantWhereInput
   }
 
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountStaffLoginAliasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserStaffLoginAliasWhereInput
+  }
+
 
   /**
    * Count Type OrganizationProfileCountOutputType
@@ -17110,6 +17313,8 @@ export namespace Prisma {
     commsParticipations: number
     supportConversations: number
     supportMessagesSent: number
+    staffLoginAliases: number
+    staffSatelliteImports: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -17126,6 +17331,8 @@ export namespace Prisma {
     commsParticipations?: boolean | UserCountOutputTypeCountCommsParticipationsArgs
     supportConversations?: boolean | UserCountOutputTypeCountSupportConversationsArgs
     supportMessagesSent?: boolean | UserCountOutputTypeCountSupportMessagesSentArgs
+    staffLoginAliases?: boolean | UserCountOutputTypeCountStaffLoginAliasesArgs
+    staffSatelliteImports?: boolean | UserCountOutputTypeCountStaffSatelliteImportsArgs
   }
 
   // Custom InputTypes
@@ -17228,6 +17435,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountSupportMessagesSentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SupportMessageWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountStaffLoginAliasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserStaffLoginAliasWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountStaffSatelliteImportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserStaffSatelliteImportWhereInput
   }
 
 
@@ -112095,6 +112316,7 @@ export namespace Prisma {
     buyerOrgGrants?: boolean | Organization$buyerOrgGrantsArgs<ExtArgs>
     profile?: boolean | Organization$profileArgs<ExtArgs>
     guestApp?: boolean | Organization$guestAppArgs<ExtArgs>
+    staffLoginAliases?: boolean | Organization$staffLoginAliasesArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -112269,6 +112491,7 @@ export namespace Prisma {
     buyerOrgGrants?: boolean | Organization$buyerOrgGrantsArgs<ExtArgs>
     profile?: boolean | Organization$profileArgs<ExtArgs>
     guestApp?: boolean | Organization$guestAppArgs<ExtArgs>
+    staffLoginAliases?: boolean | Organization$staffLoginAliasesArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -112358,6 +112581,7 @@ export namespace Prisma {
       buyerOrgGrants: Prisma.$BuyerOrgGrantPayload<ExtArgs>[]
       profile: Prisma.$OrganizationProfilePayload<ExtArgs> | null
       guestApp: Prisma.$OrganizationGuestAppPayload<ExtArgs> | null
+      staffLoginAliases: Prisma.$UserStaffLoginAliasPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -112863,6 +113087,7 @@ export namespace Prisma {
     buyerOrgGrants<T extends Organization$buyerOrgGrantsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$buyerOrgGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BuyerOrgGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends Organization$profileArgs<ExtArgs> = {}>(args?: Subset<T, Organization$profileArgs<ExtArgs>>): Prisma__OrganizationProfileClient<$Result.GetResult<Prisma.$OrganizationProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     guestApp<T extends Organization$guestAppArgs<ExtArgs> = {}>(args?: Subset<T, Organization$guestAppArgs<ExtArgs>>): Prisma__OrganizationGuestAppClient<$Result.GetResult<Prisma.$OrganizationGuestAppPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    staffLoginAliases<T extends Organization$staffLoginAliasesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$staffLoginAliasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -115024,6 +115249,30 @@ export namespace Prisma {
      */
     include?: OrganizationGuestAppInclude<ExtArgs> | null
     where?: OrganizationGuestAppWhereInput
+  }
+
+  /**
+   * Organization.staffLoginAliases
+   */
+  export type Organization$staffLoginAliasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    where?: UserStaffLoginAliasWhereInput
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserStaffLoginAliasScalarFieldEnum | UserStaffLoginAliasScalarFieldEnum[]
   }
 
   /**
@@ -125745,8 +125994,18 @@ export namespace Prisma {
 
   export type AggregateUser = {
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
+  }
+
+  export type UserAvgAggregateOutputType = {
+    sessionVersion: number | null
+  }
+
+  export type UserSumAggregateOutputType = {
+    sessionVersion: number | null
   }
 
   export type UserMinAggregateOutputType = {
@@ -125758,6 +126017,7 @@ export namespace Prisma {
     lastNameCipher: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    sessionVersion: number | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -125769,6 +126029,7 @@ export namespace Prisma {
     lastNameCipher: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    sessionVersion: number | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -125780,9 +126041,18 @@ export namespace Prisma {
     lastNameCipher: number
     createdAt: number
     updatedAt: number
+    sessionVersion: number
     _all: number
   }
 
+
+  export type UserAvgAggregateInputType = {
+    sessionVersion?: true
+  }
+
+  export type UserSumAggregateInputType = {
+    sessionVersion?: true
+  }
 
   export type UserMinAggregateInputType = {
     id?: true
@@ -125793,6 +126063,7 @@ export namespace Prisma {
     lastNameCipher?: true
     createdAt?: true
     updatedAt?: true
+    sessionVersion?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -125804,6 +126075,7 @@ export namespace Prisma {
     lastNameCipher?: true
     createdAt?: true
     updatedAt?: true
+    sessionVersion?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -125815,6 +126087,7 @@ export namespace Prisma {
     lastNameCipher?: true
     createdAt?: true
     updatedAt?: true
+    sessionVersion?: true
     _all?: true
   }
 
@@ -125856,6 +126129,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: UserAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: UserMinAggregateInputType
@@ -125886,6 +126171,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: UserCountAggregateInputType | true
+    _avg?: UserAvgAggregateInputType
+    _sum?: UserSumAggregateInputType
     _min?: UserMinAggregateInputType
     _max?: UserMaxAggregateInputType
   }
@@ -125899,7 +126186,10 @@ export namespace Prisma {
     lastNameCipher: string | null
     createdAt: Date
     updatedAt: Date
+    sessionVersion: number
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
   }
@@ -125927,6 +126217,7 @@ export namespace Prisma {
     lastNameCipher?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    sessionVersion?: boolean
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     membershipEvents?: boolean | User$membershipEventsArgs<ExtArgs>
     earlyAccessEvents?: boolean | User$earlyAccessEventsArgs<ExtArgs>
@@ -125940,6 +126231,8 @@ export namespace Prisma {
     commsParticipations?: boolean | User$commsParticipationsArgs<ExtArgs>
     supportConversations?: boolean | User$supportConversationsArgs<ExtArgs>
     supportMessagesSent?: boolean | User$supportMessagesSentArgs<ExtArgs>
+    staffLoginAliases?: boolean | User$staffLoginAliasesArgs<ExtArgs>
+    staffSatelliteImports?: boolean | User$staffSatelliteImportsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -125952,6 +126245,7 @@ export namespace Prisma {
     lastNameCipher?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    sessionVersion?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -125963,6 +126257,7 @@ export namespace Prisma {
     lastNameCipher?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    sessionVersion?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -125974,9 +126269,10 @@ export namespace Prisma {
     lastNameCipher?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    sessionVersion?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "isSuperAdmin" | "firstNameCipher" | "lastNameCipher" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "isSuperAdmin" | "firstNameCipher" | "lastNameCipher" | "createdAt" | "updatedAt" | "sessionVersion", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     membershipEvents?: boolean | User$membershipEventsArgs<ExtArgs>
@@ -125991,6 +126287,8 @@ export namespace Prisma {
     commsParticipations?: boolean | User$commsParticipationsArgs<ExtArgs>
     supportConversations?: boolean | User$supportConversationsArgs<ExtArgs>
     supportMessagesSent?: boolean | User$supportMessagesSentArgs<ExtArgs>
+    staffLoginAliases?: boolean | User$staffLoginAliasesArgs<ExtArgs>
+    staffSatelliteImports?: boolean | User$staffSatelliteImportsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -126012,6 +126310,8 @@ export namespace Prisma {
       commsParticipations: Prisma.$CommsParticipantPayload<ExtArgs>[]
       supportConversations: Prisma.$SupportConversationPayload<ExtArgs>[]
       supportMessagesSent: Prisma.$SupportMessagePayload<ExtArgs>[]
+      staffLoginAliases: Prisma.$UserStaffLoginAliasPayload<ExtArgs>[]
+      staffSatelliteImports: Prisma.$UserStaffSatelliteImportPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -126022,6 +126322,7 @@ export namespace Prisma {
       lastNameCipher: string | null
       createdAt: Date
       updatedAt: Date
+      sessionVersion: number
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -126429,6 +126730,8 @@ export namespace Prisma {
     commsParticipations<T extends User$commsParticipationsArgs<ExtArgs> = {}>(args?: Subset<T, User$commsParticipationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommsParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportConversations<T extends User$supportConversationsArgs<ExtArgs> = {}>(args?: Subset<T, User$supportConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportMessagesSent<T extends User$supportMessagesSentArgs<ExtArgs> = {}>(args?: Subset<T, User$supportMessagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    staffLoginAliases<T extends User$staffLoginAliasesArgs<ExtArgs> = {}>(args?: Subset<T, User$staffLoginAliasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    staffSatelliteImports<T extends User$staffSatelliteImportsArgs<ExtArgs> = {}>(args?: Subset<T, User$staffSatelliteImportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -126466,6 +126769,7 @@ export namespace Prisma {
     readonly lastNameCipher: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
+    readonly sessionVersion: FieldRef<"User", 'Int'>
   }
     
 
@@ -127171,6 +127475,54 @@ export namespace Prisma {
   }
 
   /**
+   * User.staffLoginAliases
+   */
+  export type User$staffLoginAliasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    where?: UserStaffLoginAliasWhereInput
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserStaffLoginAliasScalarFieldEnum | UserStaffLoginAliasScalarFieldEnum[]
+  }
+
+  /**
+   * User.staffSatelliteImports
+   */
+  export type User$staffSatelliteImportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    where?: UserStaffSatelliteImportWhereInput
+    orderBy?: UserStaffSatelliteImportOrderByWithRelationInput | UserStaffSatelliteImportOrderByWithRelationInput[]
+    cursor?: UserStaffSatelliteImportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserStaffSatelliteImportScalarFieldEnum | UserStaffSatelliteImportScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -127186,6 +127538,2140 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserStaffLoginAlias
+   */
+
+  export type AggregateUserStaffLoginAlias = {
+    _count: UserStaffLoginAliasCountAggregateOutputType | null
+    _min: UserStaffLoginAliasMinAggregateOutputType | null
+    _max: UserStaffLoginAliasMaxAggregateOutputType | null
+  }
+
+  export type UserStaffLoginAliasMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    organizationId: string | null
+    kind: $Enums.StaffLoginAliasKind | null
+    normalizedValue: string | null
+    createdAt: Date | null
+  }
+
+  export type UserStaffLoginAliasMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    organizationId: string | null
+    kind: $Enums.StaffLoginAliasKind | null
+    normalizedValue: string | null
+    createdAt: Date | null
+  }
+
+  export type UserStaffLoginAliasCountAggregateOutputType = {
+    id: number
+    userId: number
+    organizationId: number
+    kind: number
+    normalizedValue: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type UserStaffLoginAliasMinAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    kind?: true
+    normalizedValue?: true
+    createdAt?: true
+  }
+
+  export type UserStaffLoginAliasMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    kind?: true
+    normalizedValue?: true
+    createdAt?: true
+  }
+
+  export type UserStaffLoginAliasCountAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    kind?: true
+    normalizedValue?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type UserStaffLoginAliasAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserStaffLoginAlias to aggregate.
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffLoginAliases to fetch.
+     */
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffLoginAliases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffLoginAliases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserStaffLoginAliases
+    **/
+    _count?: true | UserStaffLoginAliasCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserStaffLoginAliasMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserStaffLoginAliasMaxAggregateInputType
+  }
+
+  export type GetUserStaffLoginAliasAggregateType<T extends UserStaffLoginAliasAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserStaffLoginAlias]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserStaffLoginAlias[P]>
+      : GetScalarType<T[P], AggregateUserStaffLoginAlias[P]>
+  }
+
+
+
+
+  export type UserStaffLoginAliasGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserStaffLoginAliasWhereInput
+    orderBy?: UserStaffLoginAliasOrderByWithAggregationInput | UserStaffLoginAliasOrderByWithAggregationInput[]
+    by: UserStaffLoginAliasScalarFieldEnum[] | UserStaffLoginAliasScalarFieldEnum
+    having?: UserStaffLoginAliasScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserStaffLoginAliasCountAggregateInputType | true
+    _min?: UserStaffLoginAliasMinAggregateInputType
+    _max?: UserStaffLoginAliasMaxAggregateInputType
+  }
+
+  export type UserStaffLoginAliasGroupByOutputType = {
+    id: string
+    userId: string
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt: Date
+    _count: UserStaffLoginAliasCountAggregateOutputType | null
+    _min: UserStaffLoginAliasMinAggregateOutputType | null
+    _max: UserStaffLoginAliasMaxAggregateOutputType | null
+  }
+
+  type GetUserStaffLoginAliasGroupByPayload<T extends UserStaffLoginAliasGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserStaffLoginAliasGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserStaffLoginAliasGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserStaffLoginAliasGroupByOutputType[P]>
+            : GetScalarType<T[P], UserStaffLoginAliasGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserStaffLoginAliasSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    kind?: boolean
+    normalizedValue?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffLoginAlias"]>
+
+  export type UserStaffLoginAliasSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    kind?: boolean
+    normalizedValue?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffLoginAlias"]>
+
+  export type UserStaffLoginAliasSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    kind?: boolean
+    normalizedValue?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffLoginAlias"]>
+
+  export type UserStaffLoginAliasSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    kind?: boolean
+    normalizedValue?: boolean
+    createdAt?: boolean
+  }
+
+  export type UserStaffLoginAliasOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "organizationId" | "kind" | "normalizedValue" | "createdAt", ExtArgs["result"]["userStaffLoginAlias"]>
+  export type UserStaffLoginAliasInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type UserStaffLoginAliasIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type UserStaffLoginAliasIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+
+  export type $UserStaffLoginAliasPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserStaffLoginAlias"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      organizationId: string
+      kind: $Enums.StaffLoginAliasKind
+      normalizedValue: string
+      createdAt: Date
+    }, ExtArgs["result"]["userStaffLoginAlias"]>
+    composites: {}
+  }
+
+  type UserStaffLoginAliasGetPayload<S extends boolean | null | undefined | UserStaffLoginAliasDefaultArgs> = $Result.GetResult<Prisma.$UserStaffLoginAliasPayload, S>
+
+  type UserStaffLoginAliasCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserStaffLoginAliasFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserStaffLoginAliasCountAggregateInputType | true
+    }
+
+  export interface UserStaffLoginAliasDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserStaffLoginAlias'], meta: { name: 'UserStaffLoginAlias' } }
+    /**
+     * Find zero or one UserStaffLoginAlias that matches the filter.
+     * @param {UserStaffLoginAliasFindUniqueArgs} args - Arguments to find a UserStaffLoginAlias
+     * @example
+     * // Get one UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserStaffLoginAliasFindUniqueArgs>(args: SelectSubset<T, UserStaffLoginAliasFindUniqueArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserStaffLoginAlias that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserStaffLoginAliasFindUniqueOrThrowArgs} args - Arguments to find a UserStaffLoginAlias
+     * @example
+     * // Get one UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserStaffLoginAliasFindUniqueOrThrowArgs>(args: SelectSubset<T, UserStaffLoginAliasFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserStaffLoginAlias that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasFindFirstArgs} args - Arguments to find a UserStaffLoginAlias
+     * @example
+     * // Get one UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserStaffLoginAliasFindFirstArgs>(args?: SelectSubset<T, UserStaffLoginAliasFindFirstArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserStaffLoginAlias that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasFindFirstOrThrowArgs} args - Arguments to find a UserStaffLoginAlias
+     * @example
+     * // Get one UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserStaffLoginAliasFindFirstOrThrowArgs>(args?: SelectSubset<T, UserStaffLoginAliasFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserStaffLoginAliases that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserStaffLoginAliases
+     * const userStaffLoginAliases = await prisma.userStaffLoginAlias.findMany()
+     * 
+     * // Get first 10 UserStaffLoginAliases
+     * const userStaffLoginAliases = await prisma.userStaffLoginAlias.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userStaffLoginAliasWithIdOnly = await prisma.userStaffLoginAlias.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserStaffLoginAliasFindManyArgs>(args?: SelectSubset<T, UserStaffLoginAliasFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserStaffLoginAlias.
+     * @param {UserStaffLoginAliasCreateArgs} args - Arguments to create a UserStaffLoginAlias.
+     * @example
+     * // Create one UserStaffLoginAlias
+     * const UserStaffLoginAlias = await prisma.userStaffLoginAlias.create({
+     *   data: {
+     *     // ... data to create a UserStaffLoginAlias
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserStaffLoginAliasCreateArgs>(args: SelectSubset<T, UserStaffLoginAliasCreateArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserStaffLoginAliases.
+     * @param {UserStaffLoginAliasCreateManyArgs} args - Arguments to create many UserStaffLoginAliases.
+     * @example
+     * // Create many UserStaffLoginAliases
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserStaffLoginAliasCreateManyArgs>(args?: SelectSubset<T, UserStaffLoginAliasCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserStaffLoginAliases and returns the data saved in the database.
+     * @param {UserStaffLoginAliasCreateManyAndReturnArgs} args - Arguments to create many UserStaffLoginAliases.
+     * @example
+     * // Create many UserStaffLoginAliases
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserStaffLoginAliases and only return the `id`
+     * const userStaffLoginAliasWithIdOnly = await prisma.userStaffLoginAlias.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserStaffLoginAliasCreateManyAndReturnArgs>(args?: SelectSubset<T, UserStaffLoginAliasCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserStaffLoginAlias.
+     * @param {UserStaffLoginAliasDeleteArgs} args - Arguments to delete one UserStaffLoginAlias.
+     * @example
+     * // Delete one UserStaffLoginAlias
+     * const UserStaffLoginAlias = await prisma.userStaffLoginAlias.delete({
+     *   where: {
+     *     // ... filter to delete one UserStaffLoginAlias
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserStaffLoginAliasDeleteArgs>(args: SelectSubset<T, UserStaffLoginAliasDeleteArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserStaffLoginAlias.
+     * @param {UserStaffLoginAliasUpdateArgs} args - Arguments to update one UserStaffLoginAlias.
+     * @example
+     * // Update one UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserStaffLoginAliasUpdateArgs>(args: SelectSubset<T, UserStaffLoginAliasUpdateArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserStaffLoginAliases.
+     * @param {UserStaffLoginAliasDeleteManyArgs} args - Arguments to filter UserStaffLoginAliases to delete.
+     * @example
+     * // Delete a few UserStaffLoginAliases
+     * const { count } = await prisma.userStaffLoginAlias.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserStaffLoginAliasDeleteManyArgs>(args?: SelectSubset<T, UserStaffLoginAliasDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserStaffLoginAliases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserStaffLoginAliases
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserStaffLoginAliasUpdateManyArgs>(args: SelectSubset<T, UserStaffLoginAliasUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserStaffLoginAliases and returns the data updated in the database.
+     * @param {UserStaffLoginAliasUpdateManyAndReturnArgs} args - Arguments to update many UserStaffLoginAliases.
+     * @example
+     * // Update many UserStaffLoginAliases
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserStaffLoginAliases and only return the `id`
+     * const userStaffLoginAliasWithIdOnly = await prisma.userStaffLoginAlias.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserStaffLoginAliasUpdateManyAndReturnArgs>(args: SelectSubset<T, UserStaffLoginAliasUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserStaffLoginAlias.
+     * @param {UserStaffLoginAliasUpsertArgs} args - Arguments to update or create a UserStaffLoginAlias.
+     * @example
+     * // Update or create a UserStaffLoginAlias
+     * const userStaffLoginAlias = await prisma.userStaffLoginAlias.upsert({
+     *   create: {
+     *     // ... data to create a UserStaffLoginAlias
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserStaffLoginAlias we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserStaffLoginAliasUpsertArgs>(args: SelectSubset<T, UserStaffLoginAliasUpsertArgs<ExtArgs>>): Prisma__UserStaffLoginAliasClient<$Result.GetResult<Prisma.$UserStaffLoginAliasPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserStaffLoginAliases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasCountArgs} args - Arguments to filter UserStaffLoginAliases to count.
+     * @example
+     * // Count the number of UserStaffLoginAliases
+     * const count = await prisma.userStaffLoginAlias.count({
+     *   where: {
+     *     // ... the filter for the UserStaffLoginAliases we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserStaffLoginAliasCountArgs>(
+      args?: Subset<T, UserStaffLoginAliasCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserStaffLoginAliasCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserStaffLoginAlias.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserStaffLoginAliasAggregateArgs>(args: Subset<T, UserStaffLoginAliasAggregateArgs>): Prisma.PrismaPromise<GetUserStaffLoginAliasAggregateType<T>>
+
+    /**
+     * Group by UserStaffLoginAlias.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffLoginAliasGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserStaffLoginAliasGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserStaffLoginAliasGroupByArgs['orderBy'] }
+        : { orderBy?: UserStaffLoginAliasGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserStaffLoginAliasGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserStaffLoginAliasGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserStaffLoginAlias model
+   */
+  readonly fields: UserStaffLoginAliasFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserStaffLoginAlias.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserStaffLoginAliasClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserStaffLoginAlias model
+   */
+  interface UserStaffLoginAliasFieldRefs {
+    readonly id: FieldRef<"UserStaffLoginAlias", 'String'>
+    readonly userId: FieldRef<"UserStaffLoginAlias", 'String'>
+    readonly organizationId: FieldRef<"UserStaffLoginAlias", 'String'>
+    readonly kind: FieldRef<"UserStaffLoginAlias", 'StaffLoginAliasKind'>
+    readonly normalizedValue: FieldRef<"UserStaffLoginAlias", 'String'>
+    readonly createdAt: FieldRef<"UserStaffLoginAlias", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserStaffLoginAlias findUnique
+   */
+  export type UserStaffLoginAliasFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffLoginAlias to fetch.
+     */
+    where: UserStaffLoginAliasWhereUniqueInput
+  }
+
+  /**
+   * UserStaffLoginAlias findUniqueOrThrow
+   */
+  export type UserStaffLoginAliasFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffLoginAlias to fetch.
+     */
+    where: UserStaffLoginAliasWhereUniqueInput
+  }
+
+  /**
+   * UserStaffLoginAlias findFirst
+   */
+  export type UserStaffLoginAliasFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffLoginAlias to fetch.
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffLoginAliases to fetch.
+     */
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserStaffLoginAliases.
+     */
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffLoginAliases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffLoginAliases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffLoginAliases.
+     */
+    distinct?: UserStaffLoginAliasScalarFieldEnum | UserStaffLoginAliasScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffLoginAlias findFirstOrThrow
+   */
+  export type UserStaffLoginAliasFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffLoginAlias to fetch.
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffLoginAliases to fetch.
+     */
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserStaffLoginAliases.
+     */
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffLoginAliases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffLoginAliases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffLoginAliases.
+     */
+    distinct?: UserStaffLoginAliasScalarFieldEnum | UserStaffLoginAliasScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffLoginAlias findMany
+   */
+  export type UserStaffLoginAliasFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffLoginAliases to fetch.
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffLoginAliases to fetch.
+     */
+    orderBy?: UserStaffLoginAliasOrderByWithRelationInput | UserStaffLoginAliasOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserStaffLoginAliases.
+     */
+    cursor?: UserStaffLoginAliasWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffLoginAliases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffLoginAliases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffLoginAliases.
+     */
+    distinct?: UserStaffLoginAliasScalarFieldEnum | UserStaffLoginAliasScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffLoginAlias create
+   */
+  export type UserStaffLoginAliasCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserStaffLoginAlias.
+     */
+    data: XOR<UserStaffLoginAliasCreateInput, UserStaffLoginAliasUncheckedCreateInput>
+  }
+
+  /**
+   * UserStaffLoginAlias createMany
+   */
+  export type UserStaffLoginAliasCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserStaffLoginAliases.
+     */
+    data: UserStaffLoginAliasCreateManyInput | UserStaffLoginAliasCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserStaffLoginAlias createManyAndReturn
+   */
+  export type UserStaffLoginAliasCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserStaffLoginAliases.
+     */
+    data: UserStaffLoginAliasCreateManyInput | UserStaffLoginAliasCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserStaffLoginAlias update
+   */
+  export type UserStaffLoginAliasUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserStaffLoginAlias.
+     */
+    data: XOR<UserStaffLoginAliasUpdateInput, UserStaffLoginAliasUncheckedUpdateInput>
+    /**
+     * Choose, which UserStaffLoginAlias to update.
+     */
+    where: UserStaffLoginAliasWhereUniqueInput
+  }
+
+  /**
+   * UserStaffLoginAlias updateMany
+   */
+  export type UserStaffLoginAliasUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserStaffLoginAliases.
+     */
+    data: XOR<UserStaffLoginAliasUpdateManyMutationInput, UserStaffLoginAliasUncheckedUpdateManyInput>
+    /**
+     * Filter which UserStaffLoginAliases to update
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * Limit how many UserStaffLoginAliases to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserStaffLoginAlias updateManyAndReturn
+   */
+  export type UserStaffLoginAliasUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * The data used to update UserStaffLoginAliases.
+     */
+    data: XOR<UserStaffLoginAliasUpdateManyMutationInput, UserStaffLoginAliasUncheckedUpdateManyInput>
+    /**
+     * Filter which UserStaffLoginAliases to update
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * Limit how many UserStaffLoginAliases to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserStaffLoginAlias upsert
+   */
+  export type UserStaffLoginAliasUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserStaffLoginAlias to update in case it exists.
+     */
+    where: UserStaffLoginAliasWhereUniqueInput
+    /**
+     * In case the UserStaffLoginAlias found by the `where` argument doesn't exist, create a new UserStaffLoginAlias with this data.
+     */
+    create: XOR<UserStaffLoginAliasCreateInput, UserStaffLoginAliasUncheckedCreateInput>
+    /**
+     * In case the UserStaffLoginAlias was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserStaffLoginAliasUpdateInput, UserStaffLoginAliasUncheckedUpdateInput>
+  }
+
+  /**
+   * UserStaffLoginAlias delete
+   */
+  export type UserStaffLoginAliasDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+    /**
+     * Filter which UserStaffLoginAlias to delete.
+     */
+    where: UserStaffLoginAliasWhereUniqueInput
+  }
+
+  /**
+   * UserStaffLoginAlias deleteMany
+   */
+  export type UserStaffLoginAliasDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserStaffLoginAliases to delete
+     */
+    where?: UserStaffLoginAliasWhereInput
+    /**
+     * Limit how many UserStaffLoginAliases to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserStaffLoginAlias without action
+   */
+  export type UserStaffLoginAliasDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffLoginAlias
+     */
+    select?: UserStaffLoginAliasSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffLoginAlias
+     */
+    omit?: UserStaffLoginAliasOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffLoginAliasInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserStaffSatelliteImport
+   */
+
+  export type AggregateUserStaffSatelliteImport = {
+    _count: UserStaffSatelliteImportCountAggregateOutputType | null
+    _min: UserStaffSatelliteImportMinAggregateOutputType | null
+    _max: UserStaffSatelliteImportMaxAggregateOutputType | null
+  }
+
+  export type UserStaffSatelliteImportMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    label: string | null
+    createdAt: Date | null
+  }
+
+  export type UserStaffSatelliteImportMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    label: string | null
+    createdAt: Date | null
+  }
+
+  export type UserStaffSatelliteImportCountAggregateOutputType = {
+    id: number
+    userId: number
+    label: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type UserStaffSatelliteImportMinAggregateInputType = {
+    id?: true
+    userId?: true
+    label?: true
+    createdAt?: true
+  }
+
+  export type UserStaffSatelliteImportMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    label?: true
+    createdAt?: true
+  }
+
+  export type UserStaffSatelliteImportCountAggregateInputType = {
+    id?: true
+    userId?: true
+    label?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type UserStaffSatelliteImportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserStaffSatelliteImport to aggregate.
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffSatelliteImports to fetch.
+     */
+    orderBy?: UserStaffSatelliteImportOrderByWithRelationInput | UserStaffSatelliteImportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserStaffSatelliteImportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffSatelliteImports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffSatelliteImports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserStaffSatelliteImports
+    **/
+    _count?: true | UserStaffSatelliteImportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserStaffSatelliteImportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserStaffSatelliteImportMaxAggregateInputType
+  }
+
+  export type GetUserStaffSatelliteImportAggregateType<T extends UserStaffSatelliteImportAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserStaffSatelliteImport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserStaffSatelliteImport[P]>
+      : GetScalarType<T[P], AggregateUserStaffSatelliteImport[P]>
+  }
+
+
+
+
+  export type UserStaffSatelliteImportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserStaffSatelliteImportWhereInput
+    orderBy?: UserStaffSatelliteImportOrderByWithAggregationInput | UserStaffSatelliteImportOrderByWithAggregationInput[]
+    by: UserStaffSatelliteImportScalarFieldEnum[] | UserStaffSatelliteImportScalarFieldEnum
+    having?: UserStaffSatelliteImportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserStaffSatelliteImportCountAggregateInputType | true
+    _min?: UserStaffSatelliteImportMinAggregateInputType
+    _max?: UserStaffSatelliteImportMaxAggregateInputType
+  }
+
+  export type UserStaffSatelliteImportGroupByOutputType = {
+    id: string
+    userId: string
+    label: string
+    createdAt: Date
+    _count: UserStaffSatelliteImportCountAggregateOutputType | null
+    _min: UserStaffSatelliteImportMinAggregateOutputType | null
+    _max: UserStaffSatelliteImportMaxAggregateOutputType | null
+  }
+
+  type GetUserStaffSatelliteImportGroupByPayload<T extends UserStaffSatelliteImportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserStaffSatelliteImportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserStaffSatelliteImportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserStaffSatelliteImportGroupByOutputType[P]>
+            : GetScalarType<T[P], UserStaffSatelliteImportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserStaffSatelliteImportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    label?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffSatelliteImport"]>
+
+  export type UserStaffSatelliteImportSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    label?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffSatelliteImport"]>
+
+  export type UserStaffSatelliteImportSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    label?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userStaffSatelliteImport"]>
+
+  export type UserStaffSatelliteImportSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    label?: boolean
+    createdAt?: boolean
+  }
+
+  export type UserStaffSatelliteImportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "label" | "createdAt", ExtArgs["result"]["userStaffSatelliteImport"]>
+  export type UserStaffSatelliteImportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserStaffSatelliteImportIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserStaffSatelliteImportIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserStaffSatelliteImportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserStaffSatelliteImport"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      label: string
+      createdAt: Date
+    }, ExtArgs["result"]["userStaffSatelliteImport"]>
+    composites: {}
+  }
+
+  type UserStaffSatelliteImportGetPayload<S extends boolean | null | undefined | UserStaffSatelliteImportDefaultArgs> = $Result.GetResult<Prisma.$UserStaffSatelliteImportPayload, S>
+
+  type UserStaffSatelliteImportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserStaffSatelliteImportFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserStaffSatelliteImportCountAggregateInputType | true
+    }
+
+  export interface UserStaffSatelliteImportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserStaffSatelliteImport'], meta: { name: 'UserStaffSatelliteImport' } }
+    /**
+     * Find zero or one UserStaffSatelliteImport that matches the filter.
+     * @param {UserStaffSatelliteImportFindUniqueArgs} args - Arguments to find a UserStaffSatelliteImport
+     * @example
+     * // Get one UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserStaffSatelliteImportFindUniqueArgs>(args: SelectSubset<T, UserStaffSatelliteImportFindUniqueArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserStaffSatelliteImport that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserStaffSatelliteImportFindUniqueOrThrowArgs} args - Arguments to find a UserStaffSatelliteImport
+     * @example
+     * // Get one UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserStaffSatelliteImportFindUniqueOrThrowArgs>(args: SelectSubset<T, UserStaffSatelliteImportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserStaffSatelliteImport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportFindFirstArgs} args - Arguments to find a UserStaffSatelliteImport
+     * @example
+     * // Get one UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserStaffSatelliteImportFindFirstArgs>(args?: SelectSubset<T, UserStaffSatelliteImportFindFirstArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserStaffSatelliteImport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportFindFirstOrThrowArgs} args - Arguments to find a UserStaffSatelliteImport
+     * @example
+     * // Get one UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserStaffSatelliteImportFindFirstOrThrowArgs>(args?: SelectSubset<T, UserStaffSatelliteImportFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserStaffSatelliteImports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserStaffSatelliteImports
+     * const userStaffSatelliteImports = await prisma.userStaffSatelliteImport.findMany()
+     * 
+     * // Get first 10 UserStaffSatelliteImports
+     * const userStaffSatelliteImports = await prisma.userStaffSatelliteImport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userStaffSatelliteImportWithIdOnly = await prisma.userStaffSatelliteImport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserStaffSatelliteImportFindManyArgs>(args?: SelectSubset<T, UserStaffSatelliteImportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserStaffSatelliteImport.
+     * @param {UserStaffSatelliteImportCreateArgs} args - Arguments to create a UserStaffSatelliteImport.
+     * @example
+     * // Create one UserStaffSatelliteImport
+     * const UserStaffSatelliteImport = await prisma.userStaffSatelliteImport.create({
+     *   data: {
+     *     // ... data to create a UserStaffSatelliteImport
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserStaffSatelliteImportCreateArgs>(args: SelectSubset<T, UserStaffSatelliteImportCreateArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserStaffSatelliteImports.
+     * @param {UserStaffSatelliteImportCreateManyArgs} args - Arguments to create many UserStaffSatelliteImports.
+     * @example
+     * // Create many UserStaffSatelliteImports
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserStaffSatelliteImportCreateManyArgs>(args?: SelectSubset<T, UserStaffSatelliteImportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserStaffSatelliteImports and returns the data saved in the database.
+     * @param {UserStaffSatelliteImportCreateManyAndReturnArgs} args - Arguments to create many UserStaffSatelliteImports.
+     * @example
+     * // Create many UserStaffSatelliteImports
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserStaffSatelliteImports and only return the `id`
+     * const userStaffSatelliteImportWithIdOnly = await prisma.userStaffSatelliteImport.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserStaffSatelliteImportCreateManyAndReturnArgs>(args?: SelectSubset<T, UserStaffSatelliteImportCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserStaffSatelliteImport.
+     * @param {UserStaffSatelliteImportDeleteArgs} args - Arguments to delete one UserStaffSatelliteImport.
+     * @example
+     * // Delete one UserStaffSatelliteImport
+     * const UserStaffSatelliteImport = await prisma.userStaffSatelliteImport.delete({
+     *   where: {
+     *     // ... filter to delete one UserStaffSatelliteImport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserStaffSatelliteImportDeleteArgs>(args: SelectSubset<T, UserStaffSatelliteImportDeleteArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserStaffSatelliteImport.
+     * @param {UserStaffSatelliteImportUpdateArgs} args - Arguments to update one UserStaffSatelliteImport.
+     * @example
+     * // Update one UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserStaffSatelliteImportUpdateArgs>(args: SelectSubset<T, UserStaffSatelliteImportUpdateArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserStaffSatelliteImports.
+     * @param {UserStaffSatelliteImportDeleteManyArgs} args - Arguments to filter UserStaffSatelliteImports to delete.
+     * @example
+     * // Delete a few UserStaffSatelliteImports
+     * const { count } = await prisma.userStaffSatelliteImport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserStaffSatelliteImportDeleteManyArgs>(args?: SelectSubset<T, UserStaffSatelliteImportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserStaffSatelliteImports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserStaffSatelliteImports
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserStaffSatelliteImportUpdateManyArgs>(args: SelectSubset<T, UserStaffSatelliteImportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserStaffSatelliteImports and returns the data updated in the database.
+     * @param {UserStaffSatelliteImportUpdateManyAndReturnArgs} args - Arguments to update many UserStaffSatelliteImports.
+     * @example
+     * // Update many UserStaffSatelliteImports
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserStaffSatelliteImports and only return the `id`
+     * const userStaffSatelliteImportWithIdOnly = await prisma.userStaffSatelliteImport.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserStaffSatelliteImportUpdateManyAndReturnArgs>(args: SelectSubset<T, UserStaffSatelliteImportUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserStaffSatelliteImport.
+     * @param {UserStaffSatelliteImportUpsertArgs} args - Arguments to update or create a UserStaffSatelliteImport.
+     * @example
+     * // Update or create a UserStaffSatelliteImport
+     * const userStaffSatelliteImport = await prisma.userStaffSatelliteImport.upsert({
+     *   create: {
+     *     // ... data to create a UserStaffSatelliteImport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserStaffSatelliteImport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserStaffSatelliteImportUpsertArgs>(args: SelectSubset<T, UserStaffSatelliteImportUpsertArgs<ExtArgs>>): Prisma__UserStaffSatelliteImportClient<$Result.GetResult<Prisma.$UserStaffSatelliteImportPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserStaffSatelliteImports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportCountArgs} args - Arguments to filter UserStaffSatelliteImports to count.
+     * @example
+     * // Count the number of UserStaffSatelliteImports
+     * const count = await prisma.userStaffSatelliteImport.count({
+     *   where: {
+     *     // ... the filter for the UserStaffSatelliteImports we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserStaffSatelliteImportCountArgs>(
+      args?: Subset<T, UserStaffSatelliteImportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserStaffSatelliteImportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserStaffSatelliteImport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserStaffSatelliteImportAggregateArgs>(args: Subset<T, UserStaffSatelliteImportAggregateArgs>): Prisma.PrismaPromise<GetUserStaffSatelliteImportAggregateType<T>>
+
+    /**
+     * Group by UserStaffSatelliteImport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserStaffSatelliteImportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserStaffSatelliteImportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserStaffSatelliteImportGroupByArgs['orderBy'] }
+        : { orderBy?: UserStaffSatelliteImportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserStaffSatelliteImportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserStaffSatelliteImportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserStaffSatelliteImport model
+   */
+  readonly fields: UserStaffSatelliteImportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserStaffSatelliteImport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserStaffSatelliteImportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserStaffSatelliteImport model
+   */
+  interface UserStaffSatelliteImportFieldRefs {
+    readonly id: FieldRef<"UserStaffSatelliteImport", 'String'>
+    readonly userId: FieldRef<"UserStaffSatelliteImport", 'String'>
+    readonly label: FieldRef<"UserStaffSatelliteImport", 'String'>
+    readonly createdAt: FieldRef<"UserStaffSatelliteImport", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserStaffSatelliteImport findUnique
+   */
+  export type UserStaffSatelliteImportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffSatelliteImport to fetch.
+     */
+    where: UserStaffSatelliteImportWhereUniqueInput
+  }
+
+  /**
+   * UserStaffSatelliteImport findUniqueOrThrow
+   */
+  export type UserStaffSatelliteImportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffSatelliteImport to fetch.
+     */
+    where: UserStaffSatelliteImportWhereUniqueInput
+  }
+
+  /**
+   * UserStaffSatelliteImport findFirst
+   */
+  export type UserStaffSatelliteImportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffSatelliteImport to fetch.
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffSatelliteImports to fetch.
+     */
+    orderBy?: UserStaffSatelliteImportOrderByWithRelationInput | UserStaffSatelliteImportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserStaffSatelliteImports.
+     */
+    cursor?: UserStaffSatelliteImportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffSatelliteImports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffSatelliteImports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffSatelliteImports.
+     */
+    distinct?: UserStaffSatelliteImportScalarFieldEnum | UserStaffSatelliteImportScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffSatelliteImport findFirstOrThrow
+   */
+  export type UserStaffSatelliteImportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffSatelliteImport to fetch.
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffSatelliteImports to fetch.
+     */
+    orderBy?: UserStaffSatelliteImportOrderByWithRelationInput | UserStaffSatelliteImportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserStaffSatelliteImports.
+     */
+    cursor?: UserStaffSatelliteImportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffSatelliteImports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffSatelliteImports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffSatelliteImports.
+     */
+    distinct?: UserStaffSatelliteImportScalarFieldEnum | UserStaffSatelliteImportScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffSatelliteImport findMany
+   */
+  export type UserStaffSatelliteImportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter, which UserStaffSatelliteImports to fetch.
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserStaffSatelliteImports to fetch.
+     */
+    orderBy?: UserStaffSatelliteImportOrderByWithRelationInput | UserStaffSatelliteImportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserStaffSatelliteImports.
+     */
+    cursor?: UserStaffSatelliteImportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserStaffSatelliteImports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserStaffSatelliteImports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserStaffSatelliteImports.
+     */
+    distinct?: UserStaffSatelliteImportScalarFieldEnum | UserStaffSatelliteImportScalarFieldEnum[]
+  }
+
+  /**
+   * UserStaffSatelliteImport create
+   */
+  export type UserStaffSatelliteImportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserStaffSatelliteImport.
+     */
+    data: XOR<UserStaffSatelliteImportCreateInput, UserStaffSatelliteImportUncheckedCreateInput>
+  }
+
+  /**
+   * UserStaffSatelliteImport createMany
+   */
+  export type UserStaffSatelliteImportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserStaffSatelliteImports.
+     */
+    data: UserStaffSatelliteImportCreateManyInput | UserStaffSatelliteImportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserStaffSatelliteImport createManyAndReturn
+   */
+  export type UserStaffSatelliteImportCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserStaffSatelliteImports.
+     */
+    data: UserStaffSatelliteImportCreateManyInput | UserStaffSatelliteImportCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserStaffSatelliteImport update
+   */
+  export type UserStaffSatelliteImportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserStaffSatelliteImport.
+     */
+    data: XOR<UserStaffSatelliteImportUpdateInput, UserStaffSatelliteImportUncheckedUpdateInput>
+    /**
+     * Choose, which UserStaffSatelliteImport to update.
+     */
+    where: UserStaffSatelliteImportWhereUniqueInput
+  }
+
+  /**
+   * UserStaffSatelliteImport updateMany
+   */
+  export type UserStaffSatelliteImportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserStaffSatelliteImports.
+     */
+    data: XOR<UserStaffSatelliteImportUpdateManyMutationInput, UserStaffSatelliteImportUncheckedUpdateManyInput>
+    /**
+     * Filter which UserStaffSatelliteImports to update
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * Limit how many UserStaffSatelliteImports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserStaffSatelliteImport updateManyAndReturn
+   */
+  export type UserStaffSatelliteImportUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * The data used to update UserStaffSatelliteImports.
+     */
+    data: XOR<UserStaffSatelliteImportUpdateManyMutationInput, UserStaffSatelliteImportUncheckedUpdateManyInput>
+    /**
+     * Filter which UserStaffSatelliteImports to update
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * Limit how many UserStaffSatelliteImports to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserStaffSatelliteImport upsert
+   */
+  export type UserStaffSatelliteImportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserStaffSatelliteImport to update in case it exists.
+     */
+    where: UserStaffSatelliteImportWhereUniqueInput
+    /**
+     * In case the UserStaffSatelliteImport found by the `where` argument doesn't exist, create a new UserStaffSatelliteImport with this data.
+     */
+    create: XOR<UserStaffSatelliteImportCreateInput, UserStaffSatelliteImportUncheckedCreateInput>
+    /**
+     * In case the UserStaffSatelliteImport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserStaffSatelliteImportUpdateInput, UserStaffSatelliteImportUncheckedUpdateInput>
+  }
+
+  /**
+   * UserStaffSatelliteImport delete
+   */
+  export type UserStaffSatelliteImportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
+    /**
+     * Filter which UserStaffSatelliteImport to delete.
+     */
+    where: UserStaffSatelliteImportWhereUniqueInput
+  }
+
+  /**
+   * UserStaffSatelliteImport deleteMany
+   */
+  export type UserStaffSatelliteImportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserStaffSatelliteImports to delete
+     */
+    where?: UserStaffSatelliteImportWhereInput
+    /**
+     * Limit how many UserStaffSatelliteImports to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserStaffSatelliteImport without action
+   */
+  export type UserStaffSatelliteImportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserStaffSatelliteImport
+     */
+    select?: UserStaffSatelliteImportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserStaffSatelliteImport
+     */
+    omit?: UserStaffSatelliteImportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserStaffSatelliteImportInclude<ExtArgs> | null
   }
 
 
@@ -189292,10 +191778,33 @@ export namespace Prisma {
     firstNameCipher: 'firstNameCipher',
     lastNameCipher: 'lastNameCipher',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    sessionVersion: 'sessionVersion'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+  export const UserStaffLoginAliasScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    organizationId: 'organizationId',
+    kind: 'kind',
+    normalizedValue: 'normalizedValue',
+    createdAt: 'createdAt'
+  };
+
+  export type UserStaffLoginAliasScalarFieldEnum = (typeof UserStaffLoginAliasScalarFieldEnum)[keyof typeof UserStaffLoginAliasScalarFieldEnum]
+
+
+  export const UserStaffSatelliteImportScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    label: 'label',
+    createdAt: 'createdAt'
+  };
+
+  export type UserStaffSatelliteImportScalarFieldEnum = (typeof UserStaffSatelliteImportScalarFieldEnum)[keyof typeof UserStaffSatelliteImportScalarFieldEnum]
 
 
   export const CommsThreadScalarFieldEnum: {
@@ -191059,6 +193568,20 @@ export namespace Prisma {
    * Reference to a field of type 'OrgAddressKind[]'
    */
   export type ListEnumOrgAddressKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgAddressKind[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'StaffLoginAliasKind'
+   */
+  export type EnumStaffLoginAliasKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffLoginAliasKind'>
+    
+
+
+  /**
+   * Reference to a field of type 'StaffLoginAliasKind[]'
+   */
+  export type ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffLoginAliasKind[]'>
     
 
 
@@ -198792,6 +201315,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantListRelationFilter
     profile?: XOR<OrganizationProfileNullableScalarRelationFilter, OrganizationProfileWhereInput> | null
     guestApp?: XOR<OrganizationGuestAppNullableScalarRelationFilter, OrganizationGuestAppWhereInput> | null
+    staffLoginAliases?: UserStaffLoginAliasListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -198895,6 +201419,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantOrderByRelationAggregateInput
     profile?: OrganizationProfileOrderByWithRelationInput
     guestApp?: OrganizationGuestAppOrderByWithRelationInput
+    staffLoginAliases?: UserStaffLoginAliasOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -199001,6 +201526,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantListRelationFilter
     profile?: XOR<OrganizationProfileNullableScalarRelationFilter, OrganizationProfileWhereInput> | null
     guestApp?: XOR<OrganizationGuestAppNullableScalarRelationFilter, OrganizationGuestAppWhereInput> | null
+    staffLoginAliases?: UserStaffLoginAliasListRelationFilter
   }, "id" | "publicOrgNumber" | "taxIdBlindIndex" | "drakarisClientId">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -199920,6 +202446,7 @@ export namespace Prisma {
     lastNameCipher?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    sessionVersion?: IntFilter<"User"> | number
     memberships?: OrganizationMembershipListRelationFilter
     membershipEvents?: OrganizationMembershipEventListRelationFilter
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
@@ -199933,6 +202460,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantListRelationFilter
     supportConversations?: SupportConversationListRelationFilter
     supportMessagesSent?: SupportMessageListRelationFilter
+    staffLoginAliases?: UserStaffLoginAliasListRelationFilter
+    staffSatelliteImports?: UserStaffSatelliteImportListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -199944,6 +202473,7 @@ export namespace Prisma {
     lastNameCipher?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    sessionVersion?: SortOrder
     memberships?: OrganizationMembershipOrderByRelationAggregateInput
     membershipEvents?: OrganizationMembershipEventOrderByRelationAggregateInput
     earlyAccessEvents?: EarlyAccessEventOrderByRelationAggregateInput
@@ -199957,6 +202487,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantOrderByRelationAggregateInput
     supportConversations?: SupportConversationOrderByRelationAggregateInput
     supportMessagesSent?: SupportMessageOrderByRelationAggregateInput
+    staffLoginAliases?: UserStaffLoginAliasOrderByRelationAggregateInput
+    staffSatelliteImports?: UserStaffSatelliteImportOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -199971,6 +202503,7 @@ export namespace Prisma {
     lastNameCipher?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    sessionVersion?: IntFilter<"User"> | number
     memberships?: OrganizationMembershipListRelationFilter
     membershipEvents?: OrganizationMembershipEventListRelationFilter
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
@@ -199984,6 +202517,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantListRelationFilter
     supportConversations?: SupportConversationListRelationFilter
     supportMessagesSent?: SupportMessageListRelationFilter
+    staffLoginAliases?: UserStaffLoginAliasListRelationFilter
+    staffSatelliteImports?: UserStaffSatelliteImportListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -199995,9 +202530,12 @@ export namespace Prisma {
     lastNameCipher?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    sessionVersion?: SortOrder
     _count?: UserCountOrderByAggregateInput
+    _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
+    _sum?: UserSumOrderByAggregateInput
   }
 
   export type UserScalarWhereWithAggregatesInput = {
@@ -200012,6 +202550,122 @@ export namespace Prisma {
     lastNameCipher?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
+    sessionVersion?: IntWithAggregatesFilter<"User"> | number
+  }
+
+  export type UserStaffLoginAliasWhereInput = {
+    AND?: UserStaffLoginAliasWhereInput | UserStaffLoginAliasWhereInput[]
+    OR?: UserStaffLoginAliasWhereInput[]
+    NOT?: UserStaffLoginAliasWhereInput | UserStaffLoginAliasWhereInput[]
+    id?: UuidFilter<"UserStaffLoginAlias"> | string
+    userId?: UuidFilter<"UserStaffLoginAlias"> | string
+    organizationId?: UuidFilter<"UserStaffLoginAlias"> | string
+    kind?: EnumStaffLoginAliasKindFilter<"UserStaffLoginAlias"> | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFilter<"UserStaffLoginAlias"> | string
+    createdAt?: DateTimeFilter<"UserStaffLoginAlias"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }
+
+  export type UserStaffLoginAliasOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    kind?: SortOrder
+    normalizedValue?: SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    organization?: OrganizationOrderByWithRelationInput
+  }
+
+  export type UserStaffLoginAliasWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    organizationId_kind_normalizedValue?: UserStaffLoginAliasOrganizationIdKindNormalizedValueCompoundUniqueInput
+    AND?: UserStaffLoginAliasWhereInput | UserStaffLoginAliasWhereInput[]
+    OR?: UserStaffLoginAliasWhereInput[]
+    NOT?: UserStaffLoginAliasWhereInput | UserStaffLoginAliasWhereInput[]
+    userId?: UuidFilter<"UserStaffLoginAlias"> | string
+    organizationId?: UuidFilter<"UserStaffLoginAlias"> | string
+    kind?: EnumStaffLoginAliasKindFilter<"UserStaffLoginAlias"> | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFilter<"UserStaffLoginAlias"> | string
+    createdAt?: DateTimeFilter<"UserStaffLoginAlias"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }, "id" | "organizationId_kind_normalizedValue">
+
+  export type UserStaffLoginAliasOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    kind?: SortOrder
+    normalizedValue?: SortOrder
+    createdAt?: SortOrder
+    _count?: UserStaffLoginAliasCountOrderByAggregateInput
+    _max?: UserStaffLoginAliasMaxOrderByAggregateInput
+    _min?: UserStaffLoginAliasMinOrderByAggregateInput
+  }
+
+  export type UserStaffLoginAliasScalarWhereWithAggregatesInput = {
+    AND?: UserStaffLoginAliasScalarWhereWithAggregatesInput | UserStaffLoginAliasScalarWhereWithAggregatesInput[]
+    OR?: UserStaffLoginAliasScalarWhereWithAggregatesInput[]
+    NOT?: UserStaffLoginAliasScalarWhereWithAggregatesInput | UserStaffLoginAliasScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"UserStaffLoginAlias"> | string
+    userId?: UuidWithAggregatesFilter<"UserStaffLoginAlias"> | string
+    organizationId?: UuidWithAggregatesFilter<"UserStaffLoginAlias"> | string
+    kind?: EnumStaffLoginAliasKindWithAggregatesFilter<"UserStaffLoginAlias"> | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringWithAggregatesFilter<"UserStaffLoginAlias"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"UserStaffLoginAlias"> | Date | string
+  }
+
+  export type UserStaffSatelliteImportWhereInput = {
+    AND?: UserStaffSatelliteImportWhereInput | UserStaffSatelliteImportWhereInput[]
+    OR?: UserStaffSatelliteImportWhereInput[]
+    NOT?: UserStaffSatelliteImportWhereInput | UserStaffSatelliteImportWhereInput[]
+    id?: UuidFilter<"UserStaffSatelliteImport"> | string
+    userId?: UuidFilter<"UserStaffSatelliteImport"> | string
+    label?: StringFilter<"UserStaffSatelliteImport"> | string
+    createdAt?: DateTimeFilter<"UserStaffSatelliteImport"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserStaffSatelliteImportOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    label?: SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type UserStaffSatelliteImportWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_label?: UserStaffSatelliteImportUserIdLabelCompoundUniqueInput
+    AND?: UserStaffSatelliteImportWhereInput | UserStaffSatelliteImportWhereInput[]
+    OR?: UserStaffSatelliteImportWhereInput[]
+    NOT?: UserStaffSatelliteImportWhereInput | UserStaffSatelliteImportWhereInput[]
+    userId?: UuidFilter<"UserStaffSatelliteImport"> | string
+    label?: StringFilter<"UserStaffSatelliteImport"> | string
+    createdAt?: DateTimeFilter<"UserStaffSatelliteImport"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId_label">
+
+  export type UserStaffSatelliteImportOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    label?: SortOrder
+    createdAt?: SortOrder
+    _count?: UserStaffSatelliteImportCountOrderByAggregateInput
+    _max?: UserStaffSatelliteImportMaxOrderByAggregateInput
+    _min?: UserStaffSatelliteImportMinOrderByAggregateInput
+  }
+
+  export type UserStaffSatelliteImportScalarWhereWithAggregatesInput = {
+    AND?: UserStaffSatelliteImportScalarWhereWithAggregatesInput | UserStaffSatelliteImportScalarWhereWithAggregatesInput[]
+    OR?: UserStaffSatelliteImportScalarWhereWithAggregatesInput[]
+    NOT?: UserStaffSatelliteImportScalarWhereWithAggregatesInput | UserStaffSatelliteImportScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"UserStaffSatelliteImport"> | string
+    userId?: UuidWithAggregatesFilter<"UserStaffSatelliteImport"> | string
+    label?: StringWithAggregatesFilter<"UserStaffSatelliteImport"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"UserStaffSatelliteImport"> | Date | string
   }
 
   export type CommsThreadWhereInput = {
@@ -212113,6 +214767,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -212213,6 +214868,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -212313,6 +214969,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -212413,6 +215070,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -213457,6 +216115,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -213470,6 +216129,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -213481,6 +216142,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -213494,6 +216156,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -213505,6 +216169,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -213518,6 +216183,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -213529,6 +216196,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -213542,6 +216210,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -213553,6 +216223,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
   }
 
   export type UserUpdateManyMutationInput = {
@@ -213564,6 +216235,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -213575,6 +216247,116 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UserStaffLoginAliasCreateInput = {
+    id?: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutStaffLoginAliasesInput
+    organization: OrganizationCreateNestedOneWithoutStaffLoginAliasesInput
+  }
+
+  export type UserStaffLoginAliasUncheckedCreateInput = {
+    id?: string
+    userId: string
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffLoginAliasUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutStaffLoginAliasesNestedInput
+    organization?: OrganizationUpdateOneRequiredWithoutStaffLoginAliasesNestedInput
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasCreateManyInput = {
+    id?: string
+    userId: string
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffLoginAliasUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportCreateInput = {
+    id?: string
+    label: string
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutStaffSatelliteImportsInput
+  }
+
+  export type UserStaffSatelliteImportUncheckedCreateInput = {
+    id?: string
+    userId: string
+    label: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffSatelliteImportUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutStaffSatelliteImportsNestedInput
+  }
+
+  export type UserStaffSatelliteImportUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportCreateManyInput = {
+    id?: string
+    userId: string
+    label: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffSatelliteImportUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CommsThreadCreateInput = {
@@ -224179,6 +226961,12 @@ export namespace Prisma {
     isNot?: OrganizationGuestAppWhereInput | null
   }
 
+  export type UserStaffLoginAliasListRelationFilter = {
+    every?: UserStaffLoginAliasWhereInput
+    some?: UserStaffLoginAliasWhereInput
+    none?: UserStaffLoginAliasWhereInput
+  }
+
   export type UsageMeterEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -224360,6 +227148,10 @@ export namespace Prisma {
   }
 
   export type BuyerOrgGrantOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type UserStaffLoginAliasOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -225059,6 +227851,12 @@ export namespace Prisma {
     none?: SupportMessageWhereInput
   }
 
+  export type UserStaffSatelliteImportListRelationFilter = {
+    every?: UserStaffSatelliteImportWhereInput
+    some?: UserStaffSatelliteImportWhereInput
+    none?: UserStaffSatelliteImportWhereInput
+  }
+
   export type HoldingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -225079,6 +227877,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type UserStaffSatelliteImportOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type UserCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
@@ -225088,6 +227890,11 @@ export namespace Prisma {
     lastNameCipher?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    sessionVersion?: SortOrder
+  }
+
+  export type UserAvgOrderByAggregateInput = {
+    sessionVersion?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -225099,6 +227906,7 @@ export namespace Prisma {
     lastNameCipher?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    sessionVersion?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -225110,11 +227918,92 @@ export namespace Prisma {
     lastNameCipher?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    sessionVersion?: SortOrder
+  }
+
+  export type UserSumOrderByAggregateInput = {
+    sessionVersion?: SortOrder
+  }
+
+  export type EnumStaffLoginAliasKindFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffLoginAliasKind | EnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel> | $Enums.StaffLoginAliasKind
   }
 
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
+  }
+
+  export type UserStaffLoginAliasOrganizationIdKindNormalizedValueCompoundUniqueInput = {
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+  }
+
+  export type UserStaffLoginAliasCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    kind?: SortOrder
+    normalizedValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserStaffLoginAliasMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    kind?: SortOrder
+    normalizedValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserStaffLoginAliasMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    kind?: SortOrder
+    normalizedValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumStaffLoginAliasKindWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffLoginAliasKind | EnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffLoginAliasKindWithAggregatesFilter<$PrismaModel> | $Enums.StaffLoginAliasKind
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel>
+    _max?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel>
+  }
+
+  export type UserStaffSatelliteImportUserIdLabelCompoundUniqueInput = {
+    userId: string
+    label: string
+  }
+
+  export type UserStaffSatelliteImportCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    label?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserStaffSatelliteImportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    label?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserStaffSatelliteImportMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    label?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type CommsThreadCountOrderByAggregateInput = {
@@ -233827,6 +236716,13 @@ export namespace Prisma {
     connect?: OrganizationGuestAppWhereUniqueInput
   }
 
+  export type UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput> | UserStaffLoginAliasCreateWithoutOrganizationInput[] | UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput | UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput[]
+    createMany?: UserStaffLoginAliasCreateManyOrganizationInputEnvelope
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+  }
+
   export type UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UsageMeterEventCreateWithoutOrganizationInput, UsageMeterEventUncheckedCreateWithoutOrganizationInput> | UsageMeterEventCreateWithoutOrganizationInput[] | UsageMeterEventUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UsageMeterEventCreateOrConnectWithoutOrganizationInput | UsageMeterEventCreateOrConnectWithoutOrganizationInput[]
@@ -234309,6 +237205,13 @@ export namespace Prisma {
     create?: XOR<OrganizationGuestAppCreateWithoutOrganizationInput, OrganizationGuestAppUncheckedCreateWithoutOrganizationInput>
     connectOrCreate?: OrganizationGuestAppCreateOrConnectWithoutOrganizationInput
     connect?: OrganizationGuestAppWhereUniqueInput
+  }
+
+  export type UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput> | UserStaffLoginAliasCreateWithoutOrganizationInput[] | UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput | UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput[]
+    createMany?: UserStaffLoginAliasCreateManyOrganizationInputEnvelope
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
   }
 
   export type EnumOrgOperatingModeFieldUpdateOperationsInput = {
@@ -235318,6 +238221,20 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationGuestAppUpdateToOneWithWhereWithoutOrganizationInput, OrganizationGuestAppUpdateWithoutOrganizationInput>, OrganizationGuestAppUncheckedUpdateWithoutOrganizationInput>
   }
 
+  export type UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput> | UserStaffLoginAliasCreateWithoutOrganizationInput[] | UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput | UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput[]
+    upsert?: UserStaffLoginAliasUpsertWithWhereUniqueWithoutOrganizationInput | UserStaffLoginAliasUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: UserStaffLoginAliasCreateManyOrganizationInputEnvelope
+    set?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    disconnect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    delete?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    update?: UserStaffLoginAliasUpdateWithWhereUniqueWithoutOrganizationInput | UserStaffLoginAliasUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: UserStaffLoginAliasUpdateManyWithWhereWithoutOrganizationInput | UserStaffLoginAliasUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+  }
+
   export type UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<UsageMeterEventCreateWithoutOrganizationInput, UsageMeterEventUncheckedCreateWithoutOrganizationInput> | UsageMeterEventCreateWithoutOrganizationInput[] | UsageMeterEventUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UsageMeterEventCreateOrConnectWithoutOrganizationInput | UsageMeterEventCreateOrConnectWithoutOrganizationInput[]
@@ -236274,6 +239191,20 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationGuestAppUpdateToOneWithWhereWithoutOrganizationInput, OrganizationGuestAppUpdateWithoutOrganizationInput>, OrganizationGuestAppUncheckedUpdateWithoutOrganizationInput>
   }
 
+  export type UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput> | UserStaffLoginAliasCreateWithoutOrganizationInput[] | UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput | UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput[]
+    upsert?: UserStaffLoginAliasUpsertWithWhereUniqueWithoutOrganizationInput | UserStaffLoginAliasUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: UserStaffLoginAliasCreateManyOrganizationInputEnvelope
+    set?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    disconnect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    delete?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    update?: UserStaffLoginAliasUpdateWithWhereUniqueWithoutOrganizationInput | UserStaffLoginAliasUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: UserStaffLoginAliasUpdateManyWithWhereWithoutOrganizationInput | UserStaffLoginAliasUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+  }
+
   export type OrganizationCreateNestedOneWithoutAccessCredentialsInput = {
     create?: XOR<OrganizationCreateWithoutAccessCredentialsInput, OrganizationUncheckedCreateWithoutAccessCredentialsInput>
     connectOrCreate?: OrganizationCreateOrConnectWithoutAccessCredentialsInput
@@ -236661,6 +239592,20 @@ export namespace Prisma {
     connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
   }
 
+  export type UserStaffLoginAliasCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput> | UserStaffLoginAliasCreateWithoutUserInput[] | UserStaffLoginAliasUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutUserInput | UserStaffLoginAliasCreateOrConnectWithoutUserInput[]
+    createMany?: UserStaffLoginAliasCreateManyUserInputEnvelope
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+  }
+
+  export type UserStaffSatelliteImportCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput> | UserStaffSatelliteImportCreateWithoutUserInput[] | UserStaffSatelliteImportUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffSatelliteImportCreateOrConnectWithoutUserInput | UserStaffSatelliteImportCreateOrConnectWithoutUserInput[]
+    createMany?: UserStaffSatelliteImportCreateManyUserInputEnvelope
+    connect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+  }
+
   export type OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMembershipCreateWithoutUserInput, OrganizationMembershipUncheckedCreateWithoutUserInput> | OrganizationMembershipCreateWithoutUserInput[] | OrganizationMembershipUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
@@ -236750,6 +239695,20 @@ export namespace Prisma {
     connectOrCreate?: SupportMessageCreateOrConnectWithoutSenderInput | SupportMessageCreateOrConnectWithoutSenderInput[]
     createMany?: SupportMessageCreateManySenderInputEnvelope
     connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput> | UserStaffLoginAliasCreateWithoutUserInput[] | UserStaffLoginAliasUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutUserInput | UserStaffLoginAliasCreateOrConnectWithoutUserInput[]
+    createMany?: UserStaffLoginAliasCreateManyUserInputEnvelope
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+  }
+
+  export type UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput> | UserStaffSatelliteImportCreateWithoutUserInput[] | UserStaffSatelliteImportUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffSatelliteImportCreateOrConnectWithoutUserInput | UserStaffSatelliteImportCreateOrConnectWithoutUserInput[]
+    createMany?: UserStaffSatelliteImportCreateManyUserInputEnvelope
+    connect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
   }
 
   export type OrganizationMembershipUpdateManyWithoutUserNestedInput = {
@@ -236934,6 +239893,34 @@ export namespace Prisma {
     deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
   }
 
+  export type UserStaffLoginAliasUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput> | UserStaffLoginAliasCreateWithoutUserInput[] | UserStaffLoginAliasUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutUserInput | UserStaffLoginAliasCreateOrConnectWithoutUserInput[]
+    upsert?: UserStaffLoginAliasUpsertWithWhereUniqueWithoutUserInput | UserStaffLoginAliasUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserStaffLoginAliasCreateManyUserInputEnvelope
+    set?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    disconnect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    delete?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    update?: UserStaffLoginAliasUpdateWithWhereUniqueWithoutUserInput | UserStaffLoginAliasUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserStaffLoginAliasUpdateManyWithWhereWithoutUserInput | UserStaffLoginAliasUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+  }
+
+  export type UserStaffSatelliteImportUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput> | UserStaffSatelliteImportCreateWithoutUserInput[] | UserStaffSatelliteImportUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffSatelliteImportCreateOrConnectWithoutUserInput | UserStaffSatelliteImportCreateOrConnectWithoutUserInput[]
+    upsert?: UserStaffSatelliteImportUpsertWithWhereUniqueWithoutUserInput | UserStaffSatelliteImportUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserStaffSatelliteImportCreateManyUserInputEnvelope
+    set?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    disconnect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    delete?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    connect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    update?: UserStaffSatelliteImportUpdateWithWhereUniqueWithoutUserInput | UserStaffSatelliteImportUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserStaffSatelliteImportUpdateManyWithWhereWithoutUserInput | UserStaffSatelliteImportUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserStaffSatelliteImportScalarWhereInput | UserStaffSatelliteImportScalarWhereInput[]
+  }
+
   export type OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMembershipCreateWithoutUserInput, OrganizationMembershipUncheckedCreateWithoutUserInput> | OrganizationMembershipCreateWithoutUserInput[] | OrganizationMembershipUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
@@ -237114,6 +240101,80 @@ export namespace Prisma {
     update?: SupportMessageUpdateWithWhereUniqueWithoutSenderInput | SupportMessageUpdateWithWhereUniqueWithoutSenderInput[]
     updateMany?: SupportMessageUpdateManyWithWhereWithoutSenderInput | SupportMessageUpdateManyWithWhereWithoutSenderInput[]
     deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput> | UserStaffLoginAliasCreateWithoutUserInput[] | UserStaffLoginAliasUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffLoginAliasCreateOrConnectWithoutUserInput | UserStaffLoginAliasCreateOrConnectWithoutUserInput[]
+    upsert?: UserStaffLoginAliasUpsertWithWhereUniqueWithoutUserInput | UserStaffLoginAliasUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserStaffLoginAliasCreateManyUserInputEnvelope
+    set?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    disconnect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    delete?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    connect?: UserStaffLoginAliasWhereUniqueInput | UserStaffLoginAliasWhereUniqueInput[]
+    update?: UserStaffLoginAliasUpdateWithWhereUniqueWithoutUserInput | UserStaffLoginAliasUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserStaffLoginAliasUpdateManyWithWhereWithoutUserInput | UserStaffLoginAliasUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+  }
+
+  export type UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput> | UserStaffSatelliteImportCreateWithoutUserInput[] | UserStaffSatelliteImportUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserStaffSatelliteImportCreateOrConnectWithoutUserInput | UserStaffSatelliteImportCreateOrConnectWithoutUserInput[]
+    upsert?: UserStaffSatelliteImportUpsertWithWhereUniqueWithoutUserInput | UserStaffSatelliteImportUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserStaffSatelliteImportCreateManyUserInputEnvelope
+    set?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    disconnect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    delete?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    connect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
+    update?: UserStaffSatelliteImportUpdateWithWhereUniqueWithoutUserInput | UserStaffSatelliteImportUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserStaffSatelliteImportUpdateManyWithWhereWithoutUserInput | UserStaffSatelliteImportUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserStaffSatelliteImportScalarWhereInput | UserStaffSatelliteImportScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutStaffLoginAliasesInput = {
+    create?: XOR<UserCreateWithoutStaffLoginAliasesInput, UserUncheckedCreateWithoutStaffLoginAliasesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStaffLoginAliasesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type OrganizationCreateNestedOneWithoutStaffLoginAliasesInput = {
+    create?: XOR<OrganizationCreateWithoutStaffLoginAliasesInput, OrganizationUncheckedCreateWithoutStaffLoginAliasesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutStaffLoginAliasesInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type EnumStaffLoginAliasKindFieldUpdateOperationsInput = {
+    set?: $Enums.StaffLoginAliasKind
+  }
+
+  export type UserUpdateOneRequiredWithoutStaffLoginAliasesNestedInput = {
+    create?: XOR<UserCreateWithoutStaffLoginAliasesInput, UserUncheckedCreateWithoutStaffLoginAliasesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStaffLoginAliasesInput
+    upsert?: UserUpsertWithoutStaffLoginAliasesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutStaffLoginAliasesInput, UserUpdateWithoutStaffLoginAliasesInput>, UserUncheckedUpdateWithoutStaffLoginAliasesInput>
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutStaffLoginAliasesNestedInput = {
+    create?: XOR<OrganizationCreateWithoutStaffLoginAliasesInput, OrganizationUncheckedCreateWithoutStaffLoginAliasesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutStaffLoginAliasesInput
+    upsert?: OrganizationUpsertWithoutStaffLoginAliasesInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutStaffLoginAliasesInput, OrganizationUpdateWithoutStaffLoginAliasesInput>, OrganizationUncheckedUpdateWithoutStaffLoginAliasesInput>
+  }
+
+  export type UserCreateNestedOneWithoutStaffSatelliteImportsInput = {
+    create?: XOR<UserCreateWithoutStaffSatelliteImportsInput, UserUncheckedCreateWithoutStaffSatelliteImportsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStaffSatelliteImportsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutStaffSatelliteImportsNestedInput = {
+    create?: XOR<UserCreateWithoutStaffSatelliteImportsInput, UserUncheckedCreateWithoutStaffSatelliteImportsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStaffSatelliteImportsInput
+    upsert?: UserUpsertWithoutStaffSatelliteImportsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutStaffSatelliteImportsInput, UserUpdateWithoutStaffSatelliteImportsInput>, UserUncheckedUpdateWithoutStaffSatelliteImportsInput>
   }
 
   export type OrganizationCreateNestedOneWithoutCommsThreadsInput = {
@@ -240925,6 +243986,23 @@ export namespace Prisma {
     _max?: NestedEnumOrgAddressKindFilter<$PrismaModel>
   }
 
+  export type NestedEnumStaffLoginAliasKindFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffLoginAliasKind | EnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel> | $Enums.StaffLoginAliasKind
+  }
+
+  export type NestedEnumStaffLoginAliasKindWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffLoginAliasKind | EnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffLoginAliasKind[] | ListEnumStaffLoginAliasKindFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffLoginAliasKindWithAggregatesFilter<$PrismaModel> | $Enums.StaffLoginAliasKind
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel>
+    _max?: NestedEnumStaffLoginAliasKindFilter<$PrismaModel>
+  }
+
   export type NestedEnumDocLocationKindFilter<$PrismaModel = never> = {
     equals?: $Enums.DocLocationKind | EnumDocLocationKindFieldRefInput<$PrismaModel>
     in?: $Enums.DocLocationKind[] | ListEnumDocLocationKindFieldRefInput<$PrismaModel>
@@ -241685,6 +244763,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSubscriptionInput = {
@@ -241784,6 +244863,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSubscriptionInput = {
@@ -241899,6 +244979,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSubscriptionInput = {
@@ -241998,6 +245079,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type BillingInvoiceItemCreateWithoutSubscriptionInvoiceInput = {
@@ -242331,6 +245413,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutChannelsFromInput = {
@@ -242430,6 +245513,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutChannelsFromInput = {
@@ -242534,6 +245618,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutChannelsToInput = {
@@ -242633,6 +245718,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutChannelsToInput = {
@@ -242748,6 +245834,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutChannelsFromInput = {
@@ -242847,6 +245934,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUpsertWithoutChannelsToInput = {
@@ -242957,6 +246045,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutChannelsToInput = {
@@ -243056,6 +246145,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type SubscriptionInvoiceCreateWithoutItemsInput = {
@@ -243192,6 +246282,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBillingInvoiceItemsInput = {
@@ -243291,6 +246382,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBillingInvoiceItemsInput = {
@@ -243449,6 +246541,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBillingInvoiceItemsInput = {
@@ -243548,6 +246641,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutModuleGracesInput = {
@@ -243647,6 +246741,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutModuleGracesInput = {
@@ -243746,6 +246841,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutModuleGracesInput = {
@@ -243861,6 +246957,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutModuleGracesInput = {
@@ -243960,6 +247057,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutCommercialOutletsInput = {
@@ -244059,6 +247157,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutCommercialOutletsInput = {
@@ -244158,6 +247257,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutCommercialOutletsInput = {
@@ -244273,6 +247373,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutCommercialOutletsInput = {
@@ -244372,6 +247473,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutUsageMeterEventsInput = {
@@ -244471,6 +247573,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutUsageMeterEventsInput = {
@@ -244570,6 +247673,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutUsageMeterEventsInput = {
@@ -244685,6 +247789,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutUsageMeterEventsInput = {
@@ -244784,6 +247889,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type PricingBundleCreateWithoutOrganizationBundlesInput = {
@@ -246233,6 +249339,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSatelliteEntitlementsInput = {
@@ -246332,6 +249439,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSatelliteEntitlementsInput = {
@@ -246478,6 +249586,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSatelliteEntitlementsInput = {
@@ -246577,6 +249686,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type SatelliteUpsertWithoutEntitlementsInput = {
@@ -246713,6 +249823,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSatelliteEndpointsInput = {
@@ -246812,6 +249923,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSatelliteEndpointsInput = {
@@ -246958,6 +250070,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSatelliteEndpointsInput = {
@@ -247057,6 +250170,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type SatelliteUpsertWithoutEndpointsInput = {
@@ -247193,6 +250307,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlacementBatchesInput = {
@@ -247292,6 +250407,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlacementBatchesInput = {
@@ -247483,6 +250599,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlacementBatchesInput = {
@@ -247582,6 +250699,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type PlacementJobUpsertWithWhereUniqueWithoutBatchInput = {
@@ -247748,6 +250866,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlacementJobsInput = {
@@ -247847,6 +250966,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlacementJobsInput = {
@@ -248029,6 +251149,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlacementJobsInput = {
@@ -248128,6 +251249,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type PlacementBatchUpsertWithoutJobsInput = {
@@ -248454,6 +251576,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAssignmentsInput = {
@@ -248553,6 +251676,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAssignmentsInput = {
@@ -248668,6 +251792,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAssignmentsInput = {
@@ -248767,6 +251892,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrgUnitCreateWithoutWorkforceScopeInput = {
@@ -250825,6 +253951,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutOrgUnitCommercialLinksInput = {
@@ -250924,6 +254051,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutOrgUnitCommercialLinksInput = {
@@ -251123,6 +254251,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutOrgUnitCommercialLinksInput = {
@@ -251222,6 +254351,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceScopeUpsertWithoutCommercialLinksInput = {
@@ -252816,6 +255946,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceEmploymentsInput = {
@@ -252915,6 +256046,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceEmploymentsInput = {
@@ -254214,6 +257346,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceEmploymentsInput = {
@@ -254313,6 +257446,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceScopeUpsertWithoutEmploymentsInput = {
@@ -255487,6 +258621,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceTimesheetsInput = {
@@ -255586,6 +258721,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceTimesheetsInput = {
@@ -255759,6 +258895,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceTimesheetsInput = {
@@ -255858,6 +258995,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceTimesheetEntryUpsertWithWhereUniqueWithoutTimesheetInput = {
@@ -256209,6 +259347,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforcePlacesInput = {
@@ -256308,6 +259447,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforcePlacesInput = {
@@ -256630,6 +259770,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforcePlacesInput = {
@@ -256729,6 +259870,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrgUnitUpsertWithoutResponsiblePlacesInput = {
@@ -256962,6 +260104,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAttendanceDevicesInput = {
@@ -257061,6 +260204,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAttendanceDevicesInput = {
@@ -257273,6 +260417,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAttendanceDevicesInput = {
@@ -257372,6 +260517,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforcePlaceUpsertWithoutAttendanceDevicesInput = {
@@ -257536,6 +260682,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAttendanceIdentitiesInput = {
@@ -257635,6 +260782,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAttendanceIdentitiesInput = {
@@ -257837,6 +260985,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAttendanceIdentitiesInput = {
@@ -257936,6 +261085,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceEmploymentUpsertWithoutAttendanceIdentitiesInput = {
@@ -258128,6 +261278,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAttendancePunchesInput = {
@@ -258227,6 +261378,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAttendancePunchesInput = {
@@ -258537,6 +261689,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAttendancePunchesInput = {
@@ -258636,6 +261789,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceAttendanceDeviceUpsertWithoutPunchesInput = {
@@ -258947,6 +262101,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAttendancePunchJournalsInput = {
@@ -259046,6 +262201,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAttendancePunchJournalsInput = {
@@ -259210,6 +262366,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAttendancePunchJournalsInput = {
@@ -259309,6 +262466,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceAttendancePunchUpsertWithoutJournalInput = {
@@ -259463,6 +262621,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceHourlyLeaveRequestsInput = {
@@ -259562,6 +262721,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceHourlyLeaveRequestsInput = {
@@ -259764,6 +262924,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceHourlyLeaveRequestsInput = {
@@ -259863,6 +263024,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceEmploymentUpsertWithoutHourlyLeaveRequestsInput = {
@@ -260055,6 +263217,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAdvanceRequestsInput = {
@@ -260154,6 +263317,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAdvanceRequestsInput = {
@@ -260356,6 +263520,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAdvanceRequestsInput = {
@@ -260455,6 +263620,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceEmploymentUpsertWithoutAdvanceRequestsInput = {
@@ -260647,6 +263813,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceAnnouncementsInput = {
@@ -260746,6 +263913,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceAnnouncementsInput = {
@@ -260885,6 +264053,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceAnnouncementsInput = {
@@ -260984,6 +264153,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceAnnouncementReadUpsertWithWhereUniqueWithoutAnnouncementInput = {
@@ -261331,6 +264501,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceFitnessRecordsInput = {
@@ -261430,6 +264601,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceFitnessRecordsInput = {
@@ -261632,6 +264804,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceFitnessRecordsInput = {
@@ -261731,6 +264904,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceEmploymentUpsertWithoutFitnessRecordsInput = {
@@ -261923,6 +265097,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceShiftTypesInput = {
@@ -262022,6 +265197,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceShiftTypesInput = {
@@ -262195,6 +265371,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceShiftTypesInput = {
@@ -262294,6 +265471,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceShiftCycleSlotUpsertWithWhereUniqueWithoutShiftTypeInput = {
@@ -262436,6 +265614,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceShiftCyclesInput = {
@@ -262535,6 +265714,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceShiftCyclesInput = {
@@ -262708,6 +265888,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceShiftCyclesInput = {
@@ -262807,6 +265988,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceShiftCycleSlotUpsertWithWhereUniqueWithoutCycleInput = {
@@ -263074,6 +266256,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceBrigadesInput = {
@@ -263173,6 +266356,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceBrigadesInput = {
@@ -263382,6 +266566,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceBrigadesInput = {
@@ -263481,6 +266666,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceBrigadeMemberUpsertWithWhereUniqueWithoutBrigadeInput = {
@@ -263928,6 +267114,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceShiftAssignmentsInput = {
@@ -264027,6 +267214,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceShiftAssignmentsInput = {
@@ -264326,6 +267514,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceShiftAssignmentsInput = {
@@ -264425,6 +267614,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforcePlaceUpsertWithoutAssignmentsInput = {
@@ -264732,6 +267922,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceDayOverridesInput = {
@@ -264831,6 +268022,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceDayOverridesInput = {
@@ -265111,6 +268303,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceDayOverridesInput = {
@@ -265210,6 +268403,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceEmploymentUpsertWithoutDayOverridesInput = {
@@ -266309,6 +269503,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceMigrationStepsInput = {
@@ -266408,6 +269603,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceMigrationStepsInput = {
@@ -266523,6 +269719,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceMigrationStepsInput = {
@@ -266622,6 +269819,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceScopeCreateWithoutStaffScheduleRevisionsInput = {
@@ -266858,6 +270056,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPaymentOrdersInput = {
@@ -266957,6 +270156,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPaymentOrdersInput = {
@@ -267153,6 +270353,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPaymentOrdersInput = {
@@ -267252,6 +270453,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type SubscriptionInvoiceUpsertWithoutPaymentOrderInput = {
@@ -267628,6 +270830,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceOrgSettingsInput = {
@@ -267727,6 +270930,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceOrgSettingsInput = {
@@ -267842,6 +271046,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceOrgSettingsInput = {
@@ -267941,6 +271146,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutWorkforceApprovalRoutesInput = {
@@ -268040,6 +271246,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceApprovalRoutesInput = {
@@ -268139,6 +271346,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceApprovalRoutesInput = {
@@ -268288,6 +271496,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceApprovalRoutesInput = {
@@ -268387,6 +271596,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceApprovalStepUpsertWithWhereUniqueWithoutRouteInput = {
@@ -268746,6 +271956,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutWorkforceApprovalDecisionsInput = {
@@ -268845,6 +272056,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutWorkforceApprovalDecisionsInput = {
@@ -268960,6 +272172,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutWorkforceApprovalDecisionsInput = {
@@ -269059,6 +272272,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type WorkforceVacationPlanCreateWithoutRevisionsInput = {
@@ -271536,6 +274750,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -271548,6 +274763,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOwnedOrganizationsInput = {
@@ -271559,6 +274776,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -271571,6 +274789,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOwnedOrganizationsInput = {
@@ -271675,6 +274895,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
@@ -271774,6 +274995,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDepartmentsInput = {
@@ -271878,6 +275100,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutParentOrgInput = {
@@ -271977,6 +275200,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutParentOrgInput = {
@@ -272156,6 +275380,32 @@ export namespace Prisma {
   export type OrganizationGuestAppCreateOrConnectWithoutOrganizationInput = {
     where: OrganizationGuestAppWhereUniqueInput
     create: XOR<OrganizationGuestAppCreateWithoutOrganizationInput, OrganizationGuestAppUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type UserStaffLoginAliasCreateWithoutOrganizationInput = {
+    id?: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutStaffLoginAliasesInput
+  }
+
+  export type UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    userId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffLoginAliasCreateOrConnectWithoutOrganizationInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    create: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type UserStaffLoginAliasCreateManyOrganizationInputEnvelope = {
+    data: UserStaffLoginAliasCreateManyOrganizationInput | UserStaffLoginAliasCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
   }
 
   export type UsageMeterEventUpsertWithWhereUniqueWithoutOrganizationInput = {
@@ -273969,6 +277219,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -273981,6 +277232,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOwnedOrganizationsInput = {
@@ -273992,6 +277245,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -274004,6 +277258,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutDepartmentsInput = {
@@ -274114,6 +277370,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
@@ -274213,6 +277470,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUpsertWithWhereUniqueWithoutParentOrgInput = {
@@ -274450,6 +277708,34 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserStaffLoginAliasUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    update: XOR<UserStaffLoginAliasUpdateWithoutOrganizationInput, UserStaffLoginAliasUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<UserStaffLoginAliasCreateWithoutOrganizationInput, UserStaffLoginAliasUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type UserStaffLoginAliasUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    data: XOR<UserStaffLoginAliasUpdateWithoutOrganizationInput, UserStaffLoginAliasUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type UserStaffLoginAliasUpdateManyWithWhereWithoutOrganizationInput = {
+    where: UserStaffLoginAliasScalarWhereInput
+    data: XOR<UserStaffLoginAliasUpdateManyMutationInput, UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type UserStaffLoginAliasScalarWhereInput = {
+    AND?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+    OR?: UserStaffLoginAliasScalarWhereInput[]
+    NOT?: UserStaffLoginAliasScalarWhereInput | UserStaffLoginAliasScalarWhereInput[]
+    id?: UuidFilter<"UserStaffLoginAlias"> | string
+    userId?: UuidFilter<"UserStaffLoginAlias"> | string
+    organizationId?: UuidFilter<"UserStaffLoginAlias"> | string
+    kind?: EnumStaffLoginAliasKindFilter<"UserStaffLoginAlias"> | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFilter<"UserStaffLoginAlias"> | string
+    createdAt?: DateTimeFilter<"UserStaffLoginAlias"> | Date | string
+  }
+
   export type OrganizationCreateWithoutAccessCredentialsInput = {
     id?: string
     name: string
@@ -274547,6 +277833,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutAccessCredentialsInput = {
@@ -274646,6 +277933,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutAccessCredentialsInput = {
@@ -274761,6 +278049,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutAccessCredentialsInput = {
@@ -274860,6 +278149,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutProfileInput = {
@@ -274959,6 +278249,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProfileInput = {
@@ -275058,6 +278349,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProfileInput = {
@@ -275253,6 +278545,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProfileInput = {
@@ -275352,6 +278645,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationContactChannelUpsertWithWhereUniqueWithoutProfileInput = {
@@ -275521,6 +278815,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutGuestAppInput = {
@@ -275620,6 +278915,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutGuestAppInput = {
@@ -275735,6 +279031,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutGuestAppInput = {
@@ -275834,6 +279131,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationProfileCreateWithoutContactsInput = {
@@ -276101,6 +279399,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutElektrawebBridgePolicyInput = {
@@ -276200,6 +279499,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutElektrawebBridgePolicyInput = {
@@ -276315,6 +279615,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutElektrawebBridgePolicyInput = {
@@ -276414,6 +279715,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutClinicCutoverPolicyInput = {
@@ -276513,6 +279815,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutClinicCutoverPolicyInput = {
@@ -276612,6 +279915,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutClinicCutoverPolicyInput = {
@@ -276716,6 +280020,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutClinicCutoverAsHotelInput = {
@@ -276815,6 +280120,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutClinicCutoverAsHotelInput = {
@@ -276930,6 +280236,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutClinicCutoverPolicyInput = {
@@ -277029,6 +280336,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUpsertWithoutClinicCutoverAsHotelInput = {
@@ -277139,6 +280447,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutClinicCutoverAsHotelInput = {
@@ -277238,6 +280547,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutFiscalHardwareDevicesInput = {
@@ -277337,6 +280647,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutFiscalHardwareDevicesInput = {
@@ -277436,6 +280747,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutFiscalHardwareDevicesInput = {
@@ -277595,6 +280907,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutFiscalHardwareDevicesInput = {
@@ -277694,6 +281007,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrgPaymentMethodUpsertWithWhereUniqueWithoutFiscalDeviceInput = {
@@ -277809,6 +281123,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPaymentMethodsInput = {
@@ -277908,6 +281223,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPaymentMethodsInput = {
@@ -278068,6 +281384,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPaymentMethodsInput = {
@@ -278167,6 +281484,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type FiscalHardwareDeviceUpsertWithoutPaymentMethodsInput = {
@@ -278503,6 +281821,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutOwnerInput = {
@@ -278602,6 +281921,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutOwnerInput = {
@@ -278817,6 +282137,54 @@ export namespace Prisma {
 
   export type SupportMessageCreateManySenderInputEnvelope = {
     data: SupportMessageCreateManySenderInput | SupportMessageCreateManySenderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserStaffLoginAliasCreateWithoutUserInput = {
+    id?: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutStaffLoginAliasesInput
+  }
+
+  export type UserStaffLoginAliasUncheckedCreateWithoutUserInput = {
+    id?: string
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffLoginAliasCreateOrConnectWithoutUserInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    create: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserStaffLoginAliasCreateManyUserInputEnvelope = {
+    data: UserStaffLoginAliasCreateManyUserInput | UserStaffLoginAliasCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserStaffSatelliteImportCreateWithoutUserInput = {
+    id?: string
+    label: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffSatelliteImportUncheckedCreateWithoutUserInput = {
+    id?: string
+    label: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffSatelliteImportCreateOrConnectWithoutUserInput = {
+    where: UserStaffSatelliteImportWhereUniqueInput
+    create: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserStaffSatelliteImportCreateManyUserInputEnvelope = {
+    data: UserStaffSatelliteImportCreateManyUserInput | UserStaffSatelliteImportCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -279087,6 +282455,704 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
   }
 
+  export type UserStaffLoginAliasUpsertWithWhereUniqueWithoutUserInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    update: XOR<UserStaffLoginAliasUpdateWithoutUserInput, UserStaffLoginAliasUncheckedUpdateWithoutUserInput>
+    create: XOR<UserStaffLoginAliasCreateWithoutUserInput, UserStaffLoginAliasUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserStaffLoginAliasUpdateWithWhereUniqueWithoutUserInput = {
+    where: UserStaffLoginAliasWhereUniqueInput
+    data: XOR<UserStaffLoginAliasUpdateWithoutUserInput, UserStaffLoginAliasUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserStaffLoginAliasUpdateManyWithWhereWithoutUserInput = {
+    where: UserStaffLoginAliasScalarWhereInput
+    data: XOR<UserStaffLoginAliasUpdateManyMutationInput, UserStaffLoginAliasUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type UserStaffSatelliteImportUpsertWithWhereUniqueWithoutUserInput = {
+    where: UserStaffSatelliteImportWhereUniqueInput
+    update: XOR<UserStaffSatelliteImportUpdateWithoutUserInput, UserStaffSatelliteImportUncheckedUpdateWithoutUserInput>
+    create: XOR<UserStaffSatelliteImportCreateWithoutUserInput, UserStaffSatelliteImportUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserStaffSatelliteImportUpdateWithWhereUniqueWithoutUserInput = {
+    where: UserStaffSatelliteImportWhereUniqueInput
+    data: XOR<UserStaffSatelliteImportUpdateWithoutUserInput, UserStaffSatelliteImportUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserStaffSatelliteImportUpdateManyWithWhereWithoutUserInput = {
+    where: UserStaffSatelliteImportScalarWhereInput
+    data: XOR<UserStaffSatelliteImportUpdateManyMutationInput, UserStaffSatelliteImportUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type UserStaffSatelliteImportScalarWhereInput = {
+    AND?: UserStaffSatelliteImportScalarWhereInput | UserStaffSatelliteImportScalarWhereInput[]
+    OR?: UserStaffSatelliteImportScalarWhereInput[]
+    NOT?: UserStaffSatelliteImportScalarWhereInput | UserStaffSatelliteImportScalarWhereInput[]
+    id?: UuidFilter<"UserStaffSatelliteImport"> | string
+    userId?: UuidFilter<"UserStaffSatelliteImport"> | string
+    label?: StringFilter<"UserStaffSatelliteImport"> | string
+    createdAt?: DateTimeFilter<"UserStaffSatelliteImport"> | Date | string
+  }
+
+  export type UserCreateWithoutStaffLoginAliasesInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessionVersion?: number
+    memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutStaffLoginAliasesInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessionVersion?: number
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingUncheckedCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutStaffLoginAliasesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutStaffLoginAliasesInput, UserUncheckedCreateWithoutStaffLoginAliasesInput>
+  }
+
+  export type OrganizationCreateWithoutStaffLoginAliasesInput = {
+    id?: string
+    name: string
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialCreateNestedManyWithoutOrganizationInput
+    owner?: UserCreateNestedOneWithoutOwnedOrganizationsInput
+    parentOrg?: OrganizationCreateNestedOneWithoutDepartmentsInput
+    departments?: OrganizationCreateNestedManyWithoutParentOrgInput
+    holding?: HoldingCreateNestedOneWithoutOrganizationsInput
+    agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutStaffLoginAliasesInput = {
+    id?: string
+    name: string
+    ownerId?: string | null
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    parentOrgId?: string | null
+    holdingId?: string | null
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionUncheckedCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseUncheckedCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationUncheckedCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+    departments?: OrganizationUncheckedCreateNestedManyWithoutParentOrgInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutStaffLoginAliasesInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutStaffLoginAliasesInput, OrganizationUncheckedCreateWithoutStaffLoginAliasesInput>
+  }
+
+  export type UserUpsertWithoutStaffLoginAliasesInput = {
+    update: XOR<UserUpdateWithoutStaffLoginAliasesInput, UserUncheckedUpdateWithoutStaffLoginAliasesInput>
+    create: XOR<UserCreateWithoutStaffLoginAliasesInput, UserUncheckedCreateWithoutStaffLoginAliasesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutStaffLoginAliasesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutStaffLoginAliasesInput, UserUncheckedUpdateWithoutStaffLoginAliasesInput>
+  }
+
+  export type UserUpdateWithoutStaffLoginAliasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutStaffLoginAliasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUncheckedUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type OrganizationUpsertWithoutStaffLoginAliasesInput = {
+    update: XOR<OrganizationUpdateWithoutStaffLoginAliasesInput, OrganizationUncheckedUpdateWithoutStaffLoginAliasesInput>
+    create: XOR<OrganizationCreateWithoutStaffLoginAliasesInput, OrganizationUncheckedCreateWithoutStaffLoginAliasesInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutStaffLoginAliasesInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutStaffLoginAliasesInput, OrganizationUncheckedUpdateWithoutStaffLoginAliasesInput>
+  }
+
+  export type OrganizationUpdateWithoutStaffLoginAliasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUpdateManyWithoutOrganizationNestedInput
+    owner?: UserUpdateOneWithoutOwnedOrganizationsNestedInput
+    parentOrg?: OrganizationUpdateOneWithoutDepartmentsNestedInput
+    departments?: OrganizationUpdateManyWithoutParentOrgNestedInput
+    holding?: HoldingUpdateOneWithoutOrganizationsNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutStaffLoginAliasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    parentOrgId?: NullableStringFieldUpdateOperationsInput | string | null
+    holdingId?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUncheckedUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+    departments?: OrganizationUncheckedUpdateManyWithoutParentOrgNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type UserCreateWithoutStaffSatelliteImportsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessionVersion?: number
+    memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutStaffSatelliteImportsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessionVersion?: number
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingUncheckedCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutStaffSatelliteImportsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutStaffSatelliteImportsInput, UserUncheckedCreateWithoutStaffSatelliteImportsInput>
+  }
+
+  export type UserUpsertWithoutStaffSatelliteImportsInput = {
+    update: XOR<UserUpdateWithoutStaffSatelliteImportsInput, UserUncheckedUpdateWithoutStaffSatelliteImportsInput>
+    create: XOR<UserCreateWithoutStaffSatelliteImportsInput, UserUncheckedCreateWithoutStaffSatelliteImportsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutStaffSatelliteImportsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutStaffSatelliteImportsInput, UserUncheckedUpdateWithoutStaffSatelliteImportsInput>
+  }
+
+  export type UserUpdateWithoutStaffSatelliteImportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutStaffSatelliteImportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUncheckedUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+  }
+
   export type OrganizationCreateWithoutCommsThreadsInput = {
     id?: string
     name: string
@@ -279184,6 +283250,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutCommsThreadsInput = {
@@ -279283,6 +283350,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutCommsThreadsInput = {
@@ -279299,6 +283367,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -279311,6 +283380,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCommsThreadsAuthoredInput = {
@@ -279322,6 +283393,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -279334,6 +283406,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCommsThreadsAuthoredInput = {
@@ -279497,6 +283571,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutCommsThreadsInput = {
@@ -279596,6 +283671,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutCommsThreadsAuthoredInput = {
@@ -279618,6 +283694,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -279630,6 +283707,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsThreadsAuthoredInput = {
@@ -279641,6 +283720,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -279653,6 +283733,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CommsMessageUpsertWithWhereUniqueWithoutThreadInput = {
@@ -279721,6 +283803,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -279733,6 +283816,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCommsMessagesAuthoredInput = {
@@ -279744,6 +283829,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -279756,6 +283842,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCommsMessagesAuthoredInput = {
@@ -279814,6 +283902,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -279826,6 +283915,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsMessagesAuthoredInput = {
@@ -279837,6 +283928,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -279849,6 +283941,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CommsThreadCreateWithoutParticipantsInput = {
@@ -279885,6 +283979,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -279897,6 +283992,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCommsParticipationsInput = {
@@ -279908,6 +284005,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -279920,6 +284018,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCommsParticipationsInput = {
@@ -279978,6 +284078,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -279990,6 +284091,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsParticipationsInput = {
@@ -280001,6 +284104,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -280013,6 +284117,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDocLocationsInput = {
@@ -280112,6 +284218,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDocLocationsInput = {
@@ -280211,6 +284318,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDocLocationsInput = {
@@ -280439,6 +284547,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDocLocationsInput = {
@@ -280538,6 +284647,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type DocLocationUpsertWithoutChildrenInput = {
@@ -280700,6 +284810,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDocRouteTemplatesInput = {
@@ -280799,6 +284910,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDocRouteTemplatesInput = {
@@ -281076,6 +285188,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDocRouteTemplatesInput = {
@@ -281175,6 +285288,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type DocRouteStepUpsertWithWhereUniqueWithoutTemplateInput = {
@@ -281513,6 +285627,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDocCasesInput = {
@@ -281612,6 +285727,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDocCasesInput = {
@@ -281949,6 +286065,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDocCasesInput = {
@@ -282048,6 +286165,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type DocLocationUpsertWithoutCasesInput = {
@@ -282834,6 +286952,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -282846,6 +286965,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHoldingsInput = {
@@ -282857,6 +286978,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -282869,6 +286991,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHoldingsInput = {
@@ -282973,6 +287097,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutHoldingInput = {
@@ -283072,6 +287197,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutHoldingInput = {
@@ -283120,6 +287246,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -283132,6 +287259,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHoldingsInput = {
@@ -283143,6 +287272,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -283155,6 +287285,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithWhereUniqueWithoutHoldingInput = {
@@ -283211,6 +287343,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -283223,6 +287356,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHoldingMembershipsInput = {
@@ -283234,6 +287369,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -283246,6 +287382,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHoldingMembershipsInput = {
@@ -283308,6 +287446,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -283320,6 +287459,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHoldingMembershipsInput = {
@@ -283331,6 +287472,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -283343,6 +287485,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutOrganizationRolesInput = {
@@ -283442,6 +287586,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutOrganizationRolesInput = {
@@ -283541,6 +287686,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutOrganizationRolesInput = {
@@ -283690,6 +287836,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutOrganizationRolesInput = {
@@ -283789,6 +287936,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationMembershipUpsertWithWhereUniqueWithoutOrganizationRoleInput = {
@@ -283816,6 +287964,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
@@ -283828,6 +287977,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -283839,6 +287990,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
@@ -283851,6 +288003,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -283955,6 +288109,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -284054,6 +288209,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -284112,6 +288268,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
@@ -284124,6 +288281,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -284135,6 +288294,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
@@ -284147,6 +288307,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutMembershipsInput = {
@@ -284257,6 +288419,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -284356,6 +288519,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationRoleUpsertWithoutMembershipsInput = {
@@ -284492,6 +288656,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembershipEventsInput = {
@@ -284591,6 +288756,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembershipEventsInput = {
@@ -284607,6 +288773,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
@@ -284619,6 +288786,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMembershipEventsInput = {
@@ -284630,6 +288799,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
@@ -284642,6 +288812,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMembershipEventsInput = {
@@ -284757,6 +288929,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembershipEventsInput = {
@@ -284856,6 +289029,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutMembershipEventsInput = {
@@ -284878,6 +289052,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
@@ -284890,6 +289065,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipEventsInput = {
@@ -284901,6 +289078,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
@@ -284913,6 +289091,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ReferralCreateWithoutPartnerInput = {
@@ -285325,6 +289505,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutEarlyAccessEventsInput = {
@@ -285424,6 +289605,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutEarlyAccessEventsInput = {
@@ -285440,6 +289622,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
@@ -285452,6 +289635,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEarlyAccessEventsInput = {
@@ -285463,6 +289648,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
@@ -285475,6 +289661,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEarlyAccessEventsInput = {
@@ -285590,6 +289778,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutEarlyAccessEventsInput = {
@@ -285689,6 +289878,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutEarlyAccessEventsInput = {
@@ -285711,6 +289901,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
@@ -285723,6 +289914,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEarlyAccessEventsInput = {
@@ -285734,6 +289927,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
@@ -285746,6 +289940,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutEarlyAccessSignupsInput = {
@@ -285845,6 +290041,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutEarlyAccessSignupsInput = {
@@ -285944,6 +290141,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutEarlyAccessSignupsInput = {
@@ -285960,6 +290158,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -285972,6 +290171,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEarlyAccessSignupsInput = {
@@ -285983,6 +290184,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -285995,6 +290197,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEarlyAccessSignupsInput = {
@@ -286110,6 +290314,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutEarlyAccessSignupsInput = {
@@ -286209,6 +290414,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutEarlyAccessSignupsInput = {
@@ -286231,6 +290437,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -286243,6 +290450,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEarlyAccessSignupsInput = {
@@ -286254,6 +290463,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -286266,6 +290476,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutAuditLogsInput = {
@@ -286365,6 +290577,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -286464,6 +290677,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -286480,6 +290694,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -286492,6 +290707,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -286503,6 +290720,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -286515,6 +290733,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -286630,6 +290850,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -286729,6 +290950,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -286751,6 +290973,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -286763,6 +290986,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -286774,6 +290999,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -286786,6 +291012,8 @@ export namespace Prisma {
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutNotificationTemplatesInput = {
@@ -286885,6 +291113,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutNotificationTemplatesInput = {
@@ -286984,6 +291213,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutNotificationTemplatesInput = {
@@ -287145,6 +291375,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutNotificationTemplatesInput = {
@@ -287244,6 +291475,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type NotificationOutboxUpsertWithWhereUniqueWithoutTemplateInput = {
@@ -287359,6 +291591,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutNotificationOutboxEntriesInput = {
@@ -287458,6 +291691,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutNotificationOutboxEntriesInput = {
@@ -287634,6 +291868,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutNotificationOutboxEntriesInput = {
@@ -287733,6 +291968,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type NotificationTemplateUpsertWithoutOutboxEntriesInput = {
@@ -287926,6 +292162,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutNotificationDeliveryLogsInput = {
@@ -288025,6 +292262,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutNotificationDeliveryLogsInput = {
@@ -288187,6 +292425,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutNotificationDeliveryLogsInput = {
@@ -288286,6 +292525,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformPaymentLinksInput = {
@@ -288385,6 +292625,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformPaymentLinksInput = {
@@ -288484,6 +292725,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformPaymentLinksInput = {
@@ -288638,6 +292880,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformPaymentLinksInput = {
@@ -288737,6 +292980,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type PaymentOrderUpsertWithoutPlatformPaymentLinksInput = {
@@ -288881,6 +293125,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformPortalLinksInput = {
@@ -288980,6 +293225,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformPortalLinksInput = {
@@ -289095,6 +293341,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformPortalLinksInput = {
@@ -289194,6 +293441,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutBookableResourcesInput = {
@@ -289293,6 +293541,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBookableResourcesInput = {
@@ -289392,6 +293641,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBookableResourcesInput = {
@@ -289575,6 +293825,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBookableResourcesInput = {
@@ -289674,6 +293925,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type BookingSlotUpsertWithWhereUniqueWithoutResourceInput = {
@@ -289805,6 +294057,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBookingSlotsInput = {
@@ -289904,6 +294157,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBookingSlotsInput = {
@@ -290080,6 +294334,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBookingSlotsInput = {
@@ -290179,6 +294434,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type BookableResourceUpsertWithoutSlotsInput = {
@@ -290325,6 +294581,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBookingAppointmentsInput = {
@@ -290424,6 +294681,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBookingAppointmentsInput = {
@@ -290591,6 +294849,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBookingAppointmentsInput = {
@@ -290690,6 +294949,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type BookableResourceUpsertWithoutAppointmentsInput = {
@@ -290853,6 +295113,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformPromotionsInput = {
@@ -290952,6 +295213,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformPromotionsInput = {
@@ -291067,6 +295329,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformPromotionsInput = {
@@ -291166,6 +295429,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformCustomDomainsInput = {
@@ -291265,6 +295529,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformCustomDomainsInput = {
@@ -291364,6 +295629,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformCustomDomainsInput = {
@@ -291479,6 +295745,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformCustomDomainsInput = {
@@ -291578,6 +295845,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformShipmentsInput = {
@@ -291677,6 +295945,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformShipmentsInput = {
@@ -291776,6 +296045,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformShipmentsInput = {
@@ -291891,6 +296161,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformShipmentsInput = {
@@ -291990,6 +296261,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformAuditLogsInput = {
@@ -292089,6 +296361,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformAuditLogsInput = {
@@ -292188,6 +296461,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformAuditLogsInput = {
@@ -292303,6 +296577,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformAuditLogsInput = {
@@ -292402,6 +296677,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformIdempotencyRecordsInput = {
@@ -292501,6 +296777,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformIdempotencyRecordsInput = {
@@ -292600,6 +296877,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformIdempotencyRecordsInput = {
@@ -292715,6 +296993,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformIdempotencyRecordsInput = {
@@ -292814,6 +297093,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutPlatformLoyaltyLedgerInput = {
@@ -292913,6 +297193,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPlatformLoyaltyLedgerInput = {
@@ -293012,6 +297293,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPlatformLoyaltyLedgerInput = {
@@ -293127,6 +297409,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPlatformLoyaltyLedgerInput = {
@@ -293226,6 +297509,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type AgencyPropertyGrantCreateWithoutAccountInput = {
@@ -293398,6 +297682,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutAgencyPropertyGrantsInput = {
@@ -293497,6 +297782,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutAgencyPropertyGrantsInput = {
@@ -293643,6 +297929,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutAgencyPropertyGrantsInput = {
@@ -293742,6 +298029,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type BuyerOrgGrantCreateWithoutAccountInput = {
@@ -293912,6 +298200,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBuyerOrgGrantsInput = {
@@ -294011,6 +298300,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBuyerOrgGrantsInput = {
@@ -294157,6 +298447,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBuyerOrgGrantsInput = {
@@ -294256,6 +298547,7 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutSupportConversationsInput = {
@@ -294355,6 +298647,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSupportConversationsInput = {
@@ -294454,6 +298747,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
     profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
     guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSupportConversationsInput = {
@@ -294470,6 +298764,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -294482,6 +298777,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSupportConversationsInput = {
@@ -294493,6 +298790,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -294505,6 +298803,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSupportConversationsInput = {
@@ -294674,6 +298974,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSupportConversationsInput = {
@@ -294773,6 +299074,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutSupportConversationsInput = {
@@ -294795,6 +299097,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -294807,6 +299110,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSupportConversationsInput = {
@@ -294818,6 +299123,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -294830,6 +299136,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SupportMessageUpsertWithWhereUniqueWithoutConversationInput = {
@@ -294921,6 +299229,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
@@ -294933,6 +299242,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
@@ -294944,6 +299255,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    sessionVersion?: number
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
     membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
@@ -294956,6 +299268,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutUserInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSupportMessagesSentInput = {
@@ -295050,6 +299364,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
@@ -295062,6 +299377,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
@@ -295073,6 +299390,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessionVersion?: IntFieldUpdateOperationsInput | number
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
     membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
@@ -295085,6 +299403,8 @@ export namespace Prisma {
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutUserNestedInput
+    staffSatelliteImports?: UserStaffSatelliteImportUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput = {
@@ -300690,6 +305010,14 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type UserStaffLoginAliasCreateManyOrganizationInput = {
+    id?: string
+    userId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
   export type UsageMeterEventUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     actionType?: StringFieldUpdateOperationsInput | string
@@ -303178,6 +307506,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutParentOrgInput = {
@@ -303277,6 +307606,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateManyWithoutParentOrgInput = {
@@ -303369,6 +307699,30 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutStaffLoginAliasesNestedInput
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationContactChannelCreateManyProfileInput = {
@@ -303717,6 +308071,20 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type UserStaffLoginAliasCreateManyUserInput = {
+    id?: string
+    organizationId: string
+    kind: $Enums.StaffLoginAliasKind
+    normalizedValue: string
+    createdAt?: Date | string
+  }
+
+  export type UserStaffSatelliteImportCreateManyUserInput = {
+    id?: string
+    label: string
+    createdAt?: Date | string
+  }
+
   export type OrganizationMembershipUpdateWithoutUserInput = {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -304018,6 +308386,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutOwnerInput = {
@@ -304117,6 +308486,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateManyWithoutOwnerInput = {
@@ -304342,6 +308712,48 @@ export namespace Prisma {
     senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
     body?: StringFieldUpdateOperationsInput | string
     metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutStaffLoginAliasesNestedInput
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffLoginAliasUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStaffLoginAliasKindFieldUpdateOperationsInput | $Enums.StaffLoginAliasKind
+    normalizedValue?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserStaffSatelliteImportUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -305117,6 +309529,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutHoldingInput = {
@@ -305216,6 +309629,7 @@ export namespace Prisma {
     buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateManyWithoutHoldingInput = {

@@ -13,7 +13,7 @@ import { ensureFnbSystemRoles, findUserWithRoleById, touchUserLastLogin } from "
 import { prisma } from "@/lib/prisma";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { ALL_PERMISSIONS, effectiveRolePermissions } from "@/lib/auth/permissions";
+import { ALL_PERMISSIONS, effectiveRolePermissions, ROLE_CODES } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
 
@@ -50,6 +50,22 @@ export class AuthLoginController {
     const refreshed = await findUserWithRoleById(auth.user.id);
     if (!refreshed || !isSatelliteUserLoginAllowed(refreshed)) {
       return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+    }
+
+    const passwordField =
+      typeof (httpReq.body as { password?: unknown })?.password === "string"
+        ? String((httpReq.body as { password: string }).password).trim()
+        : "";
+    const pinLike = /^\d{4,8}$/.test(passwordField);
+    const bypassPre = hasFnbPermissionBypass({
+      login: refreshed.login,
+      email: refreshed.email ?? undefined,
+      role: refreshed.role.code,
+      isOwner: false,
+    });
+    const managerRole = refreshed.role.code === ROLE_CODES.MANAGER;
+    if (pinLike && !bypassPre && !managerRole) {
+      return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
     }
 
     await touchUserLastLogin(refreshed.id);

@@ -1,0 +1,120 @@
+import {
+  resolveControlPlaneBearerToken,
+  resolveOrchestratorBaseUrl,
+} from "../tenancy/resolve-orchestrator-url";
+import type { OrchestratorStaffAuthClientOptions } from "./orchestrator-staff-auth";
+
+export class StaffCredentialSyncError extends Error {
+  readonly status = 502;
+  constructor(message: string) {
+    super(message);
+    this.name = "StaffCredentialSyncError";
+  }
+}
+
+function clientFromEnv(): OrchestratorStaffAuthClientOptions {
+  return {
+    controlPlaneBaseUrl: resolveOrchestratorBaseUrl(),
+    serviceToken: resolveControlPlaneBearerToken(),
+  };
+}
+
+export async function upsertOrchestratorStaffAccount(input: {
+  organizationId: string;
+  login: string;
+  plainPassword: string;
+  platformUserId?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  membershipRole?: string;
+  client?: OrchestratorStaffAuthClientOptions;
+}): Promise<{ userId: string; sessionVersion: number }> {
+  const opts = input.client ?? clientFromEnv();
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${opts.controlPlaneBaseUrl.replace(/\/$/, "")}/internal/v1/auth/upsert-satellite-staff`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${opts.serviceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        organizationId: input.organizationId,
+        login: input.login,
+        plainPassword: input.plainPassword,
+        platformUserId: input.platformUserId ?? undefined,
+        phone: input.phone ?? undefined,
+        email: input.email ?? undefined,
+        membershipRole: input.membershipRole,
+      }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new StaffCredentialSyncError(
+      text || `upsert-satellite-staff failed (${res.status})`,
+    );
+  }
+  const json = (await res.json()) as { userId?: string; sessionVersion?: number };
+  if (!json.userId) {
+    throw new StaffCredentialSyncError("upsert-satellite-staff missing userId");
+  }
+  return { userId: json.userId, sessionVersion: json.sessionVersion ?? 0 };
+}
+
+export async function rollbackOrchestratorStaffAccount(
+  userId: string,
+  client?: OrchestratorStaffAuthClientOptions,
+): Promise<void> {
+  const opts = client ?? clientFromEnv();
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${opts.controlPlaneBaseUrl.replace(/\/$/, "")}/internal/v1/auth/rollback-satellite-staff`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${opts.serviceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ userId }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new StaffCredentialSyncError(
+      text || `rollback-satellite-staff failed (${res.status})`,
+    );
+  }
+}
+
+export async function setOrchestratorStaffPlainPassword(input: {
+  userId: string;
+  plainPassword: string;
+  client?: OrchestratorStaffAuthClientOptions;
+}): Promise<{ sessionVersion: number }> {
+  const opts = input.client ?? clientFromEnv();
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${opts.controlPlaneBaseUrl.replace(/\/$/, "")}/internal/v1/auth/set-staff-password`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${opts.serviceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userId: input.userId,
+        plainPassword: input.plainPassword,
+      }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new StaffCredentialSyncError(
+      text || `set-staff-password failed (${res.status})`,
+    );
+  }
+  const json = (await res.json()) as { sessionVersion?: number };
+  return { sessionVersion: json.sessionVersion ?? 0 };
+}

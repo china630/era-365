@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { randomUUID } from "crypto";
 import { cachedSecret } from "../secrets/read";
 import { resolveStaffSessionAccessCookieName } from "./satellite-staff-cookie-names";
 
@@ -19,6 +20,8 @@ export type SatelliteSessionPayload = {
   permissions?: string[];
   /** Orchestrator-driven invalidation (password reset / force change). */
   sessionVersion?: number;
+  /** Per-login session id — revoked on logout without bumping global sessionVersion. */
+  sid?: string;
   /** F&B / retail PIN clock sessions — never get OrgOwner bypass. */
   pin?: boolean;
   /** Bound outlet for PIN / device sessions (F&B Kafe). */
@@ -65,9 +68,11 @@ export async function signSatelliteSession(
   if (payload.pin === true) claims.pin = true;
   if (payload.outletId) claims.outletId = payload.outletId;
 
+  const sid = payload.sid?.trim() || randomUUID();
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
+    .setJti(sid)
     .setIssuedAt()
     .setExpirationTime("8h")
     .sign(sessionKey());
@@ -84,8 +89,13 @@ function sessionPayloadFromJwt(payload: JWTPayload): SatelliteSessionPayload {
   const permissions = Array.isArray(permissionsRaw)
     ? permissionsRaw.map(String)
     : undefined;
+  const sid =
+    (typeof payload.jti === "string" && payload.jti.trim()) ||
+    (typeof payload.sid === "string" && payload.sid.trim()) ||
+    undefined;
   return {
     sub,
+    sid,
     login: String(payload.login ?? ""),
     role: String(payload.role ?? ""),
     fullName: String(payload.fullName ?? ""),

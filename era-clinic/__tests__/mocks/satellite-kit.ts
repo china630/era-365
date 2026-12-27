@@ -120,12 +120,21 @@ export class StaffPinRequiredError extends Error {
   }
 }
 
-export async function pushSatelliteStaffPasswordAfterPersist(): Promise<void> {
+export async function upsertOrchestratorStaffAccount(): Promise<{
+  userId: string;
+  sessionVersion: number;
+}> {
+  return { userId: "00000000-0000-4000-8000-000000000099", sessionVersion: 0 };
+}
+
+export async function rollbackOrchestratorStaffAccount(): Promise<void> {
   return undefined;
 }
 
-export async function pushStaffPasswordHashToControlPlane(): Promise<void> {
-  return undefined;
+export async function setOrchestratorStaffPlainPassword(): Promise<{
+  sessionVersion: number;
+}> {
+  return { sessionVersion: 1 };
 }
 
 export async function resolveStaffSecret(input: {

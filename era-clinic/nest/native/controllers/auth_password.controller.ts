@@ -32,6 +32,8 @@ export class AuthPasswordController {
     const body = schema.parse(httpReq.body);
     await changeLocalPassword({
       userId: session.sub,
+      organizationId: session.organizationId,
+      login: session.login,
       currentPassword: body.currentPassword,
       newPassword: body.newPassword,
     });

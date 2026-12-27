@@ -1,6 +1,13 @@
-import { hashPassword, pushStaffPasswordHashToControlPlane } from "@era/satellite-kit";
+import {
+  rollbackOrchestratorStaffAccount,
+  StaffCredentialSyncError,
+  setOrchestratorStaffPlainPassword,
+  upsertOrchestratorStaffAccount,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
+
+const SSO_NO_PASSWORD = "sso:no-password";
 
 export async function listOrgUsers(organizationId: string) {
   return prisma.user.findMany({
@@ -64,26 +71,44 @@ export async function createOrgUser(input: {
   if (!role) {
     throw new Error("Role not found");
   }
-  const passwordHash = await hashPassword(input.password);
-  const user = await prisma.user.create({
-    data: {
+
+  let platformUserId: string;
+  try {
+    const cp = await upsertOrchestratorStaffAccount({
       organizationId: input.organizationId,
       login,
-      fullName: input.fullName.trim(),
-      passwordHash,
-      roleId: role.id,
-      email: input.email?.trim() || null,
-      status: "ACTIVE",
-      isCrossSystem: false,
-    },
-    include: { role: { select: { id: true, code: true, name: true } } },
-  });
-  await pushStaffPasswordHashToControlPlane({
-    prisma,
-    localUser: user,
-    label: "satellite:industry_crm:admin-create",
-  });
-  return user;
+      plainPassword: input.password,
+      email: input.email,
+    });
+    platformUserId = cp.userId;
+  } catch (err) {
+    const message =
+      err instanceof StaffCredentialSyncError
+        ? err.message
+        : "Control plane staff account create failed";
+    throw Object.assign(new Error(message), { status: 502 });
+  }
+
+  try {
+    return await prisma.user.create({
+      data: {
+        id: platformUserId,
+        organizationId: input.organizationId,
+        login,
+        fullName: input.fullName.trim(),
+        passwordHash: SSO_NO_PASSWORD,
+        controlPlaneUserId: platformUserId,
+        roleId: role.id,
+        email: input.email?.trim() || null,
+        status: "ACTIVE",
+        isCrossSystem: false,
+      },
+      include: { role: { select: { id: true, code: true, name: true } } },
+    });
+  } catch (err) {
+    await rollbackOrchestratorStaffAccount(platformUserId).catch(() => undefined);
+    throw err;
+  }
 }
 
 export async function updateOrgUser(
@@ -99,11 +124,6 @@ export async function updateOrgUser(
   const existing = await findOrgUserWithRole(userId, organizationId);
   if (!existing) return null;
 
-  if (existing.passwordHash === "sso:no-password" && input.password) {
-    throw Object.assign(new Error("Cannot set local password for SSO user"), {
-      status: 400,
-    });
-  }
   if (existing.cpEmploymentId && input.password) {
     throw Object.assign(
       new Error("Workforce login password is set at provision"),
@@ -128,9 +148,9 @@ export async function updateOrgUser(
 
   const data: {
     fullName?: string;
-    passwordHash?: string;
     roleId?: string;
     status?: string;
+    sessionVersion?: number;
   } = {};
   if (input.fullName != null && !existing.cpEmploymentId) {
     data.fullName = input.fullName.trim();
@@ -138,20 +158,25 @@ export async function updateOrgUser(
   if (input.roleId != null) data.roleId = input.roleId;
   if (input.status != null) data.status = input.status;
   if (input.password && input.password.length >= 6) {
-    data.passwordHash = await hashPassword(input.password);
+    const cpId = existing.controlPlaneUserId?.trim() || existing.id;
+    try {
+      const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+        userId: cpId,
+        plainPassword: input.password,
+      });
+      data.sessionVersion = sessionVersion;
+    } catch (err) {
+      const message =
+        err instanceof StaffCredentialSyncError
+          ? err.message
+          : "Control plane password update failed";
+      throw Object.assign(new Error(message), { status: 502 });
+    }
   }
 
-  const user = await prisma.user.update({
+  return prisma.user.update({
     where: { id: userId },
     data,
     include: { role: { select: { id: true, code: true, name: true } } },
   });
-  if (data.passwordHash) {
-    await pushStaffPasswordHashToControlPlane({
-      prisma,
-      localUser: user,
-      label: "satellite:industry_crm:admin-update",
-    });
-  }
-  return user;
 }

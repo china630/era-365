@@ -3,23 +3,16 @@ import assert from "node:assert/strict";
 import { transferSatellitePasswordToOrchestrator } from "../lib/staff-migrate-credential-transfer.ts";
 
 describe("transferSatellitePasswordToOrchestrator", () => {
-  it("does not re-add alternate when label already transferred (revoked)", async () => {
-    const calls = { create: 0, update: 0 };
+  it("does not change password when import label already exists", async () => {
     const orch = {
       user: {
         findUnique: async () => ({ passwordHash: "primary-hash" }),
-      },
-      userStaffPasswordCredential: {
-        findFirst: async (args) => {
-          if (args.where.label) {
-            return {
-              id: "c1",
-              passwordHash: "old-sat-hash",
-              revokedAt: new Date(),
-            };
-          }
-          return null;
+        update: async () => {
+          throw new Error("should not update");
         },
+      },
+      userStaffSatelliteImport: {
+        findUnique: async () => ({ id: "imp1" }),
       },
     };
     const out = await transferSatellitePasswordToOrchestrator(orch, {
@@ -32,18 +25,17 @@ describe("transferSatellitePasswordToOrchestrator", () => {
     assert.ok(
       out.conflicts.some((c) => c.includes("one-time-transfer-done")),
     );
-    void calls;
   });
 
-  it("records transfer label when promoting satellite hash to primary", async () => {
+  it("records import label when promoting satellite hash to primary", async () => {
     const created = [];
     const orch = {
       user: {
         findUnique: async () => ({ passwordHash: "sso:no-password" }),
         update: async () => undefined,
       },
-      userStaffPasswordCredential: {
-        findFirst: async () => null,
+      userStaffSatelliteImport: {
+        findUnique: async () => null,
         create: async (args) => {
           created.push(args.data ?? args);
         },
@@ -55,29 +47,26 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       satelliteKey: "industry_clinic",
       dryRun: false,
     });
-    assert.ok(created.length >= 1);
+    assert.equal(created.length, 1);
+    assert.equal(created[0].label, "satellite:industry_clinic:sat1");
   });
 
-  it("skips resurrecting explicitly revoked hash without label", async () => {
+  it("stops on orch primary conflict with different hash", async () => {
     const orch = {
       user: {
         findUnique: async () => ({ passwordHash: "primary-hash" }),
       },
-      userStaffPasswordCredential: {
-        findFirst: async (args) => {
-          if (args.where.passwordHash) {
-            return { id: "c-revoked" };
-          }
-          return null;
-        },
+      userStaffSatelliteImport: {
+        findUnique: async () => null,
       },
     };
     const out = await transferSatellitePasswordToOrchestrator(orch, {
       userId: "u1",
-      row: { id: "sat1", passwordHash: "revoked-hash" },
+      row: { id: "sat1", passwordHash: "other-hash" },
       satelliteKey: "industry_hotel_pms",
       dryRun: true,
     });
-    assert.ok(out.conflicts.some((c) => c.includes("revoked-hash-not-restored")));
+    assert.equal(out.passwordConflicts, 1);
+    assert.ok(out.conflicts.some((c) => c.includes("password:conflict")));
   });
 });

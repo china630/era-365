@@ -23,7 +23,10 @@ jest.mock("@era/satellite-kit", () => {
       if (input.pin?.trim()) return { passwordHash: `salt:${input.pin.trim()}` };
       throw new StaffPinRequiredError();
     }),
-    pushSatelliteStaffPasswordAfterPersist: jest.fn(async () => undefined),
+    upsertOrchestratorStaffAccount: jest.fn(async () => ({
+      userId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
   };
 });
 
@@ -106,7 +109,7 @@ describe("fnb staff-provision", () => {
     prisma.staffRoster.create.mockResolvedValue({ id: "roster-1" });
   });
 
-  it("stamps organizationId, pinRole WAITER, scrypt User + roster pinHash", async () => {
+  it("stamps organizationId, pinRole WAITER, SSO User + roster pinHash", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
@@ -115,7 +118,8 @@ describe("fnb staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-wait",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
         }),
       }),
     );

@@ -38,9 +38,11 @@ import {
   buildStaffSyntheticEmail,
   isStaffSyntheticEmail,
 } from "./staff-identifier.util";
-import { verifyStaffPasswordHash } from "./staff-password.util";
 import {
-  addStaffPasswordCredential,
+  hashStaffPlainPassword,
+  verifyStaffPasswordHash,
+} from "./staff-password.util";
+import {
   replacePrimaryStaffPassword,
   verifyStaffPasswordForUser,
 } from "./staff-password-registry";
@@ -630,11 +632,11 @@ export class AuthService {
     return { platformUserId: userId, conflicts };
   }
 
-  /** S2S: satellite local password/PIN change or migration backfill. */
+  /** S2S: migration backfill — replace primary hash only (no alternate table). */
   async syncStaffCredentialFromSatellite(input: {
     userId: string;
     passwordHash: string;
-    mode: "replace" | "add_alternate";
+    mode: "replace";
     label?: string | null;
   }): Promise<{ ok: true }> {
     const userId = input.userId.trim();
@@ -652,15 +654,92 @@ export class AuthService {
     if (!exists) {
       throw new BadRequestException("User not found");
     }
-    if (input.mode === "replace") {
-      await replacePrimaryStaffPassword(this.prisma, userId, hash);
-    } else {
-      await addStaffPasswordCredential(this.prisma, {
-        userId,
-        passwordHash: hash,
-        label: input.label ?? null,
-      });
+    await replacePrimaryStaffPassword(this.prisma, userId, hash);
+    return { ok: true };
+  }
+
+  /** S2S: create or update orchestrator staff account before satellite local profile row. */
+  async upsertSatelliteStaffAccount(input: {
+    organizationId: string;
+    login: string;
+    plainPassword: string;
+    platformUserId?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    membershipRole?: UserRole;
+  }): Promise<{ userId: string; sessionVersion: number }> {
+    const organizationId = input.organizationId.trim();
+    const login = input.login.trim();
+    if (!organizationId || !login) {
+      throw new BadRequestException("organizationId and login required");
     }
+    const passwordHash = await hashStaffPlainPassword(input.plainPassword);
+    let userId = input.platformUserId?.trim() ?? "";
+    const syntheticEmail = buildStaffSyntheticEmail({ login, organizationId });
+    const email = input.email?.trim().toLowerCase() || syntheticEmail;
+    const role = input.membershipRole ?? UserRole.USER;
+
+    if (userId) {
+      await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
+    } else {
+      const created = await this.prisma.user.create({
+        data: { email, passwordHash },
+        select: { id: true, sessionVersion: true },
+      });
+      userId = created.id;
+      const membership = await this.prisma.organizationMembership.findUnique({
+        where: { userId_organizationId: { userId, organizationId } },
+      });
+      if (!membership) {
+        await this.prisma.organizationMembership.create({
+          data: { userId, organizationId, role, isHome: true },
+        });
+      }
+    }
+
+    await this.upsertStaffLoginAliases({
+      userId,
+      organizationId,
+      login,
+      phone: input.phone,
+    });
+
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { sessionVersion: true },
+    });
+    return { userId, sessionVersion: row?.sessionVersion ?? 0 };
+  }
+
+  async setStaffPlainPassword(input: {
+    userId: string;
+    plainPassword: string;
+  }): Promise<{ ok: true; sessionVersion: number }> {
+    const userId = input.userId.trim();
+    if (!userId) throw new BadRequestException("userId required");
+    const passwordHash = await hashStaffPlainPassword(input.plainPassword);
+    await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { sessionVersion: true },
+    });
+    return { ok: true, sessionVersion: row?.sessionVersion ?? 0 };
+  }
+
+  /** Roll back orchestrator row when satellite local create failed after upsert. */
+  async rollbackSatelliteStaffAccount(userId: string): Promise<{ ok: true }> {
+    const id = userId.trim();
+    if (!id) throw new BadRequestException("userId required");
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { platformUserId: id },
+      select: { id: true },
+    });
+    if (employment) {
+      throw new ConflictException(
+        "Cannot rollback staff linked to workforce employment",
+      );
+    }
+    await this.prisma.user.delete({ where: { id } });
     return { ok: true };
   }
 

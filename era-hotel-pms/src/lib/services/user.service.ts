@@ -1,7 +1,12 @@
-import { pushStaffPasswordHashToControlPlane, runWithSatelliteTenant } from '@era/satellite-kit';
+import {
+  rollbackOrchestratorStaffAccount,
+  runWithSatelliteTenant,
+  StaffCredentialSyncError,
+  upsertOrchestratorStaffAccount,
+  setOrchestratorStaffPlainPassword,
+} from '@era/satellite-kit';
 import { bakuDayBounds } from '@era/satellite-kit/time';
 import { prisma } from '@/lib/prisma';
-import { hashPassword } from '@/lib/auth/password';
 import {
   ALL_PERMISSIONS,
   effectiveRolePermissions,
@@ -12,6 +17,8 @@ import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
 import { checkSeatQuota } from '@/lib/licensing/client';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { clientIp } from '@/lib/satellite-audit';
+
+const SSO_NO_PASSWORD = 'sso:no-password';
 
 export async function listUsers() {
   return prisma.user.findMany({
@@ -49,30 +56,44 @@ export async function createUser(input: {
     }
   }
 
-  const passwordHash = await hashPassword(input.password);
-  const user = await prisma.user.create({
-    data: {
+  let platformUserId: string;
+  try {
+    const cp = await upsertOrchestratorStaffAccount({
       organizationId,
       login: input.login,
-      fullName: input.fullName,
-      passwordHash,
-      roleId: input.roleId,
+      plainPassword: input.password,
       email: input.email,
-      department: input.department,
-      status: 'ACTIVE',
-    },
-    include: { role: true },
-  });
-  await pushStaffPasswordHashToControlPlane({
-    prisma,
-    localUser: {
-      ...user,
-      login: user.login,
-      organizationId: user.organizationId,
-    },
-    label: 'satellite:industry_hotel_pms:admin-create',
-  });
-  return user;
+    });
+    platformUserId = cp.userId;
+  } catch (err) {
+    const message =
+      err instanceof StaffCredentialSyncError
+        ? err.message
+        : 'Control plane staff account create failed';
+    throw Object.assign(new Error(message), { status: 502 });
+  }
+
+  try {
+    const user = await prisma.user.create({
+      data: {
+        id: platformUserId,
+        organizationId,
+        login: input.login,
+        fullName: input.fullName,
+        passwordHash: SSO_NO_PASSWORD,
+        controlPlaneUserId: platformUserId,
+        roleId: input.roleId,
+        email: input.email,
+        department: input.department,
+        status: 'ACTIVE',
+      },
+      include: { role: true },
+    });
+    return user;
+  } catch (err) {
+    await rollbackOrchestratorStaffAccount(platformUserId).catch(() => undefined);
+    throw err;
+  }
 }
 
 export async function updateUser(
@@ -91,8 +112,8 @@ export async function updateUser(
     include: { role: true },
   });
   if (!existing) throw new Error('User not found');
-  if (existing.passwordHash === 'sso:no-password' && input.password) {
-    throw new Error('Cannot set local password for SSO user');
+  if (existing.passwordHash === SSO_NO_PASSWORD && input.password) {
+    // allowed — password lives in orchestrator
   }
   if (existing.cpEmploymentId && input.password) {
     throw Object.assign(new Error('Workforce login password is set at provision'), { status: 400 });
@@ -112,34 +133,40 @@ export async function updateUser(
 
   const data: {
     fullName?: string;
-    passwordHash?: string;
     roleId?: string;
     email?: string | null;
     department?: string | null;
     status?: 'ACTIVE' | 'DISABLED';
+    sessionVersion?: number;
   } = {};
   if (input.fullName != null) data.fullName = input.fullName;
   if (input.roleId != null) data.roleId = input.roleId;
   if (input.email !== undefined) data.email = input.email;
   if (input.department !== undefined) data.department = input.department;
   if (input.status != null) data.status = input.status;
+
   if (input.password && input.password.length >= 6) {
-    data.passwordHash = await hashPassword(input.password);
+    const cpId = existing.controlPlaneUserId?.trim() || existing.id;
+    try {
+      const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+        userId: cpId,
+        plainPassword: input.password,
+      });
+      data.sessionVersion = sessionVersion;
+    } catch (err) {
+      const message =
+        err instanceof StaffCredentialSyncError
+          ? err.message
+          : 'Control plane password update failed';
+      throw Object.assign(new Error(message), { status: 502 });
+    }
   }
 
-  const user = await prisma.user.update({
+  return prisma.user.update({
     where: { id },
     data,
     include: { role: true },
   });
-  if (data.passwordHash) {
-    await pushStaffPasswordHashToControlPlane({
-      prisma,
-      localUser: user,
-      label: 'satellite:industry_hotel_pms:admin-update',
-    });
-  }
-  return user;
 }
 
 export async function listUserLogins(opts: { q?: string; from?: string; to?: string; limit?: number } = {}) {
@@ -178,28 +205,23 @@ export async function recordUserLogin(
   request: { headers: { get(name: string): string | null } },
 ) {
   await runWithSatelliteTenant({ organizationId: user.organizationId }, async () => {
-    try {
-      await prisma.userLogin.create({
-        data: {
-          organizationId: user.organizationId,
-          userId: user.id,
-          login: user.login,
-          ipAddress: clientIp(request),
-          userAgent: request.headers.get('user-agent'),
-        },
-      });
-    } catch {
-      // Sign-in continues when the login journal is not migrated yet.
-    }
+    await prisma.userLogin.create({
+      data: {
+        userId: user.id,
+        organizationId: user.organizationId,
+        login: user.login,
+        ipAddress: clientIp(request),
+      },
+    });
   });
 }
 
-export function userPermissions(user: {
-  email?: string | null;
+export async function getUserPermissions(user: {
   login: string;
-  role: { code: string; permissionsJson: string };
-}): Permission[] {
-  if (isPlatformSuperAdminUser(user)) {
+  email?: string | null;
+  role: { code: string; permissionsJson: unknown };
+}): Promise<Permission[]> {
+  if (isPlatformSuperAdminUser({ email: user.email, login: user.login })) {
     return [...ALL_PERMISSIONS];
   }
   return effectiveRolePermissions(user.role.code, user.role.permissionsJson);

@@ -5,12 +5,15 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
-  pushSatelliteStaffPasswordAfterPersist,
   resolveStaffSecret,
   splitFullNameToParts,
   StaffPinRequiredError,
+  upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
+
 import { prisma } from "@/lib/prisma";
+
+const SSO_NO_PASSWORD = "sso:no-password";
 import {
   parseClinicRoleStaffKind,
 } from "@/lib/clinic-roles";
@@ -220,15 +223,32 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
-    let passwordHash: string | undefined;
-    try {
-      ({ passwordHash } = await resolveStaffSecret(p));
-    } catch (err) {
-      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+    const plainPin = p.pin?.trim();
+    if (resolved.mode === "create" && !plainPin) {
+      try {
+        await resolveStaffSecret(p);
+      } catch (err) {
+        if (err instanceof StaffPinRequiredError) throw err;
         throw err;
       }
-      // Existing user without pin/pinHash: keep current passwordHash.
     }
+
+    let controlPlaneUserId =
+      resolved.mode === "update" ? resolved.existing?.controlPlaneUserId ?? undefined : undefined;
+    let sessionVersion: number | undefined;
+    if (plainPin) {
+      const cp = await upsertOrchestratorStaffAccount({
+        organizationId,
+        login,
+        plainPassword: plainPin,
+        platformUserId: controlPlaneUserId,
+      });
+      controlPlaneUserId = cp.userId;
+      sessionVersion = cp.sessionVersion;
+    } else if (resolved.mode === "create") {
+      throw new StaffPinRequiredError();
+    }
+
     let userId: string;
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
@@ -238,38 +258,32 @@ export async function handleStaffProvisionEvent(event: unknown) {
           fullName: p.fullName,
           roleId: role.id,
           status: "ACTIVE",
-          ...(passwordHash ? { passwordHash } : {}),
+          passwordHash: SSO_NO_PASSWORD,
           globalPersonId,
           cpEmploymentId,
+          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
+          ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
       userId = resolved.existing.id;
     } else {
-      if (!passwordHash) throw new StaffPinRequiredError();
       const user = await prisma.user.create({
         data: {
+          ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
           organizationId,
           login,
           fullName: p.fullName,
-          passwordHash,
+          passwordHash: SSO_NO_PASSWORD,
           roleId: role.id,
           isCrossSystem: true,
           globalPersonId,
           cpEmploymentId,
+          ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
       userId = user.id;
-    }
-
-    if (passwordHash) {
-      await pushSatelliteStaffPasswordAfterPersist({
-        prisma,
-        userId,
-        satelliteKey: "industry_clinic",
-        reason: "workforce-provision",
-      });
     }
 
     const staffKind = clinicalPractitionerKind(role.staffKind);

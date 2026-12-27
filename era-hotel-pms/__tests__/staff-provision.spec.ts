@@ -60,7 +60,7 @@ describe("hotel staff-provision", () => {
     prisma.user.create.mockResolvedValue({ id: "user-1" });
   });
 
-  it("creates user with organizationId and scrypt-shaped passwordHash", async () => {
+  it("creates user with organizationId and orchestrator SSO local password marker", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
@@ -69,7 +69,8 @@ describe("hotel staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-front",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),

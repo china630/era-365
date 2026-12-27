@@ -55,9 +55,6 @@ describe("InternalAuthController verify-credentials", () => {
         ]),
       },
       organizationRole: { findFirst: jest.fn() },
-      userStaffPasswordCredential: {
-        findMany: jest.fn().mockResolvedValue([]),
-      },
     };
     const jwt = {
       signAsync: jest.fn().mockResolvedValue("access.jwt"),

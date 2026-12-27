@@ -1,5 +1,17 @@
 import * as bcrypt from "bcrypt";
-import { verifyStaffPin } from "@era/satellite-kit";
+import { hashStaffPin, verifyStaffPin } from "@era/satellite-kit";
+
+const BCRYPT_ROUNDS = 10;
+
+/** Hash plain staff password: scrypt PIN for short codes, bcrypt for complex passwords. */
+export async function hashStaffPlainPassword(plain: string): Promise<string> {
+  const trimmed = plain.trim();
+  if (!trimmed) throw new Error("Password required");
+  if (trimmed.length < 8) {
+    return hashStaffPin(trimmed);
+  }
+  return bcrypt.hash(trimmed, BCRYPT_ROUNDS);
+}
 
 /** Verify orchestrator or migrated satellite scrypt/bcrypt password hashes unchanged. */
 export async function verifyStaffPasswordHash(
