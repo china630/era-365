@@ -36,7 +36,7 @@ Update **this** file when a orchestrator capability changes. Index: [`docs/COVER
 
 | ID | Capability | OrgOwner | SuperAdmin | Status |
 |----|------------|----------|------------|--------|
-| ORCH-AUTH-UNIFIED | Unified staff auth (`era_orchestrator_session` BFF, S2S verify, kit `StaffLoginForm`) | Y verify-credentials **identifier** + **primary/alternate** hashes (`user_staff_password_credentials`); S2S **`sync-staff-credential`**; aliases; workforce hire/reprovision **replace** PIN + MDM phone alias; migration snake SQL + org-scoped email link + no USER on existing members (`515efc4c5`) | — | API | [ADR](../adr/unified-auth-and-sessions.md); PR #231 |
+| ORCH-AUTH-UNIFIED | Unified staff auth (`era_orchestrator_session` BFF, S2S verify, kit `StaffLoginForm`) | Y verify-credentials **identifier** + primary/alternates; S2S **`sync-staff-credential`**; migration **Prisma-derived SQL**, one-time label transfer, no revoked-hash resurrection, write-back stale satellite hash; membership role from satellite `Role.code` (`98e37cac9`) | — | API | [ADR](../adr/unified-auth-and-sessions.md); PR #231 |
 | ORCH-01 | Workspace launcher + SSO | Y — empty grid until Connect; Add modal discovery; Finance handoff org = CP JWT UUID | — | SHIPPED |
 | ORCH-02 | Module toggle modal (per-satellite Modules + ⚙ Settings on active cards) | Y | — | SHIPPED |
 | ORCH-03 | MDM persons write | — | Y | SHIPPED |

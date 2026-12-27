@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 review pass 3 `98e37cac9`):** Prisma-derived migrate SQL + one-time credential transfer (no revoked resurrection); lab-only legacy cookies + `finishSatelliteStaffLogout`; CP password push hotel/crm/retail admin. Negatives: `staff-migrate-*.spec.mjs`, `user-password-cp-sync.spec.ts`, `industry-staff-login.test.ts` cuid sub. AC **🟡**; gate/sell/`*.yaml` **unchanged**. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 review pass 2 `515efc4c5`):** Alternate password registry + migration SQL snake_case (logistics/construction/crm/auto/wholesale); clinic `era_session` mirror; S2S credential sync + local password CP call; browser blocks standalone header; F&B UUID-safe user lookup; finance `auth.loginId` i18n. Negatives: `staff-password-registry.spec.ts`, `staff-migrate-satellite-sql.spec.mjs`, workforce hire/reprovision tests. AC **🟡**; gate/sell/`*.yaml` **unchanged**. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 CI `183544801`):** Orch API image **`nest build`** green — `verifyStaffPin` from `@era/satellite-kit` root (Nest tsconfig paths); workforce `AuthService` ctor order. **No** AC Scaffold / gate / sell change.
