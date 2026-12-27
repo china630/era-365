@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.
+
 2026-12-27: PR #233 — orchestrator staff migrate production bundle + `migrate-all` cutover hook; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`.
 
 2026-12-27: PR #231 Acceptance checklist HEAD `b9ffc4701` — orch gate kit `auth/staff-credential-class` subpath; `npm run test:api` scope green locally; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.

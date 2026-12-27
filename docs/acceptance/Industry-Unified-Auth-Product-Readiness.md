@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #233 `f66664c2c` idempotent redeploy):** Orch migrate skips already-imported staff; label after row complete; cross-satellite preflight all pending aliases — **no** Gate/Demo/Pilot/Edition/Sell change (BE/UI/Demo/Pilot rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #233 deploy cutover):** COVERAGE orch/shared actor notes for bundled migrate + deploy entry; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). Negatives in jest (`staff-migrate-*`); prod droplet image smoke not in-repo proof. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 HEAD `b9ffc4701` Acceptance checklist):** Orch gate → shared kit `staff-credential-class` (no auth-rule drift); COVERAGE orch/shared notes; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
