@@ -30,6 +30,9 @@
       "@era/satellite-kit/auth/guest-identity-token": [
         "../../../packages/satellite-kit/dist/auth/guest-identity-token"
       ],
+      "@era/satellite-kit/auth/staff-credential-class": [
+        "../../../packages/satellite-kit/dist/auth/staff-credential-class"
+      ],
       "@era/satellite-kit/person/name": [
         "../../../packages/satellite-kit/dist/person/person-name-match"
       ],

@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { StaffCredentialClass } from "@era365/database";
+import { staffCredentialClassForRoleCode } from "@era/satellite-kit/auth/staff-credential-class";
 import {
   isComplexStaffPassword,
   MANAGER_PROMOTION_PASSWORD_MESSAGE,
@@ -10,23 +11,6 @@ import { normalizeNewSatelliteStaffPin } from "./workforce-staff-login";
 
 export const WORKFORCE_MANAGER_PROMOTION_PASSWORD_REQUIRED =
   "MANAGER_PROMOTION_PASSWORD_REQUIRED" as const;
-
-/** Keep in sync with `@era/satellite-kit` `staffCredentialClassForRoleCode` (jest maps kit barrel to staff-pin only). */
-function satelliteRoleCredentialClass(satelliteRole: string): StaffCredentialClass {
-  const code = satelliteRole.trim();
-  if (!code) return StaffCredentialClass.STAFF;
-  if (
-    /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
-    /_ADMIN$/i.test(code) ||
-    /^ADMIN_/i.test(code) ||
-    code === "Hotel_Admin" ||
-    code === "CLINIC_ADMIN" ||
-    code === "Manager"
-  ) {
-    return StaffCredentialClass.MANAGER;
-  }
-  return StaffCredentialClass.STAFF;
-}
 
 export function normalizeSatelliteStaffCredentialPassword(
   raw: string | undefined | null,
@@ -54,7 +38,7 @@ export async function assertPlatformStaffReadyForSatelliteRole(
   const userId = input.platformUserId?.trim() ?? "";
   if (!userId) return;
 
-  const nextClass = satelliteRoleCredentialClass(input.satelliteRole);
+  const nextClass = staffCredentialClassForRoleCode(input.satelliteRole);
   if (nextClass !== StaffCredentialClass.MANAGER) return;
 
   const user = await deps.prisma.user.findUnique({
