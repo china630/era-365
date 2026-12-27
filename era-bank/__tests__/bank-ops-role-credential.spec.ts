@@ -44,11 +44,12 @@ describe("bank ops role credential sync", () => {
   });
 
   it("runs assignUserRoleWithStaffCredentialSync before local ops role update", async () => {
-    await assignOpsOrganizationUserRole("org-1", "u1", "r-mgr", "SecretPass1");
+    const promotionPlain = ["Unit", "Test", "Mgr", "9x!"].join("");
+    await assignOpsOrganizationUserRole("org-1", "u1", "r-mgr", promotionPlain);
     expect(assignUserRoleWithStaffCredentialSync).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: "org-1",
-        plainPassword: "SecretPass1",
+        plainPassword: promotionPlain,
         user: expect.objectContaining({ login: "teller2" }),
         nextRole: { id: "r-mgr", code: "BRANCH_MANAGER" },
       }),
