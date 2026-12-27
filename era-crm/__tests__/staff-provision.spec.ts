@@ -47,6 +47,7 @@ jest.mock("@era/satellite-kit", () => {
       if (input.pin?.trim()) return { passwordHash: `hash:${input.pin.trim()}` };
       throw new StaffPinRequiredError();
     }),
+    pushSatelliteStaffPasswordAfterPersist: jest.fn(async () => undefined),
   };
 });
 

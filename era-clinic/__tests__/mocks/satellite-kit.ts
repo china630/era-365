@@ -120,6 +120,14 @@ export class StaffPinRequiredError extends Error {
   }
 }
 
+export async function pushSatelliteStaffPasswordAfterPersist(): Promise<void> {
+  return undefined;
+}
+
+export async function pushStaffPasswordHashToControlPlane(): Promise<void> {
+  return undefined;
+}
+
 export async function resolveStaffSecret(input: {
   pin?: string | null;
   pinHash?: string | null;
