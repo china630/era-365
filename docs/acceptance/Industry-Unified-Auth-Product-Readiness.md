@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 `f2c7c3eec` Acceptance Standard):** COVERAGE bank/retail/clinic/finance + industry UNIFIED-AUTH actor rows; kit **400** + UI policy; bank SatAdmin gated — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `d367b695b`):** COVERAGE retail/construction/logistics/wholesale/auto-service/crm/fnb + shared PLATFORM-AUTH; SatAdmin promotion UI on access/settings — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` in closeout commit. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 review `81e66f4ad`):** COVERAGE clinic/crm/hotel/finance/orch/shared; orchestrator promotion password gate; Finance recent logins; ADR — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-27 | PR #231 Acceptance Standard closeout (`f2c7c3eec`): bank ops role gate; kit promotion **400** + UI policy; retail Nest audit; Finance `auth.organizationIdLabel` i18n; COVERAGE bank/retail/clinic/finance/industry + shared; Industry IM/PRM; Platform Sprint — AC-* 🟡; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 Acceptance closeout (`d367b695b`): promotion CP sync all satellite role assigns; COVERAGE retail/construction/logistics/wholesale/auto-service/crm/fnb; Industry IM/PRM; ADR F&B login PIN; `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 CI `858f8f9e3`: client SatAdmin imports tier helpers from `@era/satellite-kit/ui` (next build); no COVERAGE/gate change. |
 | 2026-12-27 | PR #231 review Acceptance closeout (`81e66f4ad`): promotion password gate; Finance recent logins; COVERAGE clinic/crm + IM/PRM/Sprint; `check:acceptance:strict` PASS. |
