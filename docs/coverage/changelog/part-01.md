@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-27 | PR #231 Acceptance checklist re-closeout HEAD `13ed0d1b6`: COVERAGE/IM/PRM unchanged (actors current since `d0a621012`); CI only (`2d4089289` kit import + hotel mocks; `13ed0d1b6` orch gate jest + hotel `findUnique`). AC-* 🟡; gate/sell/`*.yaml` untouched. `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 Acceptance closeout (`df8c917df`): COVERAGE shared/orch/fnb/retail/clinic/crm/hotel/construction UNIFIED-AUTH actor notes; Industry IM/PRM; Platform Sprint — AC-* 🟡; gate/sell/`*.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 workforce+provision gate — block manager promotion without complex password at orchestrator fan-out (`assertPlatformStaffReadyForSatelliteRole`) and satellite `applyStaffProvisionOrchestratorCredentialSync` (F&B/retail/clinic/hotel/construction/CRM); clinic admin PATCH returns credential `code`; jest mock stubs. |
 | 2026-12-27 | PR #231 CI fix (`0975aa217`): secrets-scan bank test fixture; retail jest stubs for `describeStaffCredentialRouteError`. **No** COVERAGE/AC/gate/sell/`*.yaml` change. `check:acceptance:strict` PASS. |

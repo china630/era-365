@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #231 Acceptance checklist HEAD `13ed0d1b6` — COVERAGE actors current; CI orch `nest build`/gate jest + hotel staff-provision mocks; `check:acceptance:strict` PASS; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
+2026-12-27: PR #231 CI (`2d4089289`/`13ed0d1b6`) — orchestrator gate import/jest; hotel credential mocks; no COVERAGE/sell change.
 2026-12-27: PR #231 CI (`0975aa217`) — secrets-scan + retail jest mocks; acceptance gates PASS; no sell/gate yaml change.
 2026-12-27: PR #231 (`df8c917df`) — STAFF_PROVISIONED promotion gate + COVERAGE actor refresh; AC-*-AUTH-UNIFIED 🟡; no gate/sell yaml.
 2026-12-27: PR #231 Acceptance (`f2c7c3eec`) — COVERAGE/IM/PRM closeout: bank promotion gate, kit 400+UI policy, retail audit, Finance i18n; `check:acceptance:strict` PASS. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`*.yaml`.
