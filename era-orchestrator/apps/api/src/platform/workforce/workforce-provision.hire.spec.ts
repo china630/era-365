@@ -25,6 +25,7 @@ describe("WorkforceProvisionService.hire seats", () => {
   const mdm = {
     getPersonOpsProfile: jest.fn(),
     ensureWorkforceAccessGrant: jest.fn(),
+    getPersonPhoneForStaffAlias: jest.fn().mockResolvedValue(null),
   };
   const entitlement = { assertWorkforceHub: jest.fn() };
   const scope = { resolveScopeForCommercialOrg: jest.fn() };

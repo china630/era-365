@@ -32,7 +32,7 @@ describe("clinic changeLocalPassword", () => {
         currentPassword: "anything",
         newPassword: NEW_PASSWORD,
       }),
-    ).rejects.toMatchObject({ name: "LocalPasswordError", status: 403 });
+    ).rejects.toMatchObject({ name: "UnifiedLocalPasswordError", status: 403 });
   });
 
   it("rejects wrong current password", async () => {

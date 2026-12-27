@@ -44,7 +44,10 @@ describe("WorkforceProvisionService.reprovision", () => {
       updateMany: jest.fn(),
     },
   };
-  const mdm = { getPersonOpsProfile: jest.fn() };
+  const mdm = {
+    getPersonOpsProfile: jest.fn(),
+    getPersonPhoneForStaffAlias: jest.fn().mockResolvedValue(null),
+  };
   const entitlement = { assertWorkforceHub: jest.fn() };
   const scope = { resolveScopeForCommercialOrg: jest.fn() };
   const positions = { assertSlotAvailable: jest.fn() };
