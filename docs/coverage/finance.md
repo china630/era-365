@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y PR #231 `identifier` login/phone/email → orch verify; Nest + BFF unchanged cookie strip for browsers | Y `/login` (`StaffLoginForm` `loginId`) + `/sso/callback` + header support (`/cp`) | — | Y local login + launcher SSO | — | API | PR #231 identifier path; multi-org UAT-SMOKE open; `/buyer` isolated |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch identifier verify; web BFF `identifier` on `POST /api/auth/login` (`eab35ad32`); Nest cookie strip for browsers | Y `/login` (`StaffLoginForm` `loginId`) + `/sso/callback` + header support (`/cp`) | — | Y local login + launcher SSO | — | API | PR #231 identifier path; multi-org UAT-SMOKE open; `/buyer` isolated |
 
 ## Finance ↔ clinic (`CLI-*`)
 
