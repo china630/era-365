@@ -122,6 +122,7 @@ describe("AuthService unified staff login", () => {
     const out = await service.login({
       email: "staff@example.com",
       password: "secret",
+      organizationId: orgId,
     });
 
     expect(controlPlane.verifyStaffCredentials).toHaveBeenCalled();
@@ -154,7 +155,11 @@ describe("AuthService unified staff login", () => {
       });
 
     await expect(
-      service.login({ email: "staff@example.com", password: "x" }),
+      service.login({
+        email: "staff@example.com",
+        password: "x",
+        organizationId: orgId,
+      }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 

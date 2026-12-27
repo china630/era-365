@@ -1,5 +1,5 @@
-import { IsEmail, IsIn, IsOptional, IsString, IsUUID, MinLength } from "class-validator";
-import { UserRole } from "@era365/database";
+import { IsEmail, IsEnum, IsIn, IsOptional, IsString, IsUUID, MinLength } from "class-validator";
+import { StaffCredentialClass, UserRole } from "@era365/database";
 
 const MEMBERSHIP_ROLES = [
   UserRole.OWNER,
@@ -16,9 +16,10 @@ export class UpsertSatelliteStaffDto {
   @MinLength(1)
   login!: string;
 
+  @IsOptional()
   @IsString()
   @MinLength(4)
-  plainPassword!: string;
+  plainPassword?: string;
 
   @IsOptional()
   @IsUUID()
@@ -35,6 +36,11 @@ export class UpsertSatelliteStaffDto {
   @IsOptional()
   @IsIn(MEMBERSHIP_ROLES)
   membershipRole?: (typeof MEMBERSHIP_ROLES)[number];
+
+  /** Satellite-local manager/admin tier (not CP portal membership). */
+  @IsOptional()
+  @IsEnum(StaffCredentialClass)
+  staffCredentialClass?: StaffCredentialClass;
 }
 
 export class SetStaffPlainPasswordDto {
@@ -44,4 +50,8 @@ export class SetStaffPlainPasswordDto {
   @IsString()
   @MinLength(4)
   plainPassword!: string;
+
+  @IsOptional()
+  @IsEnum(StaffCredentialClass)
+  staffCredentialClass?: StaffCredentialClass;
 }

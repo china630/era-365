@@ -7,6 +7,7 @@ import {
 import {
   resolveStaffSecret,
   StaffPinRequiredError,
+  staffCredentialClassForRoleCode,
   upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 
@@ -110,6 +111,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
         login,
         plainPassword: plainPin,
         platformUserId: controlPlaneUserId,
+        staffCredentialClass: staffCredentialClassForRoleCode(role.code),
       });
       controlPlaneUserId = cp.userId;
       sessionVersion = cp.sessionVersion;

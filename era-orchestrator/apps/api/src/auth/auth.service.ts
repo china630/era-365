@@ -10,6 +10,7 @@ import * as bcrypt from "bcrypt";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 import {
   OrganizationMembershipEventType,
+  StaffCredentialClass,
   StaffLoginAliasKind,
   UserRole,
 } from "@era365/database";
@@ -42,6 +43,7 @@ import { assertOrchestratorPortalLoginAttempt } from "./orchestrator-portal-logi
 import {
   assertPlainPasswordForAnyMembershipRoles,
   assertPlainPasswordForMembershipRole,
+  assertPlainPasswordForStaffAccount,
 } from "./staff-password-policy";
 import {
   hashStaffPlainPassword,
@@ -696,6 +698,7 @@ export class AuthService {
     phone?: string | null;
     email?: string | null;
     membershipRole?: UserRole;
+    staffCredentialClass?: StaffCredentialClass;
   }): Promise<{ userId: string; sessionVersion: number }> {
     const organizationId = input.organizationId.trim();
     const login = input.login.trim();
@@ -703,17 +706,52 @@ export class AuthService {
       throw new BadRequestException("organizationId and login required");
     }
     const role = input.membershipRole ?? UserRole.USER;
-    assertPlainPasswordForMembershipRole(input.plainPassword, role);
-    const passwordHash = await hashStaffPlainPassword(input.plainPassword);
+    const credentialClass =
+      input.staffCredentialClass ?? StaffCredentialClass.STAFF;
+    const plainPassword = input.plainPassword?.trim() ?? "";
     let userId = input.platformUserId?.trim() ?? "";
+    if (!plainPassword) {
+      if (!userId) {
+        throw new BadRequestException("plainPassword required for new staff");
+      }
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: credentialClass },
+      });
+      await this.upsertStaffLoginAliases({
+        userId,
+        organizationId,
+        login,
+        phone: input.phone,
+      });
+      const row = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { sessionVersion: true },
+      });
+      return { userId, sessionVersion: row?.sessionVersion ?? 0 };
+    }
+    assertPlainPasswordForStaffAccount({
+      plain: plainPassword,
+      membershipRoles: [role],
+      staffCredentialClass: credentialClass,
+    });
+    const passwordHash = await hashStaffPlainPassword(plainPassword);
     const syntheticEmail = buildStaffSyntheticEmail({ login, organizationId });
     const email = input.email?.trim().toLowerCase() || syntheticEmail;
 
     if (userId) {
       await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: credentialClass },
+      });
     } else {
       const created = await this.prisma.user.create({
-        data: { email, passwordHash },
+        data: {
+          email,
+          passwordHash,
+          staffCredentialClass: credentialClass,
+        },
         select: { id: true, sessionVersion: true },
       });
       userId = created.id;
@@ -744,17 +782,31 @@ export class AuthService {
   async setStaffPlainPassword(input: {
     userId: string;
     plainPassword: string;
+    staffCredentialClass?: StaffCredentialClass;
   }): Promise<{ ok: true; sessionVersion: number }> {
     const userId = input.userId.trim();
     if (!userId) throw new BadRequestException("userId required");
+    if (input.staffCredentialClass) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: input.staffCredentialClass },
+      });
+    }
     const memberships = await this.prisma.organizationMembership.findMany({
       where: { userId, deletedAt: null },
       select: { role: true },
     });
-    assertPlainPasswordForAnyMembershipRoles(
-      input.plainPassword,
-      memberships.map((m) => m.role),
-    );
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { staffCredentialClass: true, sessionVersion: true },
+    });
+    if (!user) throw new BadRequestException("User not found");
+    assertPlainPasswordForStaffAccount({
+      plain: input.plainPassword,
+      membershipRoles: memberships.map((m) => m.role),
+      staffCredentialClass:
+        input.staffCredentialClass ?? user.staffCredentialClass,
+    });
     const passwordHash = await hashStaffPlainPassword(input.plainPassword);
     await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
     const row = await this.prisma.user.findUnique({

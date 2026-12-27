@@ -2,6 +2,7 @@ import {
   rollbackOrchestratorStaffAccount,
   StaffCredentialSyncError,
   setOrchestratorStaffPlainPassword,
+  staffCredentialClassForRoleCode,
   upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
@@ -79,6 +80,7 @@ export async function createOrgUser(input: {
       login,
       plainPassword: input.password,
       email: input.email,
+      staffCredentialClass: staffCredentialClassForRoleCode(role.code),
     });
     platformUserId = cp.userId;
   } catch (err) {
@@ -141,9 +143,11 @@ export async function updateOrgUser(
     );
   }
 
+  let promotedRoleCode: string | null = null;
   if (input.roleId && input.roleId !== existing.roleId) {
     const role = await findOrgRoleById(organizationId, input.roleId);
     if (!role) throw new Error("Role not found");
+    promotedRoleCode = role.code;
   }
 
   const data: {
@@ -157,12 +161,31 @@ export async function updateOrgUser(
   }
   if (input.roleId != null) data.roleId = input.roleId;
   if (input.status != null) data.status = input.status;
+  const effectiveRoleCode = promotedRoleCode ?? existing.role?.code ?? null;
+  const credentialClass = staffCredentialClassForRoleCode(effectiveRoleCode);
+  const cpId = existing.controlPlaneUserId?.trim() || existing.id;
+  if (promotedRoleCode && !input.password) {
+    try {
+      await upsertOrchestratorStaffAccount({
+        organizationId,
+        login: existing.login,
+        platformUserId: cpId,
+        staffCredentialClass: credentialClass,
+      });
+    } catch (err) {
+      const message =
+        err instanceof StaffCredentialSyncError
+          ? err.message
+          : "Control plane staff credential tier sync failed";
+      throw Object.assign(new Error(message), { status: 502 });
+    }
+  }
   if (input.password && input.password.length >= 6) {
-    const cpId = existing.controlPlaneUserId?.trim() || existing.id;
     try {
       const { sessionVersion } = await setOrchestratorStaffPlainPassword({
         userId: cpId,
         plainPassword: input.password,
+        staffCredentialClass: credentialClass,
       });
       data.sessionVersion = sessionVersion;
     } catch (err) {

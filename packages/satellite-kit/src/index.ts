@@ -233,6 +233,11 @@ export {
   setOrchestratorStaffPlainPassword,
 } from "./auth/provision-orchestrator-staff";
 export {
+  STAFF_CREDENTIAL_CLASS,
+  staffCredentialClassForRoleCode,
+  type StaffCredentialClass,
+} from "./auth/staff-credential-class";
+export {
   revokeStaffSessionSid,
   isStaffSessionSidRevoked,
   clearStaffSessionRevocationsForTests,

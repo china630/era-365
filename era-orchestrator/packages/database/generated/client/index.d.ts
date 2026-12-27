@@ -1525,6 +1525,14 @@ export const OrgAddressKind: {
 export type OrgAddressKind = (typeof OrgAddressKind)[keyof typeof OrgAddressKind]
 
 
+export const StaffCredentialClass: {
+  STAFF: 'STAFF',
+  MANAGER: 'MANAGER'
+};
+
+export type StaffCredentialClass = (typeof StaffCredentialClass)[keyof typeof StaffCredentialClass]
+
+
 export const StaffLoginAliasKind: {
   LOGIN: 'LOGIN',
   PHONE: 'PHONE'
@@ -2041,6 +2049,10 @@ export const OrgContactPurpose: typeof $Enums.OrgContactPurpose
 export type OrgAddressKind = $Enums.OrgAddressKind
 
 export const OrgAddressKind: typeof $Enums.OrgAddressKind
+
+export type StaffCredentialClass = $Enums.StaffCredentialClass
+
+export const StaffCredentialClass: typeof $Enums.StaffCredentialClass
 
 export type StaffLoginAliasKind = $Enums.StaffLoginAliasKind
 
@@ -126012,6 +126024,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     passwordHash: string | null
+    staffCredentialClass: $Enums.StaffCredentialClass | null
     isSuperAdmin: boolean | null
     firstNameCipher: string | null
     lastNameCipher: string | null
@@ -126024,6 +126037,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     passwordHash: string | null
+    staffCredentialClass: $Enums.StaffCredentialClass | null
     isSuperAdmin: boolean | null
     firstNameCipher: string | null
     lastNameCipher: string | null
@@ -126036,6 +126050,7 @@ export namespace Prisma {
     id: number
     email: number
     passwordHash: number
+    staffCredentialClass: number
     isSuperAdmin: number
     firstNameCipher: number
     lastNameCipher: number
@@ -126058,6 +126073,7 @@ export namespace Prisma {
     id?: true
     email?: true
     passwordHash?: true
+    staffCredentialClass?: true
     isSuperAdmin?: true
     firstNameCipher?: true
     lastNameCipher?: true
@@ -126070,6 +126086,7 @@ export namespace Prisma {
     id?: true
     email?: true
     passwordHash?: true
+    staffCredentialClass?: true
     isSuperAdmin?: true
     firstNameCipher?: true
     lastNameCipher?: true
@@ -126082,6 +126099,7 @@ export namespace Prisma {
     id?: true
     email?: true
     passwordHash?: true
+    staffCredentialClass?: true
     isSuperAdmin?: true
     firstNameCipher?: true
     lastNameCipher?: true
@@ -126181,6 +126199,7 @@ export namespace Prisma {
     id: string
     email: string
     passwordHash: string
+    staffCredentialClass: $Enums.StaffCredentialClass
     isSuperAdmin: boolean
     firstNameCipher: string | null
     lastNameCipher: string | null
@@ -126212,6 +126231,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     passwordHash?: boolean
+    staffCredentialClass?: boolean
     isSuperAdmin?: boolean
     firstNameCipher?: boolean
     lastNameCipher?: boolean
@@ -126240,6 +126260,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     passwordHash?: boolean
+    staffCredentialClass?: boolean
     isSuperAdmin?: boolean
     firstNameCipher?: boolean
     lastNameCipher?: boolean
@@ -126252,6 +126273,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     passwordHash?: boolean
+    staffCredentialClass?: boolean
     isSuperAdmin?: boolean
     firstNameCipher?: boolean
     lastNameCipher?: boolean
@@ -126264,6 +126286,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     passwordHash?: boolean
+    staffCredentialClass?: boolean
     isSuperAdmin?: boolean
     firstNameCipher?: boolean
     lastNameCipher?: boolean
@@ -126272,7 +126295,7 @@ export namespace Prisma {
     sessionVersion?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "isSuperAdmin" | "firstNameCipher" | "lastNameCipher" | "createdAt" | "updatedAt" | "sessionVersion", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "staffCredentialClass" | "isSuperAdmin" | "firstNameCipher" | "lastNameCipher" | "createdAt" | "updatedAt" | "sessionVersion", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     membershipEvents?: boolean | User$membershipEventsArgs<ExtArgs>
@@ -126317,6 +126340,7 @@ export namespace Prisma {
       id: string
       email: string
       passwordHash: string
+      staffCredentialClass: $Enums.StaffCredentialClass
       isSuperAdmin: boolean
       firstNameCipher: string | null
       lastNameCipher: string | null
@@ -126764,6 +126788,7 @@ export namespace Prisma {
     readonly id: FieldRef<"User", 'String'>
     readonly email: FieldRef<"User", 'String'>
     readonly passwordHash: FieldRef<"User", 'String'>
+    readonly staffCredentialClass: FieldRef<"User", 'StaffCredentialClass'>
     readonly isSuperAdmin: FieldRef<"User", 'Boolean'>
     readonly firstNameCipher: FieldRef<"User", 'String'>
     readonly lastNameCipher: FieldRef<"User", 'String'>
@@ -191774,6 +191799,7 @@ export namespace Prisma {
     id: 'id',
     email: 'email',
     passwordHash: 'passwordHash',
+    staffCredentialClass: 'staffCredentialClass',
     isSuperAdmin: 'isSuperAdmin',
     firstNameCipher: 'firstNameCipher',
     lastNameCipher: 'lastNameCipher',
@@ -193568,6 +193594,20 @@ export namespace Prisma {
    * Reference to a field of type 'OrgAddressKind[]'
    */
   export type ListEnumOrgAddressKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgAddressKind[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'StaffCredentialClass'
+   */
+  export type EnumStaffCredentialClassFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffCredentialClass'>
+    
+
+
+  /**
+   * Reference to a field of type 'StaffCredentialClass[]'
+   */
+  export type ListEnumStaffCredentialClassFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffCredentialClass[]'>
     
 
 
@@ -202441,6 +202481,7 @@ export namespace Prisma {
     id?: UuidFilter<"User"> | string
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
+    staffCredentialClass?: EnumStaffCredentialClassFilter<"User"> | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFilter<"User"> | boolean
     firstNameCipher?: StringNullableFilter<"User"> | string | null
     lastNameCipher?: StringNullableFilter<"User"> | string | null
@@ -202468,6 +202509,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    staffCredentialClass?: SortOrder
     isSuperAdmin?: SortOrder
     firstNameCipher?: SortOrderInput | SortOrder
     lastNameCipher?: SortOrderInput | SortOrder
@@ -202498,6 +202540,7 @@ export namespace Prisma {
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
     passwordHash?: StringFilter<"User"> | string
+    staffCredentialClass?: EnumStaffCredentialClassFilter<"User"> | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFilter<"User"> | boolean
     firstNameCipher?: StringNullableFilter<"User"> | string | null
     lastNameCipher?: StringNullableFilter<"User"> | string | null
@@ -202525,6 +202568,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    staffCredentialClass?: SortOrder
     isSuperAdmin?: SortOrder
     firstNameCipher?: SortOrderInput | SortOrder
     lastNameCipher?: SortOrderInput | SortOrder
@@ -202545,6 +202589,7 @@ export namespace Prisma {
     id?: UuidWithAggregatesFilter<"User"> | string
     email?: StringWithAggregatesFilter<"User"> | string
     passwordHash?: StringWithAggregatesFilter<"User"> | string
+    staffCredentialClass?: EnumStaffCredentialClassWithAggregatesFilter<"User"> | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolWithAggregatesFilter<"User"> | boolean
     firstNameCipher?: StringNullableWithAggregatesFilter<"User"> | string | null
     lastNameCipher?: StringNullableWithAggregatesFilter<"User"> | string | null
@@ -216110,6 +216155,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -216137,6 +216183,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -216164,6 +216211,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -216191,6 +216239,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -216218,6 +216267,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -216230,6 +216280,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -216242,6 +216293,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -227821,6 +227873,13 @@ export namespace Prisma {
     sortOrder?: SortOrder
   }
 
+  export type EnumStaffCredentialClassFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffCredentialClass | EnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffCredentialClassFilter<$PrismaModel> | $Enums.StaffCredentialClass
+  }
+
   export type HoldingListRelationFilter = {
     every?: HoldingWhereInput
     some?: HoldingWhereInput
@@ -227885,6 +227944,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    staffCredentialClass?: SortOrder
     isSuperAdmin?: SortOrder
     firstNameCipher?: SortOrder
     lastNameCipher?: SortOrder
@@ -227901,6 +227961,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    staffCredentialClass?: SortOrder
     isSuperAdmin?: SortOrder
     firstNameCipher?: SortOrder
     lastNameCipher?: SortOrder
@@ -227913,6 +227974,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    staffCredentialClass?: SortOrder
     isSuperAdmin?: SortOrder
     firstNameCipher?: SortOrder
     lastNameCipher?: SortOrder
@@ -227923,6 +227985,16 @@ export namespace Prisma {
 
   export type UserSumOrderByAggregateInput = {
     sessionVersion?: SortOrder
+  }
+
+  export type EnumStaffCredentialClassWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffCredentialClass | EnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffCredentialClassWithAggregatesFilter<$PrismaModel> | $Enums.StaffCredentialClass
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStaffCredentialClassFilter<$PrismaModel>
+    _max?: NestedEnumStaffCredentialClassFilter<$PrismaModel>
   }
 
   export type EnumStaffLoginAliasKindFilter<$PrismaModel = never> = {
@@ -239711,6 +239783,10 @@ export namespace Prisma {
     connect?: UserStaffSatelliteImportWhereUniqueInput | UserStaffSatelliteImportWhereUniqueInput[]
   }
 
+  export type EnumStaffCredentialClassFieldUpdateOperationsInput = {
+    set?: $Enums.StaffCredentialClass
+  }
+
   export type OrganizationMembershipUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMembershipCreateWithoutUserInput, OrganizationMembershipUncheckedCreateWithoutUserInput> | OrganizationMembershipCreateWithoutUserInput[] | OrganizationMembershipUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
@@ -243984,6 +244060,23 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOrgAddressKindFilter<$PrismaModel>
     _max?: NestedEnumOrgAddressKindFilter<$PrismaModel>
+  }
+
+  export type NestedEnumStaffCredentialClassFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffCredentialClass | EnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffCredentialClassFilter<$PrismaModel> | $Enums.StaffCredentialClass
+  }
+
+  export type NestedEnumStaffCredentialClassWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StaffCredentialClass | EnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    in?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StaffCredentialClass[] | ListEnumStaffCredentialClassFieldRefInput<$PrismaModel>
+    not?: NestedEnumStaffCredentialClassWithAggregatesFilter<$PrismaModel> | $Enums.StaffCredentialClass
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStaffCredentialClassFilter<$PrismaModel>
+    _max?: NestedEnumStaffCredentialClassFilter<$PrismaModel>
   }
 
   export type NestedEnumStaffLoginAliasKindFilter<$PrismaModel = never> = {
@@ -274745,6 +274838,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -274771,6 +274865,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -277214,6 +277309,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -277240,6 +277336,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -282501,6 +282598,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -282527,6 +282625,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -282774,6 +282873,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -282800,6 +282900,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283037,6 +283138,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283063,6 +283165,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283105,6 +283208,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283131,6 +283235,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283362,6 +283467,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283388,6 +283494,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283689,6 +283796,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283715,6 +283823,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283798,6 +283907,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283824,6 +283934,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -283897,6 +284008,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283923,6 +284035,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283974,6 +284087,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -284000,6 +284114,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -284073,6 +284188,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -284099,6 +284215,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -286947,6 +287064,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -286973,6 +287091,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -287241,6 +287360,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -287267,6 +287387,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -287338,6 +287459,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -287364,6 +287486,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -287441,6 +287564,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -287467,6 +287591,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -287959,6 +288084,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -287985,6 +288111,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -288263,6 +288390,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -288289,6 +288417,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -288768,6 +288897,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -288794,6 +288924,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -289047,6 +289178,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -289073,6 +289205,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -289617,6 +289750,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -289643,6 +289777,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -289896,6 +290031,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -289922,6 +290058,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -290153,6 +290290,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -290179,6 +290317,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -290432,6 +290571,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -290458,6 +290598,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -290689,6 +290830,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -290715,6 +290857,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -290968,6 +291111,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -290994,6 +291138,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -298759,6 +298904,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -298785,6 +298931,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -299092,6 +299239,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299118,6 +299266,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299224,6 +299373,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -299250,6 +299400,7 @@ export namespace Prisma {
     id?: string
     email: string
     passwordHash: string
+    staffCredentialClass?: $Enums.StaffCredentialClass
     isSuperAdmin?: boolean
     firstNameCipher?: string | null
     lastNameCipher?: string | null
@@ -299359,6 +299510,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299385,6 +299537,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    staffCredentialClass?: EnumStaffCredentialClassFieldUpdateOperationsInput | $Enums.StaffCredentialClass
     isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
     firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null

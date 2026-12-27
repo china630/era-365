@@ -1,7 +1,8 @@
 import { BadRequestException } from "@nestjs/common";
-import { UserRole } from "@era365/database";
+import { StaffCredentialClass, UserRole } from "@era365/database";
 import {
   assertPlainPasswordForMembershipRole,
+  assertPlainPasswordForStaffAccount,
   isComplexStaffPassword,
   isStaffPinLikePassword,
 } from "./staff-password-policy";
@@ -25,6 +26,23 @@ describe("staff-password-policy", () => {
   it("allows PIN for USER membership role", () => {
     expect(() =>
       assertPlainPasswordForMembershipRole("1234", UserRole.USER),
+    ).not.toThrow();
+  });
+
+  it("requires complex password for satellite MANAGER tier even when membership is USER", () => {
+    expect(() =>
+      assertPlainPasswordForStaffAccount({
+        plain: "123456",
+        membershipRoles: [UserRole.USER],
+        staffCredentialClass: StaffCredentialClass.MANAGER,
+      }),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      assertPlainPasswordForStaffAccount({
+        plain: "Str0ngPass!",
+        membershipRoles: [UserRole.USER],
+        staffCredentialClass: StaffCredentialClass.MANAGER,
+      }),
     ).not.toThrow();
   });
 });

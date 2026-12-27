@@ -2,6 +2,7 @@ import {
   resolveControlPlaneBearerToken,
   resolveOrchestratorBaseUrl,
 } from "../tenancy/resolve-orchestrator-url";
+import type { StaffCredentialClass } from "./staff-credential-class";
 import type { OrchestratorStaffAuthClientOptions } from "./orchestrator-staff-auth";
 
 export class StaffCredentialSyncError extends Error {
@@ -22,11 +23,12 @@ function clientFromEnv(): OrchestratorStaffAuthClientOptions {
 export async function upsertOrchestratorStaffAccount(input: {
   organizationId: string;
   login: string;
-  plainPassword: string;
+  plainPassword?: string;
   platformUserId?: string | null;
   phone?: string | null;
   email?: string | null;
   membershipRole?: string;
+  staffCredentialClass?: StaffCredentialClass;
   client?: OrchestratorStaffAuthClientOptions;
 }): Promise<{ userId: string; sessionVersion: number }> {
   const opts = input.client ?? clientFromEnv();
@@ -47,6 +49,7 @@ export async function upsertOrchestratorStaffAccount(input: {
         phone: input.phone ?? undefined,
         email: input.email ?? undefined,
         membershipRole: input.membershipRole,
+        staffCredentialClass: input.staffCredentialClass,
       }),
     },
   );
@@ -91,6 +94,7 @@ export async function rollbackOrchestratorStaffAccount(
 export async function setOrchestratorStaffPlainPassword(input: {
   userId: string;
   plainPassword: string;
+  staffCredentialClass?: StaffCredentialClass;
   client?: OrchestratorStaffAuthClientOptions;
 }): Promise<{ sessionVersion: number }> {
   const opts = input.client ?? clientFromEnv();
@@ -106,6 +110,7 @@ export async function setOrchestratorStaffPlainPassword(input: {
       body: JSON.stringify({
         userId: input.userId,
         plainPassword: input.plainPassword,
+        staffCredentialClass: input.staffCredentialClass,
       }),
     },
   );

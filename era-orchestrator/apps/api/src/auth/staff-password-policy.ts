@@ -1,5 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
-import { UserRole } from "@era365/database";
+import { StaffCredentialClass, UserRole } from "@era365/database";
 
 const PIN_LIKE = /^\d{4,8}$/;
 
@@ -53,4 +53,25 @@ export function assertPlainPasswordForAnyMembershipRoles(
   );
   if (!needsComplex) return;
   assertPlainPasswordForMembershipRole(plain, UserRole.ADMIN);
+}
+
+export function assertPlainPasswordForStaffCredentialClass(
+  plain: string,
+  staffCredentialClass: StaffCredentialClass | null | undefined,
+): void {
+  if (staffCredentialClass !== StaffCredentialClass.MANAGER) return;
+  assertPlainPasswordForMembershipRole(plain, UserRole.ADMIN);
+}
+
+/** Unified S2S policy: CP membership roles + satellite manager/admin tier. */
+export function assertPlainPasswordForStaffAccount(input: {
+  plain: string;
+  membershipRoles: UserRole[];
+  staffCredentialClass?: StaffCredentialClass | null;
+}): void {
+  assertPlainPasswordForAnyMembershipRoles(input.plain, input.membershipRoles);
+  assertPlainPasswordForStaffCredentialClass(
+    input.plain,
+    input.staffCredentialClass,
+  );
 }

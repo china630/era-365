@@ -1,6 +1,7 @@
 import {
   rollbackOrchestratorStaffAccount,
   StaffCredentialSyncError,
+  staffCredentialClassForRoleCode,
   upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
@@ -67,12 +68,17 @@ export async function createLocalUser(data: {
   password: string;
   roleId: string;
 }) {
+  const role = await prisma.role.findFirst({
+    where: { id: data.roleId, organizationId: data.organizationId },
+    select: { code: true },
+  });
   let platformUserId: string;
   try {
     const cp = await upsertOrchestratorStaffAccount({
       organizationId: data.organizationId,
       login: data.login,
       plainPassword: data.password,
+      staffCredentialClass: staffCredentialClassForRoleCode(role?.code),
     });
     platformUserId = cp.userId;
   } catch (err) {

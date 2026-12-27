@@ -880,16 +880,31 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const identifier = (dto.identifier ?? dto.email ?? "").trim();
+    const identifier = (dto.identifier ?? dto.login ?? dto.email ?? "").trim();
     if (!identifier) {
       throw new UnauthorizedException("Invalid credentials");
+    }
+    let organizationId = dto.organizationId?.trim() || undefined;
+  if (dto.orgNo?.trim()) {
+      const { resolveLoginOrganizationId } = await import("@era/satellite-kit");
+      const resolved = await resolveLoginOrganizationId(dto.orgNo.trim());
+      if ("invalid" in resolved) {
+        throw new BadRequestException("Invalid organization code");
+      }
+      if ("miss" in resolved) {
+        throw new UnauthorizedException("Invalid credentials");
+      }
+      organizationId = resolved.organizationId;
+    }
+    if (!organizationId) {
+      throw new BadRequestException("Organization code is required");
     }
     let verified;
     try {
       verified = await this.controlPlane.verifyStaffCredentials({
         identifier,
         password: dto.password,
-        organizationId: dto.organizationId,
+        organizationId,
       });
     } catch {
       throw new UnauthorizedException("Invalid credentials");

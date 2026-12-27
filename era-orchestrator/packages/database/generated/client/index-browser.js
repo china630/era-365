@@ -1380,6 +1380,7 @@ exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
+  staffCredentialClass: 'staffCredentialClass',
   isSuperAdmin: 'isSuperAdmin',
   firstNameCipher: 'firstNameCipher',
   lastNameCipher: 'lastNameCipher',
@@ -2484,6 +2485,11 @@ exports.OrgAddressKind = exports.$Enums.OrgAddressKind = {
   POSTAL: 'POSTAL',
   SITE: 'SITE',
   BRANCH: 'BRANCH'
+};
+
+exports.StaffCredentialClass = exports.$Enums.StaffCredentialClass = {
+  STAFF: 'STAFF',
+  MANAGER: 'MANAGER'
 };
 
 exports.StaffLoginAliasKind = exports.$Enums.StaffLoginAliasKind = {

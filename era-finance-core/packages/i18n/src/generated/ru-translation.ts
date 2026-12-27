@@ -807,6 +807,9 @@ export const ruTranslation = {
   "auth": {
     "email": "Email",
     "loginId": "Логин / телефон / email",
+    "organizationIdLabel": "Код организации (ERA ID)",
+    "organizationIdPlaceholder": "104221",
+    "orgCodeRequired": "Укажите шестизначный код организации.",
     "password": "Пароль",
     "firstName": "Имя",
     "lastName": "Фамилия",

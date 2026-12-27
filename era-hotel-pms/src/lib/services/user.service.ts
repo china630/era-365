@@ -2,6 +2,7 @@ import {
   rollbackOrchestratorStaffAccount,
   runWithSatelliteTenant,
   StaffCredentialSyncError,
+  staffCredentialClassForRoleCode,
   upsertOrchestratorStaffAccount,
   setOrchestratorStaffPlainPassword,
 } from '@era/satellite-kit';
@@ -63,6 +64,7 @@ export async function createUser(input: {
       login: input.login,
       plainPassword: input.password,
       email: input.email,
+      staffCredentialClass: staffCredentialClassForRoleCode(role.code),
     });
     platformUserId = cp.userId;
   } catch (err) {
@@ -126,9 +128,11 @@ export async function updateUser(
     throw Object.assign(new Error('Workforce login name is set at provision'), { status: 400 });
   }
 
+  let promotedRoleCode: string | null = null;
   if (input.roleId && input.roleId !== existing.roleId) {
     const role = await prisma.role.findUnique({ where: { id: input.roleId } });
     if (!role) throw new Error('Role not found');
+    promotedRoleCode = role.code;
   }
 
   const data: {
@@ -145,12 +149,34 @@ export async function updateUser(
   if (input.department !== undefined) data.department = input.department;
   if (input.status != null) data.status = input.status;
 
+  const effectiveRoleCode =
+    promotedRoleCode ?? existing.role?.code ?? null;
+  const credentialClass = staffCredentialClassForRoleCode(effectiveRoleCode);
+  const cpId = existing.controlPlaneUserId?.trim() || existing.id;
+
+  if (promotedRoleCode && !input.password) {
+    try {
+      await upsertOrchestratorStaffAccount({
+        organizationId: requestOrganizationId(),
+        login: existing.login,
+        platformUserId: cpId,
+        staffCredentialClass: credentialClass,
+      });
+    } catch (err) {
+      const message =
+        err instanceof StaffCredentialSyncError
+          ? err.message
+          : 'Control plane staff credential tier sync failed';
+      throw Object.assign(new Error(message), { status: 502 });
+    }
+  }
+
   if (input.password && input.password.length >= 6) {
-    const cpId = existing.controlPlaneUserId?.trim() || existing.id;
     try {
       const { sessionVersion } = await setOrchestratorStaffPlainPassword({
         userId: cpId,
         plainPassword: input.password,
+        staffCredentialClass: credentialClass,
       });
       data.sessionVersion = sessionVersion;
     } catch (err) {

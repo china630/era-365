@@ -8,6 +8,7 @@
 | 2026-12-27 | PR #231 Acceptance closeout (pass 3 docs): COVERAGE orch/shared/clinic/hotel/crm/retail + industry satellites migrate SQL; Industry IM/PRM — AC 🟡. |
 | 2026-12-27 | PR #231 review pass 3 (`97aa7802` blockers): Prisma-derived migration SQL; one-time credential transfer + write-back; lab-only legacy cookies + logout sessionVersion; CP password sync hotel/crm/retail; membership role from satellite Role.code. |
 | 2026-12-27 | PR #231 Acceptance closeout (pass 2 docs): COVERAGE orch/shared/clinic/finance/fnb + snake_case satellites; Industry/Finance IM + Industry PRM headers — AC 🟡; gate/sell/yaml unchanged. |
+| 2026-12-27 | PR #231 review-2: orchestrator manager password tier + Finance orgNo login; ADR/coverage finance/orch. |
 | 2026-12-27 | PR #231 CI `56bb3c4f5`: clinic/retail staff-provision jest vs SoR — no COVERAGE/gate change. |
 | 2026-12-27 | PR #231 CI `6eadf4afc`: secrets-scan allow on portal-login spec — no COVERAGE/gate change. |
 | 2026-12-27 | PR #231 review Acceptance closeout (`014a75d74`): COVERAGE hotel/clinic/fnb/orch/shared UNIFIED-AUTH rows; Industry IM/PRM 🟡; Platform Sprint; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
