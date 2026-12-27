@@ -76,6 +76,14 @@ export async function handleSatelliteStaffLogoutRequest(input: {
   });
 }
 
+export async function pushSatelliteStaffPasswordAfterPersist(): Promise<void> {
+  return undefined;
+}
+
+export async function pushStaffPasswordHashToControlPlane(): Promise<void> {
+  return undefined;
+}
+
 export async function finishSatelliteStaffLogout(input: {
   res: { clearCookie?: (name: string, options?: unknown) => void };
   service: unknown;
