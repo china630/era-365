@@ -27,17 +27,19 @@ describe("transferSatellitePasswordToOrchestrator", () => {
     );
   });
 
-  it("records import label when promoting satellite hash to primary", async () => {
-    const created = [];
+  it("promotes satellite hash to primary without recording import label in transfer", async () => {
+    let updated = false;
     const orch = {
       user: {
         findUnique: async () => ({ passwordHash: "sso:no-password" }),
-        update: async () => undefined,
+        update: async () => {
+          updated = true;
+        },
       },
       userStaffSatelliteImport: {
         findUnique: async () => null,
-        create: async (args) => {
-          created.push(args.data ?? args);
+        create: async () => {
+          throw new Error("import label is recorded by runner after row completes");
         },
       },
     };
@@ -47,12 +49,10 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       satelliteKey: "industry_clinic",
       dryRun: false,
     });
-    assert.equal(created.length, 1);
-    assert.equal(created[0].label, "satellite:industry_clinic:sat1");
+    assert.equal(updated, true);
   });
 
   it("keeps orch password when conflict resolution says keep-orch-password", async () => {
-    const created = [];
     const orch = {
       user: {
         findUnique: async () => ({ passwordHash: "primary-hash" }),
@@ -62,9 +62,6 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       },
       userStaffSatelliteImport: {
         findUnique: async () => null,
-        create: async (args) => {
-          created.push(args.data ?? args);
-        },
       },
     };
     const out = await transferSatellitePasswordToOrchestrator(orch, {
@@ -83,20 +80,18 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       },
     });
     assert.equal(out.passwordConflicts, 0);
-    assert.equal(created.length, 1);
     assert.ok(out.conflicts.some((c) => c.includes("resolved-keep-orch")));
   });
 
-  it("records import label for sso:no-password without changing password", async () => {
-    const created = [];
+  it("does not record import label for sso:no-password in transfer", async () => {
     const orch = {
       user: {
         findUnique: async () => ({ id: "u1" }),
       },
       userStaffSatelliteImport: {
         findUnique: async () => null,
-        create: async (args) => {
-          created.push(args.data ?? args);
+        create: async () => {
+          throw new Error("import label is recorded by runner after row completes");
         },
       },
     };
@@ -107,7 +102,6 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       dryRun: false,
     });
     assert.equal(out.passwordConflicts, 0);
-    assert.equal(created.length, 1);
   });
 
   it("skips user lookup for pending user create", async () => {

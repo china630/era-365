@@ -44,8 +44,9 @@ Built-in default applies only that triple (rehearsal-approved F&amp;B FB_MANAGER
 
 - **Prisma-derived SQL:** satellite `User` + `Role` shapes come from **baked** `scripts/staff-migrate-baked/schemas.json` in production (no live repo paths).
 - **Active staff including SSO:** `sso:no-password` rows are included for **alias + import label** only; orchestrator password is not overwritten.
-- **One-time transfer:** import label `satellite:<key>:<satelliteUserId>` in `user_staff_satellite_imports` for **every** migrated account. Re-runs do **not** change passwords, `staff_credential_class`, memberships, or satellite `passwordHash`.
-- **Cross-satellite preflight:** `migrate-staff-credentials-all` aborts if two new staff rows (any satellites) claim the same org login/phone alias before any writes.
+- **One-time transfer:** import label `satellite:<key>:<satelliteUserId>` is written in `user_staff_satellite_imports` only **after** a row finishes (password/class, aliases, optional `control_plane_user_id` write-back). Interrupted first runs can resume until the label exists.
+- **Later deploys:** rows with an import label are **skipped entirely** — orchestrator state is authoritative (passwords, aliases, employment links are not re-applied; manually deleted aliases are **not** recreated).
+- **Cross-satellite preflight:** `migrate-staff-credentials-all` scans all **pending** staff (linked or to-be-created, excluding already-imported rows) for duplicate org `LOGIN`/`PHONE` aliases. The **same orchestrator user** may claim the same alias from multiple satellites; **different** users in one org abort before writes.
 - **Idempotent aliases:** missing login/phone created; **clashes between different users** abort before writes.
 - **Inactive staff:** `status != ACTIVE` skipped.
 - **`staff_credential_class`:** set only while the import label for that satellite row is still missing (first cutover).

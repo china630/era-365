@@ -1,5 +1,5 @@
 /**
- * Deploy entry: preflight all industry satellites (cross-satellite new-staff alias check,
+ * Deploy entry: preflight all industry satellites (cross-satellite pending-staff alias check,
  * per-satellite dry-run), then apply. Uses DATABASE_URL + STAFF_MIGRATE_SATELLITE_DATABASE_URL_* env.
  *
  * Production: node scripts/dist/migrate-staff-credentials-all.cjs
@@ -7,6 +7,7 @@
 import "dotenv/config";
 import {
   collectNewStaffAliasClaimsForSatellite,
+  detectCrossSatelliteStaffAliasConflicts,
   runStaffCredentialMigrate,
 } from "./lib/staff-migrate-runner.ts";
 
@@ -71,13 +72,9 @@ function resolveSatUrl(urlEnv: string): string {
   return url;
 }
 
-async function preflightCrossSatelliteNewStaffAliases(): Promise<void> {
+async function preflightCrossSatellitePendingStaffAliases(): Promise<void> {
   const orch = orchUrl();
-  const seen = new Map<
-    string,
-    { satelliteKey: string; satelliteUserId: string }
-  >();
-  const conflicts: string[] = [];
+  const allClaims = [];
 
   for (const spec of SATELLITE_ENV_SPECS) {
     const claims = await collectNewStaffAliasClaimsForSatellite({
@@ -85,21 +82,10 @@ async function preflightCrossSatelliteNewStaffAliases(): Promise<void> {
       satDb: resolveSatUrl(spec.urlEnv),
       satelliteKey: spec.key,
     });
-    for (const claim of claims) {
-      const aliasKey = `${claim.organizationId}|${claim.kind}|${claim.normalizedValue}`;
-      const prior = seen.get(aliasKey);
-      if (prior) {
-        conflicts.push(
-          `cross-satellite alias clash ${aliasKey}: ${prior.satelliteKey}/${prior.satelliteUserId} vs ${claim.satelliteKey}/${claim.satelliteUserId}`,
-        );
-        continue;
-      }
-      seen.set(aliasKey, {
-        satelliteKey: claim.satelliteKey,
-        satelliteUserId: claim.satelliteUserId,
-      });
-    }
+    allClaims.push(...claims);
   }
+
+  const conflicts = detectCrossSatelliteStaffAliasConflicts(allClaims);
 
   if (conflicts.length > 0) {
     console.error(
@@ -117,7 +103,7 @@ async function main() {
   const orch = orchUrl();
 
   console.error("==> migrate-staff-credentials-all: cross-satellite alias preflight");
-  await preflightCrossSatelliteNewStaffAliases();
+  await preflightCrossSatellitePendingStaffAliases();
 
   console.error("==> migrate-staff-credentials-all: per-satellite dry-run");
   for (const spec of SATELLITE_ENV_SPECS) {

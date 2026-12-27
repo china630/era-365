@@ -1,16 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { detectCrossSatelliteStaffAliasConflicts } from "../lib/staff-migrate-cross-satellite-preflight.ts";
 
-describe("cross-satellite new-staff alias key", () => {
-  it("detects duplicate login claims in the same preflight map", () => {
-    const seen = new Map();
-    const claims = [
+describe("cross-satellite pending-staff alias preflight", () => {
+  it("detects duplicate login claims for different orch users", () => {
+    const conflicts = detectCrossSatelliteStaffAliasConflicts([
       {
         organizationId: "o1",
         kind: "LOGIN",
         normalizedValue: "dup",
         satelliteKey: "a",
         satelliteUserId: "1",
+        orchestratorUserId: "u1",
       },
       {
         organizationId: "o1",
@@ -18,18 +19,9 @@ describe("cross-satellite new-staff alias key", () => {
         normalizedValue: "dup",
         satelliteKey: "b",
         satelliteUserId: "2",
+        orchestratorUserId: "u2",
       },
-    ];
-    const conflicts = [];
-    for (const claim of claims) {
-      const aliasKey = `${claim.organizationId}|${claim.kind}|${claim.normalizedValue}`;
-      const prior = seen.get(aliasKey);
-      if (prior) {
-        conflicts.push(`${prior.satelliteKey} vs ${claim.satelliteKey}`);
-      } else {
-        seen.set(aliasKey, claim);
-      }
-    }
+    ]);
     assert.equal(conflicts.length, 1);
   });
 });

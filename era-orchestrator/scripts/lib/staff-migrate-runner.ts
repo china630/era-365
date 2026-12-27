@@ -8,7 +8,10 @@ import {
   staffCredentialClassForMigrateCreate,
 } from "./staff-migrate-credential-class.ts";
 import { transferSatellitePasswordToOrchestrator } from "./staff-migrate-credential-transfer.ts";
-import { hasStaffSatelliteImportLabel } from "./staff-migrate-import-label.ts";
+import {
+  hasStaffSatelliteImportLabel,
+  recordStaffSatelliteImportLabel,
+} from "./staff-migrate-import-label.ts";
 import {
   buildStaffSyntheticEmail,
   listStaffAliasClaimsForRow,
@@ -16,9 +19,18 @@ import {
 } from "./staff-migrate-identifier.ts";
 import { STAFF_MIGRATE_PENDING_USER_ID } from "./staff-migrate-pending-user.ts";
 import {
+  detectCrossSatelliteStaffAliasConflicts,
+  type PendingStaffAliasClaim,
+} from "./staff-migrate-cross-satellite-preflight.ts";
+import {
   resolveStaffMigrateSqlProfile,
   type SatelliteStaffRow,
 } from "./staff-migrate-satellite-sql.ts";
+
+export {
+  detectCrossSatelliteStaffAliasConflicts,
+  type PendingStaffAliasClaim,
+} from "./staff-migrate-cross-satellite-preflight.ts";
 
 export type StaffMigrateReport = {
   satelliteKey: string;
@@ -33,18 +45,14 @@ export type StaffMigrateReport = {
   aliases: number;
   skippedInactive: number;
   skippedNoLink: number;
+  skippedAlreadyImported: number;
   conflicts: string[];
   aborted?: boolean;
   reason?: string;
 };
 
-export type NewStaffAliasClaim = {
-  satelliteKey: string;
-  satelliteUserId: string;
-  organizationId: string;
-  kind: "LOGIN" | "PHONE";
-  normalizedValue: string;
-};
+/** @deprecated Name kept for deploy bundle exports; collects all pending (not yet imported) rows. */
+export type NewStaffAliasClaim = PendingStaffAliasClaim;
 
 export type StaffMigrateRunInput = {
   orchUrl: string;
@@ -133,18 +141,29 @@ async function resolveOrchUserId(
 
 export async function collectNewStaffAliasClaimsForSatellite(
   input: Pick<StaffMigrateRunInput, "orchUrl" | "satDb" | "satelliteKey">,
-): Promise<NewStaffAliasClaim[]> {
+): Promise<PendingStaffAliasClaim[]> {
   const orch = createPrisma(input.orchUrl);
   const sat = createPrisma(input.satDb);
   const profile = resolveStaffMigrateSqlProfile(input.satelliteKey);
   try {
     const rows =
       await sat.$queryRawUnsafe<SatelliteStaffRow[]>(profile.loadActiveStaffSql);
-    const claims: NewStaffAliasClaim[] = [];
+    const claims: PendingStaffAliasClaim[] = [];
     for (const row of rows) {
       if (row.status !== "ACTIVE") continue;
-      const resolved = await resolveOrchUserId(orch, input.satelliteKey, row);
-      if (resolved) continue;
+      const orchestratorUserId = await resolveOrchUserId(
+        orch,
+        input.satelliteKey,
+        row,
+      );
+      if (orchestratorUserId) {
+        const alreadyImported = await hasStaffSatelliteImportLabel(orch, {
+          userId: orchestratorUserId,
+          satelliteKey: input.satelliteKey,
+          satelliteUserId: row.id,
+        });
+        if (alreadyImported) continue;
+      }
       for (const spec of listStaffAliasClaimsForRow(row)) {
         claims.push({
           satelliteKey: input.satelliteKey,
@@ -152,6 +171,7 @@ export async function collectNewStaffAliasClaimsForSatellite(
           organizationId: row.organizationId,
           kind: spec.kind,
           normalizedValue: spec.normalizedValue,
+          orchestratorUserId,
         });
       }
     }
@@ -188,6 +208,7 @@ export async function runStaffCredentialMigrate(
     aliases: 0,
     skippedInactive: 0,
     skippedNoLink: 0,
+    skippedAlreadyImported: 0,
     conflicts: [],
   };
 
@@ -252,6 +273,18 @@ export async function runStaffCredentialMigrate(
         satelliteUserId: row.id,
       });
 
+      if (alreadyImported) {
+        plans.push({
+          row,
+          userId,
+          willCreateUser: false,
+          xfer: { passwordConflicts: 0, conflicts: [] },
+          aliasPreflight: [],
+          alreadyImported: true,
+        });
+        continue;
+      }
+
       const xfer = await transferSatellitePasswordToOrchestrator(orch, {
         userId,
         row,
@@ -265,7 +298,7 @@ export async function runStaffCredentialMigrate(
         willCreateUser: false,
         xfer,
         aliasPreflight: await preflightAliasClashes(orch, userId, row),
-        alreadyImported,
+        alreadyImported: false,
       });
     }
 
@@ -336,6 +369,20 @@ export async function runStaffCredentialMigrate(
             dryRun: false,
             conflictResolution,
           });
+          await upsertAliasesSafe(orch, false, userId!, row, report);
+          if (!row.controlPlaneUserId) {
+            await sat.$executeRawUnsafe(
+              profile.writeBackControlPlaneUserIdSql,
+              userId!,
+              row.id,
+            );
+            report.writeBackSatellite += 1;
+          }
+          await recordStaffSatelliteImportLabel(orch, {
+            userId: userId!,
+            satelliteKey,
+            satelliteUserId: row.id,
+          });
           report.createdUsers += 1;
         } else {
           report.createdUsers += 1;
@@ -350,17 +397,20 @@ export async function runStaffCredentialMigrate(
 
       if (!userId) continue;
 
+      if (plan.alreadyImported) {
+        report.skippedAlreadyImported += 1;
+        continue;
+      }
+
       report.linked += 1;
 
-      if (!plan.alreadyImported) {
-        await ensureStaffCredentialClassFromSatelliteRole(orch, {
-          userId,
-          satelliteKey,
-          satelliteUserId: row.id,
-          satelliteRoleCode: row.satelliteRoleCode,
-          dryRun,
-        });
-      }
+      await ensureStaffCredentialClassFromSatelliteRole(orch, {
+        userId,
+        satelliteKey,
+        satelliteUserId: row.id,
+        satelliteRoleCode: row.satelliteRoleCode,
+        dryRun,
+      });
 
       const xfer = await transferSatellitePasswordToOrchestrator(orch, {
         userId,
@@ -385,6 +435,14 @@ export async function runStaffCredentialMigrate(
           );
         }
         report.writeBackSatellite += 1;
+      }
+
+      if (!dryRun) {
+        await recordStaffSatelliteImportLabel(orch, {
+          userId,
+          satelliteKey,
+          satelliteUserId: row.id,
+        });
       }
     }
 

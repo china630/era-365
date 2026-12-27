@@ -178,5 +178,37 @@ describe("staff-migrate cutover integration", { skip: !enabled || !baseUrl }, ()
       `SELECT password_hash FROM users WHERE id = '74f4397c-21e3-43ad-bb9f-74cc7b0faa6d'`,
     );
     assert.equal(after[0].password_hash, "orch-primary-hash");
+
+    const { rows: beforeDelete } = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM user_staff_login_aliases WHERE organization_id = $1`,
+      [orgId],
+    );
+    await pool.query(
+      `DELETE FROM user_staff_login_aliases
+       WHERE organization_id = $1 AND normalized_value = 'waiter-login'`,
+      [orgId],
+    );
+    const { rows: afterDelete } = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM user_staff_login_aliases WHERE organization_id = $1`,
+      [orgId],
+    );
+    assert.equal(afterDelete[0].n, beforeDelete[0].n - 1);
+
+    const apply3 = runMigrate(env, ["--apply"]);
+    assert.equal(apply3.status, 0, apply3.stderr || apply3.stdout);
+    assert.match(
+      apply3.stdout,
+      /"skippedAlreadyImported"\s*:\s*[1-9]/,
+      "later apply must skip already-imported staff rows",
+    );
+    const { rows: afterReapply } = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM user_staff_login_aliases WHERE organization_id = $1`,
+      [orgId],
+    );
+    assert.equal(
+      afterReapply[0].n,
+      afterDelete[0].n,
+      "deleted alias must not be recreated on later deploy",
+    );
   });
 });
