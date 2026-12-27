@@ -231,10 +231,13 @@ export {
   upsertOrchestratorStaffAccount,
   rollbackOrchestratorStaffAccount,
   setOrchestratorStaffPlainPassword,
+  syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
 export {
   STAFF_CREDENTIAL_CLASS,
   staffCredentialClassForRoleCode,
+  isPromotionToManagerCredentialTier,
+  MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE,
   type StaffCredentialClass,
 } from "./auth/staff-credential-class";
 export {

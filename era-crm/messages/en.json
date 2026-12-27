@@ -171,6 +171,8 @@
     "role": "Role",
     "password": "Password",
     "passwordOptional": "New password (optional)",
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN.",
     "allRoles": "All roles",
     "allStatuses": "All statuses",
     "statusActive": "Active",

@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch verify with **orgNo** → UUID; industry login form + BFF; `staff_credential_class` at CP upsert/set | Y `/login` org code + `loginId` **az/ru/en** + `/sso/callback` | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. AC-FIN-AUTH-UNIFIED 🟡; `/buyer` isolated |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch verify with **orgNo** → UUID; industry login form + BFF | Y `/login` org code + recent-login datalist + `loginId` **az/ru/en** | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. AC-FIN-AUTH-UNIFIED 🟡 |
 
 ## Finance ↔ clinic (`CLI-*`)
 

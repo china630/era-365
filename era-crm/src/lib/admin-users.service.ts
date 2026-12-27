@@ -1,8 +1,8 @@
 import {
   rollbackOrchestratorStaffAccount,
   StaffCredentialSyncError,
-  setOrchestratorStaffPlainPassword,
   staffCredentialClassForRoleCode,
+  syncOrchestratorStaffTierOnRoleChange,
   upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
@@ -143,11 +143,11 @@ export async function updateOrgUser(
     );
   }
 
-  let promotedRoleCode: string | null = null;
+  let nextRoleCode: string | null = existing.role?.code ?? null;
   if (input.roleId && input.roleId !== existing.roleId) {
     const role = await findOrgRoleById(organizationId, input.roleId);
     if (!role) throw new Error("Role not found");
-    promotedRoleCode = role.code;
+    nextRoleCode = role.code;
   }
 
   const data: {
@@ -161,39 +161,30 @@ export async function updateOrgUser(
   }
   if (input.roleId != null) data.roleId = input.roleId;
   if (input.status != null) data.status = input.status;
-  const effectiveRoleCode = promotedRoleCode ?? existing.role?.code ?? null;
-  const credentialClass = staffCredentialClassForRoleCode(effectiveRoleCode);
   const cpId = existing.controlPlaneUserId?.trim() || existing.id;
-  if (promotedRoleCode && !input.password) {
+  const roleOrPasswordChange =
+    (input.roleId != null && input.roleId !== existing.roleId) ||
+    Boolean(input.password?.trim());
+
+  if (roleOrPasswordChange) {
     try {
-      await upsertOrchestratorStaffAccount({
+      const sync = await syncOrchestratorStaffTierOnRoleChange({
         organizationId,
         login: existing.login,
         platformUserId: cpId,
-        staffCredentialClass: credentialClass,
-      });
-    } catch (err) {
-      const message =
-        err instanceof StaffCredentialSyncError
-          ? err.message
-          : "Control plane staff credential tier sync failed";
-      throw Object.assign(new Error(message), { status: 502 });
-    }
-  }
-  if (input.password && input.password.length >= 6) {
-    try {
-      const { sessionVersion } = await setOrchestratorStaffPlainPassword({
-        userId: cpId,
+        previousRoleCode: existing.role?.code,
+        nextRoleCode,
         plainPassword: input.password,
-        staffCredentialClass: credentialClass,
       });
-      data.sessionVersion = sessionVersion;
+      if (sync.sessionVersion != null) data.sessionVersion = sync.sessionVersion;
     } catch (err) {
+      const status =
+        err && typeof err === "object" && "status" in err
+          ? Number((err as { status: number }).status)
+          : 502;
       const message =
-        err instanceof StaffCredentialSyncError
-          ? err.message
-          : "Control plane password update failed";
-      throw Object.assign(new Error(message), { status: 502 });
+        err instanceof Error ? err.message : "Control plane staff credential sync failed";
+      throw Object.assign(new Error(message), { status });
     }
   }
 

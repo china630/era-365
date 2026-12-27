@@ -63,6 +63,8 @@ export type AuthLoginCardProps = {
   termsHref?: string;
   formExtras?: ReactNode;
   extraLinks?: ReactNode;
+  /** When set, links the login field to a sibling `<datalist id="…">` in `formExtras`. */
+  loginDatalistId?: string;
   passwordMinLength?: number;
   showAccountLinks?: boolean;
   legalAppPrefix?: string;
@@ -90,6 +92,7 @@ export function AuthLoginCard({
   termsHref,
   formExtras,
   extraLinks,
+  loginDatalistId,
   passwordMinLength,
   showAccountLinks = true,
   legalAppPrefix = "ERA",
@@ -139,6 +142,7 @@ export function AuthLoginCard({
               name={emailMode ? "email" : "login"}
               required
               autoComplete="username"
+              list={loginDatalistId}
               value={loginId}
               onChange={(e) => onLoginIdChange(e.target.value)}
               className={FORM_INPUT_CLASS}

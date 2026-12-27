@@ -117,6 +117,8 @@
     "role": "Rol",
     "password": "Şifrə",
     "passwordOptional": "Yeni şifrə (istəyə bağlı)",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil.",
     "allRoles": "Bütün rollar",
     "allStatuses": "Bütün statuslar",
     "statusActive": "Aktiv",

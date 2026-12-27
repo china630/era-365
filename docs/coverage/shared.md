@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password SoR (Orchestrator `users.password_hash` only); **`users.staff_credential_class`** + S2S `staffCredentialClass`; import markers; httpOnly sessions; **orgNo** on industry + Finance login; S2S upsert/set/rollback; device logout **`jti`**; F&B terminal PIN (other tablets: deferred TD) | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | **PR #231 `470c68059`:** manager tier ≠ portal role; Finance orgNo. **PR #231 `014a75d74` / `8fda8116e`:** SoR; portal; device logout. IM/PRM **🟡**; gate/sell/`*.yaml` unchanged. |
+| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs new complex password; Finance recent-login datalist; F&B `/login` + terminal PIN path | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231 review: promotion rule + `syncOrchestratorStaffTierOnRoleChange`; IM/PRM **🟡**; gate/sell unchanged. |
 
 ---
 

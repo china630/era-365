@@ -117,6 +117,8 @@
     "role": "Роль",
     "password": "Пароль",
     "passwordOptional": "Новый пароль (необязательно)",
+    "managerPromotionPasswordRequired": "Новый сложный пароль (обязателен для менеджера)",
+    "managerPromotionPasswordHint": "Не менее 8 символов; не короткий цифровой PIN.",
     "allRoles": "Все роли",
     "allStatuses": "Все статусы",
     "statusActive": "Активен",

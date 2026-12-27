@@ -2,7 +2,12 @@ import {
   resolveControlPlaneBearerToken,
   resolveOrchestratorBaseUrl,
 } from "../tenancy/resolve-orchestrator-url";
-import type { StaffCredentialClass } from "./staff-credential-class";
+import {
+  isPromotionToManagerCredentialTier,
+  MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE,
+  staffCredentialClassForRoleCode,
+  type StaffCredentialClass,
+} from "./staff-credential-class";
 import type { OrchestratorStaffAuthClientOptions } from "./orchestrator-staff-auth";
 
 export class StaffCredentialSyncError extends Error {
@@ -122,4 +127,58 @@ export async function setOrchestratorStaffPlainPassword(input: {
   }
   const json = (await res.json()) as { sessionVersion?: number };
   return { sessionVersion: json.sessionVersion ?? 0 };
+}
+
+/** Sync orchestrator credential tier (and optional password) after a satellite role change. */
+export async function syncOrchestratorStaffTierOnRoleChange(input: {
+  organizationId: string;
+  login: string;
+  platformUserId: string;
+  previousRoleCode: string | null | undefined;
+  nextRoleCode: string | null | undefined;
+  plainPassword?: string | null;
+  client?: OrchestratorStaffAuthClientOptions;
+}): Promise<{ sessionVersion?: number }> {
+  const prev = (input.previousRoleCode ?? "").trim();
+  const next = (input.nextRoleCode ?? "").trim();
+  const roleChanged = prev !== next;
+  const credentialClass = staffCredentialClassForRoleCode(input.nextRoleCode);
+  const plain = input.plainPassword?.trim() ?? "";
+
+  if (isPromotionToManagerCredentialTier(input.previousRoleCode, input.nextRoleCode)) {
+    if (!plain) {
+      throw Object.assign(new Error(MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE), {
+        status: 400,
+        code: "MANAGER_PROMOTION_PASSWORD_REQUIRED",
+      });
+    }
+    const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+      userId: input.platformUserId,
+      plainPassword: plain,
+      staffCredentialClass: credentialClass,
+      client: input.client,
+    });
+    return { sessionVersion };
+  }
+
+  if (plain) {
+    const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+      userId: input.platformUserId,
+      plainPassword: plain,
+      staffCredentialClass: credentialClass,
+      client: input.client,
+    });
+    return { sessionVersion };
+  }
+
+  if (roleChanged) {
+    await upsertOrchestratorStaffAccount({
+      organizationId: input.organizationId,
+      login: input.login,
+      platformUserId: input.platformUserId,
+      staffCredentialClass: credentialClass,
+      client: input.client,
+    });
+  }
+  return {};
 }

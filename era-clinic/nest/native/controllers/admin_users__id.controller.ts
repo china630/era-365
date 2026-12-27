@@ -12,7 +12,12 @@ import { assertClinicAdminRoute } from "@/lib/auth/clinic-admin-guard";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
 import { parseClinicRoleStaffKind } from "@/lib/clinic-roles";
-import { assignUserRole, findOrgRoleByCode, findOrgUserWithRole } from "@/domain/auth/clinic-rbac.service";
+import {
+  assignUserRole,
+  findOrgRoleByCode,
+  findOrgUserWithRole,
+} from "@/domain/auth/clinic-rbac.service";
+import { syncOrchestratorStaffTierOnRoleChange } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
@@ -21,6 +26,7 @@ type RouteParams = { params: Promise<{ id: string }> };
 
 const patchSchema = z.object({
   roleCode: z.string().trim().min(1).max(32),
+  password: z.string().min(8).max(128).optional(),
 });
 
 /** Assign an existing org Role to a local user (ops RBAC). */
@@ -67,6 +73,28 @@ export class AdminUsersIdController {
         staffKind: parseClinicRoleStaffKind(role.staffKind),
         unchanged: true,
       };
+    }
+
+    const cpId = user.controlPlaneUserId?.trim() || user.id;
+    try {
+      await syncOrchestratorStaffTierOnRoleChange({
+        organizationId,
+        login: user.login,
+        platformUserId: cpId,
+        previousRoleCode: user.role.code,
+        nextRoleCode: role.code,
+        plainPassword: body.password,
+      });
+    } catch (err) {
+      const status =
+        err && typeof err === "object" && "status" in err
+          ? Number((err as { status: number }).status)
+          : 502;
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Control plane staff credential sync failed";
+      throw new HttpException({ error: message }, status);
     }
 
     const updated = await assignUserRole(user.id, role.id);

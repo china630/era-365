@@ -1,6 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { StaffCredentialClass, UserRole } from "@era365/database";
 import {
+  assertManagerPromotionIncludesPassword,
   assertPlainPasswordForMembershipRole,
   assertPlainPasswordForStaffAccount,
   isComplexStaffPassword,
@@ -26,6 +27,23 @@ describe("staff-password-policy", () => {
   it("allows PIN for USER membership role", () => {
     expect(() =>
       assertPlainPasswordForMembershipRole("1234", UserRole.USER),
+    ).not.toThrow();
+  });
+
+  it("rejects STAFF to MANAGER promotion without plainPassword", () => {
+    expect(() =>
+      assertManagerPromotionIncludesPassword({
+        previousStaffCredentialClass: StaffCredentialClass.STAFF,
+        nextStaffCredentialClass: StaffCredentialClass.MANAGER,
+        plainPassword: "",
+      }),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      assertManagerPromotionIncludesPassword({
+        previousStaffCredentialClass: StaffCredentialClass.MANAGER,
+        nextStaffCredentialClass: StaffCredentialClass.MANAGER,
+        plainPassword: "",
+      }),
     ).not.toThrow();
   });
 

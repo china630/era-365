@@ -63,6 +63,23 @@ export function assertPlainPasswordForStaffCredentialClass(
   assertPlainPasswordForMembershipRole(plain, UserRole.ADMIN);
 }
 
+export const MANAGER_PROMOTION_PASSWORD_MESSAGE =
+  "Manager promotion requires a new complex password in the same request (minimum 8 characters, not a 4–8 digit PIN)";
+
+/** STAFF → MANAGER tier change must include a new complex password in the same S2S call. */
+export function assertManagerPromotionIncludesPassword(input: {
+  previousStaffCredentialClass: StaffCredentialClass;
+  nextStaffCredentialClass: StaffCredentialClass;
+  plainPassword?: string | null;
+}): void {
+  const promoted =
+    input.nextStaffCredentialClass === StaffCredentialClass.MANAGER &&
+    input.previousStaffCredentialClass !== StaffCredentialClass.MANAGER;
+  if (promoted && !(input.plainPassword?.trim())) {
+    throw new BadRequestException(MANAGER_PROMOTION_PASSWORD_MESSAGE);
+  }
+}
+
 /** Unified S2S policy: CP membership roles + satellite manager/admin tier. */
 export function assertPlainPasswordForStaffAccount(input: {
   plain: string;

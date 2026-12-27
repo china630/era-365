@@ -16,6 +16,36 @@ import type { AuthUser, OrgSummary, SessionAccessFlags } from "../../lib/auth-co
 import { useAuth } from "../../lib/auth-context";
 import { LanguageSwitcher } from "../language-switcher";
 
+const LOGIN_RECENT_EMAILS_KEY = "erafinance_login_recent_emails";
+const MAX_RECENT_LOGINS = 10;
+
+function loadRecentLoginIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(LOGIN_RECENT_EMAILS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function rememberLoginId(loginId: string) {
+  const trimmed = loginId.trim();
+  if (!trimmed) return;
+  const lower = trimmed.toLowerCase();
+  const existing = loadRecentLoginIds();
+  const without = existing.filter((e) => e.trim().toLowerCase() !== lower);
+  const next = [trimmed, ...without].slice(0, MAX_RECENT_LOGINS);
+  try {
+    localStorage.setItem(LOGIN_RECENT_EMAILS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
+
 function normalizeLoginUser(raw: Record<string, unknown>): AuthUser {
   return {
     id: String(raw.id ?? raw.userId ?? ""),
@@ -44,6 +74,7 @@ function LoginFormInner() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [pageError, setPageError] = useState<string | undefined>();
+  const [recentLogins, setRecentLogins] = useState<string[]>([]);
   const { orgNo, setOrgNo, hostBound } = useStaffLoginOrgNo(searchParams);
 
   const labels = buildAuthLoginLabels((key) => t(`auth.${key}`));
@@ -52,6 +83,7 @@ function LoginFormInner() {
     if (searchParams.get("reason") === "expired") {
       setPageError(t("auth.loginFailed"));
     }
+    setRecentLogins(loadRecentLoginIds());
   }, [searchParams, t]);
 
   useEffect(() => {
@@ -88,6 +120,7 @@ function LoginFormInner() {
         return;
       }
       if (org) persistLoginOrgNo(org);
+      rememberLoginId(loginId);
       const data = (await res.json()) as {
         user?: Record<string, unknown>;
         organizations?: OrgSummary[];
@@ -120,18 +153,26 @@ function LoginFormInner() {
       busy={busy}
       error={pageError}
       localeControl={<LanguageSwitcher />}
+      loginDatalistId="erafinance-login-recent"
       formExtras={
-        <StaffLoginOrgNoField
-          orgNo={orgNo}
-          onOrgNoChange={setOrgNo}
-          hostBound={hostBound}
-          label={t("auth.organizationIdLabel", {
-            defaultValue: t("auth.orgNo", { defaultValue: "Organization code" }),
-          })}
-          placeholder={t("auth.organizationIdPlaceholder", {
-            defaultValue: "104221",
-          })}
-        />
+        <>
+          <StaffLoginOrgNoField
+            orgNo={orgNo}
+            onOrgNoChange={setOrgNo}
+            hostBound={hostBound}
+            label={t("auth.organizationIdLabel", {
+              defaultValue: t("auth.orgNo", { defaultValue: "Organization code" }),
+            })}
+            placeholder={t("auth.organizationIdPlaceholder", {
+              defaultValue: "104221",
+            })}
+          />
+          <datalist id="erafinance-login-recent">
+            {recentLogins.map((id) => (
+              <option key={id} value={id} />
+            ))}
+          </datalist>
+        </>
       }
     />
   );

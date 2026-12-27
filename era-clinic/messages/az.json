@@ -195,6 +195,7 @@
     "allRoles": "Bütün rollar",
     "allStatuses": "Bütün statuslar",
     "editRole": "Rol",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
     "assigned": "İstifadəçi rolu yeniləndi",
     "assignError": "Rol təyin edilə bilmədi",
     "crossSystemBadge": "SSO",

@@ -41,6 +41,7 @@ import {
 } from "./staff-identifier.util";
 import { assertOrchestratorPortalLoginAttempt } from "./orchestrator-portal-login";
 import {
+  assertManagerPromotionIncludesPassword,
   assertPlainPasswordForAnyMembershipRoles,
   assertPlainPasswordForMembershipRole,
   assertPlainPasswordForStaffAccount,
@@ -693,7 +694,7 @@ export class AuthService {
   async upsertSatelliteStaffAccount(input: {
     organizationId: string;
     login: string;
-    plainPassword: string;
+    plainPassword?: string;
     platformUserId?: string | null;
     phone?: string | null;
     email?: string | null;
@@ -710,6 +711,22 @@ export class AuthService {
       input.staffCredentialClass ?? StaffCredentialClass.STAFF;
     const plainPassword = input.plainPassword?.trim() ?? "";
     let userId = input.platformUserId?.trim() ?? "";
+    let previousClass: StaffCredentialClass = StaffCredentialClass.STAFF;
+    if (userId) {
+      const existing = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { staffCredentialClass: true },
+      });
+      if (!existing) {
+        throw new BadRequestException("User not found");
+      }
+      previousClass = existing.staffCredentialClass;
+    }
+    assertManagerPromotionIncludesPassword({
+      previousStaffCredentialClass: previousClass,
+      nextStaffCredentialClass: credentialClass,
+      plainPassword,
+    });
     if (!plainPassword) {
       if (!userId) {
         throw new BadRequestException("plainPassword required for new staff");
@@ -786,12 +803,6 @@ export class AuthService {
   }): Promise<{ ok: true; sessionVersion: number }> {
     const userId = input.userId.trim();
     if (!userId) throw new BadRequestException("userId required");
-    if (input.staffCredentialClass) {
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: { staffCredentialClass: input.staffCredentialClass },
-      });
-    }
     const memberships = await this.prisma.organizationMembership.findMany({
       where: { userId, deletedAt: null },
       select: { role: true },
@@ -801,13 +812,25 @@ export class AuthService {
       select: { staffCredentialClass: true, sessionVersion: true },
     });
     if (!user) throw new BadRequestException("User not found");
+    const nextClass =
+      input.staffCredentialClass ?? user.staffCredentialClass;
+    assertManagerPromotionIncludesPassword({
+      previousStaffCredentialClass: user.staffCredentialClass,
+      nextStaffCredentialClass: nextClass,
+      plainPassword: input.plainPassword,
+    });
     assertPlainPasswordForStaffAccount({
       plain: input.plainPassword,
       membershipRoles: memberships.map((m) => m.role),
-      staffCredentialClass:
-        input.staffCredentialClass ?? user.staffCredentialClass,
+      staffCredentialClass: nextClass,
     });
     const passwordHash = await hashStaffPlainPassword(input.plainPassword);
+    if (nextClass !== user.staffCredentialClass) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: nextClass },
+      });
+    }
     await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
     const row = await this.prisma.user.findUnique({
       where: { id: userId },
