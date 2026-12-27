@@ -234,6 +234,11 @@ export {
   syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
 export {
+  assignUserRoleWithStaffCredentialSync,
+  rethrowStaffCredentialSyncError,
+  type StaffUserForRoleCredentialSync,
+} from "./auth/assign-staff-role-credential";
+export {
   STAFF_CREDENTIAL_CLASS,
   staffCredentialClassForRoleCode,
   isPromotionToManagerCredentialTier,

@@ -41,7 +41,9 @@
     "colStatus": "Status",
     "statusActive": "Active",
     "statusDisabled": "Disabled",
-    "workforceNameLocked": "The name comes from the control-plane card."
+    "workforceNameLocked": "The name comes from the control-plane card.",
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN."
   },
   "logins": {
     "title": "Logins",
@@ -323,7 +325,9 @@
       "admin_settings": "Outlet integrations",
       "admin_marketplace": "Marketplace",
       "admin_access_manage": "Manage roles and access"
-    }
+    },
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN."
   },
   "catalogAdmin": {
     "title": "Revenue codes",

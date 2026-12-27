@@ -2,6 +2,7 @@ import {
   rollbackOrchestratorStaffAccount,
   StaffCredentialSyncError,
   staffCredentialClassForRoleCode,
+  syncOrchestratorStaffTierOnRoleChange,
   upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
@@ -32,10 +33,91 @@ export async function findRoleByCode(organizationId: string, roleCode: string) {
 export async function findUserWithRole(organizationId: string, userId: string) {
   return prisma.user.findFirst({
     where: { id: userId, organizationId },
-    include: { role: { select: { code: true } } },
+    include: { role: { select: { id: true, code: true } } },
   });
 }
 
+export async function patchOrganizationUser(
+  organizationId: string,
+  userId: string,
+  input: {
+    roleId?: string;
+    status?: "ACTIVE" | "DISABLED";
+    fullName?: string;
+    password?: string;
+  },
+) {
+  const existing = await findUserWithRole(organizationId, userId);
+  if (!existing) return null;
+
+  if (
+    existing.cpEmploymentId &&
+    input.fullName != null &&
+    input.fullName !== existing.fullName
+  ) {
+    throw Object.assign(
+      new Error("Workforce login name is set at provision"),
+      { status: 400 },
+    );
+  }
+
+  let nextRoleCode: string | null = existing.role?.code ?? null;
+  if (input.roleId && input.roleId !== existing.roleId) {
+    const role = await prisma.role.findFirst({
+      where: { id: input.roleId, organizationId },
+      select: { code: true },
+    });
+    if (!role) throw new Error("Role not found");
+    nextRoleCode = role.code;
+  }
+
+  const data: {
+    fullName?: string;
+    roleId?: string;
+    status?: string;
+    sessionVersion?: number;
+  } = {};
+  if (input.fullName != null && !existing.cpEmploymentId) {
+    data.fullName = input.fullName.trim();
+  }
+  if (input.roleId != null) data.roleId = input.roleId;
+  if (input.status != null) data.status = input.status;
+
+  const cpId = existing.controlPlaneUserId?.trim() || existing.id;
+  const roleOrPasswordChange =
+    (input.roleId != null && input.roleId !== existing.roleId) ||
+    Boolean(input.password?.trim());
+
+  if (roleOrPasswordChange) {
+    try {
+      const sync = await syncOrchestratorStaffTierOnRoleChange({
+        organizationId,
+        login: existing.login,
+        platformUserId: cpId,
+        previousRoleCode: existing.role?.code,
+        nextRoleCode,
+        plainPassword: input.password,
+      });
+      if (sync.sessionVersion != null) data.sessionVersion = sync.sessionVersion;
+    } catch (err) {
+      const status =
+        err && typeof err === "object" && "status" in err
+          ? Number((err as { status: number }).status)
+          : 502;
+      const message =
+        err instanceof Error ? err.message : "Control plane staff credential sync failed";
+      throw Object.assign(new Error(message), { status });
+    }
+  }
+
+  return prisma.user.update({
+    where: { id: userId },
+    data,
+    include: { role: { select: { code: true, name: true } } },
+  });
+}
+
+/** @deprecated Use patchOrganizationUser for credential-aware updates. */
 export async function updateUserAdmin(
   userId: string,
   data: {

@@ -214,7 +214,9 @@
       "api_fx_preview": "Предпросмотр курса",
       "admin_import_orders": "Импортные заказы",
       "admin_access_manage": "Управление ролями и доступом"
-    }
+    },
+    "managerPromotionPasswordRequired": "Новый сложный пароль (обязателен для менеджера)",
+    "managerPromotionPasswordHint": "Не менее 8 символов; не короткий цифровой PIN."
   },
   "adminLinks": {
     "title": "Связи интеграции",

@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs new complex password; Finance recent-login datalist; F&B `/login` + terminal PIN path | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231 review: promotion rule + `syncOrchestratorStaffTierOnRoleChange`; IM/PRM **🟡**; gate/sell unchanged. |
+| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs new complex password on every satellite role-assign path (`assignUserRoleWithStaffCredentialSync` / `patchOrganizationUser`); Finance recent-login datalist; F&B `POST /api/auth/login` PIN after terminal activation | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231: retail/construction/logistics/wholesale/auto-service/CRM generated admin PATCH + access/settings role forms; IM/PRM **🟡**. |
 
 ---
 

@@ -557,7 +557,9 @@
       "admin_access_manage": "Rolları və girişi idarə et"
     },
     "readOnlyHint": "Yalnız baxış — redaktə üçün Access manage lazımdır.",
-    "deleteConfirm": "{code} rolunu silmək? Geri qaytarılmır."
+    "deleteConfirm": "{code} rolunu silmək? Geri qaytarılmır.",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "adminLinks": {
     "title": "İnteqrasiya əlaqələri",

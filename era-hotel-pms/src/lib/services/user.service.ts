@@ -240,5 +240,9 @@ export async function getUserPermissions(user: {
   if (isPlatformSuperAdminUser({ email: user.email, login: user.login })) {
     return [...ALL_PERMISSIONS];
   }
-  return effectiveRolePermissions(user.role.code, user.role.permissionsJson);
+  const permissionsJson =
+    typeof user.role.permissionsJson === "string"
+      ? user.role.permissionsJson
+      : JSON.stringify(user.role.permissionsJson ?? []);
+  return effectiveRolePermissions(user.role.code, permissionsJson);
 }

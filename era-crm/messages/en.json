@@ -576,7 +576,9 @@
       "admin_access_manage": "Manage roles and access"
     },
     "readOnlyHint": "View only — Access manage required to edit.",
-    "deleteConfirm": "Delete role {code}? This cannot be undone."
+    "deleteConfirm": "Delete role {code}? This cannot be undone.",
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN."
   },
   "adminLinks": {
     "title": "Integration links",
