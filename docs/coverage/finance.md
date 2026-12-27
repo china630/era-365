@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch identifier + alternate credential registry; web BFF `identifier`; browser no JSON token | Y `/login` (`StaffLoginForm` `loginId` **az/ru/en** `515efc4c5`) + `/sso/callback` + `/cp` support | — | Y local login + launcher SSO | — | API | PR #231; multi-org UAT-SMOKE open; `/buyer` isolated |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch identifier; platform single password SoR (`user_staff_satellite_imports`); web BFF `identifier`; browser no JSON token | Y `/login` (`StaffLoginForm` `loginId` **az/ru/en**) + `/sso/callback` + `/cp` support | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. PR #231 platform SoR `8fda8116e` (finance runtime unchanged this commit). Multi-org UAT-SMOKE open; `/buyer` isolated |
 
 ## Finance ↔ clinic (`CLI-*`)
 

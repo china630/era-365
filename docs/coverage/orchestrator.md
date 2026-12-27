@@ -36,7 +36,7 @@ Update **this** file when a orchestrator capability changes. Index: [`docs/COVER
 
 | ID | Capability | OrgOwner | SuperAdmin | Status |
 |----|------------|----------|------------|--------|
-| ORCH-AUTH-UNIFIED | Unified staff auth (`era_orchestrator_session` BFF, S2S verify, kit `StaffLoginForm`) | Y verify single SoR; `user_staff_satellite_imports`; migration **User+Role** Prisma SQL; S2S upsert/set-password/rollback; no satellite hash write-back; orch membership **USER** unless explicit owner code (`fc97fe3a3`) | — | API | [ADR](../adr/unified-auth-and-sessions.md); PR #231 |
+| ORCH-AUTH-UNIFIED | Unified staff auth (`era_orchestrator_session` BFF, S2S verify, kit `StaffLoginForm`) | Y single password SoR; drop `user_staff_password_credentials`; `user_staff_satellite_imports`; S2S upsert/set-password/rollback; `staff-password-registry` + migrate transfer spec (`8fda8116e`) | — | API | [ADR](../adr/unified-auth-and-sessions.md); PR #231 |
 | ORCH-01 | Workspace launcher + SSO | Y — empty grid until Connect; Add modal discovery; Finance handoff org = CP JWT UUID | — | SHIPPED |
 | ORCH-02 | Module toggle modal (per-satellite Modules + ⚙ Settings on active cards) | Y | — | SHIPPED |
 | ORCH-03 | MDM persons write | — | Y | SHIPPED |

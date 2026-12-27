@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 brief `8fda8116e`):** COVERAGE actor/API rows for eleven industry lines + platform SoR; IM negatives updated; **no** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (worst **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `fc97fe3a3`):** COVERAGE/IM synced for review blockers — **no** Gate/Demo/Pilot/Edition change (rollups **🟡** unchanged).
 
 **Closeout (2026-12-27 PR #231 pass 3 `98e37cac9`):** COVERAGE/IM synced for migration SQL, cookie/logout, multi-satellite CP password sync — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).

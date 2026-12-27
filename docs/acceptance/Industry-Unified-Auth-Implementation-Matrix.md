@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 approved brief `8fda8116e`):** Single orchestrator password SoR — drop `user_staff_password_credentials`; `user_staff_satellite_imports`; kit `upsertOrchestratorStaffAccount` / rollback / `setOrchestratorStaffPlainPassword`; logout `jti` revoke (not global `sessionVersion` on logout); industry Nest `handleSatelliteStaffLogoutRequest`; F&B PIN `verify-credentials` + manager terminal gate; hotel/crm/fnb/retail jest staff-provision. Negatives: `staff-password-registry.spec.ts`, `internal-auth.spec.ts`, `staff-migrate-credential-transfer.spec.mjs`, migrate transfer idempotency. **Each AC-*-AUTH-UNIFIED stays 🟡** (no field UAT; prod migrate dry-run not proof). Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `db6010d7e`):** staff-provision jest mocks (`pushSatelliteStaffPasswordAfterPersist`). **No** COVERAGE/AC/gate change. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 review `fc97fe3a3`):** Migration User+Role Prisma maps (F&B `roles`); transfer label every account; no satellite password write-back; `handleSatelliteStaffLogoutRequest`; Express header lab cookies; CP sync provision+admin strict; orch membership least-privilege. Negatives: `staff-migrate-http.integration`, `satellite-staff-express-cookies.test.ts`. AC **🟡**; gate/sell/`*.yaml` **unchanged**. `era-readiness-matrix` N/A.
@@ -29,7 +31,7 @@
 |-------|---------|--------|----------|-------------|------------------|
 | AC-CLI-AUTH-UNIFIED | Clinic | `era_clinic_session` httpOnly BFF + Orchestrator UUID `sub` | 🟡 | [ ] | UNIFIED-AUTH-01 API. PR #231 + `eab35ad32`: browser httpOnly only; nurse/lab JSON `token`; legacy `era_session` on refresh-permissions; migration runbook. Agency/guest/buyer/portal untouched. |
 | AC-HOT-AUTH-UNIFIED | Hotel | `era_hotel_session` (+ agency contour isolated) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same negatives as clinic row. `era_agency_session` unchanged. |
-| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. PIN `StaffRoster` id lookup unchanged; staff `User` uses `controlPlaneUserId` bridge. |
+| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. PIN via orchestrator `verify-credentials` after manager terminal bind; non-manager numeric login blocked on password path. Other tablets: deferred TD (ADR §4.1.5). |
 | AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. |
 | AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13205`. |
 | AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Nest default `13206`. |
