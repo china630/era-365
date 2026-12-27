@@ -8,6 +8,8 @@ import {
   satelliteStaffRefreshCookieName,
   satelliteStaffRefreshCookieOptions,
 } from "./satellite-staff-cookie-names";
+import type { KitHeaderSource } from "../http/kit-call";
+import { wantsLabLegacyStaffSessionCookies } from "./staff-standalone-token";
 
 /** Express `res.cookie` maxAge is milliseconds; contracts use seconds. */
 function expressCookieOpts(
@@ -67,6 +69,19 @@ export function setSatelliteStaffSessionCookiesWithLegacy(
   }
   if (legacy !== unified && legacy !== LAB_LEGACY_ACCESS_COOKIE) {
     res.cookie(legacy, tokens.accessToken, opts);
+  }
+}
+
+export function setSatelliteStaffSessionCookiesForClient(
+  res: ExpressCookieResponse,
+  service: StaffSessionServiceKey,
+  tokens: { accessToken: string; refreshToken: string },
+  headers?: Headers | KitHeaderSource,
+): void {
+  if (wantsLabLegacyStaffSessionCookies(headers)) {
+    setSatelliteStaffSessionCookiesWithLegacy(res, service, tokens);
+  } else {
+    setSatelliteStaffSessionCookies(res, service, tokens);
   }
 }
 

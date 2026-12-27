@@ -137,11 +137,13 @@ Staff session JWT (all eleven) embeds at minimum:
 
 1. **Backup:** pg_dump snapshot per DB; verify restore on staging.
 2. **Mapping table:** `_auth_user_id_map (old_id text PK, new_id uuid NOT NULL, orch_user_id uuid NOT NULL, migrated_at timestamptz)` populated from Orchestrator email + org employment join (scripted dry-run report, no silent auto-create in prod).
-3. **Dry-run:** SQL transaction rolled back; counts of orphan FKs, duplicate emails, mismatched org. **Staff credential backfill:** `era-orchestrator/scripts/migrate-staff-credentials-from-satellites.ts` (`--dry-run` / `--apply`) copies satellite `password_hash` + login/phone aliases into orchestrator `users` + `user_staff_login_aliases`. When the linked orchestrator user already has a different hash or `sso:no-password`, the satellite hash is stored in `user_staff_password_credentials` (verify tries primary + active alternates). Migration does not create org memberships for already-linked users or assign `USER` to owners; email match requires membership in the same org.
-4. **Maintenance window:** force logout all staff sessions (acceptable one-time).
-5. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
-6. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
-7. **Decommission:** drop `_auth_user_id_map` after sign-off.
+3. **Dry-run:** SQL transaction rolled back; counts of orphan FKs, duplicate emails, mismatched org. **Staff credential backfill:** `era-orchestrator/scripts/migrate-staff-credentials-from-satellites.ts` (`--dry-run` / `--apply`) reads each satellite `User`/`OpsUser` via **Prisma schema-derived column maps** (not hand-maintained snake_case guesses). Copies login/phone aliases into `user_staff_login_aliases`. **One-time transfer per `satellite:<key>:<satelliteUserId>` label:** first run sets primary or alternate; re-runs never resurrect **revoked** alternates — stale satellite hashes are **write-back replaced** from orchestrator primary. Verify uses primary + active alternates only. New orch memberships map satellite role code → `OWNER`/`ADMIN`/`USER`; email match requires same-org membership; no membership downgrade for already-linked users.
+4. **Ongoing password sync:** every satellite admin/local password change calls orchestrator S2S `sync-staff-credential` (`replace`) via `@era/satellite-kit` (`changeUnifiedStaffLocalPassword`, `pushStaffPasswordHashToControlPlane`).
+5. **Cookies:** browsers get `era_<service>_session` only; legacy `era_session` is set only for standalone/lab clients (`wantsLabLegacyStaffSessionCookies`). Lab connectors also accept `era_clinic_session`. Logout clears unified + legacy cookies and increments `sessionVersion`.
+6. **Maintenance window:** force logout all staff sessions (acceptable one-time).
+7. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
+8. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
+9. **Decommission:** drop `_auth_user_id_map` after sign-off.
 
 No dual-read of cuid + uuid in session JWTs after cutover.
 

@@ -1,4 +1,4 @@
-import { hashPassword } from "@era/satellite-kit";
+import { hashPassword, pushStaffPasswordHashToControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
 
@@ -65,7 +65,7 @@ export async function createOrgUser(input: {
     throw new Error("Role not found");
   }
   const passwordHash = await hashPassword(input.password);
-  return prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       organizationId: input.organizationId,
       login,
@@ -78,6 +78,12 @@ export async function createOrgUser(input: {
     },
     include: { role: { select: { id: true, code: true, name: true } } },
   });
+  await pushStaffPasswordHashToControlPlane({
+    prisma,
+    localUser: user,
+    label: "satellite:industry_crm:admin-create",
+  });
+  return user;
 }
 
 export async function updateOrgUser(
@@ -135,9 +141,17 @@ export async function updateOrgUser(
     data.passwordHash = await hashPassword(input.password);
   }
 
-  return prisma.user.update({
+  const user = await prisma.user.update({
     where: { id: userId },
     data,
     include: { role: { select: { id: true, code: true, name: true } } },
   });
+  if (data.passwordHash) {
+    await pushStaffPasswordHashToControlPlane({
+      prisma,
+      localUser: user,
+      label: "satellite:industry_crm:admin-update",
+    });
+  }
+  return user;
 }

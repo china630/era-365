@@ -18,7 +18,7 @@ import {
   buildStaffSyntheticEmail,
   normalizeStaffLoginAliasValue,
 } from "../apps/api/src/auth/staff-identifier.util";
-import { addStaffPasswordCredential } from "../apps/api/src/auth/staff-password-registry";
+import { transferSatellitePasswordToOrchestrator } from "./lib/staff-migrate-credential-transfer";
 import {
   resolveStaffMigrateSqlProfile,
   type SatelliteStaffRow,
@@ -59,9 +59,31 @@ async function writeBackControlPlaneUserId(
   );
 }
 
+async function writeBackSatellitePasswordHash(
+  satelliteUserId: string,
+  passwordHash: string,
+): Promise<void> {
+  await sat.$executeRawUnsafe(
+    profile.writeBackPasswordHashSql,
+    passwordHash,
+    satelliteUserId,
+  );
+}
+
+function mapSatelliteRoleToMembershipRole(
+  roleCode: string | null | undefined,
+): UserRole {
+  const c = (roleCode ?? "").trim().toUpperCase();
+  if (!c) return UserRole.USER;
+  if (c.includes("OWNER") || c === "BUSINESS_OWNER") return UserRole.OWNER;
+  if (c.includes("ADMIN")) return UserRole.ADMIN;
+  return UserRole.USER;
+}
+
 async function ensureOrgMembershipForNewUser(
   userId: string,
   organizationId: string,
+  membershipRole: UserRole,
   report: { conflicts: string[]; membershipsEnsured: number },
 ): Promise<void> {
   const orgId = organizationId.trim();
@@ -96,7 +118,7 @@ async function ensureOrgMembershipForNewUser(
       data: {
         userId,
         organizationId: orgId,
-        role: UserRole.USER,
+        role: membershipRole,
         isHome: true,
       },
     });
@@ -256,7 +278,12 @@ async function main() {
           select: { id: true },
         });
         userId = created.id;
-        await ensureOrgMembershipForNewUser(userId, row.organizationId, report);
+        await ensureOrgMembershipForNewUser(
+          userId,
+          row.organizationId,
+          mapSatelliteRoleToMembershipRole(row.satelliteRoleCode),
+          report,
+        );
         if (row.cpEmploymentId) {
           await linkEmploymentPlatformUser(row.cpEmploymentId, userId);
         }
@@ -287,26 +314,25 @@ async function main() {
 
     const primary = existing.passwordHash?.trim() ?? "";
     const satelliteHash = row.passwordHash.trim();
-    const label = `satellite:${satelliteKey}:${row.id}`;
-    if (!primary || primary === "sso:no-password") {
+    const xfer = await transferSatellitePasswordToOrchestrator(orch, {
+      userId,
+      row,
+      satelliteKey,
+      dryRun,
+    });
+    report.passwordConflicts += xfer.passwordConflicts;
+    report.conflicts.push(...xfer.conflicts);
+
+    if (
+      primary &&
+      primary !== "sso:no-password" &&
+      primary !== satelliteHash &&
+      (xfer.conflicts.some((c) => c.includes("one-time-transfer-done")) ||
+        xfer.conflicts.some((c) => c.includes("revoked-hash-not-restored")))
+    ) {
       if (!dryRun) {
-        await orch.user.update({
-          where: { id: userId },
-          data: { passwordHash: satelliteHash },
-        });
+        await writeBackSatellitePasswordHash(row.id, primary);
       }
-    } else if (primary !== satelliteHash) {
-      if (!dryRun) {
-        await addStaffPasswordCredential(orch as never, {
-          userId,
-          passwordHash: satelliteHash,
-          label,
-        });
-      }
-      report.passwordConflicts += 1;
-      report.conflicts.push(
-        `password:user=${userId} satellite=${row.id} preserved as alternate credential`,
-      );
     }
 
     if (row.cpEmploymentId) {

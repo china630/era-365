@@ -42,6 +42,11 @@ export async function addStaffPasswordCredential(
     select: { passwordHash: true },
   });
   if (existing.some((r) => r.passwordHash === hash)) return;
+  const wasRevoked = await prisma.userStaffPasswordCredential.findFirst({
+    where: { userId: input.userId, passwordHash: hash, revokedAt: { not: null } },
+    select: { id: true },
+  });
+  if (wasRevoked) return;
   const user = await prisma.user.findUnique({
     where: { id: input.userId },
     select: { passwordHash: true },

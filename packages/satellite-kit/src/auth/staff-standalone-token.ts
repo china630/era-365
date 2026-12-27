@@ -42,3 +42,10 @@ export function wantsStaffLoginTokenInBody(
   }
   return false;
 }
+
+/** Standalone / lab / nurse clients that may need legacy `era_session` cookies. */
+export function wantsLabLegacyStaffSessionCookies(
+  headers: Headers | KitHeaderSource | undefined,
+): boolean {
+  return wantsStaffLoginTokenInBody(headers);
+}

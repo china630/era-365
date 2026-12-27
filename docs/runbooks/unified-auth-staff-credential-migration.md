@@ -1,6 +1,6 @@
 # Unified auth — staff credential migration (orchestrator SoR)
 
-Backfills orchestrator `users.password_hash` and `user_staff_login_aliases` from industry satellite `users` rows **without changing hash bytes**.
+Backfills orchestrator `users.password_hash` and `user_staff_login_aliases` from industry satellite staff rows **without changing hash bytes** on first transfer.
 
 ## Commands
 
@@ -19,15 +19,16 @@ npx tsx scripts/migrate-staff-credentials-from-satellites.ts --apply
 
 ## Rules
 
-- **Idempotent:** re-run safe; only fills **empty** orchestrator `password_hash`; existing orch credentials are **never overwritten** — mismatches are listed as `passwordConflicts`.
-- **Aliases:** missing login/phone aliases are created; an alias already held by another user is reported, not reassigned.
-- **Inactive staff:** satellite `status != ACTIVE` skipped; no new access granted.
-- **Link order:** `control_plane_user_id` → satellite `cp_employment_id` → `workforce_assignments` (filtered by `STAFF_MIGRATE_SATELLITE_KEY`) → real email match → create synthetic `@staff.era365.internal` user + org membership.
-- **Write-back:** when the satellite row had no `control_plane_user_id`, `--apply` sets it to the resolved orchestrator user id.
-- **SQL profiles:** Prisma `"User"` (most industry DBs), `users` snake_case (F&B), `"OpsUser"`/`username` (bank).
-- **Administrators without email:** synthetic email preserves login; real email remains optional until an admin sets one in orchestrator settings.
+- **Prisma-derived SQL:** `STAFF_MIGRATE_SATELLITE_KEY` resolves column names from that satellite’s `prisma/schema.prisma` `User` model (`organization_id` + `"passwordHash"` on logistics-style DBs; F&B `users.password_hash`; bank `OpsUser.username`).
+- **One-time transfer:** label `satellite:<key>:<satelliteUserId>`. Re-runs do **not** re-add revoked alternates; when orchestrator primary changed, **write-back** updates the satellite `passwordHash` to match primary.
+- **Idempotent aliases:** missing login/phone created; clashes reported, not stolen.
+- **Inactive staff:** `status != ACTIVE` skipped.
+- **Link order:** `control_plane_user_id` → `cp_employment_id` (when column exists) → `workforce_assignments` → same-org email → create user + membership (role from satellite `Role.code`).
+- **Write-back:** missing `control_plane_user_id` filled on `--apply`.
+- **Never overwrite** orchestrator primary on first link except empty/`sso:no-password`; conflicts become alternates once.
 
 ## Post-apply
 
 1. Force staff re-login once (expected after unified-auth deploy).
-2. Spot-check: nurse app (`login` + PIN), lab connector Bearer + refresh, hotel reception login, F&B PIN roster.
+2. Spot-check: nurse app (`login` + PIN), lab connector (`era_clinic_session` or legacy `era_session`), hotel admin password change + login, F&B cuid staff login, workforce new hire.
+3. Re-run `--dry-run` after a password reset: report should show write-back / one-time-transfer, not new alternates.

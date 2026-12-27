@@ -1,6 +1,7 @@
 | Date | Change |
 |------|--------|
 | 2026-12-27 | PR #231 review closeout (`eab35ad32`): Finance BFF identifier; migration Prisma7/SQL/cp_employment_id; workforce alias sync; clinic browser token strip + legacy refresh cookie. COVERAGE clinic/finance/orch/shared; AC unchanged 🟡. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-27 | PR #231 review pass 3 (`97aa7802` blockers): Prisma-derived migration SQL; one-time credential transfer + write-back; lab-only legacy cookies + logout sessionVersion; CP password sync hotel/crm/retail; membership role from satellite Role.code. |
 | 2026-12-27 | PR #231 Acceptance closeout (pass 2 docs): COVERAGE orch/shared/clinic/finance/fnb + snake_case satellites; Industry/Finance IM + Industry PRM headers — AC 🟡; gate/sell/yaml unchanged. |
 | 2026-12-27 | PR #231 review blockers pass 2: `user_staff_password_credentials` alternate hashes; migration snake_case satellites; clinic `era_session` on refresh; workforce phone alias + password replace; kit browser blocks standalone header; F&B UUID-safe sub lookup; finance `auth.loginId` i18n. |
 | 2026-12-27 | PR #231 Acceptance closeout (post-`183544801` CI): checklist steps 1–5 — COVERAGE actor/API rows current; IM/PRM 🟡 rollups; no Sprint/`docs/editions/*.yaml`. CI fix: orch `nest build` (`staff-password.util` → `@era/satellite-kit` root `verifyStaffPin`; workforce ctor order). `check:acceptance` + `:strict` PASS (41 pre-existing WARN). `era-readiness-matrix` N/A. |

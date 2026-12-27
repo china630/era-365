@@ -8,6 +8,7 @@ describe("staff-password-registry", () => {
   const prisma = {
     userStaffPasswordCredential: {
       findMany: jest.fn(),
+      findFirst: jest.fn().mockResolvedValue(null),
       create: jest.fn(),
     },
     user: {
@@ -31,6 +32,20 @@ describe("staff-password-registry", () => {
         pin,
       ),
     ).resolves.toBe(true);
+  });
+
+  it("addStaffPasswordCredential skips previously revoked hash", async () => {
+    prisma.user.findUnique.mockResolvedValue({ passwordHash: "h-primary" });
+    prisma.userStaffPasswordCredential.findMany.mockResolvedValue([]);
+    prisma.userStaffPasswordCredential.findFirst = jest
+      .fn()
+      .mockResolvedValue({ id: "revoked-1" });
+    await addStaffPasswordCredential(prisma as never, {
+      userId: "u1",
+      passwordHash: "h-old",
+      label: "satellite:test",
+    });
+    expect(prisma.userStaffPasswordCredential.create).not.toHaveBeenCalled();
   });
 
   it("addStaffPasswordCredential skips duplicate hash", async () => {

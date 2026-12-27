@@ -1,4 +1,4 @@
-import { runWithSatelliteTenant } from '@era/satellite-kit';
+import { pushStaffPasswordHashToControlPlane, runWithSatelliteTenant } from '@era/satellite-kit';
 import { bakuDayBounds } from '@era/satellite-kit/time';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth/password';
@@ -50,7 +50,7 @@ export async function createUser(input: {
   }
 
   const passwordHash = await hashPassword(input.password);
-  return prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       organizationId,
       login: input.login,
@@ -63,6 +63,12 @@ export async function createUser(input: {
     },
     include: { role: true },
   });
+  await pushStaffPasswordHashToControlPlane({
+    prisma,
+    localUser: user,
+    label: 'satellite:industry_hotel_pms:admin-create',
+  });
+  return user;
 }
 
 export async function updateUser(
@@ -117,11 +123,19 @@ export async function updateUser(
     data.passwordHash = await hashPassword(input.password);
   }
 
-  return prisma.user.update({
+  const user = await prisma.user.update({
     where: { id },
     data,
     include: { role: true },
   });
+  if (data.passwordHash) {
+    await pushStaffPasswordHashToControlPlane({
+      prisma,
+      localUser: user,
+      label: 'satellite:industry_hotel_pms:admin-update',
+    });
+  }
+  return user;
 }
 
 export async function listUserLogins(opts: { q?: string; from?: string; to?: string; limit?: number } = {}) {

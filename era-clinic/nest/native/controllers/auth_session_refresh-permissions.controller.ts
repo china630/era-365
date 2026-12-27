@@ -6,7 +6,7 @@ import {
   withClinicStaff,
 } from "../../bridge";
 import {
-  setSatelliteStaffSessionCookiesWithLegacy,
+  setSatelliteStaffSessionCookiesForClient,
   signSatelliteSession,
 } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
@@ -50,10 +50,12 @@ export class AuthSessionRefreshPermissionsController {
       typeof httpReq.cookies?.era_clinic_refresh === "string"
         ? httpReq.cookies.era_clinic_refresh
         : token;
-    setSatelliteStaffSessionCookiesWithLegacy(httpRes, "industry_clinic", {
-      accessToken: token,
-      refreshToken: refreshTok,
-    });
+    setSatelliteStaffSessionCookiesForClient(
+      httpRes,
+      "industry_clinic",
+      { accessToken: token, refreshToken: refreshTok },
+      httpReq.headers,
+    );
     sendJson(httpRes, res.body, res.status); return;
   
         });

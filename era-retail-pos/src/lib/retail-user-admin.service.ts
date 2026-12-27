@@ -1,4 +1,4 @@
-import { hashPassword } from "@era/satellite-kit";
+import { hashPassword, pushStaffPasswordHashToControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 
 export async function listUsersForOrganization(organizationId: string) {
@@ -62,7 +62,7 @@ export async function createLocalUser(data: {
   roleId: string;
 }) {
   const passwordHash = await hashPassword(data.password);
-  return prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       organizationId: data.organizationId,
       login: data.login,
@@ -72,6 +72,12 @@ export async function createLocalUser(data: {
       status: "ACTIVE",
     },
   });
+  await pushStaffPasswordHashToControlPlane({
+    prisma,
+    localUser: user,
+    label: "satellite:industry_retail:admin-create",
+  });
+  return user;
 }
 
 export async function listUserLogins(input: {
