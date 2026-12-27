@@ -1197,6 +1197,8 @@
     "assignRole": "Role",
     "assign": "Assign",
     "assigned": "Role assigned",
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "At least 8 characters; not a short numeric PIN.",
     "groupScreens": "Screens",
     "groupCore": "Core / GL",
     "groupPayments": "Payments / cash",

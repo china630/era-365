@@ -3,12 +3,13 @@ import { assertAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS, resolveBankRoleCode } from "@/lib/auth/permissions";
 import { ensureSystemBankRoles } from "@/lib/auth/ensure-system-bank-roles";
 import { prisma } from "@/lib/prisma";
-import { assignOpsUserRole, findOpsRoleByCode, findOpsUserInOrg, listOpsUsers } from "@/lib/bank-ops.service";
+import { assignOpsOrganizationUserRole, findOpsRoleByCode, findOpsUserInOrg, listOpsUsers } from "@/lib/bank-ops.service";
 import { enterBankStaff, bankNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithBankTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 const patchSchema = z.object({
   userId: z.string().min(1),
   roleCode: z.string().trim().min(1).max(64),
+  password: z.string().min(8).max(128).optional(),
 });
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
@@ -98,7 +99,12 @@ export function register(http: { get: Function; post: Function; put: Function; p
     const user = await findOpsUserInOrg(body.userId, organizationId);
     if (!user) return sendJson(httpRes, { error: "User not found" }, 404);
 
-    const updated = await assignOpsUserRole(user.id, role.id);
+    const updated = await assignOpsOrganizationUserRole(
+      organizationId,
+      user.id,
+      role.id,
+      body.password,
+    );
 
     return sendJson(httpRes, {
       id: updated.id,

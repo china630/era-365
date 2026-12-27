@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
 } from "@era/satellite-kit";
@@ -24,6 +25,10 @@ export function jsonError(message: string, status: number) {
 }
 
 export function handleRouteError(err: unknown) {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) {
+    return NextResponse.json(staffCredential.body, { status: staffCredential.status });
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return NextResponse.json(
       { error: err.message, code: err.code, billingStatus: err.billingStatus },

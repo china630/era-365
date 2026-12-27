@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #231 review (`cdeaaf332`) — bank ops role assign gated; HTTP 400 + UI policy text; retail Nest audit fix; Finance login i18n; role-path inventory in PR. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`*.yaml`.
 2026-12-27: PR #231 review (`81e66f4ad`) — upsert DTO types; STAFF→MANAGER promotion password; Finance recent logins; COVERAGE closeout. AC-*-AUTH-UNIFIED 🟡. No gate/sell.
 2026-12-27: PR #231 review-2 (`470c68059`) — manager credential tier + Finance orgNo; COVERAGE closeout. AC-*-AUTH-UNIFIED 🟡. No gate/sell.
 2026-12-27: PR #231 review (`014a75d74`) — portal login, migrate abort, password policy; COVERAGE/IM sync. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.

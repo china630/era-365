@@ -1,3 +1,4 @@
+import { assignUserRoleWithStaffCredentialSync } from "@era/satellite-kit";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemBankRoles } from "@/lib/auth/ensure-system-bank-roles";
@@ -65,6 +66,54 @@ export function assignOpsUserRole(id: string, opsRoleId: string) {
   return prisma.opsUser.update({
     where: { id },
     data: { opsRoleId },
+    include: { opsRole: { select: { code: true, name: true } } },
+  });
+}
+
+export async function assignOpsOrganizationUserRole(
+  organizationId: string,
+  userId: string,
+  opsRoleId: string,
+  plainPassword?: string | null,
+) {
+  const user = await prisma.opsUser.findFirst({
+    where: { id: userId, organizationId },
+    include: { opsRole: { select: { id: true, code: true } } },
+  });
+  if (!user) {
+    throw Object.assign(new Error("User not found"), { status: 404 });
+  }
+  const role = await prisma.opsRole.findFirst({
+    where: { id: opsRoleId, organizationId },
+    select: { id: true, code: true },
+  });
+  if (!role) {
+    throw Object.assign(new Error("Role not found"), { status: 400 });
+  }
+  await assignUserRoleWithStaffCredentialSync({
+    organizationId,
+    user: {
+      id: user.id,
+      login: user.username,
+      controlPlaneUserId: user.controlPlaneUserId,
+      role: { id: user.opsRole.id, code: user.opsRole.code },
+    },
+    nextRole: { id: role.id, code: role.code },
+    plainPassword,
+    assignLocal: async (uid, rid, extra) => {
+      await prisma.opsUser.update({
+        where: { id: uid },
+        data: {
+          opsRoleId: rid,
+          ...(extra?.sessionVersion != null
+            ? { sessionVersion: extra.sessionVersion }
+            : {}),
+        },
+      });
+    },
+  });
+  return prisma.opsUser.findFirstOrThrow({
+    where: { id: userId },
     include: { opsRole: { select: { code: true, name: true } } },
   });
 }

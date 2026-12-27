@@ -1,5 +1,5 @@
 import { ZodError } from 'zod';
-import { IndustryModuleInactiveError } from '@era/satellite-kit';
+import { describeStaffCredentialRouteError, IndustryModuleInactiveError } from '@era/satellite-kit';
 import { isSatelliteBillingBlockedError } from '@era/satellite-kit/billing/gate';
 import { GuestMdmRequiredError } from '@/lib/guest-identity';
 import {
@@ -24,6 +24,8 @@ export function jsonError(message: string, status = 400) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return staffCredential;
   if (err instanceof Error) {
     const bridgeMeta = err as Error & { code?: unknown; status?: unknown };
     if (

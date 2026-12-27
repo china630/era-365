@@ -8,6 +8,7 @@ import { hasPermissionBypass } from "@/lib/auth/permission-check";
 import { normalizeRoleCode, roleAssignDenied } from "@/lib/auth/retail-role-admin";
 import { recordAudit } from "@/lib/satellite-audit";
 import { createLocalUser, findRoleByCode, findUserByLogin, findUserWithRole, listUsersForOrganization, patchOrganizationUser } from "@/lib/retail-user-admin.service";
+import { nestExpressAuditWebRequest } from "@era/satellite-kit";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const patchSchema = z.object({
@@ -96,7 +97,15 @@ export class AdminUsersController {
       ...(body.password ? { password: body.password } : {}),
     });
     if (!updated) return sendJson(httpRes, { error: "User not found" }, 404);
-    await recordAudit({ userId: session.sub, request: httpReq }, "User", user.id, "USER_UPDATE", {
+    await recordAudit(
+      {
+        userId: session.sub,
+        request: nestExpressAuditWebRequest((name) => nestHeader(httpReq, name)),
+      },
+      "User",
+      user.id,
+      "USER_UPDATE",
+      {
       before: user.role.code,
       after: role?.code ?? user.role.code,
       status: body.status ?? user.status,
@@ -144,7 +153,15 @@ export class AdminUsersController {
       password: body.password,
       roleId: role.id,
     });
-    await recordAudit({ userId: session.sub, request: httpReq }, "User", user.id, "USER_CREATE", {
+    await recordAudit(
+      {
+        userId: session.sub,
+        request: nestExpressAuditWebRequest((name) => nestHeader(httpReq, name)),
+      },
+      "User",
+      user.id,
+      "USER_CREATE",
+      {
       login: user.login,
       roleCode: role.code,
     });

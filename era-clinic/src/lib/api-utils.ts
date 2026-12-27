@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { ClinicJson } from "@/lib/clinic-json";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSession,
   type SatelliteStaffSessionPayload,
@@ -75,6 +76,8 @@ function clinicJsonFromHttpException(err: unknown): ClinicJson | null {
 }
 
 export function handleRouteError(err: unknown) {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return new ClinicJson(staffCredential.status, staffCredential.body);
   const fromHttp = clinicJsonFromHttpException(err);
   if (fromHttp) return fromHttp;
   if (isSatelliteBillingBlockedError(err)) {

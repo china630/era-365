@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
 } from "@era/satellite-kit";
@@ -26,6 +27,10 @@ export function jsonError(message: string, status: number) {
 }
 
 export function handleRouteError(err: unknown) {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) {
+    return NextResponse.json(staffCredential.body, { status: staffCredential.status });
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return NextResponse.json(
       { error: err.message, code: err.code, billingStatus: err.billingStatus },
@@ -54,13 +59,20 @@ export function handleRouteError(err: unknown) {
     return jsonError("Validation failed", 400);
   }
   if (err instanceof Error) {
+    const status =
+      "status" in err && typeof (err as { status?: number }).status === "number"
+        ? (err as { status: number }).status
+        : undefined;
     if (err.message === "Unauthorized") {
       return jsonError(err.message, 401);
     }
     if (err.message.startsWith("Forbidden")) {
       return jsonError(err.message, 403);
     }
-    return jsonError(err.message, 500);
+    if (status === 404 || status === 400) {
+      return jsonError(err.message, status);
+    }
+    return jsonError(err.message, status ?? 500);
   }
   return jsonError("Internal error", 500);
 }

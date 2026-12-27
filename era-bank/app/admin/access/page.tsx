@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   CatalogField,
+  Field,
   OPS_NAV_PROFILE_REFRESH_EVENT,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
   showSuccess,
+  isPromotionToManagerCredentialTier,
 } from "@era/satellite-kit/ui";
 import {
   ENTITY_ACCESS_MATRIX,
@@ -50,6 +52,17 @@ export default function BankAccessPage() {
   const [cloneFrom, setCloneFrom] = useState("BRANCH_MANAGER");
   const [assignUserId, setAssignUserId] = useState("");
   const [assignRoleCode, setAssignRoleCode] = useState("");
+  const [assignPromotionPassword, setAssignPromotionPassword] = useState("");
+
+  const assignFromRoleCode = users.find((u) => u.id === assignUserId)?.roleCode;
+  const promotionNeedsPassword = useMemo(
+    () => isPromotionToManagerCredentialTier(assignFromRoleCode, assignRoleCode),
+    [assignFromRoleCode, assignRoleCode],
+  );
+
+  useEffect(() => {
+    setAssignPromotionPassword("");
+  }, [assignUserId, assignRoleCode]);
 
   const selectedRole = roles.find((r) => r.code === selectedCode);
 
@@ -273,6 +286,10 @@ export default function BankAccessPage() {
 
   async function assignRole() {
     if (!assignUserId || !assignRoleCode) return;
+    if (promotionNeedsPassword && !assignPromotionPassword.trim()) {
+      showApiError({ error: t("managerPromotionPasswordRequired") }, tc("saveError"));
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/admin/users", {
@@ -281,6 +298,9 @@ export default function BankAccessPage() {
         body: JSON.stringify({
           userId: assignUserId,
           roleCode: assignRoleCode,
+          ...(assignPromotionPassword.trim()
+            ? { password: assignPromotionPassword.trim() }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -406,6 +426,18 @@ export default function BankAccessPage() {
                   onChange={(v) => setAssignRoleCode(String(v))}
                   options={roleOptions}
                 />
+                {promotionNeedsPassword ? (
+                  <Field
+                    label={t("managerPromotionPasswordRequired")}
+                    preset="shortText"
+                    type="password"
+                    value={assignPromotionPassword}
+                    onChange={(e) => setAssignPromotionPassword(e.target.value)}
+                    required
+                    disabled={busy}
+                    hint={t("managerPromotionPasswordHint")}
+                  />
+                ) : null}
                 <button
                   type="button"
                   className={PRIMARY_BUTTON_CLASS}

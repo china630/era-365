@@ -221,6 +221,7 @@
     "allStatuses": "All statuses",
     "editRole": "Role",
     "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "At least 8 characters; not a short numeric PIN.",
     "assigned": "User role updated",
     "assignError": "Could not assign role",
     "crossSystemBadge": "SSO",

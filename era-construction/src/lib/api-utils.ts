@@ -1,5 +1,6 @@
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
 } from "@era/satellite-kit";
@@ -22,6 +23,8 @@ export function jsonErrorBody(message: string): RouteErrorBody {
 
 /** Nest-safe error map (no NextResponse). */
 export function handleRouteError(err: unknown): RouteErrorResult {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return staffCredential;
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

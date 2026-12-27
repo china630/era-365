@@ -4,10 +4,17 @@ import {
 } from "../tenancy/resolve-orchestrator-url";
 import {
   isPromotionToManagerCredentialTier,
-  MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE,
+  STAFF_CREDENTIAL_CLASS,
   staffCredentialClassForRoleCode,
   type StaffCredentialClass,
 } from "./staff-credential-class";
+import {
+  assertManagerPromotionPlainPassword,
+  isComplexStaffPassword,
+  MANAGER_PASSWORD_WEAK_MESSAGE,
+  STAFF_CREDENTIAL_ERROR_CODE,
+  throwStaffCredentialValidationError,
+} from "./staff-credential-policy";
 import type { OrchestratorStaffAuthClientOptions } from "./orchestrator-staff-auth";
 
 export class StaffCredentialSyncError extends Error {
@@ -60,6 +67,12 @@ export async function upsertOrchestratorStaffAccount(input: {
   );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 400) {
+      throwStaffCredentialValidationError(
+        STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK,
+        text.trim() || MANAGER_PASSWORD_WEAK_MESSAGE,
+      );
+    }
     throw new StaffCredentialSyncError(
       text || `upsert-satellite-staff failed (${res.status})`,
     );
@@ -121,6 +134,12 @@ export async function setOrchestratorStaffPlainPassword(input: {
   );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 400) {
+      throwStaffCredentialValidationError(
+        STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK,
+        text.trim() || MANAGER_PASSWORD_WEAK_MESSAGE,
+      );
+    }
     throw new StaffCredentialSyncError(
       text || `set-staff-password failed (${res.status})`,
     );
@@ -146,12 +165,7 @@ export async function syncOrchestratorStaffTierOnRoleChange(input: {
   const plain = input.plainPassword?.trim() ?? "";
 
   if (isPromotionToManagerCredentialTier(input.previousRoleCode, input.nextRoleCode)) {
-    if (!plain) {
-      throw Object.assign(new Error(MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE), {
-        status: 400,
-        code: "MANAGER_PROMOTION_PASSWORD_REQUIRED",
-      });
-    }
+    assertManagerPromotionPlainPassword(plain);
     const { sessionVersion } = await setOrchestratorStaffPlainPassword({
       userId: input.platformUserId,
       plainPassword: plain,
@@ -162,6 +176,12 @@ export async function syncOrchestratorStaffTierOnRoleChange(input: {
   }
 
   if (plain) {
+    if (
+      credentialClass === STAFF_CREDENTIAL_CLASS.MANAGER &&
+      !isComplexStaffPassword(plain)
+    ) {
+      throwStaffCredentialValidationError(STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK);
+    }
     const { sessionVersion } = await setOrchestratorStaffPlainPassword({
       userId: input.platformUserId,
       plainPassword: plain,

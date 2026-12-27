@@ -252,6 +252,7 @@ export default function ClinicAdminUsersPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
             disabled={busy}
+            hint={t("managerPromotionPasswordHint")}
           />
         ) : null}
         <ModalFooter

@@ -246,6 +246,19 @@ export {
   type StaffCredentialClass,
 } from "./auth/staff-credential-class";
 export {
+  STAFF_CREDENTIAL_ERROR_CODE,
+  isComplexStaffPassword,
+  MANAGER_PASSWORD_WEAK_MESSAGE,
+  throwStaffCredentialValidationError,
+  assertManagerPromotionPlainPassword,
+} from "./auth/staff-credential-policy";
+export {
+  describeStaffCredentialRouteError,
+  withStaffCredentialRouteError,
+  type SatelliteRouteErrorResult,
+} from "./auth/staff-credential-route-error";
+export { nestExpressAuditWebRequest } from "./auth/nest-express-audit-request";
+export {
   revokeStaffSessionSid,
   isStaffSessionSidRevoked,
   clearStaffSessionRevocationsForTests,

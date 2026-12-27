@@ -160,9 +160,7 @@ function LoginFormInner() {
             orgNo={orgNo}
             onOrgNoChange={setOrgNo}
             hostBound={hostBound}
-            label={t("auth.organizationIdLabel", {
-              defaultValue: t("auth.orgNo", { defaultValue: "Organization code" }),
-            })}
+            label={t("auth.organizationIdLabel")}
             placeholder={t("auth.organizationIdPlaceholder", {
               defaultValue: "104221",
             })}

@@ -11,15 +11,21 @@ export type StaffUserForRoleCredentialSync = {
 };
 
 export function rethrowStaffCredentialSyncError(err: unknown): never {
-  const status =
-    err && typeof err === "object" && "status" in err
-      ? Number((err as { status: number }).status)
-      : err instanceof StaffCredentialSyncError
-        ? 502
-        : 502;
-  const message =
-    err instanceof Error ? err.message : "Control plane staff credential sync failed";
-  throw Object.assign(new Error(message), { status: Number.isFinite(status) ? status : 502 });
+  if (err instanceof Error) {
+    const record = err as Error & { status?: unknown; code?: unknown };
+    const status =
+      typeof record.status === "number" && Number.isFinite(record.status)
+        ? record.status
+        : err instanceof StaffCredentialSyncError
+          ? 502
+          : 502;
+    throw Object.assign(new Error(err.message), {
+      status,
+      ...(typeof record.code === "string" ? { code: record.code } : {}),
+      name: err.name,
+    });
+  }
+  throw Object.assign(new Error("Control plane staff credential sync failed"), { status: 502 });
 }
 
 /**
