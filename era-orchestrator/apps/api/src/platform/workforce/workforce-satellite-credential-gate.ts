@@ -4,7 +4,7 @@ import {
   isComplexStaffPassword,
   MANAGER_PROMOTION_PASSWORD_MESSAGE,
 } from "../../auth/staff-password-policy";
-import { staffCredentialClassForRoleCode } from "@era/satellite-kit/auth/staff-credential-class";
+import { staffCredentialClassForRoleCode } from "@era/satellite-kit";
 import type { AuthService } from "../../auth/auth.service";
 import type { PrismaService } from "../../prisma/prisma.service";
 import { normalizeNewSatelliteStaffPin } from "./workforce-staff-login";
