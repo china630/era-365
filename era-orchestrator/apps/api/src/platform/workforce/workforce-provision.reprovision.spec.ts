@@ -58,6 +58,13 @@ describe("WorkforceProvisionService.reprovision", () => {
     assertTerminateAllowed: jest.fn().mockResolvedValue(undefined),
   };
 
+  const authService = {
+    syncPlatformStaffFromEmployment: jest.fn().mockResolvedValue({
+      platformUserId: "00000000-0000-4000-8000-000000000010",
+      conflicts: [],
+    }),
+  };
+
   const svc = new WorkforceProvisionService(
     prisma as never,
     mdm as never,
@@ -70,6 +77,9 @@ describe("WorkforceProvisionService.reprovision", () => {
     satelliteEvents as never,
     subscriptionAccess as never,
     personnelOrders as never,
+    undefined,
+    undefined,
+    authService as never,
   );
 
   beforeEach(() => {

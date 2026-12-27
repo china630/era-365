@@ -220,7 +220,7 @@ function LoginFormInner() {
         if (!data.user) {
           throw new Error(t("auth.loginFailed"));
         }
-        rememberLoginEmail(email);
+        rememberLoginEmail(identifier);
         login(
           normalizeLoginUser(data.user),
           data.organizations ?? [],

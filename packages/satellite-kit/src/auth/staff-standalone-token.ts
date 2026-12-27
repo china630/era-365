@@ -5,9 +5,6 @@ export function wantsStaffLoginTokenInBody(
   headers: Headers | KitHeaderSource | undefined,
   body?: unknown,
 ): boolean {
-  if (body && typeof body === "object" && body !== null && "login" in body) {
-    return true;
-  }
   const get = (name: string): string | null => {
     if (!headers) return null;
     if (headers instanceof Headers) return headers.get(name);
@@ -17,8 +14,13 @@ export function wantsStaffLoginTokenInBody(
     return null;
   };
   const mode = get("sec-fetch-mode")?.toLowerCase();
-  if (mode === "navigate" || mode === "same-origin") return false;
   const ua = (get("user-agent") ?? "").toLowerCase();
+  const isBrowserStaffForm =
+    ua.includes("mozilla") || mode === "navigate" || mode === "same-origin";
+  if (isBrowserStaffForm && get("x-era-standalone-auth") !== "1") {
+    return false;
+  }
+  if (get("x-era-standalone-auth") === "1") return true;
   if (
     ua.includes("era-lab-connector") ||
     ua.includes("okhttp") ||
@@ -27,7 +29,9 @@ export function wantsStaffLoginTokenInBody(
   ) {
     return true;
   }
-  if (get("x-era-standalone-auth") === "1") return true;
+  if (body && typeof body === "object" && body !== null && "login" in body) {
+    return !isBrowserStaffForm;
+  }
   const accept = get("accept") ?? "";
   if (
     accept.includes("application/json") &&

@@ -48,6 +48,10 @@ describe("WorkforceProvisionService.terminate membership", () => {
     recordBinding: jest.fn(),
   };
 
+  const authService = {
+    syncPlatformStaffFromEmployment: jest.fn(),
+  };
+
   const svc = new WorkforceProvisionService(
     prisma as never,
     {} as never,
@@ -62,6 +66,7 @@ describe("WorkforceProvisionService.terminate membership", () => {
     personnelOrders as never,
     undefined,
     membershipAccess as never,
+    authService as never,
   );
 
   beforeEach(() => {

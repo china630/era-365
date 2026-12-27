@@ -1,79 +1,195 @@
 /**
- * Idempotent backfill: satellite User/OpsUser password hashes + login/phone → orchestrator User + aliases.
+ * Idempotent backfill: satellite staff password hashes + login/phone → orchestrator User + aliases.
  *
- * Usage (control-plane DB + one satellite DB URLs):
+ * Usage:
  *   npx tsx scripts/migrate-staff-credentials-from-satellites.ts --dry-run
  *   npx tsx scripts/migrate-staff-credentials-from-satellites.ts --apply
  *
  * Env:
  *   DATABASE_URL — orchestrator / control plane
- *   STAFF_MIGRATE_SATELLITE_DATABASE_URL — satellite ops DB (e.g. clinic, hotel)
- *   STAFF_MIGRATE_SATELLITE_KEY — INDUSTRY_SATELLITE_KEYS value (audit log only)
+ *   STAFF_MIGRATE_SATELLITE_DATABASE_URL — satellite ops DB
+ *   STAFF_MIGRATE_SATELLITE_KEY — e.g. industry_clinic (SQL profile + assignment filter)
  */
-import { PrismaClient, StaffLoginAliasKind } from "@era365/database";
+import "dotenv/config";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient, UserRole } from "@era365/database";
 import {
   buildStaffSyntheticEmail,
   normalizeStaffLoginAliasValue,
 } from "../apps/api/src/auth/staff-identifier.util";
+import {
+  resolveStaffMigrateSqlProfile,
+  type SatelliteStaffRow,
+} from "./lib/staff-migrate-satellite-sql";
 
-type SatelliteStaffRow = {
-  id: string;
-  organizationId: string;
-  login: string;
-  email: string | null;
-  phone: string | null;
-  passwordHash: string;
-  status: string;
-  controlPlaneUserId: string | null;
-};
-
-const dryRun = process.argv.includes("--dry-run") || !process.argv.includes("--apply");
+const dryRun =
+  process.argv.includes("--dry-run") || !process.argv.includes("--apply");
 const satDb = process.env.STAFF_MIGRATE_SATELLITE_DATABASE_URL?.trim();
 const satelliteKey = process.env.STAFF_MIGRATE_SATELLITE_KEY?.trim() ?? "unknown";
+const orchUrl = process.env.DATABASE_URL?.trim();
 
-if (!satDb) {
-  console.error("Set STAFF_MIGRATE_SATELLITE_DATABASE_URL");
+if (!satDb || !orchUrl) {
+  console.error("Set DATABASE_URL and STAFF_MIGRATE_SATELLITE_DATABASE_URL");
   process.exit(1);
 }
 
-const orch = new PrismaClient();
-const sat = new PrismaClient({ datasourceUrl: satDb });
+function createPrisma(url: string): PrismaClient {
+  const pool = new Pool({ connectionString: url });
+  return new PrismaClient({ adapter: new PrismaPg(pool as unknown as never) });
+}
+
+const orch = createPrisma(orchUrl);
+const sat = createPrisma(satDb);
+const profile = resolveStaffMigrateSqlProfile(satelliteKey);
 
 async function loadSatelliteUsers(): Promise<SatelliteStaffRow[]> {
-  const rows = await sat.$queryRawUnsafe<SatelliteStaffRow[]>(`
-    SELECT
-      id::text,
-      organization_id::text AS "organizationId",
-      login,
-      email,
-      phone,
-      password_hash AS "passwordHash",
-      status::text AS status,
-      control_plane_user_id::text AS "controlPlaneUserId"
-    FROM users
-    WHERE status = 'ACTIVE'
-      AND password_hash IS NOT NULL
-      AND password_hash <> 'sso:no-password'
-  `);
-  return rows;
+  return sat.$queryRawUnsafe<SatelliteStaffRow[]>(profile.loadActiveStaffSql);
+}
+
+async function writeBackControlPlaneUserId(
+  satelliteUserId: string,
+  platformUserId: string,
+): Promise<void> {
+  await sat.$executeRawUnsafe(
+    profile.writeBackControlPlaneUserIdSql,
+    platformUserId,
+    satelliteUserId,
+  );
+}
+
+async function ensureOrgMembership(
+  userId: string,
+  organizationId: string,
+  report: { conflicts: string[]; membershipsEnsured: number },
+): Promise<void> {
+  const orgId = organizationId.trim();
+  if (!orgId) {
+    report.conflicts.push(`membership skipped: empty organizationId for user ${userId}`);
+    return;
+  }
+  const org = await orch.organization.findUnique({
+    where: { id: orgId },
+    select: { id: true },
+  });
+  if (!org) {
+    report.conflicts.push(
+      `membership skipped: organization ${orgId} not found on control plane`,
+    );
+    return;
+  }
+  const existing = await orch.organizationMembership.findUnique({
+    where: {
+      userId_organizationId: { userId, organizationId },
+    },
+  });
+  if (existing && !existing.deletedAt) return;
+  if (!dryRun) {
+    if (existing?.deletedAt) {
+      console.warn(
+        `membership deactivated user=${userId} org=${organizationId} (not restored)`,
+      );
+      return;
+    }
+    await orch.organizationMembership.create({
+      data: {
+        userId,
+        organizationId: orgId,
+        role: UserRole.USER,
+        isHome: true,
+      },
+    });
+    report.membershipsEnsured += 1;
+  }
 }
 
 async function resolveOrchUserId(row: SatelliteStaffRow): Promise<string | null> {
   if (row.controlPlaneUserId) return row.controlPlaneUserId;
+
+  if (row.cpEmploymentId) {
+    const employment = await orch.workforceEmployment.findUnique({
+      where: { id: row.cpEmploymentId },
+      select: { platformUserId: true, organizationId: true },
+    });
+    if (employment?.platformUserId) {
+      if (employment.organizationId === row.organizationId) {
+        return employment.platformUserId;
+      }
+    }
+  }
+
   const assignment = await orch.workforceAssignment.findFirst({
     where: {
       organizationId: row.organizationId,
       satelliteUserId: row.id,
       status: "ACTIVE",
+      ...(satelliteKey !== "unknown"
+        ? { satelliteKey }
+        : {}),
     },
     select: { cpEmploymentId: true },
   });
-  if (!assignment?.cpEmploymentId) return null;
-  const employment = await orch.workforceEmployment.findUnique({
-    where: { id: assignment.cpEmploymentId },
-    select: { platformUserId: true },
-  });
-  return employment?.platformUserId ?? null;
+  if (assignment?.cpEmploymentId) {
+    const employment = await orch.workforceEmployment.findUnique({
+      where: { id: assignment.cpEmploymentId },
+      select: { platformUserId: true },
+    });
+    if (employment?.platformUserId) return employment.platformUserId;
+  }
+
+  const emailRaw = row.email?.trim().toLowerCase() ?? "";
+  if (emailRaw.includes("@")) {
+    const byEmail = await orch.user.findUnique({
+      where: { email: emailRaw },
+      select: { id: true },
+    });
+    if (byEmail) return byEmail.id;
+  }
+
+  return null;
+}
+
+async function upsertAliasesSafe(
+  userId: string,
+  row: SatelliteStaffRow,
+  report: { aliases: number; conflicts: string[] },
+): Promise<void> {
+  const specs = [
+    { kind: "LOGIN" as const, value: row.login },
+    ...(row.phone?.trim() ? [{ kind: "PHONE" as const, value: row.phone }] : []),
+  ];
+
+  for (const spec of specs) {
+    const normalizedValue = normalizeStaffLoginAliasValue(spec.kind, spec.value);
+    const clash = await orch.userStaffLoginAlias.findUnique({
+      where: {
+        organizationId_kind_normalizedValue: {
+          organizationId: row.organizationId,
+          kind: spec.kind,
+          normalizedValue,
+        },
+      },
+      select: { userId: true },
+    });
+    if (clash && clash.userId !== userId) {
+      report.conflicts.push(
+        `${spec.kind}:${normalizedValue} org=${row.organizationId} held by ${clash.userId}, wanted ${userId}`,
+      );
+      continue;
+    }
+    if (clash) continue;
+    if (!dryRun) {
+      await orch.userStaffLoginAlias.create({
+        data: {
+          userId,
+          organizationId: row.organizationId,
+          kind: spec.kind,
+          normalizedValue,
+        },
+      });
+    }
+    report.aliases += 1;
+  }
 }
 
 async function main() {
@@ -84,7 +200,9 @@ async function main() {
     scanned: rows.length,
     linked: 0,
     createdUsers: 0,
-    updatedPassword: 0,
+    membershipsEnsured: 0,
+    writeBackSatellite: 0,
+    passwordConflicts: 0,
     aliases: 0,
     skippedInactive: 0,
     skippedNoLink: 0,
@@ -96,6 +214,7 @@ async function main() {
       report.skippedInactive += 1;
       continue;
     }
+
     let userId = await resolveOrchUserId(row);
     const emailRaw = row.email?.trim().toLowerCase() ?? "";
     const email =
@@ -107,10 +226,7 @@ async function main() {
           });
 
     if (!userId) {
-      const byEmail = await orch.user.findUnique({ where: { email }, select: { id: true } });
-      if (byEmail) {
-        userId = byEmail.id;
-      } else if (!dryRun) {
+      if (!dryRun) {
         const created = await orch.user.create({
           data: {
             email,
@@ -119,15 +235,19 @@ async function main() {
           select: { id: true },
         });
         userId = created.id;
+        await ensureOrgMembership(userId, row.organizationId, report);
         report.createdUsers += 1;
       } else {
+        userId = "__dry_run_new__";
         report.createdUsers += 1;
-        userId = "dry-run-new-user";
+        report.membershipsEnsured += 1;
       }
     }
 
-    if (userId === "dry-run-new-user") {
+    if (userId === "__dry_run_new__") {
       report.linked += 1;
+      await upsertAliasesSafe(userId, row, report);
+      if (!row.controlPlaneUserId) report.writeBackSatellite += 1;
       continue;
     }
 
@@ -141,58 +261,28 @@ async function main() {
       continue;
     }
 
-    if (existing.passwordHash !== row.passwordHash && !dryRun) {
-      await orch.user.update({
-        where: { id: userId },
-        data: { passwordHash: row.passwordHash },
-      });
-      report.updatedPassword += 1;
-    } else if (existing.passwordHash !== row.passwordHash) {
-      report.updatedPassword += 1;
-    }
-
-    const aliasSpecs = [
-      { kind: StaffLoginAliasKind.LOGIN, value: row.login },
-      ...(row.phone?.trim() ? [{ kind: StaffLoginAliasKind.PHONE, value: row.phone }] : []),
-    ] as const;
-
-    for (const spec of aliasSpecs) {
-      const normalizedValue = normalizeStaffLoginAliasValue(spec.kind, spec.value);
-      const clash = await orch.userStaffLoginAlias.findUnique({
-        where: {
-          organizationId_kind_normalizedValue: {
-            organizationId: row.organizationId,
-            kind: spec.kind,
-            normalizedValue,
-          },
-        },
-        select: { userId: true },
-      });
-      if (clash && clash.userId !== userId) {
-        report.conflicts.push(
-          `${spec.kind}:${normalizedValue} org=${row.organizationId} held by ${clash.userId}, wanted ${userId}`,
-        );
-        continue;
-      }
+    if (!existing.passwordHash?.trim()) {
       if (!dryRun) {
-        await orch.userStaffLoginAlias.upsert({
-          where: {
-            organizationId_kind_normalizedValue: {
-              organizationId: row.organizationId,
-              kind: spec.kind,
-              normalizedValue,
-            },
-          },
-          create: {
-            userId,
-            organizationId: row.organizationId,
-            kind: spec.kind,
-            normalizedValue,
-          },
-          update: { userId },
+        await orch.user.update({
+          where: { id: userId },
+          data: { passwordHash: row.passwordHash },
         });
       }
-      report.aliases += 1;
+    } else if (existing.passwordHash !== row.passwordHash) {
+      report.passwordConflicts += 1;
+      report.conflicts.push(
+        `password:user=${userId} satellite=${row.id} hash differs (orch preserved)`,
+      );
+    }
+
+    await ensureOrgMembership(userId, row.organizationId, report);
+    await upsertAliasesSafe(userId, row, report);
+
+    if (!row.controlPlaneUserId) {
+      if (!dryRun) {
+        await writeBackControlPlaneUserId(row.id, userId);
+      }
+      report.writeBackSatellite += 1;
     }
   }
 

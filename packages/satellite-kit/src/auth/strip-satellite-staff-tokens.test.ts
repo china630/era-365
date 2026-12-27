@@ -19,9 +19,21 @@ describe("stripSatelliteStaffTokensFromBody", () => {
 });
 
 describe("wantsStaffLoginTokenInBody", () => {
-  it("returns true for legacy login body shape", () => {
+  it("returns false for browser login body with login field (clinic web)", () => {
+    const h = new Headers({
+      "sec-fetch-mode": "cors",
+      "user-agent": "Mozilla/5.0",
+    });
     assert.equal(
-      wantsStaffLoginTokenInBody(undefined, { login: "nurse1", password: "x" }),
+      wantsStaffLoginTokenInBody(h, { login: "reception1", password: "x" }),
+      false,
+    );
+  });
+
+  it("returns true for nurse body when standalone header is set", () => {
+    const h = new Headers({ "x-era-standalone-auth": "1" });
+    assert.equal(
+      wantsStaffLoginTokenInBody(h, { login: "nurse1", password: "x" }),
       true,
     );
   });

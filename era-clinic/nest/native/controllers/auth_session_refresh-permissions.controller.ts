@@ -5,7 +5,10 @@ import {
   sendJson,
   withClinicStaff,
 } from "../../bridge";
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import {
+  setSatelliteStaffSessionCookiesWithLegacy,
+  signSatelliteSession,
+} from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 
 
@@ -43,11 +46,13 @@ export class AuthSessionRefreshPermissionsController {
     });
 
     const res = jsonOk({ ok: true, permissions });
-    httpRes.cookie(authCookieName(), token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8 * 1000,
+    const refreshTok =
+      typeof httpReq.cookies?.era_clinic_refresh === "string"
+        ? httpReq.cookies.era_clinic_refresh
+        : token;
+    setSatelliteStaffSessionCookiesWithLegacy(httpRes, "industry_clinic", {
+      accessToken: token,
+      refreshToken: refreshTok,
     });
     sendJson(httpRes, res.body, res.status); return;
   

@@ -219,6 +219,7 @@ export {
 } from "./auth/satellite-staff-refresh";
 export {
   setSatelliteStaffSessionCookies,
+  setSatelliteStaffSessionCookiesWithLegacy,
   clearSatelliteStaffSessionCookies,
 } from "./auth/satellite-staff-express-cookies";
 export {

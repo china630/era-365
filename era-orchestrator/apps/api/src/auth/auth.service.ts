@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -33,6 +34,9 @@ import {
 import {
   normalizeStaffLoginAliasValue,
   resolveStaffIdentifierKind,
+  staffAliasKindsToTry,
+  buildStaffSyntheticEmail,
+  isStaffSyntheticEmail,
 } from "./staff-identifier.util";
 import { verifyStaffPasswordHash } from "./staff-password.util";
 
@@ -474,26 +478,34 @@ export class AuthService {
     }
     const orgId = organizationId?.trim();
     if (!orgId) return null;
-    const alias = await this.prisma.userStaffLoginAlias.findUnique({
-      where: {
-        organizationId_kind_normalizedValue: {
-          organizationId: orgId,
-          kind,
-          normalizedValue: normalizeStaffLoginAliasValue(kind, raw),
+    const kindsToTry =
+      staffAliasKindsToTry(raw).length > 0
+        ? staffAliasKindsToTry(raw)
+        : [kind as StaffLoginAliasKind];
+    for (const aliasKind of kindsToTry as StaffLoginAliasKind[]) {
+      const alias = await this.prisma.userStaffLoginAlias.findUnique({
+        where: {
+          organizationId_kind_normalizedValue: {
+            organizationId: orgId,
+            kind: aliasKind,
+            normalizedValue: normalizeStaffLoginAliasValue(aliasKind, raw),
+          },
         },
-      },
-      select: { user: { select } },
-    });
-    return alias?.user ?? null;
+        select: { user: { select } },
+      });
+      if (alias?.user) return alias.user;
+    }
+    return null;
   }
 
-  /** Upsert org-scoped login/phone aliases (idempotent provision / migration). */
+  /** Upsert org-scoped login/phone aliases; never steal an alias from another user. */
   async upsertStaffLoginAliases(input: {
     userId: string;
     organizationId: string;
     login?: string | null;
     phone?: string | null;
-  }): Promise<void> {
+  }): Promise<{ conflicts: string[] }> {
+    const conflicts: string[] = [];
     const rows: Array<{ kind: StaffLoginAliasKind; value: string }> = [];
     const login = input.login?.trim();
     const phone = input.phone?.trim();
@@ -501,7 +513,7 @@ export class AuthService {
     if (phone) rows.push({ kind: StaffLoginAliasKind.PHONE, value: phone });
     for (const row of rows) {
       const normalizedValue = normalizeStaffLoginAliasValue(row.kind, row.value);
-      await this.prisma.userStaffLoginAlias.upsert({
+      const clash = await this.prisma.userStaffLoginAlias.findUnique({
         where: {
           organizationId_kind_normalizedValue: {
             organizationId: input.organizationId,
@@ -509,15 +521,121 @@ export class AuthService {
             normalizedValue,
           },
         },
-        create: {
+        select: { userId: true },
+      });
+      if (clash && clash.userId !== input.userId) {
+        conflicts.push(
+          `${row.kind}:${normalizedValue} org=${input.organizationId} held by ${clash.userId}`,
+        );
+        continue;
+      }
+      if (clash) continue;
+      await this.prisma.userStaffLoginAlias.create({
+        data: {
           userId: input.userId,
           organizationId: input.organizationId,
           kind: row.kind,
           normalizedValue,
         },
-        update: { userId: input.userId },
       });
     }
+    return { conflicts };
+  }
+
+  /**
+   * Ensure orchestrator user + membership + aliases for a workforce employment (hire / reprovision).
+   */
+  async syncPlatformStaffFromEmployment(input: {
+    employmentId: string;
+    organizationId: string;
+    login: string;
+    phone?: string | null;
+    pinHash: string | null;
+  }): Promise<{ platformUserId: string; conflicts: string[] }> {
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { id: input.employmentId, organizationId: input.organizationId },
+      select: { platformUserId: true, status: true },
+    });
+    if (!employment || employment.status !== "ACTIVE") {
+      throw new BadRequestException("Employment not active");
+    }
+
+    let userId = employment.platformUserId;
+    const conflicts: string[] = [];
+    const syntheticEmail = buildStaffSyntheticEmail({
+      login: input.login,
+      organizationId: input.organizationId,
+    });
+
+    if (!userId) {
+      const created = await this.prisma.user.create({
+        data: {
+          email: syntheticEmail,
+          passwordHash: input.pinHash ?? "",
+        },
+        select: { id: true },
+      });
+      userId = created.id;
+      await this.prisma.workforceEmployment.update({
+        where: { id: input.employmentId },
+        data: { platformUserId: userId },
+      });
+      const membership = await this.prisma.organizationMembership.findUnique({
+        where: {
+          userId_organizationId: {
+            userId,
+            organizationId: input.organizationId,
+          },
+        },
+      });
+      if (!membership) {
+        await this.prisma.organizationMembership.create({
+          data: {
+            userId,
+            organizationId: input.organizationId,
+            role: UserRole.USER,
+            isHome: true,
+          },
+        });
+      }
+    } else if (input.pinHash) {
+      const existing = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { passwordHash: true },
+      });
+      if (!existing?.passwordHash?.trim()) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { passwordHash: input.pinHash },
+        });
+      } else if (existing.passwordHash !== input.pinHash) {
+        conflicts.push(
+          `password:orch user ${userId} differs from employment pinHash (not overwritten)`,
+        );
+      }
+      const userRow = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true },
+      });
+      if (
+        userRow &&
+        (!userRow.email?.trim() || isStaffSyntheticEmail(userRow.email))
+      ) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { email: syntheticEmail },
+        });
+      }
+    }
+
+    const aliasResult = await this.upsertStaffLoginAliases({
+      userId,
+      organizationId: input.organizationId,
+      login: input.login,
+      phone: input.phone,
+    });
+    conflicts.push(...aliasResult.conflicts);
+    return { platformUserId: userId, conflicts };
   }
 
   private resolveLoginMembership<

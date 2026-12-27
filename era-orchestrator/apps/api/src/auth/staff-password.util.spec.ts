@@ -12,4 +12,5 @@ describe("verifyStaffPasswordHash", () => {
   it("rejects sso sentinel", async () => {
     await expect(verifyStaffPasswordHash("x", "sso:no-password")).resolves.toBe(false);
   });
+
 });

@@ -19,9 +19,12 @@ npx tsx scripts/migrate-staff-credentials-from-satellites.ts --apply
 
 ## Rules
 
-- **Idempotent:** re-run safe; only fills empty orchestrator passwords or missing aliases; reports conflicts instead of reassigning another user's alias.
+- **Idempotent:** re-run safe; only fills **empty** orchestrator `password_hash`; existing orch credentials are **never overwritten** — mismatches are listed as `passwordConflicts`.
+- **Aliases:** missing login/phone aliases are created; an alias already held by another user is reported, not reassigned.
 - **Inactive staff:** satellite `status != ACTIVE` skipped; no new access granted.
-- **No employment link:** uses `control_plane_user_id`, else `workforce_assignments.satellite_user_id` → `workforce_employments.platform_user_id`, else creates a user with synthetic `@staff.era365.internal` email when no mailbox exists.
+- **Link order:** `control_plane_user_id` → satellite `cp_employment_id` → `workforce_assignments` (filtered by `STAFF_MIGRATE_SATELLITE_KEY`) → real email match → create synthetic `@staff.era365.internal` user + org membership.
+- **Write-back:** when the satellite row had no `control_plane_user_id`, `--apply` sets it to the resolved orchestrator user id.
+- **SQL profiles:** Prisma `"User"` (most industry DBs), `users` snake_case (F&B), `"OpsUser"`/`username` (bank).
 - **Administrators without email:** synthetic email preserves login; real email remains optional until an admin sets one in orchestrator settings.
 
 ## Post-apply

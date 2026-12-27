@@ -38,6 +38,7 @@ import { WorkforceRosterCache } from "./workforce-roster-cache";
 import { WorkforceScopeService } from "./workforce-scope.service";
 import { WorkforceSeatService } from "./workforce-seat.service";
 import { MembershipAccessService } from "../../organization/membership-access.service";
+import { AuthService } from "../../auth/auth.service";
 import { filterEntitledSatellites, shouldAllocateNewSeat } from "./workforce-satellite-keys";
 import {
   assertSatelliteLoginAvailable,
@@ -95,6 +96,7 @@ export class WorkforceProvisionService {
     @Optional()
     @Inject(forwardRef(() => MembershipAccessService))
     private readonly membershipAccess?: MembershipAccessService,
+    private readonly authService: AuthService,
   ) {}
 
   async hire(
@@ -252,6 +254,23 @@ export class WorkforceProvisionService {
         satelliteStaffPin: null as string | null,
       };
     });
+
+    if (employment.satelliteStaffLogin && employment.satelliteStaffPinHash) {
+      const sync = await this.authService.syncPlatformStaffFromEmployment({
+        employmentId: employment.id,
+        organizationId,
+        login: employment.satelliteStaffLogin,
+        phone: null,
+        pinHash: employment.satelliteStaffPinHash,
+      });
+      if (sync.conflicts.length > 0) {
+        this.logger.warn(
+          `staff credential sync conflicts employment=${employment.id}: ${sync.conflicts.join("; ")}`,
+        );
+      }
+      (employment as { platformUserId?: string | null }).platformUserId =
+        sync.platformUserId;
+    }
 
     const bindings = [];
     for (const satelliteKey of entitledKeys) {
@@ -579,6 +598,20 @@ export class WorkforceProvisionService {
         employment.satelliteStaffPin = null;
       }
       cpSaved = true;
+      if (employment.satelliteStaffLogin && freshPinHash) {
+        const sync = await this.authService.syncPlatformStaffFromEmployment({
+          employmentId: employment.id,
+          organizationId,
+          login: employment.satelliteStaffLogin,
+          phone: null,
+          pinHash: freshPinHash,
+        });
+        if (sync.conflicts.length > 0) {
+          this.logger.warn(
+            `staff credential sync conflicts employment=${employmentId}: ${sync.conflicts.join("; ")}`,
+          );
+        }
+      }
     }
 
     const link = await this.scope.resolveScopeForCommercialOrg(organizationId);

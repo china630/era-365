@@ -1,5 +1,6 @@
 import type { StaffSessionServiceKey } from "@era/contracts";
 import type { ExpressCookieResponse } from "./express-cookie-response";
+import { authCookieName } from "./session";
 import {
   satelliteStaffAccessCookieName,
   satelliteStaffAccessCookieOptions,
@@ -43,4 +44,19 @@ export function clearSatelliteStaffSessionCookies(
   const cleared = expressCookieOpts(satelliteStaffClearCookieOptions(service));
   res.clearCookie(satelliteStaffAccessCookieName(service), cleared);
   res.clearCookie(satelliteStaffRefreshCookieName(service), cleared);
+}
+
+/** Unified cookie names plus legacy `AUTH_COOKIE_NAME` / `era_session` for installed clients. */
+export function setSatelliteStaffSessionCookiesWithLegacy(
+  res: ExpressCookieResponse,
+  service: StaffSessionServiceKey,
+  tokens: { accessToken: string; refreshToken: string },
+): void {
+  setSatelliteStaffSessionCookies(res, service, tokens);
+  const legacy = authCookieName();
+  const unified = satelliteStaffAccessCookieName(service);
+  if (legacy !== unified) {
+    const opts = expressCookieOpts(satelliteStaffAccessCookieOptions(service));
+    res.cookie(legacy, tokens.accessToken, opts);
+  }
 }

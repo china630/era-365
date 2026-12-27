@@ -121,7 +121,13 @@ export function getBearerOrCookieToken(
       const name = part.slice(0, eq);
       if (!names.includes(name)) continue;
       const val = part.slice(eq + 1);
-      if (val) return decodeURIComponent(val);
+      if (val) {
+        try {
+          return decodeURIComponent(val);
+        } catch {
+          return val;
+        }
+      }
     }
   }
   return undefined;

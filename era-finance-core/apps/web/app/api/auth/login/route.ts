@@ -50,15 +50,20 @@ function applyLoginCookies(
 }
 
 export async function POST(req: NextRequest) {
-  let body: { email?: string; password?: string; organizationId?: string };
+  let body: {
+    email?: string;
+    identifier?: string;
+    password?: string;
+    organizationId?: string;
+  };
   try {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
-  const email = body.email?.trim() ?? "";
+  const identifier = (body.identifier ?? body.email ?? "").trim();
   const password = body.password ?? "";
-  if (!email || !password) {
+  if (!identifier || !password) {
     return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
   }
 
@@ -66,7 +71,8 @@ export async function POST(req: NextRequest) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email,
+      identifier,
+      ...(body.email?.trim() ? { email: body.email.trim() } : {}),
       password,
       organizationId: body.organizationId,
     }),
