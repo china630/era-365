@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 review `81e66f4ad`):** Optional `plainPassword` on S2S upsert; **STAFF→MANAGER** promotion rejected without complex password (orch + SatAdmin forms); Finance recent-login datalist. Negatives: `staff-password-policy.spec`, `sync-orchestrator-staff-tier.test`, hotel `user-password-cp-sync`. AC-* **🟡**; gate/sell unchanged.
+
 **Closeout (2026-12-27 PR #231 review-2):** `users.staff_credential_class` + S2S `staffCredentialClass` (manager tier vs portal `USER`); Finance `/login` + API `orgNo`; kit `staffCredentialClassForRoleCode`. AC-* **🟡**; gate/sell unchanged.
 
 **Closeout (2026-12-27 PR #231 CI `56bb3c4f5`):** clinic/retail `staff-provision.spec` expects `sso:no-password` + CP upsert. **No** COVERAGE/AC/gate change. `era-readiness-matrix` N/A.
