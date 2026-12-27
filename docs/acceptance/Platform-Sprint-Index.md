@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #231 review (`014a75d74`) — portal login, migrate abort, password policy; COVERAGE/IM sync. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
 2026-12-27: PR #231 brief (`8fda8116e`) — platform single staff password SoR; import labels; device logout `jti`; COVERAGE/Industry IM/PRM sync. AC-*-AUTH-UNIFIED stay 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
 2026-12-26: Unified auth **PR5** / PR #230 (`9f455e3b7`) — eleven-shell staff support BFF (cookieSession, per-satellite key, live session); CP-SUPPORT-01 API deepen; `support-bff-staff-regression` + `e2e/unified-auth/support-session.spec.mjs`. AC-CP-SUPPORT stays 🟡 out of BE rollup. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
 2026-12-26: PR #226 audit — cross-tenant episodic close fix, `presidio_names` Unicode hardening, embedder 384; jest guardrails 137 / support 38. AC-CP-SUPPORT / AC-PLAT-AI-GUARD / AC-PLAT-AI-MEMORY stay 🟡 out of BE rollup. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
