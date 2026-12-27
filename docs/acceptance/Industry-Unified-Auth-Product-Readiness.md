@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 HEAD `b9ffc4701` Acceptance checklist):** Orch gate → shared kit `staff-credential-class` (no auth-rule drift); COVERAGE orch/shared notes; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 HEAD `13ed0d1b6` Acceptance checklist):** Re-ran steps 1–6; COVERAGE actor rows + IM **🟡** current since `d0a621012`; CI-only commits — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 `df8c917df`):** `STAFF_PROVISIONED` manager promotion gated at workforce fan-out + six `staff-provision.ts` satellites; clinic credential **`code`** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
