@@ -18,15 +18,12 @@ const orchDir = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const orgId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 function runMigrate(env, args) {
-  return spawnSync(
-    "npx",
-    ["tsx", "scripts/migrate-staff-credentials-from-satellites.ts", ...args],
-    {
-      cwd: orchDir,
-      env: { ...process.env, ...env },
-      encoding: "utf8",
-    },
-  );
+  const bundle = resolve(orchDir, "scripts/dist/migrate-staff-credentials-from-satellites.cjs");
+  return spawnSync(process.execPath, [bundle, ...args], {
+    cwd: orchDir,
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+  });
 }
 
 function withSchema(url, schema) {
@@ -68,8 +65,18 @@ describe("staff-migrate cutover integration", { skip: !enabled || !baseUrl }, ()
     `);
 
     await pool.query(
+      `DELETE FROM user_staff_satellite_imports WHERE label LIKE 'satellite:industry_clinic:%'`,
+    );
+    await pool.query(
       `DELETE FROM user_staff_login_aliases WHERE organization_id = $1`,
       [orgId],
+    );
+    await pool.query(
+      `DELETE FROM users WHERE email LIKE '%staff.era365.internal' AND id NOT IN ($1, $2)`,
+      [
+        "74f4397c-21e3-43ad-bb9f-74cc7b0faa6d",
+        "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      ],
     );
     await pool.query(
       `DELETE FROM user_staff_satellite_imports WHERE user_id IN (
@@ -143,8 +150,7 @@ describe("staff-migrate cutover integration", { skip: !enabled || !baseUrl }, ()
       STAFF_MIGRATE_SATELLITE_DATABASE_URL: satUrl,
       STAFF_MIGRATE_SATELLITE_KEY: "industry_clinic",
       STAFF_MIGRATE_CONFLICT_RESOLUTION:
-        "keep-orch-password:satellite:industry_clinic:fb_mgr," +
-        "keep-orch-password:orch:74f4397c-21e3-43ad-bb9f-74cc7b0faa6d",
+        "keep-orch-password:satellite:industry_clinic:fb_mgr:74f4397c-21e3-43ad-bb9f-74cc7b0faa6d",
     };
     const dry = runMigrate(env, ["--dry-run"]);
     assert.equal(dry.status, 0, dry.stderr || dry.stdout);

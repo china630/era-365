@@ -1,5 +1,7 @@
 node_modules/
 dist/
+scripts/dist/
+scripts/staff-migrate-baked/
 **/.next/
 .env
 .env.local

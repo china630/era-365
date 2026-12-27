@@ -1,14 +1,27 @@
 import type { PrismaClient, StaffCredentialClass } from "@era365/database";
 import { staffCredentialClassForRoleCode } from "../../../packages/satellite-kit/src/auth/staff-credential-class.ts";
+import { hasStaffSatelliteImportLabel } from "./staff-migrate-import-label.ts";
 
 export async function ensureStaffCredentialClassFromSatelliteRole(
-  orch: Pick<PrismaClient, "user">,
+  orch: Pick<PrismaClient, "user" | "userStaffSatelliteImport">,
   input: {
     userId: string;
+    satelliteKey: string;
+    satelliteUserId: string;
     satelliteRoleCode: string | null | undefined;
     dryRun: boolean;
   },
 ): Promise<void> {
+  if (
+    await hasStaffSatelliteImportLabel(orch, {
+      userId: input.userId,
+      satelliteKey: input.satelliteKey,
+      satelliteUserId: input.satelliteUserId,
+    })
+  ) {
+    return;
+  }
+
   const desired: StaffCredentialClass = staffCredentialClassForRoleCode(
     input.satelliteRoleCode,
   );

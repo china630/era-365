@@ -73,12 +73,13 @@ describe("transferSatellitePasswordToOrchestrator", () => {
       satelliteKey: "industry_fnb_pos",
       dryRun: false,
       conflictResolution: {
-        keepOrchestratorPasswordSatellite: new Set([
-          "industry_fnb_pos:cmummvsed0005sf6oyrn6kslk",
-        ]),
-        keepOrchestratorPasswordOrchUser: new Set([
-          "74f4397c-21e3-43ad-bb9f-74cc7b0faa6d",
-        ]),
+        keepOrchestratorPasswordTriples: [
+          {
+            satelliteKey: "industry_fnb_pos",
+            satelliteUserId: "cmummvsed0005sf6oyrn6kslk",
+            orchestratorUserId: "74f4397c-21e3-43ad-bb9f-74cc7b0faa6d",
+          },
+        ],
       },
     });
     assert.equal(out.passwordConflicts, 0);

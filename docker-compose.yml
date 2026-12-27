@@ -138,6 +138,16 @@ services:
       ERA_IN_DOCKER: "1"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${ORCHESTRATOR_DB:-era_orchestrator}?schema=public
       MDM_DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${MDM_DB:-era_mdm}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_HOTEL_PMS: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${HOTEL_DB:-era_hotel_pms}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_FNB_POS: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${FNB_POS_DB:-era_fnb_pos}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_CLINIC: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CLINIC_DB:-era_clinic}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_RETAIL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${RETAIL_POS_DB:-era_retail_pos}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_LOGISTICS: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${LOGISTICS_DB:-era_logistics}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_CONSTRUCTION: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CONSTRUCTION_DB:-era_construction}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_CRM: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CRM_DB:-era_crm}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_AUTO_SERVICE: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${AUTO_SERVICE_DB:-era_auto_service}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_WHOLESALE: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${WHOLESALE_DB:-era_wholesale}?schema=public
+      STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_BANKING: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_SATELLITE_DB:-era_bank}?schema=public
       REDIS_URL: ${ORCHESTRATOR_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       API_PORT: "4000"
       WEB_PORT: "3000"

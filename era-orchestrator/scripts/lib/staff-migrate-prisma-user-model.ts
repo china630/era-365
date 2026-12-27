@@ -1,5 +1,34 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
+function resolveLibDir(): string {
+  const entry = process.argv[1];
+  if (entry) {
+    const base = dirname(entry);
+    if (/[/\\]dist[/\\]?$/.test(base)) {
+      return resolve(base, "../lib");
+    }
+    if (/[/\\]__tests__[/\\]?$/.test(base)) {
+      return resolve(base, "../lib");
+    }
+    if (/[/\\]scripts[/\\]?$/.test(base)) {
+      return resolve(base, "lib");
+    }
+  }
+  return resolve(process.cwd(), "scripts/lib");
+}
+
+const LIB_DIR = resolveLibDir();
+
+function resolveBakedSchemasPath(): string {
+  const fromEnv = process.env.STAFF_MIGRATE_BAKED_SCHEMAS?.trim();
+  if (fromEnv) return fromEnv;
+  const entry = process.argv[1];
+  if (entry) {
+    return resolve(dirname(entry), "../staff-migrate-baked/schemas.json");
+  }
+  return resolve(LIB_DIR, "../staff-migrate-baked/schemas.json");
+}
 
 export type StaffMigrateRoleColumns = {
   tableSql: string;
@@ -23,7 +52,17 @@ export type StaffMigrateUserColumns = {
   loginAlias: "login" | "username";
 };
 
-const REPO_ROOT = resolve(import.meta.dirname, "../../..");
+const REPO_ROOT = resolve(LIB_DIR, "../../..");
+
+function loadBakedSchemaText(satelliteKey: string): string | null {
+  const bakedPath = resolveBakedSchemasPath();
+  if (!existsSync(bakedPath)) return null;
+  const manifest = JSON.parse(
+    readFileSync(bakedPath, "utf8"),
+  ) as Record<string, string>;
+  const text = manifest[satelliteKey.trim()];
+  return text?.trim() ? text : null;
+}
 
 /** Satellite key → Prisma schema path (from repo root). */
 export const STAFF_MIGRATE_SCHEMA_BY_SATELLITE: Record<string, string> = {
@@ -148,7 +187,12 @@ export function parseStaffUserModelFromSchema(schemaText: string): StaffMigrateU
 }
 
 export function loadStaffMigrateUserColumns(satelliteKey: string): StaffMigrateUserColumns {
-  const rel = STAFF_MIGRATE_SCHEMA_BY_SATELLITE[satelliteKey.trim()];
+  const key = satelliteKey.trim();
+  const baked = loadBakedSchemaText(key);
+  if (baked) {
+    return parseStaffUserModelFromSchema(baked);
+  }
+  const rel = STAFF_MIGRATE_SCHEMA_BY_SATELLITE[key];
   if (!rel) {
     throw new Error(`No Prisma schema mapped for satellite key ${satelliteKey}`);
   }
@@ -158,7 +202,10 @@ export function loadStaffMigrateUserColumns(satelliteKey: string): StaffMigrateU
 }
 
 export function loadStaffMigrateSchemaText(satelliteKey: string): string {
-  const rel = STAFF_MIGRATE_SCHEMA_BY_SATELLITE[satelliteKey.trim()];
+  const key = satelliteKey.trim();
+  const baked = loadBakedSchemaText(key);
+  if (baked) return baked;
+  const rel = STAFF_MIGRATE_SCHEMA_BY_SATELLITE[key];
   if (!rel) {
     throw new Error(`No Prisma schema mapped for satellite key ${satelliteKey}`);
   }
