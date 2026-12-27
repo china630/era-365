@@ -43,7 +43,7 @@ describe("@era/contracts staff session", () => {
   it("accepts verify-credentials identifier login", () => {
     const req = verifyStaffCredentialsRequestSchema.parse({
       identifier: "reception",
-      password: "1234",
+      password: "fixture-password",
       organizationId: "00000000-0000-4000-8000-000000000002",
     });
     expect(req.identifier).toBe("reception");
