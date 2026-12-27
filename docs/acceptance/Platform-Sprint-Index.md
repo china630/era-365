@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #231 HEAD `23bb0c39b` — Acceptance checklist + CI 23/23 PASS; no gate/sell/`*.yaml`.
 2026-12-27: PR #231 Acceptance checklist HEAD `b9ffc4701` — orch gate kit `auth/staff-credential-class` subpath; `npm run test:api` scope green locally; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
 2026-12-27: PR #231 Acceptance checklist HEAD `13ed0d1b6` — COVERAGE actors current; CI orch `nest build`/gate jest + hotel staff-provision mocks; `check:acceptance:strict` PASS; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
 2026-12-27: PR #231 CI (`2d4089289`/`13ed0d1b6`) — orchestrator gate import/jest; hotel credential mocks; no COVERAGE/sell change.
