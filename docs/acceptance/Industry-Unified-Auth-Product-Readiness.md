@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 Acceptance checklist + CI `183544801`):** COVERAGE/IM synced; orch `nest build` fix only — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
+
 **Closeout (2026-12-27 PR #231 review `eab35ad32`):** Blocker pass — Finance BFF login, migration safety, workforce credential sync, clinic browser vs standalone token, lab legacy cookie on refresh. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (**🟡**).
 
 **Closeout (2026-12-27 PR #231):** Restores **login/phone/PIN** + standalone **token** (nurse/lab) on top of unified SoR; `StaffLoginForm` `loginId`; COVERAGE `UNIFIED-AUTH-01` / PLATFORM-AUTH-UNIFIED API notes only. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (worst **🟡**). IM: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md).
