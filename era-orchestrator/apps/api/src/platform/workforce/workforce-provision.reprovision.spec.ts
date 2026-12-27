@@ -77,9 +77,9 @@ describe("WorkforceProvisionService.reprovision", () => {
     satelliteEvents as never,
     subscriptionAccess as never,
     personnelOrders as never,
-    undefined,
-    undefined,
     authService as never,
+    undefined,
+    undefined,
   );
 
   beforeEach(() => {

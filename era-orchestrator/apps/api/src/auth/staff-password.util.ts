@@ -1,5 +1,5 @@
 import * as bcrypt from "bcrypt";
-import { verifyStaffPin } from "@era/satellite-kit/auth/staff-pin";
+import { verifyStaffPin } from "@era/satellite-kit";
 
 /** Verify orchestrator or migrated satellite scrypt/bcrypt password hashes unchanged. */
 export async function verifyStaffPasswordHash(

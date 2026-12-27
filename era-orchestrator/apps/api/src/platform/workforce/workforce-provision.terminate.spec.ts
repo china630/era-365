@@ -64,9 +64,9 @@ describe("WorkforceProvisionService.terminate membership", () => {
     satelliteEvents as never,
     {} as never,
     personnelOrders as never,
+    authService as never,
     undefined,
     membershipAccess as never,
-    authService as never,
   );
 
   beforeEach(() => {

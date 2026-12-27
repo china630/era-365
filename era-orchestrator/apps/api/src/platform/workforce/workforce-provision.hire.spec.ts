@@ -57,9 +57,9 @@ describe("WorkforceProvisionService.hire seats", () => {
     satelliteEvents as never,
     subscriptionAccess as never,
     personnelOrders as never,
-    undefined,
-    undefined,
     authService as never,
+    undefined,
+    undefined,
   );
 
   const employmentRow = {

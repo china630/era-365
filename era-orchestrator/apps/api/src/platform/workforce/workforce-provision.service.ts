@@ -92,11 +92,11 @@ export class WorkforceProvisionService {
     private readonly subscriptionAccess: SubscriptionAccessService,
     @Inject(forwardRef(() => WorkforcePersonnelOrdersService))
     private readonly personnelOrders: WorkforcePersonnelOrdersService,
+    private readonly authService: AuthService,
     @Optional() private readonly rosterCache?: WorkforceRosterCache,
     @Optional()
     @Inject(forwardRef(() => MembershipAccessService))
     private readonly membershipAccess?: MembershipAccessService,
-    private readonly authService: AuthService,
   ) {}
 
   async hire(
