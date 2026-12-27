@@ -1,6 +1,6 @@
 | Date | Change |
 |------|--------|
-| 2026-12-27 | PR #233 Acceptance closeout (`4ed7ef435`): prod staff migrate bundle + deploy cutover; COVERAGE orch/shared; Industry IM/PRM/Sprint; AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-27 | PR #233 Acceptance closeout: prod staff migrate bundle + deploy cutover; COVERAGE orch/shared/hotel/clinic/fnb UNIFIED-AUTH actor notes; Industry IM/PRM/Sprint; AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 Acceptance closeout HEAD `b9ffc4701`: orch CP-WF-SEC actor note (kit subpath); IM/PRM/Sprint sync; AC-* 🟡 unchanged; gate/sell/`*.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 review fix: orchestrator gate uses `@era/satellite-kit/auth/staff-credential-class` (tsconfig + jest mapper); removed duplicated `staffCredentialClassForRoleCode`. **No** gate/sell/`*.yaml` change. |
 | 2026-12-27 | PR #231 Acceptance checklist re-closeout HEAD `13ed0d1b6`: COVERAGE/IM/PRM unchanged (actors current since `d0a621012`); CI only (`2d4089289` kit import + hotel mocks; `13ed0d1b6` orch gate jest + hotel `findUnique`). AC-* 🟡; gate/sell/`*.yaml` untouched. `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A. |
