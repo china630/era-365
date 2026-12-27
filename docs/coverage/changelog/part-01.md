@@ -1,6 +1,7 @@
 | Date | Change |
 |------|--------|
 | 2026-12-27 | PR #231 review closeout (`eab35ad32`): Finance BFF identifier; migration Prisma7/SQL/cp_employment_id; workforce alias sync; clinic browser token strip + legacy refresh cookie. COVERAGE clinic/finance/orch/shared; AC unchanged 🟡. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-27 | PR #231 `db6010d7e` CI: staff-provision kit mocks; acceptance gates PASS (COVERAGE unchanged). |
 | 2026-12-27 | PR #231 Acceptance closeout (`fc97fe3a3` review fixes): COVERAGE orch/clinic/hotel/fnb/crm/retail + shared; Industry IM/PRM. |
 | 2026-12-27 | PR #231 review `fc97fe3a3`: migrate Role SQL, transfer labels, logout/CP sync, no satellite hash write-back. |
 | 2026-12-27 | PR #231 `054369e36` hotel logout liveness (jest mock); Acceptance re-closeout, gates PASS. |
