@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs complex password on every role-assign path; validation → HTTP **400** + `STAFF_CREDENTIAL_ERROR_*` (`staff-credential-policy`, `describeStaffCredentialRouteError`); UI `parseApiError` manager-policy text **az/ru/en**; Nest audit `nestExpressAuditWebRequest`; Finance `auth.organizationIdLabel`; F&B PIN after terminal (ADR) | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231 `f2c7c3eec` Acceptance closeout: bank gated; retail audit; role-path inventory; AC-* **🟡**; gate/sell/`*.yaml` unchanged. |
+| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs complex password on every role-assign path (admin PATCH, **`STAFF_PROVISIONED`**, workforce manual grant/reprovision); kit `applyStaffProvisionOrchestratorCredentialSync` + workforce `assertPlatformStaffReadyForSatelliteRole` before fan-out; validation → HTTP **400** + `STAFF_CREDENTIAL_ERROR_*` (`staff-credential-policy`, `describeStaffCredentialRouteError`); UI `parseApiError` manager-policy text **az/ru/en**; Nest audit `nestExpressAuditWebRequest`; Finance `auth.organizationIdLabel`; F&B PIN after terminal (ADR) | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231 `df8c917df` provision promotion gate; `f2c7c3eec` admin/UI paths; AC-* **🟡**; gate/sell/`*.yaml` unchanged. |
 
 ---
 
