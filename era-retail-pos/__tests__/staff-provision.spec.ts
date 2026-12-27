@@ -88,12 +88,21 @@ describe("retail staff-provision", () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
+    const { upsertOrchestratorStaffAccount } = jest.requireMock("@era/satellite-kit");
+    expect(upsertOrchestratorStaffAccount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: ORG_ID,
+        login: "emp-cash",
+        plainPassword: TEST_STAFF_PIN,
+      }),
+    );
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-cash",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),
