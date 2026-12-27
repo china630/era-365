@@ -38,6 +38,11 @@ import {
   buildStaffSyntheticEmail,
   isStaffSyntheticEmail,
 } from "./staff-identifier.util";
+import { assertOrchestratorPortalLoginAttempt } from "./orchestrator-portal-login";
+import {
+  assertPlainPasswordForAnyMembershipRoles,
+  assertPlainPasswordForMembershipRole,
+} from "./staff-password-policy";
 import {
   hashStaffPlainPassword,
   verifyStaffPasswordHash,
@@ -84,12 +89,15 @@ export class AuthService {
     organizationId?: string;
   }) {
     const identifier = (dto.identifier ?? dto.email ?? "").trim();
-    const loginResult = await this.login({
-      identifier,
-      email: dto.email,
-      password: dto.password,
-      organizationId: dto.organizationId,
-    });
+    const loginResult = await this.login(
+      {
+        identifier,
+        email: dto.email,
+        password: dto.password,
+        organizationId: dto.organizationId,
+      },
+      { forSatelliteCredentialVerify: true },
+    );
     const user = await this.prisma.user.findUnique({
       where: { id: loginResult.user.id },
       select: { sessionVersion: true },
@@ -112,7 +120,11 @@ export class AuthService {
     };
   }
 
-  async login(dto: LoginDto) {
+  async login(
+    dto: LoginDto,
+    options?: { forSatelliteCredentialVerify?: boolean },
+  ) {
+    const forSatellite = options?.forSatelliteCredentialVerify === true;
     const identifier = (dto.identifier ?? dto.email ?? "").trim();
     if (!identifier) {
       throw new UnauthorizedException("Invalid credentials");
@@ -137,6 +149,14 @@ export class AuthService {
     });
 
     if (memberships.length === 0) {
+      if (!forSatellite) {
+        assertOrchestratorPortalLoginAttempt({
+          identifier,
+          password: dto.password,
+          isSuperAdmin: user.isSuperAdmin,
+          membershipRole: null,
+        });
+      }
       const claims = await this.buildClaims({
         sub: user.id,
         email: user.email,
@@ -160,6 +180,15 @@ export class AuthService {
     );
     if (!membership) {
       throw new UnauthorizedException("Organization access denied");
+    }
+
+    if (!forSatellite) {
+      assertOrchestratorPortalLoginAttempt({
+        identifier,
+        password: dto.password,
+        isSuperAdmin: user.isSuperAdmin,
+        membershipRole: membership.role,
+      });
     }
 
     const claims = await this.buildClaims({
@@ -673,11 +702,12 @@ export class AuthService {
     if (!organizationId || !login) {
       throw new BadRequestException("organizationId and login required");
     }
+    const role = input.membershipRole ?? UserRole.USER;
+    assertPlainPasswordForMembershipRole(input.plainPassword, role);
     const passwordHash = await hashStaffPlainPassword(input.plainPassword);
     let userId = input.platformUserId?.trim() ?? "";
     const syntheticEmail = buildStaffSyntheticEmail({ login, organizationId });
     const email = input.email?.trim().toLowerCase() || syntheticEmail;
-    const role = input.membershipRole ?? UserRole.USER;
 
     if (userId) {
       await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
@@ -717,6 +747,14 @@ export class AuthService {
   }): Promise<{ ok: true; sessionVersion: number }> {
     const userId = input.userId.trim();
     if (!userId) throw new BadRequestException("userId required");
+    const memberships = await this.prisma.organizationMembership.findMany({
+      where: { userId, deletedAt: null },
+      select: { role: true },
+    });
+    assertPlainPasswordForAnyMembershipRoles(
+      input.plainPassword,
+      memberships.map((m) => m.role),
+    );
     const passwordHash = await hashStaffPlainPassword(input.plainPassword);
     await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
     const row = await this.prisma.user.findUnique({

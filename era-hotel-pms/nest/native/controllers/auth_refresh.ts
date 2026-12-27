@@ -4,7 +4,7 @@ import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { prisma } from "@/lib/prisma";
-import { userPermissions } from "@/lib/services/user.service";
+import { getUserPermissions } from "@/lib/services/user.service";
 import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
 
 @Controller()
@@ -30,7 +30,7 @@ export class AuthRefreshController {
             include: { role: true },
           });
           if (!row || row.status !== "ACTIVE") return null;
-          const permissions = userPermissions(row);
+          const permissions = await getUserPermissions(row);
           const permList = permissions.length ? remapPermissionList(permissions) : undefined;
           return {
             id: row.id,

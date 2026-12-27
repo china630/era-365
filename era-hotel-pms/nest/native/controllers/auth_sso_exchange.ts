@@ -11,7 +11,7 @@ import {
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { prisma } from "@/lib/prisma";
-import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
+import { getUserPermissions, recordUserLogin } from "@/lib/services/user.service";
 import { provisionSsoFinanceUser } from "@/lib/services/hotel-auth.service";
 import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
 
@@ -93,7 +93,7 @@ export class AuthSsoExchangeController {
         });
       }
 
-      const permissions = userPermissions(user);
+      const permissions = await getUserPermissions(user);
       const permList = permissions.length ? remapPermissionList(permissions) : undefined;
       const publicBody = await finishUnifiedStaffLoginCookies({
         res: httpRes,

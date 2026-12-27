@@ -8,7 +8,7 @@ import {
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
-import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
+import { getUserPermissions, recordUserLogin } from "@/lib/services/user.service";
 import { prisma } from "@/lib/prisma";
 import { completeStaffLoginAfterAuth } from "@/lib/services/hotel-auth.service";
 import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
@@ -43,7 +43,7 @@ export class AuthLoginController {
         { headers: { get: (name: string) => nestHeader(httpReq, name) } },
       );
 
-      const permissions = userPermissions(refreshed);
+      const permissions = await getUserPermissions(refreshed);
       const permList = permissions.length ? remapPermissionList(permissions) : undefined;
       const publicBody = await finishUnifiedStaffLoginCookies({
             headers: { get: (name: string) => nestHeader(httpReq, name) },

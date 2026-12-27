@@ -246,6 +246,15 @@ async function main() {
     conflicts: [] as string[],
   };
 
+  type ActivePlan = {
+    row: SatelliteStaffRow;
+    userId: string | null;
+    willCreateUser: boolean;
+    xfer: Awaited<ReturnType<typeof transferSatellitePasswordToOrchestrator>>;
+  };
+
+  const plans: ActivePlan[] = [];
+
   for (const row of rows) {
     if (row.status !== "ACTIVE") {
       report.skippedInactive += 1;
@@ -253,16 +262,73 @@ async function main() {
     }
 
     let userId = await resolveOrchUserId(row);
-    const emailRaw = row.email?.trim().toLowerCase() ?? "";
-    const email =
-      emailRaw && emailRaw.includes("@")
-        ? emailRaw
-        : buildStaffSyntheticEmail({
-            login: row.login,
-            organizationId: row.organizationId,
-          });
-
+    const willCreateUser = !userId;
     if (!userId) {
+      userId = "__dry_run_new__";
+    }
+
+    if (userId === "__dry_run_new__") {
+      const xfer = await transferSatellitePasswordToOrchestrator(orch, {
+        userId: "__dry_run_new__",
+        row,
+        satelliteKey,
+        dryRun: true,
+      });
+      plans.push({ row, userId: null, willCreateUser: true, xfer });
+      continue;
+    }
+
+    const existing = await orch.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!existing) {
+      report.skippedNoLink += 1;
+      continue;
+    }
+
+    const xfer = await transferSatellitePasswordToOrchestrator(orch, {
+      userId,
+      row,
+      satelliteKey,
+      dryRun: true,
+    });
+    plans.push({ row, userId, willCreateUser: false, xfer });
+  }
+
+  for (const plan of plans) {
+    report.passwordConflicts += plan.xfer.passwordConflicts;
+    report.conflicts.push(...plan.xfer.conflicts);
+  }
+
+  if (report.passwordConflicts > 0) {
+    console.error(
+      JSON.stringify(
+        {
+          ...report,
+          aborted: true,
+          reason: "password_conflicts — resolve before apply; no writes performed",
+        },
+        null,
+        2,
+      ),
+    );
+    process.exit(1);
+  }
+
+  for (const plan of plans) {
+    const row = plan.row;
+    let userId = plan.userId;
+
+    if (plan.willCreateUser) {
+      const emailRaw = row.email?.trim().toLowerCase() ?? "";
+      const email =
+        emailRaw && emailRaw.includes("@")
+          ? emailRaw
+          : buildStaffSyntheticEmail({
+              login: row.login,
+              organizationId: row.organizationId,
+            });
       if (!dryRun) {
         const created = await orch.user.create({
           data: {
@@ -281,38 +347,31 @@ async function main() {
         if (row.cpEmploymentId) {
           await linkEmploymentPlatformUser(row.cpEmploymentId, userId);
         }
+        await transferSatellitePasswordToOrchestrator(orch, {
+          userId,
+          row,
+          satelliteKey,
+          dryRun: false,
+        });
         report.createdUsers += 1;
       } else {
-        userId = "__dry_run_new__";
         report.createdUsers += 1;
         report.membershipsEnsured += 1;
+        report.linked += 1;
+        if (!row.controlPlaneUserId) report.writeBackSatellite += 1;
+        continue;
       }
     }
 
-    if (userId === "__dry_run_new__") {
-      report.linked += 1;
-      await upsertAliasesSafe(userId, row, report);
-      if (!row.controlPlaneUserId) report.writeBackSatellite += 1;
-      continue;
-    }
+    if (!userId) continue;
 
     report.linked += 1;
-    const existing = await orch.user.findUnique({
-      where: { id: userId },
-      select: { passwordHash: true, email: true },
-    });
-    if (!existing) {
-      report.skippedNoLink += 1;
-      continue;
-    }
-
-    const xfer = await transferSatellitePasswordToOrchestrator(orch, {
+  const xfer = await transferSatellitePasswordToOrchestrator(orch, {
       userId,
       row,
       satelliteKey,
       dryRun,
     });
-    report.passwordConflicts += xfer.passwordConflicts;
     report.conflicts.push(...xfer.conflicts);
 
     if (row.cpEmploymentId) {

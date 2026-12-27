@@ -52,7 +52,7 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 #### 2.1 Orchestrator `/login`
 
 - Canonical platform entry: `https://app.era-365.online/login` (`era-orchestrator/apps/web/app/login/page.tsx`).
-- Performs Orchestrator `POST /auth/login` (`era-orchestrator/apps/api/src/auth/auth.controller.ts`).
+- Performs Orchestrator `POST /auth/login` (`era-orchestrator/apps/api/src/auth/auth.controller.ts`): **email + complex password** for portal-eligible roles only; login/phone aliases and PIN-like passwords are rejected. Satellites authenticate via S2S `verify-credentials`.
 - After login, launcher SSO to satellites continues to use `POST /auth/satellite-sso-ticket` + `/sso/callback` → `POST /api/auth/sso/exchange` (unchanged contract, but session JWT `sub` must be Orchestrator UUID).
 
 #### 2.2 Local `/login` on every satellite and Finance

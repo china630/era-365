@@ -4,12 +4,18 @@ import type { Request, Response } from "express";
 import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
+  enterSatelliteTenant,
   finishUnifiedStaffLoginCookies,
-  isSatelliteUserLoginAllowed,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
-import { ensureFnbSystemRoles, findUserWithRoleById, touchUserLastLogin } from "@/lib/fnb-auth.service";
+import {
+  ensureFnbSystemRoles,
+  findOutletForPinLogin,
+  findUserWithRoleById,
+  touchUserLastLogin,
+} from "@/lib/fnb-auth.service";
+import { readTerminalCookie, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { prisma } from "@/lib/prisma";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -48,7 +54,7 @@ export class AuthLoginController {
     await ensureFnbSystemRoles(organizationId, edition);
 
     const refreshed = await findUserWithRoleById(auth.user.id);
-    if (!refreshed || !isSatelliteUserLoginAllowed(refreshed)) {
+    if (!refreshed || refreshed.status !== "ACTIVE") {
       return sendJson(httpRes, { error: "Invalid credentials" }, 401);
     }
 
@@ -65,7 +71,25 @@ export class AuthLoginController {
     });
     const managerRole = refreshed.role.code === ROLE_CODES.MANAGER;
     if (pinLike && !bypassPre && !managerRole) {
-      return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      const raw = terminalCookieHeader({
+        headers: { get: (name: string) => nestHeader(httpReq, name) },
+      });
+      const terminal = readTerminalCookie(raw);
+      if (!terminal) {
+        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      }
+      enterSatelliteTenant({ organizationId: terminal.organizationId });
+      const outlet = await findOutletForPinLogin(
+        terminal.outletId,
+        terminal.organizationId,
+      );
+      if (
+        !outlet ||
+        (outlet.terminalRevokedAt &&
+          outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
+      ) {
+        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      }
     }
 
     await touchUserLastLogin(refreshed.id);

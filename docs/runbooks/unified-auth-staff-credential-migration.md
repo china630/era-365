@@ -17,6 +17,8 @@ npx tsx scripts/migrate-staff-credentials-from-satellites.ts --dry-run
 npx tsx scripts/migrate-staff-credentials-from-satellites.ts --apply
 ```
 
+If the report shows `passwordConflicts` &gt; 0 or `aborted: true`, the script exits **code 1** and performs **no writes** (including aliases). Resolve conflicts on a DB copy, then re-run.
+
 ## Rules
 
 - **Prisma-derived SQL:** `STAFF_MIGRATE_SATELLITE_KEY` resolves `User` **and `Role`** table/column names from that satellite’s `prisma/schema.prisma` (e.g. F&B `users` + `roles`, not `"Role"`).
