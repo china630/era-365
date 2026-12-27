@@ -122,7 +122,7 @@ function LoginFormInner() {
   const pickCopy = STAFF_PICK_LABELS[locale];
   const labels: StaffLoginFormLabels = {
     loginTitle: t("auth.loginTitle"),
-    email: t("auth.email"),
+    loginId: t("auth.loginId", { defaultValue: t("auth.email") }),
     password: t("auth.password"),
     submitLogin: t("auth.submitLogin"),
     submitBusy: t("auth.submitBusy"),
@@ -164,7 +164,7 @@ function LoginFormInner() {
         </datalist>
       }
       onSubmitCredentials={async ({
-        email,
+        identifier,
         password,
         organizationId,
       }: StaffLoginSubmitInput) => {
@@ -173,7 +173,7 @@ function LoginFormInner() {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password, organizationId }),
+            body: JSON.stringify({ identifier, password, organizationId }),
           });
           if (!res.ok) {
             const text = await res.text().catch(() => null);
@@ -199,7 +199,7 @@ function LoginFormInner() {
         }
       }}
       onCompleteLogin={async ({
-        email,
+        identifier,
         password,
         organizationId,
       }: StaffLoginSubmitInput) => {
@@ -207,7 +207,7 @@ function LoginFormInner() {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, organizationId }),
+          body: JSON.stringify({ identifier, password, organizationId }),
         });
         if (!res.ok) {
           throw new Error(t("auth.loginFailed"));

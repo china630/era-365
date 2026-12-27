@@ -86,6 +86,8 @@ export class AuthLoginController {
         permissions,
       },
       jsonBody: res.body as Record<string, unknown>,
+      headers,
+      loginBody: httpReq.body,
     });
     httpRes.cookie(PRESETS_COOKIE, serializePresetsCookie(enabledPresets), {
       httpOnly: false,

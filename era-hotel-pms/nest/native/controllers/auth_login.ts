@@ -46,6 +46,8 @@ export class AuthLoginController {
       const permissions = userPermissions(refreshed);
       const permList = permissions.length ? remapPermissionList(permissions) : undefined;
       const publicBody = await finishUnifiedStaffLoginCookies({
+            headers: { get: (name: string) => nestHeader(httpReq, name) },
+            loginBody: httpReq.body,
         res: httpRes,
         service: SAT_STAFF_SERVICE,
         orchestratorUserId: auth.orchestratorUserId,

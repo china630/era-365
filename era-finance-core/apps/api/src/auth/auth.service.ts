@@ -880,11 +880,14 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const email = dto.email.toLowerCase().trim();
+    const identifier = (dto.identifier ?? dto.email ?? "").trim();
+    if (!identifier) {
+      throw new UnauthorizedException("Invalid credentials");
+    }
     let verified;
     try {
       verified = await this.controlPlane.verifyStaffCredentials({
-        email,
+        identifier,
         password: dto.password,
         organizationId: dto.organizationId,
       });
@@ -899,7 +902,7 @@ export class AuthService {
     });
 
     const cpTokens = await this.controlPlane.loginWithPasswordTokens(
-      email,
+      identifier,
       dto.password,
       verified.active.organizationId ?? undefined,
     );

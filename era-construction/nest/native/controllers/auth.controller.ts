@@ -77,6 +77,8 @@ export class AuthController {
         isOwner,
       });
       const publicBody = await finishUnifiedStaffLoginCookies({
+        headers: expressKitHeaders(req),
+        loginBody: req.body,
         res,
         service: SAT_STAFF_SERVICE,
         orchestratorUserId: auth.orchestratorUserId,
@@ -221,6 +223,8 @@ export class AuthController {
       }
 
       const publicBody = await finishUnifiedStaffLoginCookies({
+        headers: expressKitHeaders(req),
+        loginBody: req.body,
         res,
         service: SAT_STAFF_SERVICE,
         orchestratorUserId: orchStaff.userId,

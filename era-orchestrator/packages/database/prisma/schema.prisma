@@ -2364,6 +2364,7 @@ model Organization {
   buyerOrgGrants       BuyerOrgGrant[]
   profile              OrganizationProfile?
   guestApp             OrganizationGuestApp?
+  staffLoginAliases    UserStaffLoginAlias[]
 
   @@index([ownerId])
   @@index([parentOrgId])
@@ -2608,8 +2609,30 @@ model User {
   commsParticipations CommsParticipant[]  @relation("CommsParticipantUser")
   supportConversations SupportConversation[] @relation("SupportConversationUser")
   supportMessagesSent SupportMessage[] @relation("SupportMessageSender")
+  staffLoginAliases    UserStaffLoginAlias[]
 
   @@map("users")
+}
+
+/// Org-scoped staff login / phone aliases for unified credential registry (ADR unified-auth).
+enum StaffLoginAliasKind {
+  LOGIN
+  PHONE
+}
+
+model UserStaffLoginAlias {
+  id              String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  kind            StaffLoginAliasKind
+  normalizedValue String              @map("normalized_value") @db.VarChar(320)
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, kind, normalizedValue])
+  @@index([userId])
+  @@map("user_staff_login_aliases")
 }
 
 /// Org-scoped Control Home messaging (CP-COMMS-01). Not satellite integration channels.

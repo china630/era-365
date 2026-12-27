@@ -100,11 +100,30 @@ export function getBearerOrCookieToken(
   cookies: CookieReader,
   headers: HeaderReader,
   cookieName: string,
+  legacyCookieNames: readonly string[] = ["era_session"],
 ): string | undefined {
   const cookie = cookies.get(cookieName)?.value;
   if (cookie) return cookie;
+  for (const legacy of legacyCookieNames) {
+    if (legacy === cookieName) continue;
+    const legacyVal = cookies.get(legacy)?.value;
+    if (legacyVal) return legacyVal;
+  }
   const auth = headers.get("authorization");
   if (auth?.startsWith("Bearer ")) return auth.slice(7);
+  const rawCookie = headers.get("cookie");
+  if (rawCookie) {
+    const parts = rawCookie.split(";").map((p) => p.trim());
+    const names = [cookieName, ...legacyCookieNames];
+    for (const part of parts) {
+      const eq = part.indexOf("=");
+      if (eq <= 0) continue;
+      const name = part.slice(0, eq);
+      if (!names.includes(name)) continue;
+      const val = part.slice(eq + 1);
+      if (val) return decodeURIComponent(val);
+    }
+  }
   return undefined;
 }
 

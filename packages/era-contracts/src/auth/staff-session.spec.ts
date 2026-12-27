@@ -3,6 +3,7 @@ import {
   staffSessionCookieAttributes,
   staffSessionCookieName,
   staffSessionJwtClaimsSchema,
+  verifyStaffCredentialsRequestSchema,
   verifyStaffCredentialsResponseSchema,
 } from "./staff-session";
 
@@ -37,6 +38,15 @@ describe("@era/contracts staff session", () => {
       sessionVersion: 2,
     });
     expect(claims.sessionVersion).toBe(2);
+  });
+
+  it("accepts verify-credentials identifier login", () => {
+    const req = verifyStaffCredentialsRequestSchema.parse({
+      identifier: "reception",
+      password: "1234",
+      organizationId: "00000000-0000-4000-8000-000000000002",
+    });
+    expect(req.identifier).toBe("reception");
   });
 
   it("validates verify-credentials response", () => {

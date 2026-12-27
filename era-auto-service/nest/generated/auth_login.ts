@@ -65,6 +65,8 @@ export function register(http: { get: Function; post: Function; put: Function; p
       },
     });
     const publicBody = await finishUnifiedStaffLoginCookies({
+            headers: { get: (name: string) => nestHeader(httpReq, name) },
+            loginBody: httpReq.body,
       res: httpRes,
       service: SAT_STAFF_SERVICE,
       orchestratorUserId: auth.orchestratorUserId,

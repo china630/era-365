@@ -232,6 +232,7 @@ export {
   type UnifiedStaffUserRow,
 } from "./auth/unified-industry-staff-login";
 export { finishUnifiedStaffLoginCookies } from "./auth/finish-unified-staff-login";
+export { wantsStaffLoginTokenInBody } from "./auth/staff-standalone-token";
 export { parseSatelliteStaffCookiesFromUpstreamHeaders } from "./bff/parse-upstream-staff-cookies";
 export { handleSatelliteStaffRefreshRequest } from "./nest/satellite-staff-refresh-handler";
 export {

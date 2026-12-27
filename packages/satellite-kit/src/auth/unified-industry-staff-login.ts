@@ -96,25 +96,11 @@ export async function authenticateUnifiedIndustryStaffLogin(input: {
   if (!opened.ok) return opened;
 
   const client = input.client ?? orchestratorStaffAuthClientFromEnv();
-  let emailForOrch = opened.login.trim().toLowerCase();
-  if (!emailForOrch.includes("@")) {
-    enterSatelliteTenant({ organizationId: opened.organizationId });
-    const byLogin = await findUserByCredential(
-      input.prisma,
-      opened.login,
-      opened.organizationId,
-    );
-    const localEmail = byLogin?.email?.trim().toLowerCase();
-    if (!localEmail?.includes("@")) {
-      return { ok: false, status: 401, error: "Invalid credentials" };
-    }
-    emailForOrch = localEmail;
-  }
 
   let verified: VerifyStaffCredentialsResponse;
   try {
     verified = await verifyStaffCredentialsWithOrchestrator(client, {
-      email: emailForOrch,
+      identifier: opened.login.trim(),
       password: opened.password,
       organizationId: opened.organizationId,
     });

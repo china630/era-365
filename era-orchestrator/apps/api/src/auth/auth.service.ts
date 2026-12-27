@@ -7,7 +7,11 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
-import { OrganizationMembershipEventType, UserRole } from "@era365/database";
+import {
+  OrganizationMembershipEventType,
+  StaffLoginAliasKind,
+  UserRole,
+} from "@era365/database";
 import { appendMembershipEvent } from "../organization/membership-history";
 import { MdmService } from "../mdm/mdm.service";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
@@ -26,6 +30,11 @@ import {
   accessTokenVerifyOptions,
   jwksPublicKeys,
 } from "./jwt-signing.util";
+import {
+  normalizeStaffLoginAliasValue,
+  resolveStaffIdentifierKind,
+} from "./staff-identifier.util";
+import { verifyStaffPasswordHash } from "./staff-password.util";
 
 /** Valid bcrypt hash used only to equalize login timing when the user is missing. */
 const DUMMY_BCRYPT_HASH =
@@ -58,11 +67,14 @@ export class AuthService {
   }
 
   async verifyCredentialsForService(dto: {
-    email: string;
+    email?: string;
+    identifier?: string;
     password: string;
     organizationId?: string;
   }) {
+    const identifier = (dto.identifier ?? dto.email ?? "").trim();
     const loginResult = await this.login({
+      identifier,
       email: dto.email,
       password: dto.password,
       organizationId: dto.organizationId,
@@ -90,12 +102,20 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase() },
-    });
-    // Dummy compare equalizes timing for unknown email vs bad password (no enumeration).
-    const hash = user?.passwordHash ?? DUMMY_BCRYPT_HASH;
-    const ok = await bcrypt.compare(dto.password, hash);
+    const identifier = (dto.identifier ?? dto.email ?? "").trim();
+    if (!identifier) {
+      throw new UnauthorizedException("Invalid credentials");
+    }
+    const user = await this.resolveStaffUserForLogin(
+      identifier,
+      dto.organizationId,
+    );
+    let ok = false;
+    if (user) {
+      ok = await verifyStaffPasswordHash(dto.password, user.passwordHash);
+    } else {
+      await bcrypt.compare(dto.password, DUMMY_BCRYPT_HASH);
+    }
     if (!user || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
@@ -426,6 +446,78 @@ export class AuthService {
       });
     });
     return this.listMemberships(userId);
+  }
+
+  /**
+   * Resolve orchestrator user by email or org-scoped login/phone alias.
+   * Login/phone require organizationId when multiple orgs could share display values.
+   */
+  async resolveStaffUserForLogin(
+    identifier: string,
+    organizationId?: string | null,
+  ) {
+    const raw = identifier.trim();
+    if (!raw) return null;
+    const kind = resolveStaffIdentifierKind(raw);
+    const select = {
+      id: true,
+      email: true,
+      passwordHash: true,
+      isSuperAdmin: true,
+      sessionVersion: true,
+    } as const;
+    if (kind === "EMAIL") {
+      return this.prisma.user.findUnique({
+        where: { email: raw.toLowerCase() },
+        select,
+      });
+    }
+    const orgId = organizationId?.trim();
+    if (!orgId) return null;
+    const alias = await this.prisma.userStaffLoginAlias.findUnique({
+      where: {
+        organizationId_kind_normalizedValue: {
+          organizationId: orgId,
+          kind,
+          normalizedValue: normalizeStaffLoginAliasValue(kind, raw),
+        },
+      },
+      select: { user: { select } },
+    });
+    return alias?.user ?? null;
+  }
+
+  /** Upsert org-scoped login/phone aliases (idempotent provision / migration). */
+  async upsertStaffLoginAliases(input: {
+    userId: string;
+    organizationId: string;
+    login?: string | null;
+    phone?: string | null;
+  }): Promise<void> {
+    const rows: Array<{ kind: StaffLoginAliasKind; value: string }> = [];
+    const login = input.login?.trim();
+    const phone = input.phone?.trim();
+    if (login) rows.push({ kind: StaffLoginAliasKind.LOGIN, value: login });
+    if (phone) rows.push({ kind: StaffLoginAliasKind.PHONE, value: phone });
+    for (const row of rows) {
+      const normalizedValue = normalizeStaffLoginAliasValue(row.kind, row.value);
+      await this.prisma.userStaffLoginAlias.upsert({
+        where: {
+          organizationId_kind_normalizedValue: {
+            organizationId: input.organizationId,
+            kind: row.kind,
+            normalizedValue,
+          },
+        },
+        create: {
+          userId: input.userId,
+          organizationId: input.organizationId,
+          kind: row.kind,
+          normalizedValue,
+        },
+        update: { userId: input.userId },
+      });
+    }
   }
 
   private resolveLoginMembership<

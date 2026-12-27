@@ -4,6 +4,8 @@ import { signSatelliteSession, type SatelliteSessionPayload } from "./session";
 import { signSatelliteRefreshToken } from "./satellite-staff-refresh";
 import { setSatelliteStaffSessionCookies } from "./satellite-staff-express-cookies";
 import { stripSatelliteStaffTokensFromBody } from "./strip-satellite-staff-tokens";
+import type { KitHeaderSource } from "../http/kit-call";
+import { wantsStaffLoginTokenInBody } from "./staff-standalone-token";
 
 export async function finishUnifiedStaffLoginCookies<T extends Record<string, unknown>>(input: {
   res: ExpressCookieResponse;
@@ -12,6 +14,10 @@ export async function finishUnifiedStaffLoginCookies<T extends Record<string, un
   sessionVersion: number;
   session: Omit<SatelliteSessionPayload, "sub" | "sessionVersion">;
   jsonBody: T;
+  /** When set, controls whether token fields stay in the JSON body (standalone apps). */
+  exposeTokensInBody?: boolean;
+  headers?: KitHeaderSource | Headers;
+  loginBody?: unknown;
 }): Promise<Record<string, unknown>> {
   const accessToken = await signSatelliteSession({
     ...input.session,
@@ -33,5 +39,9 @@ export async function finishUnifiedStaffLoginCookies<T extends Record<string, un
     accessToken,
     refreshToken,
   };
+  const expose =
+    input.exposeTokensInBody ??
+    wantsStaffLoginTokenInBody(input.headers, input.loginBody);
+  if (expose) return merged;
   return stripSatelliteStaffTokensFromBody(merged) as Record<string, unknown>;
 }

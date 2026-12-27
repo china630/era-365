@@ -1,0 +1,40 @@
+import type { KitHeaderSource } from "../http/kit-call";
+
+/** Legacy mobile / desktop clients that need JWT material in JSON (not browser staff forms). */
+export function wantsStaffLoginTokenInBody(
+  headers: Headers | KitHeaderSource | undefined,
+  body?: unknown,
+): boolean {
+  if (body && typeof body === "object" && body !== null && "login" in body) {
+    return true;
+  }
+  const get = (name: string): string | null => {
+    if (!headers) return null;
+    if (headers instanceof Headers) return headers.get(name);
+    if (typeof (headers as KitHeaderSource).get === "function") {
+      return (headers as KitHeaderSource).get(name) ?? null;
+    }
+    return null;
+  };
+  const mode = get("sec-fetch-mode")?.toLowerCase();
+  if (mode === "navigate" || mode === "same-origin") return false;
+  const ua = (get("user-agent") ?? "").toLowerCase();
+  if (
+    ua.includes("era-lab-connector") ||
+    ua.includes("okhttp") ||
+    ua.includes("expo") ||
+    ua.includes("reactnative")
+  ) {
+    return true;
+  }
+  if (get("x-era-standalone-auth") === "1") return true;
+  const accept = get("accept") ?? "";
+  if (
+    accept.includes("application/json") &&
+    !ua.includes("mozilla") &&
+    mode !== "cors"
+  ) {
+    return true;
+  }
+  return false;
+}
