@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 review `81e66f4ad`):** COVERAGE clinic/crm/hotel/finance/orch/shared; orchestrator promotion password gate; Finance recent logins; ADR — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 review-2 `470c68059`):** COVERAGE hotel/finance/orch/shared; manager `staff_credential_class`; Finance orgNo — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 review `014a75d74`):** COVERAGE/IM synced for isolated-DB review fixes — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡** unchanged). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
