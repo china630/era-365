@@ -28,16 +28,26 @@ function bearerHeaders(serviceToken: string): HeadersInit {
 
 export async function verifyStaffCredentialsWithOrchestrator(
   opts: OrchestratorStaffAuthClientOptions,
-  body: { email: string; password: string; organizationId?: string },
+  body: {
+    identifier?: string;
+    email?: string;
+    password: string;
+    organizationId?: string;
+  },
 ): Promise<VerifyStaffCredentialsResponse> {
   const parsed = verifyStaffCredentialsRequestSchema.parse(body);
+  const payload = {
+    ...parsed,
+    identifier: parsed.identifier?.trim() || undefined,
+    email: parsed.email?.trim().toLowerCase() || undefined,
+  };
   const fetchFn = opts.fetchImpl ?? fetch;
   const res = await fetchFn(
     `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/verify-credentials`,
     {
       method: "POST",
       headers: bearerHeaders(opts.serviceToken),
-      body: JSON.stringify(parsed),
+      body: JSON.stringify(payload),
     },
   );
   if (!res.ok) {
@@ -118,6 +128,30 @@ export async function mintStaffCpSessionTokens(
     return mintStaffCpSessionSchema.parse(json);
   } catch {
     return null;
+  }
+}
+
+export async function syncStaffCredentialToControlPlane(
+  opts: OrchestratorStaffAuthClientOptions,
+  body: {
+    userId: string;
+    passwordHash: string;
+    mode: "replace";
+    label?: string;
+  },
+): Promise<void> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const res = await fetchFn(
+    `${normalizeBase(opts.controlPlaneBaseUrl)}/internal/v1/auth/sync-staff-credential`,
+    {
+      method: "POST",
+      headers: bearerHeaders(opts.serviceToken),
+      body: JSON.stringify(body),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || `sync-staff-credential failed (${res.status})`);
   }
 }
 

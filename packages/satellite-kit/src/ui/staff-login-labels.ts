@@ -1,6 +1,6 @@
 export type StaffLoginFormLabels = {
   loginTitle: string;
-  email: string;
+  loginId: string;
   password: string;
   submitLogin: string;
   submitBusy: string;
@@ -19,7 +19,7 @@ export function buildStaffLoginLabels(
 ): StaffLoginFormLabels {
   return {
     loginTitle: tAuth("loginTitle"),
-    email: tAuth("email"),
+    loginId: tAuth("loginId"),
     password: tAuth("password"),
     submitLogin: tAuth("submitLogin"),
     submitBusy: tAuth("submitBusy"),

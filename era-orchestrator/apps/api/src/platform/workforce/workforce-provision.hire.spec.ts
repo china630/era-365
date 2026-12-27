@@ -25,6 +25,7 @@ describe("WorkforceProvisionService.hire seats", () => {
   const mdm = {
     getPersonOpsProfile: jest.fn(),
     ensureWorkforceAccessGrant: jest.fn(),
+    getPersonPhoneForStaffAlias: jest.fn().mockResolvedValue(null),
   };
   const entitlement = { assertWorkforceHub: jest.fn() };
   const scope = { resolveScopeForCommercialOrg: jest.fn() };
@@ -37,6 +38,12 @@ describe("WorkforceProvisionService.hire seats", () => {
   const personnelOrders = {
     ensureDraftForMutation: jest.fn().mockResolvedValue(null),
     assertTerminateAllowed: jest.fn().mockResolvedValue(undefined),
+  };
+  const authService = {
+    syncPlatformStaffFromEmployment: jest.fn().mockResolvedValue({
+      platformUserId: "99999999-9999-4999-8999-999999999999",
+      conflicts: [],
+    }),
   };
 
   const svc = new WorkforceProvisionService(
@@ -51,6 +58,9 @@ describe("WorkforceProvisionService.hire seats", () => {
     satelliteEvents as never,
     subscriptionAccess as never,
     personnelOrders as never,
+    authService as never,
+    undefined,
+    undefined,
   );
 
   const employmentRow = {
@@ -79,7 +89,12 @@ describe("WorkforceProvisionService.hire seats", () => {
     prisma.workforceSeatAllocation.findFirst.mockResolvedValue(null);
     prisma.workforceEmployment.create.mockResolvedValue(employmentRow);
     prisma.workforceEmployment.findFirst.mockResolvedValue(null);
-    prisma.workforceEmployment.update.mockResolvedValue(employmentRow);
+    prisma.workforceEmployment.update.mockImplementation(({ data }) => ({
+      ...employmentRow,
+      satelliteStaffLogin: data.satelliteStaffLogin ?? "staff-emp1",
+      satelliteStaffPinHash: data.satelliteStaffPinHash ?? "scrypt:test",
+      satelliteStaffPin: null,
+    }));
     prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => unknown) =>
       fn(prisma),
     );

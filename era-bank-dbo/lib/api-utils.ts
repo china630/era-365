@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import type { CustomerSession } from "@prisma/client";
-import { enterSatelliteTenant } from "@era/satellite-kit";
+import { describeStaffCredentialRouteError, enterSatelliteTenant } from "@era/satellite-kit";
 import { resolveCustomerSession } from "@/lib/customer-session";
 import { DBO_SESSION_COOKIE } from "@/lib/dbo-session-cookie";
 import type { EngineDboError } from "@/lib/engine-dbo-client";
@@ -20,6 +20,10 @@ export function jsonError(message: string, status: number) {
 }
 
 export function handleRouteError(err: unknown) {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) {
+    return NextResponse.json(staffCredential.body, { status: staffCredential.status });
+  }
   if (err instanceof IndustryModuleInactiveError) {
     return jsonError(err.message, err.status ?? 403);
   }

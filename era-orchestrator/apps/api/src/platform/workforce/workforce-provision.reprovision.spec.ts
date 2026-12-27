@@ -44,7 +44,10 @@ describe("WorkforceProvisionService.reprovision", () => {
       updateMany: jest.fn(),
     },
   };
-  const mdm = { getPersonOpsProfile: jest.fn() };
+  const mdm = {
+    getPersonOpsProfile: jest.fn(),
+    getPersonPhoneForStaffAlias: jest.fn().mockResolvedValue(null),
+  };
   const entitlement = { assertWorkforceHub: jest.fn() };
   const scope = { resolveScopeForCommercialOrg: jest.fn() };
   const positions = { assertSlotAvailable: jest.fn() };
@@ -56,6 +59,13 @@ describe("WorkforceProvisionService.reprovision", () => {
   const personnelOrders = {
     ensureDraftForMutation: jest.fn().mockResolvedValue(null),
     assertTerminateAllowed: jest.fn().mockResolvedValue(undefined),
+  };
+
+  const authService = {
+    syncPlatformStaffFromEmployment: jest.fn().mockResolvedValue({
+      platformUserId: "00000000-0000-4000-8000-000000000010",
+      conflicts: [],
+    }),
   };
 
   const svc = new WorkforceProvisionService(
@@ -70,6 +80,9 @@ describe("WorkforceProvisionService.reprovision", () => {
     satelliteEvents as never,
     subscriptionAccess as never,
     personnelOrders as never,
+    authService as never,
+    undefined,
+    undefined,
   );
 
   beforeEach(() => {

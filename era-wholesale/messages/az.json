@@ -214,7 +214,9 @@
       "api_fx_preview": "Valyuta məzənnəsinə baxış",
       "admin_import_orders": "İdxal sifarişləri",
       "admin_access_manage": "Rolları və girişi idarə et"
-    }
+    },
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "adminLinks": {
     "title": "İnteqrasiya əlaqələri",

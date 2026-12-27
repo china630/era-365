@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseSatelliteStaffCookiesFromUpstreamHeaders } from "@era/satellite-kit";
+import {
+  parseSatelliteStaffCookiesFromUpstreamHeaders,
+  wantsStaffLoginTokenInBody,
+} from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import {
   satelliteStaffAccessCookieOptions,
@@ -57,11 +60,33 @@ export async function POST(req: NextRequest) {
           permissions: [],
         }
       : null);
-  const res = NextResponse.json({
-    authenticated: true,
-    user,
-    data: { ...data, token: undefined, accessToken: undefined, refreshToken: undefined },
-  });
+  const standalone = wantsStaffLoginTokenInBody(req.headers, body);
+  const token =
+    typeof data.token === "string"
+      ? data.token
+      : typeof data.accessToken === "string"
+        ? data.accessToken
+        : cookies.accessToken;
+  const redacted = {
+    ...data,
+    token: undefined,
+    accessToken: undefined,
+    refreshToken: undefined,
+  };
+  const res = NextResponse.json(
+    standalone
+      ? {
+          authenticated: true,
+          user,
+          token,
+          data: { ...redacted, token },
+        }
+      : {
+          authenticated: true,
+          user,
+          data: redacted,
+        },
+  );
   const accessName = satelliteStaffAccessCookieName(SAT_STAFF_SERVICE);
   const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
   res.cookies.set(accessName, cookies.accessToken, satelliteStaffAccessCookieOptions(SAT_STAFF_SERVICE));

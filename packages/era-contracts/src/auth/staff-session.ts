@@ -121,16 +121,24 @@ export const orchestratorMembershipDtoSchema = z.object({
 });
 
 export type VerifyStaffCredentialsRequest = {
-  email: string;
+  /** Login, phone, or email. */
+  identifier?: string;
+  /** Deprecated: use identifier. Kept for older callers. */
+  email?: string;
   password: string;
   organizationId?: string;
 };
 
-export const verifyStaffCredentialsRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-  organizationId: z.string().uuid().optional(),
-});
+export const verifyStaffCredentialsRequestSchema = z
+  .object({
+    identifier: z.string().min(1).optional(),
+    email: z.string().email().optional(),
+    password: z.string().min(1),
+    organizationId: z.string().uuid().optional(),
+  })
+  .refine((v) => Boolean(v.identifier?.trim() || v.email?.trim()), {
+    message: "identifier or email is required",
+  });
 
 export type VerifyStaffCredentialsResponse = {
   userId: string;

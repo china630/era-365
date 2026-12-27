@@ -9,6 +9,17 @@ import {
 const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@era/satellite-kit", () => {
+  const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+  function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
+    const code = roleCode?.trim() ?? "";
+    if (
+      /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+      code === "Manager"
+    ) {
+      return STAFF_CREDENTIAL_CLASS.MANAGER;
+    }
+    return STAFF_CREDENTIAL_CLASS.STAFF;
+  }
   class StaffPinRequiredError extends Error {
     readonly code = "PIN_REQUIRED";
     constructor(message = "Staff PIN or pinHash is required") {
@@ -17,12 +28,23 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    STAFF_CREDENTIAL_CLASS,
+    staffCredentialClassForRoleCode,
     StaffPinRequiredError,
     resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
       if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
       if (input.pin?.trim()) return { passwordHash: `salt:${input.pin.trim()}` };
       throw new StaffPinRequiredError();
     }),
+    upsertOrchestratorStaffAccount: jest.fn(async () => ({
+      userId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
   };
 });
 
@@ -105,7 +127,7 @@ describe("fnb staff-provision", () => {
     prisma.staffRoster.create.mockResolvedValue({ id: "roster-1" });
   });
 
-  it("stamps organizationId, pinRole WAITER, scrypt User + roster pinHash", async () => {
+  it("stamps organizationId, pinRole WAITER, SSO User + roster pinHash", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
@@ -114,7 +136,8 @@ describe("fnb staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-wait",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
         }),
       }),
     );

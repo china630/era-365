@@ -226,7 +226,9 @@
       "api_calendar": "Working calendar",
       "admin_settings": "Workshop settings",
       "admin_access_manage": "Manage roles and access"
-    }
+    },
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN."
   },
   "adminLinks": {
     "title": "Integration links",

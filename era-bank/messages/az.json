@@ -1161,6 +1161,8 @@
     "assignRole": "Rol",
     "assign": "Təyin et",
     "assigned": "Rol təyin edildi",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil.",
     "groupScreens": "Ekranlar",
     "groupCore": "Əsas / GL",
     "groupPayments": "Ödənişlər / kassa",

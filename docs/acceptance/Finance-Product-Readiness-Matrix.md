@@ -10,6 +10,10 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` **`auth.organizationIdLabel`** i18n audit (CI monorepo build) — **no** Gate/Demo/Pilot/Edition/Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `loginId` i18n (az/ru/en) on `/login`; orch alternate credential verify — **no** Gate/Demo/Pilot/Edition/Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-26 unified staff auth PR3 audit):** Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. SSO/token hardening (BFF exchange route, safe `session_version` migration, CP mint S2S) — no SHOW / Pilot flip. Rollup stays Demo ❌. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-26 unified staff auth PR3):** `/login` + `/sso/callback` SCREEN (httpOnly BFF; no JS JWT). AC-FIN-AUTH-UNIFIED 🟡 out of BE rollup.

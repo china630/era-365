@@ -806,6 +806,10 @@ export const azTranslation = {
   },
   "auth": {
     "email": "E-poçt",
+    "loginId": "Giriş / telefon / e-poçt",
+    "organizationIdLabel": "Təşkilat kodu (ERA ID)",
+    "organizationIdPlaceholder": "104221",
+    "orgCodeRequired": "Altı rəqəmli təşkilat kodunu daxil edin.",
     "password": "Şifrə",
     "firstName": "Adınız",
     "lastName": "Soyadınız",

@@ -579,7 +579,9 @@
       "api_estimate": "Smeta paketi (redaktə)",
       "api_estimate_approve": "Smeta paketini təsdiqlə"
     },
-    "entity_estimate": "Smeta paketi"
+    "entity_estimate": "Smeta paketi",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "adminLinks": {
     "title": "İnteqrasiya əlaqələri",

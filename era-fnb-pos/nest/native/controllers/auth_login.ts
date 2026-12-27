@@ -4,16 +4,22 @@ import type { Request, Response } from "express";
 import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
+  enterSatelliteTenant,
   finishUnifiedStaffLoginCookies,
-  isSatelliteUserLoginAllowed,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
-import { ensureFnbSystemRoles, findUserWithRoleById, touchUserLastLogin } from "@/lib/fnb-auth.service";
+import {
+  ensureFnbSystemRoles,
+  findOutletForPinLogin,
+  findUserWithRoleById,
+  touchUserLastLogin,
+} from "@/lib/fnb-auth.service";
+import { readTerminalCookie, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { prisma } from "@/lib/prisma";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { ALL_PERMISSIONS, effectiveRolePermissions } from "@/lib/auth/permissions";
+import { ALL_PERMISSIONS, effectiveRolePermissions, ROLE_CODES } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
 
@@ -48,8 +54,42 @@ export class AuthLoginController {
     await ensureFnbSystemRoles(organizationId, edition);
 
     const refreshed = await findUserWithRoleById(auth.user.id);
-    if (!refreshed || !isSatelliteUserLoginAllowed(refreshed)) {
+    if (!refreshed || refreshed.status !== "ACTIVE") {
       return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+    }
+
+    const passwordField =
+      typeof (httpReq.body as { password?: unknown })?.password === "string"
+        ? String((httpReq.body as { password: string }).password).trim()
+        : "";
+    const pinLike = /^\d{4,8}$/.test(passwordField);
+    const bypassPre = hasFnbPermissionBypass({
+      login: refreshed.login,
+      email: refreshed.email ?? undefined,
+      role: refreshed.role.code,
+      isOwner: false,
+    });
+    const managerRole = refreshed.role.code === ROLE_CODES.MANAGER;
+    if (pinLike && !bypassPre && !managerRole) {
+      const raw = terminalCookieHeader({
+        headers: { get: (name: string) => nestHeader(httpReq, name) },
+      });
+      const terminal = readTerminalCookie(raw);
+      if (!terminal) {
+        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      }
+      enterSatelliteTenant({ organizationId: terminal.organizationId });
+      const outlet = await findOutletForPinLogin(
+        terminal.outletId,
+        terminal.organizationId,
+      );
+      if (
+        !outlet ||
+        (outlet.terminalRevokedAt &&
+          outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
+      ) {
+        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      }
     }
 
     await touchUserLastLogin(refreshed.id);
@@ -69,6 +109,8 @@ export class AuthLoginController {
         );
 
     const publicBody = await finishUnifiedStaffLoginCookies({
+            headers: { get: (name: string) => nestHeader(httpReq, name) },
+            loginBody: httpReq.body,
       res: httpRes,
       service: SAT_STAFF_SERVICE,
       orchestratorUserId: auth.orchestratorUserId,

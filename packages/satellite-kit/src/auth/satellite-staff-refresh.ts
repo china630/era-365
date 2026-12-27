@@ -1,10 +1,12 @@
 import { SignJWT, jwtVerify } from "jose";
+import { randomUUID } from "crypto";
 import { cachedSecret } from "../secrets/read";
 
 export type SatelliteRefreshPayload = {
   sub: string;
   organizationId: string | null;
   sessionVersion: number;
+  sid?: string;
 };
 
 function refreshKey(): Uint8Array {
@@ -25,6 +27,7 @@ function refreshKey(): Uint8Array {
 export async function signSatelliteRefreshToken(
   payload: SatelliteRefreshPayload,
 ): Promise<string> {
+  const sid = payload.sid?.trim() || randomUUID();
   return new SignJWT({
     typ: "refresh",
     organizationId: payload.organizationId,
@@ -32,6 +35,7 @@ export async function signSatelliteRefreshToken(
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
+    .setJti(sid)
     .setIssuedAt()
     .setExpirationTime("7d")
     .sign(refreshKey());
@@ -52,11 +56,14 @@ export async function verifySatelliteRefreshToken(
       : payload.organizationId === null
         ? null
         : null;
+  const sid =
+    (typeof payload.jti === "string" && payload.jti.trim()) || undefined;
   return {
     typ: "refresh",
     sub,
     organizationId,
     sessionVersion,
+    sid,
   };
 }
 

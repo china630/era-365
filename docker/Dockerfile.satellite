@@ -32,7 +32,7 @@ COPY packages ./packages
 # .dockerignore drops dist. Rebuild file: deps so satellite-kit sees current exports.
 ENV NODE_TLS_REJECT_UNAUTHORIZED=0
 RUN npm config set strict-ssl false \
-  && for pkg in era-contracts era-fiscal i18n-common era-storage satellite-kit integrations-kit; do \
+  && for pkg in era-contracts era-fiscal i18n-common era-storage satellite-kit integrations-kit ai-guardrails ai-agent-memory; do \
        cd /workspace/packages/$pkg && npm install && npm run build || exit 1; \
      done
 WORKDIR /workspace

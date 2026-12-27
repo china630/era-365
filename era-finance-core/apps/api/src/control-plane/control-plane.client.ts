@@ -155,7 +155,8 @@ export class ControlPlaneClient {
   }
 
   async verifyStaffCredentials(input: {
-    email: string;
+    identifier?: string;
+    email?: string;
     password: string;
     organizationId?: string;
   }): Promise<VerifyStaffCredentialsResponse> {
@@ -174,7 +175,7 @@ export class ControlPlaneClient {
 
   /** Orchestrator password login — CP access + refresh for BFF billing proxy. */
   async loginWithPasswordTokens(
-    email: string,
+    identifier: string,
     password: string,
     organizationId?: string,
   ): Promise<{ accessToken: string; refreshToken?: string } | null> {
@@ -182,7 +183,7 @@ export class ControlPlaneClient {
       const res = await fetch(`${this.baseUrl()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, organizationId }),
+        body: JSON.stringify({ identifier, password, organizationId }),
       });
       if (!res.ok) return null;
       const data = (await res.json()) as {

@@ -18,7 +18,8 @@ import {
 import type { StaffLoginFormLabels } from "./staff-login-labels";
 
 export type StaffLoginSubmitInput = {
-  email: string;
+  /** Login, phone, or email */
+  identifier: string;
   password: string;
   organizationId?: string;
 };
@@ -53,7 +54,7 @@ export function StaffLoginForm({
   formExtras,
   forgotPasswordHref,
 }: StaffLoginFormProps) {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,8 +65,8 @@ export function StaffLoginForm({
 
   const cardLabels: AuthLoginCardLabels = {
     loginTitle: labels.loginTitle,
-    loginId: labels.email,
-    email: labels.email,
+    loginId: labels.loginId,
+    email: labels.loginId,
     password: labels.password,
     submitLogin: labels.submitLogin,
     submitBusy: labels.submitBusy,
@@ -86,7 +87,7 @@ export function StaffLoginForm({
     setError(null);
     try {
       const result = await onSubmitCredentials({
-        email: email.trim(),
+        identifier: identifier.trim(),
         password,
       });
       if (!result.ok) {
@@ -107,7 +108,7 @@ export function StaffLoginForm({
         result.memberships[0]?.organizationId ??
         undefined;
       await onCompleteLogin({
-        email: email.trim(),
+        identifier: identifier.trim(),
         password,
         organizationId: org,
       });
@@ -123,7 +124,7 @@ export function StaffLoginForm({
     setError(null);
     try {
       await onCompleteLogin({
-        email: email.trim(),
+        identifier: identifier.trim(),
         password,
         organizationId: organizationId.trim(),
       });
@@ -179,14 +180,14 @@ export function StaffLoginForm({
     <AuthLoginCard
       locale={locale}
       labels={cardLabels}
-      loginId={email}
+      loginId={identifier}
       password={password}
-      onLoginIdChange={setEmail}
+      onLoginIdChange={setIdentifier}
       onPasswordChange={setPassword}
       onSubmit={handleCredentialSubmit}
       busy={busy || busyProp}
       error={error ?? errorProp ?? undefined}
-      emailMode
+      emailMode={false}
       localeControl={localeControl}
       formExtras={
         <>

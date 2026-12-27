@@ -11,7 +11,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 **Related:** [READINESS_MATRIX.md](../READINESS_MATRIX.md) · [NAFTA_DOC_API_UI_AUDIT.md](../NAFTA_DOC_API_UI_AUDIT.md) · [UI_PLAYBOOK_SATELLITES.md](../UI_PLAYBOOK_SATELLITES.md) · [LOCAL_UAT_GAP_CHECKLIST.md](../LOCAL_UAT_GAP_CHECKLIST.md)
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 
 ---
 
@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password registry, httpOnly `era_<service>_session`, Orchestrator UUID `sub`, multi-org switch | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) | Accepted 2026-12-26. **PR2** orch BFF + S2S verify. **PR3** Finance BFF. **PR4** industry + bank ops BFF. **PR #227 audit + re-audit (`efb227011`):** cookie chain, verified BFF session, loaders + `/api/auth/me` OR lookup, Next instrumentation for RSC cookies, kit `auth/cookie-header` — [Industry IM](../acceptance/Industry-Unified-Auth-Implementation-Matrix.md). **PR #227 e2e (`f7e693085` + `ac07de0df`):** shell-parity + geometry Playwright cookies aligned to `era_<service>_session`; Finance contract mocks `GET /api/auth/session` + `POST /api/auth/refresh` (fixtures only; actor/API/UI columns unchanged; product auth unchanged). **PR5** native staff support on eleven shells: kit `support/bff-bindings` + live `readSatelliteStaffSession`, Express mount `/api/support/*path`, Finance `/cp` overwrites `finance_core` on conversation create, widget resets on `OPS_NAV_ORGANIZATION_CHANGED_EVENT`. |
+| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs complex password on every role-assign path (admin PATCH, **`STAFF_PROVISIONED`**, workforce manual grant/reprovision); kit `applyStaffProvisionOrchestratorCredentialSync` + workforce `assertPlatformStaffReadyForSatelliteRole` before fan-out; validation → HTTP **400** + `STAFF_CREDENTIAL_ERROR_*` (`staff-credential-policy`, `describeStaffCredentialRouteError`); UI `parseApiError` manager-policy text **az/ru/en**; Nest audit `nestExpressAuditWebRequest`; Finance `auth.organizationIdLabel`; F&B PIN after terminal (ADR) | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | PR #231 `df8c917df` provision promotion gate; orch gate → kit `auth/staff-credential-class`; `f2c7c3eec` admin/UI paths; AC-* **🟡**; gate/sell/`*.yaml` unchanged. |
 
 ---
 

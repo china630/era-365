@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import {
+  describeStaffCredentialRouteError,
   IndustryModuleInactiveError,
   SatelliteChannelDisabledError,
 } from "@era/satellite-kit";
@@ -40,6 +41,8 @@ function zodValidationMessage(err: unknown): string | null {
 }
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return staffCredential;
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

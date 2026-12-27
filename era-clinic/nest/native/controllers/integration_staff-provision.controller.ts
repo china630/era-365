@@ -6,6 +6,7 @@ import {
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
+import { describeStaffCredentialRouteError } from "@era/satellite-kit";
 import { satelliteBridgeHeaderOk, secretSource, getSecret } from "@era/satellite-kit/secrets";
 import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
@@ -43,6 +44,10 @@ export class IntegrationStaffProvisionController {
     return result;
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const staffCredential = describeStaffCredentialRouteError(err);
+    if (staffCredential) {
+      throw new HttpException(staffCredential.body, staffCredential.status);
+    }
     const message = err instanceof Error ? err.message : "Provision failed";
     const prismaCode =
       typeof err === "object" && err !== null && "code" in err

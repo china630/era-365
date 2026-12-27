@@ -4,92 +4,46 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { uiLang, type Locale } from "@era/i18n-common";
-import type { OrchestratorMembershipDto } from "@era/contracts";
 import {
-  StaffLoginForm,
-  type StaffLoginFormLabels,
-  type StaffLoginSubmitInput,
+  AuthLoginCard,
+  buildAuthLoginLabels,
   showApiError,
+  persistLoginOrgNo,
+  useStaffLoginOrgNo,
+  StaffLoginOrgNoField,
 } from "@era/satellite-kit/ui";
-import { emitClientApiError } from "../../lib/api-client";
 import type { AuthUser, OrgSummary, SessionAccessFlags } from "../../lib/auth-context";
 import { useAuth } from "../../lib/auth-context";
 import { LanguageSwitcher } from "../language-switcher";
 
 const LOGIN_RECENT_EMAILS_KEY = "erafinance_login_recent_emails";
-const MAX_RECENT_EMAILS = 10;
+const MAX_RECENT_LOGINS = 10;
 
-const STAFF_PICK_LABELS: Record<
-  Locale,
-  Pick<
-    StaffLoginFormLabels,
-    | "pickOrganizationTitle"
-    | "pickOrganizationHint"
-    | "organization"
-    | "continue"
-    | "forgotPassword"
-  >
-> = {
-  az: {
-    pickOrganizationTitle: "Şirkəti seçin",
-    pickOrganizationHint:
-      "Hesabınız bir neçə şirkətə bağlıdır. Daxil olmaq üçün birini seçin.",
-    organization: "Şirkət",
-    continue: "Davam et",
-    forgotPassword: "Şifrəni unutmusunuz?",
-  },
-  ru: {
-    pickOrganizationTitle: "Выберите компанию",
-    pickOrganizationHint:
-      "Ваш аккаунт привязан к нескольким компаниям. Выберите, куда войти.",
-    organization: "Компания",
-    continue: "Продолжить",
-    forgotPassword: "Забыли пароль?",
-  },
-  en: {
-    pickOrganizationTitle: "Choose company",
-    pickOrganizationHint:
-      "Your account belongs to more than one company. Select where to sign in.",
-    organization: "Company",
-    continue: "Continue",
-    forgotPassword: "Forgot password?",
-  },
-};
-
-function loadRecentLoginEmails(): string[] {
+function loadRecentLoginIds(): string[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(LOGIN_RECENT_EMAILS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((x): x is string => typeof x === "string" && x.trim().includes("@"));
+    return parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
   } catch {
     return [];
   }
 }
 
-function rememberLoginEmail(email: string) {
-  const trimmed = email.trim();
-  if (!trimmed || !trimmed.includes("@")) return;
+function rememberLoginId(loginId: string) {
+  const trimmed = loginId.trim();
+  if (!trimmed) return;
   const lower = trimmed.toLowerCase();
-  const existing = loadRecentLoginEmails();
+  const existing = loadRecentLoginIds();
   const without = existing.filter((e) => e.trim().toLowerCase() !== lower);
-  const next = [trimmed, ...without].slice(0, MAX_RECENT_EMAILS);
+  const next = [trimmed, ...without].slice(0, MAX_RECENT_LOGINS);
   try {
     localStorage.setItem(LOGIN_RECENT_EMAILS_KEY, JSON.stringify(next));
   } catch {
     // ignore
   }
-}
-
-function orgsToMemberships(orgs: OrgSummary[]): OrchestratorMembershipDto[] {
-  return orgs.map((o) => ({
-    organizationId: o.id,
-    organizationName: o.name,
-    role: o.role,
-    isOwner: o.role === "OWNER",
-  }));
 }
 
 function normalizeLoginUser(raw: Record<string, unknown>): AuthUser {
@@ -116,32 +70,21 @@ function LoginFormInner() {
   const searchParams = useSearchParams();
   const { login, token, ready, user } = useAuth();
   const router = useRouter();
-  const [recentEmails, setRecentEmails] = useState<string[]>([]);
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
   const [pageError, setPageError] = useState<string | undefined>();
+  const [recentLogins, setRecentLogins] = useState<string[]>([]);
+  const { orgNo, setOrgNo, hostBound } = useStaffLoginOrgNo(searchParams);
 
-  const pickCopy = STAFF_PICK_LABELS[locale];
-  const labels: StaffLoginFormLabels = {
-    loginTitle: t("auth.loginTitle"),
-    email: t("auth.email"),
-    password: t("auth.password"),
-    submitLogin: t("auth.submitLogin"),
-    submitBusy: t("auth.submitBusy"),
-    loginFailed: t("auth.loginFailed"),
-    ...pickCopy,
-  };
+  const labels = buildAuthLoginLabels((key) => t(`auth.${key}`));
 
   useEffect(() => {
     if (searchParams.get("reason") === "expired") {
       setPageError(t("auth.loginFailed"));
     }
-    if (searchParams.get("reason") === "handoff") {
-      setPageError(t("auth.loginTitle"));
-    }
+    setRecentLogins(loadRecentLoginIds());
   }, [searchParams, t]);
-
-  useEffect(() => {
-    setRecentEmails(loadRecentLoginEmails());
-  }, []);
 
   useEffect(() => {
     if (!ready || !token || !user) return;
@@ -150,84 +93,85 @@ function LoginFormInner() {
 
   if (ready && token && user) return null;
 
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setPageError(undefined);
+    try {
+      const org = orgNo.trim();
+      if (!hostBound && !org) {
+        setPageError(t("auth.orgCodeRequired", { defaultValue: t("auth.loginFailed") }));
+        return;
+      }
+      const payload: { login: string; password: string; orgNo?: string } = {
+        login: loginId.trim(),
+        password,
+      };
+      if (org) payload.orgNo = org;
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => null);
+        showApiError(text, t("auth.loginFailed"));
+        return;
+      }
+      if (org) persistLoginOrgNo(org);
+      rememberLoginId(loginId);
+      const data = (await res.json()) as {
+        user?: Record<string, unknown>;
+        organizations?: OrgSummary[];
+        access?: SessionAccessFlags;
+      };
+      if (!data.user) {
+        setPageError(t("auth.loginFailed"));
+        return;
+      }
+      login(
+        normalizeLoginUser(data.user),
+        data.organizations ?? [],
+        data.access,
+      );
+      window.location.assign("/home");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <StaffLoginForm
+    <AuthLoginCard
       locale={locale}
       labels={labels}
+      loginId={loginId}
+      password={password}
+      onLoginIdChange={setLoginId}
+      onPasswordChange={setPassword}
+      onSubmit={onSubmit}
+      busy={busy}
       error={pageError}
       localeControl={<LanguageSwitcher />}
+      loginDatalistId="erafinance-login-recent"
       formExtras={
-        <datalist id="erafinance-login-recent-emails">
-          {recentEmails.map((e) => (
-            <option key={e} value={e} />
-          ))}
-        </datalist>
+        <>
+          <StaffLoginOrgNoField
+            orgNo={orgNo}
+            onOrgNoChange={setOrgNo}
+            hostBound={hostBound}
+            label={t("auth.organizationIdLabel")}
+            placeholder={t("auth.organizationIdPlaceholder", {
+              defaultValue: "104221",
+            })}
+          />
+          <datalist id="erafinance-login-recent">
+            {recentLogins.map((id) => (
+              <option key={id} value={id} />
+            ))}
+          </datalist>
+        </>
       }
-      onSubmitCredentials={async ({
-        email,
-        password,
-        organizationId,
-      }: StaffLoginSubmitInput) => {
-        try {
-          const res = await fetch("/api/auth/login", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password, organizationId }),
-          });
-          if (!res.ok) {
-            const text = await res.text().catch(() => null);
-            showApiError(text, t("auth.loginFailed"));
-            return { ok: false as const, error: t("auth.loginFailed") };
-          }
-          const data = (await res.json()) as {
-            user?: Record<string, unknown>;
-            organizations?: OrgSummary[];
-          };
-          const orgs = data.organizations ?? [];
-          return {
-            ok: true as const,
-            memberships: orgsToMemberships(orgs),
-            defaultOrganizationId:
-              typeof data.user?.organizationId === "string"
-                ? data.user.organizationId
-                : orgs[0]?.id ?? null,
-          };
-        } catch {
-          emitClientApiError(503, t("auth.apiUnreachable", { url: "" }));
-          return { ok: false as const, error: t("auth.loginFailed") };
-        }
-      }}
-      onCompleteLogin={async ({
-        email,
-        password,
-        organizationId,
-      }: StaffLoginSubmitInput) => {
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, organizationId }),
-        });
-        if (!res.ok) {
-          throw new Error(t("auth.loginFailed"));
-        }
-        const data = (await res.json()) as {
-          user?: Record<string, unknown>;
-          organizations?: OrgSummary[];
-          access?: SessionAccessFlags;
-        };
-        if (!data.user) {
-          throw new Error(t("auth.loginFailed"));
-        }
-        rememberLoginEmail(email);
-        login(
-          normalizeLoginUser(data.user),
-          data.organizations ?? [],
-          data.access,
-        );
-        window.location.assign("/home");
-      }}
     />
   );
 }

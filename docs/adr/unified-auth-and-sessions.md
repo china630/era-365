@@ -43,7 +43,7 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 
 **Orchestrator web** (`era-orchestrator`, control plane) participates in the same cookie standard (`era_orchestrator_session`) but is not one of the eleven satellite/finance data-plane services.
 
-**Not staff eleven:** `era-bank-core` (headless engine), `era-bank-dbo` (customer channel), `era-data-hub`, `apps/era-lab-connector` — separate auth contours (see §6).
+**Not staff eleven (customer / device contours):** `era-bank-core` (headless engine), `era-bank-dbo` (customer channel), `era-data-hub`. **`apps/era-lab-connector`** and **`apps/clinic-nurse-app`** are **staff clients** of `era-clinic` `POST /api/auth/login` (they still receive a **token in JSON** while browsers use httpOnly `era_clinic_session`; legacy `era_session` cookie name remains accepted on Bearer/cookie reads). See §3.3.
 
 4. **Provisioning:** Workforce hire / SSO / local login all resolve to the same Orchestrator `User.id`. Satellite `STAFF_PROVISIONED` and local rows link via `controlPlaneUserId` (new column name in PR 4; until then `cpEmploymentId` + email matching are bridge-only).
 
@@ -52,12 +52,12 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 #### 2.1 Orchestrator `/login`
 
 - Canonical platform entry: `https://app.era-365.online/login` (`era-orchestrator/apps/web/app/login/page.tsx`).
-- Performs Orchestrator `POST /auth/login` (`era-orchestrator/apps/api/src/auth/auth.controller.ts`).
+- Performs Orchestrator `POST /auth/login` (`era-orchestrator/apps/api/src/auth/auth.controller.ts`): **email + complex password** for portal-eligible roles only; login/phone aliases and PIN-like passwords are rejected. Satellites authenticate via S2S `verify-credentials`.
 - After login, launcher SSO to satellites continues to use `POST /auth/satellite-sso-ticket` + `/sso/callback` → `POST /api/auth/sso/exchange` (unchanged contract, but session JWT `sub` must be Orchestrator UUID).
 
 #### 2.2 Local `/login` on every satellite and Finance
 
-- Each of the eleven apps exposes **`/login`** with one **shared** form component in `@era/satellite-kit/ui` (email, password, org selector when needed, i18n az/ru/en).
+- Each of the eleven apps exposes **`/login`** with one **shared** form component in `@era/satellite-kit/ui` (**login / phone / email**, password or PIN, org selector when needed, i18n az/ru/en). **Email is required only for administrators** (org owners / explicit ADMIN provisioning); frontline staff without mailboxes sign in with login or phone plus existing PIN/password.
 - **Server path:** satellite/finance API verifies credentials **server-to-server** against Orchestrator (`POST /auth/login` or dedicated `POST /internal/v1/auth/verify-credentials` in PR 2), then mints a **local** httpOnly session JWT (existing `AUTH_JWT_SECRET` / org-scoped claims) and sets the service cookie (§3.1).
 - **Tablets/terminals** that cannot round-trip through Orchestrator UI use this local form (F&B PIN flow remains separate after password logout per existing kit rules).
 - **No** redirect of authed satellite staff to Orchestrator for day-to-day ops login except optional “Forgot password” deep link to Orchestrator settings (PR 2).
@@ -84,6 +84,12 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 | Bank ops | `era_bank_session` | unset → `era_session`; staff model `OpsUser` |
 
 Cookie attributes (PR 2 contract): `HttpOnly`, `Secure` in production, `SameSite=Lax`, `Path=/`, domain per deployment host map in [ECOSYSTEM_URLS.md](../ECOSYSTEM_URLS.md).
+
+#### 3.3 Standalone staff clients vs browsers
+
+- **Browsers** (shared `StaffLoginForm` → Next BFF): login/refresh responses **strip** `token` / `accessToken` / `refreshToken` from JSON; only httpOnly `era_<service>_session` (+ `_refresh`) are set.
+- **Standalone** (nurse tablet, lab connector, other non-browser callers): same `POST /api/auth/login` body (`login`, `password`, optional `orgNo`) receives **`token` in JSON** (and may send `Authorization: Bearer` or `Cookie: era_session=<token>` on follow-up calls). Detection uses `wantsStaffLoginTokenInBody` in `packages/satellite-kit` (legacy `login` field, lab connector UA, `X-Era-Standalone-Auth: 1`, etc.).
+- Session verification for all clients: `readSatelliteStaffSession` accepts the service cookie **or** Bearer **or** legacy `era_session` cookie value.
 
 **Finance CP billing proxies:** After cutover, Finance web calls Orchestrator `/cp/*` using a **server-side** CP token exchange bound to the same staff session — not a second client-held CP access token in `sessionStorage`.
 
@@ -131,11 +137,14 @@ Staff session JWT (all eleven) embeds at minimum:
 
 1. **Backup:** pg_dump snapshot per DB; verify restore on staging.
 2. **Mapping table:** `_auth_user_id_map (old_id text PK, new_id uuid NOT NULL, orch_user_id uuid NOT NULL, migrated_at timestamptz)` populated from Orchestrator email + org employment join (scripted dry-run report, no silent auto-create in prod).
-3. **Dry-run:** SQL transaction rolled back; counts of orphan FKs, duplicate emails, mismatched org.
-4. **Maintenance window:** force logout all staff sessions (acceptable one-time).
-5. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
-6. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
-7. **Decommission:** drop `_auth_user_id_map` after sign-off.
+3. **Dry-run:** SQL transaction rolled back; counts of orphan FKs, duplicate emails, mismatched org. **Staff credential backfill:** `migrate-staff-credentials-from-satellites.ts` uses **Prisma-derived `User` + `Role` maps**. Password hash copies **only** into Orchestrator `users.password_hash` (single SoR). **One-time import marker** `user_staff_satellite_imports` (label only, no alternate hashes); re-runs never resurrect revoked passwords or overwrite satellite profile DBs. **Logout:** `handleSatelliteStaffLogoutRequest` revokes **current** access/refresh JWT `jti` (`staff-session-revocation`) and clears cookies — does **not** bump global `sessionVersion` (other devices stay signed in until password reset). **Lab/nurse:** standalone JSON `token`; browsers never receive bare `era_session` except legacy lab connector detection. **Admin/provision create:** S2S `upsert-satellite-staff` then local ops profile (`passwordHash = sso:no-password`); rollback `rollback-satellite-staff` on local failure. New memberships: explicit owner codes only, else **USER**.
+4. **Ongoing password/PIN changes:** only Orchestrator (`set-staff-password`, workforce employment sync, or orchestrator admin UI). Satellites verify via `verify-credentials`; local `passwordHash` is not a second SoR (`changeUnifiedStaffLocalPassword` verifies and sets at CP only). **Password tier:** `users.staff_credential_class` (`STAFF` | `MANAGER`) is set from satellite S2S `staffCredentialClass` (derived from local admin/manager role codes via `staffCredentialClassForRoleCode`). `MANAGER` tier requires complex passwords at upsert/set even when CP membership stays `USER` — this does **not** grant orchestrator portal access. Frontline roles keep 4-digit PINs. **Promotion STAFF → MANAGER:** orchestrator S2S (`upsert-satellite-staff`, `set-staff-password`) rejects tier promotion without a new complex `plainPassword` in the **same** request (prevents a manager login from keeping a frontline PIN). Existing rows already at `MANAGER` tier are unaffected; ordinary staff PIN updates and manager password rotations without role change stay as today. Satellite role-edit forms (hotel/crm/clinic SatAdmin) require the new password when promoting.
+5. **Finance login:** same industry form as satellites — six-digit **org code** (device-local persistence), login/phone/email, password/PIN; `orgNo` resolves to org UUID before `verify-credentials` (disambiguates duplicate logins across orgs). Device-local **recent login** datalist (`erafinance_login_recent_emails`) is preserved on the Finance `/login` page.
+6. **Cookies:** browsers get `era_<service>_session` only. **F&B shared terminals:** manager activates the device (`POST /api/auth/terminal`). **After** activation (`era_fnb_terminal` / terminal cookie valid for the outlet), ordinary `POST /api/auth/login` accepts waiter **numeric PIN** for non-manager roles (same body as the industry login form); **before** activation it returns `TERMINAL_REQUIRED` and does not accept PIN-like passwords. `POST /api/auth/pin` remains an optional dedicated terminal waiter path. Manager roles and permission bypass users may use complex passwords on `POST /api/auth/login` without a terminal cookie. **Deferred TD:** manager-bound device gate for nurse/lab tablets and other satellites (documented; F&B only in this wave).
+7. **Maintenance window:** force logout all staff sessions (acceptable one-time).
+8. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
+9. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
+10. **Decommission:** drop `_auth_user_id_map` after sign-off.
 
 No dual-read of cuid + uuid in session JWTs after cutover.
 

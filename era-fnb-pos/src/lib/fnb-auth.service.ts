@@ -1,6 +1,7 @@
 import {
   authenticateUnifiedIndustryStaffLogin,
   executeSatelliteSsoExchange,
+  prismaStaffUserSubOrControlPlane,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
@@ -33,7 +34,7 @@ export function findUserWithRoleById(userId: string, organizationId?: string) {
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+      ...prismaStaffUserSubOrControlPlane(userId),
     },
     include: { role: true },
   });

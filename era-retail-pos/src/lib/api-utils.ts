@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
   IndustryModuleInactiveError,
@@ -27,6 +28,8 @@ export function jsonError(message: string, status: number) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return staffCredential;
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

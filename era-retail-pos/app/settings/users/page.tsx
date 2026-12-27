@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Plus } from "lucide-react";
 import {
@@ -16,6 +16,7 @@ import {
   SECONDARY_BUTTON_CLASS,
   showApiError,
   showSuccess,
+  isPromotionToManagerCredentialTier,
 } from "@era/satellite-kit/ui";
 
 type Role = { code: string; name: string };
@@ -47,6 +48,12 @@ export default function RetailUsersPage() {
 
   const editingUser = users.find((u) => u.id === editId);
   const workforceLocked = Boolean(editingUser?.cpEmploymentId);
+  const promotionNeedsPassword = useMemo(
+    () =>
+      Boolean(editId) &&
+      isPromotionToManagerCredentialTier(editingUser?.roleCode, roleCode),
+    [editId, editingUser?.roleCode, roleCode],
+  );
 
   const load = useCallback(async () => {
     const [uRes, rRes] = await Promise.all([
@@ -87,6 +94,10 @@ export default function RetailUsersPage() {
   }
 
   async function save() {
+    if (promotionNeedsPassword && !password.trim()) {
+      showApiError({ error: t("managerPromotionPasswordRequired") }, tc("saveFailed"));
+      return;
+    }
     setBusy(true);
     try {
       const res = editId
@@ -98,6 +109,7 @@ export default function RetailUsersPage() {
               roleCode,
               status,
               ...(workforceLocked ? {} : { fullName }),
+              ...(password.trim() ? { password: password.trim() } : {}),
             }),
           })
         : await fetch("/api/admin/users", {
@@ -187,15 +199,22 @@ export default function RetailUsersPage() {
               <span className="mt-1 block text-xs text-[#7F8C8D]">{t("workforceNameLocked")}</span>
             ) : null}
           </label>
-          {!editId ? (
+          {!editId || promotionNeedsPassword ? (
             <label className="text-[13px] font-medium text-[#34495E]">
-              {t("password")}
+              {promotionNeedsPassword
+                ? t("managerPromotionPasswordRequired")
+                : t("password")}
               <input
                 type="password"
                 className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              {promotionNeedsPassword ? (
+                <span className="mt-1 block text-xs text-[#7F8C8D]">
+                  {t("managerPromotionPasswordHint")}
+                </span>
+              ) : null}
             </label>
           ) : null}
           <CatalogField

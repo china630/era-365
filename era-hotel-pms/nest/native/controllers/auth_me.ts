@@ -4,7 +4,7 @@ import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
-import { userPermissions } from '@/lib/services/user.service';
+import { getUserPermissions } from '@/lib/services/user.service';
 import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
 import { canRunHotelImport } from '@/lib/import/auth';
 import { fetchControlPlaneOrganizationName, getRuntimeConfigMemory } from '@era/satellite-kit';
@@ -49,7 +49,7 @@ export class AuthMeController {
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
-      : userPermissions(user);
+      : await getUserPermissions(user);
 
     const guestModules = await getHotelPolicy();
 

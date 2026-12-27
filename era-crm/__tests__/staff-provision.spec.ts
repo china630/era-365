@@ -33,6 +33,17 @@ jest.mock("@/lib/request-organization", () => ({
 }));
 
 jest.mock("@era/satellite-kit", () => {
+  const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+  function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
+    const code = roleCode?.trim() ?? "";
+    if (
+      /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+      code === "Manager"
+    ) {
+      return STAFF_CREDENTIAL_CLASS.MANAGER;
+    }
+    return STAFF_CREDENTIAL_CLASS.STAFF;
+  }
   class StaffPinRequiredError extends Error {
     readonly code = "PIN_REQUIRED";
     constructor(message = "Staff PIN or pinHash is required") {
@@ -41,12 +52,23 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    STAFF_CREDENTIAL_CLASS,
+    staffCredentialClassForRoleCode,
     StaffPinRequiredError,
     resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
       if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
       if (input.pin?.trim()) return { passwordHash: `hash:${input.pin.trim()}` };
       throw new StaffPinRequiredError();
     }),
+    upsertOrchestratorStaffAccount: jest.fn(async () => ({
+      userId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
   };
 });
 

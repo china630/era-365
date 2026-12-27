@@ -16,9 +16,12 @@ import {
   executeSatelliteSsoExchange,
   expressKitHeaders,
   consumeSsoSignatureOnce,
+  expressCookieReader,
   finishUnifiedStaffLoginCookies,
+  handleSatelliteStaffLogoutRequest,
   handleSatelliteStaffRefreshRequest,
   orchestratorStaffAuthClientFromEnv,
+  satelliteStaffAccessCookieName,
   resolveOrchestratorStaffUserIdByEmail,
   resolveVerifiedSsoFinanceRole,
   satelliteRuntimeConfig,
@@ -77,6 +80,8 @@ export class AuthController {
         isOwner,
       });
       const publicBody = await finishUnifiedStaffLoginCookies({
+        headers: expressKitHeaders(req),
+        loginBody: req.body,
         res,
         service: SAT_STAFF_SERVICE,
         orchestratorUserId: auth.orchestratorUserId,
@@ -151,7 +156,14 @@ export class AuthController {
   }
 
   @Post("logout")
-  async logout(@Req() _req: ConstructionRequest, @Res() res: Response) {
+  async logout(@Req() req: ConstructionRequest, @Res() res: Response) {
+    await handleSatelliteStaffLogoutRequest({
+      res,
+      service: SAT_STAFF_SERVICE,
+      cookies: expressCookieReader(req),
+      headers: expressKitHeaders(req),
+      cookieName: satelliteStaffAccessCookieName(SAT_STAFF_SERVICE),
+    });
     clearStaffAuthCookie(res);
     res.status(200).json({ ok: true });
   }
@@ -221,6 +233,8 @@ export class AuthController {
       }
 
       const publicBody = await finishUnifiedStaffLoginCookies({
+        headers: expressKitHeaders(req),
+        loginBody: req.body,
         res,
         service: SAT_STAFF_SERVICE,
         orchestratorUserId: orchStaff.userId,

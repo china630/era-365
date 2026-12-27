@@ -6,6 +6,17 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-27: PR #231 Acceptance checklist HEAD `b9ffc4701` — orch gate kit `auth/staff-credential-class` subpath; `npm run test:api` scope green locally; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
+2026-12-27: PR #231 Acceptance checklist HEAD `13ed0d1b6` — COVERAGE actors current; CI orch `nest build`/gate jest + hotel staff-provision mocks; `check:acceptance:strict` PASS; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
+2026-12-27: PR #231 CI (`2d4089289`/`13ed0d1b6`) — orchestrator gate import/jest; hotel credential mocks; no COVERAGE/sell change.
+2026-12-27: PR #231 CI (`0975aa217`) — secrets-scan + retail jest mocks; acceptance gates PASS; no sell/gate yaml change.
+2026-12-27: PR #231 (`df8c917df`) — STAFF_PROVISIONED promotion gate + COVERAGE actor refresh; AC-*-AUTH-UNIFIED 🟡; no gate/sell yaml.
+2026-12-27: PR #231 Acceptance (`f2c7c3eec`) — COVERAGE/IM/PRM closeout: bank promotion gate, kit 400+UI policy, retail audit, Finance i18n; `check:acceptance:strict` PASS. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`*.yaml`.
+2026-12-27: PR #231 review (`cdeaaf332`) — bank ops role assign gated; HTTP 400 + UI policy text; retail Nest audit fix; Finance login i18n; role-path inventory in PR. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`*.yaml`.
+2026-12-27: PR #231 review (`81e66f4ad`) — upsert DTO types; STAFF→MANAGER promotion password; Finance recent logins; COVERAGE closeout. AC-*-AUTH-UNIFIED 🟡. No gate/sell.
+2026-12-27: PR #231 review-2 (`470c68059`) — manager credential tier + Finance orgNo; COVERAGE closeout. AC-*-AUTH-UNIFIED 🟡. No gate/sell.
+2026-12-27: PR #231 review (`014a75d74`) — portal login, migrate abort, password policy; COVERAGE/IM sync. AC-*-AUTH-UNIFIED 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
+2026-12-27: PR #231 brief (`8fda8116e`) — platform single staff password SoR; import labels; device logout `jti`; COVERAGE/Industry IM/PRM sync. AC-*-AUTH-UNIFIED stay 🟡. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
 2026-12-26: Unified auth **PR5** / PR #230 (`9f455e3b7`) — eleven-shell staff support BFF (cookieSession, per-satellite key, live session); CP-SUPPORT-01 API deepen; `support-bff-staff-regression` + `e2e/unified-auth/support-session.spec.mjs`. AC-CP-SUPPORT stays 🟡 out of BE rollup. No gate/sell/`platform.yaml`. `era-readiness-matrix` N/A.
 2026-12-26: PR #226 audit — cross-tenant episodic close fix, `presidio_names` Unicode hardening, embedder 384; jest guardrails 137 / support 38. AC-CP-SUPPORT / AC-PLAT-AI-GUARD / AC-PLAT-AI-MEMORY stay 🟡 out of BE rollup. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-26: PR #4 / #223 — `@era/ai-agent-memory` HEADLESS (jest 18, review hardening: full-field PII, pgvector column probe, surface/outcome SQL); orch migration + Dockerfile. AC-PLAT-AI-MEMORY 🟡 out of BE rollup. Support memory read wiring deferred. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.

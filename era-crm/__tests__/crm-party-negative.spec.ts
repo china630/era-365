@@ -28,6 +28,7 @@ jest.mock("@era/satellite-kit", () => {
   }
   return {
     IndustryModuleInactiveError,
+    describeStaffCredentialRouteError: jest.fn(() => null),
     requireSatelliteModule: jest.fn(async (moduleKey: string) => {
       throw new IndustryModuleInactiveError(moduleKey);
     }),

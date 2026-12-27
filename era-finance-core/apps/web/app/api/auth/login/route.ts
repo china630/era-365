@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { describeLoginHostBinding } from "@era/satellite-kit";
 import {
   finAccessCookieOptions,
   finCpAccessCookieOptions,
@@ -49,16 +50,28 @@ function applyLoginCookies(
   }
 }
 
+export async function GET(req: NextRequest) {
+  return NextResponse.json(describeLoginHostBinding(req));
+}
+
 export async function POST(req: NextRequest) {
-  let body: { email?: string; password?: string; organizationId?: string };
+  let body: {
+    email?: string;
+    identifier?: string;
+    login?: string;
+    password?: string;
+    organizationId?: string;
+    orgNo?: string;
+  };
   try {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
-  const email = body.email?.trim() ?? "";
+  const identifier = (body.identifier ?? body.login ?? body.email ?? "").trim();
   const password = body.password ?? "";
-  if (!email || !password) {
+  const orgNo = body.orgNo?.trim();
+  if (!identifier || !password) {
     return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
   }
 
@@ -66,9 +79,12 @@ export async function POST(req: NextRequest) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email,
+      identifier,
+      login: body.login?.trim() || undefined,
+      ...(body.email?.trim() ? { email: body.email.trim() } : {}),
       password,
       organizationId: body.organizationId,
+      orgNo: orgNo || undefined,
     }),
   });
   const text = await upstream.text();

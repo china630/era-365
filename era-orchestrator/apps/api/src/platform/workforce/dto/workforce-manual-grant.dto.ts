@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   MinLength,
 } from "class-validator";
 
@@ -27,6 +28,12 @@ export class CreateManualGrantDto {
   @IsOptional()
   @IsDateString()
   expiresAt?: string;
+
+  /** Required when promoting to a manager-tier satellite role (complex password). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  pin?: string;
 }
 
 export class ListManualGrantsQueryDto {

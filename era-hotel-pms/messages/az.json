@@ -4341,6 +4341,8 @@
     "editUser": "İstifadəçini redaktə et",
     "userUpdated": "İstifadəçi {login} yeniləndi",
     "newPasswordOptional": "Yeni şifrə (istəyə bağlı)",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil.",
     "ssoPasswordLocked": "SSO istifadəçilərində lokal şifrə yoxdur.",
     "position": "Vəzifə",
     "allRoles": "Bütün rollar",

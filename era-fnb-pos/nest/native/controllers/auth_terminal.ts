@@ -1,7 +1,14 @@
 /** Lifted from nest/generated/auth_terminal.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, enterSatelliteTenant, isSatelliteUserLoginAllowed } from "@era/satellite-kit";
+import {
+  authCookieName,
+  enterSatelliteTenant,
+  expressCookieReader,
+  expressKitHeaders,
+  handleSatelliteStaffLogoutRequest,
+} from "@era/satellite-kit";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { authenticateFnbStaffLogin, ensureFnbSystemRoles, findLiveTerminalOutlet, findOutletForTerminalBind, findUserWithRoleById, listTillCapableOutlets } from "@/lib/fnb-auth.service";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -83,8 +90,8 @@ export class AuthTerminalController {
     const profile = await getFnbOrgProfile(organizationId);
     const edition = resolveFnbEdition(profile.edition);
     await ensureFnbSystemRoles(organizationId, edition);
-    const refreshed = await findUserWithRoleById(user.id);
-    if (!refreshed || !isSatelliteUserLoginAllowed(refreshed)) {
+    const refreshed = await findUserWithRoleById(auth.user.id);
+    if (!refreshed || refreshed.status !== "ACTIVE") {
       return sendJson(httpRes, { error: "Invalid credentials" }, 401);
     }
     const bypass = hasFnbPermissionBypass({
@@ -113,6 +120,12 @@ export class AuthTerminalController {
       boundAt,
     });
     const staff = await listTerminalStaffRoster(organizationId, outlet.id);
+    await handleSatelliteStaffLogoutRequest({
+      res: httpRes,
+      service: SAT_STAFF_SERVICE,
+      cookies: expressCookieReader(httpReq),
+      headers: expressKitHeaders(httpReq),
+    });
     cookieSeconds(httpRes, authCookieName(), "", 0);
     cookieSeconds(httpRes, TERMINAL_COOKIE, token, Math.floor(TERMINAL_MAX_MS / 1000));
     return sendJson(httpRes, {

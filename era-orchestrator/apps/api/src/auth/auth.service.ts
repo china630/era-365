@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -7,7 +8,12 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
-import { OrganizationMembershipEventType, UserRole } from "@era365/database";
+import {
+  OrganizationMembershipEventType,
+  StaffCredentialClass,
+  StaffLoginAliasKind,
+  UserRole,
+} from "@era365/database";
 import { appendMembershipEvent } from "../organization/membership-history";
 import { MdmService } from "../mdm/mdm.service";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
@@ -26,6 +32,28 @@ import {
   accessTokenVerifyOptions,
   jwksPublicKeys,
 } from "./jwt-signing.util";
+import {
+  normalizeStaffLoginAliasValue,
+  resolveStaffIdentifierKind,
+  staffAliasKindsToTry,
+  buildStaffSyntheticEmail,
+  isStaffSyntheticEmail,
+} from "./staff-identifier.util";
+import { assertOrchestratorPortalLoginAttempt } from "./orchestrator-portal-login";
+import {
+  assertManagerPromotionIncludesPassword,
+  assertPlainPasswordForAnyMembershipRoles,
+  assertPlainPasswordForMembershipRole,
+  assertPlainPasswordForStaffAccount,
+} from "./staff-password-policy";
+import {
+  hashStaffPlainPassword,
+  verifyStaffPasswordHash,
+} from "./staff-password.util";
+import {
+  replacePrimaryStaffPassword,
+  verifyStaffPasswordForUser,
+} from "./staff-password-registry";
 
 /** Valid bcrypt hash used only to equalize login timing when the user is missing. */
 const DUMMY_BCRYPT_HASH =
@@ -58,15 +86,21 @@ export class AuthService {
   }
 
   async verifyCredentialsForService(dto: {
-    email: string;
+    email?: string;
+    identifier?: string;
     password: string;
     organizationId?: string;
   }) {
-    const loginResult = await this.login({
-      email: dto.email,
-      password: dto.password,
-      organizationId: dto.organizationId,
-    });
+    const identifier = (dto.identifier ?? dto.email ?? "").trim();
+    const loginResult = await this.login(
+      {
+        identifier,
+        email: dto.email,
+        password: dto.password,
+        organizationId: dto.organizationId,
+      },
+      { forSatelliteCredentialVerify: true },
+    );
     const user = await this.prisma.user.findUnique({
       where: { id: loginResult.user.id },
       select: { sessionVersion: true },
@@ -89,13 +123,25 @@ export class AuthService {
     };
   }
 
-  async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase() },
-    });
-    // Dummy compare equalizes timing for unknown email vs bad password (no enumeration).
-    const hash = user?.passwordHash ?? DUMMY_BCRYPT_HASH;
-    const ok = await bcrypt.compare(dto.password, hash);
+  async login(
+    dto: LoginDto,
+    options?: { forSatelliteCredentialVerify?: boolean },
+  ) {
+    const forSatellite = options?.forSatelliteCredentialVerify === true;
+    const identifier = (dto.identifier ?? dto.email ?? "").trim();
+    if (!identifier) {
+      throw new UnauthorizedException("Invalid credentials");
+    }
+    const user = await this.resolveStaffUserForLogin(
+      identifier,
+      dto.organizationId,
+    );
+    let ok = false;
+    if (user) {
+      ok = await verifyStaffPasswordForUser(this.prisma, user, dto.password);
+    } else {
+      await bcrypt.compare(dto.password, DUMMY_BCRYPT_HASH);
+    }
     if (!user || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
@@ -106,6 +152,14 @@ export class AuthService {
     });
 
     if (memberships.length === 0) {
+      if (!forSatellite) {
+        assertOrchestratorPortalLoginAttempt({
+          identifier,
+          password: dto.password,
+          isSuperAdmin: user.isSuperAdmin,
+          membershipRole: null,
+        });
+      }
       const claims = await this.buildClaims({
         sub: user.id,
         email: user.email,
@@ -129,6 +183,15 @@ export class AuthService {
     );
     if (!membership) {
       throw new UnauthorizedException("Organization access denied");
+    }
+
+    if (!forSatellite) {
+      assertOrchestratorPortalLoginAttempt({
+        identifier,
+        password: dto.password,
+        isSuperAdmin: user.isSuperAdmin,
+        membershipRole: membership.role,
+      });
     }
 
     const claims = await this.buildClaims({
@@ -426,6 +489,371 @@ export class AuthService {
       });
     });
     return this.listMemberships(userId);
+  }
+
+  /**
+   * Resolve orchestrator user by email or org-scoped login/phone alias.
+   * Login/phone require organizationId when multiple orgs could share display values.
+   */
+  async resolveStaffUserForLogin(
+    identifier: string,
+    organizationId?: string | null,
+  ) {
+    const raw = identifier.trim();
+    if (!raw) return null;
+    const kind = resolveStaffIdentifierKind(raw);
+    const select = {
+      id: true,
+      email: true,
+      passwordHash: true,
+      isSuperAdmin: true,
+      sessionVersion: true,
+    } as const;
+    if (kind === "EMAIL") {
+      return this.prisma.user.findUnique({
+        where: { email: raw.toLowerCase() },
+        select,
+      });
+    }
+    const orgId = organizationId?.trim();
+    if (!orgId) return null;
+    const kindsToTry =
+      staffAliasKindsToTry(raw).length > 0
+        ? staffAliasKindsToTry(raw)
+        : [kind as StaffLoginAliasKind];
+    for (const aliasKind of kindsToTry as StaffLoginAliasKind[]) {
+      const alias = await this.prisma.userStaffLoginAlias.findUnique({
+        where: {
+          organizationId_kind_normalizedValue: {
+            organizationId: orgId,
+            kind: aliasKind,
+            normalizedValue: normalizeStaffLoginAliasValue(aliasKind, raw),
+          },
+        },
+        select: { user: { select } },
+      });
+      if (alias?.user) return alias.user;
+    }
+    return null;
+  }
+
+  /** Upsert org-scoped login/phone aliases; never steal an alias from another user. */
+  async upsertStaffLoginAliases(input: {
+    userId: string;
+    organizationId: string;
+    login?: string | null;
+    phone?: string | null;
+  }): Promise<{ conflicts: string[] }> {
+    const conflicts: string[] = [];
+    const rows: Array<{ kind: StaffLoginAliasKind; value: string }> = [];
+    const login = input.login?.trim();
+    const phone = input.phone?.trim();
+    if (login) rows.push({ kind: StaffLoginAliasKind.LOGIN, value: login });
+    if (phone) rows.push({ kind: StaffLoginAliasKind.PHONE, value: phone });
+    for (const row of rows) {
+      const normalizedValue = normalizeStaffLoginAliasValue(row.kind, row.value);
+      const clash = await this.prisma.userStaffLoginAlias.findUnique({
+        where: {
+          organizationId_kind_normalizedValue: {
+            organizationId: input.organizationId,
+            kind: row.kind,
+            normalizedValue,
+          },
+        },
+        select: { userId: true },
+      });
+      if (clash && clash.userId !== input.userId) {
+        conflicts.push(
+          `${row.kind}:${normalizedValue} org=${input.organizationId} held by ${clash.userId}`,
+        );
+        continue;
+      }
+      if (clash) continue;
+      await this.prisma.userStaffLoginAlias.create({
+        data: {
+          userId: input.userId,
+          organizationId: input.organizationId,
+          kind: row.kind,
+          normalizedValue,
+        },
+      });
+    }
+    return { conflicts };
+  }
+
+  /**
+   * Ensure orchestrator user + membership + aliases for a workforce employment (hire / reprovision).
+   */
+  async syncPlatformStaffFromEmployment(input: {
+    employmentId: string;
+    organizationId: string;
+    login: string;
+    phone?: string | null;
+    pinHash: string | null;
+  }): Promise<{ platformUserId: string; conflicts: string[] }> {
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { id: input.employmentId, organizationId: input.organizationId },
+      select: { platformUserId: true, status: true },
+    });
+    if (!employment || employment.status !== "ACTIVE") {
+      throw new BadRequestException("Employment not active");
+    }
+
+    let userId = employment.platformUserId;
+    const conflicts: string[] = [];
+    const syntheticEmail = buildStaffSyntheticEmail({
+      login: input.login,
+      organizationId: input.organizationId,
+    });
+
+    if (!userId) {
+      const created = await this.prisma.user.create({
+        data: {
+          email: syntheticEmail,
+          passwordHash: input.pinHash ?? "",
+        },
+        select: { id: true },
+      });
+      userId = created.id;
+      await this.prisma.workforceEmployment.update({
+        where: { id: input.employmentId },
+        data: { platformUserId: userId },
+      });
+      const membership = await this.prisma.organizationMembership.findUnique({
+        where: {
+          userId_organizationId: {
+            userId,
+            organizationId: input.organizationId,
+          },
+        },
+      });
+      if (!membership) {
+        await this.prisma.organizationMembership.create({
+          data: {
+            userId,
+            organizationId: input.organizationId,
+            role: UserRole.USER,
+            isHome: true,
+          },
+        });
+      }
+    } else if (input.pinHash) {
+      await replacePrimaryStaffPassword(this.prisma, userId, input.pinHash);
+      const userRow = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true },
+      });
+      if (
+        userRow &&
+        (!userRow.email?.trim() || isStaffSyntheticEmail(userRow.email))
+      ) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { email: syntheticEmail },
+        });
+      }
+    }
+
+    const aliasResult = await this.upsertStaffLoginAliases({
+      userId,
+      organizationId: input.organizationId,
+      login: input.login,
+      phone: input.phone,
+    });
+    conflicts.push(...aliasResult.conflicts);
+    return { platformUserId: userId, conflicts };
+  }
+
+  /** S2S: migration backfill — replace primary hash only (no alternate table). */
+  async syncStaffCredentialFromSatellite(input: {
+    userId: string;
+    passwordHash: string;
+    mode: "replace";
+    label?: string | null;
+  }): Promise<{ ok: true }> {
+    const userId = input.userId.trim();
+    if (!userId) {
+      throw new BadRequestException("userId required");
+    }
+    const hash = input.passwordHash?.trim();
+    if (!hash) {
+      throw new BadRequestException("passwordHash required");
+    }
+    const exists = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!exists) {
+      throw new BadRequestException("User not found");
+    }
+    await replacePrimaryStaffPassword(this.prisma, userId, hash);
+    return { ok: true };
+  }
+
+  /** S2S: create or update orchestrator staff account before satellite local profile row. */
+  async upsertSatelliteStaffAccount(input: {
+    organizationId: string;
+    login: string;
+    plainPassword?: string;
+    platformUserId?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    membershipRole?: UserRole;
+    staffCredentialClass?: StaffCredentialClass;
+  }): Promise<{ userId: string; sessionVersion: number }> {
+    const organizationId = input.organizationId.trim();
+    const login = input.login.trim();
+    if (!organizationId || !login) {
+      throw new BadRequestException("organizationId and login required");
+    }
+    const role = input.membershipRole ?? UserRole.USER;
+    const credentialClass =
+      input.staffCredentialClass ?? StaffCredentialClass.STAFF;
+    const plainPassword = input.plainPassword?.trim() ?? "";
+    let userId = input.platformUserId?.trim() ?? "";
+    let previousClass: StaffCredentialClass = StaffCredentialClass.STAFF;
+    if (userId) {
+      const existing = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { staffCredentialClass: true },
+      });
+      if (!existing) {
+        throw new BadRequestException("User not found");
+      }
+      previousClass = existing.staffCredentialClass;
+    }
+    assertManagerPromotionIncludesPassword({
+      previousStaffCredentialClass: previousClass,
+      nextStaffCredentialClass: credentialClass,
+      plainPassword,
+    });
+    if (!plainPassword) {
+      if (!userId) {
+        throw new BadRequestException("plainPassword required for new staff");
+      }
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: credentialClass },
+      });
+      await this.upsertStaffLoginAliases({
+        userId,
+        organizationId,
+        login,
+        phone: input.phone,
+      });
+      const row = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { sessionVersion: true },
+      });
+      return { userId, sessionVersion: row?.sessionVersion ?? 0 };
+    }
+    assertPlainPasswordForStaffAccount({
+      plain: plainPassword,
+      membershipRoles: [role],
+      staffCredentialClass: credentialClass,
+    });
+    const passwordHash = await hashStaffPlainPassword(plainPassword);
+    const syntheticEmail = buildStaffSyntheticEmail({ login, organizationId });
+    const email = input.email?.trim().toLowerCase() || syntheticEmail;
+
+    if (userId) {
+      await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: credentialClass },
+      });
+    } else {
+      const created = await this.prisma.user.create({
+        data: {
+          email,
+          passwordHash,
+          staffCredentialClass: credentialClass,
+        },
+        select: { id: true, sessionVersion: true },
+      });
+      userId = created.id;
+      const membership = await this.prisma.organizationMembership.findUnique({
+        where: { userId_organizationId: { userId, organizationId } },
+      });
+      if (!membership) {
+        await this.prisma.organizationMembership.create({
+          data: { userId, organizationId, role, isHome: true },
+        });
+      }
+    }
+
+    await this.upsertStaffLoginAliases({
+      userId,
+      organizationId,
+      login,
+      phone: input.phone,
+    });
+
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { sessionVersion: true },
+    });
+    return { userId, sessionVersion: row?.sessionVersion ?? 0 };
+  }
+
+  async setStaffPlainPassword(input: {
+    userId: string;
+    plainPassword: string;
+    staffCredentialClass?: StaffCredentialClass;
+  }): Promise<{ ok: true; sessionVersion: number }> {
+    const userId = input.userId.trim();
+    if (!userId) throw new BadRequestException("userId required");
+    const memberships = await this.prisma.organizationMembership.findMany({
+      where: { userId, deletedAt: null },
+      select: { role: true },
+    });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { staffCredentialClass: true, sessionVersion: true },
+    });
+    if (!user) throw new BadRequestException("User not found");
+    const nextClass =
+      input.staffCredentialClass ?? user.staffCredentialClass;
+    assertManagerPromotionIncludesPassword({
+      previousStaffCredentialClass: user.staffCredentialClass,
+      nextStaffCredentialClass: nextClass,
+      plainPassword: input.plainPassword,
+    });
+    assertPlainPasswordForStaffAccount({
+      plain: input.plainPassword,
+      membershipRoles: memberships.map((m) => m.role),
+      staffCredentialClass: nextClass,
+    });
+    const passwordHash = await hashStaffPlainPassword(input.plainPassword);
+    if (nextClass !== user.staffCredentialClass) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { staffCredentialClass: nextClass },
+      });
+    }
+    await replacePrimaryStaffPassword(this.prisma, userId, passwordHash);
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { sessionVersion: true },
+    });
+    return { ok: true, sessionVersion: row?.sessionVersion ?? 0 };
+  }
+
+  /** Roll back orchestrator row when satellite local create failed after upsert. */
+  async rollbackSatelliteStaffAccount(userId: string): Promise<{ ok: true }> {
+    const id = userId.trim();
+    if (!id) throw new BadRequestException("userId required");
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { platformUserId: id },
+      select: { id: true },
+    });
+    if (employment) {
+      throw new ConflictException(
+        "Cannot rollback staff linked to workforce employment",
+      );
+    }
+    await this.prisma.user.delete({ where: { id } });
+    return { ok: true };
   }
 
   private resolveLoginMembership<

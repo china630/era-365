@@ -219,8 +219,60 @@ export {
 } from "./auth/satellite-staff-refresh";
 export {
   setSatelliteStaffSessionCookies,
+  setSatelliteStaffSessionCookiesWithLegacy,
+  setSatelliteStaffSessionCookiesForClient,
   clearSatelliteStaffSessionCookies,
+  clearSatelliteStaffSessionCookiesWithLegacy,
 } from "./auth/satellite-staff-express-cookies";
+export { finishSatelliteStaffLogout } from "./auth/satellite-staff-logout";
+export { handleSatelliteStaffLogoutRequest } from "./auth/satellite-staff-logout-request";
+export {
+  StaffCredentialSyncError,
+  upsertOrchestratorStaffAccount,
+  rollbackOrchestratorStaffAccount,
+  setOrchestratorStaffPlainPassword,
+  syncOrchestratorStaffTierOnRoleChange,
+} from "./auth/provision-orchestrator-staff";
+export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
+export {
+  assignUserRoleWithStaffCredentialSync,
+  rethrowStaffCredentialSyncError,
+  type StaffUserForRoleCredentialSync,
+} from "./auth/assign-staff-role-credential";
+export {
+  STAFF_CREDENTIAL_CLASS,
+  staffCredentialClassForRoleCode,
+  isPromotionToManagerCredentialTier,
+  MANAGER_PROMOTION_PASSWORD_REQUIRED_MESSAGE,
+  type StaffCredentialClass,
+} from "./auth/staff-credential-class";
+export {
+  STAFF_CREDENTIAL_ERROR_CODE,
+  isComplexStaffPassword,
+  MANAGER_PASSWORD_WEAK_MESSAGE,
+  throwStaffCredentialValidationError,
+  assertManagerPromotionPlainPassword,
+} from "./auth/staff-credential-policy";
+export {
+  describeStaffCredentialRouteError,
+  withStaffCredentialRouteError,
+  type SatelliteRouteErrorResult,
+} from "./auth/staff-credential-route-error";
+export { nestExpressAuditWebRequest } from "./auth/nest-express-audit-request";
+export {
+  revokeStaffSessionSid,
+  isStaffSessionSidRevoked,
+  clearStaffSessionRevocationsForTests,
+} from "./auth/staff-session-revocation";
+export { parseStaffLogoutTokenPinFlag } from "./auth/satellite-staff-logout-request";
+export {
+  wantsLabLegacyStaffSessionCookies,
+} from "./auth/staff-standalone-token";
+export {
+  changeUnifiedStaffLocalPassword,
+  UnifiedLocalPasswordError,
+  UNIFIED_LOCAL_PASSWORD_MIN_LENGTH,
+} from "./auth/change-unified-staff-local-password";
 export {
   isSatelliteStaffAuthBffPath,
   satelliteFrontOriginForPath,
@@ -232,6 +284,7 @@ export {
   type UnifiedStaffUserRow,
 } from "./auth/unified-industry-staff-login";
 export { finishUnifiedStaffLoginCookies } from "./auth/finish-unified-staff-login";
+export { wantsStaffLoginTokenInBody } from "./auth/staff-standalone-token";
 export { parseSatelliteStaffCookiesFromUpstreamHeaders } from "./bff/parse-upstream-staff-cookies";
 export { handleSatelliteStaffRefreshRequest } from "./nest/satellite-staff-refresh-handler";
 export {
@@ -239,6 +292,7 @@ export {
   switchOrchestratorOrganization,
   verifyStaffCredentialsWithOrchestrator,
   resolveOrchestratorStaffUserIdByEmail,
+  syncStaffCredentialToControlPlane,
   type OrchestratorStaffAuthClientOptions,
 } from "./auth/orchestrator-staff-auth";
 export {

@@ -178,7 +178,9 @@
     "colStatus": "Status",
     "statusActive": "Aktiv",
     "statusDisabled": "Bağlı",
-    "workforceNameLocked": "Ad control plane kartından gəlir."
+    "workforceNameLocked": "Ad control plane kartından gəlir.",
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "logins": {
     "title": "Girişlər",
@@ -294,7 +296,9 @@
       "admin_settings": "Satış nöqtəsi inteqrasiyaları",
       "admin_marketplace": "Marketplace",
       "admin_access_manage": "Rolları və girişi idarə et"
-    }
+    },
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "catalogAdmin": {
     "title": "Gəlir kodları",
