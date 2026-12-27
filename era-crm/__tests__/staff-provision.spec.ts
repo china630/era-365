@@ -33,6 +33,17 @@ jest.mock("@/lib/request-organization", () => ({
 }));
 
 jest.mock("@era/satellite-kit", () => {
+  const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+  function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
+    const code = roleCode?.trim() ?? "";
+    if (
+      /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+      code === "Manager"
+    ) {
+      return STAFF_CREDENTIAL_CLASS.MANAGER;
+    }
+    return STAFF_CREDENTIAL_CLASS.STAFF;
+  }
   class StaffPinRequiredError extends Error {
     readonly code = "PIN_REQUIRED";
     constructor(message = "Staff PIN or pinHash is required") {
@@ -41,6 +52,8 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    STAFF_CREDENTIAL_CLASS,
+    staffCredentialClassForRoleCode,
     StaffPinRequiredError,
     resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
       if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };

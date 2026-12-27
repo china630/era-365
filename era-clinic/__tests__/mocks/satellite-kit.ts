@@ -120,6 +120,24 @@ export class StaffPinRequiredError extends Error {
   }
 }
 
+export const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+
+export function staffCredentialClassForRoleCode(
+  roleCode: string | null | undefined,
+): (typeof STAFF_CREDENTIAL_CLASS)[keyof typeof STAFF_CREDENTIAL_CLASS] {
+  const code = roleCode?.trim() ?? "";
+  if (
+    /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+    /_ADMIN$/i.test(code) ||
+    /^ADMIN_/i.test(code) ||
+    code === "CLINIC_ADMIN" ||
+    code === "Manager"
+  ) {
+    return STAFF_CREDENTIAL_CLASS.MANAGER;
+  }
+  return STAFF_CREDENTIAL_CLASS.STAFF;
+}
+
 export async function upsertOrchestratorStaffAccount(): Promise<{
   userId: string;
   sessionVersion: number;
