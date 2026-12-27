@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 `fc97fe3a3`):** COVERAGE/IM synced for review blockers — **no** Gate/Demo/Pilot/Edition change (rollups **🟡** unchanged).
+
 **Closeout (2026-12-27 PR #231 pass 3 `98e37cac9`):** COVERAGE/IM synced for migration SQL, cookie/logout, multi-satellite CP password sync — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
 
 **Closeout (2026-12-27 PR #231 Acceptance pass 2 `515efc4c5`):** COVERAGE/IM synced for dual-hash registry, migration SQL, credential sync, lab cookie mirror, i18n — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).

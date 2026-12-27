@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 review `fc97fe3a3`):** Migration User+Role Prisma maps (F&B `roles`); transfer label every account; no satellite password write-back; `handleSatelliteStaffLogoutRequest`; Express header lab cookies; CP sync provision+admin strict; orch membership least-privilege. Negatives: `staff-migrate-http.integration`, `satellite-staff-express-cookies.test.ts`. AC **🟡**; gate/sell/`*.yaml` **unchanged**. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `054369e36`):** Hotel `POST /api/auth/logout` nest-http liveness — jest kit mock exports + `hotelNestSession` for `sessionVersion` bump. **No** AC/gate/sell change. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 review pass 3 `98e37cac9`):** Prisma-derived migrate SQL + one-time credential transfer (no revoked resurrection); lab-only legacy cookies + `finishSatelliteStaffLogout`; CP password push hotel/crm/retail admin. Negatives: `staff-migrate-*.spec.mjs`, `user-password-cp-sync.spec.ts`, `industry-staff-login.test.ts` cuid sub. AC **🟡**; gate/sell/`*.yaml` **unchanged**. `era-readiness-matrix` N/A.
