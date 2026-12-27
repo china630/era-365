@@ -7,7 +7,7 @@ describe("orchestrator-portal-login", () => {
     expect(() =>
       assertOrchestratorPortalLoginAttempt({
         identifier: "nurse1",
-        password: "1234",
+        password: "1234", // secrets-scan:allow synthetic PIN policy vector (not a credential)
         membershipRole: UserRole.USER,
       }),
     ).toThrow(UnauthorizedException);
@@ -17,7 +17,7 @@ describe("orchestrator-portal-login", () => {
     expect(() =>
       assertOrchestratorPortalLoginAttempt({
         identifier: "admin@example.com",
-        password: "Str0ngPass!",
+        password: "Str0ngPass!", // secrets-scan:allow synthetic complex-password policy vector
         membershipRole: UserRole.ADMIN,
       }),
     ).not.toThrow();
@@ -27,7 +27,7 @@ describe("orchestrator-portal-login", () => {
     expect(() =>
       assertOrchestratorPortalLoginAttempt({
         identifier: "admin@example.com",
-        password: "1234",
+        password: "1234", // secrets-scan:allow synthetic PIN policy vector (not a credential)
         membershipRole: UserRole.ADMIN,
       }),
     ).toThrow(UnauthorizedException);
