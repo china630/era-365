@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `auth.loginId` **az/ru/en** (`@erafinance/i18n` generated); orch alternate credential verify path unchanged on Finance BE. **AC-FIN-AUTH-UNIFIED** **🟡**. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 staff login/PIN restore):** Web BFF **`identifier`** + `StaffLoginForm` `loginId`; orch identifier/aliases on verify path. **AC-FIN-AUTH-UNIFIED** stays **🟡** (no field UAT). Orch CI **`183544801`**: scrypt verify packaging only — Finance AC row unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-26 unified staff auth PR3 audit):** Safe migration `users.session_version` only; Next BFF `POST /api/auth/sso/exchange` (no tokens in JSON); Nest `stripStaffTokensFromLoginBody`; orch `mint-staff-cp-session` for launcher `/cp`; refresh enforces `sessionVersion`; CP proxy 401 → CP cookie refresh. **AC-FIN-AUTH-UNIFIED** 🟡 **out of W6 BE rollup** (negatives expanded: expired access → refresh; stale refresh `sessionVersion`; upstream Set-Cookie parse — `fin-bff-session.spec.ts` 6 tests; `auth-staff-login.spec.ts` 3 tests). No Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.

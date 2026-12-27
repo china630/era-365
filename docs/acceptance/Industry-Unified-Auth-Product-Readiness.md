@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231 Acceptance pass 2 `515efc4c5`):** COVERAGE/IM synced for dual-hash registry, migration SQL, credential sync, lab cookie mirror, i18n — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
+
 **Closeout (2026-12-27 PR #231 Acceptance checklist + CI `183544801`):** COVERAGE/IM synced; orch `nest build` fix only — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
 
 **Closeout (2026-12-27 PR #231 review `eab35ad32`):** Blocker pass — Finance BFF login, migration safety, workforce credential sync, clinic browser vs standalone token, lab legacy cookie on refresh. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (**🟡**).
