@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-27 PR #231):** Restores **login/phone/PIN** + standalone **token** (nurse/lab) on top of unified SoR; `StaffLoginForm` `loginId`; COVERAGE `UNIFIED-AUTH-01` / PLATFORM-AUTH-UNIFIED API notes only. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (worst **🟡**). IM: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md).
+
 **Closeout (2026-12-26 unified-auth PR5 / PR #230):** Header support launcher uses httpOnly BFF on industry satellites (`UNIFIED-AUTH-01` API deepen only). **No** Gate/Demo/Pilot/Edition/Sell rollup change — worst layer stays **🟡**. Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (AC-*-AUTH-UNIFIED **🟡**).
 
 **Closeout (2026-12-26 PR #227 audit + re-audit `efb227011`):** Staff login surfaces (`/login`, `/sso/callback`) already **SCREEN** on industry satellites; unified httpOnly sessions deepen **API** honesty (COVERAGE `UNIFIED-AUTH-01` = **API**; re-audit: `/api/auth/me` OR lookup, RSC cookie via instrumentation, kit `cookie-header`). **No** line flips Gate, Demo, Pilot, Edition, or Sell claim. Per-line UI rollup stays **🟡** (SCREEN until UAT-SMOKE multi-org). Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (all AC-*-AUTH-UNIFIED **🟡**, out of BE rollup).

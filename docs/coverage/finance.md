@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y Nest verify + web BFF `POST /api/auth/sso/exchange` + `/cp` proxy refresh (`fin-bff-session` 6 tests; `auth-staff-login` incl. `sessionVersion` refresh); PR5 (#230) `/cp` only (removed `/api/support`); `fin-cp-proxy` overwrites `satellite: finance_core` on support create | Y `/login` (`StaffLoginForm`) + `/sso/callback` + header support (`/cp`, `cookieSession`); org switch clears widget (`OPS_NAV_ORGANIZATION_CHANGED_EVENT`) | — | Y local login + launcher SSO | — | API | Migration `session_version` only on `users`; BFF reads upstream `Set-Cookie` (no JWT in JSON); launcher SSO mints `era_finance_cp_*` via orch S2S; `sessionVersion` on refresh; cp-handoff open-redirect blocked; multi-org UAT-SMOKE open |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y PR #231 `identifier` login/phone/email → orch verify; Nest + BFF unchanged cookie strip for browsers | Y `/login` (`StaffLoginForm` `loginId`) + `/sso/callback` + header support (`/cp`) | — | Y local login + launcher SSO | — | API | PR #231 identifier path; multi-org UAT-SMOKE open; `/buyer` isolated |
 
 ## Finance ↔ clinic (`CLI-*`)
 
