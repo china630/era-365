@@ -18,7 +18,7 @@ describe("staff-password-registry", () => {
   beforeEach(() => jest.clearAllMocks());
 
   it("verifies against primary and alternate hashes", async () => {
-    const pin = "4821";
+    const pin = "4821"; // secrets-scan:allow synthetic PIN vector (hash verify path, not a credential)
     const alt = await hashStaffPin(pin);
     prisma.user.findUnique.mockResolvedValue({ passwordHash: "sso:no-password" });
     prisma.userStaffPasswordCredential.findMany.mockResolvedValue([
