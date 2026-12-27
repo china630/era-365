@@ -31,10 +31,12 @@ describe("staff-migrate Prisma-derived SQL", () => {
     });
   }
 
-  it("industry_fnb_pos uses users table and password_hash map", () => {
+  it("industry_fnb_pos uses users table, password_hash and roles join", () => {
     const p = buildProfileFromSatelliteKey("industry_fnb_pos");
     assert.match(p.loadActiveStaffSql, /FROM users u/);
     assert.match(p.loadActiveStaffSql, /password_hash/);
+    assert.match(p.loadActiveStaffSql, /JOIN roles sat_role/);
+    assert.doesNotMatch(p.loadActiveStaffSql, /JOIN "Role" sat_role/);
   });
 
   it("logistics schema has no cpEmploymentId column mapping", () => {

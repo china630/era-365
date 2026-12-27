@@ -76,7 +76,7 @@ export function setSatelliteStaffSessionCookiesForClient(
   res: ExpressCookieResponse,
   service: StaffSessionServiceKey,
   tokens: { accessToken: string; refreshToken: string },
-  headers?: Headers | KitHeaderSource,
+  headers?: Headers | KitHeaderSource | Record<string, unknown>,
 ): void {
   if (wantsLabLegacyStaffSessionCookies(headers)) {
     setSatelliteStaffSessionCookiesWithLegacy(res, service, tokens);

@@ -31,6 +31,51 @@ export function clearSatelliteStaffSessionCookiesWithLegacy(
   res.clearCookie("era_session_refresh", {});
 }
 
+export function expressCookieReader(req: {
+  cookies?: Record<string, string | undefined>;
+}): { get: (name: string) => { value: string } | undefined } {
+  return {
+    get(name: string) {
+      const v = req.cookies?.[name];
+      return typeof v === "string" ? { value: v } : undefined;
+    },
+  };
+}
+
+export function expressKitHeaders(req: {
+  get?: (name: string) => string | undefined;
+  headers?: Record<string, unknown>;
+}): { get: (name: string) => string | null } {
+  return {
+    get(name: string) {
+      const direct = req.get?.(name);
+      if (direct) return direct;
+      const bag = req.headers ?? {};
+      const lower = name.toLowerCase();
+      const value = bag[lower] ?? bag[name];
+      if (Array.isArray(value)) return value[0] == null ? null : String(value[0]);
+      return value == null ? null : String(value);
+    },
+  };
+}
+
+export async function handleSatelliteStaffLogoutRequest(input: {
+  res: { clearCookie?: (name: string, options?: unknown) => void };
+  service: unknown;
+  prisma?: unknown;
+  cookies?: unknown;
+  headers?: unknown;
+  loadUser?: unknown;
+  cookieName?: string;
+}): Promise<void> {
+  await finishSatelliteStaffLogout({
+    res: input.res,
+    service: input.service,
+    prisma: input.prisma,
+    sessionSub: undefined,
+  });
+}
+
 export async function finishSatelliteStaffLogout(input: {
   res: { clearCookie?: (name: string, options?: unknown) => void };
   service: unknown;

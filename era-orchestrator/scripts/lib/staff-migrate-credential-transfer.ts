@@ -1,5 +1,8 @@
 import type { PrismaClient } from "@era365/database";
-import { addStaffPasswordCredential } from "../../apps/api/src/auth/staff-password-registry";
+import {
+  addStaffPasswordCredential,
+  recordStaffCredentialTransferLabel,
+} from "../../apps/api/src/auth/staff-password-registry";
 
 export async function transferSatellitePasswordToOrchestrator(
   orch: PrismaClient,
@@ -60,11 +63,23 @@ export async function transferSatellitePasswordToOrchestrator(
         where: { id: input.userId },
         data: { passwordHash: satelliteHash },
       });
+      await recordStaffCredentialTransferLabel(orch as never, {
+        userId: input.userId,
+        passwordHash: satelliteHash,
+        label,
+      });
     }
     return { passwordConflicts: 0, conflicts };
   }
 
   if (primary === satelliteHash) {
+    if (!input.dryRun) {
+      await recordStaffCredentialTransferLabel(orch as never, {
+        userId: input.userId,
+        passwordHash: satelliteHash,
+        label,
+      });
+    }
     return { passwordConflicts: 0, conflicts };
   }
 

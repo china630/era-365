@@ -225,7 +225,12 @@ export {
   clearSatelliteStaffSessionCookiesWithLegacy,
 } from "./auth/satellite-staff-express-cookies";
 export { finishSatelliteStaffLogout } from "./auth/satellite-staff-logout";
-export { pushStaffPasswordHashToControlPlane } from "./auth/push-staff-password-to-control-plane";
+export { handleSatelliteStaffLogoutRequest } from "./auth/satellite-staff-logout-request";
+export {
+  pushStaffPasswordHashToControlPlane,
+  pushSatelliteStaffPasswordAfterPersist,
+  StaffCredentialSyncError,
+} from "./auth/push-staff-password-to-control-plane";
 export {
   wantsLabLegacyStaffSessionCookies,
 } from "./auth/staff-standalone-token";

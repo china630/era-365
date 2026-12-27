@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+export type StaffMigrateRoleColumns = {
+  tableSql: string;
+  id: string;
+  code: string;
+};
+
 export type StaffMigrateUserColumns = {
   tableName: string;
   tableSql: string;
@@ -40,6 +46,32 @@ function sqlIdent(name: string): string {
 function columnName(field: string, map?: string): string {
   if (map?.trim()) return map.trim();
   return field;
+}
+
+/** Parse `model Role` when present (table name from @@map). */
+export function parseStaffRoleModelFromSchema(
+  schemaText: string,
+): StaffMigrateRoleColumns | null {
+  const modelMatch = schemaText.match(/model\s+Role\s*\{([\s\S]*?)^\}/m);
+  if (!modelMatch) return null;
+  const body = modelMatch[1];
+  const tableMap = body.match(/@@map\("([^"]+)"\)/)?.[1];
+  const tableName = tableMap ?? "Role";
+  const fields: Record<string, string> = {};
+  for (const line of body.split("\n")) {
+    const m = line.match(/^\s*(\w+)\s+/);
+    if (!m) continue;
+    const field = m[1];
+    const map = line.match(/@map\("([^"]+)"\)/)?.[1];
+    if (field === "id" || field === "code") {
+      fields[field] = columnName(field, map);
+    }
+  }
+  return {
+    tableSql: sqlIdent(tableName),
+    id: fields.id ?? "id",
+    code: fields.code ?? "code",
+  };
 }
 
 /** Parse `model User` / `model OpsUser` staff table shape from a Prisma schema file. */
@@ -125,21 +157,39 @@ export function loadStaffMigrateUserColumns(satelliteKey: string): StaffMigrateU
   return parseStaffUserModelFromSchema(text);
 }
 
+export function loadStaffMigrateSchemaText(satelliteKey: string): string {
+  const rel = STAFF_MIGRATE_SCHEMA_BY_SATELLITE[satelliteKey.trim()];
+  if (!rel) {
+    throw new Error(`No Prisma schema mapped for satellite key ${satelliteKey}`);
+  }
+  return readFileSync(resolve(REPO_ROOT, rel), "utf8");
+}
+
 export function buildStaffMigrateSqlFromColumns(
   cols: StaffMigrateUserColumns,
   satelliteKey: string,
+  schemaText?: string,
 ): {
   loadActiveStaffSql: string;
   writeBackControlPlaneUserIdSql: string;
-  writeBackPasswordHashSql: string;
 } {
   const u = "u";
+  const roleCols =
+    cols.roleId != null && schemaText
+      ? parseStaffRoleModelFromSchema(schemaText)
+      : null;
   const roleJoin =
-    cols.roleId != null
-      ? `LEFT JOIN ${sqlIdent("Role")} sat_role ON sat_role.${sqlIdent("id")} = ${u}.${sqlIdent(cols.roleId)}`
-      : "";
+    cols.roleId != null && roleCols
+      ? `LEFT JOIN ${roleCols.tableSql} sat_role ON sat_role.${sqlIdent(roleCols.id)} = ${u}.${sqlIdent(cols.roleId)}`
+      : cols.roleId != null
+        ? `LEFT JOIN ${sqlIdent("Role")} sat_role ON sat_role.${sqlIdent("id")} = ${u}.${sqlIdent(cols.roleId)}`
+        : "";
+  const roleCodeCol =
+    roleCols?.code ?? "code";
   const roleSelect =
-    cols.roleId != null ? `, sat_role.${sqlIdent("code")} AS "satelliteRoleCode"` : `, NULL::text AS "satelliteRoleCode"`;
+    cols.roleId != null
+      ? `, sat_role.${sqlIdent(roleCodeCol)} AS "satelliteRoleCode"`
+      : `, NULL::text AS "satelliteRoleCode"`;
 
   const cpSelect = cols.cpEmploymentId
     ? `${u}.${sqlIdent(cols.cpEmploymentId)}::text AS "cpEmploymentId"`
@@ -171,12 +221,6 @@ export function buildStaffMigrateSqlFromColumns(
   WHERE ${sqlIdent(cols.id)} = $2
 `;
 
-  const writeBackPasswordHashSql = `
-  UPDATE ${cols.tableSql}
-  SET ${pwd} = $1
-  WHERE ${sqlIdent(cols.id)} = $2
-`;
-
   void satelliteKey;
-  return { loadActiveStaffSql, writeBackControlPlaneUserIdSql, writeBackPasswordHashSql };
+  return { loadActiveStaffSql, writeBackControlPlaneUserIdSql };
 }

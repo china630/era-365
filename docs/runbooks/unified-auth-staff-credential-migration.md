@@ -19,16 +19,17 @@ npx tsx scripts/migrate-staff-credentials-from-satellites.ts --apply
 
 ## Rules
 
-- **Prisma-derived SQL:** `STAFF_MIGRATE_SATELLITE_KEY` resolves column names from that satellite’s `prisma/schema.prisma` `User` model (`organization_id` + `"passwordHash"` on logistics-style DBs; F&B `users.password_hash`; bank `OpsUser.username`).
-- **One-time transfer:** label `satellite:<key>:<satelliteUserId>`. Re-runs do **not** re-add revoked alternates; when orchestrator primary changed, **write-back** updates the satellite `passwordHash` to match primary.
+- **Prisma-derived SQL:** `STAFF_MIGRATE_SATELLITE_KEY` resolves `User` **and `Role`** table/column names from that satellite’s `prisma/schema.prisma` (e.g. F&B `users` + `roles`, not `"Role"`).
+- **One-time transfer:** label `satellite:<key>:<satelliteUserId>` is recorded for **every** migrated account (including promote-to-primary from `sso:no-password`). Re-runs do **not** re-add revoked alternates or change satellite password hashes.
 - **Idempotent aliases:** missing login/phone created; clashes reported, not stolen.
 - **Inactive staff:** `status != ACTIVE` skipped.
-- **Link order:** `control_plane_user_id` → `cp_employment_id` (when column exists) → `workforce_assignments` → same-org email → create user + membership (role from satellite `Role.code`).
-- **Write-back:** missing `control_plane_user_id` filled on `--apply`.
+- **Link order:** `control_plane_user_id` → `cp_employment_id` (when column exists) → `workforce_assignments` → same-org email → create user + membership (**USER** unless explicit owner map e.g. `BUSINESS_OWNER` / `ORG_OWNER` / `HOTEL_OWNER`).
+- **Write-back:** only missing `control_plane_user_id` on `--apply` (never satellite `passwordHash`).
+- **Ongoing sync:** password/PIN changes use `pushStaffPasswordHashToControlPlane` / workforce provision (orchestrator unreachable → explicit error).
 - **Never overwrite** orchestrator primary on first link except empty/`sso:no-password`; conflicts become alternates once.
 
 ## Post-apply
 
 1. Force staff re-login once (expected after unified-auth deploy).
 2. Spot-check: nurse app (`login` + PIN), lab connector (`era_clinic_session` or legacy `era_session`), hotel admin password change + login, F&B cuid staff login, workforce new hire.
-3. Re-run `--dry-run` after a password reset: report should show write-back / one-time-transfer, not new alternates.
+3. Re-run `--dry-run`: one-time-transfer labels prevent PIN resurrection; satellite hashes stay unchanged.

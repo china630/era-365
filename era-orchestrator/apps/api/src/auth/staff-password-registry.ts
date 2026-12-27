@@ -52,10 +52,42 @@ export async function addStaffPasswordCredential(
     select: { passwordHash: true },
   });
   if (user?.passwordHash === hash) return;
+  await createStaffPasswordCredentialRow(prisma, {
+    userId: input.userId,
+    passwordHash: hash,
+    label: input.label ?? null,
+  });
+}
+
+/** One-time satellite transfer marker (may match primary hash). */
+export async function recordStaffCredentialTransferLabel(
+  prisma: PrismaService,
+  input: { userId: string; passwordHash: string; label: string },
+): Promise<void> {
+  const label = input.label.trim();
+  if (!label) return;
+  const existing = await prisma.userStaffPasswordCredential.findFirst({
+    where: { userId: input.userId, label },
+    select: { id: true },
+  });
+  if (existing) return;
+  const hash = input.passwordHash.trim();
+  if (!hash || hash === SSO_NO_PASSWORD) return;
+  await createStaffPasswordCredentialRow(prisma, {
+    userId: input.userId,
+    passwordHash: hash,
+    label,
+  });
+}
+
+async function createStaffPasswordCredentialRow(
+  prisma: PrismaService,
+  input: { userId: string; passwordHash: string; label: string | null },
+): Promise<void> {
   await prisma.userStaffPasswordCredential.create({
     data: {
       userId: input.userId,
-      passwordHash: hash,
+      passwordHash: input.passwordHash.trim(),
       label: input.label?.trim() || null,
     },
   });

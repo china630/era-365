@@ -5,6 +5,7 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
+  pushSatelliteStaffPasswordAfterPersist,
   resolveStaffSecret,
   splitFullNameToParts,
   StaffPinRequiredError,
@@ -260,6 +261,15 @@ export async function handleStaffProvisionEvent(event: unknown) {
         },
       });
       userId = user.id;
+    }
+
+    if (passwordHash) {
+      await pushSatelliteStaffPasswordAfterPersist({
+        prisma,
+        userId,
+        satelliteKey: "industry_clinic",
+        reason: "workforce-provision",
+      });
     }
 
     const staffKind = clinicalPractitionerKind(role.staffKind);

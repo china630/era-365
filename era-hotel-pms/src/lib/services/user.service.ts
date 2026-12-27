@@ -65,7 +65,11 @@ export async function createUser(input: {
   });
   await pushStaffPasswordHashToControlPlane({
     prisma,
-    localUser: user,
+    localUser: {
+      ...user,
+      login: user.login,
+      organizationId: user.organizationId,
+    },
     label: 'satellite:industry_hotel_pms:admin-create',
   });
   return user;

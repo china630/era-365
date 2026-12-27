@@ -59,25 +59,19 @@ async function writeBackControlPlaneUserId(
   );
 }
 
-async function writeBackSatellitePasswordHash(
-  satelliteUserId: string,
-  passwordHash: string,
-): Promise<void> {
-  await sat.$executeRawUnsafe(
-    profile.writeBackPasswordHashSql,
-    passwordHash,
-    satelliteUserId,
-  );
-}
+/** Explicit orch membership only — no substring admin/owner elevation. */
+const SATELLITE_ROLE_TO_ORCH_MEMBERSHIP: Record<string, UserRole> = {
+  BUSINESS_OWNER: UserRole.OWNER,
+  ORG_OWNER: UserRole.OWNER,
+  HOTEL_OWNER: UserRole.OWNER,
+};
 
 function mapSatelliteRoleToMembershipRole(
   roleCode: string | null | undefined,
 ): UserRole {
   const c = (roleCode ?? "").trim().toUpperCase();
   if (!c) return UserRole.USER;
-  if (c.includes("OWNER") || c === "BUSINESS_OWNER") return UserRole.OWNER;
-  if (c.includes("ADMIN")) return UserRole.ADMIN;
-  return UserRole.USER;
+  return SATELLITE_ROLE_TO_ORCH_MEMBERSHIP[c] ?? UserRole.USER;
 }
 
 async function ensureOrgMembershipForNewUser(
@@ -312,8 +306,6 @@ async function main() {
       continue;
     }
 
-    const primary = existing.passwordHash?.trim() ?? "";
-    const satelliteHash = row.passwordHash.trim();
     const xfer = await transferSatellitePasswordToOrchestrator(orch, {
       userId,
       row,
@@ -322,18 +314,6 @@ async function main() {
     });
     report.passwordConflicts += xfer.passwordConflicts;
     report.conflicts.push(...xfer.conflicts);
-
-    if (
-      primary &&
-      primary !== "sso:no-password" &&
-      primary !== satelliteHash &&
-      (xfer.conflicts.some((c) => c.includes("one-time-transfer-done")) ||
-        xfer.conflicts.some((c) => c.includes("revoked-hash-not-restored")))
-    ) {
-      if (!dryRun) {
-        await writeBackSatellitePasswordHash(row.id, primary);
-      }
-    }
 
     if (row.cpEmploymentId) {
       await linkEmploymentPlatformUser(row.cpEmploymentId, userId);

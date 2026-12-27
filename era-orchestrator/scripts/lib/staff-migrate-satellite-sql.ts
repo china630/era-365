@@ -2,6 +2,7 @@
 
 import {
   buildStaffMigrateSqlFromColumns,
+  loadStaffMigrateSchemaText,
   loadStaffMigrateUserColumns,
   parseStaffUserModelFromSchema,
   STAFF_MIGRATE_SCHEMA_BY_SATELLITE,
@@ -25,7 +26,6 @@ export type SatelliteSqlProfile = {
   key: string;
   loadActiveStaffSql: string;
   writeBackControlPlaneUserIdSql: string;
-  writeBackPasswordHashSql: string;
 };
 
 const BANK_OPS_USER_SELECT = `
@@ -51,15 +51,11 @@ const WRITE_BACK_BANK = `
   WHERE id = $2
 `;
 
-const WRITE_BACK_BANK_PASSWORD = `
-  UPDATE "OpsUser"
-  SET "passwordHash" = $1
-  WHERE id = $2
-`;
-
 export {
   parseStaffUserModelFromSchema,
+  parseStaffRoleModelFromSchema,
   loadStaffMigrateUserColumns,
+  loadStaffMigrateSchemaText,
   STAFF_MIGRATE_SCHEMA_BY_SATELLITE,
   type StaffMigrateUserColumns,
 };
@@ -71,11 +67,11 @@ export function buildProfileFromSatelliteKey(satelliteKey: string): SatelliteSql
       key,
       loadActiveStaffSql: BANK_OPS_USER_SELECT,
       writeBackControlPlaneUserIdSql: WRITE_BACK_BANK,
-      writeBackPasswordHashSql: WRITE_BACK_BANK_PASSWORD,
     };
   }
   const cols = loadStaffMigrateUserColumns(key);
-  const sql = buildStaffMigrateSqlFromColumns(cols, key);
+  const schemaText = loadStaffMigrateSchemaText(key);
+  const sql = buildStaffMigrateSqlFromColumns(cols, key, schemaText);
   return { key, ...sql };
 }
 

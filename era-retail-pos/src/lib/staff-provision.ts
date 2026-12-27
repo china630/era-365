@@ -5,6 +5,7 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
+  pushSatelliteStaffPasswordAfterPersist,
   resolveStaffSecret,
   StaffPinRequiredError,
 } from "@era/satellite-kit";
@@ -143,6 +144,14 @@ export async function handleStaffProvisionEvent(event: unknown) {
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
+      if (passwordHash) {
+        await pushSatelliteStaffPasswordAfterPersist({
+          prisma,
+          userId: resolved.existing.id,
+          satelliteKey: "industry_retail",
+          reason: "workforce-provision",
+        });
+      }
       return { satelliteUserId: resolved.existing.id };
     }
 
@@ -163,6 +172,12 @@ export async function handleStaffProvisionEvent(event: unknown) {
           : {}),
         ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
       },
+    });
+    await pushSatelliteStaffPasswordAfterPersist({
+      prisma,
+      userId: user.id,
+      satelliteKey: "industry_retail",
+      reason: "workforce-provision",
     });
     return { satelliteUserId: user.id };
   }

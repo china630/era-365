@@ -35,6 +35,29 @@ describe("transferSatellitePasswordToOrchestrator", () => {
     void calls;
   });
 
+  it("records transfer label when promoting satellite hash to primary", async () => {
+    const created = [];
+    const orch = {
+      user: {
+        findUnique: async () => ({ passwordHash: "sso:no-password" }),
+        update: async () => undefined,
+      },
+      userStaffPasswordCredential: {
+        findFirst: async () => null,
+        create: async (args) => {
+          created.push(args.data ?? args);
+        },
+      },
+    };
+    await transferSatellitePasswordToOrchestrator(orch, {
+      userId: "u1",
+      row: { id: "sat1", passwordHash: "pin-hash" },
+      satelliteKey: "industry_clinic",
+      dryRun: false,
+    });
+    assert.ok(created.length >= 1);
+  });
+
   it("skips resurrecting explicitly revoked hash without label", async () => {
     const orch = {
       user: {

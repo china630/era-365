@@ -6,6 +6,7 @@ import {
   withClinicStaff,
 } from "../../bridge";
 import {
+  expressKitHeaders,
   setSatelliteStaffSessionCookiesForClient,
   signSatelliteSession,
 } from "@era/satellite-kit";
@@ -54,7 +55,7 @@ export class AuthSessionRefreshPermissionsController {
       httpRes,
       "industry_clinic",
       { accessToken: token, refreshToken: refreshTok },
-      httpReq.headers,
+      expressKitHeaders(httpReq),
     );
     sendJson(httpRes, res.body, res.status); return;
   
