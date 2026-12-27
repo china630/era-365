@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #231 provision promotion gate):** STAFF_PROVISIONED manager promotion requires CP sync before local role change; workforce manual grant/reprovision gate; satellite kit `applyStaffProvisionOrchestratorCredentialSync`. AC-*-AUTH-UNIFIED **🟡**.
+
 **Closeout (2026-12-27 PR #231 CI `0975aa217`):** Retail negative/RBAC jest mocks export `describeStaffCredentialRouteError`; bank ops test avoids secrets-scan false positive. **No** AC/gate/sell change. `check:acceptance:strict` PASS.
 
 **Closeout (2026-12-27 PR #231 `f2c7c3eec` Acceptance Standard):** Bank `assignOpsOrganizationUserRole` + SatAdmin access password; kit `staff-credential-policy` / `describeStaffCredentialRouteError` / `nestExpressAuditWebRequest` / `parseApiError` policy; retail Nest audit fix; Finance login `auth.organizationIdLabel` (i18n audit). Negatives: `staff-credential-route-error.test.ts`, `bank-ops-role-credential.spec.ts`, `retail-admin-audit-route-error.spec.ts`. **AC-*-AUTH-UNIFIED stay 🟡** (no field promotion UAT). Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

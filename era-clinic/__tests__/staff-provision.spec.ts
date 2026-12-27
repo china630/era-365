@@ -69,6 +69,11 @@ jest.mock("@era/satellite-kit", () => {
       userId: "00000000-0000-4000-8000-000000000099",
       sessionVersion: 0,
     })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
   };
 });
 
@@ -117,12 +122,15 @@ describe("clinic staff-provision", () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
-    const { upsertOrchestratorStaffAccount } = jest.requireMock("@era/satellite-kit");
-    expect(upsertOrchestratorStaffAccount).toHaveBeenCalledWith(
+    const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
+      "@era/satellite-kit",
+    );
+    expect(applyStaffProvisionOrchestratorCredentialSync).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: ORG_ID,
         login: "dr-test",
-        plainPassword: TEST_STAFF_PIN,
+        plainPin: TEST_STAFF_PIN,
+        mode: "create",
       }),
     );
     expect(prisma.user.create).toHaveBeenCalledWith(

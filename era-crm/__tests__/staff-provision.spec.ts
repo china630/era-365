@@ -64,6 +64,11 @@ jest.mock("@era/satellite-kit", () => {
       userId: "00000000-0000-4000-8000-000000000099",
       sessionVersion: 0,
     })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
   };
 });
 

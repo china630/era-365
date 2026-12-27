@@ -68,9 +68,15 @@ export async function upsertOrchestratorStaffAccount(input: {
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     if (res.status === 400) {
+      const body = text.trim();
+      const code =
+        body.includes("Manager promotion requires") ||
+        body.includes("MANAGER_PROMOTION_PASSWORD_REQUIRED")
+          ? STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PROMOTION_PASSWORD_REQUIRED
+          : STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK;
       throwStaffCredentialValidationError(
-        STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK,
-        text.trim() || MANAGER_PASSWORD_WEAK_MESSAGE,
+        code,
+        body || MANAGER_PASSWORD_WEAK_MESSAGE,
       );
     }
     throw new StaffCredentialSyncError(
@@ -135,9 +141,15 @@ export async function setOrchestratorStaffPlainPassword(input: {
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     if (res.status === 400) {
+      const body = text.trim();
+      const code =
+        body.includes("Manager promotion requires") ||
+        body.includes("MANAGER_PROMOTION_PASSWORD_REQUIRED")
+          ? STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PROMOTION_PASSWORD_REQUIRED
+          : STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK;
       throwStaffCredentialValidationError(
-        STAFF_CREDENTIAL_ERROR_CODE.MANAGER_PASSWORD_WEAK,
-        text.trim() || MANAGER_PASSWORD_WEAK_MESSAGE,
+        code,
+        body || MANAGER_PASSWORD_WEAK_MESSAGE,
       );
     }
     throw new StaffCredentialSyncError(
@@ -165,10 +177,20 @@ export async function syncOrchestratorStaffTierOnRoleChange(input: {
   const plain = input.plainPassword?.trim() ?? "";
 
   if (isPromotionToManagerCredentialTier(input.previousRoleCode, input.nextRoleCode)) {
-    assertManagerPromotionPlainPassword(plain);
-    const { sessionVersion } = await setOrchestratorStaffPlainPassword({
-      userId: input.platformUserId,
-      plainPassword: plain,
+    if (plain) {
+      assertManagerPromotionPlainPassword(plain);
+      const { sessionVersion } = await setOrchestratorStaffPlainPassword({
+        userId: input.platformUserId,
+        plainPassword: plain,
+        staffCredentialClass: credentialClass,
+        client: input.client,
+      });
+      return { sessionVersion };
+    }
+    const { sessionVersion } = await upsertOrchestratorStaffAccount({
+      organizationId: input.organizationId,
+      login: input.login,
+      platformUserId: input.platformUserId,
       staffCredentialClass: credentialClass,
       client: input.client,
     });

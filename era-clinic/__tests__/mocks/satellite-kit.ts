@@ -155,6 +155,26 @@ export async function setOrchestratorStaffPlainPassword(): Promise<{
   return { sessionVersion: 1 };
 }
 
+export async function syncOrchestratorStaffTierOnRoleChange(): Promise<{
+  sessionVersion?: number;
+}> {
+  return {};
+}
+
+export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
+  controlPlaneUserId?: string;
+  sessionVersion?: number;
+}> {
+  return {
+    controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+    sessionVersion: 0,
+  };
+}
+
+export function describeStaffCredentialRouteError(): null {
+  return null;
+}
+
 export async function resolveStaffSecret(input: {
   pin?: string | null;
   pinHash?: string | null;

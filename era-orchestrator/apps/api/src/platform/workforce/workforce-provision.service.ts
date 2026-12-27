@@ -48,6 +48,10 @@ import {
   requireSatelliteStaffPinHash,
   staffCodeFromEmployment,
 } from "./workforce-staff-login";
+import {
+  assertPlatformStaffReadyForSatelliteRole,
+  normalizeSatelliteStaffCredentialPassword,
+} from "./workforce-satellite-credential-gate";
 
 function parseDateOnly(iso: string): Date {
   const d = iso.slice(0, 10);
@@ -555,7 +559,7 @@ export class WorkforceProvisionService {
     });
 
     const loginOverride = normalizeSatelliteStaffLogin(opts?.login);
-    const pinOverride = normalizeNewSatelliteStaffPin(opts?.pin);
+    const pinOverride = normalizeSatelliteStaffCredentialPassword(opts?.pin);
     if ((loginOverride || pinOverride) && bindings.length === 0) {
       if (opts?.satelliteKeys === undefined) {
         throw new BadRequestException({
@@ -640,6 +644,7 @@ export class WorkforceProvisionService {
           binding,
           fullName,
           position: employment.position,
+          pin: pinOverride,
         });
       }
     }
@@ -1011,6 +1016,7 @@ export class WorkforceProvisionService {
       satelliteStaffLogin?: string | null;
       satelliteStaffPin?: string | null;
       satelliteStaffPinHash?: string | null;
+      platformUserId?: string | null;
     };
     binding: { id: string; satelliteKey: string; satelliteRole: string };
     fullName: string;
@@ -1023,6 +1029,16 @@ export class WorkforceProvisionService {
       args.employment.id,
       args.employment.satelliteStaffLogin,
       args.login,
+    );
+    await assertPlatformStaffReadyForSatelliteRole(
+      { prisma: this.prisma, authService: this.authService },
+      {
+        organizationId: args.organizationId,
+        platformUserId: args.employment.platformUserId,
+        satelliteRole: args.binding.satelliteRole,
+        login,
+        pinOverride: args.pin,
+      },
     );
     const pinHash = await requireSatelliteStaffPinHash({
       pinOverride: args.pin,

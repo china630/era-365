@@ -76,7 +76,10 @@ export function assertManagerPromotionIncludesPassword(input: {
     input.nextStaffCredentialClass === StaffCredentialClass.MANAGER &&
     input.previousStaffCredentialClass !== StaffCredentialClass.MANAGER;
   if (promoted && !(input.plainPassword?.trim())) {
-    throw new BadRequestException(MANAGER_PROMOTION_PASSWORD_MESSAGE);
+    throw new BadRequestException({
+      code: "MANAGER_PROMOTION_PASSWORD_REQUIRED",
+      message: MANAGER_PROMOTION_PASSWORD_MESSAGE,
+    });
   }
 }
 

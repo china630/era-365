@@ -15,7 +15,9 @@ import { WorkforceEntitlementService } from "./workforce-entitlement.service";
 import { WorkforceProvisionService } from "./workforce-provision.service";
 import { WorkforceSatelliteRoleCatalogService } from "./workforce-satellite-role-catalog.service";
 import { WorkforceScopeService } from "./workforce-scope.service";
-import { staffCodeFromEmployment } from "./workforce-staff-login";
+import { resolveSatelliteStaffLogin, staffCodeFromEmployment } from "./workforce-staff-login";
+import { assertPlatformStaffReadyForSatelliteRole } from "./workforce-satellite-credential-gate";
+import { AuthService } from "../../auth/auth.service";
 
 function grantAlreadyActive(): ConflictException {
   return new ConflictException({
@@ -42,6 +44,7 @@ export class WorkforceManualGrantService {
     private readonly subscriptionAccess: SubscriptionAccessService,
     private readonly provision: WorkforceProvisionService,
     private readonly catalog: WorkforceSatelliteRoleCatalogService,
+    private readonly authService: AuthService,
   ) {}
 
   async list(
@@ -120,6 +123,7 @@ export class WorkforceManualGrantService {
       satelliteRole: string;
       reason: string;
       expiresAt?: string;
+      pin?: string;
     },
   ) {
     await this.entitlement.assertWorkforceHub(organizationId);
@@ -140,6 +144,22 @@ export class WorkforceManualGrantService {
       include: { orgUnit: true, position: true },
     });
     if (!employment) throw new NotFoundException("Active employment not found");
+
+    const login = resolveSatelliteStaffLogin(
+      employment.id,
+      employment.satelliteStaffLogin,
+    );
+    const link = await this.scope.resolveScopeForCommercialOrg(organizationId);
+    await assertPlatformStaffReadyForSatelliteRole(
+      { prisma: this.prisma, authService: this.authService },
+      {
+        organizationId: link.workforceScope.anchorOrganizationId,
+        platformUserId: employment.platformUserId,
+        satelliteRole: role,
+        login,
+        pinOverride: dto.pin,
+      },
+    );
 
     await this.assertNoActiveGrant(dto.employmentId, dto.satelliteKey, role);
     let grant: { id: string };
@@ -204,7 +224,9 @@ export class WorkforceManualGrantService {
       payload: dto as unknown as Record<string, unknown>,
     });
 
-    await this.provision.reprovision(organizationId, dto.employmentId, actorUserId);
+    await this.provision.reprovision(organizationId, dto.employmentId, actorUserId, {
+      pin: dto.pin,
+    });
     return { grant, binding };
   }
 

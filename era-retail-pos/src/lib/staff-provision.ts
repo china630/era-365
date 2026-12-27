@@ -5,10 +5,9 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
+  applyStaffProvisionOrchestratorCredentialSync,
   resolveStaffSecret,
   StaffPinRequiredError,
-  staffCredentialClassForRoleCode,
-  upsertOrchestratorStaffAccount,
 } from "@era/satellite-kit";
 
 const SSO_NO_PASSWORD = "sso:no-password";
@@ -129,20 +128,32 @@ export async function handleStaffProvisionEvent(event: unknown) {
       }
     }
 
-    let controlPlaneUserId =
-      resolved.mode === "update" ? resolved.existing?.controlPlaneUserId ?? undefined : undefined;
+    let previousRoleCode: string | null | undefined;
+    if (resolved.mode === "update" && resolved.existing) {
+      const prevRole = await prisma.role.findUnique({
+        where: { id: resolved.existing.roleId },
+        select: { code: true },
+      });
+      previousRoleCode = prevRole?.code;
+    }
+    let controlPlaneUserId: string | undefined =
+      resolved.mode === "update"
+        ? resolved.existing?.controlPlaneUserId ?? resolved.existing?.id
+        : undefined;
     let sessionVersion: number | undefined;
-    if (plainPin) {
-      const cp = await upsertOrchestratorStaffAccount({
+    if (plainPin || resolved.mode === "update") {
+      const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
         organizationId,
         login,
-        plainPassword: plainPin,
-        platformUserId: controlPlaneUserId,
-        staffCredentialClass: staffCredentialClassForRoleCode(role.code),
+        nextRoleCode: role.code,
+        mode: resolved.mode,
+        existingControlPlaneUserId: controlPlaneUserId,
+        previousRoleCode,
+        plainPin,
       });
-      controlPlaneUserId = cp.userId;
-      sessionVersion = cp.sessionVersion;
-    } else if (resolved.mode === "create") {
+      controlPlaneUserId = cpSync.controlPlaneUserId ?? controlPlaneUserId;
+      sessionVersion = cpSync.sessionVersion;
+    } else {
       throw new StaffPinRequiredError();
     }
 

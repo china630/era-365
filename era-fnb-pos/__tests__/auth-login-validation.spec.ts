@@ -37,6 +37,7 @@ jest.mock("@era/satellite-kit", () => {
     ),
     IndustryModuleInactiveError,
     SatelliteChannelDisabledError,
+    describeStaffCredentialRouteError: jest.fn(() => null),
     executeSatelliteSsoExchange: jest.fn(),
     satelliteRuntimeConfig: () => ({ deploymentTopology: "ONPREM" }),
     authCookieName: () => "era_fb_session",

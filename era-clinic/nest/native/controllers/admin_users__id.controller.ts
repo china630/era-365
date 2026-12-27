@@ -17,7 +17,10 @@ import {
   findOrgRoleByCode,
   findOrgUserWithRole,
 } from "@/domain/auth/clinic-rbac.service";
-import { syncOrchestratorStaffTierOnRoleChange } from "@era/satellite-kit";
+import {
+  describeStaffCredentialRouteError,
+  syncOrchestratorStaffTierOnRoleChange,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
@@ -86,6 +89,10 @@ export class AdminUsersIdController {
         plainPassword: body.password,
       });
     } catch (err) {
+      const staffCredential = describeStaffCredentialRouteError(err);
+      if (staffCredential) {
+        throw new HttpException(staffCredential.body, staffCredential.status);
+      }
       const status =
         err && typeof err === "object" && "status" in err
           ? Number((err as { status: number }).status)

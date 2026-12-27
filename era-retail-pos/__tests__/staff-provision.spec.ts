@@ -10,7 +10,7 @@ const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
-    role: { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn() },
+    role: { findFirst: jest.fn(), findUnique: jest.fn(), findMany: jest.fn(), create: jest.fn() },
     user: {
       findFirst: jest.fn(),
       findMany: jest.fn(),
@@ -65,6 +65,11 @@ jest.mock("@era/satellite-kit", () => {
       userId: "00000000-0000-4000-8000-000000000099",
       sessionVersion: 0,
     })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
   };
 });
 
@@ -101,12 +106,15 @@ describe("retail staff-provision", () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
-    const { upsertOrchestratorStaffAccount } = jest.requireMock("@era/satellite-kit");
-    expect(upsertOrchestratorStaffAccount).toHaveBeenCalledWith(
+    const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
+      "@era/satellite-kit",
+    );
+    expect(applyStaffProvisionOrchestratorCredentialSync).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: ORG_ID,
         login: "emp-cash",
-        plainPassword: TEST_STAFF_PIN,
+        plainPin: TEST_STAFF_PIN,
+        mode: "create",
       }),
     );
     expect(prisma.user.create).toHaveBeenCalledWith(
@@ -150,6 +158,39 @@ describe("retail staff-provision", () => {
     await expect(handleStaffProvisionEvent(provisionEvent)).rejects.toBeInstanceOf(
       SatelliteLoginTakenError,
     );
+  });
+
+  it("rejects manager promotion without password before updating the user", async () => {
+    const { prisma } = jest.requireMock("@/lib/prisma");
+    const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
+      "@era/satellite-kit",
+    );
+    prisma.role.findFirst.mockResolvedValue({ id: "role-mgr", code: "RETAIL_MANAGER" });
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-1",
+      roleId: "role-cash",
+      controlPlaneUserId: "cp-user-1",
+    });
+    prisma.role.findUnique.mockResolvedValue({ code: "CASHIER" });
+    applyStaffProvisionOrchestratorCredentialSync.mockRejectedValueOnce(
+      Object.assign(new Error("Manager promotion requires a new complex password in the same request (minimum 8 characters, not a 4–8 digit PIN)"), {
+        status: 400,
+        code: "MANAGER_PROMOTION_PASSWORD_REQUIRED",
+        name: "StaffCredentialValidationError",
+      }),
+    );
+    await expect(
+      handleStaffProvisionEvent({
+        ...provisionEvent,
+        payload: {
+          ...provisionEvent.payload,
+          satelliteRole: "RETAIL_MANAGER",
+          pin: undefined,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "MANAGER_PROMOTION_PASSWORD_REQUIRED" });
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.user.create).not.toHaveBeenCalled();
   });
 
   it("disables the user on STAFF_DEACTIVATED", async () => {

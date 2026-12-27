@@ -26,6 +26,7 @@ describe("WorkforceManualGrantService", () => {
       update: jest.fn(),
       count: jest.fn(),
     },
+    user: { findUnique: jest.fn() },
   };
   const entitlement = { assertWorkforceHub: jest.fn() };
   const scope = {
@@ -42,6 +43,7 @@ describe("WorkforceManualGrantService", () => {
       code.trim(),
     ),
   };
+  const authService = { setStaffPlainPassword: jest.fn() };
 
   const svc = new WorkforceManualGrantService(
     prisma as never,
@@ -52,6 +54,7 @@ describe("WorkforceManualGrantService", () => {
     subscriptionAccess as never,
     provision as never,
     catalog as never,
+    authService as never,
   );
 
   beforeEach(() => {

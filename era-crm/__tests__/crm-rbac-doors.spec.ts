@@ -4,6 +4,7 @@ jest.mock("@era/satellite-kit", () => {
   class IndustryModuleInactiveError extends Error {}
   return {
     IndustryModuleInactiveError,
+    describeStaffCredentialRouteError: jest.fn(() => null),
     requireSatelliteModule: jest.fn(async () => undefined),
     readSatelliteStaffSession: jest.fn(async () => null),
   };

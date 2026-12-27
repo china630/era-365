@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-27 | PR #231 workforce+provision gate — block manager promotion without complex password at orchestrator fan-out (`assertPlatformStaffReadyForSatelliteRole`) and satellite `applyStaffProvisionOrchestratorCredentialSync` (F&B/retail/clinic/hotel/construction/CRM); clinic admin PATCH returns credential `code`; jest mock stubs. |
 | 2026-12-27 | PR #231 CI fix (`0975aa217`): secrets-scan bank test fixture; retail jest stubs for `describeStaffCredentialRouteError`. **No** COVERAGE/AC/gate/sell/`*.yaml` change. `check:acceptance:strict` PASS. |
 | 2026-12-27 | PR #231 Acceptance Standard closeout (`f2c7c3eec`): bank ops role gate; kit promotion **400** + UI policy; retail Nest audit; Finance `auth.organizationIdLabel` i18n; COVERAGE bank/retail/clinic/finance/industry + shared; Industry IM/PRM; Platform Sprint — AC-* 🟡; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #231 Acceptance closeout (`d367b695b`): promotion CP sync all satellite role assigns; COVERAGE retail/construction/logistics/wholesale/auto-service/crm/fnb; Industry IM/PRM; ADR F&B login PIN; `check:acceptance:strict` PASS. `era-readiness-matrix` N/A. |

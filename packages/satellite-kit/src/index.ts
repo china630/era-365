@@ -233,6 +233,7 @@ export {
   setOrchestratorStaffPlainPassword,
   syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
+export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
 export {
   assignUserRoleWithStaffCredentialSync,
   rethrowStaffCredentialSyncError,
