@@ -39,6 +39,12 @@ export type { IsoCountry } from "../catalog/iso-countries";
 export { FieldSection } from "./field-section";
 export { FieldPanel } from "./field-panel";
 export { FieldGroupBox } from "./field-group-box";
+/** Pure role-tier helpers (no Node deps) — safe in client components. */
+export {
+  isPromotionToManagerCredentialTier,
+  staffCredentialClassForRoleCode,
+  STAFF_CREDENTIAL_CLASS,
+} from "../auth/staff-credential-class";
 export { buildAuthLoginLabels } from "./auth-login-labels";
 export { buildStaffLoginLabels, type StaffLoginFormLabels } from "./staff-login-labels";
 export {

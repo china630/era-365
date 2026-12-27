@@ -20,7 +20,7 @@ import {
   showSuccess,
   useDebouncedValue,
 } from "@era/satellite-kit/ui";
-import { isPromotionToManagerCredentialTier } from "@era/satellite-kit";
+import { isPromotionToManagerCredentialTier } from "@era/satellite-kit/ui";
 
 type RoleRow = { code: string; name: string; isSystem?: boolean };
 type UserRow = {

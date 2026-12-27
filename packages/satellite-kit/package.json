@@ -76,6 +76,10 @@
       "types": "./dist/auth/staff-pin.d.ts",
       "default": "./dist/auth/staff-pin.js"
     },
+    "./auth/staff-credential-class": {
+      "types": "./dist/auth/staff-credential-class.d.ts",
+      "default": "./dist/auth/staff-credential-class.js"
+    },
     "./auth/guest-identity-token": {
       "types": "./dist/auth/guest-identity-token.d.ts",
       "default": "./dist/auth/guest-identity-token.js"

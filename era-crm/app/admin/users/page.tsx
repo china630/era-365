@@ -25,7 +25,7 @@ import {
   useCan,
   useDebouncedValue,
 } from "@era/satellite-kit/ui";
-import { isPromotionToManagerCredentialTier } from "@era/satellite-kit";
+import { isPromotionToManagerCredentialTier } from "@era/satellite-kit/ui";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 
 type RoleRow = { id: string; code: string; name: string };

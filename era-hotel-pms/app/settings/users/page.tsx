@@ -22,7 +22,7 @@ import {
   showApiError,
   showSuccess,
 } from '@era/satellite-kit/ui';
-import { isPromotionToManagerCredentialTier } from '@era/satellite-kit';
+import { isPromotionToManagerCredentialTier } from '@era/satellite-kit/ui';
 import { EraModal, EraModalFooter } from '@/components/EraModal';
 
 interface Role {
