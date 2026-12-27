@@ -62,4 +62,9 @@ describe("staff-migrate Prisma-derived SQL", () => {
     assert.match(p.loadActiveStaffSql, /"organizationId"/);
     assert.doesNotMatch(p.loadActiveStaffSql, /organization_id::text AS "organizationId"/);
   });
+
+  it("includes sso:no-password active staff for alias-only cutover", () => {
+    const p = buildProfileFromSatelliteKey("industry_clinic");
+    assert.doesNotMatch(p.loadActiveStaffSql, /sso:no-password/);
+  });
 });

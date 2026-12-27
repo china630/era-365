@@ -212,7 +212,6 @@ export function buildStaffMigrateSqlFromColumns(
   ${roleJoin}
   WHERE ${u}.${sqlIdent(cols.status)} = 'ACTIVE'
     AND ${u}.${pwd} IS NOT NULL
-    AND ${u}.${pwd} <> 'sso:no-password'
 `;
 
   const writeBackControlPlaneUserIdSql = `

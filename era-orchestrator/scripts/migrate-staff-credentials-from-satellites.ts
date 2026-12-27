@@ -9,6 +9,7 @@
  *   DATABASE_URL — orchestrator / control plane
  *   STAFF_MIGRATE_SATELLITE_DATABASE_URL — satellite ops DB
  *   STAFF_MIGRATE_SATELLITE_KEY — e.g. industry_clinic (SQL profile + assignment filter)
+ *   STAFF_MIGRATE_CONFLICT_RESOLUTION — optional; see staff-migrate-conflict-resolution.ts
  */
 import "dotenv/config";
 import { Pool } from "pg";
@@ -18,7 +19,13 @@ import {
   buildStaffSyntheticEmail,
   normalizeStaffLoginAliasValue,
 } from "../apps/api/src/auth/staff-identifier.util";
+import {
+  ensureStaffCredentialClassFromSatelliteRole,
+  staffCredentialClassForMigrateCreate,
+} from "./lib/staff-migrate-credential-class";
+import { loadStaffMigrateConflictResolutionWithDefaults } from "./lib/staff-migrate-conflict-resolution";
 import { transferSatellitePasswordToOrchestrator } from "./lib/staff-migrate-credential-transfer";
+import { STAFF_MIGRATE_PENDING_USER_ID } from "./lib/staff-migrate-pending-user";
 import {
   resolveStaffMigrateSqlProfile,
   type SatelliteStaffRow,
@@ -29,6 +36,7 @@ const dryRun =
 const satDb = process.env.STAFF_MIGRATE_SATELLITE_DATABASE_URL?.trim();
 const satelliteKey = process.env.STAFF_MIGRATE_SATELLITE_KEY?.trim() ?? "unknown";
 const orchUrl = process.env.DATABASE_URL?.trim();
+const conflictResolution = loadStaffMigrateConflictResolutionWithDefaults();
 
 if (!satDb || !orchUrl) {
   console.error("Set DATABASE_URL and STAFF_MIGRATE_SATELLITE_DATABASE_URL");
@@ -138,9 +146,7 @@ async function resolveOrchUserId(row: SatelliteStaffRow): Promise<string | null>
       organizationId: row.organizationId,
       satelliteUserId: row.id,
       status: "ACTIVE",
-      ...(satelliteKey !== "unknown"
-        ? { satelliteKey }
-        : {}),
+      ...(satelliteKey !== "unknown" ? { satelliteKey } : {}),
     },
     select: { cpEmploymentId: true },
   });
@@ -186,6 +192,37 @@ async function linkEmploymentPlatformUser(
   });
 }
 
+async function preflightAliasClashes(
+  userId: string | null,
+  row: SatelliteStaffRow,
+): Promise<string[]> {
+  const out: string[] = [];
+  const specs = [
+    { kind: "LOGIN" as const, value: row.login },
+    ...(row.phone?.trim() ? [{ kind: "PHONE" as const, value: row.phone }] : []),
+  ];
+  for (const spec of specs) {
+    const normalizedValue = normalizeStaffLoginAliasValue(spec.kind, spec.value);
+    const clash = await orch.userStaffLoginAlias.findUnique({
+      where: {
+        organizationId_kind_normalizedValue: {
+          organizationId: row.organizationId,
+          kind: spec.kind,
+          normalizedValue,
+        },
+      },
+      select: { userId: true },
+    });
+    if (!clash) continue;
+    if (userId && clash.userId === userId) continue;
+    const wanted = userId ?? "new-user";
+    out.push(
+      `${spec.kind}:${normalizedValue} org=${row.organizationId} held by ${clash.userId}, wanted ${wanted}`,
+    );
+  }
+  return out;
+}
+
 async function upsertAliasesSafe(
   userId: string,
   row: SatelliteStaffRow,
@@ -229,6 +266,14 @@ async function upsertAliasesSafe(
   }
 }
 
+function fatalReport(
+  report: Record<string, unknown>,
+  reason: string,
+): never {
+  console.error(JSON.stringify({ ...report, aborted: true, reason }, null, 2));
+  process.exit(1);
+}
+
 async function main() {
   const rows = await loadSatelliteUsers();
   const report = {
@@ -240,6 +285,7 @@ async function main() {
     membershipsEnsured: 0,
     writeBackSatellite: 0,
     passwordConflicts: 0,
+    aliasConflicts: 0,
     aliases: 0,
     skippedInactive: 0,
     skippedNoLink: 0,
@@ -249,8 +295,10 @@ async function main() {
   type ActivePlan = {
     row: SatelliteStaffRow;
     userId: string | null;
+    preflightUserId: string;
     willCreateUser: boolean;
     xfer: Awaited<ReturnType<typeof transferSatellitePasswordToOrchestrator>>;
+    aliasPreflight: string[];
   };
 
   const plans: ActivePlan[] = [];
@@ -261,23 +309,32 @@ async function main() {
       continue;
     }
 
-    let userId = await resolveOrchUserId(row);
-    const willCreateUser = !userId;
-    if (!userId) {
-      userId = "__dry_run_new__";
-    }
+    const resolvedUserId = await resolveOrchUserId(row);
+    const willCreateUser = !resolvedUserId;
+    const preflightUserId = resolvedUserId ?? STAFF_MIGRATE_PENDING_USER_ID;
 
-    if (userId === "__dry_run_new__") {
+    if (willCreateUser) {
       const xfer = await transferSatellitePasswordToOrchestrator(orch, {
-        userId: "__dry_run_new__",
+        userId: STAFF_MIGRATE_PENDING_USER_ID,
         row,
         satelliteKey,
         dryRun: true,
+        conflictResolution,
+        pendingUserCreate: true,
       });
-      plans.push({ row, userId: null, willCreateUser: true, xfer });
+      const aliasPreflight = await preflightAliasClashes(null, row);
+      plans.push({
+        row,
+        userId: null,
+        preflightUserId,
+        willCreateUser: true,
+        xfer,
+        aliasPreflight,
+      });
       continue;
     }
 
+    const userId = resolvedUserId!;
     const existing = await orch.user.findUnique({
       where: { id: userId },
       select: { id: true },
@@ -292,28 +349,39 @@ async function main() {
       row,
       satelliteKey,
       dryRun: true,
+      conflictResolution,
     });
-    plans.push({ row, userId, willCreateUser: false, xfer });
+    const aliasPreflight = await preflightAliasClashes(userId, row);
+    plans.push({
+      row,
+      userId,
+      preflightUserId: userId,
+      willCreateUser: false,
+      xfer,
+      aliasPreflight,
+    });
   }
 
   for (const plan of plans) {
     report.passwordConflicts += plan.xfer.passwordConflicts;
     report.conflicts.push(...plan.xfer.conflicts);
+    if (plan.aliasPreflight.length > 0) {
+      report.aliasConflicts += plan.aliasPreflight.length;
+      report.conflicts.push(...plan.aliasPreflight);
+    }
   }
 
   if (report.passwordConflicts > 0) {
-    console.error(
-      JSON.stringify(
-        {
-          ...report,
-          aborted: true,
-          reason: "password_conflicts — resolve before apply; no writes performed",
-        },
-        null,
-        2,
-      ),
+    fatalReport(
+      report,
+      "password_conflicts — resolve before apply; no writes performed",
     );
-    process.exit(1);
+  }
+  if (report.aliasConflicts > 0) {
+    fatalReport(
+      report,
+      "alias_conflicts — resolve before apply; no writes performed",
+    );
   }
 
   for (const plan of plans) {
@@ -333,7 +401,10 @@ async function main() {
         const created = await orch.user.create({
           data: {
             email,
-            passwordHash: row.passwordHash,
+            passwordHash: row.passwordHash.trim() || "sso:no-password",
+            staffCredentialClass: staffCredentialClassForMigrateCreate(
+              row.satelliteRoleCode,
+            ),
           },
           select: { id: true },
         });
@@ -352,12 +423,20 @@ async function main() {
           row,
           satelliteKey,
           dryRun: false,
+          conflictResolution,
+        });
+        await ensureStaffCredentialClassFromSatelliteRole(orch, {
+          userId,
+          satelliteRoleCode: row.satelliteRoleCode,
+          dryRun: false,
         });
         report.createdUsers += 1;
       } else {
         report.createdUsers += 1;
         report.membershipsEnsured += 1;
         report.linked += 1;
+        report.aliases += row.login?.trim() ? 1 : 0;
+        if (row.phone?.trim()) report.aliases += 1;
         if (!row.controlPlaneUserId) report.writeBackSatellite += 1;
         continue;
       }
@@ -366,13 +445,20 @@ async function main() {
     if (!userId) continue;
 
     report.linked += 1;
-  const xfer = await transferSatellitePasswordToOrchestrator(orch, {
+    const xfer = await transferSatellitePasswordToOrchestrator(orch, {
       userId,
       row,
       satelliteKey,
       dryRun,
+      conflictResolution,
     });
     report.conflicts.push(...xfer.conflicts);
+
+    await ensureStaffCredentialClassFromSatelliteRole(orch, {
+      userId,
+      satelliteRoleCode: row.satelliteRoleCode,
+      dryRun,
+    });
 
     if (row.cpEmploymentId) {
       await linkEmploymentPlatformUser(row.cpEmploymentId, userId);
