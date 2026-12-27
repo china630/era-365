@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-27 PR #233 deploy cutover):** Production staff credential migrate: esbuild `scripts/dist/*.cjs`, baked Prisma schemas in orchestrator image, `migrate-staff-credentials-all` inside container (compose DB URLs; no host `POSTGRES_PASSWORD`); strict `keep-orch-password` satellite triple; one-time import labels for password/class/aliases; cross-satellite duplicate new-staff login preflight. Negatives: `staff-migrate-credential-transfer.spec.mjs`, `staff-migrate-cutover.integration.spec.mjs` (bundled cjs), `staff-migrate-cross-satellite.spec.mjs`. **Each AC-*-AUTH-UNIFIED stays 🟡** (no field production cutover UAT). Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 orch gate kit subpath):** `workforce-satellite-credential-gate` imports `staffCredentialClassForRoleCode` from `@era/satellite-kit/auth/staff-credential-class`; orchestrator `tsconfig` paths + jest `moduleNameMapper` (no duplicated tier logic). AC-*-AUTH-UNIFIED **🟡** unchanged. No gate / sell change.
 
 **Closeout (2026-12-27 PR #231 provision promotion gate):** STAFF_PROVISIONED manager promotion requires CP sync before local role change; workforce manual grant/reprovision gate; satellite kit `applyStaffProvisionOrchestratorCredentialSync`. AC-*-AUTH-UNIFIED **🟡**.
