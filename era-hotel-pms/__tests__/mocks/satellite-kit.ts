@@ -5,14 +5,49 @@ export function authCookieName(): string {
   return process.env.AUTH_COOKIE_NAME ?? "era_hotel_session";
 }
 
+export function satelliteStaffAccessCookieName(service: string): string {
+  if (service === "industry_hotel_pms") return "era_hotel_session";
+  const slug = String(service).replace(/^industry_/, "").replace(/_/g, "-");
+  return `era_${slug}_session`;
+}
+
 export function clearSatelliteStaffSessionCookies(
   res: { clearCookie?: (name: string, options?: unknown) => void },
-  _service: unknown,
+  service: unknown,
 ): void {
   if (typeof res.clearCookie !== "function") return;
-  const access = authCookieName();
+  const access = satelliteStaffAccessCookieName(String(service ?? "industry_hotel_pms"));
   res.clearCookie(access, {});
-  res.clearCookie(access.replace(/_session$/, "_refresh_session"), {});
+  res.clearCookie(access.replace(/_session$/, "_refresh"), {});
+}
+
+export function clearSatelliteStaffSessionCookiesWithLegacy(
+  res: { clearCookie?: (name: string, options?: unknown) => void },
+  service: unknown,
+): void {
+  clearSatelliteStaffSessionCookies(res, service);
+  if (typeof res.clearCookie !== "function") return;
+  res.clearCookie("era_session", {});
+  res.clearCookie("era_session_refresh", {});
+}
+
+export async function finishSatelliteStaffLogout(input: {
+  res: { clearCookie?: (name: string, options?: unknown) => void };
+  service: unknown;
+  prisma?: unknown;
+  sessionSub?: string | null;
+}): Promise<void> {
+  clearSatelliteStaffSessionCookiesWithLegacy(input.res, input.service);
+  const sub = input.sessionSub?.trim();
+  const prisma = input.prisma as
+    | { user?: { updateMany?: (args: unknown) => Promise<unknown> } }
+    | undefined;
+  if (sub && prisma?.user?.updateMany) {
+    await prisma.user.updateMany({
+      where: { OR: [{ id: sub }, { controlPlaneUserId: sub }] },
+      data: { sessionVersion: { increment: 1 } },
+    });
+  }
 }
 
 export function satelliteOrganizationId(): string {
