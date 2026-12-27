@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | Single password SoR (Orchestrator `users.password_hash` only); import markers `user_staff_satellite_imports`; httpOnly `era_<service>_session`; **login/phone/PIN** via aliases + `verify-credentials`; S2S **`upsert-satellite-staff`** / **`set-staff-password`** / rollback; **`changeUnifiedStaffLocalPassword`** (verify + set at CP); logout revokes JWT **`jti`** on device (not global `sessionVersion` bump); F&B manager terminal before PIN (other tablets: deferred TD in ADR §4.1.5) | [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | **PR #231 `014a75d74` (2026-12-27):** independent review — migrate abort; orchestrator portal vs satellite verify; F&B SSO login + terminal refresh revoke; clinic nurse logout token; manager CP password policy. **PR #231 `8fda8116e`:** single SoR; provision; device `jti`. IM/PRM **🟡**; gate/sell/`*.yaml` unchanged. |
+| PLATFORM-AUTH-UNIFIED | Single password SoR (Orchestrator `users.password_hash` only); **`users.staff_credential_class`** + S2S `staffCredentialClass`; import markers; httpOnly sessions; **orgNo** on industry + Finance login; S2S upsert/set/rollback; device logout **`jti`**; F&B terminal PIN (other tablets: deferred TD) | [ADR](../adr/unified-auth-and-sessions.md) · [runbook](../runbooks/unified-auth-staff-credential-migration.md) | **PR #231 `470c68059`:** manager tier ≠ portal role; Finance orgNo. **PR #231 `014a75d74` / `8fda8116e`:** SoR; portal; device logout. IM/PRM **🟡**; gate/sell/`*.yaml` unchanged. |
 
 ---
 

@@ -6,7 +6,7 @@ Update **this** file when a hotel capability changes. Index: [`docs/COVERAGE_MAT
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | Unified staff login + `era_hotel_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y orch identifier; admin + workforce orchestrator-first; local `sso:no-password`; device logout `jti`; Nest auth uses **`getUserPermissions`** (`014a75d74`) | Y `/login` (`loginId`) + `/sso/callback` + header support | Y SatAdmin user create | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. Negatives: hotel `auth*` jest. AC-HOT-AUTH-UNIFIED 🟡; multi-org UAT open; not SHIPPED |
+| UNIFIED-AUTH-01 | Unified staff login + `era_hotel_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y orch identifier; SatAdmin upsert passes **`staffCredentialClass`** (Manager/Admin tier); `user-password-cp-sync` jest; device logout `jti`; **`getUserPermissions`** (`470c68059`) | Y `/login` + org code + `/sso/callback` | Y SatAdmin create/role change | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. AC-HOT-AUTH-UNIFIED 🟡; not SHIPPED |
 | HOT-MDM-01 | Guest create/edit MDM link + masked ops-profile | ADR | Y | Y GuestCardModal | Y | — | — | SHIPPED | UAT-SMOKE §2; link sends first/middle/last + ISO nationality (not OTHER collapse) |
 
 ## era-hotel-pms (highlights)
