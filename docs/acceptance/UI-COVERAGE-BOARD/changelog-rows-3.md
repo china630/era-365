@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-28 | Hotel HOT-FO-04 stay-slice coalesce + room-plan overdue (no new screen). **SCREEN**; AC-HOT-AMEND stays 🟡; COVERAGE API; FO SHOW rollup unchanged. Gate/Pilot/edition/`hotel.yaml` untouched. |
 | 2026-11-20 | Clinic CLI-57/58 pin jump abort: day-invariant pin miss + pin cabin jump; Saxla draft retain on network fail + `same_day` toast (extras catch too). Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
 | 2026-11-20 | Clinic CLI-58 stable rhythm: rhythm beats qty/stay end; recalc + `SERIES_RHYTHM` on illegal day move (i18n); unit matrix; UAT §2a. Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
 | 2026-11-20 | Clinic CLI-12/25 own-blank: intake set/edit/clear modals (date on row); restore on clear when no other order; create blocked while blank. Stays SHIPPED deepen; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
