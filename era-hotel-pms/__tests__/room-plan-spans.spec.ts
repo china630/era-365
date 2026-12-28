@@ -88,4 +88,29 @@ describe('coalesceAdjacentPlanSlices', () => {
     expect(merged[0]!.roomId).toBe('r1');
     expect(merged[1]!.roomId).toBe('r2');
   });
+
+  it('does not merge same door when rate plans differ', () => {
+    const merged = coalesceAdjacentPlanSlices(
+      [
+        {
+          id: 'a',
+          fromDate: new Date('2026-12-26T08:00:00.000Z'),
+          toDate: new Date('2026-12-27T08:00:00.000Z'),
+          roomId: 'r1',
+          roomTypeId: 't1',
+          ratePlanId: 'medical',
+        },
+        {
+          id: 'b',
+          fromDate: new Date('2026-12-27T08:00:00.000Z'),
+          toDate: new Date('2026-12-29T08:00:00.000Z'),
+          roomId: 'r1',
+          roomTypeId: 't1',
+          ratePlanId: 'infotur',
+        },
+      ],
+      dayKey,
+    );
+    expect(merged).toHaveLength(2);
+  });
 });

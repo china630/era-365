@@ -124,6 +124,29 @@ describe('alignStaySlices', () => {
     expect(plan).toEqual({ updates: [], deletes: [], creates: [] });
   });
 
+  it('CHECK_IN_EARLY: pulled header 26–29 with lone 27–29 slice stretches once (no gap row)', () => {
+    const plan = alignStaySlices({
+      checkIn: new Date('2026-12-26T10:00:00.000Z'),
+      checkOut: new Date('2026-12-29T08:00:00.000Z'),
+      roomId: 'room-304',
+      roomTypeId: 'sdbl',
+      ratePlanId: 'bar',
+      slices: [
+        slice({
+          id: 'only',
+          fromDate: day('2026-12-27'),
+          toDate: day('2026-12-29'),
+          roomId: 'room-304',
+        }),
+      ],
+    });
+    expect(plan).toEqual({
+      updates: [{ id: 'only', fromDate: day('2026-12-26') }],
+      deletes: [],
+      creates: [],
+    });
+  });
+
   it('merges adjacent slices on the same door (early check-in / slice split)', () => {
     const plan = alignStaySlices({
       checkIn: new Date('2026-12-26T10:00:00.000Z'),

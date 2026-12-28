@@ -105,6 +105,8 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
           fromDate: true,
           toDate: true,
           roomId: true,
+          roomTypeId: true,
+          ratePlanId: true,
           roomType: { select: { code: true } },
         },
       },

@@ -46,7 +46,10 @@ type WorkingSlice = {
 /**
  * Make stay slices cover the reservation header and no more.
  * Dates clamp to [check-in, check-out). A missing door on a live segment
- * becomes the header door. An internal hole is filled on that door.
+ * becomes the header door. An internal hole is filled on that door, except
+ * when the header arrival moved earlier onto the same door/tariff — the
+ * touch slice is stretched back instead of inserting a gap row. After holes
+ * are reconciled, adjacent same-door/tariff segments coalesce once.
  * A longer stay extends the last slice. Tariff roomTypeId on an existing
  * slice is left as stored.
  */
@@ -105,8 +108,6 @@ export function alignStaySlices(input: {
     });
   }
 
-  coalesceAdjacentWorkingSlices(working, deletes);
-
   const creates: AlignSliceCreate[] = [];
   if (!input.datesOnly) {
     if (working.length === 0) {
@@ -132,13 +133,26 @@ export function alignStaySlices(input: {
       let cursor = cin;
       for (const slice of ordered) {
         if (slice.fromKey > cursor) {
-          creates.push({
-            fromDate: bakuCivilUtcDate(cursor),
-            toDate: bakuCivilUtcDate(slice.fromKey),
+          const fill = {
             roomId: input.roomId,
             roomTypeId: slice.roomTypeId,
             ratePlanId: slice.ratePlanId,
-          });
+          };
+          const stretchHead =
+            cursor === cin &&
+            slice.roomId === fill.roomId &&
+            slice.roomTypeId === fill.roomTypeId &&
+            slice.ratePlanId === fill.ratePlanId;
+          if (stretchHead) {
+            slice.fromKey = cursor;
+            slice.fromChanged = true;
+          } else {
+            creates.push({
+              fromDate: bakuCivilUtcDate(cursor),
+              toDate: bakuCivilUtcDate(slice.fromKey),
+              ...fill,
+            });
+          }
         }
         if (slice.toKey > cursor) cursor = slice.toKey;
       }
@@ -154,6 +168,8 @@ export function alignStaySlices(input: {
       }
     }
   }
+
+  coalesceAdjacentWorkingSlices(working, deletes);
 
   const updates: AlignSliceUpdate[] = [];
   for (const slice of working) {
