@@ -30,11 +30,34 @@ RUN cd packages/i18n-common && npm config set strict-ssl false \
   && cd ../ai-guardrails && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../ai-agent-memory && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done
 
+COPY era-hotel-pms/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/hotel.prisma
+COPY era-clinic/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/clinic.prisma
+COPY era-fnb-pos/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/fnb.prisma
+COPY era-retail-pos/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/retail.prisma
+COPY era-logistics/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/logistics.prisma
+COPY era-construction/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/construction.prisma
+COPY era-crm/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/crm.prisma
+COPY era-auto-service/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/auto.prisma
+COPY era-wholesale/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/wholesale.prisma
+
 COPY era-orchestrator era-orchestrator
+
+RUN mkdir -p /workspace/staff-migrate-schemas /workspace/staff-migrate-schemas-tmp \
+  && mv /workspace/staff-migrate-schemas-tmp/hotel.prisma /workspace/staff-migrate-schemas/industry_hotel_pms.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/clinic.prisma /workspace/staff-migrate-schemas/industry_clinic.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/fnb.prisma /workspace/staff-migrate-schemas/industry_fnb_pos.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/retail.prisma /workspace/staff-migrate-schemas/industry_retail_pos.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/logistics.prisma /workspace/staff-migrate-schemas/industry_logistics.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/construction.prisma /workspace/staff-migrate-schemas/industry_construction.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/crm.prisma /workspace/staff-migrate-schemas/industry_crm.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/auto.prisma /workspace/staff-migrate-schemas/industry_auto_service.prisma \
+  && mv /workspace/staff-migrate-schemas-tmp/wholesale.prisma /workspace/staff-migrate-schemas/industry_wholesale.prisma \
+  && rmdir /workspace/staff-migrate-schemas-tmp
 
 WORKDIR /workspace/era-orchestrator
 
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
+ENV STAFF_MIGRATE_SCHEMA_ROOT=/workspace/staff-migrate-schemas
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Baked into the Next.js client bundle — use public HTTPS hosts for GHCR/prod builds.

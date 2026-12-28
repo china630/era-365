@@ -4,6 +4,7 @@ import {
   buildStaffMigrateSqlFromColumns,
   loadStaffMigrateSchemaText,
   loadStaffMigrateUserColumns,
+  parseStaffRoleModelFromSchema,
   parseStaffUserModelFromSchema,
   STAFF_MIGRATE_SCHEMA_BY_SATELLITE,
   type StaffMigrateUserColumns,

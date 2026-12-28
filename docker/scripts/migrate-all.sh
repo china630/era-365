@@ -160,4 +160,14 @@ if [ "$failed" != "0" ]; then
   echo "==> migrate-all: FAILED"
   exit 1
 fi
+
+if should_migrate orchestrator; then
+  echo "==> migrate-all: staff credential cutover (orchestrator SoR)"
+  chmod +x docker/scripts/migrate-staff-credentials-all.sh 2>/dev/null || true
+  if ! ./docker/scripts/migrate-staff-credentials-all.sh; then
+    echo "ERROR: staff credential migration failed"
+    exit 1
+  fi
+fi
+
 echo "==> migrate-all: done"
