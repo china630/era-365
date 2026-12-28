@@ -145,6 +145,7 @@ export type Snapshot = {
   orgCode: string;
   baseURL: string;
   errorCode: string;
+  errorDetail?: string;
   retryAfter: string;
   deviceStatus: string;
   statusReason: string;

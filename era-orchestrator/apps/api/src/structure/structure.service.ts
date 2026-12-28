@@ -14,6 +14,8 @@ import { OrgDepartmentsService } from "../admin/org-departments.service";
 import type { CreateDepartmentOrgDto } from "../admin/dto/create-department-org.dto";
 import type { CreateCommercialOutletDto } from "./dto/structure-outlet.dto";
 import type { UpdateCommercialOutletDto } from "./dto/structure-outlet.dto";
+import { SATELLITE_KEY_FNB } from "../satellite-events/satellite-endpoint-registry.service";
+import { FnbOutletMaterializeService } from "./fnb-outlet-materialize.service";
 
 @Injectable()
 export class StructureService {
@@ -23,6 +25,7 @@ export class StructureService {
     private readonly prisma: PrismaService,
     private readonly access: AccessControlService,
     private readonly moduleRef: ModuleRef,
+    private readonly fnbOutletMaterialize: FnbOutletMaterializeService,
   ) {}
 
   async assertMember(userId: string, organizationId: string): Promise<void> {
@@ -289,7 +292,7 @@ export class StructureService {
         message: "Resume the satellite before registering outlets",
       });
     }
-    return this.prisma.commercialOutlet.create({
+    const row = await this.prisma.commercialOutlet.create({
       data: {
         organizationId,
         satelliteKey: dto.satelliteKey,
@@ -297,6 +300,10 @@ export class StructureService {
         name: dto.name.trim(),
       },
     });
+    if (row.satelliteKey === SATELLITE_KEY_FNB) {
+      this.fnbOutletMaterialize.fireAndForget(row);
+    }
+    return row;
   }
 
   /** Service-token upsert from satellite ops create (idempotent on org+sat+code). */
@@ -342,13 +349,26 @@ export class StructureService {
       where: { id: outletId, organizationId },
     });
     if (!row) throw new NotFoundException("Outlet not found");
-    return this.prisma.commercialOutlet.update({
+    const updated = await this.prisma.commercialOutlet.update({
       where: { id: outletId },
       data: {
         ...(dto.name != null ? { name: dto.name.trim() } : {}),
         ...(dto.status != null ? { status: dto.status } : {}),
       },
     });
+    if (updated.satelliteKey === SATELLITE_KEY_FNB) {
+      this.fnbOutletMaterialize.fireAndForget(updated);
+    }
+    return updated;
+  }
+
+  /** Service-token backfill: CP commercial F&B outlets → satellite ops rows. */
+  async backfillFnbCommercialOutlets(organizationId: string) {
+    const rows = await this.prisma.commercialOutlet.findMany({
+      where: { organizationId, satelliteKey: SATELLITE_KEY_FNB },
+      orderBy: { code: "asc" },
+    });
+    return this.fnbOutletMaterialize.materializeOutlets(rows);
   }
 
   async deleteOutlet(

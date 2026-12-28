@@ -20,7 +20,7 @@ export async function enterFnbStaff(req: StaffRequest, res: Response): Promise<b
       cookies: expressCookieReader(req),
       headers: expressHeaderReader(req),
     });
-    if (!session) {
+    if (!session?.organizationId?.trim()) {
       res.status(401).json({ error: "Unauthorized" });
       return false;
     }
@@ -40,8 +40,10 @@ export function runWithFnbTenant<T>(
   session: { organizationId?: string } | null,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
+  const organizationId = session?.organizationId?.trim();
+  if (!organizationId) {
+    throw new Error("Unauthorized");
+  }
   return runWithSatelliteTenant({ organizationId }, fn);
 }
 
@@ -72,6 +74,10 @@ export function nestOutletId(req: StaffRequest): string | undefined {
 export function nestHeader(req: StaffRequest, name: string): string | null {
   const incoming = req.get?.(name);
   if (incoming) return incoming;
+  if (name.toLowerCase() === "x-era-organization-id") {
+    const fromSession = req.__fnbSession?.organizationId?.trim();
+    if (fromSession) return fromSession;
+  }
   const value = req.headers?.[name.toLowerCase()] ?? req.headers?.[name];
   if (Array.isArray(value)) return value[0] == null ? null : String(value[0]);
   return value == null ? null : String(value);
