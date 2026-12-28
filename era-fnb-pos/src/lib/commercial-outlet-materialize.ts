@@ -63,14 +63,31 @@ export async function upsertCommercialOutletInFnb(input: CommercialOutletSyncInp
   });
 }
 
+export type CommercialOutletSyncBatchResult = {
+  synced: number;
+  outlets: Array<{ code: string; id: string }>;
+  skipped: Array<{ code: string; reason: string }>;
+};
+
 export async function syncCommercialOutletsBatch(
   organizationId: string,
   rows: Array<Omit<CommercialOutletSyncInput, "organizationId">>,
-) {
+): Promise<CommercialOutletSyncBatchResult> {
   const results: Array<{ code: string; id: string }> = [];
+  const skipped: Array<{ code: string; reason: string }> = [];
   for (const row of rows) {
-    const outlet = await upsertCommercialOutletInFnb({ organizationId, ...row });
-    results.push({ code: outlet.code, id: outlet.id });
+    try {
+      const outlet = await upsertCommercialOutletInFnb({ organizationId, ...row });
+      results.push({ code: outlet.code, id: outlet.id });
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      skipped.push({ code: row.code, reason });
+      if (process.env.NODE_ENV !== "test") {
+        console.warn(
+          `[commercial-outlet-materialize] skip org=${organizationId} code=${row.code}: ${reason}`,
+        );
+      }
+    }
   }
-  return { synced: results.length, outlets: results };
+  return { synced: results.length, outlets: results, skipped };
 }

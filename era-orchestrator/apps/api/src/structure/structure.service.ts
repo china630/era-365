@@ -381,6 +381,12 @@ export class StructureService {
       where: { id: outletId, organizationId },
     });
     if (!row) throw new NotFoundException("Outlet not found");
+    if (row.satelliteKey === SATELLITE_KEY_FNB) {
+      this.fnbOutletMaterialize.fireAndForget({
+        ...row,
+        status: CommercialOutletStatus.SUSPENDED,
+      });
+    }
     await this.prisma.commercialOutlet.delete({ where: { id: outletId } });
     return { deleted: true, id: outletId };
   }
