@@ -32,7 +32,7 @@ export function roomPlanSpans(input: {
   changes: PlanRoomChange[];
   dayKey: (date: Date) => string;
 }): { placed: PlanSpan[]; unplaced: PlanSlice[] } {
-  const slices = input.slices;
+  const slices = coalesceAdjacentPlanSlices(input.slices, input.dayKey);
   if (slices.length === 0) {
     return input.roomId
       ? {
@@ -79,4 +79,29 @@ export function roomPlanSpans(input: {
   }
 
   return { placed, unplaced };
+}
+
+/** Same-door touch segments collapse for plan paint (idempotent; DB may still store splits). */
+export function coalesceAdjacentPlanSlices(
+  slices: PlanSlice[],
+  dayKey: (date: Date) => string,
+): PlanSlice[] {
+  if (slices.length < 2) return slices;
+  const sorted = [...slices].sort((a, b) => a.fromDate.getTime() - b.fromDate.getTime());
+  const out: PlanSlice[] = [];
+  for (const slice of sorted) {
+    const last = out[out.length - 1];
+    if (
+      last &&
+      last.roomId != null &&
+      slice.roomId != null &&
+      last.roomId === slice.roomId &&
+      dayKey(last.toDate) === dayKey(slice.fromDate)
+    ) {
+      last.toDate = slice.toDate;
+      continue;
+    }
+    out.push({ ...slice });
+  }
+  return out;
 }

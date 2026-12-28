@@ -180,10 +180,11 @@ export function computePlacedBars(
     const ci = parseCalendarDate(r.checkInDate);
     const co = parseCalendarDate(r.checkOutDate);
     const ciKey = calendarDateKey(r.checkInDate);
+    const headerCoKey = calendarDateKey(r.headerCheckOutDate ?? r.checkOutDate);
     const coKey = calendarDateKey(r.checkOutDate);
     const sameDayStay = ciKey === coKey;
     // Planned checkout already passed and the guest was not checked out.
-    const overdueInHouse = r.status === 'IN_HOUSE' && coKey < todayKey;
+    const overdueInHouse = r.status === 'IN_HOUSE' && headerCoKey < todayKey;
 
     // Column of the check-in day and of the check-out (departure) day.
     const rawColStart = daysBetween(from, ci);

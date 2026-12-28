@@ -123,6 +123,64 @@ describe('alignStaySlices', () => {
     });
     expect(plan).toEqual({ updates: [], deletes: [], creates: [] });
   });
+
+  it('merges adjacent slices on the same door (early check-in / slice split)', () => {
+    const plan = alignStaySlices({
+      checkIn: new Date('2026-12-26T10:00:00.000Z'),
+      checkOut: new Date('2026-12-29T08:00:00.000Z'),
+      roomId: 'room-304',
+      roomTypeId: 'sdbl',
+      ratePlanId: 'bar',
+      slices: [
+        slice({
+          id: 'head',
+          fromDate: day('2026-12-26'),
+          toDate: day('2026-12-27'),
+          roomId: 'room-304',
+        }),
+        slice({
+          id: 'tail',
+          fromDate: day('2026-12-27'),
+          toDate: day('2026-12-29'),
+          roomId: 'room-304',
+        }),
+      ],
+    });
+    expect(plan.creates).toEqual([]);
+    expect(plan.deletes).toEqual(['tail']);
+    expect(plan.updates).toEqual([{ id: 'head', toDate: day('2026-12-29') }]);
+  });
+
+  it('does not merge adjacent slices on different doors (room move)', () => {
+    const plan = alignStaySlices({
+      checkIn: new Date('2026-10-17T10:00:00.000Z'),
+      checkOut: new Date('2026-10-31T08:00:00.000Z'),
+      roomId: 'room-1002',
+      roomTypeId: 'stwn',
+      ratePlanId: 'fb',
+      slices: [
+        slice({
+          id: 'a',
+          fromDate: day('2026-10-17'),
+          toDate: day('2026-10-23'),
+          roomId: 'room-704',
+          roomTypeId: 'stwn',
+          ratePlanId: 'fb',
+        }),
+        slice({
+          id: 'b',
+          fromDate: day('2026-10-23'),
+          toDate: day('2026-10-31'),
+          roomId: 'room-1002',
+          roomTypeId: 'stwn',
+          ratePlanId: 'fb',
+        }),
+      ],
+    });
+    expect(plan.deletes).toEqual([]);
+    expect(plan.updates).toEqual([]);
+    expect(plan.creates).toHaveLength(0);
+  });
 });
 
 describe('segmentsConsumingType', () => {

@@ -85,6 +85,21 @@ describe('plan-bar-theme', () => {
     expect(themeForDayState(state).fill).not.toBe(PLAN_BAR_COLORS.expectedDeparture.fill);
   });
 
+  it('segment bar uses header checkout for overdue (not intermediate slice end)', () => {
+    const state = resolvePlanBarDayState(
+      bar({
+        id: 'a',
+        status: 'IN_HOUSE',
+        checkInDate: '2026-06-05',
+        checkOutDate: '2026-06-07',
+        headerCheckOutDate: '2026-06-20',
+      }),
+      [],
+      today,
+    );
+    expect(state).toBe('inHouse');
+  });
+
   it('IN_HOUSE staying → inHouse (forest green)', () => {
     const state = resolvePlanBarDayState(
       bar({ id: 'a', status: 'IN_HOUSE', checkInDate: '2026-06-05', checkOutDate: '2026-06-20' }),

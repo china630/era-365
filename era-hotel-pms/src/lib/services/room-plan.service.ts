@@ -402,6 +402,7 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
         roomId: span.roomId,
         checkInDate: span.from.toISOString(),
         checkOutDate: span.to.toISOString(),
+        headerCheckOutDate: row.checkOutDate.toISOString(),
       }));
     }),
     unassigned: [
