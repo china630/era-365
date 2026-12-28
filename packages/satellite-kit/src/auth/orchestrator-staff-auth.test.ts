@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   listOrchestratorMemberships,
   mintStaffCpSessionTokens,
+  resolveOrchestratorStaffUserIdByEmail,
   switchOrchestratorOrganization,
   verifyStaffCredentialsWithOrchestrator,
 } from "./orchestrator-staff-auth";
@@ -39,6 +40,54 @@ describe("orchestrator-staff-auth client", () => {
       { email: "a@example.com", password: "secret" },
     );
     assert.equal(seenUrl, `${base}/internal/v1/auth/verify-credentials`);
+  });
+
+  it("resolve-staff-email accepts orchestrator payload with userId", async () => {
+    const userId = "00000000-0000-4000-8000-000000000042";
+    const fetchImpl: typeof fetch = async () =>
+      ({
+        ok: true,
+        json: async () => ({
+          userId,
+          email: "owner@example.com",
+          sessionVersion: 3,
+        }),
+      }) as Response;
+    const result = await resolveOrchestratorStaffUserIdByEmail(
+      { controlPlaneBaseUrl: base, serviceToken: token, fetchImpl },
+      "owner@example.com",
+    );
+    assert.deepEqual(result, { userId, sessionVersion: 3 });
+  });
+
+  it("resolve-staff-email still accepts legacy id field", async () => {
+    const userId = "00000000-0000-4000-8000-000000000043";
+    const fetchImpl: typeof fetch = async () =>
+      ({
+        ok: true,
+        json: async () => ({ id: userId, sessionVersion: 0 }),
+      }) as Response;
+    const result = await resolveOrchestratorStaffUserIdByEmail(
+      { controlPlaneBaseUrl: base, serviceToken: token, fetchImpl },
+      "legacy@example.com",
+    );
+    assert.deepEqual(result, { userId, sessionVersion: 0 });
+  });
+
+  it("resolve-staff-email fails when userId and id are missing", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      ({
+        ok: true,
+        json: async () => ({ email: "nobody@example.com", sessionVersion: 1 }),
+      }) as Response;
+    await assert.rejects(
+      () =>
+        resolveOrchestratorStaffUserIdByEmail(
+          { controlPlaneBaseUrl: base, serviceToken: token, fetchImpl },
+          "nobody@example.com",
+        ),
+      /resolve-staff-email missing userId/,
+    );
   });
 
   it("lists memberships with user bearer", async () => {
