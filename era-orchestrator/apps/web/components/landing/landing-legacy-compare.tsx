@@ -9,7 +9,7 @@ const ROW_SHELL =
 
 function CriteriaBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-center text-[11px] font-bold uppercase tracking-widest text-indigo-300">
+    <span className="inline-flex shrink-0 items-center rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-center text-[0.6875rem] font-bold uppercase tracking-widest text-indigo-300">
       {label}
     </span>
   );
@@ -23,7 +23,7 @@ function BattleArenaRow({ row }: { row: LandingLegacyCompareRow }) {
           <CriteriaBadge label={row.topic} />
         </div>
 
-        <p className="m-0 flex min-w-0 items-start gap-2.5 text-[13.5px] font-medium leading-relaxed text-slate-300/90 antialiased transition-opacity duration-300 will-change-[opacity] group-hover:opacity-30 group-hover:blur-none md:col-start-1">
+        <p className="m-0 flex min-w-0 items-start gap-2.5 text-[0.8438rem] font-medium leading-relaxed text-slate-300/90 antialiased transition-opacity duration-300 will-change-[opacity] group-hover:opacity-30 group-hover:blur-none md:col-start-1">
           <X
             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500/70 transition-colors duration-300 group-hover:text-red-500/40"
             aria-hidden
@@ -35,7 +35,7 @@ function BattleArenaRow({ row }: { row: LandingLegacyCompareRow }) {
           <CriteriaBadge label={row.topic} />
         </div>
 
-        <p className="m-0 flex min-w-0 items-start gap-2.5 text-[13.5px] font-medium leading-relaxed text-slate-50 transition-[color,transform] duration-300 will-change-transform group-hover:translate-x-1 group-hover:text-white md:col-start-3 md:justify-end">
+        <p className="m-0 flex min-w-0 items-start gap-2.5 text-[0.8438rem] font-medium leading-relaxed text-slate-50 transition-[color,transform] duration-300 will-change-transform group-hover:translate-x-1 group-hover:text-white md:col-start-3 md:justify-end">
           <Check
             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400 transition-colors duration-300 group-hover:text-emerald-300"
             aria-hidden
@@ -78,7 +78,7 @@ export function LandingLegacyCompare({ copy }: { copy: LandingLegacyCompareCopy 
           >
             {copy.title}
           </h2>
-          <p className="mt-2 m-0 text-[13px] leading-snug text-[#5A6A75]">{copy.subtitle}</p>
+          <p className="mt-2 m-0 text-[0.8125rem] leading-snug text-[#5A6A75]">{copy.subtitle}</p>
         </div>
 
         <div className="dark mt-6 border-y border-slate-800/50 py-5 md:py-6">

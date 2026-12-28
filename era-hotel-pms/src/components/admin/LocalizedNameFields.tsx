@@ -38,7 +38,7 @@ export function LocalizedNameFields({
           defaultValue={row?.nameEn ?? ''}
         />
       </FieldRow>
-      <p className="m-0 text-[12px] text-[#7F8C8D]">{t('nameTranslationsHint')}</p>
+      <p className="m-0 text-xs text-[#7F8C8D]">{t('nameTranslationsHint')}</p>
     </>
   );
 }

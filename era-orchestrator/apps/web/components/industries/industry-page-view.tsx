@@ -94,7 +94,7 @@ function industryFaqItems(
 
 function SoonBadge({ label }: { label: string }) {
   return (
-    <span className="ml-1.5 inline-flex rounded-full border border-[#D5DADF] bg-[#EEF0F2] px-2 py-0.5 text-[10px] font-medium text-[#5A6A75]">
+    <span className="ml-1.5 inline-flex rounded-full border border-[#D5DADF] bg-[#EEF0F2] px-2 py-0.5 text-[0.625rem] font-medium text-[#5A6A75]">
       {label}
     </span>
   );
@@ -480,7 +480,7 @@ function IndustryProductRow({
           <span className={`font-semibold text-[#34495E] ${large ? "text-base" : "text-sm"}`}>
             {item.name}
           </span>
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5A6A75]">
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#5A6A75]">
             {roleLabel}
           </span>
         </span>
@@ -543,7 +543,7 @@ function IndustryPresetsGrid({
                 {scale.map((s) => (
                   <span
                     key={s.key}
-                    className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] text-[#5A6A75]"
+                    className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] text-[#5A6A75]"
                   >
                     {s.name}
                   </span>
@@ -551,7 +551,7 @@ function IndustryPresetsGrid({
               </div>
             ) : null}
             {isDev ? (
-              <span className="mt-2 inline-flex rounded-full bg-[#EEF0F2] px-2 py-0.5 text-[11px] font-semibold text-[#5A6A75]">
+              <span className="mt-2 inline-flex rounded-full bg-[#EEF0F2] px-2 py-0.5 text-[0.6875rem] font-semibold text-[#5A6A75]">
                 {copy.statusSoon}
               </span>
             ) : null}

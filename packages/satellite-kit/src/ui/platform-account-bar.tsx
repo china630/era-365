@@ -25,7 +25,7 @@ export function PlatformAccountBar({
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 border-b border-[#D5DADF] px-4 py-2 text-[12px] text-[#5D6D7E] ${className}`}
+      className={`flex flex-wrap items-center gap-3 border-b border-[#D5DADF] px-4 py-2 text-xs text-[#5D6D7E] ${className}`}
     >
       {capabilities.canManageTeam ? (
         <a

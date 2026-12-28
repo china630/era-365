@@ -128,7 +128,7 @@ export default function CompareBooksPage() {
         subtitle={
           <>
             {t("compareBooks.subtitle")}{" "}
-            <span className="block text-[12px] text-[#7F8C8D]">
+            <span className="block text-xs text-[#7F8C8D]">
               {t(
                 "compareBooks.mgmtLaborHint",
                 "NAS vs MGMT payroll (FOT) is not GL compare-books — use",

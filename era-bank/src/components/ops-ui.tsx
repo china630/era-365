@@ -19,7 +19,7 @@ const STATUS_COLORS: Record<string, string> = {
 export function StatusBadge({ status }: { status: string }) {
   const cls = STATUS_COLORS[status] ?? "bg-slate-100 text-slate-700";
   return (
-    <span className={`inline-flex rounded px-2 py-0.5 text-[11px] font-medium ${cls}`}>
+    <span className={`inline-flex rounded px-2 py-0.5 text-[0.6875rem] font-medium ${cls}`}>
       {status}
     </span>
   );
@@ -46,7 +46,7 @@ type AmountInputProps = {
 export function AmountInput({ name, label, defaultMinor, className }: AmountInputProps) {
   return (
     <label className={className ?? "block"}>
-      <span className="mb-1 block text-[12px] text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
       <input
         name={name}
         type="number"
@@ -72,7 +72,7 @@ export function OpsField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
       <input
         name={name}
         type={type}

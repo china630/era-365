@@ -159,7 +159,7 @@ export function CatalogFieldsEditor({ value, onChange, labels, locale }: Props) 
           </button>
         </div>
         {value.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{labels.empty}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{labels.empty}</p>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className={DATA_TABLE_CLASS}>
@@ -306,7 +306,7 @@ export function CatalogFieldsEditor({ value, onChange, labels, locale }: Props) 
               }
             />
           ) : null}
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-[0.8125rem]">
             <input
               className={MODAL_CHECKBOX_CLASS}
               type="checkbox"

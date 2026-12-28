@@ -120,16 +120,16 @@ export default function OrgAccessPage() {
                     {t(`connector.${row.code}`)}
                   </h3>
                   {row.secretSet ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] font-medium text-emerald-800">
                       {t("secretSet")}
                     </span>
                   ) : null}
                   {!row.active ? (
-                    <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                    <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[0.6875rem] text-[#7F8C8D]">
                       {t("inactive")}
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]">
+                    <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#1E8449]">
                       {t("active")}
                     </span>
                   )}

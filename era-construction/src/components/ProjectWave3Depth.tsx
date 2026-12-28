@@ -162,13 +162,13 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6 border-t pt-4">
       <div>
-        <h2 className="text-[13px] font-semibold">{t("title")}</h2>
-        <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("subtitle")}</p>
-        {message ? <p className="mt-2 text-[13px]">{message}</p> : null}
+        <h2 className="text-[0.8125rem] font-semibold">{t("title")}</h2>
+        <p className="mt-1 text-xs text-[#7F8C8D]">{t("subtitle")}</p>
+        {message ? <p className="mt-2 text-[0.8125rem]">{message}</p> : null}
       </div>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("partiesTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("partiesTitle")}</h3>
         <CatalogField
           kind="CLOSED_SMALL"
           label={t("roleFilter")}
@@ -177,7 +177,7 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
           options={[{ value: "", label: tc("all") }, ...PARTY_ROLES]}
           emptyLabel={null}
         />
-        <ul className="space-y-1 text-[13px]">
+        <ul className="space-y-1 text-[0.8125rem]">
           {parties.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("partiesEmpty")}</li>
           ) : (
@@ -246,8 +246,8 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("sheetsTitle")}</h3>
-        <ul className="space-y-1 text-[13px]">
+        <h3 className="text-[0.8125rem] font-medium">{t("sheetsTitle")}</h3>
+        <ul className="space-y-1 text-[0.8125rem]">
           {sheets.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("sheetsEmpty")}</li>
           ) : (
@@ -317,8 +317,8 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("rfiTitle")}</h3>
-        <ul className="space-y-2 text-[13px]">
+        <h3 className="text-[0.8125rem] font-medium">{t("rfiTitle")}</h3>
+        <ul className="space-y-2 text-[0.8125rem]">
           {rfis.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("rfiEmpty")}</li>
           ) : (
@@ -329,7 +329,7 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
                 </div>
                 <p className="text-[#7F8C8D]">{r.question}</p>
                 {bimEnabled && (r.ifcElementId || r.externalViewerUrl) && (
-                  <div className="flex flex-wrap gap-2 text-[11px]">
+                  <div className="flex flex-wrap gap-2 text-[0.6875rem]">
                     {r.ifcElementId ? (
                       <span className="rounded border px-1.5 py-0.5 text-[#7F8C8D]">
                         {t("bimIfc")}: {r.ifcElementId}
@@ -451,8 +451,8 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("submittalTitle")}</h3>
-        <ul className="space-y-2 text-[13px]">
+        <h3 className="text-[0.8125rem] font-medium">{t("submittalTitle")}</h3>
+        <ul className="space-y-2 text-[0.8125rem]">
           {submittals.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("submittalEmpty")}</li>
           ) : (
@@ -582,8 +582,8 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("inspectionTitle")}</h3>
-        <ul className="space-y-2 text-[13px]">
+        <h3 className="text-[0.8125rem] font-medium">{t("inspectionTitle")}</h3>
+        <ul className="space-y-2 text-[0.8125rem]">
           {inspections.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("inspectionEmpty")}</li>
           ) : (
@@ -640,9 +640,9 @@ export function ProjectWave3Depth({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("changeTitle")}</h3>
-        <p className="text-[12px] text-[#7F8C8D]">{t("changeHint")}</p>
-        <ul className="space-y-2 text-[13px]">
+        <h3 className="text-[0.8125rem] font-medium">{t("changeTitle")}</h3>
+        <p className="text-xs text-[#7F8C8D]">{t("changeHint")}</p>
+        <ul className="space-y-2 text-[0.8125rem]">
           {changes.length === 0 ? (
             <li className="text-[#7F8C8D]">{t("changeEmpty")}</li>
           ) : (

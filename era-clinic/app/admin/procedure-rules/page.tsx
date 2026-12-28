@@ -357,11 +357,11 @@ export default function ProcedureRulesPage() {
       </div>
       <div className={`${CARD_CONTAINER_CLASS} p-4`}>
         {tab === 'compat' && compatRules.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
         ) : null}
         {tab === 'compat' &&
           compatRules.map((r) => (
-            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[13px]">
+            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[0.8125rem]">
               <span>
                 {r.procedureCodeA} ↔ {r.procedureCodeB} ({compatRuleLabel(r.ruleType)})
                 {r.ruleType === 'MIN_HOURS_GAP' && r.minHours != null
@@ -389,11 +389,11 @@ export default function ProcedureRulesPage() {
             </div>
           ))}
         {tab === 'sequence' && seqRules.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
         ) : null}
         {tab === 'sequence' &&
           seqRules.map((r) => (
-            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[13px]">
+            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[0.8125rem]">
               <span>
                 {r.beforeCode} → {r.afterCode} · {seqKindLabel(r.kind)} ·{' '}
                 {t('minutesShort', { count: r.minGapMinutes })}
@@ -419,11 +419,11 @@ export default function ProcedureRulesPage() {
             </div>
           ))}
         {tab === 'rotation' && rotationRules.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
         ) : null}
         {tab === 'rotation' &&
           rotationRules.map((r) => (
-            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[13px]">
+            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[0.8125rem]">
               <span>
                 {r.name} · {r.code} · {scopeLabel(r.scope)} ·{' '}
                 {t('maxDays', { count: r.maxConsecutiveDays })} · {(r.memberCodes ?? []).join(', ')}
@@ -441,11 +441,11 @@ export default function ProcedureRulesPage() {
           ))}
         {tab === 'daySeries' ? <DaySeriesPanel procedureOptions={procedureOptions} /> : null}
         {tab === 'substitution' && substitutionRules.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('empty')}</p>
         ) : null}
         {tab === 'substitution' &&
           substitutionRules.map((r) => (
-            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[13px]">
+            <div key={r.id} className="mb-2 flex justify-between border-b pb-2 text-[0.8125rem]">
               <span>
                 {r.originalCode} → {r.substituteCode}
                 {r.note ? ` · ${r.note}` : ''}

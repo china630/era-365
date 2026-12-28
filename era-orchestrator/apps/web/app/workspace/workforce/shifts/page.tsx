@@ -270,7 +270,7 @@ export default function WorkforceShiftTypesPage() {
             onChange={(v) => setHours(String(v))}
             options={[]}
           />
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               checked={night}

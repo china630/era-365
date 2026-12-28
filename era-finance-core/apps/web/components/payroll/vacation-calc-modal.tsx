@@ -107,7 +107,7 @@ export function VacationCalcModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("payroll.vacationCalc")}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("payroll.vacationCalcHint")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("payroll.vacationCalcHint")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4" aria-hidden />
@@ -160,18 +160,18 @@ export function VacationCalcModal({
             </div>
 
             {out ? (
-              <div className="space-y-1 rounded-lg border border-[#D5DADF] bg-[#F4F5F7] p-4 text-[13px] text-[#34495E]">
+              <div className="space-y-1 rounded-lg border border-[#D5DADF] bg-[#F4F5F7] p-4 text-[0.8125rem] text-[#34495E]">
                 <div className="font-semibold text-[#34495E]">{t("payroll.calcResult")}</div>
                 <div>
                   {formatMoneyAzn(out.vacationPayAmount)} AZN ({Number(out.calendarDays)}{" "}
                   {t("payroll.absenceThPeriod").toLowerCase()})
                 </div>
                 {out.monthsExpected != null && String(out.monthsExpected) !== "" ? (
-                  <div className="text-[13px] text-[#7F8C8D]">
+                  <div className="text-[0.8125rem] text-[#7F8C8D]">
                     {t("payroll.calcMonths", { n: Number(out.monthsExpected) || 0 })}
                   </div>
                 ) : null}
-                <div className="text-[13px] text-[#7F8C8D]">
+                <div className="text-[0.8125rem] text-[#7F8C8D]">
                   Ø mes.: {out.averageMonthlyGross} · Ø gün: {out.averageDailyGross} · 12 ay:{" "}
                   {out.totalGrossInWindow} · ay sayı: {out.monthsWithData ?? out.monthsInAverage}
                   {out.divisor304 ? ` · ÷ ${out.divisor304}` : ""}

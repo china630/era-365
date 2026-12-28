@@ -23,7 +23,7 @@ export function ExternalAuditEngagementBanner() {
   }
 
   return (
-    <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-[13px] text-indigo-950">
+    <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-[0.8125rem] text-indigo-950">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">
           {t("auditHub.externalBanner", { org: session.organizationName })}

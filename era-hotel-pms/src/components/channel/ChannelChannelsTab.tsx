@@ -36,7 +36,7 @@ export function ChannelChannelsTab({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('mappingsTitle')}</h2>
-          <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('mappingsHint')}</p>
+          <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('mappingsHint')}</p>
         </div>
         <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onAddChannel}>
           <Plus className="h-4 w-4" aria-hidden />

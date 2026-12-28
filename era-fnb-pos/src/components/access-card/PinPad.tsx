@@ -29,7 +29,7 @@ export default function PinPad(props: {
           key={key}
           type="button"
           disabled={props.disabled}
-          className="min-h-14 rounded-lg border border-[#D5DADF] bg-white text-[18px] font-semibold text-[#34495E] shadow-sm hover:bg-[#F4F5F7] disabled:opacity-50"
+          className="min-h-14 rounded-lg border border-[#D5DADF] bg-white text-lg font-semibold text-[#34495E] shadow-sm hover:bg-[#F4F5F7] disabled:opacity-50"
           onClick={() => press(key)}
         >
           {key}

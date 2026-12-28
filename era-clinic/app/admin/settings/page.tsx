@@ -695,7 +695,7 @@ export default function ClinicAdminSettingsPage() {
         <div className="mt-4 space-y-4">
         <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
           <h2 className="text-base font-semibold">{t("labPolicyTitle")}</h2>
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("labPolicyHint")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("labPolicyHint")}</p>
           <div className={FORM_STACK_CLASS}>
             <Field
               label={t("labStabilityDefaultHours")}
@@ -1038,8 +1038,8 @@ export default function ClinicAdminSettingsPage() {
                 {t("openWorkingHours")}
               </Link>
             </div>
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("workingHoursMovedHint")}</p>
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("daySeriesMovedHint")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("workingHoursMovedHint")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("daySeriesMovedHint")}</p>
           </section>
           <GroupHoldPanel />
         </>
@@ -1050,7 +1050,7 @@ export default function ClinicAdminSettingsPage() {
           <Link href="/reports/bonus" className={SECONDARY_BUTTON_CLASS}>
             {t("openBonusSettings")}
           </Link>
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("bonusSettingsHint")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("bonusSettingsHint")}</p>
         </section>
       ) : null}
         </div>
@@ -1065,7 +1065,7 @@ export default function ClinicAdminSettingsPage() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <fieldset className="space-y-2 text-[13px]">
+          <fieldset className="space-y-2 text-[0.8125rem]">
             <legend className={MODAL_FIELD_LABEL_CLASS}>{t("enabledPresets")}</legend>
             {ALL_CLINIC_PRESETS.map((code) => (
               <label key={code} className="flex items-center gap-2">
@@ -1084,7 +1084,7 @@ export default function ClinicAdminSettingsPage() {
           {chip === "money" ? (
           <>
           {revenueNotice ? <p className="text-sm text-[#B7950B]">{revenueNotice}</p> : null}
-          <label className="flex flex-col gap-1 text-[13px]">
+          <label className="flex flex-col gap-1 text-[0.8125rem]">
             <span className="text-sm opacity-80">{t("consumableDeliveryMode")}</span>
             <select
               value={deliveryMode}
@@ -1178,7 +1178,7 @@ export default function ClinicAdminSettingsPage() {
               }))
             }
           />
-          <label className="flex flex-col gap-1 text-[13px]">
+          <label className="flex flex-col gap-1 text-[0.8125rem]">
             <span className="text-sm opacity-80">{t("procedureCheckInMode")}</span>
             <select
               value={draftSched.procedureCheckInMode}
@@ -1244,7 +1244,7 @@ export default function ClinicAdminSettingsPage() {
             />
             <span>
               {t("receptionProcedureCheckIn")}
-              <span className={`ml-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <span className={`ml-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                 {t("receptionProcedureCheckInHint")}
               </span>
             </span>
@@ -1441,7 +1441,7 @@ export default function ClinicAdminSettingsPage() {
           {settingsFieldChip("capacityWarnPct") === "money" ? (
           <div className="space-y-3 rounded-lg border border-[#D5DADF] p-3">
             <p className="text-sm font-medium">{t("capacityThresholdsTitle")}</p>
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("capacityThresholdsHint")}</p>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("capacityThresholdsHint")}</p>
             <Field
               label={t("capacityWarnPct")}
               preset="count"
@@ -1551,7 +1551,7 @@ export default function ClinicAdminSettingsPage() {
           </>
           ) : null}
           {chip === "card" ? (
-          <fieldset className="grid gap-3 text-[13px] sm:grid-cols-2">
+          <fieldset className="grid gap-3 text-[0.8125rem] sm:grid-cols-2">
             <legend className={`${MODAL_FIELD_LABEL_CLASS} sm:col-span-2`}>{t("cardLimitsTitle")}</legend>
             {CARD_LIMIT_FIELDS.map((field) => (
               <Field
@@ -1585,7 +1585,7 @@ export default function ClinicAdminSettingsPage() {
               />
               <span>
                 {t("patientCardArchiveShowNonExecuted")}
-                <span className={`ml-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                <span className={`ml-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                   {t("patientCardArchiveShowNonExecutedHint")}
                 </span>
               </span>

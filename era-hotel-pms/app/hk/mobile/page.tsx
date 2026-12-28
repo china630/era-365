@@ -148,7 +148,7 @@ export default function HkMobilePage() {
             <p className="text-sm font-medium text-[#34495E]">
               {row.roomNumber} · {t('floor')} {row.floor}
             </p>
-            <p className="flex flex-wrap items-center gap-1 text-[12px] text-[#7F8C8D]">
+            <p className="flex flex-wrap items-center gap-1 text-xs text-[#7F8C8D]">
               <HkStatusMark status={row.hkCondition} />
               <span>
                 {row.jobType && JOBS.has(row.jobType) ? t(`job.${row.jobType}`) : row.jobType ?? ''}
@@ -166,7 +166,7 @@ export default function HkMobilePage() {
                   label: o === 'REFUSED' ? t('refused') : o,
                 }))}
               />
-              <p className="mt-2 text-[12px] text-[#7F8C8D]">{t('mobileMismatch')}</p>
+              <p className="mt-2 text-xs text-[#7F8C8D]">{t('mobileMismatch')}</p>
               <div className="mt-1 flex gap-2">
                 <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void flag(row.roomId, 'SKIP')}>
                   {t('sendSkip')}

@@ -326,11 +326,11 @@ export default function VacationPlansPage() {
               setFilterStatus("");
             }}
           >
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("year")}
               <input
                 type="number"
-                className="mt-1 block w-24 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-24 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
               />
@@ -386,7 +386,7 @@ export default function VacationPlansPage() {
                     <td className={DATA_TABLE_TD_CLASS}>
                       {t(`status.${r.status}` as "status.DRAFT")}
                       {approval[r.id]?.configured ? (
-                        <span className="mt-0.5 block text-[11px] text-[#7F8C8D]">
+                        <span className="mt-0.5 block text-[0.6875rem] text-[#7F8C8D]">
                           {t("colStep")} {approval[r.id].stepOrder + 1}
                           {approval[r.id].orgUnitName ? ` · ${approval[r.id].orgUnitName}` : ""}
                         </span>
@@ -438,7 +438,7 @@ export default function VacationPlansPage() {
                             <div className="absolute right-0 z-10 mt-1 min-w-[11rem] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-md">
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || r.status !== "SUBMITTED"}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -450,7 +450,7 @@ export default function VacationPlansPage() {
                               </button>
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || (r.status !== "DRAFT" && r.status !== "REJECTED")}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -461,7 +461,7 @@ export default function VacationPlansPage() {
                               </button>
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || r.status !== "APPROVED"}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -472,7 +472,7 @@ export default function VacationPlansPage() {
                               </button>
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || r.status !== "APPROVED"}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -516,7 +516,7 @@ export default function VacationPlansPage() {
         maxWidthClass="max-w-2xl"
       >
         <form className="grid gap-3" onSubmit={(e) => e.preventDefault()}>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("year")}
             <input
               type="number"
@@ -537,7 +537,7 @@ export default function VacationPlansPage() {
           />
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="m-0 text-[13px] font-medium text-[#34495E]">{t("linesTitle")}</p>
+              <p className="m-0 text-[0.8125rem] font-medium text-[#34495E]">{t("linesTitle")}</p>
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
@@ -567,7 +567,7 @@ export default function VacationPlansPage() {
                   }
                   options={empOptions}
                 />
-                <label className="block text-[13px] font-medium text-[#34495E]">
+                <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                   {t("days")}
                   <input
                     className="mt-1 block w-24 rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -675,7 +675,7 @@ export default function VacationPlansPage() {
         }
       >
         {confirmAct?.action === "cancel" || confirmAct?.action === "reject" ? (
-          <label className="mb-2 block text-[13px] font-medium text-[#34495E]">
+          <label className="mb-2 block text-[0.8125rem] font-medium text-[#34495E]">
             {confirmAct?.action === "reject" ? t("reject") : t("cancelReason")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"

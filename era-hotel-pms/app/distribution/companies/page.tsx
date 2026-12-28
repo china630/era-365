@@ -246,7 +246,7 @@ export default function CompaniesPage() {
             key: 'finance',
             header: t('finance'),
             render: (r) => (
-              <span className="text-[12px] text-[#7F8C8D]" title={t('financeHint')}>
+              <span className="text-xs text-[#7F8C8D]" title={t('financeHint')}>
                 {financeHint(r, t)}
               </span>
             ),
@@ -256,7 +256,7 @@ export default function CompaniesPage() {
             header: t('active'),
             render: (r) => (
               <span
-                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-medium ${
                   r.active ? 'bg-[#E8F8F5] text-[#1E8449]' : 'bg-[#F5F6F7] text-[#7F8C8D]'
                 }`}
               >
@@ -425,7 +425,7 @@ export default function CompaniesPage() {
               hint={t('paymentTermsHint')}
             />
           </FieldRow>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               name="active"
               type="checkbox"

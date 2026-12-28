@@ -56,7 +56,7 @@ export default function ReconciliationPage() {
   }, [date, load]);
 
   if (!can(PERMISSIONS.REPORTS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -80,7 +80,7 @@ export default function ReconciliationPage() {
 
       {report && (
         <>
-          <p className={`mb-4 text-[13px] ${report.matched ? 'text-[#2980B9]' : 'text-amber-800'}`}>
+          <p className={`mb-4 text-[0.8125rem] ${report.matched ? 'text-[#2980B9]' : 'text-amber-800'}`}>
             {t('compareSummary', {
               folio: report.folioTotal.toFixed(2),
               e1: report.e1Total.toFixed(2),

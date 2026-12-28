@@ -32,7 +32,7 @@ export function ListPaginationFooter({
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-t border-[#EBEDF0] pt-3 text-[13px] text-[#34495E] ${className}`.trim()}
+      className={`flex flex-wrap items-center justify-between gap-3 border-t border-[#EBEDF0] pt-3 text-[0.8125rem] text-[#34495E] ${className}`.trim()}
     >
       <label className="flex items-center gap-2">
         <span className="text-[#7F8C8D]">{t("common.paginationRowsPerPage")}</span>

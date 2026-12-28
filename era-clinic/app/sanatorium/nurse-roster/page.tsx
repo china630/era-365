@@ -935,7 +935,7 @@ export default function NurseRosterPage() {
                             return (
                               <li key={person.practitionerId}>
                                 <span
-                                  className={`inline-flex min-h-9 flex-wrap items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] ${
+                                  className={`inline-flex min-h-9 flex-wrap items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.8125rem] ${
                                     noSkill ? "border-red-300" : "border-slate-300"
                                   }`}
                                 >
@@ -1136,7 +1136,7 @@ export default function NurseRosterPage() {
                             const overs = dayOverrides.filter((o) => o.procedureTypeId === id);
                             const cabinPool = view?.cabinsByProcedureTypeId?.[id] ?? [];
                             return (
-                              <li key={id} className="text-[13px]">
+                              <li key={id} className="text-[0.8125rem]">
                                 <span className="inline-flex min-h-9 flex-wrap items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5">
                                   {line?.procedureName ?? id}
                                   {cabinPool.length > 0 ? (

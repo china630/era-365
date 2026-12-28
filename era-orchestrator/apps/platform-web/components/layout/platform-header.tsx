@@ -35,7 +35,7 @@ function PlatformHeaderStatus() {
       data-era-slot="status"
       dateTime={label || undefined}
       aria-label={t("statusClock")}
-      className="hidden h-9 shrink-0 items-center px-1 text-[13px] font-medium tabular-nums text-[#34495E] sm:flex"
+      className="hidden h-9 shrink-0 items-center px-1 text-[0.8125rem] font-medium tabular-nums text-[#34495E] sm:flex"
     >
       {label}
     </time>
@@ -52,7 +52,7 @@ function PlatformHeaderPlan({ edition }: { edition: string | null }) {
       className="hidden h-9 shrink-0 items-center sm:flex"
       title={t("planTier")}
     >
-      <span className="inline-flex items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#34495E]">
+      <span className="inline-flex items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#34495E]">
         {label}
       </span>
     </div>

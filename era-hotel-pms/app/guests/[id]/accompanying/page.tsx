@@ -37,7 +37,7 @@ export default function GuestAccompanyingPage() {
       <PageHeader
         title={t('crmPages.accompanyingTitle')}
         leading={
-          <Link href="/guests" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/guests" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('crmPages.backToGuests')}
           </Link>
         }
@@ -54,9 +54,9 @@ export default function GuestAccompanyingPage() {
         />
       </EraListFilterBar>
       {filtered.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>
       ) : (
-        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[13px]`}>
+        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[0.8125rem]`}>
           {filtered.map((r) => {
             const name = [r.firstName, r.lastName].filter(Boolean).join(' ') || '—';
             const room = String(r.roomNumber ?? '—');

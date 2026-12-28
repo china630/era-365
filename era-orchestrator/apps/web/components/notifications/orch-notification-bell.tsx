@@ -74,7 +74,7 @@ export function OrchNotificationBell() {
       >
         <Bell className="h-5 w-5" strokeWidth={2} aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[0.625rem] font-bold text-white">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
@@ -111,7 +111,7 @@ export function OrchNotificationBell() {
                       {n.templateKey}
                     </div>
                     <div className="mt-0.5 text-xs text-[#7F8C8D]">{n.status}</div>
-                    <div className="mt-1 text-[10px] text-[#7F8C8D]">
+                    <div className="mt-1 text-[0.625rem] text-[#7F8C8D]">
                       {bakuDateTimeDisplay(n.createdAt)}
                     </div>
                   </li>

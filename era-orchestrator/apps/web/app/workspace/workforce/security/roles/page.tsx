@@ -163,10 +163,10 @@ export default function WorkforceRoleDirectoryPage() {
               options={satelliteOptions}
               emptyLabel={t("filterAll")}
             />
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("filterSearch")}
               <input
-                className="mt-1 block w-56 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-56 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder={t("rolesSearchPlaceholder")}
@@ -213,7 +213,7 @@ export default function WorkforceRoleDirectoryPage() {
                       <td className={DATA_TABLE_TD_CLASS}>
                         <span className="font-medium text-[#34495E]">{roleName}</span>
                         {role.inCatalog ? (
-                          <span className="ml-2 font-mono text-[12px] text-[#7F8C8D]">
+                          <span className="ml-2 font-mono text-xs text-[#7F8C8D]">
                             {role.code}
                           </span>
                         ) : null}
@@ -237,7 +237,7 @@ export default function WorkforceRoleDirectoryPage() {
                               {role.holders.map((holder) => (
                                 <li
                                   key={holder.employmentId}
-                                  className="flex flex-wrap items-center gap-2 text-[13px]"
+                                  className="flex flex-wrap items-center gap-2 text-[0.8125rem]"
                                 >
                                   <span className="font-medium text-[#2C3E50]">
                                     {personLabel(holder)}
@@ -248,12 +248,12 @@ export default function WorkforceRoleDirectoryPage() {
                                       .join(" · ")}
                                   </span>
                                   {holder.manual ? (
-                                    <span className="rounded bg-[#F4F6F7] px-1.5 py-0.5 text-[11px] text-[#34495E]">
+                                    <span className="rounded bg-[#F4F6F7] px-1.5 py-0.5 text-[0.6875rem] text-[#34495E]">
                                       {t("manualGrantMark")}
                                     </span>
                                   ) : null}
                                   {holder.provisionState === "FAILED" ? (
-                                    <span className="text-[12px] text-[#C0392B]">
+                                    <span className="text-xs text-[#C0392B]">
                                       {t("provisionFailed")}
                                     </span>
                                   ) : null}

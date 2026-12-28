@@ -148,12 +148,12 @@ function FixedAssetsUsageContent() {
 
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("fixedAssets.usageEmpty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("fixedAssets.usageEmpty")}</p>
         ) : (
           <div className={DATA_TABLE_VIEWPORT_CLASS}>
-            <table className={`${DATA_TABLE_CLASS} min-w-full text-[13px]`}>
+            <table className={`${DATA_TABLE_CLASS} min-w-full text-[0.8125rem]`}>
               <thead>
                 <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
                   <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("fixedAssets.thName")}</th>
@@ -179,7 +179,7 @@ function FixedAssetsUsageContent() {
                         type="number"
                         min={0}
                         step="any"
-                        className="w-28 rounded-lg border border-[#D5DADF] px-2 py-1 text-right text-[13px]"
+                        className="w-28 rounded-lg border border-[#D5DADF] px-2 py-1 text-right text-[0.8125rem]"
                         value={draft[r.fixedAssetId] ?? ""}
                         onChange={(e) =>
                           setDraft((d) => ({

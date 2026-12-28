@@ -119,10 +119,10 @@ export default function OpsWipePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('bucketOps')}</h2>
-            <p className="m-0 text-[12px] text-[#7F8C8D]">
+            <p className="m-0 text-xs text-[#7F8C8D]">
               {t('orgLabel')}: <span className="font-mono">{organizationId || '—'}</span>
             </p>
-            <p className="m-0 mt-1 text-[12px] text-[#7F8C8D]">{t('linkHint')}</p>
+            <p className="m-0 mt-1 text-xs text-[#7F8C8D]">{t('linkHint')}</p>
           </div>
           <div className="flex gap-2">
             <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void load()} disabled={loading}>
@@ -174,7 +174,7 @@ export default function OpsWipePage() {
       </section>
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <h2 className="mb-1 text-sm font-semibold text-[#34495E]">{t('keptTitle')}</h2>
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('keptBody')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('keptBody')}</p>
       </section>
 
       <EraModal
@@ -191,7 +191,7 @@ export default function OpsWipePage() {
         }
       >
         <form id={confirmFormId} onSubmit={wipe} className={FORM_STACK_CLASS}>
-          <p className="m-0 text-[13px] text-[#C0392B]">{t('confirmBody', { total })}</p>
+          <p className="m-0 text-[0.8125rem] text-[#C0392B]">{t('confirmBody', { total })}</p>
           <Field
             label={t('phraseLabel')}
             preset="code"

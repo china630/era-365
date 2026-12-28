@@ -87,7 +87,7 @@ export default function BanquetCalendarPage() {
             {tc('refresh')}
           </button>
         </div>
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[0.8125rem]">
           <thead>
             <tr className="border-b text-left text-[#7F8C8D]">
               <th className="py-2">{t('eventName')}</th>

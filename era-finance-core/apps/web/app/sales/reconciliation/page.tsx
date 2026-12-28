@@ -383,10 +383,10 @@ export default function ReconciliationPage() {
           ) : (
             <>
               <span className="block">{t("reconciliation.nettingFormBtn")}</span>
-              <span className="block text-[11px] font-semibold opacity-95">
+              <span className="block text-[0.6875rem] font-semibold opacity-95">
                 {t("invoiceView.payByNetting")}
               </span>
-              <span className="block text-[11px] font-normal opacity-90">
+              <span className="block text-[0.6875rem] font-normal opacity-90">
                 {t("reconciliation.nettingFormBtnAz")}
               </span>
             </>
@@ -419,16 +419,16 @@ export default function ReconciliationPage() {
               </Button>
             </header>
             <div className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto">
-              <p className="m-0 text-[13px] text-[#7F8C8D]">{t("reconciliation.nettingHint")}</p>
-              <p className="m-0 text-[13px] text-[#34495E]">
+              <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t("reconciliation.nettingHint")}</p>
+              <p className="m-0 text-[0.8125rem] text-[#34495E]">
                 <span className="text-[#7F8C8D]">{t("reconciliation.nettingDr")}:</span>{" "}
                 <span className="font-mono font-medium tabular-nums">{formatMoneyAzn(nettingPreview.receivable)}</span>
               </p>
-              <p className="m-0 text-[13px] text-[#34495E]">
+              <p className="m-0 text-[0.8125rem] text-[#34495E]">
                 <span className="text-[#7F8C8D]">{t("reconciliation.nettingCr")}:</span>{" "}
                 <span className="font-mono font-medium tabular-nums">{formatMoneyAzn(nettingPreview.payable531)}</span>
               </p>
-              <p className="m-0 text-[13px] text-[#34495E]">
+              <p className="m-0 text-[0.8125rem] text-[#34495E]">
                 <span className="text-[#7F8C8D]">{t("reconciliation.nettingSuggested")}:</span>{" "}
                 <span className="font-mono font-semibold tabular-nums text-[#2980B9]">
                   {formatMoneyAzn(nettingPreview.suggestedAmount)}
@@ -445,7 +445,7 @@ export default function ReconciliationPage() {
                   className={`mt-1 block w-full ${MODAL_INPUT_NUMERIC_CLASS}`}
                 />
               </label>
-              {nettingErr ? <p className="m-0 text-[13px] text-red-600">{nettingErr}</p> : null}
+              {nettingErr ? <p className="m-0 text-[0.8125rem] text-red-600">{nettingErr}</p> : null}
             </div>
             <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button

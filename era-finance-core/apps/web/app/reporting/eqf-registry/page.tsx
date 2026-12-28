@@ -135,7 +135,7 @@ export default function EqfRegistryPage() {
                 ]}
               />
             </div>
-            <label className="text-[13px] text-[#34495E]">
+            <label className="text-[0.8125rem] text-[#34495E]">
               {t("invoices.counterparty")} ID
               <input
                 className={`${MODAL_INPUT_CLASS} mt-1 block min-w-[16rem]`}
@@ -151,7 +151,7 @@ export default function EqfRegistryPage() {
         }
         actions={
           data ? (
-            <span className="text-[13px] text-[#7F8C8D]">
+            <span className="text-[0.8125rem] text-[#7F8C8D]">
               {data.s2sEnabled ? t("reporting.eqfRegistryS2sOn") : t("reporting.eqfRegistryS2sOff")} ·{" "}
               {data.total}
             </span>
@@ -187,7 +187,7 @@ export default function EqfRegistryPage() {
               <h2 className="text-base font-semibold text-[#34495E]">
                 {g.counterpartyName}
                 {g.counterpartyTaxId ? (
-                  <span className="ml-2 font-mono text-[13px] font-normal text-[#7F8C8D]">
+                  <span className="ml-2 font-mono text-[0.8125rem] font-normal text-[#7F8C8D]">
                     {g.counterpartyTaxId}
                   </span>
                 ) : null}

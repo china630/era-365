@@ -289,7 +289,7 @@ export default function SuperAdminMdmPersonsPage() {
         onSubmit={(e) => applyFilters(e)}
         className={`${CARD_CONTAINER_CLASS} flex flex-wrap items-end gap-3 p-4`}
       >
-        <label className="text-[13px] font-medium text-[#34495E]">
+        <label className="text-[0.8125rem] font-medium text-[#34495E]">
           {t("filterFin")}
           <input
             className={`${MODAL_INPUT_CLASS} mt-1 block w-36`}
@@ -299,7 +299,7 @@ export default function SuperAdminMdmPersonsPage() {
             maxLength={7}
           />
         </label>
-        <label className="text-[13px] font-medium text-[#34495E]">
+        <label className="text-[0.8125rem] font-medium text-[#34495E]">
           {t("filterName")}
           <input
             className={`${MODAL_INPUT_CLASS} mt-1 block w-48`}
@@ -314,7 +314,7 @@ export default function SuperAdminMdmPersonsPage() {
             onChange={setFilterDob}
             placeholder={tCommon("datePlaceholder")}
           />
-        <label className="text-[13px] font-medium text-[#34495E]">
+        <label className="text-[0.8125rem] font-medium text-[#34495E]">
           {t("filterPhone")}
           <input
             className={`${MODAL_INPUT_CLASS} mt-1 block w-40`}
@@ -435,7 +435,7 @@ export default function SuperAdminMdmPersonsPage() {
         closeLabel={tCommon("close")}
       >
         <form onSubmit={(e) => void doResolve(e)} className="grid gap-3">
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("filterFin")}
             <input
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -447,7 +447,7 @@ export default function SuperAdminMdmPersonsPage() {
             />
           </label>
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("firstName")}
               <input
                 className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -457,7 +457,7 @@ export default function SuperAdminMdmPersonsPage() {
                 required
               />
             </label>
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("middleName")}
               <input
                 className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -466,7 +466,7 @@ export default function SuperAdminMdmPersonsPage() {
                 placeholder={t("middleNamePlaceholder")}
               />
             </label>
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("lastName")}
               <input
                 className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -477,7 +477,7 @@ export default function SuperAdminMdmPersonsPage() {
               />
             </label>
           </div>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("phone")}
             <input
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}

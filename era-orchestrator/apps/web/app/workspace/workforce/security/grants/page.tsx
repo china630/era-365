@@ -438,7 +438,7 @@ export default function WorkforceSecurityGrantsPage() {
         />
       </div>
       {listError ? (
-        <p className="mb-2 text-[13px] text-[#C0392B]">{listError}</p>
+        <p className="mb-2 text-[0.8125rem] text-[#C0392B]">{listError}</p>
       ) : null}
       <EraListWorkspace
         filter={
@@ -462,10 +462,10 @@ export default function WorkforceSecurityGrantsPage() {
               ) : null
             }
           >
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("filterSearch")}
               <input
-                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder={t("filterSearchPlaceholder")}
@@ -668,10 +668,10 @@ export default function WorkforceSecurityGrantsPage() {
             options={roleOptions}
             emptyLabel={t("selectRole")}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldReason")}
             <textarea
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               rows={2}
               value={grantForm.reason}
               onChange={(e) => setGrantForm((f) => ({ ...f, reason: e.target.value }))}
@@ -679,7 +679,7 @@ export default function WorkforceSecurityGrantsPage() {
             />
           </label>
           {modalError ? (
-            <p className="text-[13px] text-[#C0392B]">{modalError}</p>
+            <p className="text-[0.8125rem] text-[#C0392B]">{modalError}</p>
           ) : null}
         </form>
       </ModalShell>

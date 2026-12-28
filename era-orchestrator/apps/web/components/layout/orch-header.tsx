@@ -42,7 +42,7 @@ function OrchHeaderStatus() {
       data-era-slot="status"
       dateTime={label || undefined}
       aria-label={t("statusClock")}
-      className="hidden h-9 shrink-0 items-center px-1 text-[13px] font-medium tabular-nums text-[#34495E] sm:flex"
+      className="hidden h-9 shrink-0 items-center px-1 text-[0.8125rem] font-medium tabular-nums text-[#34495E] sm:flex"
     >
       {label}
     </time>
@@ -54,7 +54,7 @@ function OrchHeaderPlan({ edition }: { edition: string | null }) {
   const t = useTranslations("header");
   const label = edition?.trim() || t("planTier");
   return (
-    <span className="inline-flex h-9 shrink-0 items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#34495E]">
+    <span className="inline-flex h-9 shrink-0 items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#34495E]">
       <span className="sr-only">{t("planTier")}: </span>
       {label}
     </span>
@@ -123,13 +123,13 @@ export function OrchHeader({
       <div className="flex gap-2 sm:gap-3">
         <Link
           href="/login"
-          className="rounded-lg border border-[#D5DADF] bg-white px-2.5 py-2 text-[13px] font-medium text-[#34495E] transition hover:border-[#34495E] hover:bg-[#34495E]/5 sm:px-3"
+          className="rounded-lg border border-[#D5DADF] bg-white px-2.5 py-2 text-[0.8125rem] font-medium text-[#34495E] transition hover:border-[#34495E] hover:bg-[#34495E]/5 sm:px-3"
         >
           {tAuth("loginTitle")}
         </Link>
         <Link
           href="/register"
-          className="rounded-lg border border-[#D5DADF] bg-white px-2.5 py-2 text-[13px] font-medium text-[#34495E] transition hover:border-[#34495E]/5 sm:px-3"
+          className="rounded-lg border border-[#D5DADF] bg-white px-2.5 py-2 text-[0.8125rem] font-medium text-[#34495E] transition hover:border-[#34495E]/5 sm:px-3"
         >
           {tLogin("createAccount")}
         </Link>

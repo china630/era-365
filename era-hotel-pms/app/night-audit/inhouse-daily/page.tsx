@@ -80,7 +80,7 @@ export default function InhouseDailyPage() {
           openCalendarLabel={tc('openCalendar')}
         />
       </EraListFilterBar>
-      <h2 className="mb-2 text-[14px] font-semibold">{t('inHouse')}</h2>
+      <h2 className="mb-2 text-sm font-semibold">{t('inHouse')}</h2>
       <HotelDataGrid<Row & Record<string, unknown>>
         columns={[
           { key: 'room', header: t('room'), render: (r) => r.room?.roomNumber ?? '—' },
@@ -92,7 +92,7 @@ export default function InhouseDailyPage() {
         rowKey={(r) => r.id}
         emptyMessage={tc('empty')}
       />
-      <h2 className="mb-2 mt-6 text-[14px] font-semibold">{t('departuresToday')}</h2>
+      <h2 className="mb-2 mt-6 text-sm font-semibold">{t('departuresToday')}</h2>
       <HotelDataGrid<Row & Record<string, unknown>>
         columns={[
           { key: 'room', header: t('room'), render: (r) => r.room?.roomNumber ?? '—' },

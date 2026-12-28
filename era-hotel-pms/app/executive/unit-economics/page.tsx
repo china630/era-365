@@ -69,7 +69,7 @@ export default function UnitEconomicsPage() {
         title={t('title')}
         subtitle={t('subtitle')}
         leading={
-          <Link className="text-[13px] text-[#2980B9] hover:underline" href="/executive">
+          <Link className="text-[0.8125rem] text-[#2980B9] hover:underline" href="/executive">
             {t('backExecutive')}
           </Link>
         }
@@ -80,26 +80,26 @@ export default function UnitEconomicsPage() {
       ) : (
         <div className="space-y-4">
           {data.estimate ? (
-            <p className="m-0 rounded border border-[#F0E6C8] bg-[#FFF9E8] px-3 py-2 text-[13px] text-[#8A6D1B]">
+            <p className="m-0 rounded border border-[#F0E6C8] bg-[#FFF9E8] px-3 py-2 text-[0.8125rem] text-[#8A6D1B]">
               {t('estimateBadge')}
             </p>
           ) : null}
 
           <section className={`${CARD_CONTAINER_CLASS} grid gap-3 p-4 sm:grid-cols-3`}>
             <div>
-              <p className="m-0 text-[12px] text-[#7F8C8D]">{t('proxyCpor')}</p>
+              <p className="m-0 text-xs text-[#7F8C8D]">{t('proxyCpor')}</p>
               <p className="m-0 text-xl font-semibold text-[#2C3E50]">
                 {data.proxyCporPerPersonNight.toFixed(2)} AZN
               </p>
             </div>
             <div>
-              <p className="m-0 text-[12px] text-[#7F8C8D]">{t('extraAdultBb')}</p>
+              <p className="m-0 text-xs text-[#7F8C8D]">{t('extraAdultBb')}</p>
               <p className="m-0 text-xl font-semibold text-[#2C3E50]">
                 {data.extraAdultBb.toFixed(2)} AZN
               </p>
             </div>
             <div>
-              <p className="m-0 text-[12px] text-[#7F8C8D]">{t('belowFloor')}</p>
+              <p className="m-0 text-xs text-[#7F8C8D]">{t('belowFloor')}</p>
               <p
                 className={`m-0 text-xl font-semibold ${
                   data.belowFloorCount > 0 ? 'text-[#C0392B]' : 'text-[#27AE60]'
@@ -112,7 +112,7 @@ export default function UnitEconomicsPage() {
 
           <section className={`${CARD_CONTAINER_CLASS} p-4`}>
             <h2 className="mb-2 mt-0 text-sm font-semibold text-[#34495E]">{t('components')}</h2>
-            <ul className="m-0 list-disc space-y-1 pl-5 text-[13px] text-[#34495E]">
+            <ul className="m-0 list-disc space-y-1 pl-5 text-[0.8125rem] text-[#34495E]">
               <li>
                 {t('serviceFee')}: {data.recommended.serviceFee.toFixed(2)} AZN
               </li>

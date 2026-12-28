@@ -78,7 +78,7 @@ export default function BalanceSheetPage() {
     () =>
       (title: string, rows: BsLine[], total: string) => (
         <div className={CARD_CONTAINER_CLASS}>
-          <div className="border-b border-[#D5DADF] bg-[#F8F9FA] px-4 py-3 text-[13px] font-semibold text-[#34495E]">
+          <div className="border-b border-[#D5DADF] bg-[#F8F9FA] px-4 py-3 text-[0.8125rem] font-semibold text-[#34495E]">
             {title}
           </div>
           <div className={DATA_TABLE_VIEWPORT_CLASS}>

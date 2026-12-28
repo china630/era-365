@@ -83,21 +83,21 @@ export function CalcStickyQuote({
 
   const inner = (
     <>
-      <p className="m-0 text-[13px] text-[#5A6A75]">{wiz.todayLabel}</p>
-      <p className="quote-zero m-0 text-[15px] font-semibold text-[#1E7A45]">{wiz.todayZero}</p>
-      <p className="m-0 mt-3 text-[13px] text-[#5A6A75]">{wiz.afterTrialLabel}</p>
-      <p className="quote-x m-0 text-[28px] font-bold tracking-tight text-[#34495E]">
+      <p className="m-0 text-[0.8125rem] text-[#5A6A75]">{wiz.todayLabel}</p>
+      <p className="quote-zero m-0 text-[0.9375rem] font-semibold text-[#1E7A45]">{wiz.todayZero}</p>
+      <p className="m-0 mt-3 text-[0.8125rem] text-[#5A6A75]">{wiz.afterTrialLabel}</p>
+      <p className="quote-x m-0 text-[1.75rem] font-bold tracking-tight text-[#34495E]">
         {quote ? (
           <>
             {fmtAzn(quote.monthlyTotalAzn)}
-            <span className="text-[15px] font-semibold text-[#5A6A75]">/{wiz.perMonth.split("/").pop() ?? "mo"}</span>
+            <span className="text-[0.9375rem] font-semibold text-[#5A6A75]">/{wiz.perMonth.split("/").pop() ?? "mo"}</span>
           </>
         ) : (
           "—"
         )}
       </p>
       {onYearly && catalogYearlyPercent > 0 ? (
-        <label className="mt-2 flex items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="mt-2 flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input
             type="checkbox"
             checked={state.yearly}
@@ -111,7 +111,7 @@ export function CalcStickyQuote({
           {summaryRows.map((row) => (
             <div
               key={row.id}
-              className="grid grid-cols-[1fr_auto] gap-3 border-b border-[#D5DADF] py-1.5 text-[14px] last:border-b-0"
+              className="grid grid-cols-[1fr_auto] gap-3 border-b border-[#D5DADF] py-1.5 text-sm last:border-b-0"
             >
               <span className="text-[#34495E]">{row.label}</span>
               <span className="tabular-nums font-medium text-[#34495E]">{fmtAzn(row.amount)}</span>
@@ -130,7 +130,7 @@ export function CalcStickyQuote({
             onShare,
             onTrial: () => emitCalcEvent("calc_cta_trial", { place: "calc" }),
           })}
-          <p className="m-0 mt-2 text-[12px] leading-snug text-[#5A6A75]">{wiz.quoteFootnote}</p>
+          <p className="m-0 mt-2 text-xs leading-snug text-[#5A6A75]">{wiz.quoteFootnote}</p>
         </>
       ) : null}
     </>
@@ -138,7 +138,7 @@ export function CalcStickyQuote({
 
   if (compact) {
     return (
-      <p className={`m-0 flex items-center justify-between gap-3 text-[13px] ${className}`}>
+      <p className={`m-0 flex items-center justify-between gap-3 text-[0.8125rem] ${className}`}>
         <span className="font-semibold text-[#1E7A45]">{wiz.todayZero}</span>
         <span className="text-[#5A6A75]">·</span>
         <span className="text-[#34495E]">

@@ -97,7 +97,7 @@ export function GuestCardLoyaltyTab({
   }
 
   return (
-    <div className="space-y-3 text-[13px]">
+    <div className="space-y-3 text-[0.8125rem]">
       <p>
         {t('loyalty.tier')}: <strong>{loyaltyTier || '—'}</strong>
       </p>
@@ -116,7 +116,7 @@ export function GuestCardLoyaltyTab({
       {guestId && !locked ? (
         <button
           type="button"
-          className="text-[12px] font-medium text-[#2980B9]"
+          className="text-xs font-medium text-[#2980B9]"
           onClick={() => setCardOpen(true)}
         >
           + {t('loyalty.addCard')}
@@ -138,7 +138,7 @@ export function GuestCardLoyaltyTab({
       {guestId && !locked ? (
         <button
           type="button"
-          className="text-[12px] font-medium text-[#2980B9]"
+          className="text-xs font-medium text-[#2980B9]"
           onClick={() => {
             setEntryDate(hotelDateKey());
             setPointsOpen(true);

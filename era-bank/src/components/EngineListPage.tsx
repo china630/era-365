@@ -91,7 +91,7 @@ export function EngineListPage({
       <PageHeader title={title} subtitle={subtitle} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
         {engineNote ? (
-          <p className="text-[12px] text-[#7F8C8D]">{engineNote}</p>
+          <p className="text-xs text-[#7F8C8D]">{engineNote}</p>
         ) : null}
         <div className="flex gap-2">
           <button
@@ -103,19 +103,19 @@ export function EngineListPage({
           </button>
         </div>
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{loadingLabel}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{loadingLabel}</p>
         ) : null}
         {error ? (
-          <p className="rounded border border-[#E74C3C]/30 bg-[#FDEDEC] px-3 py-2 text-[13px] text-[#C0392B]">
+          <p className="rounded border border-[#E74C3C]/30 bg-[#FDEDEC] px-3 py-2 text-[0.8125rem] text-[#C0392B]">
             {error}
           </p>
         ) : null}
         {!loading && !error && rows.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{emptyLabel}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{emptyLabel}</p>
         ) : null}
         {rows.length > 0 && columns.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse text-left text-[12px]">
+            <table className="min-w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#D5DBDB] bg-[#F4F6F7]">
                   {columns.map((col) => (
@@ -140,7 +140,7 @@ export function EngineListPage({
           </div>
         ) : null}
         {!loading && raw && rows.length <= 1 ? (
-          <details className="text-[11px] text-[#7F8C8D]">
+          <details className="text-[0.6875rem] text-[#7F8C8D]">
             <summary className="cursor-pointer">Raw engine JSON</summary>
             <pre className="mt-2 max-h-48 overflow-auto rounded bg-[#F8F9FA] p-2">
               {raw}
@@ -198,10 +198,10 @@ export function EngineActionPanel({
       <PageHeader title={title} subtitle={subtitle} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
         {engineNote ? (
-          <p className="text-[12px] text-[#7F8C8D]">{engineNote}</p>
+          <p className="text-xs text-[#7F8C8D]">{engineNote}</p>
         ) : null}
         <textarea
-          className="h-40 w-full rounded border border-[#D5DBDB] bg-white p-3 font-mono text-[12px]"
+          className="h-40 w-full rounded border border-[#D5DBDB] bg-white p-3 font-mono text-xs"
           value={body}
           onChange={(e) => setBody(e.target.value)}
         />
@@ -214,7 +214,7 @@ export function EngineActionPanel({
           {actionLabel}
         </button>
         {result ? (
-          <pre className="max-h-64 overflow-auto rounded bg-[#F8F9FA] p-3 text-[11px]">
+          <pre className="max-h-64 overflow-auto rounded bg-[#F8F9FA] p-3 text-[0.6875rem]">
             {result}
           </pre>
         ) : null}

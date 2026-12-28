@@ -105,11 +105,11 @@ export function HeaderOrganizationSwitcher({
           <span className="truncate">
             {current?.organizationName ?? user.organizationId ?? "—"}
           </span>
-          <span className="shrink-0 rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#5D6D7E]">
+          <span className="shrink-0 rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#5D6D7E]">
             {badge}
           </span>
           {current?.isHome ? (
-            <span className="shrink-0 text-[12px] text-amber-600" title={t("homeOrg")}>
+            <span className="shrink-0 text-xs text-amber-600" title={t("homeOrg")}>
               ★
             </span>
           ) : null}
@@ -151,14 +151,14 @@ export function HeaderOrganizationSwitcher({
                       <span className="truncate">
                         {m.organizationName ?? m.organizationId}
                       </span>
-                      <span className="shrink-0 rounded bg-[#EBEDF0] px-1 text-[10px] font-semibold uppercase text-[#5D6D7E]">
+                      <span className="shrink-0 rounded bg-[#EBEDF0] px-1 text-[0.625rem] font-semibold uppercase text-[#5D6D7E]">
                         {rowBadge}
                       </span>
                     </span>
                   </button>
                   <button
                     type="button"
-                    className={`shrink-0 px-2 text-[14px] ${
+                    className={`shrink-0 px-2 text-sm ${
                       m.isHome ? "text-amber-600" : "text-gray-300 hover:text-amber-500"
                     }`}
                     title={t("setHomeOrg")}

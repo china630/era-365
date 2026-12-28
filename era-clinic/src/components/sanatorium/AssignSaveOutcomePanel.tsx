@@ -60,7 +60,7 @@ export function AssignSaveOutcomePanel({
   return (
     <div className="flex min-h-0 flex-col gap-1 border-t border-[#E8EEF4] pt-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12px] font-medium text-[#2C3E50]">
+        <p className="text-xs font-medium text-[#2C3E50]">
           {t("packageAssignOutcomeTitle", {
             placed: summary.placedQty,
             requested: summary.requestedQty,
@@ -70,24 +70,24 @@ export function AssignSaveOutcomePanel({
           {onReseat ? (
             <button
               type="button"
-              className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+              className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
               onClick={onReseat}
             >
               {t("packageAssignReseat")}
             </button>
           ) : null}
-          <button type="button" className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`} onClick={onShowLoad}>
+          <button type="button" className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`} onClick={onShowLoad}>
             {t("packageAssignShowLoad")}
           </button>
         </div>
       </div>
       {summary.missQty > 0 ? (
-        <p className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeQuotaHint")}</p>
+        <p className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeQuotaHint")}</p>
       ) : (
-        <p className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeAllPlaced")}</p>
+        <p className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeAllPlaced")}</p>
       )}
       {summary.misses.length > 0 ? (
-        <ul className="max-h-36 min-h-0 space-y-1.5 overflow-y-auto pr-0.5 text-[12px]">
+        <ul className="max-h-36 min-h-0 space-y-1.5 overflow-y-auto pr-0.5 text-xs">
           {summary.misses.map((row) => {
             const reason = formatOutcomeMissReason(row, t);
             const distinct = new Set((row.days ?? []).map((day) => day.reason));

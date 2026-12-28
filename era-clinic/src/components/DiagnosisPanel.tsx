@@ -230,7 +230,7 @@ export const DiagnosisPanel = forwardRef<DiagnosisPanelHandle, Props>(
                   </span>
                   <div className="flex shrink-0 items-center gap-1">
                     {author ? (
-                      <span className={`mr-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{author}</span>
+                      <span className={`mr-1 text-xs ${TEXT_MUTED_CLASS}`}>{author}</span>
                     ) : null}
                     {!readOnly ? (
                       <>

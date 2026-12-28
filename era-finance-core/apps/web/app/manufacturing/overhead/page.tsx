@@ -186,7 +186,7 @@ function ManufacturingOverheadContent() {
           />
         </label>
         {summary && (
-          <p className="text-[13px] text-[#7F8C8D] pb-1">
+          <p className="text-[0.8125rem] text-[#7F8C8D] pb-1">
             {t("manufacturing.suggestedHint")}: {formatMoneyAzn(summary.suggestedOverheadTotal)}
           </p>
         )}
@@ -216,11 +216,11 @@ function ManufacturingOverheadContent() {
       </div>
 
       {err && <p className="text-sm text-red-600">{err}</p>}
-      {loading && <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>}
+      {loading && <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>}
 
       {summary && !loading && (
         <>
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             {t("manufacturing.totalAllocated")}: {formatMoneyAzn(summary.totalAllocated)}
           </p>
           <div className={DATA_TABLE_VIEWPORT_CLASS}>

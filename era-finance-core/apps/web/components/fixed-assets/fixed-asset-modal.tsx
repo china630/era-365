@@ -264,7 +264,7 @@ export function FixedAssetModal({
 
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
           {loading ? (
-            <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
           ) : (
             <form id="fixed-asset-modal-form" className="grid gap-4" onSubmit={(e) => void onSubmit(e)}>
               <label className={MODAL_FIELD_LABEL_CLASS}>

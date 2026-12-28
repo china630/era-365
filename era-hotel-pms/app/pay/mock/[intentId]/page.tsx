@@ -67,14 +67,14 @@ export default function MockPaymentPage() {
   }
 
   return (
-    <main className={`${CARD_CONTAINER_CLASS} mx-auto mt-8 max-w-md space-y-3 p-4 text-[13px]`}>
-      <p className="m-0 text-[12px] font-medium">{t('payMock')}</p>
-      <h1 className="m-0 text-[18px] font-medium">{t('payTitle')}</h1>
+    <main className={`${CARD_CONTAINER_CLASS} mx-auto mt-8 max-w-md space-y-3 p-4 text-[0.8125rem]`}>
+      <p className="m-0 text-xs font-medium">{t('payMock')}</p>
+      <h1 className="m-0 text-lg font-medium">{t('payTitle')}</h1>
       <p className={`m-0 ${TEXT_MUTED_CLASS}`}>{t('payHint')}</p>
       {error ? <p className="m-0">{error}</p> : null}
       {view ? (
         <>
-          <p className="m-0 text-[16px] font-medium">
+          <p className="m-0 text-base font-medium">
             {t('amountLabel')}: {view.amount.toFixed(2)} {view.currency}
           </p>
           {view.payable ? (

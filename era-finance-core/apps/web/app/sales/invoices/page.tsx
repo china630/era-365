@@ -806,7 +806,7 @@ export default function InvoicesPage() {
                   {rows.map((r) => (
                     <div
                       key={r.id}
-                      className="space-y-2 rounded-2xl border border-[#D5DADF] bg-white p-4 text-[13px] shadow-sm"
+                      className="space-y-2 rounded-2xl border border-[#D5DADF] bg-white p-4 text-[0.8125rem] shadow-sm"
                     >
                       <div className="font-semibold text-[#34495E]">{r.number}</div>
                       <div className="text-[#34495E]">{r.counterparty.name}</div>
@@ -909,7 +909,7 @@ export default function InvoicesPage() {
                               <td className={`${DATA_TABLE_TD_CLASS} font-semibold text-[#34495E]`}>
                                 {r.number}
                                 {r.isInternational ? (
-                                  <span className="ml-2 rounded-full bg-[#EAF2F8] px-2 py-0.5 text-[11px] font-medium text-[#2471A3]">
+                                  <span className="ml-2 rounded-full bg-[#EAF2F8] px-2 py-0.5 text-[0.6875rem] font-medium text-[#2471A3]">
                                     {t("trade.export.chip")}
                                   </span>
                                 ) : null}
@@ -1049,7 +1049,7 @@ export default function InvoicesPage() {
                                       </button>
                                       {invoiceActionsMenuId === r.id ? (
                                         <div
-                                          className="absolute right-0 z-50 mt-1 min-w-[12rem] rounded-lg border border-[#D5DADF] bg-white py-1 text-[13px] text-[#34495E] shadow-md"
+                                          className="absolute right-0 z-50 mt-1 min-w-[12rem] rounded-lg border border-[#D5DADF] bg-white py-1 text-[0.8125rem] text-[#34495E] shadow-md"
                                           role="menu"
                                         >
                                           <button
@@ -1091,14 +1091,14 @@ export default function InvoicesPage() {
                                     type="button"
                                     disabled={invoiceActionBusy !== null}
                                     onClick={() => void linkEqaime(r.id)}
-                                    className={`${PRIMARY_BUTTON_CLASS} px-3 text-[13px]`}
+                                    className={`${PRIMARY_BUTTON_CLASS} px-3 text-[0.8125rem]`}
                                   >
                                     {t("invoices.eqaimeLinkSave")}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setLinkForId(null)}
-                                    className="rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[13px]"
+                                    className="rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[0.8125rem]"
                                   >
                                     {t("common.cancel")}
                                   </button>
@@ -1116,7 +1116,7 @@ export default function InvoicesPage() {
                                       type="text"
                                       value={payAmount}
                                       onChange={(e) => setPayAmount(e.target.value)}
-                                      className="w-36 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                                      className="w-36 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                                     />
                                   </label>
                                   <label className="flex flex-col gap-1 text-xs font-semibold text-[#475569]">
@@ -1127,14 +1127,14 @@ export default function InvoicesPage() {
                                     type="button"
                                     disabled={paySubmitting}
                                     onClick={() => void submitPartialPayment(r.id)}
-                                    className={`${PRIMARY_BUTTON_CLASS} px-3 text-[13px]`}
+                                    className={`${PRIMARY_BUTTON_CLASS} px-3 text-[0.8125rem]`}
                                   >
                                     {paySubmitting ? "…" : t("invoices.paySubmit")}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setPayForId(null)}
-                                    className="rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[13px]"
+                                    className="rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[0.8125rem]"
                                   >
                                     {t("invoices.payCancel")}
                                   </button>

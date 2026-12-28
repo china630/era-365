@@ -298,7 +298,7 @@ export default function DepartmentsAdminPage() {
                     {row.serviceCount}
                   </Link>
                   {row.active ? null : (
-                    <span className="ml-2 text-[11px] text-slate-400">{t("departmentInactive")}</span>
+                    <span className="ml-2 text-[0.6875rem] text-slate-400">{t("departmentInactive")}</span>
                   )}
                 </td>
                 <td className={DATA_TABLE_TD_CLASS}>

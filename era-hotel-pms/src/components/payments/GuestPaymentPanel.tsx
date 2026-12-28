@@ -148,9 +148,9 @@ export function GuestPaymentPanel({
   }
 
   return (
-    <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-3 text-[13px]`} data-testid="guest-payment-panel">
+    <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-3 text-[0.8125rem]`} data-testid="guest-payment-panel">
       <div>
-        <h2 className="m-0 text-[13px] font-medium">{t('folioTitle')}</h2>
+        <h2 className="m-0 text-[0.8125rem] font-medium">{t('folioTitle')}</h2>
         <p className={`m-0 mt-1 ${TEXT_MUTED_CLASS}`}>{t('folioHint')}</p>
       </div>
       {rows.length === 0 ? <p className={`m-0 ${TEXT_MUTED_CLASS}`}>{t('empty')}</p> : null}

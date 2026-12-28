@@ -135,7 +135,7 @@ export default function DataHubTranslationsPage() {
       <PageHeader title={t("superAdminTranslations.title")} subtitle={t("superAdminTranslations.subtitle")} />
 
       <div className={`${CARD_CONTAINER_CLASS} p-4 flex flex-wrap gap-3 items-end`}>
-        <label className="text-[13px] text-[#34495E]">
+        <label className="text-[0.8125rem] text-[#34495E]">
           {t("superAdminTranslations.locale")}
           <select
             value={locale}
@@ -152,7 +152,7 @@ export default function DataHubTranslationsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("superAdminTranslations.search")}
-          className="min-w-[200px] flex-1 rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[13px]"
+          className="min-w-[200px] flex-1 rounded-lg border border-[#D5DADF] px-3 py-1.5 text-[0.8125rem]"
         />
         <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void load()}>
           {t("superAdminTranslations.refresh")}
@@ -180,13 +180,13 @@ export default function DataHubTranslationsPage() {
             <tbody>
               {filtered.slice(0, 500).map((r) => (
                 <tr key={r.key} className={DATA_TABLE_TR_CLASS}>
-                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px]`}>{r.key}</td>
+                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-xs`}>{r.key}</td>
                   <td className={`${DATA_TABLE_TD_CLASS} max-w-md truncate`}>{r.value}</td>
                   <td className={`${DATA_TABLE_TD_CLASS} max-w-md truncate`}>{r.effectiveValue}</td>
-                  <td className={`${DATA_TABLE_TD_CLASS} text-[12px] text-[#7F8C8D]`}>
+                  <td className={`${DATA_TABLE_TD_CLASS} text-xs text-[#7F8C8D]`}>
                     {r.isOverride ? t("superAdminTranslations.fromDb") : t("superAdminTranslations.fromBundle")}
                   </td>
-                  <td className={`${DATA_TABLE_TD_CLASS} text-[12px]`}>
+                  <td className={`${DATA_TABLE_TD_CLASS} text-xs`}>
                     {r.isOverride ? (r.isActive ? t("superAdmin.dataHubActive") : t("superAdmin.dataHubInactive")) : "—"}
                   </td>
                   <td className={`${DATA_TABLE_TD_CLASS} space-x-2 whitespace-nowrap`}>
@@ -207,7 +207,7 @@ export default function DataHubTranslationsPage() {
           </SuperAdminDataTable>
         )}
       </div>
-      <p className="text-[12px] text-[#7F8C8D]">{t("superAdminTranslations.toggleInactiveHint")}</p>
+      <p className="text-xs text-[#7F8C8D]">{t("superAdminTranslations.toggleInactiveHint")}</p>
     </div>
   );
 }

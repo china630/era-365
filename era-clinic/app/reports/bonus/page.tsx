@@ -338,33 +338,33 @@ export default function BonusReportPage() {
               <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("emptyRoster")}</p>
             ) : null}
             {month ? (
-              <div className="flex flex-wrap gap-3 text-[13px]">
+              <div className="flex flex-wrap gap-3 text-[0.8125rem]">
                 <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
-                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedExtras")}</p>
+                  <p className={`mb-0 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedExtras")}</p>
                   <p className="mb-0 font-semibold tabular-nums">
                     {month.procedureCompletedExtraAzN.toFixed(2)} AZN
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
-                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedTurnover")}</p>
+                  <p className={`mb-0 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedTurnover")}</p>
                   <p className="mb-0 font-semibold tabular-nums">
                     {month.completedTurnover.toFixed(2)} AZN
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
-                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerFund")}</p>
+                  <p className={`mb-0 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("headerFund")}</p>
                   <p className="mb-0 font-semibold tabular-nums">
                     {month.fundTurnover.toFixed(2)} AZN
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
-                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerPayout")}</p>
+                  <p className={`mb-0 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("headerPayout")}</p>
                   <p className="mb-0 font-semibold tabular-nums">{month.total.toFixed(2)} AZN</p>
                 </div>
               </div>
             ) : null}
             {month ? (
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                 {t("reconcileTitle")}:{" "}
                 {t("reconcileBody", {
                   procedureAzN: month.procedureCompletedExtraAzN.toFixed(2),
@@ -372,7 +372,7 @@ export default function BonusReportPage() {
                 })}
               </p>
             ) : null}
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("emptyCategoryHint")}</p>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("emptyCategoryHint")}</p>
           </div>
         }
         table={
@@ -414,7 +414,7 @@ export default function BonusReportPage() {
                             <td className={`${DATA_TABLE_TD_CLASS} font-semibold`} colSpan={COL_COUNT}>
                               {row.title}
                               {row.hint ? (
-                                <span className={`mt-0.5 block text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                                <span className={`mt-0.5 block text-xs font-normal ${TEXT_MUTED_CLASS}`}>
                                   {row.hint}
                                 </span>
                               ) : null}
@@ -563,7 +563,7 @@ export default function BonusReportPage() {
         }
       >
         {draft ? (
-          <div className="space-y-5 text-[13px]">
+          <div className="space-y-5 text-[0.8125rem]">
             <section className="grid gap-3 sm:grid-cols-3">
               <label>
                 <span className={MODAL_FIELD_LABEL_CLASS}>{t("vat")}</span>
@@ -662,10 +662,10 @@ export default function BonusReportPage() {
                       </button>
                     </div>
                     {block.performCategory === "lab" ? (
-                      <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("performHintLab")}</p>
+                      <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t("performHintLab")}</p>
                     ) : null}
                     {block.performCategory === "func" ? (
-                      <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("performHintFunc")}</p>
+                      <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t("performHintFunc")}</p>
                     ) : null}
                     <div className="flex flex-wrap items-end gap-2">
                       <div className="min-w-64 flex-1">

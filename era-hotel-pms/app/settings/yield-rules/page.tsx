@@ -187,7 +187,7 @@ export default function YieldRulesPage() {
   }
 
   if (!can(PERMISSIONS.YIELD_ADMIN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionMasterData')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionMasterData')}</p>;
   }
 
   return (
@@ -203,7 +203,7 @@ export default function YieldRulesPage() {
         }
       />
       <p className="mb-3 text-xs text-[#7F8C8D]">{t('productNote')}</p>
-      <p className="mb-4 text-[13px] text-[#34495E]">
+      <p className="mb-4 text-[0.8125rem] text-[#34495E]">
         {t('umbrellaLinks')}{' '}
         <Link className="text-[#2980B9] hover:underline" href="/settings/bar-calendar">
           {t('barLink')}
@@ -220,7 +220,7 @@ export default function YieldRulesPage() {
 
       {loadBasedOn != null && (
         <p
-          className={`mb-3 rounded border px-3 py-2 text-[13px] ${
+          className={`mb-3 rounded border px-3 py-2 text-[0.8125rem] ${
             loadBasedOn
               ? 'border-[#A9DFBF] bg-[#E8F8F5] text-[#1E8449]'
               : 'border-[#F5CBA7] bg-[#FEF5E7] text-[#9A7B4F]'
@@ -274,7 +274,7 @@ export default function YieldRulesPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{rule.rateAdjustment}%</td>
                   <td className={DATA_TABLE_TD_CLASS}>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                      className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-medium ${
                         rule.active
                           ? 'bg-[#E8F8F5] text-[#1E8449]'
                           : 'bg-[#F5F6F7] text-[#7F8C8D]'
@@ -367,7 +367,7 @@ export default function YieldRulesPage() {
             hint={t('adjustmentHint')}
             required
           />
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}

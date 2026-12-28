@@ -393,7 +393,7 @@ export default function WorkforceGroupPage() {
                         <td className={DATA_TABLE_TD_CLASS}>
                           <ul className="m-0 grid list-none gap-1 p-0">
                             {row.employments.map((e) => (
-                              <li key={e.employmentId} className="text-[13px] leading-snug">
+                              <li key={e.employmentId} className="text-[0.8125rem] leading-snug">
                                 <span className="text-[#34495E]">{e.orgName}</span>
                                 {e.position?.name ? (
                                   <span className="text-[#7F8C8D]">

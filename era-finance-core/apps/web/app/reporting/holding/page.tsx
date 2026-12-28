@@ -145,7 +145,7 @@ export default function HoldingConsolidatedReportingPage() {
         leading={
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm font-medium text-[#34495E]">
-              <span className="text-[13px] font-normal text-[#7F8C8D]">
+              <span className="text-[0.8125rem] font-normal text-[#7F8C8D]">
                 {t("holdingReport.holding", { defaultValue: "Холдинг" })}
               </span>
               <select
@@ -165,13 +165,13 @@ export default function HoldingConsolidatedReportingPage() {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium text-[#34495E]">
-              <span className="text-[13px] font-normal text-[#7F8C8D]">
+              <span className="text-[0.8125rem] font-normal text-[#7F8C8D]">
                 {t("reporting.from", { defaultValue: "С" })}
               </span>
               <FinanceDatePicker value={from} onChange={(iso) => setFrom(iso)} respectPeriodLock={false} />
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium text-[#34495E]">
-              <span className="text-[13px] font-normal text-[#7F8C8D]">
+              <span className="text-[0.8125rem] font-normal text-[#7F8C8D]">
                 {t("reporting.to", { defaultValue: "По" })}
               </span>
               <FinanceDatePicker value={to} onChange={(iso) => setTo(iso)} respectPeriodLock={false} />
@@ -233,22 +233,22 @@ export default function HoldingConsolidatedReportingPage() {
           </div>
           {report.organizations.length > 0 ? (
             <div className={`${CARD_CONTAINER_CLASS} rounded-t-none border-t-0 -mt-px space-y-1 px-3 py-3`}>
-              <p className="m-0 text-[12px] font-semibold text-[#34495E]">
+              <p className="m-0 text-xs font-semibold text-[#34495E]">
                 {t("holdingReport.consolidated", { defaultValue: "Итого по валютам" })}
               </p>
               {Object.entries(report.consolidatedNetProfitByCurrency).map(([cur, amt]) => (
-                <p key={cur} className="text-[13px] tabular-nums text-[#34495E]">
+                <p key={cur} className="text-[0.8125rem] tabular-nums text-[#34495E]">
                   {amt} {cur}
                 </p>
               ))}
               {report.consolidatedNetProfitInHoldingBase != null &&
               report.holdingBaseCurrency ? (
-                <p className="text-[13px] font-medium tabular-nums text-[#34495E] pt-1">
+                <p className="text-[0.8125rem] font-medium tabular-nums text-[#34495E] pt-1">
                   Σ → {report.holdingBaseCurrency}: {report.consolidatedNetProfitInHoldingBase}
                 </p>
               ) : null}
               {report.consolidationNote ? (
-                <p className="text-[11px] text-[#7F8C8D] pt-1 leading-snug">
+                <p className="text-[0.6875rem] text-[#7F8C8D] pt-1 leading-snug">
                   {report.consolidationNote}
                 </p>
               ) : null}

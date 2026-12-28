@@ -70,10 +70,10 @@ export function AuditDiffModal({
         </header>
         <div className="mt-4 min-h-0 flex-1 overflow-auto rounded-2xl border border-[#D5DADF] bg-[#EBEDF0] p-4">
           {rows.length === 0 ? (
-            <p className="m-0 text-[13px] text-[#7F8C8D]">{t("securityAuditPage.diffEmpty")}</p>
+            <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t("securityAuditPage.diffEmpty")}</p>
           ) : (
             <div className={`${CARD_CONTAINER_CLASS} overflow-x-auto`}>
-              <table className="min-w-full text-[13px]">
+              <table className="min-w-full text-[0.8125rem]">
                 <thead className="bg-[#F4F5F7] text-left text-[#7F8C8D]">
                   <tr>
                     <th className="px-3 py-2 font-semibold">{t("securityAuditPage.diffColField")}</th>
@@ -84,11 +84,11 @@ export function AuditDiffModal({
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.path} className="border-t border-[#D5DADF] align-top">
-                      <td className="whitespace-nowrap px-3 py-2 font-mono text-[13px] text-[#34495E]">{r.path}</td>
-                      <td className="max-w-[280px] whitespace-pre-wrap px-3 py-2 font-mono text-[13px] text-red-800">
+                      <td className="whitespace-nowrap px-3 py-2 font-mono text-[0.8125rem] text-[#34495E]">{r.path}</td>
+                      <td className="max-w-[280px] whitespace-pre-wrap px-3 py-2 font-mono text-[0.8125rem] text-red-800">
                         {formatCell(r.oldValue, emptyLabel)}
                       </td>
-                      <td className="max-w-[280px] whitespace-pre-wrap px-3 py-2 font-mono text-[13px] text-emerald-900">
+                      <td className="max-w-[280px] whitespace-pre-wrap px-3 py-2 font-mono text-[0.8125rem] text-emerald-900">
                         {formatCell(r.newValue, emptyLabel)}
                       </td>
                     </tr>
@@ -97,7 +97,7 @@ export function AuditDiffModal({
               </table>
             </div>
           )}
-          <div className="mt-4 grid gap-3 text-[13px] md:grid-cols-2">
+          <div className="mt-4 grid gap-3 text-[0.8125rem] md:grid-cols-2">
             <div>
               <div className="mb-1 font-semibold text-[#34495E]">{t("securityAuditPage.rawOld")}</div>
               <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#D5DADF] bg-white p-2">

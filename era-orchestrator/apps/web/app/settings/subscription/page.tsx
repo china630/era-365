@@ -292,8 +292,8 @@ export default function SubscriptionPage() {
                         title={slug}
                         className={
                           isPending
-                            ? "rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
-                            : "rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569]"
+                            ? "rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-800"
+                            : "rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569]"
                         }
                       >
                         {moduleLabel(slug)}

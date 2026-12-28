@@ -240,7 +240,7 @@ export default function VisitDetailPage() {
         </div>
       </div>
       <ModalShell open={completeOpen} title={t("completeConfirmTitle")} onClose={() => setCompleteOpen(false)}>
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           {visit.patientOrigin === "WALK_IN" ? t("completeToCashierBody") : t("completeConfirmBody")}
         </p>
         <ModalFooter

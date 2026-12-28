@@ -72,7 +72,7 @@ export default function FuelReportPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-        <div className="flex flex-wrap items-end gap-4 text-[13px]">
+        <div className="flex flex-wrap items-end gap-4 text-[0.8125rem]">
           <DatePicker
             label={t("from")}
             value={from}
@@ -88,17 +88,17 @@ export default function FuelReportPage() {
         </div>
 
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : report ? (
           <>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               {t("total")}: <strong>{report.totals.liters.toFixed(2)} L</strong>,{" "}
               <strong>{report.totals.cost.toFixed(2)} {report.currency}</strong> (
               {t("tripsCount", { count: report.totals.tripCount })})
             </p>
 
             {report.byVehicle.length > 0 && (
-              <table className="w-full text-left text-[13px] border-collapse">
+              <table className="w-full text-left text-[0.8125rem] border-collapse">
                 <thead>
                   <tr className="border-b">
                     <th className="py-2 pr-4">{t("plate")}</th>
@@ -121,7 +121,7 @@ export default function FuelReportPage() {
             )}
 
             {report.trips.length > 0 ? (
-              <table className="w-full text-left text-[13px] border-collapse">
+              <table className="w-full text-left text-[0.8125rem] border-collapse">
                 <thead>
                   <tr className="border-b">
                     <th className="py-2 pr-4">{t("trip")}</th>
@@ -153,7 +153,7 @@ export default function FuelReportPage() {
                 </tbody>
               </table>
             ) : (
-              <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+              <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
             )}
           </>
         ) : null}

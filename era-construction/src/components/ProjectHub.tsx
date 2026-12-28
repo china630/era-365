@@ -47,7 +47,7 @@ export function ProjectHub({
 
   return (
     <div className="space-y-4">
-      <p className="rounded border border-[#D6EAF8] bg-[#EBF5FB] p-3 text-[12px] text-[#1A5276]">
+      <p className="rounded border border-[#D6EAF8] bg-[#EBF5FB] p-3 text-xs text-[#1A5276]">
         {t("planeNotice")}
       </p>
       <nav className="flex flex-wrap gap-2 border-b pb-2" aria-label={t("navLabel")}>
@@ -57,8 +57,8 @@ export function ProjectHub({
             type="button"
             className={
               tab === key
-                ? "rounded bg-[#2C3E50] px-3 py-1.5 text-[12px] font-medium text-white"
-                : "rounded border px-3 py-1.5 text-[12px] text-[#2C3E50] hover:bg-[#F4F6F7]"
+                ? "rounded bg-[#2C3E50] px-3 py-1.5 text-xs font-medium text-white"
+                : "rounded border px-3 py-1.5 text-xs text-[#2C3E50] hover:bg-[#F4F6F7]"
             }
             onClick={() => onTabChange(key)}
           >

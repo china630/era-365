@@ -172,7 +172,7 @@ export function TradeCreditFacilitySection({
   if (!enabled && skuProbe === "off") return null;
   if (!enabled && skuProbe === "unknown" && !skuOn) {
     return loadBusy ? (
-      <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
     ) : null;
   }
 
@@ -349,15 +349,15 @@ export function TradeCreditFacilitySection({
 
   return (
     <div className="border-t border-[#E5E7EB] pt-4 space-y-3">
-      <h4 className="text-[13px] font-semibold text-[#34495E]">
+      <h4 className="text-[0.8125rem] font-semibold text-[#34495E]">
         {t("tradeCredit.sectionTitle")}
       </h4>
       {loadBusy ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
       ) : (
         <>
           {facility ? (
-            <p className="text-[12px] text-[#7F8C8D]">
+            <p className="text-xs text-[#7F8C8D]">
               {t("tradeCredit.available")}:{" "}
               <span className="font-semibold tabular-nums text-[#34495E]">
                 {facility.available.toFixed(2)} AZN
@@ -375,20 +375,20 @@ export function TradeCreditFacilitySection({
                 <span className={lbl}>{t("tradeCredit.policyGroup")}</span>
                 {effectiveLetter ? (
                   <span
-                    className="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-md bg-[#34495E] px-2 text-[13px] font-semibold text-white"
+                    className="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-md bg-[#34495E] px-2 text-[0.8125rem] font-semibold text-white"
                     title={facility.policyGroup ?? undefined}
                   >
                     {effectiveLetter}
                   </span>
                 ) : (
-                  <span className="text-[12px] text-[#7F8C8D]">
+                  <span className="text-xs text-[#7F8C8D]">
                     {t("tradeCredit.policyGroupNone")}
                   </span>
                 )}
-                <span className="text-[11px] text-[#7F8C8D]">{sourceLabel}</span>
+                <span className="text-[0.6875rem] text-[#7F8C8D]">{sourceLabel}</span>
               </div>
               {facility.policyReasons?.length ? (
-                <ul className="list-disc space-y-0.5 pl-4 text-[12px] text-[#5D6D7E]">
+                <ul className="list-disc space-y-0.5 pl-4 text-xs text-[#5D6D7E]">
                   {facility.policyReasons.map((reason) => (
                     <li key={reason}>{reason}</li>
                   ))}
@@ -406,7 +406,7 @@ export function TradeCreditFacilitySection({
                 emptyLabel={t("tradeCredit.policyPinClear")}
                 disabled={busy}
               />
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
@@ -441,7 +441,7 @@ export function TradeCreditFacilitySection({
                 <span>{t("tradeCredit.muteRaise")}</span>
               </label>
               {facility.suggestedLimit != null ? (
-                <p className="text-[12px] text-[#5D6D7E]">
+                <p className="text-xs text-[#5D6D7E]">
                   {t("tradeCredit.suggestedLimit")}:{" "}
                   <span className="font-semibold tabular-nums text-[#34495E]">
                     {Number(facility.suggestedLimit).toFixed(2)} AZN
@@ -450,13 +450,13 @@ export function TradeCreditFacilitySection({
               ) : null}
               {facility.proposedLimit != null ? (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[12px] text-[#34495E]">
+                  <span className="text-xs text-[#34495E]">
                     {t("tradeCredit.proposedLimit")}:{" "}
                     <span className="font-semibold tabular-nums">
                       {Number(facility.proposedLimit).toFixed(2)} AZN
                     </span>
                     {facility.proposedKind ? (
-                      <span className="ml-1 text-[11px] text-[#7F8C8D]">
+                      <span className="ml-1 text-[0.6875rem] text-[#7F8C8D]">
                         (
                         {t(`tradeCredit.kind.${facility.proposedKind}`, {
                           defaultValue: facility.proposedKind,
@@ -497,7 +497,7 @@ export function TradeCreditFacilitySection({
               ) : null}
               {facility.limitBeforeBlock != null ? (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[12px] text-[#7F8C8D]">
+                  <span className="text-xs text-[#7F8C8D]">
                     {t("tradeCredit.limitBeforeBlock")}:{" "}
                     {Number(facility.limitBeforeBlock).toFixed(2)} AZN
                   </span>
@@ -547,18 +547,18 @@ export function TradeCreditFacilitySection({
               </button>
             </div>
             {enrichSoftBlocked ? (
-              <p className="text-[12px] text-amber-800">
+              <p className="text-xs text-amber-800">
                 {t("tradeCredit.deepCheckUpsell")}
               </p>
             ) : null}
             {enrichmentRuns.length === 0 ? (
-              <p className="text-[12px] text-[#7F8C8D]">
+              <p className="text-xs text-[#7F8C8D]">
                 {t("tradeCredit.enrichmentEmpty")}
               </p>
             ) : (
               <ul className="divide-y divide-[#E5E7EB]">
                 {enrichmentRuns.map((run) => (
-                  <li key={run.id} className="py-2 text-[12px] text-[#34495E]">
+                  <li key={run.id} className="py-2 text-xs text-[#34495E]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[#7F8C8D]">{run.createdAt}</span>
                       {run.riskyTaxpayer != null ? (
@@ -607,7 +607,7 @@ export function TradeCreditFacilitySection({
               disabled={busy}
             />
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}
@@ -660,7 +660,7 @@ export function TradeCreditFacilitySection({
               {t("tradeCredit.issueGrant")}
             </button>
             {issuedCode ? (
-              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 font-mono text-[12px] text-emerald-900">
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 font-mono text-xs text-emerald-900">
                 {t("tradeCredit.grantCode")}: {issuedCode}
               </p>
             ) : null}
@@ -686,13 +686,13 @@ export function TradeCreditFacilitySection({
             </button>
             {inviteTempPassword ? (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5">
-                <p className="text-[12px] text-amber-900">
+                <p className="text-xs text-amber-900">
                   {t("tradeCredit.inviteTempPassword", {
                     password: inviteTempPassword,
                   })}
                 </p>
                 <input
-                  className={`${MODAL_INPUT_CLASS} mt-1 font-mono text-[12px]`}
+                  className={`${MODAL_INPUT_CLASS} mt-1 font-mono text-xs`}
                   type="text"
                   readOnly
                   value={inviteTempPassword}

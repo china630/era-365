@@ -155,7 +155,7 @@ export default function CustomFieldsAdminPage() {
         <ul className="space-y-1 text-sm">
           {items.map((d) => (
             <li key={d.id}>
-              <span className="font-mono text-[11px]">{d.key}</span>
+              <span className="font-mono text-[0.6875rem]">{d.key}</span>
               {" — "}
               {d.label} ({d.fieldType})
             </li>

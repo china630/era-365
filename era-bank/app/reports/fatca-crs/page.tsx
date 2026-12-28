@@ -244,7 +244,7 @@ function FatcaCrsPageInner() {
       >
         <form id="fatca-edit-form" onSubmit={(e) => void saveClassification(e)} className="space-y-4">
           <label className="block">
-            <span className="mb-1 block text-[12px] text-muted-foreground">Classification</span>
+            <span className="mb-1 block text-xs text-muted-foreground">Classification</span>
             <select
               className="w-full rounded border px-3 py-2 text-sm"
               value={classification}
@@ -258,7 +258,7 @@ function FatcaCrsPageInner() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12px] text-muted-foreground">TIN status</span>
+            <span className="mb-1 block text-xs text-muted-foreground">TIN status</span>
             <input
               className="w-full rounded border px-3 py-2 text-sm"
               value={tinStatus}

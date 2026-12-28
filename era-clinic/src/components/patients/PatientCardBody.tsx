@@ -573,9 +573,9 @@ export function PatientCardBody({
               </button>
             }
           >
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.8125rem]">
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("fullName")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("fullName")}</span>
                 <span className="font-semibold text-[#2C3E50]">{patient.fullName}</span>
                 {paidVisitBadges.length > 0 ? (
                   <span className="mt-1 flex flex-wrap gap-1">
@@ -595,25 +595,25 @@ export function PatientCardBody({
                 ) : null}
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("refCode")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("refCode")}</span>
                 <span className="font-semibold text-[#2C3E50]">{patient.refCode}</span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("phone")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("phone")}</span>
                 <span className="font-semibold text-[#2C3E50]">{identityValue(patient.phone)}</span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("nationality")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("nationality")}</span>
                 <span className="font-semibold text-[#2C3E50]">
                   {patient.nationality ? countryLabel(patient.nationality, locale) : "—"}
                 </span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("sex")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("sex")}</span>
                 <span className="font-semibold text-[#2C3E50]">{identityValue(sexLabel(patient.sex))}</span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("birthDate")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("birthDate")}</span>
                 <span className="font-semibold text-[#2C3E50]">
                   {birthDateToInputValue(patient.birthDate)
                     ? `${birthDateToInputValue(patient.birthDate)} (${ageLine})`
@@ -621,7 +621,7 @@ export function PatientCardBody({
                 </span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("bloodGroup")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("bloodGroup")}</span>
                 <span className="font-semibold text-[#2C3E50]">
                   {patient.bloodGroup && patient.bloodGroup !== "UNKNOWN"
                     ? BLOOD_LABELS[patient.bloodGroup]
@@ -629,7 +629,7 @@ export function PatientCardBody({
                 </span>
               </p>
               <p>
-                <span className="block text-[11px] font-medium text-slate-500">{t("emergencyContact")}</span>
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("emergencyContact")}</span>
                 <span className="font-semibold text-[#2C3E50]">
                   {identityValue(
                     [patient.emergencyContactName, patient.emergencyContactPhone]
@@ -640,8 +640,8 @@ export function PatientCardBody({
               </p>
             </div>
             {isSuperAdmin ? (
-              <p className="mt-2 text-[13px]">
-                <span className="block text-[11px] font-medium text-slate-500">{t("mdmBadge")}</span>
+              <p className="mt-2 text-[0.8125rem]">
+                <span className="block text-[0.6875rem] font-medium text-slate-500">{t("mdmBadge")}</span>
                 {patient.globalPersonId ? (
                   <span className={`font-semibold ${TEXT_SUCCESS_CLASS}`}>{maskPersonId(patient.globalPersonId)}</span>
                 ) : (
@@ -694,22 +694,22 @@ export function PatientCardBody({
             }
           >
             {selectedEpisode ? (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.8125rem]">
                 <p>
-                  <span className="block text-[11px] font-medium text-slate-500">{t("packageProgram")}</span>
+                  <span className="block text-[0.6875rem] font-medium text-slate-500">{t("packageProgram")}</span>
                   <span className="font-semibold text-[#2C3E50]">{selectedEpisode.programCode ?? "—"}</span>
                 </p>
                 <p>
-                  <span className="block text-[11px] font-medium text-slate-500">{t("packageRoom")}</span>
+                  <span className="block text-[0.6875rem] font-medium text-slate-500">{t("packageRoom")}</span>
                   <span className="font-semibold text-[#2C3E50]">{selectedEpisode.roomNumber ?? "—"}</span>
                 </p>
                 <p>
-                  <span className="block text-[11px] font-medium text-slate-500">{t("stayCheckIn")}</span>
+                  <span className="block text-[0.6875rem] font-medium text-slate-500">{t("stayCheckIn")}</span>
                   <span className="font-semibold text-[#2C3E50]">{formatStayDate(selectedEpisode.stayStartsOn)}</span>
                 </p>
                 <p>
                   {selectedEpisode.courseWindowEditable && !episodeReadOnly ? null : (
-                    <span className="block text-[11px] font-medium text-slate-500">
+                    <span className="block text-[0.6875rem] font-medium text-slate-500">
                       {selectedEpisode.courseWindowEditable ? t("courseEndsOn") : t("stayCheckOut")}
                     </span>
                   )}
@@ -742,11 +742,11 @@ export function PatientCardBody({
                   )}
                 </p>
                 <p>
-                  <span className="block text-[11px] font-medium text-slate-500">{t("stayNights")}</span>
+                  <span className="block text-[0.6875rem] font-medium text-slate-500">{t("stayNights")}</span>
                   <span className="font-semibold text-[#2C3E50]">{selectedEpisode.stayNights ?? "—"}</span>
                 </p>
                 <p>
-                  <span className="block text-[11px] font-medium text-slate-500">{t("packageOrigin")}</span>
+                  <span className="block text-[0.6875rem] font-medium text-slate-500">{t("packageOrigin")}</span>
                   <span className="font-semibold text-[#2C3E50]">{originDisplay(selectedEpisode)}</span>
                 </p>
               </div>
@@ -784,12 +784,12 @@ export function PatientCardBody({
         {selectedEpisode ? (
           <div className={cardTab === "doctor" ? "space-y-2" : "hidden"}>
             {selectedEpisode.autoPaidLabMisses ? (
-              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-900">
                 {t("autoPaidLabMiss", { codes: selectedEpisode.autoPaidLabMisses })}
               </p>
             ) : null}
             {selectedEpisode.packageApplyMisses ? (
-              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-900">
                 {t("packageApplyMiss", { codes: selectedEpisode.packageApplyMisses })}
               </p>
             ) : null}

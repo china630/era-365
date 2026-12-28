@@ -70,9 +70,9 @@ export function DepartGuestModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#34495E]">{t('departGuestHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('departGuestHint')}</p>
         {occupancyPreview ? (
-          <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`} data-testid="depart-occupancy-preview">
+          <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`} data-testid="depart-occupancy-preview">
             {occupancyPreview}
           </p>
         ) : null}

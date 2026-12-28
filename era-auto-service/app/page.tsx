@@ -9,8 +9,8 @@ export default async function HomePage() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
-        <p className="text-[13px] text-[#7F8C8D]">MVP operational shell aligned with DESIGN.md.</p>
-<ul className="space-y-2 text-[13px]">
+        <p className="text-[0.8125rem] text-[#7F8C8D]">MVP operational shell aligned with DESIGN.md.</p>
+<ul className="space-y-2 text-[0.8125rem]">
           <li>
             <Link href="/api/health" className="font-medium text-[#2980B9] hover:underline">
               Health API
@@ -20,7 +20,7 @@ export default async function HomePage() {
             <Link href="/work-orders" className={PRIMARY_BUTTON_CLASS}>
               Work orders (M1/M3/M4)
             </Link>
-            <Link href="/appointments" className="text-[13px] font-medium text-[#2980B9] hover:underline">
+            <Link href="/appointments" className="text-[0.8125rem] font-medium text-[#2980B9] hover:underline">
               Appointments
             </Link>
           </li>

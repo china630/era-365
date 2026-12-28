@@ -1533,12 +1533,12 @@ export default function DiagnosticCatalogAdminPage() {
       {tab === "favorites" && (
         <div className={`${CARD_CONTAINER_CLASS} space-y-6 p-6`}>
           {favLoading ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
           ) : (
             <>
               <div className="space-y-2">
-                <p className="text-[13px] font-medium">{tFav("displayMode")}</p>
-                <label className="flex items-center gap-2 text-[13px]">
+                <p className="text-[0.8125rem] font-medium">{tFav("displayMode")}</p>
+                <label className="flex items-center gap-2 text-[0.8125rem]">
                   <input
                     type="radio"
                     name="favMode"
@@ -1548,7 +1548,7 @@ export default function DiagnosticCatalogAdminPage() {
                   />
                   {tFav("modeFirst")}
                 </label>
-                <label className="flex items-center gap-2 text-[13px]">
+                <label className="flex items-center gap-2 text-[0.8125rem]">
                   <input
                     type="radio"
                     name="favMode"
@@ -1561,7 +1561,7 @@ export default function DiagnosticCatalogAdminPage() {
               </div>
 
               <div>
-                <p className="mb-2 text-[13px] font-medium">{tFav("services")}</p>
+                <p className="mb-2 text-[0.8125rem] font-medium">{tFav("services")}</p>
                 <div className="mb-3 flex flex-wrap items-end gap-3">
                   <Field
                     label={tc("search")}
@@ -1590,7 +1590,7 @@ export default function DiagnosticCatalogAdminPage() {
                     const key = `code:${item.code}`;
                     return (
                       <li key={key}>
-                        <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-[13px]">
+                        <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-[0.8125rem]">
                           <input
                             type="checkbox"
                             className={MODAL_CHECKBOX_CLASS}
@@ -1600,18 +1600,18 @@ export default function DiagnosticCatalogAdminPage() {
                           <span className="flex-1">
                             {pickL10n(item.title, locale)} · {item.code}
                           </span>
-                          <span className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{kindLabel(item.kind)}</span>
+                          <span className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{kindLabel(item.kind)}</span>
                         </label>
                       </li>
                     );
                   })}
                   {visibleFavorites.length === 0 && (favQuery.trim() || favKindFilter) ? (
-                    <li className={`px-2 py-1.5 text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("notFound")}</li>
+                    <li className={`px-2 py-1.5 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("notFound")}</li>
                   ) : null}
                 </ul>
               </div>
 
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{tFav("hint")}</p>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{tFav("hint")}</p>
             </>
           )}
         </div>
@@ -1805,7 +1805,7 @@ export default function DiagnosticCatalogAdminPage() {
               />
               {form.kind === "lab_panel" ? (
                 <>
-                  <label className="flex items-start gap-2 text-[13px]">
+                  <label className="flex items-start gap-2 text-[0.8125rem]">
                     <input
                       type="checkbox"
                       className="mt-0.5"
@@ -1814,7 +1814,7 @@ export default function DiagnosticCatalogAdminPage() {
                     />
                     <span>
                       <span className="font-medium">{t("autoPaidOnOpen")}</span>
-                      <span className="mt-0.5 block text-[12px] text-slate-500">{t("autoPaidOnOpenHint")}</span>
+                      <span className="mt-0.5 block text-xs text-slate-500">{t("autoPaidOnOpenHint")}</span>
                     </span>
                   </label>
                   <Field
@@ -2013,7 +2013,7 @@ export default function DiagnosticCatalogAdminPage() {
             </button>
           </div>
           {analytes.length === 0 ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("emptyAnalytes")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("emptyAnalytes")}</p>
           ) : (
             <div className="min-h-0 flex-1 overflow-auto">
               <table className={DATA_TABLE_CLASS}>

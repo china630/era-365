@@ -585,13 +585,13 @@ export function ReservationCardFolioTab({
       {
         key: 'whenDate',
         header: t('folioDate'),
-        className: 'w-20 whitespace-nowrap font-mono text-[11px]',
+        className: 'w-20 whitespace-nowrap font-mono text-[0.6875rem]',
         render: (row) => row.whenDate,
       },
       {
         key: 'whenTime',
         header: t('folioTime'),
-        className: 'w-14 whitespace-nowrap font-mono text-[11px]',
+        className: 'w-14 whitespace-nowrap font-mono text-[0.6875rem]',
         render: (row) => row.whenTime,
       },
       {
@@ -835,7 +835,7 @@ export function ReservationCardFolioTab({
 
   function renderGrid(rows: LedgerRow[]) {
     if (rows.length === 0) {
-      return <p className={`m-0 py-2 text-center text-[12px] ${TEXT_MUTED_CLASS}`}>{tc('empty')}</p>;
+      return <p className={`m-0 py-2 text-center text-xs ${TEXT_MUTED_CLASS}`}>{tc('empty')}</p>;
     }
     const numbered = rows.map((row, index) => ({ ...row, rowNo: index + 1 }));
     return (
@@ -846,7 +846,7 @@ export function ReservationCardFolioTab({
         emptyMessage={tc('empty')}
         defaultPageSize={25}
         embedded
-        cellClassName="!px-2 !py-1.5 !font-mono !text-[12px]"
+        cellClassName="!px-2 !py-1.5 !font-mono !text-xs"
         pagination={false}
         paginationMode="server"
         page={1}
@@ -1096,7 +1096,7 @@ export function ReservationCardFolioTab({
         />
       </div>
       {folioFocus === 'deleted' ? (
-        <p className="m-0 shrink-0 text-[12px]">
+        <p className="m-0 shrink-0 text-xs">
           <Link className="text-[#1F6FEB] underline" href="/reports/payment-voids">
             {t('folioTab.deleted')}
           </Link>
@@ -1108,24 +1108,24 @@ export function ReservationCardFolioTab({
             className="rounded-md border border-dashed border-[#D5DADF] bg-[#F8FAFC] px-4 py-6 text-center"
             data-testid="folio-empty-state"
           >
-            <p className={`m-0 text-[13px] ${TEXT_MUTED_CLASS}`}>{t('folioEmptyHint')}</p>
+            <p className={`m-0 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('folioEmptyHint')}</p>
           </div>
         ) : (
           renderGrid(filteredRows)
         )}
       </div>
       <div className="shrink-0 space-y-2 border-t border-[#D5DADF] pt-2">
-        <table className="w-full font-mono text-[12px]" data-testid="folio-filtered-total">
+        <table className="w-full font-mono text-xs" data-testid="folio-filtered-total">
           <tbody>
             <tr>
-              <td className="px-2 py-1 text-right text-[14px] font-medium text-[#95A5A6]">
+              <td className="px-2 py-1 text-right text-sm font-medium text-[#95A5A6]">
                 {t('folioTotalCharges')}: {chargeTotal.toFixed(2)} {displayCurrency}
               </td>
-              <td className="px-2 py-1 text-right text-[14px] font-medium text-[#95A5A6]">
+              <td className="px-2 py-1 text-right text-sm font-medium text-[#95A5A6]">
                 {t('folioTotalPayments')}: {paymentTotal.toFixed(2)} {displayCurrency}
               </td>
               <td
-                className={`whitespace-nowrap px-2 py-1.5 text-right text-[14px] font-semibold ${
+                className={`whitespace-nowrap px-2 py-1.5 text-right text-sm font-semibold ${
                   debtSummary.tone === 'debt'
                     ? 'text-[#C0392B]'
                     : debtSummary.tone === 'credit'
@@ -1246,7 +1246,7 @@ export function ReservationCardFolioTab({
           />
         }
       >
-        <div className="space-y-3 text-[13px]">
+        <div className="space-y-3 text-[0.8125rem]">
           <p className="m-0 text-[#34495E]">{adjustCharge?.description}</p>
           <Field
             label={t('amount')}
@@ -1280,11 +1280,11 @@ export function ReservationCardFolioTab({
           />
         }
       >
-        <div className="space-y-1 font-mono text-[12px] text-[#34495E]">
+        <div className="space-y-1 font-mono text-xs text-[#34495E]">
           <p className="m-0">{slip?.when}</p>
           <p className="m-0">{slip?.description}</p>
           <p className="m-0">{slip?.adjustmentReason}</p>
-          <p className="m-0 text-[18px] font-semibold">
+          <p className="m-0 text-lg font-semibold">
             {slip ? `${slip.amount.toFixed(2)} ${displayCurrency}` : ''}
           </p>
         </div>

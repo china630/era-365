@@ -249,7 +249,7 @@ export function SellPriceGrid({ mode }: { mode: 'package' | 'daily' }) {
         title={mode === 'daily' ? t('dailyTitle') : t('title')}
         subtitle={mode === 'daily' ? t('dailySubtitle') : t('subtitle')}
         leading={
-          <Link className="text-[13px] text-[#2980B9] hover:underline" href="/settings/seasons">
+          <Link className="text-[0.8125rem] text-[#2980B9] hover:underline" href="/settings/seasons">
             {t('seasonsLink')}
           </Link>
         }

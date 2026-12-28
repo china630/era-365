@@ -301,7 +301,7 @@ export default function InventorySettingsPage() {
               </p>
               <Link
                 href="/settings/organization"
-                className="mt-2 inline-block text-[13px] font-medium text-[#2980B9] hover:text-[#2471A3]"
+                className="mt-2 inline-block text-[0.8125rem] font-medium text-[#2980B9] hover:text-[#2471A3]"
               >
                 {t("inventory.valuationMethodOrgLink")}
               </Link>

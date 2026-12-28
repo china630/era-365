@@ -214,7 +214,7 @@ export default function AppSidebar() {
   return (
     <aside className="flex w-56 shrink-0 flex-col border-r border-[#D5DADF] bg-white">
       <div className="border-b border-[#D5DADF] px-4 py-4">
-        <p className="text-[13px] font-semibold text-[#34495E]">{tMeta('title')}</p>
+        <p className="text-[0.8125rem] font-semibold text-[#34495E]">{tMeta('title')}</p>
       </div>
       <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
         {items
@@ -252,7 +252,7 @@ export default function AppSidebar() {
       <div className="space-y-2 border-t border-[#D5DADF] p-3">
         <LanguageSwitcher />
         {user ? (
-          <p className="px-1 text-[12px] text-[#7F8C8D]">
+          <p className="px-1 text-xs text-[#7F8C8D]">
             {user.fullName}{' '}
             <span className="text-[#BDC3C7]">({user.role})</span>
           </p>

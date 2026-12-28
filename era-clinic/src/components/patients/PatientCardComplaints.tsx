@@ -181,7 +181,7 @@ export function PatientCardComplaints({
                     <span className="min-w-0 flex-1">{c.text}</span>
                     <div className="flex shrink-0 items-center gap-1">
                       {author ? (
-                        <span className={`mr-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{author}</span>
+                        <span className={`mr-1 text-xs ${TEXT_MUTED_CLASS}`}>{author}</span>
                       ) : null}
                       {!readOnly ? (
                         <>

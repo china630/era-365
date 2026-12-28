@@ -75,7 +75,7 @@ export default function ClinicLookupsAdminPage() {
           </button>
         }
       />
-      <p className="text-[13px] text-[#7F8C8D]">
+      <p className="text-[0.8125rem] text-[#7F8C8D]">
         {t("lookupsBodyPartHint")}
       </p>
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
@@ -208,7 +208,7 @@ export default function ClinicLookupsAdminPage() {
             defaultValue={edit?.sortOrder ?? 0}
           />
           {edit ? (
-            <label className="flex items-center gap-2 text-[13px]">
+            <label className="flex items-center gap-2 text-[0.8125rem]">
               <input
                 name="active"
                 type="checkbox"

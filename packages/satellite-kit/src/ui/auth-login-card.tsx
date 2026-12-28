@@ -14,7 +14,7 @@ import { AuthPageHeader } from "./auth-page-header";
 import { usePlatformLinks } from "./use-platform-links";
 
 /** Auth-only: label without mb-* so gap comes from the field stack. */
-export const AUTH_FIELD_LABEL_CLASS = "block text-[13px] font-semibold text-[#34495E]";
+export const AUTH_FIELD_LABEL_CLASS = "block text-[0.8125rem] font-semibold text-[#34495E]";
 export const AUTH_FIELD_GROUP_CLASS = "flex flex-col gap-2";
 export const AUTH_FORM_STACK_CLASS = "flex flex-col gap-5";
 

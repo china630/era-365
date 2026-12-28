@@ -222,7 +222,7 @@ export default function BuildingsPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{row.name}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.floorsCount ?? '—'}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    <span className="rounded bg-[#F4F6F7] px-2 py-0.5 text-[12px]">{t(`status_${row.serviceStatus}`)}</span>
+                    <span className="rounded bg-[#F4F6F7] px-2 py-0.5 text-xs">{t(`status_${row.serviceStatus}`)}</span>
                     {!row.isActive ? <span className="ml-2 text-[#7F8C8D]">{t('inactive')}</span> : null}
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>
@@ -274,8 +274,8 @@ export default function BuildingsPage() {
                 <Field label={t('from')} preset="shortText" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
                 <Field label={t('to')} preset="shortText" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </FieldRow>
-              <p className="text-[12px] text-[#7F8C8D]">{t('statusHint')}</p>
-              {notice ? <p className="text-[13px] text-[#34495E]">{notice}</p> : null}
+              <p className="text-xs text-[#7F8C8D]">{t('statusHint')}</p>
+              {notice ? <p className="text-[0.8125rem] text-[#34495E]">{notice}</p> : null}
               <button type="button" className={SECONDARY_BUTTON_CLASS} disabled={busy} onClick={() => void saveStatus()}>
                 {t('applyStatus')}
               </button>

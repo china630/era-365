@@ -161,11 +161,11 @@ export default function SupportCenterPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div>
-        <h1 className="text-[20px] font-semibold leading-7 text-[#34495E]">{t("title")}</h1>
-        <p className="text-[13px] text-[#7F8C8D]">{t("subtitle")}</p>
+        <h1 className="text-xl font-semibold leading-7 text-[#34495E]">{t("title")}</h1>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("subtitle")}</p>
       </div>
-      {error ? <p className="text-[13px] text-[#C0392B]">{error}</p> : null}
-      {message ? <p className="text-[13px] text-[#1E8449]">{message}</p> : null}
+      {error ? <p className="text-[0.8125rem] text-[#C0392B]">{error}</p> : null}
+      {message ? <p className="text-[0.8125rem] text-[#1E8449]">{message}</p> : null}
       <div className="flex flex-wrap gap-2">
         {TABS.map((key) => (
           <button
@@ -308,16 +308,16 @@ export default function SupportCenterPage() {
 
       {tab === "reports" ? (
         <div className="flex flex-col gap-3">
-          {reports.length === 0 ? <p className="text-[13px] text-[#7F8C8D]">{t("emptyReports")}</p> : null}
+          {reports.length === 0 ? <p className="text-[0.8125rem] text-[#7F8C8D]">{t("emptyReports")}</p> : null}
           {reports.map((row) => (
             <article key={row.id} className={`${CARD_CONTAINER_CLASS} p-3`}>
-              <p className="text-[13px] font-semibold text-[#34495E]">
+              <p className="text-[0.8125rem] font-semibold text-[#34495E]">
                 {bakuDateTimeDisplay(row.periodStart)} – {bakuDateTimeDisplay(row.periodEnd)}
               </p>
-              <p className="text-[12px] text-[#7F8C8D]">
+              <p className="text-xs text-[#7F8C8D]">
                 {t("tabItems")}: {row.newBugsCount} / {row.newFeaturesCount} · {row.criticalCount}
               </p>
-              <pre className="mt-2 whitespace-pre-wrap text-[13px] text-[#34495E]">{row.summaryMarkdown}</pre>
+              <pre className="mt-2 whitespace-pre-wrap text-[0.8125rem] text-[#34495E]">{row.summaryMarkdown}</pre>
             </article>
           ))}
         </div>

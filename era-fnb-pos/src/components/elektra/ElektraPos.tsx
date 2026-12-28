@@ -532,17 +532,17 @@ export default function ElektraPos() {
                     {occupied ? (
                       <>
                         <span className="text-sm font-bold leading-4">{table.code}</span>
-                        <span className="text-[10px] leading-3 opacity-90">
+                        <span className="text-[0.625rem] leading-3 opacity-90">
                           {table.dayNo ? `#${table.dayNo}` : table.currentTicketId?.slice(0, 8)}
                         </span>
-                        <span className="max-w-full truncate text-[10px] leading-3">{table.waiterLabel || "—"}</span>
-                        <span className="text-[10px] leading-3">
+                        <span className="max-w-full truncate text-[0.625rem] leading-3">{table.waiterLabel || "—"}</span>
+                        <span className="text-[0.625rem] leading-3">
                           {t("guests", { count: table.covers ?? 1 })}
                         </span>
-                        <span className="text-[11px] font-semibold tabular-nums leading-3">
+                        <span className="text-[0.6875rem] font-semibold tabular-nums leading-3">
                           {(Number(table.openTotalAzn) || 0).toFixed(2)} {tc("azn")}
                         </span>
-                        <span className="text-[10px] leading-3 opacity-90">
+                        <span className="text-[0.625rem] leading-3 opacity-90">
                           {table.openedAt ? `${bakuTimeLabel(table.openedAt)} · ⏱${elapsedMinutes(table.openedAt)}'` : ""}
                         </span>
                       </>
@@ -683,12 +683,12 @@ export default function ElektraPos() {
                         </span>
                       </button>
                       {qty > 0 ? (
-                        <span className="absolute left-1 top-1 rounded-full bg-[#2980B9] px-1.5 text-[11px] font-bold text-white">
+                        <span className="absolute left-1 top-1 rounded-full bg-[#2980B9] px-1.5 text-[0.6875rem] font-bold text-white">
                           {qty}
                         </span>
                       ) : null}
                       {stopped ? (
-                        <span className="absolute right-7 top-1 rounded bg-[#C0392B] px-1 text-[10px] font-bold text-white">
+                        <span className="absolute right-7 top-1 rounded bg-[#C0392B] px-1 text-[0.625rem] font-bold text-white">
                           {t("stop")}
                         </span>
                       ) : null}

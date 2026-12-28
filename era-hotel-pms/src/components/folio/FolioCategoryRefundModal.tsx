@@ -276,7 +276,7 @@ export function FolioCategoryRefundModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('categoryRefundHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('categoryRefundHint')}</p>
         {!knownStay ? (
           <CatalogField
             kind="SEARCHABLE"
@@ -337,12 +337,12 @@ export function FolioCategoryRefundModal({
           />
         ) : null}
         {paymentCategory && categoryUnused > 0.01 ? (
-          <p className="m-0 text-[12px] text-[#7F8C8D]">
+          <p className="m-0 text-xs text-[#7F8C8D]">
             {t('categoryCreditHint', { amount: categoryUnused.toFixed(2) })}
           </p>
         ) : null}
         {overUnused ? (
-          <p className="m-0 text-[12px] text-[#C0392B]">
+          <p className="m-0 text-xs text-[#C0392B]">
             {t('categoryRefundExceeds', { max: categoryUnused.toFixed(2) })}
           </p>
         ) : null}
@@ -378,7 +378,7 @@ export function FolioCategoryRefundModal({
           />
         ) : null}
         {method === 'CARD' && bankTerminals.length === 0 ? (
-          <p className="m-0 text-[12px] text-amber-800">{t('noBankTerminal')}</p>
+          <p className="m-0 text-xs text-amber-800">{t('noBankTerminal')}</p>
         ) : null}
         <FieldTextarea
           label={t('refundReason')}

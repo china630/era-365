@@ -147,7 +147,7 @@ export default function SanatoriumPackagesPage() {
             )}
           </div>
           <div className={`${CARD_CONTAINER_CLASS} overflow-x-auto p-0`}>
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full text-left text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-[#D5DADF] bg-[#F8FAFB]">
                   <th className="px-3 py-2">{t('colCode')}</th>

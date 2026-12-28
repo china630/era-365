@@ -27,16 +27,16 @@ function FeatureSplitSection({
         }`}
       >
         <div className="flex-1 space-y-4">
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-wider text-[#2980B9]">
+          <p className="m-0 text-xs font-semibold uppercase tracking-wider text-[#2980B9]">
             {feature.eyebrow}
           </p>
           <h2 className="m-0 text-2xl font-bold leading-tight text-[#34495E] md:text-3xl">
             {feature.title}
           </h2>
-          <p className="m-0 text-[14px] leading-relaxed text-[#5A6A75]">{feature.body}</p>
+          <p className="m-0 text-sm leading-relaxed text-[#5A6A75]">{feature.body}</p>
           <ul className="m-0 space-y-2 p-0 list-none">
             {feature.bullets.map((item) => (
-              <li key={item} className="flex gap-2 text-[13px] text-[#34495E]">
+              <li key={item} className="flex gap-2 text-[0.8125rem] text-[#34495E]">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2980B9]" aria-hidden />
                 <span>{item}</span>
               </li>

@@ -71,7 +71,7 @@ export default function GuestModulesPage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div className={`${CARD_CONTAINER_CLASS} max-w-xl space-y-4 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} max-w-xl space-y-4 p-4 text-[0.8125rem]`}>
         <label className="flex items-start gap-2">
           <input
             type="checkbox"

@@ -172,8 +172,8 @@ function SidebarLogo({ layoutCollapsed }: { layoutCollapsed: boolean }) {
         </svg>
       </div>
       <div className={["leading-tight", layoutCollapsed ? "lg:hidden" : ""].join(" ")}>
-        <div className="text-[15px] font-semibold text-gray-900">{t("appTitle")}</div>
-        <div className="text-[12px] text-gray-500">{t("appTagline")}</div>
+        <div className="text-[0.9375rem] font-semibold text-gray-900">{t("appTitle")}</div>
+        <div className="text-xs text-gray-500">{t("appTagline")}</div>
       </div>
     </div>
   );
@@ -231,7 +231,7 @@ function CollapsibleNavSection({
           }
         }}
         className={[
-          "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-[13px] transition",
+          "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-[0.8125rem] transition",
           layoutCollapsed ? "lg:justify-center lg:px-2" : "",
           headerOn
             ? "border-[#D5DADF] bg-[#F8F9FA] text-[#34495E]"
@@ -249,7 +249,7 @@ function CollapsibleNavSection({
         />
         <span
           className={[
-            "flex-1 truncate text-left text-[13px] font-semibold",
+            "flex-1 truncate text-left text-[0.8125rem] font-semibold",
             layoutCollapsed ? "lg:sr-only" : "",
           ].join(" ")}
         >
@@ -268,7 +268,7 @@ function CollapsibleNavSection({
           <SidebarLayoutContext.Provider
             value={{ layoutCollapsed, inFlyout: true, openFlyoutKey, setOpenFlyoutKey }}
           >
-            <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <p className="px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {title}
             </p>
             {children}
@@ -315,7 +315,7 @@ function SideNavItem(props: {
         props.onNavClick?.();
       }}
       className={[
-        "flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition",
+        "flex items-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem] transition",
         props.isActive ? "font-semibold" : "font-medium",
         iconOnly ? "lg:justify-center lg:px-2 lg:gap-0" : "",
         props.isActive
@@ -341,7 +341,7 @@ function SideNavItem(props: {
       )}
       <span
         className={[
-          "min-w-0 flex-1 truncate text-[13px]",
+          "min-w-0 flex-1 truncate text-[0.8125rem]",
           props.isActive ? "font-semibold" : "font-medium",
           iconOnly ? "lg:sr-only" : "",
         ].join(" ")}
@@ -403,7 +403,7 @@ function SideNavTeaser(props: {
       >
         {props.label}
       </span>
-      <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-900 shrink-0">
+      <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase text-amber-900 shrink-0">
         {props.badge}
       </span>
     </button>

@@ -276,14 +276,14 @@ export default function ManualAdjustmentsPage() {
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-[13px] font-medium text-[#34495E]">
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-medium text-[#34495E]">
             {t("reporting.from")}
             <FinanceDatePicker value={from} onChange={(iso) => {
                 setFrom(iso);
                 setPage(1);
               }} respectPeriodLock={false} />
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-medium text-[#34495E]">
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-medium text-[#34495E]">
             {t("reporting.to")}
             <FinanceDatePicker value={to} onChange={(iso) => {
                 setTo(iso);
@@ -308,7 +308,7 @@ export default function ManualAdjustmentsPage() {
       {err ? <p className="m-0 text-sm text-red-600">{err}</p> : null}
 
       {loading ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
       ) : (
         <div className={`${CARD_CONTAINER_CLASS} overflow-hidden`}>
           <div className={DATA_TABLE_VIEWPORT_CLASS}>
@@ -409,7 +409,7 @@ export default function ManualAdjustmentsPage() {
             <h2 className="m-0 text-lg font-semibold text-[#34495E]">
               {t("manualAdjustments.reverseModalTitle")}
             </h2>
-            <p className="mt-2 text-[13px] text-[#7F8C8D]">
+            <p className="mt-2 text-[0.8125rem] text-[#7F8C8D]">
               {reverseRow.reference ?? reverseRow.id.slice(0, 8)}
             </p>
             <div className="mt-4 space-y-3">

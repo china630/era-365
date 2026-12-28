@@ -82,7 +82,7 @@ export default function NightAuditYearEndPage() {
   }
 
   if (!can(PERMISSIONS.NIGHT_AUDIT_RUN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -90,7 +90,7 @@ export default function NightAuditYearEndPage() {
       <PageHeader title={t('yearEndTitle')} subtitle={t('yearEndSubtitle')} />
       <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         {preview ? (
-          <ul className="m-0 space-y-1 text-[13px] text-[#34495E]">
+          <ul className="m-0 space-y-1 text-[0.8125rem] text-[#34495E]">
             <li>
               {t('businessDate')}:{' '}
               <strong>{bakuDateDisplay(String(preview.businessDate).slice(0, 10))}</strong>
@@ -113,7 +113,7 @@ export default function NightAuditYearEndPage() {
             ) : null}
           </ul>
         ) : (
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
         )}
         <div className="flex flex-wrap gap-2">
           <button
@@ -143,7 +143,7 @@ export default function NightAuditYearEndPage() {
             {t('firstDayOfYear')}
           </button>
         </div>
-        <p className="m-0 text-[12px] text-[#7F8C8D]">{t('yearEndHint')}</p>
+        <p className="m-0 text-xs text-[#7F8C8D]">{t('yearEndHint')}</p>
       </section>
     </>
   );

@@ -180,10 +180,10 @@ export function GuestCardDetailsTab({
   }
 
   return (
-    <div className="space-y-3 text-[13px]">
+    <div className="space-y-3 text-[0.8125rem]">
       <div className="rounded-lg border border-[#D5DADF] bg-[#F8FAFB] p-3">
-        <p className="mb-2 text-[12px] font-medium text-[#34495E]">{t('mdm.title')}</p>
-        <p className="text-[12px] text-[#7F8C8D]">
+        <p className="mb-2 text-xs font-medium text-[#34495E]">{t('mdm.title')}</p>
+        <p className="text-xs text-[#7F8C8D]">
           {t('mdm.badge')}:{' '}
           {globalPersonId ? (
             <span className="text-emerald-700">{maskPersonId(globalPersonId)}</span>
@@ -192,10 +192,10 @@ export function GuestCardDetailsTab({
           )}
         </p>
         {profileLoading ? (
-          <p className="mt-1 text-[11px] text-[#7F8C8D]">{t('mdm.profileLoading')}</p>
+          <p className="mt-1 text-[0.6875rem] text-[#7F8C8D]">{t('mdm.profileLoading')}</p>
         ) : null}
         {globalPersonId && mdmProfile ? (
-          <div className="mt-2 space-y-1 text-[12px]">
+          <div className="mt-2 space-y-1 text-xs">
             {maskedFin ? (
               <p>
                 {t('details.fin')}: <span className="font-mono">{maskedFin}</span>
@@ -246,7 +246,7 @@ export function GuestCardDetailsTab({
             </button>
           ) : null}
         </div>
-        {mdmStatus ? <p className="mt-2 text-[11px] text-[#7F8C8D]">{mdmStatus}</p> : null}
+        {mdmStatus ? <p className="mt-2 text-[0.6875rem] text-[#7F8C8D]">{mdmStatus}</p> : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {opsItems.map(([key, label]) => (
@@ -262,7 +262,7 @@ export function GuestCardDetailsTab({
         ))}
       </div>
       <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-[0.8125rem]">
           <input
             type="checkbox"
             checked={phoneVerified}
@@ -270,7 +270,7 @@ export function GuestCardDetailsTab({
           />
           {t('details.phoneVerified')}
         </label>
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-[0.8125rem]">
           <input
             type="checkbox"
             checked={emailVerified}
@@ -286,9 +286,9 @@ export function GuestCardDetailsTab({
       >
         {t('details.createAccounting')}
       </button>
-      <p className="text-[12px] text-[#7F8C8D]">{t('details.accountingHint')}</p>
+      <p className="text-xs text-[#7F8C8D]">{t('details.accountingHint')}</p>
       <EraModal open={accountingOpen} title={t('details.createAccounting')} onClose={() => setAccountingOpen(false)}>
-        <p className="text-[13px] text-[#7F8C8D]">{t('details.accountingStub')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('details.accountingStub')}</p>
         <button type="button" className={`${SECONDARY_BUTTON_CLASS} mt-3`} onClick={() => setAccountingOpen(false)}>
           {tc('close')}
         </button>

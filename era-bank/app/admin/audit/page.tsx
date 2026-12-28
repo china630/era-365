@@ -102,7 +102,7 @@ export default function OpsAuditPage() {
               key: "action",
               header: t("colAction"),
               render: (row) => (
-                <span className="font-mono text-[11px]">{String(row.action)}</span>
+                <span className="font-mono text-[0.6875rem]">{String(row.action)}</span>
               ),
             },
             { key: "refLabel", header: t("colRef") },

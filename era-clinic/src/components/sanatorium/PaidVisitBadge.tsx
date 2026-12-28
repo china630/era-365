@@ -49,7 +49,7 @@ export function PaidVisitBadge({
           .replace("{count}", String(badge.usedVisitsCount));
   return (
     <span
-      className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] ${TONE[badge.kind]}`}
+      className={`inline-flex rounded border px-1.5 py-0.5 text-[0.625rem] ${TONE[badge.kind]}`}
       title={title}
     >
       {text}

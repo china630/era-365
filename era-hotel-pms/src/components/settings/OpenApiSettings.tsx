@@ -217,17 +217,17 @@ export function OpenApiSettings() {
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       {rawKey ? (
         <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl p-4`}>
-          <p className="mb-2 text-[13px] font-medium">{t('rawKeyOnce')}</p>
+          <p className="mb-2 text-[0.8125rem] font-medium">{t('rawKeyOnce')}</p>
           <Field label={t('rawKeyOnce')} preset="longText" readOnly value={rawKey} />
         </div>
       ) : null}
       {rawSecret ? (
         <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl p-4`}>
-          <p className="mb-2 text-[13px] font-medium">{t('secretOnce')}</p>
+          <p className="mb-2 text-[0.8125rem] font-medium">{t('secretOnce')}</p>
           <Field label={t('secretOnce')} preset="longText" readOnly value={rawSecret} />
         </div>
       ) : null}
-      <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl space-y-3 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl space-y-3 p-4 text-[0.8125rem]`}>
         <h2 className="font-medium">{t('keysTitle')}</h2>
         <Field label={t('name')} preset="shortText" value={keyName} onChange={(e) => setKeyName(e.target.value)} />
         <div className="grid gap-2 sm:grid-cols-2">
@@ -263,7 +263,7 @@ export function OpenApiSettings() {
           </div>
         ))}
       </div>
-      <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl space-y-3 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} mb-4 max-w-3xl space-y-3 p-4 text-[0.8125rem]`}>
         <h2 className="font-medium">{t('webhooksTitle')}</h2>
         <Field label={t('name')} preset="shortText" value={hookName} onChange={(e) => setHookName(e.target.value)} />
         <Field label={t('url')} preset="longText" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)} />
@@ -309,7 +309,7 @@ export function OpenApiSettings() {
           </div>
         ))}
       </div>
-      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-2 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-2 p-4 text-[0.8125rem]`}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-medium">{t('deliveriesTitle')}</h2>
           <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void load()}>

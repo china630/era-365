@@ -42,7 +42,7 @@ export default function DataHubReferencePage() {
         <p className="text-sm text-[#7F8C8D]">{t("common.loading")}</p>
       ) : (
         <div className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <pre className="text-[11px] font-mono whitespace-pre-wrap break-words max-h-[70vh] overflow-auto">
+          <pre className="text-[0.6875rem] font-mono whitespace-pre-wrap break-words max-h-[70vh] overflow-auto">
             {json}
           </pre>
         </div>

@@ -495,17 +495,17 @@ export function ProjectMvpOps({
   return (
     <div className="space-y-6 border-t pt-4">
       <div>
-        <h2 className="text-[13px] font-semibold">{t("title")}</h2>
-        <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("subtitle")}</p>
-        {message ? <p className="mt-2 text-[13px]">{message}</p> : null}
+        <h2 className="text-[0.8125rem] font-semibold">{t("title")}</h2>
+        <p className="mt-1 text-xs text-[#7F8C8D]">{t("subtitle")}</p>
+        {message ? <p className="mt-2 text-[0.8125rem]">{message}</p> : null}
       </div>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("boqTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("boqTitle")}</h3>
         {boq.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("boqEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("boqEmpty")}</p>
         ) : (
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[0.8125rem]">
             {boq.map((line) => (
               <li key={line.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-1">
                 <span>
@@ -562,7 +562,7 @@ export function ProjectMvpOps({
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("actsTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("actsTitle")}</h3>
         <div className="flex flex-wrap gap-2">
           <Field
             label={t("periodKey")}
@@ -575,7 +575,7 @@ export function ProjectMvpOps({
           </button>
         </div>
         {acts.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("actsEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("actsEmpty")}</p>
         ) : (
           <CatalogField
             kind="CLOSED_MEDIUM"
@@ -591,14 +591,14 @@ export function ProjectMvpOps({
 
         {selectedAct ? (
           <div className="space-y-3">
-            <p className="text-[12px] text-[#7F8C8D]">
+            <p className="text-xs text-[#7F8C8D]">
               {t("actStatus", {
                 status: actStatusLabel(selectedAct.status),
                 amount: Number(selectedAct.amountNet).toFixed(2),
               })}
             </p>
             {actApprovedLocked ? (
-              <div className="space-y-2 rounded border border-[#D5D8DC] bg-[#F8F9F9] p-2 text-[12px] text-[#5D6D7E]">
+              <div className="space-y-2 rounded border border-[#D5D8DC] bg-[#F8F9F9] p-2 text-xs text-[#5D6D7E]">
                 <p>{t("actApprovedLocked")}</p>
                 <p>{t("actJournalVerifyHint", { actId: selectedAct.id })}</p>
                 {selectedAct.financeContractId ? (
@@ -630,13 +630,13 @@ export function ProjectMvpOps({
             ) : null}
             {draftLines.length === 0 ? (
               !actApprovedLocked ? (
-                <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-[12px] text-[#5D6D7E]">
+                <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-xs text-[#5D6D7E]">
                   {t("actLinesEmpty")}
                 </p>
               ) : null
             ) : (
               <>
-                <p className="text-[12px] text-[#1A5276]">
+                <p className="text-xs text-[#1A5276]">
                   {t("actLinesSummary", {
                     count: draftLines.length,
                     total: draftLinesTotal.toFixed(2),
@@ -716,11 +716,11 @@ export function ProjectMvpOps({
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("dailyTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("dailyTitle")}</h3>
         {logs.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("dailyEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("dailyEmpty")}</p>
         ) : (
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[0.8125rem]">
             {logs.slice(0, 5).map((log) => (
               <li key={log.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
@@ -814,11 +814,11 @@ export function ProjectMvpOps({
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("punchTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("punchTitle")}</h3>
         {punches.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("punchEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("punchEmpty")}</p>
         ) : (
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {punches.map((item) => (
               <li key={item.id} className="flex flex-wrap items-end justify-between gap-2 border-b py-1">
                 <div className="min-w-0 flex-1 space-y-1">
@@ -826,7 +826,7 @@ export function ProjectMvpOps({
                     {item.location} — {item.description}
                   </span>
                   {bimEnabled && (item.ifcElementId || item.externalViewerUrl) && (
-                    <div className="flex flex-wrap gap-2 text-[11px]">
+                    <div className="flex flex-wrap gap-2 text-[0.6875rem]">
                       {item.ifcElementId ? (
                         <span className="rounded border px-1.5 py-0.5 text-[#7F8C8D]">
                           {t("bimIfc")}: {item.ifcElementId}

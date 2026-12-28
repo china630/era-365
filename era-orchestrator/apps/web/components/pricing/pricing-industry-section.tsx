@@ -64,7 +64,7 @@ export function PricingIndustrySection({
         <h2 id="pricing-industries-title" className="m-0 text-lg font-bold text-slate-800 md:text-xl">
           {title}
         </h2>
-        <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-slate-600">{intro}</p>
+        <p className="mt-2 max-w-3xl text-[0.8125rem] leading-relaxed text-slate-600">{intro}</p>
 
         <div className="mt-8 space-y-10">
           {groups.map((g) => {
@@ -79,13 +79,13 @@ export function PricingIndustrySection({
               >
                 <div className="flex items-center gap-2">
                   <Icon className="h-5 w-5 text-slate-600" aria-hidden />
-                  <h3 className="m-0 text-[16px] font-bold text-slate-800">{g.title}</h3>
+                  <h3 className="m-0 text-base font-bold text-slate-800">{g.title}</h3>
                 </div>
                 {g.intro ? (
-                  <p className="mt-2 m-0 text-[13px] leading-relaxed text-slate-600">{g.intro}</p>
+                  <p className="mt-2 m-0 text-[0.8125rem] leading-relaxed text-slate-600">{g.intro}</p>
                 ) : null}
                 {g.note ? (
-                  <p className="mt-2 m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                  <p className="mt-2 m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                     {g.note}
                   </p>
                 ) : null}
@@ -98,14 +98,14 @@ export function PricingIndustrySection({
                       {perMonthSuffix}
                     </span>
                     {g.capacityLine ? (
-                      <p className="mt-1 m-0 text-[12px] text-slate-500">{g.capacityLine}</p>
+                      <p className="mt-1 m-0 text-xs text-slate-500">{g.capacityLine}</p>
                     ) : null}
                   </div>
                 ) : null}
 
                 {g.bundles.length > 0 ? (
                   <>
-                    <p className="mt-5 text-[13px] font-semibold text-slate-700">{bundleSelectLabel}</p>
+                    <p className="mt-5 text-[0.8125rem] font-semibold text-slate-700">{bundleSelectLabel}</p>
                     <div className="mt-3 grid gap-4 md:grid-cols-3">
                       {g.bundles.map((b) => {
                         const selected = selectedId === b.marketingId;
@@ -121,11 +121,11 @@ export function PricingIndustrySection({
                             }`}
                           >
                             <h4 className="m-0 font-semibold text-slate-800">{b.name}</h4>
-                            <p className="mt-1 text-[12px] text-slate-600">{b.moduleLine}</p>
+                            <p className="mt-1 text-xs text-slate-600">{b.moduleLine}</p>
                             <p className="mt-2 text-sm font-semibold text-slate-800">
                               {fmtAzn(b.discountedPriceAzn)}
                               {perMonthSuffix}
-                              <span className="ml-2 text-[12px] font-normal text-slate-500">
+                              <span className="ml-2 text-xs font-normal text-slate-500">
                                 ({b.discountBadge})
                               </span>
                             </p>
@@ -157,7 +157,7 @@ export function PricingIndustrySection({
           })}
         </div>
 
-        <p className="mt-4 text-[12px] text-slate-500">
+        <p className="mt-4 text-xs text-slate-500">
           <Link href="/register-org" className="font-medium text-sky-700 hover:underline">
             {registerCta}
           </Link>

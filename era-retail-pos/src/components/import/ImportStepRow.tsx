@@ -202,11 +202,11 @@ export function ImportStepRow({
                 aria-hidden
               />
             </span>
-            <span className="mt-0.5 block text-[13px] text-[#7F8C8D]">
+            <span className="mt-0.5 block text-[0.8125rem] text-[#7F8C8D]">
               {labels.template}: {templateHint}
             </span>
             {statusLine ? (
-              <span className="mt-1 block text-[13px] text-green-700">{statusLine}</span>
+              <span className="mt-1 block text-[0.8125rem] text-green-700">{statusLine}</span>
             ) : null}
           </span>
         </button>
@@ -214,7 +214,7 @@ export function ImportStepRow({
         {expanded ? (
           <div className="mt-4 space-y-3 pl-11">
             {missingPriorLabels.length > 0 ? (
-              <p className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 p-2 text-[13px] text-amber-900">
+              <p className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 p-2 text-[0.8125rem] text-amber-900">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 {labels.orderWarning.replace('{steps}', missingPriorLabels.join(', '))}
               </p>
@@ -239,14 +239,14 @@ export function ImportStepRow({
                   }}
                 />
                 {allowMultiple && files.length > 0 ? (
-                  <p className="text-[13px] text-[#34495E]">{files.map((f) => f.name).join(', ')}</p>
+                  <p className="text-[0.8125rem] text-[#34495E]">{files.map((f) => f.name).join(', ')}</p>
                 ) : null}
-                <p className="text-[13px] text-[#7F8C8D]">{labels.pickFileHint}</p>
+                <p className="text-[0.8125rem] text-[#7F8C8D]">{labels.pickFileHint}</p>
               </div>
             )}
 
             {fileless && phase === 'idle' ? (
-              <p className="text-[13px] text-[#7F8C8D]">{templateHint}</p>
+              <p className="text-[0.8125rem] text-[#7F8C8D]">{templateHint}</p>
             ) : null}
 
             {(phase === 'preview' || phase === 'done') && summary ? (

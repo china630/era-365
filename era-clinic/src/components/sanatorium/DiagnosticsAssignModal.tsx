@@ -645,7 +645,7 @@ export function DiagnosticsAssignModal({
       bodyClassName="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden"
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-3">
-          <p className="text-[13px] font-medium tabular-nums">
+          <p className="text-[0.8125rem] font-medium tabular-nums">
             {t("amountDue")}: {amountDue.toFixed(2)} AZN
           </p>
           <div className="flex flex-wrap gap-2">
@@ -669,7 +669,7 @@ export function DiagnosticsAssignModal({
       }
     >
       {loading ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
       ) : (
         <div className="grid h-full min-h-0 flex-1 grid-rows-1 gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
@@ -677,7 +677,7 @@ export function DiagnosticsAssignModal({
               {t("diagnosticsInPackage", { defaultValue: "In package" })}
             </h4>
             {studyBalances.length === 0 ? (
-              <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                 {t("diagnosticsPackageEmpty", {
                   defaultValue:
                     "No package lab or exam remaining on this course.",
@@ -691,14 +691,14 @@ export function DiagnosticsAssignModal({
                   return (
                     <li
                       key={row.procedureCode}
-                      className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                      className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]"
                     >
                       <div className="min-w-0">
                         <div className="truncate font-medium leading-tight">
                           {row.procedureName}
                         </div>
                         <p
-                          className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}
+                          className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}
                         >
                           {t("remaining")}: {rem} / {row.quotaTotal ?? row.remaining}
                         </p>
@@ -706,7 +706,7 @@ export function DiagnosticsAssignModal({
                       <div className="flex shrink-0 gap-1">
                       <button
                         type="button"
-                        className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                        className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                         disabled={readOnly || busy || clinicalLock || rem < 1}
                         onClick={() => addPackageBurn(row, rem)}
                       >
@@ -714,7 +714,7 @@ export function DiagnosticsAssignModal({
                       </button>
                       <button
                         type="button"
-                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                         disabled={
                           readOnly || busy || clinicalLock || rem < 1
                         }
@@ -761,7 +761,7 @@ export function DiagnosticsAssignModal({
                   }))
                   .filter((group) => group.items.length > 0);
                 if (q && groups.length === 0) {
-                  return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("catalogSearchEmpty")}</p>;
+                  return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("catalogSearchEmpty")}</p>;
                 }
                 return groups.map((group) => {
                 const open = q.length > 0 || openGroups.has(group.key);
@@ -769,7 +769,7 @@ export function DiagnosticsAssignModal({
                   <div key={group.key} className="mb-2">
                     <button
                       type="button"
-                      className="flex w-full items-center justify-between gap-2 py-1 text-left text-[12px] font-semibold text-[#1F4E79]"
+                      className="flex w-full items-center justify-between gap-2 py-1 text-left text-xs font-semibold text-[#1F4E79]"
                       onClick={() =>
                         setOpenGroups((prev) => {
                           const next = new Set(prev);
@@ -790,14 +790,14 @@ export function DiagnosticsAssignModal({
                         {group.items.map((item) => (
                           <li
                             key={item.code}
-                            className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                            className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]"
                           >
                             <span className="min-w-0 truncate font-medium">
                               {item.label}
                             </span>
                             <button
                               type="button"
-                              className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                              className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                               disabled={readOnly || busy}
                               onClick={() =>
                                 addCatalogExtra(
@@ -825,7 +825,7 @@ export function DiagnosticsAssignModal({
               {t("assignedReceiptTitle")}
             </h4>
             {lanes.length === 0 ? (
-              <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                 {t("diagnosticsDraftEmpty", {
                   defaultValue:
                     "Add studies from the package menu or catalog.",
@@ -845,7 +845,7 @@ export function DiagnosticsAssignModal({
                   return (
                     <li
                       key={lane.key}
-                      className={`${CARD_CONTAINER_CLASS} space-y-1 px-3 py-2 text-[13px] ${
+                      className={`${CARD_CONTAINER_CLASS} space-y-1 px-3 py-2 text-[0.8125rem] ${
                         lane.pkgLocked ? "opacity-90" : ""
                       }`}
                     >
@@ -928,7 +928,7 @@ export function DiagnosticsAssignModal({
                           {t("extraLine")}
                         </span>
                         <div className="flex items-center gap-3">
-                          <span className="text-right text-[12px] tabular-nums">
+                          <span className="text-right text-xs tabular-nums">
                             {lane.extraUnit.toFixed(2)}
                             <span className={`block ${TEXT_MUTED_CLASS}`}>
                               {(lane.extraUnit * lane.extraQty).toFixed(2)}

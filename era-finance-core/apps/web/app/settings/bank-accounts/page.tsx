@@ -155,26 +155,26 @@ export default function BankAccountsSettingsPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={DATA_TABLE_TR_CLASS}>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>{r.bankName}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>{r.iban}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>{r.currency}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>{r.bankName}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>{r.iban}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>{r.currency}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>
                   {t(`bankAccountsRegistry.type.${r.accountType}`)}
                 </td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>{r.ledgerAccountCode}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>{r.ledgerAccountCode}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>
                   <div className="flex items-center gap-2">
                     {r.isPrimary ? <span>{t("bankAccountsRegistry.primary")}</span> : null}
                     {r.isFrozen ? (
-                      <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#B42318]">
+                      <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[0.6875rem] font-semibold text-[#B42318]">
                         {t("bankAccountsRegistry.frozenBadge")}
                       </span>
                     ) : null}
                     {!r.isPrimary && !r.isFrozen ? "-" : null}
                   </div>
                 </td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>{directSyncHint(r)}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>{directSyncHint(r)}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
@@ -199,7 +199,7 @@ export default function BankAccountsSettingsPage() {
             ))}
             {!loading && rows.length === 0 ? (
               <tr>
-                <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`} colSpan={8}>
+                <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`} colSpan={8}>
                   {t("bankAccountsRegistry.empty")}
                 </td>
               </tr>

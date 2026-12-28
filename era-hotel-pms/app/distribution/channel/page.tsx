@@ -395,7 +395,7 @@ export default function ChannelPage() {
   };
 
   if (!can(PERMISSIONS.CHANNEL_MANAGE)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionChannel')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionChannel')}</p>;
   }
 
   return (

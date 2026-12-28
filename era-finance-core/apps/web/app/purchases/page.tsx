@@ -301,7 +301,7 @@ export default function PurchasesPage() {
                       </button>
                       {purchaseActionsMenuId === m.id ? (
                         <div
-                          className="absolute right-0 z-50 mt-1 min-w-[12rem] rounded-lg border border-[#D5DADF] bg-white py-1 text-[13px] text-[#34495E] shadow-md"
+                          className="absolute right-0 z-50 mt-1 min-w-[12rem] rounded-lg border border-[#D5DADF] bg-white py-1 text-[0.8125rem] text-[#34495E] shadow-md"
                           role="menu"
                         >
                           <button

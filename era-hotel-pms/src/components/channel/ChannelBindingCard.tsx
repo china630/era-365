@@ -104,7 +104,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
   return (
     <section className={`${CARD_CONTAINER_CLASS} p-4`}>
       <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('bindingTitle')}</h2>
-      <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('bindingHint')}</p>
+      <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('bindingHint')}</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <CatalogField
           kind="CLOSED_SMALL"
@@ -128,7 +128,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
             { value: 'vacation_rental', label: 'vacation_rental' },
           ]}
         />
-        <label className="block text-[13px] text-[#34495E]">
+        <label className="block text-[0.8125rem] text-[#34495E]">
           {t('bindingPropertyId')}
           <input
             className={MODAL_INPUT_CLASS}
@@ -137,7 +137,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
             placeholder="channex property uuid"
           />
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input
             type="checkbox"
             className={MODAL_CHECKBOX_CLASS}
@@ -146,7 +146,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
           />
           {t('bindingLive')}
         </label>
-        <label className="block text-[13px] text-[#34495E] md:col-span-2">
+        <label className="block text-[0.8125rem] text-[#34495E] md:col-span-2">
           {t('bindingWebhookSecret')}
           <input
             className={MODAL_INPUT_CLASS}
@@ -157,7 +157,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
             placeholder={binding?.hasWebhookSecret ? '••••••••' : ''}
           />
         </label>
-        <label className="block text-[13px] text-[#34495E] md:col-span-2">
+        <label className="block text-[0.8125rem] text-[#34495E] md:col-span-2">
           {t('bindingOrigins')}
           <textarea
             className={MODAL_TEXTAREA_CLASS}
@@ -168,7 +168,7 @@ export function ChannelBindingCard({ onSaved }: { onSaved?: () => void }) {
           />
         </label>
         {binding?.ibePublishableKey ? (
-          <p className="md:col-span-2 break-all text-[12px] text-[#7F8C8D]">
+          <p className="md:col-span-2 break-all text-xs text-[#7F8C8D]">
             {t('bindingIbeKey')}: <code>{binding.ibePublishableKey}</code>
           </p>
         ) : null}

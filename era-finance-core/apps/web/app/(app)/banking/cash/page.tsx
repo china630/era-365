@@ -748,7 +748,7 @@ export default function BankingCashPage() {
         ) : null}
         {!err && (
           <>
-            {loading && <p className="text-[#7F8C8D] text-[13px]">{t("common.loading")}</p>}
+            {loading && <p className="text-[#7F8C8D] text-[0.8125rem]">{t("common.loading")}</p>}
 
             <div className="space-y-3">
               <h2 className="m-0 text-base font-semibold text-[#34495E]">{t("banking.cash.balanceTitle")}</h2>
@@ -890,7 +890,7 @@ export default function BankingCashPage() {
                       <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">
                         {viewOrder.orderNumber}
                       </h3>
-                      <p className="mb-0 mt-1 text-[13px] text-[#7F8C8D]">
+                      <p className="mb-0 mt-1 text-[0.8125rem] text-[#7F8C8D]">
                         {viewOrder.date?.slice?.(0, 10) ?? "—"} · {typeLabel(viewOrder)} ·{" "}
                         {statusLabel(viewOrder.status)}
                       </p>
@@ -906,21 +906,21 @@ export default function BankingCashPage() {
                     </Button>
                   </header>
 
-                  <div className="mt-4 space-y-2 text-[13px] text-[#34495E]">
+                  <div className="mt-4 space-y-2 text-[0.8125rem] text-[#34495E]">
                     <div>
-                      <span className="text-[13px] font-semibold text-[#7F8C8D]">
+                      <span className="text-[0.8125rem] font-semibold text-[#7F8C8D]">
                         {t("banking.cash.colParty")}
                       </span>
                       <div className="mt-0.5">{partyLabel(viewOrder)}</div>
                     </div>
                     <div>
-                      <span className="text-[13px] font-semibold text-[#7F8C8D]">
+                      <span className="text-[0.8125rem] font-semibold text-[#7F8C8D]">
                         {t("banking.cash.colPurpose")}
                       </span>
                       <div className="mt-0.5">{viewOrder.purpose}</div>
                     </div>
                     <div>
-                      <span className="text-[13px] font-semibold text-[#7F8C8D]">
+                      <span className="text-[0.8125rem] font-semibold text-[#7F8C8D]">
                         {t("banking.cash.colAmount")}
                       </span>
                       <div className="mt-0.5 tabular-nums">
@@ -965,7 +965,7 @@ export default function BankingCashPage() {
                       <X className="h-4 w-4 shrink-0" aria-hidden />
                     </Button>
                   </header>
-                  <p className="m-0 text-[13px] leading-snug text-[#7F8C8D]">{t("banking.cash.accountableHint")}</p>
+                  <p className="m-0 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("banking.cash.accountableHint")}</p>
                   <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
                     <div className={DATA_TABLE_VIEWPORT_CLASS}>
                       <table className={`${DATA_TABLE_CLASS} min-w-full`}>
@@ -1014,7 +1014,7 @@ export default function BankingCashPage() {
                   <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">
                     {t("banking.cash.quickCashOutTitle")}
                   </h3>
-                  <p className="mb-0 mt-1 text-[13px] text-[#7F8C8D]">{t("banking.cash.quickCashOutHint")}</p>
+                  <p className="mb-0 mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("banking.cash.quickCashOutHint")}</p>
                 </div>
                 <Button
                   type="button"
@@ -1101,7 +1101,7 @@ export default function BankingCashPage() {
               <header className="flex shrink-0 items-start justify-between gap-3">
                 <div className="min-w-0 pr-2">
                   <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("banking.cash.btnAdvanceTop")}</h3>
-                  <p className="mb-0 mt-1 text-[13px] text-[#7F8C8D]">{t("banking.cash.advanceHint")}</p>
+                  <p className="mb-0 mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("banking.cash.advanceHint")}</p>
                 </div>
                 <Button
                   type="button"
@@ -1147,9 +1147,9 @@ export default function BankingCashPage() {
                     required
                   />
                 </label>
-                <p className="m-0 text-[13px] leading-snug text-[#7F8C8D]">{t("banking.cash.advanceCurrencyAznNote")}</p>
+                <p className="m-0 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("banking.cash.advanceCurrencyAznNote")}</p>
                 <div className="flex flex-col gap-1.5">
-                  <div className="text-[13px] font-semibold text-[#34495E]">{t("banking.cash.advanceLines")}</div>
+                  <div className="text-[0.8125rem] font-semibold text-[#34495E]">{t("banking.cash.advanceLines")}</div>
                   {advLines.map((line, i) => (
                     <div key={i} className="mb-2 flex flex-wrap gap-2">
                       <NumericAmountInput
@@ -1177,7 +1177,7 @@ export default function BankingCashPage() {
                   ))}
                   <button
                     type="button"
-                    className="text-[13px] font-medium text-[#2980B9] hover:underline"
+                    className="text-[0.8125rem] font-medium text-[#2980B9] hover:underline"
                     onClick={() => setAdvLines([...advLines, { amount: "", description: "" }])}
                   >
                     {t("banking.cash.advanceAddLine")}
@@ -1512,7 +1512,7 @@ export default function BankingCashPage() {
                     onValueChange={setRkoWithholding}
                     placeholder="0"
                   />
-                  <p className="mb-0 mt-1.5 text-[13px] text-[#7F8C8D]">{t("banking.cash.withholdingHint")}</p>
+                  <p className="mb-0 mt-1.5 text-[0.8125rem] text-[#7F8C8D]">{t("banking.cash.withholdingHint")}</p>
                 </label>
                 <label className={MODAL_FIELD_LABEL_CLASS}>
                   {t("banking.cash.purpose")}

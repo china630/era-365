@@ -184,8 +184,8 @@ export default function AuditInvitationsPage() {
             value={acceptToken}
             onChange={(e) => setAcceptToken(e.target.value)}
           />
-          <p className="text-[11px] leading-relaxed text-[#5D6D7E]">{t("auditHub.invitationsConsentText")}</p>
-          <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[#34495E]">
+          <p className="text-[0.6875rem] leading-relaxed text-[#5D6D7E]">{t("auditHub.invitationsConsentText")}</p>
+          <label className="flex cursor-pointer items-start gap-2 text-[0.6875rem] text-[#34495E]">
             <input
               type="checkbox"
               className="mt-0.5"

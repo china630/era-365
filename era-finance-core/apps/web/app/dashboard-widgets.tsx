@@ -412,19 +412,19 @@ export function DashboardWidgets() {
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
-              <h3 className="text-[15px] font-semibold leading-snug text-[#34495E]">
+              <h3 className="text-[0.9375rem] font-semibold leading-snug text-[#34495E]">
                 {t("dashboard.closePeriodPromptTitle", {
                   period: closePrompt.periodKey,
                 })}
               </h3>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#7F8C8D]">
+              <p className="mt-1 text-xs leading-relaxed text-[#7F8C8D]">
                 {t("dashboard.closePeriodPromptHint")}
               </p>
             </div>
             {canClose ? (
               <div className="flex flex-wrap items-end gap-3 lg:ml-4 lg:shrink-0">
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] text-[#7F8C8D]">{t("dashboard.year")}</span>
+                  <span className="text-xs text-[#7F8C8D]">{t("dashboard.year")}</span>
                   <input
                     type="number"
                     value={closeYear}
@@ -433,7 +433,7 @@ export function DashboardWidgets() {
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] text-[#7F8C8D]">{t("dashboard.month")}</span>
+                  <span className="text-xs text-[#7F8C8D]">{t("dashboard.month")}</span>
                   <input
                     type="number"
                     min={1}
@@ -453,20 +453,20 @@ export function DashboardWidgets() {
                 </button>
                 <Link
                   href={`/reporting/fact-queue?period=${encodeURIComponent(closePeriodKey)}`}
-                  className="text-[13px] text-[#34495E] underline"
+                  className="text-[0.8125rem] text-[#34495E] underline"
                 >
                   {t("reporting.factQueueCount", { count: factQueueCount ?? 0 })}
                 </Link>
               </div>
             ) : (
-              <p className="m-0 text-[13px] text-[#7F8C8D] lg:max-w-sm">
+              <p className="m-0 text-[0.8125rem] text-[#7F8C8D] lg:max-w-sm">
                 {t("dashboard.closePeriodNoRole")}
               </p>
             )}
           </div>
           {closeMsg ? (
             <p
-              className={`mt-3 border-t border-amber-100/80 pt-3 text-[13px] ${closeFailed ? "text-red-700" : "text-[#34495E]"}`}
+              className={`mt-3 border-t border-amber-100/80 pt-3 text-[0.8125rem] ${closeFailed ? "text-red-700" : "text-[#34495E]"}`}
             >
               {closeMsg}
             </p>
@@ -497,7 +497,7 @@ export function DashboardWidgets() {
                     ? r.rate.toFixed(4)
                     : "—"}
                 </div>
-                <div className="text-[11px] text-gray-500 mt-1 leading-tight">
+                <div className="text-[0.6875rem] text-gray-500 mt-1 leading-tight">
                   {r.rateDateBaku ?? "—"}
                   {r.isFallback && r.rate != null
                     ? ` · ${t("dashboard.fxFallback")}`
@@ -515,7 +515,7 @@ export function DashboardWidgets() {
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
             <div className={`${CARD_CONTAINER_CLASS} flex min-h-[148px] flex-col p-5`}>
               <div className="flex flex-1 flex-col justify-between gap-2">
-                <div className="text-[13px] text-[#7F8C8D] flex items-center gap-2">
+                <div className="text-[0.8125rem] text-[#7F8C8D] flex items-center gap-2">
                   <IconCash />
                   {t("dashboard.cash")}
                 </div>
@@ -528,7 +528,7 @@ export function DashboardWidgets() {
 
             <div className={`${CARD_CONTAINER_CLASS} flex min-h-[148px] flex-col p-5`}>
               <div className="flex flex-1 flex-col justify-between gap-2">
-                <div className="text-[13px] text-[#7F8C8D] flex items-center gap-2">
+                <div className="text-[0.8125rem] text-[#7F8C8D] flex items-center gap-2">
                   <IconTax />
                   {t("dashboard.payables521531Title")}
                 </div>
@@ -542,11 +542,11 @@ export function DashboardWidgets() {
             <div className={`${CARD_CONTAINER_CLASS} flex min-h-[148px] flex-col p-5`}>
               <div className="flex flex-1 flex-col justify-between gap-2">
                 <div>
-                  <div className="text-[13px] text-[#7F8C8D] mb-1 flex items-center gap-2">
+                  <div className="text-[0.8125rem] text-[#7F8C8D] mb-1 flex items-center gap-2">
                     <IconExpense721 />
                     {t("dashboard.currentMonthExpenses721")}
                   </div>
-                  <p className="text-[11px] text-[#7F8C8D]/90 mb-1 leading-snug">
+                  <p className="text-[0.6875rem] text-[#7F8C8D]/90 mb-1 leading-snug">
                     {t("dashboard.currentMonthExpenses721Hint")}
                   </p>
                 </div>
@@ -567,10 +567,10 @@ export function DashboardWidgets() {
                 href="/reports/balance-sheet"
                 className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5 hover:bg-[#F4F5F7] transition-colors`}
               >
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: exec.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.execTotalCash")}
                 </h3>
                 <MoneyAzn
@@ -582,10 +582,10 @@ export function DashboardWidgets() {
                 href="/reporting/receivables"
                 className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5 hover:bg-[#F4F5F7] transition-colors`}
               >
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: exec.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.execReceivables")}
                 </h3>
                 <MoneyAzn
@@ -597,13 +597,13 @@ export function DashboardWidgets() {
                 href="/reports/balance-sheet"
                 className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5 hover:bg-[#F4F5F7] transition-colors`}
               >
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: exec.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.execVendorPayables")}
                 </h3>
-                <p className="mb-2 text-[11px] leading-snug text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] leading-snug text-[#7F8C8D]">
                   {t("dashboard.execVendorPayablesHint")}
                 </p>
                 <MoneyAzn
@@ -615,13 +615,13 @@ export function DashboardWidgets() {
                 href="/reports/balance-sheet"
                 className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5 hover:bg-[#F4F5F7] transition-colors`}
               >
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: exec.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.execSalariesTaxesPayables")}
                 </h3>
-                <p className="mb-2 text-[11px] leading-snug text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] leading-snug text-[#7F8C8D]">
                   {t("dashboard.execSalariesTaxesPayablesHint")}
                 </p>
                 <MoneyAzn
@@ -633,10 +633,10 @@ export function DashboardWidgets() {
                 href="/reporting"
                 className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5 hover:bg-[#F4F5F7] transition-colors`}
               >
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: exec.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.execNetProfitMtd")}
                 </h3>
                 <MoneyAzn
@@ -653,13 +653,13 @@ export function DashboardWidgets() {
           {miniFin && !miniFinErr && (
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:items-stretch">
               <div className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5`}>
-                <p className="mb-1 text-[11px] text-[#7F8C8D]">
+                <p className="mb-1 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPeriod", { period: miniFin.periodLabel })}
                 </p>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.miniPI")}
                 </h3>
-                <p className="mb-2 text-[11px] text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniPIHint")}
                 </p>
                 <MoneyAzn
@@ -668,10 +668,10 @@ export function DashboardWidgets() {
                 />
               </div>
               <div className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5`}>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.miniAssets")}
                 </h3>
-                <p className="mb-2 text-[11px] text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniBalanceHint")}
                 </p>
                 <MoneyAzn
@@ -680,10 +680,10 @@ export function DashboardWidgets() {
                 />
               </div>
               <div className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5`}>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.miniLiabEq")}
                 </h3>
-                <p className="mb-2 text-[11px] text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniBalanceHint")}
                 </p>
                 <MoneyAzn
@@ -692,10 +692,10 @@ export function DashboardWidgets() {
                 />
               </div>
               <div className={`${CARD_CONTAINER_CLASS} flex min-h-[132px] flex-col p-5`}>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+                <h3 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
                   {t("dashboard.miniCashFlow")}
                 </h3>
-                <p className="mb-2 text-[11px] text-[#7F8C8D]">
+                <p className="mb-2 text-[0.6875rem] text-[#7F8C8D]">
                   {t("dashboard.miniCashFlowHint")}
                 </p>
                 <MoneyAzn
@@ -711,7 +711,7 @@ export function DashboardWidgets() {
               <h3 className="mb-1 text-lg font-semibold text-[#34495E]">
                 {t("dashboard.topDebtors")}
               </h3>
-              <p className="mb-3 text-[13px] text-[#7F8C8D]">{t("dashboard.topDebtorsHint")}</p>
+              <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t("dashboard.topDebtorsHint")}</p>
               <div className="-mx-1 px-1">
                 <div className={DATA_TABLE_VIEWPORT_CLASS}>
                   <table className={`${DATA_TABLE_CLASS} w-full`}>
@@ -751,7 +751,7 @@ export function DashboardWidgets() {
               <h3 className="mb-1 text-lg font-semibold text-[#34495E]">
                 {t("dashboard.topCreditors")}
               </h3>
-              <p className="mb-3 text-[13px] text-[#7F8C8D]">{t("dashboard.topCreditorsHint")}</p>
+              <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t("dashboard.topCreditorsHint")}</p>
               <div className="-mx-1 px-1">
                 <div className={DATA_TABLE_VIEWPORT_CLASS}>
                   <table className={`${DATA_TABLE_CLASS} w-full`}>
@@ -810,7 +810,7 @@ export function DashboardWidgets() {
                       if (!active || !payload?.length) return null;
                       const value = (payload[0] as { value: number }).value;
                       return (
-                        <div className="rounded-lg border border-[#D5DADF] bg-white px-3 py-2 text-[13px] shadow-sm">
+                        <div className="rounded-lg border border-[#D5DADF] bg-white px-3 py-2 text-[0.8125rem] shadow-sm">
                           <div className="text-[#7F8C8D]">
                             {t("dashboard.dateLabel")} {label}
                           </div>
@@ -843,7 +843,7 @@ export function DashboardWidgets() {
             <h3 className="mb-2 text-lg font-semibold text-[#34495E]">
               {t("dashboard.topProducts")}
             </h3>
-            <p className="mb-4 text-[13px] text-[#7F8C8D]">
+            <p className="mb-4 text-[0.8125rem] text-[#7F8C8D]">
               {t("dashboard.topProductsHint")}
             </p>
             <div className="-mx-1 px-1">

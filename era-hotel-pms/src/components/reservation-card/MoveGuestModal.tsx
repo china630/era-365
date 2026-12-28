@@ -48,7 +48,7 @@ export function MoveGuestModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#34495E]">{t('moveGuestHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('moveGuestHint')}</p>
         <CatalogField
           kind="ENTITY_REF"
           label={t('moveToStay')}

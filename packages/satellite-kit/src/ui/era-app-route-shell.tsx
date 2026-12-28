@@ -130,12 +130,12 @@ export function EraAppRouteShell({
           sidebarCollapsed={effectiveSidebarCollapsed}
           header={
             <div className={`flex items-center gap-2 ${effectiveSidebarCollapsed ? "lg:justify-center" : "justify-between"}`}>
-              <p className={`truncate text-[13px] font-semibold text-[#34495E] ${effectiveSidebarCollapsed ? "lg:sr-only" : ""}`}>
+              <p className={`truncate text-[0.8125rem] font-semibold text-[#34495E] ${effectiveSidebarCollapsed ? "lg:sr-only" : ""}`}>
                 {brandTitle}
               </p>
               <button
                 type="button"
-                className="hidden rounded-lg border border-[#D5DADF] px-2 py-1 text-[11px] text-[#7F8C8D] hover:bg-[#F4F5F7] lg:inline"
+                className="hidden rounded-lg border border-[#D5DADF] px-2 py-1 text-[0.6875rem] text-[#7F8C8D] hover:bg-[#F4F5F7] lg:inline"
                 onClick={() => setSidebarCollapsed((v) => !v)}
                 aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               >

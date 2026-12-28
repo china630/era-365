@@ -128,7 +128,7 @@ export function GuestCrmExtensionPage({
         title={t(titleKey as 'crmPages.interestsTitle')}
         leading={
           embedded ? undefined : (
-            <Link href={`/guests?highlight=${guestId}`} className="text-[13px] text-[#2980B9] hover:underline">
+            <Link href={`/guests?highlight=${guestId}`} className="text-[0.8125rem] text-[#2980B9] hover:underline">
               {t('crmPages.backToGuests')}
             </Link>
           )
@@ -149,7 +149,7 @@ export function GuestCrmExtensionPage({
         </EraListFilterBar>
       ) : null}
 
-      <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-3 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-3 text-[0.8125rem]`}>
         {field === 'interests'
           ? interestItems.map((item) => (
               <div key={item} className="rounded border border-[#ECEFF1] p-2">

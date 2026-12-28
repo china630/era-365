@@ -477,11 +477,11 @@ export default function JobArchitecturePage() {
             onChange={(next) => setFormName(String(next))}
             options={[]}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldLevel")}
             <input
               type="number"
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={formLevel}
               onChange={(e) => setFormLevel(e.target.value)}
             />

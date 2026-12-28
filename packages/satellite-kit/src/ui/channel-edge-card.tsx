@@ -51,13 +51,13 @@ export function ChannelEdgeCard({
             <span
               className={
                 enabled
-                  ? "rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]"
-                  : "rounded-full bg-[#FDEDEC] px-2 py-0.5 text-[11px] font-medium text-[#C0392B]"
+                  ? "rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#1E8449]"
+                  : "rounded-full bg-[#FDEDEC] px-2 py-0.5 text-[0.6875rem] font-medium text-[#C0392B]"
               }
             >
               {enabled ? onLabel : offLabel}
             </span>
-            <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+            <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[0.6875rem] text-[#7F8C8D]">
               {managedLabel}
             </span>
           </div>
@@ -66,7 +66,7 @@ export function ChannelEdgeCard({
           ) : null}
           <p className="text-xs text-[#7F8C8D]">{title}</p>
           {detail ? (
-            <p className="font-mono text-[11px] text-[#95A5A6]">{detail}</p>
+            <p className="font-mono text-[0.6875rem] text-[#95A5A6]">{detail}</p>
           ) : null}
         </div>
         {actionLabel && onAction ? (

@@ -331,7 +331,7 @@ export function EditEmployeeModal({
   if (!open || !employeeId) return null;
 
   const tabBtn = (active: boolean) =>
-    `rounded-lg border px-3 py-1.5 text-[13px] font-medium ${
+    `rounded-lg border px-3 py-1.5 text-[0.8125rem] font-medium ${
       active
         ? "border-[#2980B9] bg-white text-[#34495E]"
         : "border-transparent text-[#7F8C8D] hover:border-[#D5DADF]"
@@ -356,8 +356,8 @@ export function EditEmployeeModal({
           </button>
         </div>
 
-        {loadErr ? <p className="mb-0 mt-4 text-[13px] text-red-600">{loadErr}</p> : null}
-        {loading ? <p className="mb-0 mt-4 text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+        {loadErr ? <p className="mb-0 mt-4 text-[0.8125rem] text-red-600">{loadErr}</p> : null}
+        {loading ? <p className="mb-0 mt-4 text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
 
         {tab === "history" && token ? (
           <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
@@ -366,17 +366,17 @@ export function EditEmployeeModal({
         ) : (
           <form className="mt-4 flex min-h-0 flex-1 flex-col" onSubmit={(e) => void onSubmit(e)}>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
-              <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+              <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                 {t("employees.personMdmBanner", {
                   defaultValue: "Personal data lives in MDM; edit payroll fields only.",
                 })}
               </p>
               {cpEmploymentId ? (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2">
-                  <p className="m-0 text-[13px] font-semibold text-amber-950">
+                  <p className="m-0 text-[0.8125rem] font-semibold text-amber-950">
                     {t("employees.terminateInCp", "Terminate in Control Plane")}
                   </p>
-                  <p className="m-0 text-[12px] text-amber-900">
+                  <p className="m-0 text-xs text-amber-900">
                     {t(
                       "employees.terminateInCpHint",
                       "Saving or deleting here updates the Finance payroll mirror only — labor termination and ƏMAS compliance happen in Control Plane Workforce.",
@@ -396,10 +396,10 @@ export function EditEmployeeModal({
               ) : null}
               {needsFin ? (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2">
-                  <p className="m-0 text-[13px] font-semibold text-amber-950">
+                  <p className="m-0 text-[0.8125rem] font-semibold text-amber-950">
                     {t("employees.convertToFinTitle")}
                   </p>
-                  <p className="m-0 text-[12px] text-amber-900">
+                  <p className="m-0 text-xs text-amber-900">
                     {emasMode === "FULL"
                       ? t("employees.convertToFinFullHint")
                       : t("employees.convertToFinHint")}
@@ -428,11 +428,11 @@ export function EditEmployeeModal({
                 </div>
               ) : null}
               {salaryMissing ? (
-                <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                   {t("employees.salaryZeroCardWarning")}
                 </p>
               ) : null}
-              <div className="rounded-lg border border-[#D5DADF] bg-[#F8FAFB] p-3 text-[13px] text-[#34495E] space-y-1">
+              <div className="rounded-lg border border-[#D5DADF] bg-[#F8FAFB] p-3 text-[0.8125rem] text-[#34495E] space-y-1">
                 <div>
                   <span className="text-[#7F8C8D]">{t("employees.thName")}: </span>
                   {personDisplay?.accessDenied
@@ -444,9 +444,9 @@ export function EditEmployeeModal({
                   <span className="font-mono">{personDisplay?.finMasked ?? "—"}</span>
                 </div>
                 {globalPersonId ? (
-                  <div className="font-mono text-[11px] text-[#7F8C8D]">{globalPersonId}</div>
+                  <div className="font-mono text-[0.6875rem] text-[#7F8C8D]">{globalPersonId}</div>
                 ) : (
-                  <span className="text-[11px] text-amber-700">{t("employees.mdmMissing", { defaultValue: "MDM not linked" })}</span>
+                  <span className="text-[0.6875rem] text-amber-700">{t("employees.mdmMissing", { defaultValue: "MDM not linked" })}</span>
                 )}
               </div>
               <div className="grid gap-4 md:grid-cols-2">
@@ -536,7 +536,7 @@ export function EditEmployeeModal({
                       value={internalRate}
                       onChange={(e) => setInternalRate(e.target.value)}
                     />
-                    <p className="mb-0 mt-1 text-[11px] leading-snug text-[#7F8C8D]">
+                    <p className="mb-0 mt-1 text-[0.6875rem] leading-snug text-[#7F8C8D]">
                       {t("employees.internalRateHint")}
                     </p>
                   </label>
@@ -545,12 +545,12 @@ export function EditEmployeeModal({
                   <div className={`${MODAL_FIELD_LABEL_CLASS} md:col-span-2`}>
                     <span className="text-[#34495E]">{t("employees.vacationDaysAvailable")}</span>
                     <div
-                      className="mt-1 w-full rounded-lg border border-[#D5DADF] bg-[#F4F5F7] px-3 py-2 text-[13px] font-medium tabular-nums text-[#34495E]"
+                      className="mt-1 w-full rounded-lg border border-[#D5DADF] bg-[#F4F5F7] px-3 py-2 text-[0.8125rem] font-medium tabular-nums text-[#34495E]"
                       aria-readonly
                     >
                       {vacationBalanceLabel}
                     </div>
-                    <p className="mb-0 mt-1 text-[11px] leading-snug text-[#7F8C8D]">
+                    <p className="mb-0 mt-1 text-[0.6875rem] leading-snug text-[#7F8C8D]">
                       {t("employees.vacationDaysAvailableHint")}
                     </p>
                   </div>

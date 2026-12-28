@@ -213,7 +213,7 @@ export default function WorkforceHrSettingsPage() {
     }[keyof Settings],
     label: string,
   ) => (
-    <label className="block text-[13px] font-medium text-[#34495E]">
+    <label className="block text-[0.8125rem] font-medium text-[#34495E]">
       {label}
       <input
         className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -246,7 +246,7 @@ export default function WorkforceHrSettingsPage() {
           {hourField("advanceMaxAmount", t("advanceAmount"))}
           {hourField("advanceMaxOpen", t("advanceOpen"))}
         </div>
-        <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input
             type="checkbox"
             checked={settings.advanceAllowHrProxy}
@@ -256,7 +256,7 @@ export default function WorkforceHrSettingsPage() {
           />
           {t("advanceProxy")}
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("advancePayDay")}
           <input
             className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -275,7 +275,7 @@ export default function WorkforceHrSettingsPage() {
             }}
           />
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input
             type="checkbox"
             checked={settings.allowEmployeeSubmit}
@@ -285,7 +285,7 @@ export default function WorkforceHrSettingsPage() {
           />
           {t("allowEmployeeSubmit")}
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input
             type="checkbox"
             checked={settings.allowManagerSubmit}
@@ -363,7 +363,7 @@ export default function WorkforceHrSettingsPage() {
                 />
               ) : null}
               {step.kind === "MANAGER_CHAIN" ? (
-                <label className="block text-[13px] font-medium text-[#34495E]">
+                <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                   {t("chainOffset")}
                   <input
                     className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -381,7 +381,7 @@ export default function WorkforceHrSettingsPage() {
                 </label>
               ) : null}
               {step.kind === "GRADE_AT_LEAST" ? (
-                <label className="block text-[13px] font-medium text-[#34495E]">
+                <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                   {t("minGradeLevel")}
                   <input
                     className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -414,7 +414,7 @@ export default function WorkforceHrSettingsPage() {
                 }))}
               />
               {kind === "ADVANCE" ? (
-                <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+                <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
                   <input
                     type="checkbox"
                     checked={step.canExceedAdvanceCap === true}

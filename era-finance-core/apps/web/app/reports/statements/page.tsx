@@ -181,7 +181,7 @@ export default function MhbsStatementsPage() {
         subtitle={
           <Fragment>
             <p className="m-0">{t("reports.mhbs.hint")}</p>
-            <p className="m-0 text-[12px]">{t("reporting.activeLedger", { ledger: ledgerType })}</p>
+            <p className="m-0 text-xs">{t("reporting.activeLedger", { ledger: ledgerType })}</p>
           </Fragment>
         }
         leading={
@@ -274,7 +274,7 @@ export default function MhbsStatementsPage() {
       {err ? <div className="text-sm text-red-600">{err}</div> : null}
 
       {data?.methodologyNote ? (
-        <p className="text-[12px] text-[#7F8C8D] max-w-4xl leading-snug">{data.methodologyNote}</p>
+        <p className="text-xs text-[#7F8C8D] max-w-4xl leading-snug">{data.methodologyNote}</p>
       ) : null}
 
       {!data ? null : (

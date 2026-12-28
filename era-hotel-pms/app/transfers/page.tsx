@@ -603,7 +603,7 @@ export default function TransfersPage() {
             render: (o) => (
               <div className="space-y-1">
                 {o.passengers.map((p) => (
-                  <div key={p.id} className="text-[12px] leading-5">
+                  <div key={p.id} className="text-xs leading-5">
                     {p.guestName} · {p.reservation.room?.roomNumber ?? '—'}
                   </div>
                 ))}
@@ -818,7 +818,7 @@ export default function TransfersPage() {
         }
       >
         <form id={cancelFormId} onSubmit={confirmCancel} className={FORM_STACK_CLASS}>
-          <p className="text-[13px]">{t('confirmCancel')}</p>
+          <p className="text-[0.8125rem]">{t('confirmCancel')}</p>
         </form>
       </EraModal>
     </>

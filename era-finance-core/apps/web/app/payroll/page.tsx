@@ -694,19 +694,19 @@ function PayrollPageInner() {
         actions={
           <div className="flex w-full flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div className="flex flex-wrap items-end gap-4">
-              <label className="block shrink-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block shrink-0 text-[0.8125rem] font-medium text-[#34495E]">
                 Ay
                 <input
                   type="month"
                   value={monthValue}
                   onChange={(e) => setMonthValue(e.target.value)}
-                  className="mt-1 block h-8 rounded-lg border border-[#D5DADF] bg-white px-2 text-[13px]"
+                  className="mt-1 block h-8 rounded-lg border border-[#D5DADF] bg-white px-2 text-[0.8125rem]"
                 />
               </label>
               <DepartmentSelect
                 value={departmentId}
                 onChange={setDepartmentId}
-                className="mt-1 block h-8 min-w-[200px] rounded-lg border border-[#D5DADF] bg-white px-2 text-[13px] sm:min-w-[220px]"
+                className="mt-1 block h-8 min-w-[200px] rounded-lg border border-[#D5DADF] bg-white px-2 text-[0.8125rem] sm:min-w-[220px]"
               />
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -757,7 +757,7 @@ function PayrollPageInner() {
 
       {payrollJob && (
         <div className={`${CARD_CONTAINER_CLASS} border-l-4 border-l-[#2980B9] p-4`}>
-          <p className="text-[13px] font-semibold text-[#34495E]">{t("payroll.jobBusy")}</p>
+          <p className="text-[0.8125rem] font-semibold text-[#34495E]">{t("payroll.jobBusy")}</p>
           <p className="mt-1 text-xs text-[#7F8C8D]">{t("payroll.jobBusyHint")}</p>
           <p className="mt-2 text-xs tabular-nums text-[#34495E]">
             {t("payroll.jobState", { state: payrollJob.state })}
@@ -1180,13 +1180,13 @@ function PayrollPageInner() {
 
       <section className="space-y-3">
         <div className={`${CARD_CONTAINER_CLASS} border-l-4 border-l-[#2980B9] p-4`}>
-          <p className="text-[13px] font-semibold text-[#34495E]">
+          <p className="text-[0.8125rem] font-semibold text-[#34495E]">
             {t("payroll.absenceCpBannerTitle")}
           </p>
           <p className="mt-1 text-xs text-[#7F8C8D]">{t("payroll.absenceCpBannerHint")}</p>
           <a
             href={workspaceAbsencesUrl}
-            className="mt-2 inline-block text-[13px] font-medium text-[#2980B9] hover:underline"
+            className="mt-2 inline-block text-[0.8125rem] font-medium text-[#2980B9] hover:underline"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1282,7 +1282,7 @@ function PayrollPageInner() {
             <header className="flex shrink-0 items-start justify-between gap-3">
               <div className="min-w-0 flex-1 pr-2">
                 <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("payroll.payRun")}</h3>
-                <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("payroll.payRunHint")}</p>
+                <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("payroll.payRunHint")}</p>
               </div>
               <Button
                 type="button"

@@ -290,7 +290,7 @@ export default function RoomPlanPage() {
   }
 
   if (!can(PERMISSIONS.RESERVATIONS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionRoomPlan')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionRoomPlan')}</p>;
   }
 
   const headerActions = (
@@ -404,7 +404,7 @@ export default function RoomPlanPage() {
 
   const unassignedBlock =
     filteredUnassigned.length > 0 ? (
-      <div className="mb-2 flex flex-wrap gap-2 text-[13px]">
+      <div className="mb-2 flex flex-wrap gap-2 text-[0.8125rem]">
         <span className="text-amber-800">{t('unassigned')}</span>
         {filteredUnassigned.map((u) => (
           <button

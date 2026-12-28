@@ -85,16 +85,16 @@ export default function PublicOnlineCheckInPage() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md px-4 py-6 text-[16px] text-[#2C3E50]">
+    <main className="mx-auto min-h-dvh w-full max-w-md px-4 py-6 text-base text-[#2C3E50]">
       <h1 className="text-xl font-semibold">{t('publicTitle')}</h1>
-      <p className="mt-1 text-[14px] text-[#7F8C8D]">{t('publicSubtitle')}</p>
+      <p className="mt-1 text-sm text-[#7F8C8D]">{t('publicSubtitle')}</p>
       {view?.status === 'COMPLETED' ? (
-        <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-[14px]">
+        <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm">
           {t('publicDone', { last4: view.documentLast4 ?? '—' })}
         </p>
       ) : (
         <form className="mt-6 space-y-3" onSubmit={(e) => void submit(e)}>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('documentType')}
             <select
               className="mt-1 w-full rounded border border-[#D5DADF] px-3 py-2"
@@ -105,7 +105,7 @@ export default function PublicOnlineCheckInPage() {
               <option value="ID">{t('idCard')}</option>
             </select>
           </label>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('documentNumber')}
             <input
               className="mt-1 w-full rounded border border-[#D5DADF] px-3 py-2"
@@ -115,7 +115,7 @@ export default function PublicOnlineCheckInPage() {
               required
             />
           </label>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('birthDate')}
             <input
               type="date"
@@ -125,7 +125,7 @@ export default function PublicOnlineCheckInPage() {
               required
             />
           </label>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('citizenship')}
             <input
               className="mt-1 w-full rounded border border-[#D5DADF] px-3 py-2 uppercase"
@@ -135,7 +135,7 @@ export default function PublicOnlineCheckInPage() {
               required
             />
           </label>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('arrivalTime')}
             <input
               type="time"
@@ -145,12 +145,12 @@ export default function PublicOnlineCheckInPage() {
               required
             />
           </label>
-          <label className="block text-[14px]">
+          <label className="block text-sm">
             {t('documentFile')}
             <input
               type="file"
               accept="image/*,.pdf"
-              className="mt-1 w-full text-[14px]"
+              className="mt-1 w-full text-sm"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 setForm({
@@ -162,7 +162,7 @@ export default function PublicOnlineCheckInPage() {
               }}
             />
           </label>
-          <label className="flex items-start gap-2 text-[14px]">
+          <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
               className="mt-1"
@@ -171,18 +171,18 @@ export default function PublicOnlineCheckInPage() {
             />
             <span>{t('rules')}</span>
           </label>
-          {error ? <p className="text-[14px] text-red-700">{error}</p> : null}
+          {error ? <p className="text-sm text-red-700">{error}</p> : null}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded border border-[#D5DADF] px-3 py-2 text-[14px]"
+              className="rounded border border-[#D5DADF] px-3 py-2 text-sm"
               onClick={() => void load()}
             >
               {t('refresh')}
             </button>
             <button
               type="submit"
-              className="rounded bg-[#2980B9] px-3 py-2 text-[14px] text-white disabled:opacity-50"
+              className="rounded bg-[#2980B9] px-3 py-2 text-sm text-white disabled:opacity-50"
               disabled={busy}
             >
               {t('submit')}

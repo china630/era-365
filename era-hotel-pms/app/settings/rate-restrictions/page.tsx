@@ -70,8 +70,8 @@ function eachDate(from: string, to: string): string[] {
 
 function badgeClass(on: boolean) {
   return on
-    ? 'rounded bg-rose-100 px-1 py-px text-[10px] font-semibold text-rose-800'
-    : 'rounded bg-[#F4F6F7] px-1 py-px text-[10px] text-[#95A5A6]';
+    ? 'rounded bg-rose-100 px-1 py-px text-[0.625rem] font-semibold text-rose-800'
+    : 'rounded bg-[#F4F6F7] px-1 py-px text-[0.625rem] text-[#95A5A6]';
 }
 
 export default function RateRestrictionsPage() {
@@ -149,7 +149,7 @@ export default function RateRestrictionsPage() {
   }
 
   if (!can(PERMISSIONS.RATES_ADMIN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -205,10 +205,10 @@ export default function RateRestrictionsPage() {
       </EraListFilterBar>
 
       {rows.length === 0 ? (
-        <p className={`${CARD_CONTAINER_CLASS} p-4 text-[13px] text-[#7F8C8D]`}>{t('empty')}</p>
+        <p className={`${CARD_CONTAINER_CLASS} p-4 text-[0.8125rem] text-[#7F8C8D]`}>{t('empty')}</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-[#D5DADF]">
-          <table className="min-w-full border-separate border-spacing-0 text-[12px]">
+          <table className="min-w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr className="bg-[#F8FAFC]">
                 <th className="sticky left-0 z-10 bg-[#F8FAFC] p-2 text-left">{t('roomType')}</th>
@@ -483,10 +483,10 @@ function BulkEditModal(props: {
         <DatePicker label={t('to')} value={to} onChange={setTo} preset="date" placeholder={tc('datePlaceholder')} />
       </div>
       <fieldset className="mt-3 border-0 p-0">
-        <legend className="mb-1 text-[13px] font-medium text-[#34495E]">{t('weekdays')}</legend>
+        <legend className="mb-1 text-[0.8125rem] font-medium text-[#34495E]">{t('weekdays')}</legend>
         <div className="flex flex-wrap gap-2">
           {WEEKDAYS.map((day) => (
-            <label key={day.value} className="flex items-center gap-1 text-[13px]">
+            <label key={day.value} className="flex items-center gap-1 text-[0.8125rem]">
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}
@@ -506,10 +506,10 @@ function BulkEditModal(props: {
       </fieldset>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <fieldset className="border-0 p-0">
-          <legend className="mb-1 text-[13px] font-medium text-[#34495E]">{t('roomType')}</legend>
+          <legend className="mb-1 text-[0.8125rem] font-medium text-[#34495E]">{t('roomType')}</legend>
           <div className="max-h-36 space-y-1 overflow-auto">
             {props.roomTypes.map((room) => (
-              <label key={room.id} className="flex items-center gap-2 text-[13px]">
+              <label key={room.id} className="flex items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
@@ -522,10 +522,10 @@ function BulkEditModal(props: {
           </div>
         </fieldset>
         <fieldset className="border-0 p-0">
-          <legend className="mb-1 text-[13px] font-medium text-[#34495E]">{t('ratePlan')}</legend>
+          <legend className="mb-1 text-[0.8125rem] font-medium text-[#34495E]">{t('ratePlan')}</legend>
           <div className="max-h-36 space-y-1 overflow-auto">
             {props.ratePlans.map((plan) => (
-              <label key={plan.id} className="flex items-center gap-2 text-[13px]">
+              <label key={plan.id} className="flex items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
@@ -539,8 +539,8 @@ function BulkEditModal(props: {
         </fieldset>
       </div>
       <fieldset className="mt-3 space-y-2 border-0 p-0">
-        <legend className="mb-1 text-[13px] font-medium text-[#34495E]">{t('fields')}</legend>
-        <label className="flex items-center gap-2 text-[13px]">
+        <legend className="mb-1 text-[0.8125rem] font-medium text-[#34495E]">{t('fields')}</legend>
+        <label className="flex items-center gap-2 text-[0.8125rem]">
           <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={applyPrice} onChange={(e) => setApplyPrice(e.target.checked)} />
           {t('price')}
           <Field label={t('price')} hideLabel preset="amount" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
@@ -594,7 +594,7 @@ function LimitRow(props: {
   clearLabel: string;
 }) {
   return (
-    <label className="flex flex-wrap items-center gap-2 text-[13px]">
+    <label className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
       <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={props.apply} onChange={(e) => props.onApply(e.target.checked)} />
       {props.label}
       <input
@@ -621,7 +621,7 @@ function BoolRow(props: {
   onValue: (value: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-[13px]">
+    <label className="flex items-center gap-2 text-[0.8125rem]">
       <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={props.apply} onChange={(e) => props.onApply(e.target.checked)} />
       {props.label}
       <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={props.value} onChange={(e) => props.onValue(e.target.checked)} />

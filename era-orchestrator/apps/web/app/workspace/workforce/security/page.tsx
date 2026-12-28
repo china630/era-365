@@ -389,10 +389,10 @@ export default function WorkforceSecurityMatrixPage() {
               ) : null
             }
           >
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("filterSearch")}
               <input
-                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder={t("filterSearchPlaceholder")}
@@ -445,7 +445,7 @@ export default function WorkforceSecurityMatrixPage() {
             <h2 className="text-sm font-semibold text-[#34495E]">{t("matrixTitle")}</h2>
             <p className="text-xs text-[#7F8C8D]">{t("matrixHint")}</p>
             {matrixError ? (
-              <p className="mt-1 text-[13px] text-[#C0392B]">{matrixError}</p>
+              <p className="mt-1 text-[0.8125rem] text-[#C0392B]">{matrixError}</p>
             ) : null}
           </div>
         }
@@ -488,7 +488,7 @@ export default function WorkforceSecurityMatrixPage() {
                       return (
                         <td key={s.key} className={DATA_TABLE_TD_CLASS}>
                           <select
-                            className="rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px] focus:border-[#2980B9] focus:outline-none disabled:opacity-50"
+                            className="rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem] focus:border-[#2980B9] focus:outline-none disabled:opacity-50"
                             value={current}
                             disabled={cellBusy || busyCell !== null}
                             onChange={(e) =>

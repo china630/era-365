@@ -68,18 +68,18 @@ export function ProjectClaimsOps({ projectId }: { projectId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-[13px] font-semibold">{t("subcontractorClaim")}</h2>
-          <p className="text-[12px] text-[#7F8C8D]">{t("claimsSubtitle")}</p>
+          <h2 className="text-[0.8125rem] font-semibold">{t("subcontractorClaim")}</h2>
+          <p className="text-xs text-[#7F8C8D]">{t("claimsSubtitle")}</p>
         </div>
         <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setModalOpen(true)}>
           {t("saveClaim")}
         </button>
       </div>
-      {message ? <p className="text-[13px]">{message}</p> : null}
+      {message ? <p className="text-[0.8125rem]">{message}</p> : null}
       {claims.length === 0 ? (
-        <p className="text-[12px] text-[#7F8C8D]">{t("claimsEmpty")}</p>
+        <p className="text-xs text-[#7F8C8D]">{t("claimsEmpty")}</p>
       ) : (
-        <ul className="space-y-2 text-[13px]">
+        <ul className="space-y-2 text-[0.8125rem]">
           {claims.map((c) => (
             <li key={c.id} className="flex flex-wrap items-end justify-between gap-2 border-b py-1">
               <span>

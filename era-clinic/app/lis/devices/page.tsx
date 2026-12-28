@@ -211,7 +211,7 @@ export default function LisProfileTemplatesAdminPage() {
                   onChange={(v) => setConnectorId(String(Array.isArray(v) ? v[0] ?? "" : v ?? ""))}
                 />
                 {selectedKey ? (
-                  <p className={`self-end pb-2 text-[13px] ${TEXT_MUTED_CLASS}`}>
+                  <p className={`self-end pb-2 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                     {t("selected")}: {selectedKey}
                     {selectedVersion ? `@${selectedVersion}` : ""}
                   </p>
@@ -240,13 +240,13 @@ export default function LisProfileTemplatesAdminPage() {
                       <td className={DATA_TABLE_TD_CLASS}>{r.vendor}</td>
                       <td className={DATA_TABLE_TD_CLASS}>
                         {r.model}
-                        <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                        <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                           {r.key}@{r.version}
                         </div>
                       </td>
                       <td className={DATA_TABLE_TD_CLASS}>{r.driver}</td>
                       <td className={DATA_TABLE_TD_CLASS}>
-                        <span className="inline-flex rounded-md bg-slate-500/10 px-2 py-0.5 text-[12px] text-slate-700">
+                        <span className="inline-flex rounded-md bg-slate-500/10 px-2 py-0.5 text-xs text-slate-700">
                           {r.status}
                         </span>
                       </td>
@@ -289,9 +289,9 @@ export default function LisProfileTemplatesAdminPage() {
                     <tr key={s.id} className={DATA_TABLE_TR_CLASS}>
                       <td className={DATA_TABLE_TD_CLASS}>
                         {s.draft.templateKey || s.draft.driver || s.id.slice(0, 8)}
-                        <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{s.createdAt}</div>
+                        <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{s.createdAt}</div>
                         {s.note ? (
-                          <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{s.note}</div>
+                          <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{s.note}</div>
                         ) : null}
                       </td>
                       <td className={DATA_TABLE_TD_CLASS}>{s.draft.driver ?? "—"}</td>

@@ -406,7 +406,7 @@ export default function FrontCashPendingPage() {
         {receipt ? (
           <div className="space-y-3 font-mono text-sm">
             <div className="space-y-1 border-b border-dashed border-[#D5DADF] pb-3 text-center text-xs text-[#7F8C8D]">
-              <p className="text-[13px] font-semibold text-[#2C3E50]">
+              <p className="text-[0.8125rem] font-semibold text-[#2C3E50]">
                 {receipt.payerLabel?.trim() || receipt.sourceSystem}
               </p>
               <p>

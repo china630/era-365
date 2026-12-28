@@ -403,14 +403,14 @@ export default function ReceptionNurseSheetsPage() {
         table={
           <>
             {unassignedCount > 0 ? (
-              <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`px-3 py-2 text-xs ${TEXT_MUTED_CLASS}`}>
                 {t("unassignedHint", { count: unassignedCount })}
               </p>
             ) : null}
             {loading ? (
-              <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("loading")}</p>
+              <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("loading")}</p>
             ) : filtered.length === 0 ? (
-              <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
+              <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
             ) : (
               <table className={DATA_TABLE_CLASS}>
                 <thead>
@@ -546,9 +546,9 @@ export default function ReceptionNurseSheetsPage() {
         }
       >
         {sessionsLoading ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("loading")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("loading")}</p>
         ) : sessions.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("sessionsEmpty")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("sessionsEmpty")}</p>
         ) : (
           <table className={DATA_TABLE_CLASS}>
             <thead>
@@ -569,7 +569,7 @@ export default function ReceptionNurseSheetsPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{row.procedureName}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
                     <span
-                      className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${STATUS_CHIP[row.status] ?? "bg-slate-500/10 text-slate-700"}`}
+                      className={`inline-flex rounded-md px-2 py-0.5 text-xs ${STATUS_CHIP[row.status] ?? "bg-slate-500/10 text-slate-700"}`}
                     >
                       {procedureStatusLabel(t, row.status)}
                     </span>

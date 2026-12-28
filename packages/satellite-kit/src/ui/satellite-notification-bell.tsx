@@ -130,7 +130,7 @@ export function SatelliteNotificationBell({
       >
         <Bell className="h-4 w-4" aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E74C3C] px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E74C3C] px-1 text-[0.625rem] font-bold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
@@ -145,11 +145,11 @@ export function SatelliteNotificationBell({
           />
           <div className="absolute right-0 top-full z-[80] mt-2 w-[min(320px,calc(100vw-2rem))] rounded-xl border border-[#D5DADF] bg-white shadow-lg">
             <div className="flex items-center justify-between border-b border-[#D5DADF] px-3 py-2">
-              <span className="text-[13px] font-semibold text-[#34495E]">{labels.title}</span>
+              <span className="text-[0.8125rem] font-semibold text-[#34495E]">{labels.title}</span>
               {unread > 0 ? (
                 <button
                   type="button"
-                  className="text-[12px] font-medium text-[#2980B9] hover:underline"
+                  className="text-xs font-medium text-[#2980B9] hover:underline"
                   onClick={() => void markAllRead()}
                 >
                   {labels.markAll}
@@ -158,15 +158,15 @@ export function SatelliteNotificationBell({
             </div>
             <ul className="max-h-72 overflow-y-auto p-2">
               {loading ? (
-                <li className="px-2 py-4 text-center text-[12px] text-[#7F8C8D]">…</li>
+                <li className="px-2 py-4 text-center text-xs text-[#7F8C8D]">…</li>
               ) : items.length === 0 ? (
-                <li className="px-2 py-4 text-center text-[12px] text-[#7F8C8D]">{labels.empty}</li>
+                <li className="px-2 py-4 text-center text-xs text-[#7F8C8D]">{labels.empty}</li>
               ) : (
                 items.map((n) => (
                   <li key={n.id}>
                     <button
                       type="button"
-                      className={`mb-1 w-full rounded-lg border border-[#D5DADF] px-2 py-2 text-left text-[12px] hover:bg-[#F8F9FA] ${n.isRead ? "opacity-70" : ""}`}
+                      className={`mb-1 w-full rounded-lg border border-[#D5DADF] px-2 py-2 text-left text-xs hover:bg-[#F8F9FA] ${n.isRead ? "opacity-70" : ""}`}
                       onClick={() => {
                         if (!n.isRead) void markRead(n.id);
                         if (n.link) window.location.href = n.link;

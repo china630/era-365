@@ -84,7 +84,7 @@ export default async function PrintExtraTicketPage({ params, searchParams }: Pro
             <div className="mt-8 border-t border-black pt-6 print:break-before-page print:mt-0 print:border-0 print:pt-0" />
           ) : null}
           <p className="mb-2 text-xs font-semibold uppercase">{printLabel(lang, copyKey)}</p>
-          <table className="w-full border-collapse text-[10px]">
+          <table className="w-full border-collapse text-[0.625rem]">
             <thead>
               <tr className="border-b border-black">
                 <th className="p-1 text-left">{printLabel(lang, "no")}</th>
@@ -108,10 +108,10 @@ export default async function PrintExtraTicketPage({ params, searchParams }: Pro
               </tr>
             </tbody>
           </table>
-          <div className="mt-4 min-h-[18mm] w-full border border-black p-1 text-[10px]">
+          <div className="mt-4 min-h-[18mm] w-full border border-black p-1 text-[0.625rem]">
             {printLabel(lang, "signature")}
           </div>
-          <p className="mt-2 break-all text-[9px]">{ticketId}</p>
+          <p className="mt-2 break-all text-[0.5625rem]">{ticketId}</p>
         </Fragment>
       ))}
     </PrintShell>

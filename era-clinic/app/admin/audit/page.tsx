@@ -188,13 +188,13 @@ export default function ClinicAuditPage() {
                   <td className={DATA_TABLE_TD_CLASS}>
                     <button
                       type="button"
-                      className="text-[12px] text-[#2980B9] hover:underline"
+                      className="text-xs text-[#2980B9] hover:underline"
                       onClick={() => setExpandedId(expandedId === r.id ? null : r.id)}
                     >
                       {expandedId === r.id ? t("hideChanges") : t("showChanges")}
                     </button>
                     {expandedId === r.id && (
-                      <pre className="mt-1 max-h-32 overflow-auto rounded bg-[#F8F9FA] p-2 text-[11px]">
+                      <pre className="mt-1 max-h-32 overflow-auto rounded bg-[#F8F9FA] p-2 text-[0.6875rem]">
                         {JSON.stringify(r.changes ?? {}, null, 2)}
                       </pre>
                     )}

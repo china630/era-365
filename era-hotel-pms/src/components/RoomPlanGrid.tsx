@@ -78,19 +78,20 @@ export type {
   RoomStatus,
 } from '@/components/room-plan/types';
 
-const ROOM_COL_W = 136;
-const DAY_MIN_W = 56;
-const ROW_H_BASE = 36;
-const DATE_HEADER_H = 44;
-const AVAIL_ROW_H = 28;
-const BAR_GUTTER = 2;
+/** Room plan layout in rem (16px design baseline); scales with desktop html root rem. */
+const ROOM_COL_W_REM = 8.5;
+const DAY_MIN_W_REM = 3.5;
+const ROW_H_BASE_REM = 2.25;
+const DATE_HEADER_H_REM = 2.75;
+const AVAIL_ROW_H_REM = 1.75;
+const BAR_GUTTER_REM = 0.125;
 
-function rowHeightForRoom(room: RoomPlanRoom, roomBars: RoomPlanReservationBar[]): number {
+function rowHeightRemForRoom(room: RoomPlanRoom, roomBars: RoomPlanReservationBar[]): number {
   const lanes = shareLaneCount(
     roomBars.map(toShareLaneInput),
     room.sharePool?.capacity ?? 2,
   );
-  return lanes * ROW_H_BASE;
+  return lanes * ROW_H_BASE_REM;
 }
 
 const BAR_LEGEND_STATES: PlanBarDayState[] = [
@@ -133,7 +134,7 @@ function OccupancySwatch({ kind }: { kind: PlanBarOccupancyKind }) {
   }
   return (
     <span
-      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] text-[10px] font-black leading-none text-white"
+      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] text-[0.625rem] font-black leading-none text-white"
       style={{ backgroundColor: mark }}
       aria-hidden
     >
@@ -178,11 +179,11 @@ function stickyAvailHeaderClass(extra = '') {
 
 function RoomLabelCell({
   room,
-  rowHeight,
+  rowHeightRem,
   highlighted,
 }: {
   room: RoomPlanRoom;
-  rowHeight: number;
+  rowHeightRem: number;
   highlighted?: boolean;
 }) {
   const numCls = rackNumberTextClass({
@@ -194,13 +195,13 @@ function RoomLabelCell({
       className={`${stickyRoomClass(
         highlighted ? 'bg-[#EBF5FB]' : 'bg-white',
       )} flex flex-col justify-center border-t border-[#D5DADF] px-2 py-1`}
-      style={{ minHeight: rowHeight }}
+      style={{ minHeight: `${rowHeightRem}rem` }}
     >
       <div className="flex items-center gap-1.5">
         <HkStatusBar status={room.hkCondition ?? room.status} />
-        <span className={`text-[13px] font-bold leading-tight ${numCls}`}>{room.roomNumber}</span>
+        <span className={`text-[0.8125rem] font-bold leading-tight ${numCls}`}>{room.roomNumber}</span>
       </div>
-      <span className="text-[10px] leading-tight text-[#7F8C8D]">
+      <span className="text-[0.625rem] leading-tight text-[#7F8C8D]">
         fl.{room.floor} · {room.roomType.code}
       </span>
     </div>
@@ -242,7 +243,7 @@ function TimelineCells({
     roomBars.map(toShareLaneInput),
     room.sharePool?.capacity ?? 2,
   );
-  const rowHeight = laneCount * ROW_H_BASE;
+  const rowHeightRem = laneCount * ROW_H_BASE_REM;
   const paintLanes = assignSharePaintLanes(
     roomBars.map(toShareLaneInput),
     room.sharePool?.capacity ?? 2,
@@ -253,7 +254,7 @@ function TimelineCells({
       className="relative border-t border-[#D5DADF]"
       style={{
         gridColumn: `2 / span ${days}`,
-        minHeight: rowHeight,
+        minHeight: `${rowHeightRem}rem`,
       }}
       onMouseMove={(e) => {
         const idx = dayIndexFromMouse(e, days);
@@ -264,7 +265,7 @@ function TimelineCells({
     >
       <div
         className="grid h-full w-full"
-        style={{ gridTemplateColumns: `repeat(${days}, minmax(${DAY_MIN_W}px, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${days}, minmax(${DAY_MIN_W_REM}rem, 1fr))` }}
       >
         {Array.from({ length: days }, (_, i) => (
           <div
@@ -284,7 +285,7 @@ function TimelineCells({
             <div
               key={`hair-${room.id}-${i}`}
               className="pointer-events-none absolute inset-x-0 z-[1] border-t border-[#D5DADF]"
-              style={{ top: (i + 1) * ROW_H_BASE }}
+              style={{ top: `${(i + 1) * ROW_H_BASE_REM}rem` }}
             />
           ))
         : null}
@@ -298,8 +299,8 @@ function TimelineCells({
         const bar = cell.reservation;
         const { leftPct, widthPct } = barLayoutOffset(days, cell);
         const shareLane = paintLanes.get(bar.id) ?? 0;
-        const laneHeight = ROW_H_BASE - BAR_GUTTER * 2;
-        const topOffset = shareLane * ROW_H_BASE + BAR_GUTTER;
+        const laneHeightRem = ROW_H_BASE_REM - BAR_GUTTER_REM * 2;
+        const topOffsetRem = shareLane * ROW_H_BASE_REM + BAR_GUTTER_REM;
         return (
           <div
             key={bar.barKey ?? bar.id}
@@ -307,8 +308,8 @@ function TimelineCells({
             style={{
               left: `${leftPct}%`,
               width: `${widthPct}%`,
-              top: topOffset,
-              height: laneHeight,
+              top: `${topOffsetRem}rem`,
+              height: `${laneHeightRem}rem`,
             }}
           >
             <RoomPlanBar
@@ -350,7 +351,12 @@ function TimelineCells({
       {preview && preview.roomId === room.id ? (
         <div
           className="pointer-events-none absolute z-[3] rounded-sm bg-[#2980B9]/30"
-          style={{ left: `${preview.leftPct}%`, width: `${preview.widthPct}%`, top: 4, height: 26 }}
+          style={{
+            left: `${preview.leftPct}%`,
+            width: `${preview.widthPct}%`,
+            top: '0.25rem',
+            height: '1.625rem',
+          }}
         />
       ) : null}
     </div>
@@ -389,12 +395,12 @@ function RoomRow({
   preview: { roomId: string; leftPct: number; widthPct: number } | null;
 }) {
   const roomBars = barsByRoom.get(room.id) ?? [];
-  const rowHeight = rowHeightForRoom(room, roomBars);
+  const rowHeightRem = rowHeightRemForRoom(room, roomBars);
   return (
     <>
       <RoomLabelCell
         room={room}
-        rowHeight={rowHeight}
+        rowHeightRem={rowHeightRem}
         highlighted={hoverRoomId === room.id}
       />
       <TimelineCells
@@ -602,8 +608,8 @@ const RoomPlanGrid = forwardRef<
         .filter((g) => g.roomCount > 0),
     [groups],
   );
-  const cols = `${ROOM_COL_W}px repeat(${days}, minmax(${DAY_MIN_W}px, 1fr))`;
-  const minTableW = ROOM_COL_W + days * DAY_MIN_W;
+  const cols = `${ROOM_COL_W_REM}rem repeat(${days}, minmax(${DAY_MIN_W_REM}rem, 1fr))`;
+  const minTableW = `calc(${ROOM_COL_W_REM}rem + ${days} * ${DAY_MIN_W_REM}rem)`;
 
   const barLegendItems = BAR_LEGEND_STATES.map((state) => ({
     id: state,
@@ -696,8 +702,8 @@ const RoomPlanGrid = forwardRef<
           }}
         >
           <div
-            className={`${stickyRoomClass('top-0 z-40 bg-[#F8FAFC]')} flex items-center border-b border-[#D5DADF] px-2 text-[13px] font-semibold text-[#34495E]`}
-            style={{ minHeight: DATE_HEADER_H }}
+            className={`${stickyRoomClass('top-0 z-40 bg-[#F8FAFC]')} flex items-center border-b border-[#D5DADF] px-2 text-[0.8125rem] font-semibold text-[#34495E]`}
+            style={{ minHeight: `${DATE_HEADER_H_REM}rem` }}
           >
             {t('roomColumn')}
           </div>
@@ -715,11 +721,11 @@ const RoomPlanGrid = forwardRef<
                       ? 'bg-[#FDECEC] text-[#C0392B]'
                       : 'bg-[#F8FAFC] text-[#34495E]',
               )} flex flex-col items-center justify-center px-1 py-0.5 text-center leading-tight`}
-              style={{ minHeight: DATE_HEADER_H }}
+              style={{ minHeight: `${DATE_HEADER_H_REM}rem` }}
             >
-              <span className="text-[16px] font-bold">{day}</span>
+              <span className="text-base font-bold">{day}</span>
               <span
-                className={`text-[10px] font-medium ${
+                className={`text-[0.625rem] font-medium ${
                   isWeekendKey(d) && hover?.dayIndex !== i ? 'text-[#C0392B]' : 'text-[#7F8C8D]'
                 }`}
               >
@@ -730,16 +736,16 @@ const RoomPlanGrid = forwardRef<
           })}
 
           <div
-            className={`${stickyRoomClass('z-40 bg-[#EBF5FB]')} flex items-center border-b border-[#D5DADF] px-2 text-[11px] font-medium text-[#2980B9]`}
-            style={{ minHeight: AVAIL_ROW_H, top: DATE_HEADER_H }}
+            className={`${stickyRoomClass('z-40 bg-[#EBF5FB]')} flex items-center border-b border-[#D5DADF] px-2 text-[0.6875rem] font-medium text-[#2980B9]`}
+            style={{ minHeight: `${AVAIL_ROW_H_REM}rem`, top: `${DATE_HEADER_H_REM}rem` }}
           >
             {t('availability')}
           </div>
           {dateHeaders.map((d) => (
             <div
               key={`avail-${d}`}
-              className={`${stickyAvailHeaderClass('bg-[#EBF5FB]')} flex items-center justify-center py-1 text-center text-[11px] font-semibold text-[#2980B9]`}
-              style={{ minHeight: AVAIL_ROW_H, top: DATE_HEADER_H }}
+              className={`${stickyAvailHeaderClass('bg-[#EBF5FB]')} flex items-center justify-center py-1 text-center text-[0.6875rem] font-semibold text-[#2980B9]`}
+              style={{ minHeight: `${AVAIL_ROW_H_REM}rem`, top: `${DATE_HEADER_H_REM}rem` }}
             >
               {availabilityByDay?.[d] ?? '—'}
             </div>
@@ -749,22 +755,22 @@ const RoomPlanGrid = forwardRef<
             ? visibleGroups.map((g) => (
                 <div key={g.key} className="contents">
                   <div
-                    className={`${stickyRoomClass('bg-[#2980B9]/10')} border-t border-[#2980B9]/30 px-2 py-1.5 text-[12px] font-semibold text-[#2980B9]`}
-                    style={{ gridColumn: '1 / -1', minHeight: ROW_H_BASE }}
+                    className={`${stickyRoomClass('bg-[#2980B9]/10')} border-t border-[#2980B9]/30 px-2 py-1.5 text-xs font-semibold text-[#2980B9]`}
+                    style={{ gridColumn: '1 / -1', minHeight: `${ROW_H_BASE_REM}rem` }}
                   >
                     {g.label} ({g.roomCount})
                   </div>
                   <div
-                    className={`${stickyRoomClass('bg-[#F8FAFC]')} flex items-center border-t border-[#D5DADF] px-2 text-[10px] text-[#7F8C8D]`}
-                    style={{ minHeight: ROW_H_BASE }}
+                    className={`${stickyRoomClass('bg-[#F8FAFC]')} flex items-center border-t border-[#D5DADF] px-2 text-[0.625rem] text-[#7F8C8D]`}
+                    style={{ minHeight: `${ROW_H_BASE_REM}rem` }}
                   >
                     {t('availability')}
                   </div>
                   {dateHeaders.map((d) => (
                     <div
                       key={`${g.key}-avail-${d}`}
-                      className="flex items-center justify-center border-t border-r border-[#D5DADF]/50 bg-[#F8FAFC] text-[10px] font-medium text-[#7F8C8D]"
-                      style={{ minHeight: ROW_H_BASE }}
+                      className="flex items-center justify-center border-t border-r border-[#D5DADF]/50 bg-[#F8FAFC] text-[0.625rem] font-medium text-[#7F8C8D]"
+                      style={{ minHeight: `${ROW_H_BASE_REM}rem` }}
                     >
                       {g.availabilityByDay[d] ?? '—'}
                     </div>
@@ -778,7 +784,7 @@ const RoomPlanGrid = forwardRef<
       {hover && dateHeaders[hover.dayIndex]
         ? createPortal(
             <div
-              className="pointer-events-none fixed z-[190] rounded-md bg-[#2C3E50] px-2 py-1 text-[11px] font-semibold text-white shadow-md"
+              className="pointer-events-none fixed z-[190] rounded-md bg-[#2C3E50] px-2 py-1 text-[0.6875rem] font-semibold text-white shadow-md"
               style={{
                 left: Math.min(hover.clientX + 12, window.innerWidth - 140),
                 top: hover.clientY + 14,

@@ -121,7 +121,7 @@ export default function TourPrintPage() {
             <div>
               {letterName ? <p className="m-0 text-base font-semibold">{letterName}</p> : null}
               {contacts.map((line) => (
-                <p key={line} className="m-0 text-[12px] text-[#34495E]">
+                <p key={line} className="m-0 text-xs text-[#34495E]">
                   {line}
                 </p>
               ))}
@@ -148,10 +148,10 @@ export default function TourPrintPage() {
             : ''}
         </p>
         {!dep.vehicle ? (
-          <p className="text-[12px] text-[#9A7D0A] print:text-black">{t('vehicleMissingHint')}</p>
+          <p className="text-xs text-[#9A7D0A] print:text-black">{t('vehicleMissingHint')}</p>
         ) : null}
 
-        <table className="mt-4 w-full border-collapse text-[13px]">
+        <table className="mt-4 w-full border-collapse text-[0.8125rem]">
           <thead>
             <tr>
               <th className="border p-1 text-left">{t('room')}</th>

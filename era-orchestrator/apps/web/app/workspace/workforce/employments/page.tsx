@@ -210,7 +210,7 @@ const AGE_BUCKETS = [
 ] as const;
 
 const FIELD_INPUT_CLASS =
-  "mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]";
+  "mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]";
 const ZONE_CLASS = "grid min-w-0 gap-3 rounded-lg border border-[#D5DADF] p-3";
 const ROW3_CLASS = "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3";
 const ROW2_CLASS = "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2";
@@ -1850,10 +1850,10 @@ export default function WorkforceEmploymentsPage() {
         }}
         resetLabel={tCommon("filterReset")}
       >
-        <label className="text-[13px] font-medium text-[#34495E]">
+        <label className="text-[0.8125rem] font-medium text-[#34495E]">
           {t("filterSearch")}
           <input
-            className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+            className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder={t("filterSearchPlaceholder")}
@@ -2006,7 +2006,7 @@ export default function WorkforceEmploymentsPage() {
                         {(draftOrdersByEmployment[r.id]?.length ?? 0) > 0 ? (
                           <Link
                             href={`/workspace/workforce/personnel-orders?employmentId=${r.id}`}
-                            className="text-[11px] text-[#2980B9] hover:underline"
+                            className="text-[0.6875rem] text-[#2980B9] hover:underline"
                           >
                             {t("draftOrderBanner", {
                               count: draftOrdersByEmployment[r.id]!.length,
@@ -2075,7 +2075,7 @@ export default function WorkforceEmploymentsPage() {
                             <div className="absolute right-0 z-10 mt-1 min-w-[11rem] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-md">
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || !canLoginAccess}
                                 title={loginAccessTitle}
                                 onClick={() => {
@@ -2101,7 +2101,7 @@ export default function WorkforceEmploymentsPage() {
                               </button>
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || !canReprovision}
                                 title={reprovisionTitle}
                                 onClick={() => void reprovisionEmployment(r)}
@@ -2174,7 +2174,7 @@ export default function WorkforceEmploymentsPage() {
               {t("zoneIdentity")}
             </legend>
             <div className="flex min-w-0 items-end gap-2">
-              <label className="block min-w-0 flex-1 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 flex-1 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("resolveFin")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2199,7 +2199,7 @@ export default function WorkforceEmploymentsPage() {
               <p className="font-mono text-xs text-[#7F8C8D]">{hireFinMasked}</p>
             ) : null}
             <div className={ROW3_CLASS}>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldFirstName")}
                 {REQ_STAR}
                 <input
@@ -2209,7 +2209,7 @@ export default function WorkforceEmploymentsPage() {
                   required
                 />
               </label>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldMiddleName")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2217,7 +2217,7 @@ export default function WorkforceEmploymentsPage() {
                   onChange={(e) => setResolveMiddleName(e.target.value)}
                 />
               </label>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldLastName")}
                 {REQ_STAR}
                 <input
@@ -2265,7 +2265,7 @@ export default function WorkforceEmploymentsPage() {
             <legend className="px-1 text-xs font-semibold text-[#34495E]">
               {t("zoneContacts")}
             </legend>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldPhone")}
               {REQ_STAR}
               <input
@@ -2276,7 +2276,7 @@ export default function WorkforceEmploymentsPage() {
                 required
               />
             </label>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldAddress")}
               <input
                 className={FIELD_INPUT_CLASS}
@@ -2284,7 +2284,7 @@ export default function WorkforceEmploymentsPage() {
                 onChange={(e) => setHireAddress(e.target.value)}
               />
             </label>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldEmail")}
               <input
                 className={FIELD_INPUT_CLASS}
@@ -2381,7 +2381,7 @@ export default function WorkforceEmploymentsPage() {
             <legend className="px-1 text-xs font-semibold text-[#34495E]">
               {t("zoneAccess")}
             </legend>
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 type="checkbox"
                 checked={hireGrantAccess}
@@ -2400,7 +2400,7 @@ export default function WorkforceEmploymentsPage() {
             {hireGrantAccess ? (
               <>
                 <div className={ROW2_CLASS}>
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("fieldStaffLogin")}
                     <input
                       className={`${FIELD_INPUT_CLASS} font-mono`}
@@ -2412,7 +2412,7 @@ export default function WorkforceEmploymentsPage() {
                       placeholder={t("fieldStaffLoginAutoPlaceholder")}
                     />
                   </label>
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("fieldStaffPin")}
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <input
@@ -2432,11 +2432,11 @@ export default function WorkforceEmploymentsPage() {
                         {t("staffPinGenerate")}
                       </button>
                     </div>
-                    <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
+                    <p className="mt-1 text-xs text-[#7F8C8D]">{t("staffPinHint")}</p>
                   </label>
                 </div>
                 <div>
-                  <p className="mb-2 text-[13px] font-medium text-[#34495E]">
+                  <p className="mb-2 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("satelliteAccess")}
                   </p>
                   <div className="flex flex-wrap gap-4">
@@ -2618,7 +2618,7 @@ export default function WorkforceEmploymentsPage() {
             <legend className="px-1 text-xs font-semibold text-[#34495E]">
               {t("zoneIdentity")}
             </legend>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("resolveFin")}
               <input
                 className={`${FIELD_INPUT_CLASS} font-mono`}
@@ -2627,7 +2627,7 @@ export default function WorkforceEmploymentsPage() {
               />
             </label>
             <div className={ROW3_CLASS}>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldFirstName")}
                 {REQ_STAR}
                 <input
@@ -2637,7 +2637,7 @@ export default function WorkforceEmploymentsPage() {
                   required
                 />
               </label>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldMiddleName")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2645,7 +2645,7 @@ export default function WorkforceEmploymentsPage() {
                   onChange={(e) => setCardMiddleName(e.target.value)}
                 />
               </label>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("fieldLastName")}
                 {REQ_STAR}
                 <input
@@ -2704,7 +2704,7 @@ export default function WorkforceEmploymentsPage() {
                   ["issuedBy", "docIssuedBy"],
                 ] as const
               ).map(([field, label]) => (
-                <label key={field} className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                <label key={field} className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                   {t(label)}
                   <input
                     className={FIELD_INPUT_CLASS}
@@ -2732,7 +2732,7 @@ export default function WorkforceEmploymentsPage() {
             </div>
             <p className="text-sm font-medium text-[#34495E]">{t("passportTitle")}</p>
             <div className={ROW3_CLASS}>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("docCountry")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2752,7 +2752,7 @@ export default function WorkforceEmploymentsPage() {
                   ["number", "docNumber"],
                 ] as const
               ).map(([field, label]) => (
-                <label key={field} className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                <label key={field} className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                   {t(label)}
                   <input
                     className={FIELD_INPUT_CLASS}
@@ -2764,7 +2764,7 @@ export default function WorkforceEmploymentsPage() {
                 </label>
               ))}
             </div>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("docIssuedBy")}
               <input
                 className={FIELD_INPUT_CLASS}
@@ -2796,7 +2796,7 @@ export default function WorkforceEmploymentsPage() {
             <legend className="px-1 text-xs font-semibold text-[#34495E]">
               {t("zoneContacts")}
             </legend>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldPhone")}
               {REQ_STAR}
               <input
@@ -2807,7 +2807,7 @@ export default function WorkforceEmploymentsPage() {
                 required={!cardPhoneMasked}
               />
             </label>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldAddress")}
               <input
                 className={FIELD_INPUT_CLASS}
@@ -2815,7 +2815,7 @@ export default function WorkforceEmploymentsPage() {
                 onChange={(e) => setCardAddress(e.target.value)}
               />
             </label>
-            <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+            <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldEmail")}
               <input
                 className={FIELD_INPUT_CLASS}
@@ -2827,7 +2827,7 @@ export default function WorkforceEmploymentsPage() {
             </label>
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
-                <p className="text-[13px] font-medium text-[#34495E]">{t("kinTitle")}</p>
+                <p className="text-[0.8125rem] font-medium text-[#34495E]">{t("kinTitle")}</p>
                 <button
                   type="button"
                   className={SECONDARY_BUTTON_CLASS}
@@ -2862,7 +2862,7 @@ export default function WorkforceEmploymentsPage() {
                       { value: "OTHER", label: t("kinshipOther") },
                     ]}
                   />
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("kinName")}
                     <input
                       className={FIELD_INPUT_CLASS}
@@ -2876,7 +2876,7 @@ export default function WorkforceEmploymentsPage() {
                       }
                     />
                   </label>
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("kinPhone")}
                     <input
                       className={FIELD_INPUT_CLASS}
@@ -2951,7 +2951,7 @@ export default function WorkforceEmploymentsPage() {
                 emptyLabel={t("selectPosition")}
                 disabled={actionEmp?.status !== "ACTIVE"}
               />
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("hireDate")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2972,7 +2972,7 @@ export default function WorkforceEmploymentsPage() {
                 placeholder={t("openEnded")}
                 fluid
               />
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("grossSalary")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -2981,7 +2981,7 @@ export default function WorkforceEmploymentsPage() {
                   readOnly
                 />
               </label>
-              <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+              <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                 {t("netPayslip")}
                 <input
                   className={FIELD_INPUT_CLASS}
@@ -3067,7 +3067,7 @@ export default function WorkforceEmploymentsPage() {
             <legend className="px-1 text-xs font-semibold text-[#34495E]">
               {t("chipAccess")}
             </legend>
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 type="checkbox"
                 checked={cardGrantAccess}
@@ -3085,7 +3085,7 @@ export default function WorkforceEmploymentsPage() {
             {cardGrantAccess && actionEmp?.status === "ACTIVE" ? (
               <>
                 <div className={ROW2_CLASS}>
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("fieldStaffLogin")}
                     <input
                       className={`${FIELD_INPUT_CLASS} font-mono`}
@@ -3096,7 +3096,7 @@ export default function WorkforceEmploymentsPage() {
                       }}
                     />
                   </label>
-                  <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
+                  <label className="block min-w-0 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("fieldStaffPin")}
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <input
@@ -3118,11 +3118,11 @@ export default function WorkforceEmploymentsPage() {
                         {t("staffPinGenerate")}
                       </button>
                     </div>
-                    <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
+                    <p className="mt-1 text-xs text-[#7F8C8D]">{t("staffPinHint")}</p>
                   </label>
                 </div>
                 <div>
-                  <p className="mb-2 text-[13px] font-medium text-[#34495E]">
+                  <p className="mb-2 text-[0.8125rem] font-medium text-[#34495E]">
                     {t("satelliteAccess")}
                   </p>
                   <div className="flex flex-wrap gap-4">
@@ -3164,7 +3164,7 @@ export default function WorkforceEmploymentsPage() {
               </>
             ) : null}
             {(subscriptionSnapshot?.activeModules ?? []).includes("finance_core") ? (
-              <label className="mt-2 flex items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="mt-2 flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   type="checkbox"
                   checked={cardFinance}
@@ -3189,7 +3189,7 @@ export default function WorkforceEmploymentsPage() {
                 {cardOrders.map((o) => (
                   <li
                     key={o.id}
-                    className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                    className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem]"
                   >
                     <span>
                       <span className="font-mono">{o.orderNumber}</span>
@@ -3524,11 +3524,11 @@ export default function WorkforceEmploymentsPage() {
         }
       >
         {orderBridge ? (
-          <div className="grid gap-3 text-[13px] text-[#34495E]">
+          <div className="grid gap-3 text-[0.8125rem] text-[#34495E]">
             {orderBridge.id ? (
               <>
                 <p>
-                  <span className="font-mono text-[15px]">{orderBridge.orderNumber}</span>
+                  <span className="font-mono text-[0.9375rem]">{orderBridge.orderNumber}</span>
                   {" · "}
                   {tOrders(`type.${orderBridge.type}` as "type.HIRE")}
                   {" · "}
@@ -3602,10 +3602,10 @@ export default function WorkforceEmploymentsPage() {
           <form
             id="workforce-login-form"
             onSubmit={(e) => void saveLoginAccess(e)}
-            className="space-y-4 text-[13px] text-[#34495E]"
+            className="space-y-4 text-[0.8125rem] text-[#34495E]"
           >
             <fieldset className="rounded-lg border border-[#D5DADF] p-3">
-              <legend className="px-1 text-[11px] font-medium uppercase tracking-wide text-[#7F8C8D]">
+              <legend className="px-1 text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
                 {t("satellitesAccess")}
               </legend>
               <p className="mb-2 text-xs text-[#7F8C8D]">{t("satelliteAccessEditHint")}</p>
@@ -3648,7 +3648,7 @@ export default function WorkforceEmploymentsPage() {
                         ) : null}
                         {binding?.provisionState === "FAILED" ? (
                           <span
-                            className="text-[12px] text-[#C0392B]"
+                            className="text-xs text-[#C0392B]"
                             title={binding.lastProvisionError ?? undefined}
                           >
                             {t("provisionFailedBadge")}
@@ -3660,7 +3660,7 @@ export default function WorkforceEmploymentsPage() {
                           href={href}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[12px] text-[#2980B9] hover:underline"
+                          className="text-xs text-[#2980B9] hover:underline"
                         >
                           {t("openSatelliteLogin")}
                         </a>
@@ -3671,12 +3671,12 @@ export default function WorkforceEmploymentsPage() {
               </div>
             </fieldset>
             <div>
-              <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[#7F8C8D]">
+              <label className="mb-1 block text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
                 {t("loginLabel")}
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  className="min-w-[12rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[14px] text-[#2C3E50]"
+                  className="min-w-[12rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-sm text-[#2C3E50]"
                   value={loginEditLogin}
                   onChange={(e) => setLoginEditLogin(e.target.value)}
                   required={loginEditSatelliteKeys.length > 0}
@@ -3696,15 +3696,15 @@ export default function WorkforceEmploymentsPage() {
                   {loginCopied ? t("loginCopied") : t("copyLogin")}
                 </button>
               </div>
-              <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("fieldStaffLoginHint")}</p>
+              <p className="mt-1 text-xs text-[#7F8C8D]">{t("fieldStaffLoginHint")}</p>
             </div>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[#7F8C8D]">
+              <span className="mb-1 block text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
                 {t("fieldStaffPin")}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  className="block w-full max-w-[10rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[14px]"
+                  className="block w-full max-w-[10rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-sm"
                   value={loginEditPin}
                   onChange={(e) => setLoginEditPin(e.target.value)}
                   placeholder={
@@ -3730,16 +3730,16 @@ export default function WorkforceEmploymentsPage() {
                 </button>
               </div>
               {loginEditSatelliteKeys.length > 0 ? (
-                <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
+                <p className="mt-1 text-xs text-[#7F8C8D]">{t("staffPinHint")}</p>
               ) : null}
             </label>
             {workspaceOrgNo ? (
               <div>
-                <div className="mb-1 text-[11px] font-medium uppercase tracking-wide text-[#7F8C8D]">
+                <div className="mb-1 text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
                   {t("organizationIdLabel")}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="break-all rounded bg-[#F4F6F7] px-2 py-1 font-mono text-[12px] text-[#2C3E50]">
+                  <code className="break-all rounded bg-[#F4F6F7] px-2 py-1 font-mono text-xs text-[#2C3E50]">
                     {workspaceOrgNo}
                   </code>
                   <button
@@ -3755,12 +3755,12 @@ export default function WorkforceEmploymentsPage() {
                     {orgCopied ? t("loginCopied") : t("copyOrganizationId")}
                   </button>
                 </div>
-                <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("organizationIdSharedHint")}</p>
+                <p className="mt-1 text-xs text-[#7F8C8D]">{t("organizationIdSharedHint")}</p>
               </div>
             ) : null}
-            <p className="text-[12px] text-[#7F8C8D]">{t("syncEventualHint")}</p>
+            <p className="text-xs text-[#7F8C8D]">{t("syncEventualHint")}</p>
             {loginModalError ? (
-              <p className="text-[13px] text-[#C0392B]">{loginModalError}</p>
+              <p className="text-[0.8125rem] text-[#C0392B]">{loginModalError}</p>
             ) : null}
           </form>
         ) : null}

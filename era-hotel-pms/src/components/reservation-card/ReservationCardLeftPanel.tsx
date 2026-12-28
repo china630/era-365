@@ -130,7 +130,7 @@ function RoomMoves({
   const segments = (slices ?? []).length > 1 ? (slices ?? []) : [];
   if (rows.length === 0 && segments.length === 0) return null;
   return (
-    <details className={`text-[12px] ${TEXT_MUTED_CLASS}`} data-testid="room-moves">
+    <details className={`text-xs ${TEXT_MUTED_CLASS}`} data-testid="room-moves">
       <summary className="cursor-pointer font-semibold">{t('roomMoves')}</summary>
       {rows.length > 0 ? (
         <ul className="m-0 mt-1 list-none p-0">
@@ -531,7 +531,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
   const hkBadge = (roomHkCondition || roomStatus || '').toUpperCase() || null;
 
   return (
-    <aside className="min-h-0 space-y-3 overflow-y-auto border-r border-[#D5DADF] pr-3 text-[13px]">
+    <aside className="min-h-0 space-y-3 overflow-y-auto border-r border-[#D5DADF] pr-3 text-[0.8125rem]">
       <CommercialPartyStrip
         sourceId={props.sourceId}
         agencyId={props.agencyId}
@@ -664,7 +664,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
           </FieldRow>
           {props.doorPhysicalMismatch ? (
             <p
-              className="m-0 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] text-rose-950"
+              className="m-0 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[0.6875rem] text-rose-950"
               data-testid="door-physical-mismatch"
             >
               {t('doorPhysicalMismatch', {
@@ -674,7 +674,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
           ) : null}
           {isCreate && sellable ? (
             <div
-              className={`rounded-md border px-3 py-2 text-[12px] ${
+              className={`rounded-md border px-3 py-2 text-xs ${
                 sellable.available < 1
                   ? 'border-rose-200 bg-rose-50 text-rose-900'
                   : 'border-sky-200 bg-sky-50 text-sky-900'
@@ -772,7 +772,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
                     </Link>
                   ) : (
                     <span
-                      className={`${SECONDARY_BUTTON_CLASS} min-w-[4.75rem] justify-center text-[11px] opacity-40`}
+                      className={`${SECONDARY_BUTTON_CLASS} min-w-[4.75rem] justify-center text-[0.6875rem] opacity-40`}
                       aria-hidden
                       data-testid="reservation-hk-badge-placeholder"
                     >
@@ -786,7 +786,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
           {showAssignment ? (
             <>
               <FieldRow cols={2} className="items-end">
-                <label className="flex items-center gap-2 text-[12px] text-[#34495E]">
+                <label className="flex items-center gap-2 text-xs text-[#34495E]">
                   <input
                     type="checkbox"
                     className={MODAL_CHECKBOX_CLASS}
@@ -815,7 +815,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
                 ) : null}
               </FieldRow>
               {props.shareEligible && props.shareNeighborHint ? (
-                <p className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{props.shareNeighborHint}</p>
+                <p className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{props.shareNeighborHint}</p>
               ) : null}
               {props.shareEligible && !isCreate && onBreakShare ? (
                 <button
@@ -830,7 +830,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
             </>
           ) : props.roomId && !showRoomSelect ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <span className={`text-xs ${TEXT_MUTED_CLASS}`}>
                 {t('roomNo')}:{' '}
                 <strong>
                   {rooms.find((r) => r.id === props.roomId)?.roomNumber ?? props.roomId}
@@ -847,7 +847,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
             </div>
           ) : null}
           {props.onSplitStay && !props.isCreate ? (
-            <label className="flex items-center gap-2 text-[12px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-xs text-[#34495E]">
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}
@@ -998,7 +998,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
             disabled={disabled}
           />
           {props.canOverrideRestrictions ? (
-            <label className="flex items-start gap-2 text-[13px] text-[#34495E]" title={t('restrictionOverrideHint')}>
+            <label className="flex items-start gap-2 text-[0.8125rem] text-[#34495E]" title={t('restrictionOverrideHint')}>
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}
@@ -1023,7 +1023,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
           {selectedRatePlan?.roomTypeId &&
           props.roomTypeId &&
           selectedRatePlan.roomTypeId !== props.roomTypeId ? (
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-2 py-2 text-[12px] text-amber-950">
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-2 py-2 text-xs text-amber-950">
               <p className="m-0">{t('packageRoomGap')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
@@ -1088,7 +1088,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
             disabled={disabled}
           />
           {props.billingRoutingSummary ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className={TEXT_MUTED_CLASS} data-testid="billing-routing-summary">
                 {t('billingRouting')}: <strong className="text-[#34495E]">{props.billingRoutingSummary}</strong>
               </span>

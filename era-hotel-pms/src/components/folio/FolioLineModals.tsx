@@ -65,7 +65,7 @@ export function FolioVoidModal({
         />
       }
     >
-      <p className="m-0 mb-2 text-[13px] text-[#34495E]">{t('voidConfirm')}</p>
+      <p className="m-0 mb-2 text-[0.8125rem] text-[#34495E]">{t('voidConfirm')}</p>
       <FieldTextarea label={t('refundReason')} value={reason} onChange={(e) => setReason(e.target.value)} />
     </EraModal>
   );
@@ -128,7 +128,7 @@ export function FolioDeletePaymentModal({
         />
       }
     >
-      <p className="m-0 mb-2 text-[13px] text-[#34495E]">{t('deletePaymentHint')}</p>
+      <p className="m-0 mb-2 text-[0.8125rem] text-[#34495E]">{t('deletePaymentHint')}</p>
       <FieldTextarea label={t('refundReason')} value={reason} onChange={(e) => setReason(e.target.value)} />
     </EraModal>
   );
@@ -252,7 +252,7 @@ export function FolioPayLineModal({
             emptyLabel={null}
           />
         ) : (
-          <p className="m-0 text-[12px] text-amber-800">{t('noBankTerminal')}</p>
+          <p className="m-0 text-xs text-amber-800">{t('noBankTerminal')}</p>
         )
       ) : null}
     </EraModal>
@@ -328,7 +328,7 @@ export function FolioRefundModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#7F8C8D]">
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
           {t('refundModalHint', { max: payment?.max.toFixed(2) ?? '0' })}
         </p>
         <CatalogField
@@ -402,7 +402,7 @@ export function FolioCloseModal({
         />
       }
     >
-      <p className="m-0 text-[13px] text-[#34495E]">{t('closeFolioConfirm')}</p>
+      <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('closeFolioConfirm')}</p>
     </EraModal>
   );
 }
@@ -593,10 +593,10 @@ export function FolioTransferModal({
           emptyLabel={null}
         />
         {scope === 'WITHIN' && !hasAgency && !hasCompany ? (
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('transferNoPayerOnStay')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('transferNoPayerOnStay')}</p>
         ) : null}
         {scope === 'WITHIN' && (hasAgency || hasCompany) ? (
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('transferPayerHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('transferPayerHint')}</p>
         ) : null}
         {scope === 'OTHER' ? (
           <CatalogField
@@ -634,7 +634,7 @@ export function FolioTransferModal({
           />
         ) : null}
         {scope === 'OTHER' && targetError ? (
-          <p className="m-0 text-[13px] text-[#C0392B]">{targetError}</p>
+          <p className="m-0 text-[0.8125rem] text-[#C0392B]">{targetError}</p>
         ) : null}
         <FieldTextarea
           label={t('transferNote')}
@@ -718,11 +718,11 @@ export function FolioMissedNightsModal({
       }
     >
       {loadError ? (
-        <p className="m-0 text-[13px] text-[#C0392B]">{tc('loadError')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#C0392B]">{tc('loadError')}</p>
       ) : nights.length === 0 ? (
-        <p className="m-0 text-[13px] text-[#34495E]">{t('missedNightsEmpty')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('missedNightsEmpty')}</p>
       ) : (
-        <div className="space-y-2 text-[13px] text-[#34495E]">
+        <div className="space-y-2 text-[0.8125rem] text-[#34495E]">
           {nights.map((night) => (
             <div key={night.date} className="flex justify-between gap-3">
               <span>{bakuDateDisplay(night.date)}</span>

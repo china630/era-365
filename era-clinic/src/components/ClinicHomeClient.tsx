@@ -89,14 +89,14 @@ function OwnerSignalStrip({ from, to }: { from: string; to: string }) {
 
   return (
     <div className="mt-4 border-t border-[#EBEDF0] pt-4">
-      <h3 className={`m-0 mb-2 text-[12px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+      <h3 className={`m-0 mb-2 text-xs font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
         {t("kpiStripSignalsTitle")}
       </h3>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {cells.map((cell) => {
           const body = (
             <>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-[0.6875rem] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
                 {cell.label}
               </p>
               <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">{cell.value}</p>
@@ -158,14 +158,14 @@ export function ClinicHomeClient({ showExecutive }: { showExecutive: boolean }) 
             placeholder={tc("datePlaceholder")}
             openCalendarLabel={tc("openCalendar")}
           />
-          <p className={`w-full text-[12px] ${TEXT_MUTED_CLASS}`}>{t("rangeLegend")}</p>
+          <p className={`w-full text-xs ${TEXT_MUTED_CLASS}`}>{t("rangeLegend")}</p>
         </div>
 
         {showExecutive ? (
           <div className={`${CARD_CONTAINER_CLASS} p-6`}>
             <div className="mb-4">
-              <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("kpiStripTitle")}</h2>
-              <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("kpiStripHint")}</p>
+              <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t("kpiStripTitle")}</h2>
+              <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{t("kpiStripHint")}</p>
             </div>
             <ExecutiveDashboard
               from={from}

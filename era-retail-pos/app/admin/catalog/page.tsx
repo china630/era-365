@@ -216,7 +216,7 @@ export default function RetailCatalogPage() {
           value={outletCode}
           onChange={(next) => setOutletCode(String(next ?? ""))}
         />
-        <p className="m-0 text-[12px] text-[#7F8C8D]">{t("outletContactsHint")}</p>
+        <p className="m-0 text-xs text-[#7F8C8D]">{t("outletContactsHint")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <CatalogField
             kind="FREE_TEXT"

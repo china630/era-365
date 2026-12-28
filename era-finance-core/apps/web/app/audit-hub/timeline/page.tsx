@@ -105,7 +105,7 @@ export default function AuditHubTimelinePage() {
       <p className="m-0 text-sm text-[#7F8C8D]">{t("auditHub.timelineHint")}</p>
       <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block text-[13px] font-semibold text-[#34495E]">
+          <label className="block text-[0.8125rem] font-semibold text-[#34495E]">
             {t("auditHub.entityTypePh")}
             <input
               className={`${INPUT_BORDERED_CLASS} mt-1 w-full`}
@@ -114,7 +114,7 @@ export default function AuditHubTimelinePage() {
               onChange={(e) => setEntityType(e.target.value)}
             />
           </label>
-          <label className="block text-[13px] font-semibold text-[#34495E]">
+          <label className="block text-[0.8125rem] font-semibold text-[#34495E]">
             {t("auditHub.entityIdPh")}
             <input
               className={`${INPUT_BORDERED_CLASS} mt-1 w-full`}
@@ -123,7 +123,7 @@ export default function AuditHubTimelinePage() {
               onChange={(e) => setEntityId(e.target.value)}
             />
           </label>
-          <label className="block text-[13px] font-semibold text-[#34495E]">
+          <label className="block text-[0.8125rem] font-semibold text-[#34495E]">
             {t("auditHub.timelineTakePh")}
             <input
               className={`${INPUT_BORDERED_CLASS} mt-1 w-full`}
@@ -179,9 +179,9 @@ export default function AuditHubTimelinePage() {
       ) : null}
 
       {items && items.length > 0 ? (
-        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[13px] text-[#34495E]">
+        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[0.8125rem] text-[#34495E]">
           <summary className="cursor-pointer font-medium text-[#2980B9]">{t("auditHub.showRawJson")}</summary>
-          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[11px] text-[#34495E]">
+          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[0.6875rem] text-[#34495E]">
             {JSON.stringify(items, null, 2)}
           </pre>
         </details>

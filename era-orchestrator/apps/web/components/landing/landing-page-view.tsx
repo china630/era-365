@@ -87,7 +87,7 @@ export function LandingPageView({
     <LandingPageShell>
       {main}
       <footer className="border-t border-[#D5DADF]/80 px-4 py-8">
-        <p className="text-center text-[12px] text-[#5A6A75]">
+        <p className="text-center text-xs text-[#5A6A75]">
           © {new Date().getFullYear()} {copy.footer}
         </p>
         <PublicLegalFooter

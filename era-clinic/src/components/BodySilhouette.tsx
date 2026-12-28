@@ -80,7 +80,7 @@ export function BodySilhouette({ blocked, onToggle }: Props) {
             }}
           >
             {active ? (
-              <span className="pointer-events-none absolute left-1/2 top-0.5 -translate-x-1/2 rounded bg-red-700/90 px-1 py-px text-[9px] font-medium leading-none text-white">
+              <span className="pointer-events-none absolute left-1/2 top-0.5 -translate-x-1/2 rounded bg-red-700/90 px-1 py-px text-[0.5625rem] font-medium leading-none text-white">
                 {label}
               </span>
             ) : null}

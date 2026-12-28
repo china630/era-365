@@ -136,7 +136,7 @@ export default function WebsiteBuilderPage() {
     return (
       <>
         <PageHeader title={t('title')} subtitle={t('subtitle')} />
-        <section className={`${CARD_CONTAINER_CLASS} max-w-xl space-y-3 p-4 text-[13px]`}>
+        <section className={`${CARD_CONTAINER_CLASS} max-w-xl space-y-3 p-4 text-[0.8125rem]`}>
           <p>{t('off')}</p>
           <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void enableModule()}>
             {t('enable')}
@@ -154,7 +154,7 @@ export default function WebsiteBuilderPage() {
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <section className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-4 p-4`}>
         <div className={FORM_STACK_CLASS}>
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-[0.8125rem]">
             <input
               type="checkbox"
               checked={config.enabled}
@@ -183,9 +183,9 @@ export default function WebsiteBuilderPage() {
           <Field label={t('email')} preset="shortText" value={config.theme.email} onChange={(e) => patch({ ...config, theme: { ...config.theme, email: e.target.value } })} />
           <Field label={t('address')} preset="longText" value={config.theme.address} onChange={(e) => patch({ ...config, theme: { ...config.theme, address: e.target.value } })} />
           <div className="space-y-1">
-            <p className="text-[13px] font-medium text-[#34495E]">{t('blocks')}</p>
+            <p className="text-[0.8125rem] font-medium text-[#34495E]">{t('blocks')}</p>
             {config.blocks.map((block) => (
-              <div key={block.id} className="flex items-center gap-2 text-[13px]">
+              <div key={block.id} className="flex items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   checked={block.enabled}

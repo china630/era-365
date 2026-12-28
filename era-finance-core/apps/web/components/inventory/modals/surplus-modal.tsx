@@ -97,7 +97,7 @@ export function SurplusModal({
       footer={<InventoryModalFooter onCancel={onClose} busy={busy} formId={FORM_ID} />}
     >
       <form id={FORM_ID} className="space-y-4" onSubmit={(e) => void onSubmit(e)}>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("inventory.transferFrom")}
           <select
             className={`mt-1 block w-full ${INPUT_BORDERED_CLASS}`}
@@ -112,7 +112,7 @@ export function SurplusModal({
             ))}
           </select>
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("inventory.transferPickProduct")}
           <select
             className={`mt-1 block w-full ${INPUT_BORDERED_CLASS}`}
@@ -127,7 +127,7 @@ export function SurplusModal({
             ))}
           </select>
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("inventory.adjustInvAccount")}
           <select
             className={`mt-1 block w-full ${INPUT_BORDERED_CLASS}`}
@@ -138,7 +138,7 @@ export function SurplusModal({
             <option value="204">{t("inventory.adjustInv204")}</option>
           </select>
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("invoiceNew.quantity")}
           <input
             type="number"
@@ -150,7 +150,7 @@ export function SurplusModal({
             required
           />
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("inventory.adjustUnitPrice")}
           <input
             type="number"

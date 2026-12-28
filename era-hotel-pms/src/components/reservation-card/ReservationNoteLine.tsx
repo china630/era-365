@@ -10,7 +10,7 @@ export type ReservationNoteItem = {
 /** Bold note title, then the text. Hidden when every note is empty. */
 export function ReservationNoteLine({
   notes,
-  className = 'm-0 rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-2.5 py-1 text-[12px] leading-5 text-[#34495E]',
+  className = 'm-0 rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-2.5 py-1 text-xs leading-5 text-[#34495E]',
 }: {
   notes: ReservationNoteItem[];
   className?: string;

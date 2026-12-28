@@ -26,7 +26,7 @@ export default async function PrintCheckupPage({ params, searchParams }: Props) 
       title={printLabel(lang, "checkupList")}
       autoPrint={sp.autoprint === "1"}
     >
-      <div className="mb-3 grid grid-cols-2 gap-2 text-[11px]">
+      <div className="mb-3 grid grid-cols-2 gap-2 text-[0.6875rem]">
         <div>
           <strong>{printLabel(lang, "height")}:</strong> __________
         </div>
@@ -34,11 +34,11 @@ export default async function PrintCheckupPage({ params, searchParams }: Props) 
           <strong>{printLabel(lang, "weight")}:</strong> __________
         </div>
       </div>
-      <p className="mb-3 text-[11px]">
+      <p className="mb-3 text-[0.6875rem]">
         <strong>{printLabel(lang, "workingHours")}:</strong> {printLabel(lang, "weekdays")} 09:00–17:00 ·{" "}
         {printLabel(lang, "saturday")} 09:00–13:00
       </p>
-      <div className="mb-3 text-[11px]">
+      <div className="mb-3 text-[0.6875rem]">
         <strong>{printLabel(lang, "diagnosis")}:</strong>{" "}
         {doc.diagnoses.length > 0 ? doc.diagnoses.join("; ") : "—"}
       </div>
@@ -46,7 +46,7 @@ export default async function PrintCheckupPage({ params, searchParams }: Props) 
         {doc.sections
           .filter((sec) => sec.enabled)
           .map((sec) => (
-          <li key={sec.specialty} className="text-[11px]">
+          <li key={sec.specialty} className="text-[0.6875rem]">
             <div className="font-semibold uppercase">
               {sec.title}
               {sec.doctorName ? ` — ${sec.doctorName}` : ""}

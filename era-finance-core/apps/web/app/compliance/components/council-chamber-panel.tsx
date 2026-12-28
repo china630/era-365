@@ -54,7 +54,7 @@ function SummaryBody({ text }: { text: string }) {
   const bullets = lines.filter((l) => l.trimStart().startsWith("- "));
   const paragraphs = lines.filter((l) => !l.trimStart().startsWith("- "));
   return (
-    <div className="space-y-2 text-[13px] leading-relaxed text-[#34495E]">
+    <div className="space-y-2 text-[0.8125rem] leading-relaxed text-[#34495E]">
       {paragraphs.map((line, i) => (
         <p key={`p-${i}`}>{line}</p>
       ))}
@@ -83,21 +83,21 @@ function ElderCard({
       className={`${CARD_CONTAINER_CLASS} rounded-lg border border-[#D5DADF] bg-white p-4`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[13px] font-semibold text-[#34495E]">{title}</h3>
+        <h3 className="text-[0.8125rem] font-semibold text-[#34495E]">{title}</h3>
         <span
           className={[
-            "shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+            "shrink-0 rounded-full border px-2 py-0.5 text-[0.6875rem] font-semibold",
             stanceChipClass(elder?.stance),
           ].join(" ")}
         >
           {t(stanceLabelKey(elder?.stance))}
         </span>
       </div>
-      <p className="mt-2 font-mono text-[12px] tabular-nums text-[#7F8C8D]">
+      <p className="mt-2 font-mono text-xs tabular-nums text-[#7F8C8D]">
         {elder?.score != null ? `${elder.score}/100` : "—"}
       </p>
       {elder?.reasoning ? (
-        <p className="mt-2 text-[12px] leading-snug text-[#5D6D7E]">{elder.reasoning}</p>
+        <p className="mt-2 text-xs leading-snug text-[#5D6D7E]">{elder.reasoning}</p>
       ) : null}
     </div>
   );
@@ -171,7 +171,7 @@ export function CouncilChamberPanel({
         className={`${CARD_CONTAINER_CLASS} rounded-2xl border border-[#D5DADF] bg-white p-5 sm:p-6`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[13px] font-medium text-[#34495E]">
+          <p className="text-[0.8125rem] font-medium text-[#34495E]">
             {inProgress
               ? row?.status === "QUEUED"
                 ? t("compliance.council.statusQueued")
@@ -183,7 +183,7 @@ export function CouncilChamberPanel({
                   : row?.status ?? "—"}
           </p>
           {inProgress ? (
-            <span className="text-[12px] text-[#7F8C8D]">{t("compliance.council.polling")}</span>
+            <span className="text-xs text-[#7F8C8D]">{t("compliance.council.polling")}</span>
           ) : null}
         </div>
 
@@ -212,11 +212,11 @@ export function CouncilChamberPanel({
         <div
           className={`${CARD_CONTAINER_CLASS} rounded-2xl border border-[#D5DADF] bg-white p-5 sm:p-6`}
         >
-          <h2 className="text-[13px] font-semibold text-[#34495E]">
+          <h2 className="text-[0.8125rem] font-semibold text-[#34495E]">
             {t("compliance.council.finalVerdict")}
           </h2>
           {row.finalScore != null ? (
-            <p className="mt-1 text-[12px] text-[#7F8C8D]">
+            <p className="mt-1 text-xs text-[#7F8C8D]">
               {t("compliance.council.finalScore")}:{" "}
               <span className="font-mono tabular-nums text-[#34495E]">{row.finalScore}/100</span>
               {row.finalSeverity ? (
@@ -231,7 +231,7 @@ export function CouncilChamberPanel({
             <button
               type="button"
               className={[
-                "rounded-lg px-3 py-1 text-[12px] font-semibold",
+                "rounded-lg px-3 py-1 text-xs font-semibold",
                 summaryLang === "ru"
                   ? "bg-[#2980B9] text-white"
                   : "border border-[#D5DADF] bg-white text-[#34495E]",
@@ -243,7 +243,7 @@ export function CouncilChamberPanel({
             <button
               type="button"
               className={[
-                "rounded-lg px-3 py-1 text-[12px] font-semibold",
+                "rounded-lg px-3 py-1 text-xs font-semibold",
                 summaryLang === "az"
                   ? "bg-[#2980B9] text-white"
                   : "border border-[#D5DADF] bg-white text-[#34495E]",
@@ -262,10 +262,10 @@ export function CouncilChamberPanel({
 
           {row.suggestedAction ? (
             <div className="mt-4 rounded-lg border border-[#D5DADF] bg-[#F8F9FA] p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#95A5A6]">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#95A5A6]">
                 {t("compliance.council.suggestedAction")}
               </p>
-              <p className="mt-1 text-[13px] text-[#34495E]">{row.suggestedAction}</p>
+              <p className="mt-1 text-[0.8125rem] text-[#34495E]">{row.suggestedAction}</p>
             </div>
           ) : null}
 
@@ -281,7 +281,7 @@ export function CouncilChamberPanel({
               </button>
             </div>
           ) : row.suggestedAction ? (
-            <p className="mt-3 text-[12px] text-[#7F8C8D]">
+            <p className="mt-3 text-xs text-[#7F8C8D]">
               {t("compliance.council.mitigateNoAudit")}
             </p>
           ) : null}

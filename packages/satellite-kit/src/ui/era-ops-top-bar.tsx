@@ -10,7 +10,7 @@ export function EraOpsTopBar({ title, quickLinks, actions }: EraOpsTopBarProps) 
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#D5DADF] bg-white px-4 py-2">
       {title ? (
-        <h1 className="mr-auto text-[13px] font-semibold text-[#34495E]">{title}</h1>
+        <h1 className="mr-auto text-[0.8125rem] font-semibold text-[#34495E]">{title}</h1>
       ) : (
         <div className="mr-auto" />
       )}

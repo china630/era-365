@@ -14,7 +14,7 @@ export default function Page() {
       searchKeys={['comment', 'state']}
       renderItem={(r) => (
         <li key={String(r.id)} className="rounded-lg border border-[#D5DADF] p-3">
-          <span className="text-[11px] text-[#7F8C8D]">{String(r.state)}</span>
+          <span className="text-[0.6875rem] text-[#7F8C8D]">{String(r.state)}</span>
           <p className="mt-1">{String(r.comment)}</p>
         </li>
       )}

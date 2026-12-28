@@ -59,7 +59,7 @@ function legalFormLabel(t: (k: string) => string, code: string | null | undefine
 }
 
 const TOOLBAR_SEARCH_CLASS =
-  "h-8 w-64 shrink-0 rounded-lg border border-[#D5DADF] bg-white px-2 text-[13px] text-[#34495E] shadow-sm outline-none placeholder:text-[#7F8C8D] focus:border-[#2980B9] focus:ring-1 focus:ring-[#2980B9]/30";
+  "h-8 w-64 shrink-0 rounded-lg border border-[#D5DADF] bg-white px-2 text-[0.8125rem] text-[#34495E] shadow-sm outline-none placeholder:text-[#7F8C8D] focus:border-[#2980B9] focus:ring-1 focus:ring-[#2980B9]/30";
 
 const TOOLBAR_SELECT_CLASS = `${MODAL_INPUT_CLASS} !w-40 max-w-[10rem] shrink-0 !h-8 min-h-8 py-1 leading-tight`;
 

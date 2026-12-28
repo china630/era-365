@@ -199,8 +199,8 @@ export default function PartiesPage() {
 
       {bothEmpty ? (
         <div className="rounded border border-dashed border-[#BDC3C7] bg-[#F8F9FA] p-8 text-center">
-          <p className="text-[15px] font-medium text-[#34495E]">{t("emptyTitle")}</p>
-          <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("emptyHint")}</p>
+          <p className="text-[0.9375rem] font-medium text-[#34495E]">{t("emptyTitle")}</p>
+          <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("emptyHint")}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCompanyModal}>
               {t("addCompany")}
@@ -213,7 +213,7 @@ export default function PartiesPage() {
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-[14px] font-semibold text-[#34495E]">{t("companies")}</h2>
+        <h2 className="text-sm font-semibold text-[#34495E]">{t("companies")}</h2>
         <EraListFilterBar resetLabel={tc("filterReset")} onReset={() => setCompanyQ("")}>
           <Field
             label={tc("search")}
@@ -224,9 +224,9 @@ export default function PartiesPage() {
         </EraListFilterBar>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>
           {loading ? (
-            <p className="p-4 text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+            <p className="p-4 text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
           ) : filteredCompanies.length === 0 ? (
-            <p className="p-4 text-center text-[13px] text-[#7F8C8D]">{t("emptyCompanies")}</p>
+            <p className="p-4 text-center text-[0.8125rem] text-[#7F8C8D]">{t("emptyCompanies")}</p>
           ) : (
             <table className={DATA_TABLE_CLASS}>
               <thead>
@@ -249,7 +249,7 @@ export default function PartiesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-[14px] font-semibold text-[#34495E]">{t("contacts")}</h2>
+        <h2 className="text-sm font-semibold text-[#34495E]">{t("contacts")}</h2>
         <EraListFilterBar resetLabel={tc("filterReset")} onReset={() => setContactQ("")}>
           <Field
             label={tc("search")}
@@ -260,9 +260,9 @@ export default function PartiesPage() {
         </EraListFilterBar>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>
           {loading ? (
-            <p className="p-4 text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+            <p className="p-4 text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
           ) : filteredContacts.length === 0 ? (
-            <p className="p-4 text-center text-[13px] text-[#7F8C8D]">{t("emptyContacts")}</p>
+            <p className="p-4 text-center text-[0.8125rem] text-[#7F8C8D]">{t("emptyContacts")}</p>
           ) : (
             <table className={DATA_TABLE_CLASS}>
               <thead>

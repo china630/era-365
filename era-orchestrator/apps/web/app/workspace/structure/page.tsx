@@ -471,12 +471,12 @@ export default function StructurePage() {
       {root ? (
         <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-[#2980B9]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#1A5276]">
+            <span className="rounded bg-[#2980B9]/15 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#1A5276]">
               {t("badgeOrg")}
             </span>
             <span className="text-lg font-semibold text-[#2C3E50]">{root.name}</span>
             {root.operatingMode ? (
-              <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[11px] text-[#475569]">
+              <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[0.6875rem] text-[#475569]">
                 {root.operatingMode}
               </span>
             ) : null}
@@ -493,7 +493,7 @@ export default function StructurePage() {
                 {t("switchHere")}
               </button>
             ) : (
-              <span className="text-[12px] text-emerald-700">{t("currentContext")}</span>
+              <span className="text-xs text-emerald-700">{t("currentContext")}</span>
             )}
           </div>
 
@@ -527,18 +527,18 @@ export default function StructurePage() {
                       key={d.organizationId}
                       className="flex flex-wrap items-center gap-2 rounded border border-[#EBEDF0] px-3 py-2"
                     >
-                      <span className="rounded bg-[#8E44AD]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#6C3483]">
+                      <span className="rounded bg-[#8E44AD]/15 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#6C3483]">
                         {t("badgeDept")}
                       </span>
                       <span className="font-medium text-[#2C3E50]">{d.name}</span>
                       {d.operatingMode ? (
-                        <span className="text-[11px] text-[#7F8C8D]">{d.operatingMode}</span>
+                        <span className="text-[0.6875rem] text-[#7F8C8D]">{d.operatingMode}</span>
                       ) : null}
                       {d.isBlocked || d.effectiveBlocked ? (
-                        <span className="text-[12px] text-red-600">{t("orgBlocked")}</span>
+                        <span className="text-xs text-red-600">{t("orgBlocked")}</span>
                       ) : null}
                       {isActive ? (
-                        <span className="text-[12px] text-emerald-700">{t("currentContext")}</span>
+                        <span className="text-xs text-emerald-700">{t("currentContext")}</span>
                       ) : (
                         <button
                           type="button"
@@ -594,13 +594,13 @@ export default function StructurePage() {
                   className="space-y-3 rounded-lg border border-[#EBEDF0] p-3"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-[#34495E]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#34495E]">
+                    <span className="rounded bg-[#34495E]/10 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#34495E]">
                       {t("badgeSat")}
                     </span>
                     <span className="font-medium text-[#2C3E50]">{label}</span>
-                    <span className="text-[11px] text-[#7F8C8D]">{s.satelliteKey}</span>
+                    <span className="text-[0.6875rem] text-[#7F8C8D]">{s.satelliteKey}</span>
                     <span
-                      className={`text-[12px] ${
+                      className={`text-xs ${
                         effectiveOff ? "text-amber-700" : "text-emerald-700"
                       }`}
                     >
@@ -632,7 +632,7 @@ export default function StructurePage() {
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[28rem] text-left text-sm">
                         <thead>
-                          <tr className="border-b border-[#EBEDF0] text-[11px] uppercase text-[#7F8C8D]">
+                          <tr className="border-b border-[#EBEDF0] text-[0.6875rem] uppercase text-[#7F8C8D]">
                             <th className="py-1.5 pr-2 font-semibold">{t("colCode")}</th>
                             <th className="py-1.5 pr-2 font-semibold">{t("colName")}</th>
                             <th className="py-1.5 pr-2 font-semibold">{t("colStatus")}</th>
@@ -642,7 +642,7 @@ export default function StructurePage() {
                         <tbody>
                           {(s.outlets ?? []).map((o) => (
                             <tr key={o.id} className="border-b border-[#F4F6F7]">
-                              <td className="py-2 pr-2 font-mono text-[12px]">{o.code}</td>
+                              <td className="py-2 pr-2 font-mono text-xs">{o.code}</td>
                               <td className="py-2 pr-2">{o.name}</td>
                               <td className="py-2 pr-2">
                                 <span

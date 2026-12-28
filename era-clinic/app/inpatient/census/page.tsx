@@ -186,7 +186,7 @@ export default function InpatientCensusPage() {
       </div>
 
       <ModalShell open={transferOpen} title={t("transfer")} onClose={() => setTransferOpen(false)}>
-        <p className="mb-2 text-[13px]">{transferForm.patientName}</p>
+        <p className="mb-2 text-[0.8125rem]">{transferForm.patientName}</p>
         <FieldSelect
           label={t("selectBed")}
           preset="selectWide"

@@ -391,12 +391,12 @@ export default function ExtraTicketsPage() {
             actionsExtra={
               <div className="flex flex-col items-end gap-1 pb-0.5">
                   {selected.size > 0 ? (
-                    <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                       {t("selectedTotal")}: {selectedTotal.toFixed(2)} AZN
                     </p>
                   ) : null}
                   {lockHint ? (
-                    <p className="max-w-xs text-right text-[12px] text-amber-800">{t("mixedPatient")}</p>
+                    <p className="max-w-xs text-right text-xs text-amber-800">{t("mixedPatient")}</p>
                   ) : null}
                   {payable ? (
                     <button
@@ -458,15 +458,15 @@ export default function ExtraTicketsPage() {
         table={
           <>
             {needsDates ? (
-              <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("pickDates")}</p>
+              <p className={`px-3 py-2 text-xs text-amber-800`}>{t("pickDates")}</p>
             ) : scope === "due" && !dateFrom && !dateTo ? (
-              <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("datesOptionalOnDue")}</p>
+              <p className={`px-3 py-2 text-xs ${TEXT_MUTED_CLASS}`}>{t("datesOptionalOnDue")}</p>
             ) : null}
             {needsFilter ? (
-              <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("pickRoomOrName")}</p>
+              <p className={`px-3 py-2 text-xs text-amber-800`}>{t("pickRoomOrName")}</p>
             ) : null}
             {truncated ? (
-              <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("listTruncated")}</p>
+              <p className={`px-3 py-2 text-xs text-amber-800`}>{t("listTruncated")}</p>
             ) : null}
             <table className={DATA_TABLE_CLASS}>
             <thead>
@@ -671,7 +671,7 @@ function PatientBlock({
             )}
             <span>
               <span className="font-medium">{group.patientName}</span>
-              <span className={`ml-2 text-[11px] ${TEXT_MUTED_CLASS}`}>{group.refCode}</span>
+              <span className={`ml-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{group.refCode}</span>
             </span>
           </button>
         </td>
@@ -709,15 +709,15 @@ function PatientBlock({
                 {row.extraTicketIssuedAt ? bakuDateTimeDisplay(row.extraTicketIssuedAt) : "—"}
               </td>
               <td className={DATA_TABLE_TD_CLASS}>
-                <span className={`mr-2 text-[11px] uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+                <span className={`mr-2 text-[0.6875rem] uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
                   {kindLabel(row.kind)}
                 </span>
                 {showBucket && row.bucket ? (
-                  <span className="mr-2 text-[11px] text-amber-800">{bucketLabel(row.bucket)}</span>
+                  <span className="mr-2 text-[0.6875rem] text-amber-800">{bucketLabel(row.bucket)}</span>
                 ) : null}
                 {row.procedureName}
                 {row.paidVisitValidUntilYmd ? (
-                  <span className="ml-2 text-[11px] text-emerald-800">
+                  <span className="ml-2 text-[0.6875rem] text-emerald-800">
                     {windowUntilLabel(row.paidVisitValidUntilYmd)}
                   </span>
                 ) : null}

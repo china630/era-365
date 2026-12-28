@@ -621,7 +621,7 @@ export default function SalesContractsPage() {
                     <td className={DATA_TABLE_TD_CLASS}>{c.code}</td>
                     <td className={DATA_TABLE_TD_CLASS}>{c.name}</td>
                     <td className={DATA_TABLE_TD_CLASS}>
-                      <span className="block text-[11px] text-[#7F8C8D]">
+                      <span className="block text-[0.6875rem] text-[#7F8C8D]">
                         {c.counterpartyType === 'CORPORATE'
                           ? t('typeCorporate')
                           : t('typeAgency')}
@@ -633,7 +633,7 @@ export default function SalesContractsPage() {
                       {bakuDateDisplay(c.validFrom)} —{' '}
                       {c.validTo ? bakuDateDisplay(c.validTo) : '∞'}
                       {past ? (
-                        <span className="mt-0.5 block text-[11px] text-[#E67E22]">
+                        <span className="mt-0.5 block text-[0.6875rem] text-[#E67E22]">
                           {t('pastSeasonHint')}
                         </span>
                       ) : null}

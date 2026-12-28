@@ -26,9 +26,11 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
+@import "@era/satellite-kit/ui/era-desktop-root-scale.css";
+
 body {
   font-family: var(--era-font);
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--era-text);
   background: var(--era-bg);
 }

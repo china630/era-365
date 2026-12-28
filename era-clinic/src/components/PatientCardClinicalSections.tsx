@@ -367,7 +367,7 @@ function BroughtInBlank({
     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
       {resultOn ? (
         <>
-          <span className={`text-[12px] font-medium ${TEXT_MUTED_CLASS}`}>
+          <span className={`text-xs font-medium ${TEXT_MUTED_CLASS}`}>
             {t("broughtInAccepted", { date: resultOn })}
           </span>
           <button
@@ -830,7 +830,7 @@ export function PatientCardClinicalSections({
   }, [rescheduleId, isSuperAdmin, episodeId]);
 
   if (loading || !summary) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
   }
 
   function openPrint(href: string) {
@@ -1051,12 +1051,12 @@ export function PatientCardClinicalSections({
               return (
                 <li
                   key={row.id}
-                  className={`${CARD_CONTAINER_CLASS} border border-slate-200 px-3 py-2 text-[13px]`}
+                  className={`${CARD_CONTAINER_CLASS} border border-slate-200 px-3 py-2 text-[0.8125rem]`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-medium">{row.title}</div>
-                      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                         {Number(row.amountNet).toFixed(2)} AZN ·{" "}
                         <span className={`font-medium ${tone.text}`}>
                           {tLab("orderStatus.CLOSED_UNPAID")}
@@ -1067,14 +1067,14 @@ export function PatientCardClinicalSections({
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
-                          className="px-2 text-[11px] font-semibold text-[#2980B9]"
+                          className="px-2 text-[0.6875rem] font-semibold text-[#2980B9]"
                           onClick={() => void reopenClosedUnpaidLab(row.id, "AWAITING")}
                         >
                           {tLab("reopenAwaiting")}
                         </button>
                         <button
                           type="button"
-                          className="px-2 text-[11px] font-semibold text-[#27AE60]"
+                          className="px-2 text-[0.6875rem] font-semibold text-[#27AE60]"
                           onClick={() => void reopenClosedUnpaidLab(row.id, "PAID")}
                         >
                           {tLab("reopenPaid")}
@@ -1092,11 +1092,11 @@ export function PatientCardClinicalSections({
       {showDiagnostics && resultsPreview.length > 0 ? (
       <FieldGroupBox title={t("resultsTitle")}>
           {resultsPreview.length === 0 ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("resultsEmpty")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("resultsEmpty")}</p>
           ) : (
             <ul className="space-y-2">
               {resultsPreview.map((ev) => (
-                <li key={ev.id} className="flex items-start gap-2 text-[13px]">
+                <li key={ev.id} className="flex items-start gap-2 text-[0.8125rem]">
                   <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${typeDot(ev.type)}`} />
                   <div className="min-w-0 flex-1">
                     {ev.href ? (
@@ -1106,7 +1106,7 @@ export function PatientCardClinicalSections({
                     ) : (
                       <span className="font-medium">{eventTitle(ev, locale)}</span>
                     )}
-                    <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                       {ev.subtitle} · {ev.status}
                       {ev.hasCritical ? (
                         <span className={`ml-2 ${TEXT_DANGER_CLASS}`}>{t("critical")}</span>
@@ -1144,19 +1144,19 @@ export function PatientCardClinicalSections({
       {showDiagnostics && (summary?.examNotesPreview?.length ?? 0) > 0 ? (
       <FieldGroupBox title={t("examNotesTitle", { defaultValue: "Exam notes" })}>
           {(summary?.examNotesPreview?.length ?? 0) === 0 ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
               {t("examNotesEmpty", { defaultValue: "No exam notes yet." })}
             </p>
           ) : (
             <ul className="space-y-2">
               {(summary?.examNotesPreview ?? []).map((note) => (
-                <li key={note.id} className="flex items-start gap-2 text-[13px]">
+                <li key={note.id} className="flex items-start gap-2 text-[0.8125rem]">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-sky-500" />
                   <div className="min-w-0 flex-1">
                     <Link href={note.href} className={`font-medium ${LINK_ACCENT_CLASS}`}>
                       {note.titleL10n ? pickL10n(note.titleL10n, locale) : note.title}
                     </Link>
-                    <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                       {note.atLabel ?? note.at}
                       {note.doctorName ? ` · ${note.doctorName}` : ""}
                       {note.templateId ? ` · ${note.templateId}` : ""}
@@ -1178,7 +1178,7 @@ export function PatientCardClinicalSections({
       ) : null}
 
       {showDiagnostics && !intakeChecklist?.items?.length && resultsPreview.length === 0 ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
           {t("intakeChecklistEmpty", { defaultValue: "No intake diagnostics on this course." })}
         </p>
       ) : null}
@@ -1208,7 +1208,7 @@ export function PatientCardClinicalSections({
                 return (
                   <li
                     key={item.slot}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-[13px] first:pt-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-[0.8125rem] first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0 flex-1">
                       {item.href ? (
@@ -1218,14 +1218,14 @@ export function PatientCardClinicalSections({
                       ) : (
                         <span className="font-medium">{pickL10n(item.title, locale)}</span>
                       )}
-                      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{item.resolvedCode}</p>
+                      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{item.resolvedCode}</p>
                     </div>
                     {item.kind === "visit" && item.recordId ? (
                       <button
                         type="button"
                         className={
                           item.scheduledAt
-                            ? `shrink-0 text-[12px] font-medium ${LINK_ACCENT_CLASS}`
+                            ? `shrink-0 text-xs font-medium ${LINK_ACCENT_CLASS}`
                             : SECONDARY_BUTTON_CLASS
                         }
                         onClick={() => {
@@ -1253,7 +1253,7 @@ export function PatientCardClinicalSections({
                         onSaved={() => void loadSummary()}
                       />
                     ) : (
-                      <span className={`shrink-0 text-[12px] font-medium ${statusClass}`}>
+                      <span className={`shrink-0 text-xs font-medium ${statusClass}`}>
                         {item.broughtInOn
                           ? t("broughtInAccepted", { date: item.broughtInOn })
                           : statusLabel}
@@ -1304,7 +1304,7 @@ export function PatientCardClinicalSections({
             onExtrasPlus={() => setPackageModalOpen(true)}
           />
         ) : (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
             {t("assignNeedsEpisode", {
               defaultValue: "Open a sanatorium course to assign package procedures.",
             })}
@@ -1314,7 +1314,7 @@ export function PatientCardClinicalSections({
       ) : null}
 
       {showPackage && packageBlock ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
           {packageAssignBlockText(t, packageBlock, packageCode, {
             message: packageBlockMessage,
             nights: packageBlockNights,
@@ -1564,7 +1564,7 @@ export function PatientCardClinicalSections({
           )}
           {planUnplaced.length > 0 ? (
             <div className="space-y-2">
-              <h3 className={`text-[12px] font-medium uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+              <h3 className={`text-xs font-medium uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
                 {t("planUnseated")}
               </h3>
               <ul className="space-y-2">
@@ -1574,15 +1574,15 @@ export function PatientCardClinicalSections({
                   return (
                     <li
                       key={ev.id}
-                      className={`${CARD_CONTAINER_CLASS} flex items-start justify-between gap-2 px-3 py-2 text-[13px]`}
+                      className={`${CARD_CONTAINER_CLASS} flex items-start justify-between gap-2 px-3 py-2 text-[0.8125rem]`}
                     >
                       <div className="min-w-0">
                         <div className="font-medium">{planProcedureName(eventTitle(ev, locale))}</div>
                         {ev.codes?.[0] ? (
-                          <div className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{ev.codes[0]}</div>
+                          <div className={`text-xs ${TEXT_MUTED_CLASS}`}>{ev.codes[0]}</div>
                         ) : null}
                         {regime ? (
-                          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{regime}</p>
+                          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{regime}</p>
                         ) : null}
                       </div>
                       {orderId ? (
@@ -1616,7 +1616,7 @@ export function PatientCardClinicalSections({
             </div>
           ) : null}
           {planVisible.length === 0 && (planLoading || planUnplaced.length === 0) ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
               {planLoading
                 ? tc("loading")
                 : episodeClosed
@@ -1634,25 +1634,25 @@ export function PatientCardClinicalSections({
                 return (
                   <li
                     key={ev.id}
-                    className={`${CARD_CONTAINER_CLASS} grid grid-cols-[minmax(0,30%)_minmax(0,1fr)_auto] items-start gap-2 px-3 py-2 text-[13px]`}
+                    className={`${CARD_CONTAINER_CLASS} grid grid-cols-[minmax(0,30%)_minmax(0,1fr)_auto] items-start gap-2 px-3 py-2 text-[0.8125rem]`}
                   >
                     <div className="min-w-0">
                       <div className="font-medium">{planProcedureName(eventTitle(ev, locale))}</div>
                       {ev.openAttendance ? null : ev.showClock !== false && ev.at ? (
-                        <div className="text-[12px] font-semibold text-[#7F8C8D]">
+                        <div className="text-xs font-semibold text-[#7F8C8D]">
                           {bakuTimeLabel(ev.at)}
                         </div>
                       ) : null}
                       {ev.codes?.[0] ? (
-                        <div className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{ev.codes[0]}</div>
+                        <div className={`text-xs ${TEXT_MUTED_CLASS}`}>{ev.codes[0]}</div>
                       ) : null}
                       {ev.status ? (
-                        <div className={`text-[12px] font-medium ${planEventStatusClass(ev.status)}`}>
+                        <div className={`text-xs font-medium ${planEventStatusClass(ev.status)}`}>
                           {planEventStatusLabel(ev.status, t)}
                         </div>
                       ) : null}
                     </div>
-                    <p className={`line-clamp-3 min-w-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`line-clamp-3 min-w-0 text-xs ${TEXT_MUTED_CLASS}`}>
                       {planRegimeLine(ev, locale === "az" || locale === "ru" ? locale : "en") ||
                         (ev.openAttendance
                           ? t("openAttendance", { defaultValue: "Open attendance" })
@@ -1791,7 +1791,7 @@ export function PatientCardClinicalSections({
         onClose={() => setHistoryOpen(false)}
         closeLabel={tc("close")}
       >
-        <div className="mb-3 flex flex-wrap gap-2 text-[12px]">
+        <div className="mb-3 flex flex-wrap gap-2 text-xs">
           <FieldSelect
             label={t("filterHistoryType")}
             preset="select"
@@ -1838,7 +1838,7 @@ export function PatientCardClinicalSections({
             {t("loadMore")}
           </button>
         ) : null}
-        <p className={`mt-2 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("tzHint")}</p>
+        <p className={`mt-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("tzHint")}</p>
       </ModalShell>
 
       <ModalShell
@@ -1855,13 +1855,13 @@ export function PatientCardClinicalSections({
         }
       >
         <div className="grid grid-cols-1 items-end gap-2">
-          <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{ts("rescheduleSameDayHint")}</p>
+          <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{ts("rescheduleSameDayHint")}</p>
           {isSuperAdmin ? (
             legalSlots.length === 0 ? (
               <div>
-                <p className={`m-0 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignNoLegalSlot")}</p>
+                <p className={`m-0 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("packageAssignNoLegalSlot")}</p>
                 {legalReasons.map((row) => (
-                  <p key={row.ymd} className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                  <p key={row.ymd} className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>
                     {row.ymd}: {row.reason}
                   </p>
                 ))}
@@ -2074,16 +2074,16 @@ function HistoryCards({
   onPrint: (href: string) => void;
 }) {
   if (loading && days.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{loadingLabel}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{loadingLabel}</p>;
   }
   if (days.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{empty}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{empty}</p>;
   }
   return (
     <ol className="max-h-[60vh] space-y-4 overflow-y-auto">
       {days.map((day) => (
         <li key={day.date}>
-          <h3 className="mb-2 text-[13px] font-semibold">
+          <h3 className="mb-2 text-[0.8125rem] font-semibold">
             {formatDay(day.date, locale, todayWord, day.labelHint === "today")}
           </h3>
           <ul className="space-y-2">
@@ -2092,12 +2092,12 @@ function HistoryCards({
               return (
                 <li
                   key={ev.id}
-                  className={`${CARD_CONTAINER_CLASS} flex items-center gap-2 p-3 text-[13px]`}
+                  className={`${CARD_CONTAINER_CLASS} flex items-center gap-2 p-3 text-[0.8125rem]`}
                 >
                   <span className={`h-2 w-2 shrink-0 rounded-full ${typeDot(ev.type)}`} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{eventTitle(ev, uiLocale)}</p>
-                    <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                       {bakuDateTimeLabel(ev.at)} · {ev.status}
                     </p>
                   </div>
@@ -2155,7 +2155,7 @@ function QuotaScaleCard({
   const barClass = tone === "red" ? "bg-red-500" : "bg-[#2980B9]";
   return (
     <div
-      className={`${CARD_CONTAINER_CLASS} p-3 text-[13px] ${
+      className={`${CARD_CONTAINER_CLASS} p-3 text-[0.8125rem] ${
         tone === "red" ? "border border-red-100 bg-red-50/40" : ""
       }`}
     >
@@ -2173,16 +2173,16 @@ function QuotaScaleCard({
         ) : null}
       </div>
       {subline ? (
-        <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>{subline}</p>
+        <p className={`mb-2 text-xs ${TEXT_MUTED_CLASS}`}>{subline}</p>
       ) : null}
-      <div className="mb-0.5 flex justify-between text-[12px]">
+      <div className="mb-0.5 flex justify-between text-xs">
         <span>{assignedLabel}</span>
         <span>{usedLabel(assigned, assignedTotal)}</span>
       </div>
       <div className="mb-1 h-2 overflow-hidden rounded-lg bg-slate-100">
         <div className={`h-full ${barClass}`} style={{ width: `${assignedPct}%` }} />
       </div>
-      <div className="mb-0.5 flex justify-between text-[12px]">
+      <div className="mb-0.5 flex justify-between text-xs">
         <span>{completedLabel}</span>
         <span>{usedLabel(completed, completedTotal)}</span>
       </div>

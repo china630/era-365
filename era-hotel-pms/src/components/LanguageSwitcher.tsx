@@ -20,12 +20,12 @@ export default function LanguageSwitcher() {
   }
 
   return (
-    <label className="flex items-center gap-2 text-[12px] text-[#7F8C8D]">
+    <label className="flex items-center gap-2 text-xs text-[#7F8C8D]">
       <span className="sr-only">{t('label')}</span>
       <select
         value={locale}
         onChange={(e) => onChange(e.target.value)}
-        className={`${MODAL_INPUT_CLASS} !h-8 !min-h-8 text-[12px]`}
+        className={`${MODAL_INPUT_CLASS} !h-8 !min-h-8 text-xs`}
         aria-label={t('label')}
       >
         {locales.map((code) => (

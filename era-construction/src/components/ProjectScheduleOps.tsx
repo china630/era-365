@@ -80,14 +80,14 @@ export function ProjectScheduleOps({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[13px] font-semibold">{t("title")}</h2>
-        <p className="text-[12px] text-[#7F8C8D]">{t("subtitle")}</p>
+        <h2 className="text-[0.8125rem] font-semibold">{t("title")}</h2>
+        <p className="text-xs text-[#7F8C8D]">{t("subtitle")}</p>
       </div>
-      {message ? <p className="text-[13px]">{message}</p> : null}
+      {message ? <p className="text-[0.8125rem]">{message}</p> : null}
       {tasks.length === 0 ? (
-        <p className="text-[12px] text-[#7F8C8D]">{t("empty")}</p>
+        <p className="text-xs text-[#7F8C8D]">{t("empty")}</p>
       ) : (
-        <ul className="space-y-1 text-[13px]">
+        <ul className="space-y-1 text-[0.8125rem]">
           {tasks.map((task) => (
             <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-1">
               <span>

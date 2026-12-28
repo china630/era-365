@@ -239,15 +239,15 @@ export function PractitionerScheduleModal({
       maxWidthClass="max-w-3xl"
     >
       {loading ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
       ) : (
         <div className="space-y-5">
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("intro")}</p>
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("intro")}</p>
 
           {/* Shift rules */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium">{t("rules")}</p>
+              <p className="text-[0.8125rem] font-medium">{t("rules")}</p>
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
@@ -258,7 +258,7 @@ export function PractitionerScheduleModal({
             </div>
 
             {rules.length === 0 ? (
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("noRules")}</p>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("noRules")}</p>
             ) : null}
 
             {rules.map((r, idx) => (
@@ -278,7 +278,7 @@ export function PractitionerScheduleModal({
                   </FieldSelect>
                   <button
                     type="button"
-                    className={`${TEXT_DANGER_CLASS} text-[12px]`}
+                    className={`${TEXT_DANGER_CLASS} text-xs`}
                     onClick={() => setRules((p) => p.filter((_, i) => i !== idx))}
                   >
                     {tc("delete")}
@@ -292,7 +292,7 @@ export function PractitionerScheduleModal({
                     {WEEKDAYS.map((w) => (
                       <label
                         key={w.n}
-                        className="flex cursor-pointer items-center gap-1 rounded border px-2 py-1 text-[12px]"
+                        className="flex cursor-pointer items-center gap-1 rounded border px-2 py-1 text-xs"
                       >
                         <input
                           type="checkbox"
@@ -354,7 +354,7 @@ export function PractitionerScheduleModal({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className={`mb-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <label className={`mb-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                       {t("startTime")}
                     </label>
                     <input
@@ -365,7 +365,7 @@ export function PractitionerScheduleModal({
                     />
                   </div>
                   <div>
-                    <label className={`mb-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <label className={`mb-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                       {t("endTime")}
                     </label>
                     <input
@@ -383,7 +383,7 @@ export function PractitionerScheduleModal({
           {/* Exceptions */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium">{t("exceptions")}</p>
+              <p className="text-[0.8125rem] font-medium">{t("exceptions")}</p>
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
@@ -423,7 +423,7 @@ export function PractitionerScheduleModal({
                 {e.kind !== "DAY_OFF" && (
                   <>
                     <div>
-                      <label className={`mb-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <label className={`mb-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                         {t("startTime")}
                       </label>
                       <input
@@ -440,7 +440,7 @@ export function PractitionerScheduleModal({
                       />
                     </div>
                     <div>
-                      <label className={`mb-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <label className={`mb-1 block text-xs ${TEXT_MUTED_CLASS}`}>
                         {t("endTime")}
                       </label>
                       <input
@@ -457,10 +457,10 @@ export function PractitionerScheduleModal({
                   </>
                 )}
                 <div className="col-span-2 flex items-center justify-between">
-                  <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{e.note}</span>
+                  <span className={`text-xs ${TEXT_MUTED_CLASS}`}>{e.note}</span>
                   <button
                     type="button"
-                    className={`${TEXT_DANGER_CLASS} text-[12px]`}
+                    className={`${TEXT_DANGER_CLASS} text-xs`}
                     onClick={() => setExceptions((p) => p.filter((_, i) => i !== idx))}
                   >
                     {tc("delete")}

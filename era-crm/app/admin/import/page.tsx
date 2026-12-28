@@ -79,16 +79,16 @@ export default function AdminImportPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-4 max-w-xl`}>
-        <p className="text-[13px] text-[#7F8C8D]">{t("hint")}</p>
-        {message && <p className="text-[13px]">{message}</p>}
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("hint")}</p>
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         {report && (
-          <div className="rounded border p-3 text-[13px] space-y-2">
+          <div className="rounded border p-3 text-[0.8125rem] space-y-2">
             <p>
               {t("reportCreated")}: {report.created} · {t("reportUpdated")}:{" "}
               {report.updated} · {t("reportSkipped")}: {report.skipped}
             </p>
             {report.errors.length > 0 && (
-              <ul className="text-[12px] text-[#C0392B] max-h-40 overflow-auto">
+              <ul className="text-xs text-[#C0392B] max-h-40 overflow-auto">
                 {report.errors.slice(0, 20).map((e) => (
                   <li key={`${e.row}-${e.message}`}>
                     Row {e.row}: {e.message}
@@ -127,12 +127,12 @@ export default function AdminImportPage() {
             void runImport();
           }}
         >
-          <label className="block text-[13px]">
+          <label className="block text-[0.8125rem]">
             {t("fileLabel")}
             <input
               type="file"
               accept=".csv,.xlsx,.xls"
-              className="mt-1 block w-full text-[13px]"
+              className="mt-1 block w-full text-[0.8125rem]"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>

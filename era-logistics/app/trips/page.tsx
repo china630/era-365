@@ -86,7 +86,7 @@ export default function TripsPage() {
             </button>
             <Link
               href="/reports/fuel"
-              className="mr-2 text-[13px] text-[#2980B9] hover:underline"
+              className="mr-2 text-[0.8125rem] text-[#2980B9] hover:underline"
             >
               {t("fuelReport")}
             </Link>
@@ -97,11 +97,11 @@ export default function TripsPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-3`}>
-        {message ? <p className="text-[13px]">{message}</p> : null}
+        {message ? <p className="text-[0.8125rem]">{message}</p> : null}
         {trips.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
         ) : (
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {trips.map((trip) => (
               <li key={trip.id}>
                 <Link
@@ -113,7 +113,7 @@ export default function TripsPage() {
                     {trip.routeCode ? ` · ${trip.routeCode}` : ""} —{" "}
                     {Number(trip.freightAmount).toFixed(2)} AZN
                   </span>
-                  <span className="text-[12px] text-[#7F8C8D]">{trip.status}</span>
+                  <span className="text-xs text-[#7F8C8D]">{trip.status}</span>
                 </Link>
               </li>
             ))}

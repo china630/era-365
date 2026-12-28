@@ -34,7 +34,7 @@ export function PageSection({
 export function StatusMessage({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[13px] text-[#34495E]">
+    <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">
       {children}
     </p>
   );

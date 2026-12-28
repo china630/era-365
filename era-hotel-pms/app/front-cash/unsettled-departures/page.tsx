@@ -227,7 +227,7 @@ export default function UnsettledDeparturesPage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="text-[13px] text-[#2980B9] hover:underline"
+                  className="text-[0.8125rem] text-[#2980B9] hover:underline"
                   onClick={() => setCardReservationId(r.reservationId)}
                 >
                   {t('unsettledOpenStay')}
@@ -252,7 +252,7 @@ export default function UnsettledDeparturesPage() {
                 ) : null}
                 {financeDeepLink('salesInvoices') ? (
                   <a
-                    className="self-center text-[13px] text-[#2980B9] hover:underline"
+                    className="self-center text-[0.8125rem] text-[#2980B9] hover:underline"
                     href={financeDeepLink('salesInvoices')!}
                     target="_blank"
                     rel="noreferrer"

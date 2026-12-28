@@ -16,7 +16,7 @@ export function ListFilterInput({ value, onChange, placeholder, className }: Pro
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={className ?? `${MODAL_INPUT_CLASS} max-w-xs text-[13px]`}
+      className={className ?? `${MODAL_INPUT_CLASS} max-w-xs text-[0.8125rem]`}
     />
   );
 }

@@ -44,7 +44,7 @@ function QuotaBar({ quota }: { quota: HeaderTierQuota }) {
 
   return (
     <div className="flex min-w-[4.5rem] max-w-[7rem] flex-1 flex-col gap-0.5" title={title}>
-      <div className="flex items-center justify-between gap-1 text-[10px] text-[#7F8C8D]">
+      <div className="flex items-center justify-between gap-1 text-[0.625rem] text-[#7F8C8D]">
         <span className="truncate">{quota.label}</span>
         {quota.max != null ? (
           <span className="shrink-0 tabular-nums">{pct}%</span>
@@ -76,7 +76,7 @@ export function HeaderTierUsageBar({
 
   const inner = (
     <>
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase text-[#34495E]">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[0.6875rem] font-semibold uppercase text-[#34495E]">
         {tier}
         {tierSuffix}
       </span>
@@ -88,7 +88,7 @@ export function HeaderTierUsageBar({
       {!href && manageHref && manageLabel ? (
         <a
           href={manageHref}
-          className="shrink-0 text-[11px] font-medium text-[#2980B9] hover:underline"
+          className="shrink-0 text-[0.6875rem] font-medium text-[#2980B9] hover:underline"
         >
           {manageLabel}
         </a>

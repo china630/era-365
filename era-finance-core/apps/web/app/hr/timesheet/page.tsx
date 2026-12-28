@@ -519,9 +519,9 @@ export default function HrTimesheetPage() {
                     return (
                       <th
                         key={d}
-                        className={`min-w-[36px] border-l border-[#D5DADF] ${DATA_TABLE_TH_CENTER_CLASS} bg-[#F8FAFC] py-1 text-[11px]`}
+                        className={`min-w-[36px] border-l border-[#D5DADF] ${DATA_TABLE_TH_CENTER_CLASS} bg-[#F8FAFC] py-1 text-[0.6875rem]`}
                       >
-                        <div className="text-[10px] font-normal text-[#7F8C8D]">{wdl}</div>
+                        <div className="text-[0.625rem] font-normal text-[#7F8C8D]">{wdl}</div>
                         {d}
                       </th>
                     );

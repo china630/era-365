@@ -218,8 +218,8 @@ export function ProductModal({
       }
     >
       <div className="space-y-4">
-        {loadErr ? <p className="text-[13px] text-red-600">{loadErr}</p> : null}
-        {loading ? <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+        {loadErr ? <p className="text-[0.8125rem] text-red-600">{loadErr}</p> : null}
+        {loading ? <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
 
         <form
           id="product-modal-form"

@@ -442,7 +442,7 @@ export function ExtrasAssignModal({
           />
         </div>
         {selected && !formOpen ? (
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
             {labels.price}: {formatUnitPrice(prices[code] ?? selected.amount)}
           </p>
         ) : null}
@@ -451,7 +451,7 @@ export function ExtrasAssignModal({
           <div className="z-10 max-w-xl rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
             <div className="mb-2 flex items-start justify-between gap-2">
               <h4 className="min-w-0 flex-1 font-medium">{selected.name}</h4>
-              <label className="flex shrink-0 items-center gap-1 text-[12px]">
+              <label className="flex shrink-0 items-center gap-1 text-xs">
                 {labels.qty}
                 <input
                   className={`${MODAL_INPUT_CLASS} w-[5ch]`}
@@ -472,7 +472,7 @@ export function ExtrasAssignModal({
                 />
               </label>
             </div>
-            <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`mb-2 text-xs ${TEXT_MUTED_CLASS}`}>
               {labels.price}: {formatUnitPrice(prices[code] ?? selected.amount)}
             </p>
             <PhysioSiteChips
@@ -536,7 +536,7 @@ export function ExtrasAssignModal({
           {pending.map((p) => (
             <li
               key={p.id}
-              className={`${CARD_CONTAINER_CLASS} flex items-center justify-between gap-2 px-3 py-2 text-[13px]`}
+              className={`${CARD_CONTAINER_CLASS} flex items-center justify-between gap-2 px-3 py-2 text-[0.8125rem]`}
             >
               <div>
                 <div className="font-medium">{p.procedureName}</div>
@@ -557,12 +557,12 @@ export function ExtrasAssignModal({
           {draft.map((d) => (
             <li
               key={d.key}
-              className={`${CARD_CONTAINER_CLASS} flex items-center justify-between gap-2 border-dashed px-3 py-2 text-[13px]`}
+              className={`${CARD_CONTAINER_CLASS} flex items-center justify-between gap-2 border-dashed px-3 py-2 text-[0.8125rem]`}
             >
               <div>
                 <div className="font-medium">{d.procedureName}</div>
                 {d.paramsLabel ? (
-                  <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{d.paramsLabel}</p>
+                  <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{d.paramsLabel}</p>
                 ) : null}
                 <p className={TEXT_MUTED_CLASS}>
                   ×{d.qty} · {(d.amountNet * d.qty).toFixed(2)} AZN
@@ -580,7 +580,7 @@ export function ExtrasAssignModal({
         </ul>
       )}
       {(pending.length > 0 || draft.length > 0) && (
-        <p className="mt-3 text-right text-[15px] font-bold text-[#2C3E50]">
+        <p className="mt-3 text-right text-[0.9375rem] font-bold text-[#2C3E50]">
           Total: {(pendingTotal + draftTotal).toFixed(2)} AZN
         </p>
       )}

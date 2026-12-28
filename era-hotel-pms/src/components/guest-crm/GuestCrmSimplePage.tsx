@@ -49,7 +49,7 @@ export function GuestCrmSimplePage({
       <PageHeader
         title={t(titleKey as 'notesPage.title')}
         actions={
-          <Link href="/guests" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/guests" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('crmPages.backToGuests')}
           </Link>
         }
@@ -63,9 +63,9 @@ export function GuestCrmSimplePage({
         {t(addLabelKey as 'notesPage.add')}
       </button>
       {rows.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t(emptyKey as 'crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t(emptyKey as 'crmPages.empty')}</p>
       ) : (
-        <ul className="space-y-2 text-[13px]">{rows.map((r) => renderRow(r))}</ul>
+        <ul className="space-y-2 text-[0.8125rem]">{rows.map((r) => renderRow(r))}</ul>
       )}
     </AppShell>
   );

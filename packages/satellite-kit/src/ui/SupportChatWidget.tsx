@@ -155,27 +155,27 @@ export function SupportChatWidget({
           data-era-support-panel="true"
         >
           <div className="flex items-center justify-between border-b border-[#EBEDF0] px-3 py-2">
-            <p className="text-[13px] font-semibold text-[#34495E]">{copy.title}</p>
-            <button type="button" className="text-[12px] text-[#7F8C8D]" onClick={() => setOpen(false)}>
+            <p className="text-[0.8125rem] font-semibold text-[#34495E]">{copy.title}</p>
+            <button type="button" className="text-xs text-[#7F8C8D]" onClick={() => setOpen(false)}>
               {copy.close}
             </button>
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-2">
-            {!ready ? <p className="text-[13px] text-[#7F8C8D]">{base ? copy.signIn : copy.unconfigured}</p> : null}
-            {ready && messages.length === 0 ? <p className="text-[13px] text-[#7F8C8D]">{copy.empty}</p> : null}
+            {!ready ? <p className="text-[0.8125rem] text-[#7F8C8D]">{base ? copy.signIn : copy.unconfigured}</p> : null}
+            {ready && messages.length === 0 ? <p className="text-[0.8125rem] text-[#7F8C8D]">{copy.empty}</p> : null}
             {messages.map((message) => (
               <p
                 key={message.id}
                 className={
                   message.senderType === "USER"
-                    ? "rounded-md bg-[#EAF3FB] px-2 py-1 text-[13px] text-[#34495E]"
-                    : "rounded-md bg-[#F4F5F7] px-2 py-1 text-[13px] text-[#34495E]"
+                    ? "rounded-md bg-[#EAF3FB] px-2 py-1 text-[0.8125rem] text-[#34495E]"
+                    : "rounded-md bg-[#F4F5F7] px-2 py-1 text-[0.8125rem] text-[#34495E]"
                 }
               >
                 {message.body}
               </p>
             ))}
-            {error ? <p className="text-[12px] text-[#C0392B]">{copy.error}</p> : null}
+            {error ? <p className="text-xs text-[#C0392B]">{copy.error}</p> : null}
           </div>
           <form
             className="flex gap-2 border-t border-[#EBEDF0] p-2"
@@ -185,14 +185,14 @@ export function SupportChatWidget({
             }}
           >
             <input
-              className="min-w-0 flex-1 rounded-md border border-[#D5DADF] px-2 py-1 text-[13px] text-[#34495E]"
+              className="min-w-0 flex-1 rounded-md border border-[#D5DADF] px-2 py-1 text-[0.8125rem] text-[#34495E]"
               value={draft}
               maxLength={4000}
               placeholder={copy.placeholder}
               aria-label={copy.placeholder}
               onChange={(event) => setDraft(event.target.value)}
             />
-            <button type="submit" className="rounded-md bg-[#2980B9] px-3 py-1 text-[13px] text-white" disabled={busy}>
+            <button type="submit" className="rounded-md bg-[#2980B9] px-3 py-1 text-[0.8125rem] text-white" disabled={busy}>
               {busy ? copy.sending : copy.send}
             </button>
           </form>
@@ -200,7 +200,7 @@ export function SupportChatWidget({
       ) : null}
       <button
         type="button"
-        className="pointer-events-auto rounded-full bg-[#2980B9] px-4 py-2 text-[13px] font-semibold text-white shadow-md"
+        className="pointer-events-auto rounded-full bg-[#2980B9] px-4 py-2 text-[0.8125rem] font-semibold text-white shadow-md"
         aria-expanded={open}
         aria-label={copy.open}
         data-era-support-launcher="true"

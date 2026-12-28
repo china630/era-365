@@ -146,7 +146,7 @@ export default function ClinicOpsWipePage() {
           </button>
         }
       />
-      <p className={`mb-3 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("keepsCatalogs")}</p>
+      <p className={`mb-3 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("keepsCatalogs")}</p>
       <div className={`${CARD_CONTAINER_CLASS} p-4`}>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>
           <table className={DATA_TABLE_CLASS}>
@@ -208,7 +208,7 @@ export default function ClinicOpsWipePage() {
         closeLabel={tc("close")}
       >
         <div className={FORM_STACK_CLASS}>
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("confirmHint")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("confirmHint")}</p>
           <Field
             label={t("phraseLabel")}
             preset="code"

@@ -84,11 +84,11 @@ export function AuditHistoryModal({
       }
     >
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-      {loading && <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>}
+      {loading && <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>}
 
       {!loading && !error && (
         <div className={`overflow-x-auto rounded-2xl border border-[#D5DADF] bg-white shadow-sm`}>
-          <table className="min-w-full text-[13px]">
+          <table className="min-w-full text-[0.8125rem]">
             <thead>
               <tr className="border-b border-[#EBEDF0]">
                 <th className="p-2 text-left">{t("inventory.auditThDateDoc")}</th>

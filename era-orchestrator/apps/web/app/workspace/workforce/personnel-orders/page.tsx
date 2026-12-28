@@ -556,7 +556,7 @@ export default function PersonnelOrdersPage() {
                             <div className="absolute right-0 z-10 mt-1 min-w-[11rem] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-md">
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={busy || r.status !== "DRAFT"}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -708,7 +708,7 @@ export default function PersonnelOrdersPage() {
             onChange={(next) => setTplScope(String(next) as "org" | "holding")}
             options={scopeOptions}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("tplName")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -716,10 +716,10 @@ export default function PersonnelOrdersPage() {
               onChange={(e) => setTplName(e.target.value)}
             />
           </label>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("tplBody")}
             <textarea
-              className="mt-1 block h-40 w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[12px]"
+              className="mt-1 block h-40 w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-xs"
               value={tplBody}
               onChange={(e) => setTplBody(e.target.value)}
               placeholder="{{person.fullName}} {{order.number}}"

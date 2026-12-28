@@ -70,7 +70,7 @@ export default function DebtsPage() {
         title={t('debtsTitle')}
         subtitle={t('debtsHint')}
         actions={
-          <a className="text-[13px] text-[#2980B9] hover:underline" href="/front-cash/unsettled-departures">
+          <a className="text-[0.8125rem] text-[#2980B9] hover:underline" href="/front-cash/unsettled-departures">
             {t('debtsUnsettledLink')}
           </a>
         }
@@ -324,7 +324,7 @@ function PayDebtModal({
     >
       {row ? (
         <div className="space-y-3">
-          <p className="m-0 text-[13px] text-[#34495E]">
+          <p className="m-0 text-[0.8125rem] text-[#34495E]">
             {row.guestName ?? '—'} · {row.roomNumber ?? '—'} · {t('debtRemaining')} {row.remaining.toFixed(2)}
           </p>
           <Field

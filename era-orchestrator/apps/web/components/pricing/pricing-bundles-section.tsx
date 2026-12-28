@@ -46,7 +46,7 @@ export function PricingBundlesSection({
         >
           {title}
         </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-[13px] leading-relaxed text-slate-600">
+        <p className="mx-auto mt-2 max-w-2xl text-center text-[0.8125rem] leading-relaxed text-slate-600">
           {hint}
         </p>
 
@@ -83,7 +83,7 @@ export function PricingBundlesSection({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={[
-                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider",
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider",
                         featured
                           ? "bg-[#EBF5FB] text-[#1a5276]"
                           : "bg-slate-100 text-slate-600",
@@ -93,14 +93,14 @@ export function PricingBundlesSection({
                       {bundle.discountBadge}
                     </span>
                     {featured ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-900 ring-1 ring-amber-200/80">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wide text-amber-900 ring-1 ring-amber-200/80">
                         <Sparkles className="h-3 w-3" aria-hidden />
                         {bundlePopularBadge}
                       </span>
                     ) : null}
                   </div>
 
-                  <h3 className="mt-4 m-0 text-[18px] font-bold leading-snug text-slate-800">
+                  <h3 className="mt-4 m-0 text-lg font-bold leading-snug text-slate-800">
                     {bundle.name}
                   </h3>
 
@@ -108,14 +108,14 @@ export function PricingBundlesSection({
                     <ul className="mt-3 flex list-none flex-wrap gap-1.5 p-0">
                       {chips.map((chip) => (
                         <li key={chip}>
-                          <span className="inline-block rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-1 text-[11px] font-medium leading-tight text-slate-600">
+                          <span className="inline-block rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-1 text-[0.6875rem] font-medium leading-tight text-slate-600">
                             {chip}
                           </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 m-0 text-[13px] leading-relaxed text-slate-600">
+                    <p className="mt-2 m-0 text-[0.8125rem] leading-relaxed text-slate-600">
                       {bundle.moduleLine}
                     </p>
                   )}
@@ -129,13 +129,13 @@ export function PricingBundlesSection({
                     ].join(" ")}
                   >
                     <div className="flex flex-wrap items-end gap-x-2 gap-y-0.5">
-                      <span className="text-[13px] font-medium text-slate-400 line-through tabular-nums">
+                      <span className="text-[0.8125rem] font-medium text-slate-400 line-through tabular-nums">
                         {fmtAzn(bundle.listPriceAzn)}
                       </span>
-                      <span className="text-[26px] font-bold tabular-nums leading-none tracking-tight text-slate-900">
+                      <span className="text-[1.625rem] font-bold tabular-nums leading-none tracking-tight text-slate-900">
                         {fmtAzn(bundle.discountedPriceAzn)}
                       </span>
-                      <span className="pb-1 text-[12px] font-semibold text-slate-500">
+                      <span className="pb-1 text-xs font-semibold text-slate-500">
                         {perMonthSuffix}
                       </span>
                     </div>
@@ -148,7 +148,7 @@ export function PricingBundlesSection({
                     }
                     className={[
                       PRICING_PRIMARY_CTA_CLASS,
-                      "mt-auto !h-11 !text-[13px]",
+                      "mt-auto !h-11 !text-[0.8125rem]",
                       featured ? "!shadow-md" : "",
                     ].join(" ")}
                   >

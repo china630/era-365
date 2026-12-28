@@ -32,7 +32,7 @@ export function TermsPageClient({ locale, content }: Props) {
         </div>
         <SatelliteLocaleToggle locale={locale} />
       </div>
-      <article className="space-y-4 text-[13px] leading-relaxed text-[#34495E]">
+      <article className="space-y-4 text-[0.8125rem] leading-relaxed text-[#34495E]">
         <p>{content.intro}</p>
         <section>
           <h2 className="text-lg font-semibold">{content.section1Title}</h2>

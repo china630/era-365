@@ -30,7 +30,7 @@ export default async function PrintProceduresPage({ params, searchParams }: Prop
       <style>{`
         .print-date-row td { background: #E5E7EB; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       `}</style>
-      <table className="w-full border-collapse text-[10px]">
+      <table className="w-full border-collapse text-[0.625rem]">
         <thead>
           <tr className="border-b border-black">
             <th className="p-1 text-left">{printLabel(lang, "no")}</th>

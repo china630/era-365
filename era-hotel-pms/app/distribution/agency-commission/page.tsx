@@ -291,19 +291,19 @@ export default function AgencyCommissionPage() {
   }
 
   if (!can(PERMISSIONS.REPORTS_READ) && !can(PERMISSIONS.SCREEN_DISTRIBUTION)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <p className="mb-3 text-[13px] text-[#7F8C8D]">
+      <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">
         {t('arBanner')}{' '}
         <a className="text-[#2980B9] hover:underline" href="/front-cash/agency-ledger">
           {t('openAgencyLedger')}
         </a>
       </p>
-      <p className="mb-3 text-[13px] text-[#7F8C8D]">{t('financeOnlyPay')}</p>
+      <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t('financeOnlyPay')}</p>
 
       <div className="mb-3 flex flex-wrap gap-2">
         {(['summary', 'lines', 'forecast'] as Tab[]).map((key) => (

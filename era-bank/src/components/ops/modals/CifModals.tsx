@@ -47,7 +47,7 @@ function MdmBadge({ globalPersonId, label }: { globalPersonId?: string | null; l
   const linked = Boolean(globalPersonId);
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] ${
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[0.6875rem] ${
         linked ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"
       }`}
     >
@@ -330,7 +330,7 @@ export function CifDetailModal({ open, customerId, onClose }: CifDetailModalProp
                 label={customer.customerType === "LEGAL" ? t("mdmUboPerson") : t("mdmLinked")}
               />
               {customer.voen ? (
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px]">VÖEN {customer.voen}</span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-[0.6875rem]">VÖEN {customer.voen}</span>
               ) : null}
             </div>
             <div className="grid gap-3 sm:grid-cols-2 text-sm">

@@ -111,17 +111,17 @@ export function ProjectStructureOps({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[13px] font-semibold">{t("title")}</h2>
-        <p className="text-[12px] text-[#7F8C8D]">{t("subtitle")}</p>
+        <h2 className="text-[0.8125rem] font-semibold">{t("title")}</h2>
+        <p className="text-xs text-[#7F8C8D]">{t("subtitle")}</p>
       </div>
-      {message ? <p className="text-[13px]">{message}</p> : null}
+      {message ? <p className="text-[0.8125rem]">{message}</p> : null}
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("phasesTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("phasesTitle")}</h3>
         {phases.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("phasesEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("phasesEmpty")}</p>
         ) : (
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[0.8125rem]">
             {phases.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-2 border-b py-1">
                 <span>
@@ -162,11 +162,11 @@ export function ProjectStructureOps({ projectId }: { projectId: string }) {
       </section>
 
       <section className="rounded border p-3 space-y-3">
-        <h3 className="text-[13px] font-medium">{t("locationsTitle")}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{t("locationsTitle")}</h3>
         {locations.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("locationsEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("locationsEmpty")}</p>
         ) : (
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[0.8125rem]">
             {locations.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-2 border-b py-1">
                 <span>

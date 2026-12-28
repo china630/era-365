@@ -31,7 +31,7 @@ function MiniTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-[#D5DADF]">
-      <table className={`${DATA_TABLE_CLASS} text-[12px]`}>
+      <table className={`${DATA_TABLE_CLASS} text-xs`}>
         <thead>
           <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
             {headers.map((h) => (
@@ -123,10 +123,10 @@ export function GuestCardIdentityTab({
   }
 
   return (
-    <fieldset disabled={locked} className="min-w-0 space-y-4 border-0 p-0 text-[13px]">
+    <fieldset disabled={locked} className="min-w-0 space-y-4 border-0 p-0 text-[0.8125rem]">
       <div>
         <h3 className="mb-2 font-semibold text-[#34495E]">{t('documents')}</h3>
-        <p className="mb-2 text-[12px] text-[#7F8C8D]">{t('summary.documentAtCheckIn')}</p>
+        <p className="mb-2 text-xs text-[#7F8C8D]">{t('summary.documentAtCheckIn')}</p>
         <MiniTable
           headers={[
             t('grid.type'),
@@ -156,7 +156,7 @@ export function GuestCardIdentityTab({
         {guestId ? (
           <button
             type="button"
-            className="mt-2 text-[12px] font-medium text-[#2980B9]"
+            className="mt-2 text-xs font-medium text-[#2980B9]"
             onClick={() => setAddKind('document')}
           >
             + {t('addDocument')}
@@ -179,7 +179,7 @@ export function GuestCardIdentityTab({
             value={draftEmail}
             onChange={(e) => onDraftChange?.({ email: e.target.value })}
           />
-          <p className="sm:col-span-2 text-[12px] text-[#7F8C8D]">{t('summary.saveToAddLists')}</p>
+          <p className="sm:col-span-2 text-xs text-[#7F8C8D]">{t('summary.saveToAddLists')}</p>
         </div>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -201,7 +201,7 @@ export function GuestCardIdentityTab({
           {guestId ? (
             <button
               type="button"
-              className="mt-2 text-[12px] text-[#2980B9]"
+              className="mt-2 text-xs text-[#2980B9]"
               onClick={() => setAddKind('contact')}
             >
               + {t('addContact')}
@@ -226,7 +226,7 @@ export function GuestCardIdentityTab({
           {guestId ? (
             <button
               type="button"
-              className="mt-2 text-[12px] text-[#2980B9]"
+              className="mt-2 text-xs text-[#2980B9]"
               onClick={() => setAddKind('address')}
             >
               + {t('addAddress')}

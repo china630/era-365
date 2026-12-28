@@ -305,7 +305,7 @@ export function ManualAdjustmentModal({
           </FieldSelect>
         </div>
         {template === "DONATION_IN_KIND" ? (
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{t("manualAdjustments.donationGlHint")}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t("manualAdjustments.donationGlHint")}</p>
         ) : null}
         <FieldSelect
           label={
@@ -357,14 +357,14 @@ export function ManualAdjustmentModal({
           placeholder={t("manualAdjustments.reasonPh")}
         />
         {periodWarning ? (
-          <p className="m-0 text-[13px] text-amber-700">{periodWarning}</p>
+          <p className="m-0 text-[0.8125rem] text-amber-700">{periodWarning}</p>
         ) : null}
         {previewOk ? (
-          <p className="m-0 text-[13px] text-[#2980B9]">{t("manualAdjustments.previewReady")}</p>
+          <p className="m-0 text-[0.8125rem] text-[#2980B9]">{t("manualAdjustments.previewReady")}</p>
         ) : null}
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold text-[#34495E]">
+            <span className="text-[0.8125rem] font-semibold text-[#34495E]">
               {t("manualAdjustments.lines")}
             </span>
             <Button
@@ -438,7 +438,7 @@ export function ManualAdjustmentModal({
             ))}
           </div>
           <p
-            className={`mt-2 m-0 text-[13px] tabular-nums ${
+            className={`mt-2 m-0 text-[0.8125rem] tabular-nums ${
               totals.balanced ? "text-[#2980B9]" : "text-[#E74C3C]"
             }`}
           >

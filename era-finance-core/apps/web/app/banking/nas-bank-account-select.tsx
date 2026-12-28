@@ -99,18 +99,18 @@ export function NasBankAccountSelect({
       >
         <span className="min-w-0 flex-1 truncate">
           {accounts.length === 0 ? (
-            <span className="text-[13px] text-[#7F8C8D]">{emptyLabel}</span>
+            <span className="text-[0.8125rem] text-[#7F8C8D]">{emptyLabel}</span>
           ) : selected ? (
             <span className="inline-flex min-w-0 flex-wrap items-center gap-2">
-              <span className="text-[13px] font-medium text-[#34495E]">
+              <span className="text-[0.8125rem] font-medium text-[#34495E]">
                 {selected.displayName} ({selected.currency})
               </span>
-              <span className="shrink-0 rounded-lg px-1 text-[10px] font-medium text-[#7F8C8D] bg-[#F4F5F7]">
+              <span className="shrink-0 rounded-lg px-1 text-[0.625rem] font-medium text-[#7F8C8D] bg-[#F4F5F7]">
                 {selected.code}
               </span>
             </span>
           ) : (
-            <span className="text-[13px] text-[#7F8C8D]">{placeholder}</span>
+            <span className="text-[0.8125rem] text-[#7F8C8D]">{placeholder}</span>
           )}
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-[#7F8C8D]" aria-hidden />
@@ -134,7 +134,7 @@ export function NasBankAccountSelect({
             <li key={a.id} role="option" aria-selected={a.id === value}>
               <button
                 type="button"
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-[13px] text-[#34495E] hover:bg-slate-100 focus:bg-slate-100 focus:outline-none"
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-[0.8125rem] text-[#34495E] hover:bg-slate-100 focus:bg-slate-100 focus:outline-none"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   onChange(a.id);
@@ -144,7 +144,7 @@ export function NasBankAccountSelect({
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {a.displayName} ({a.currency})
                 </span>
-                <span className="shrink-0 rounded-lg px-1 text-[10px] font-medium text-[#7F8C8D] bg-[#F4F5F7]">
+                <span className="shrink-0 rounded-lg px-1 text-[0.625rem] font-medium text-[#7F8C8D] bg-[#F4F5F7]">
                   {a.code}
                 </span>
               </button>

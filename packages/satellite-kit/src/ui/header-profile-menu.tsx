@@ -67,7 +67,7 @@ export function HeaderProfileMenu({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="text-[11px] font-bold leading-none">{badge}</span>
+          <span className="text-[0.6875rem] font-bold leading-none">{badge}</span>
         )}
       </button>
       {open ? (
@@ -76,9 +76,9 @@ export function HeaderProfileMenu({
           role="menu"
         >
           <div className="border-b border-[#EBEDF0] px-3 py-2">
-            <p className="truncate text-[13px] font-semibold text-[#34495E]">{displayName}</p>
+            <p className="truncate text-[0.8125rem] font-semibold text-[#34495E]">{displayName}</p>
             {email ? (
-              <p className="truncate text-[11px] text-[#7F8C8D]">{email}</p>
+              <p className="truncate text-[0.6875rem] text-[#7F8C8D]">{email}</p>
             ) : null}
           </div>
           {items.map((item) => (
@@ -87,7 +87,7 @@ export function HeaderProfileMenu({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[#34495E] hover:bg-[#F4F5F7]"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F5F7]"
             onClick={() => {
               setOpen(false);
               onLogout();
@@ -110,7 +110,7 @@ function ProfileMenuRow({
   onClose: () => void;
 }) {
   const className =
-    "block w-full px-3 py-2 text-left text-[13px] text-[#34495E] hover:bg-[#F4F5F7]";
+    "block w-full px-3 py-2 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F5F7]";
 
   if (item.href) {
     return (

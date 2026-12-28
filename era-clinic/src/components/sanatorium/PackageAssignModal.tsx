@@ -2748,7 +2748,7 @@ export function PackageAssignModal({
         t={tPhysio}
       />
       {packagePin ? (
-        <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`mb-2 text-xs ${TEXT_MUTED_CLASS}`}>
           {tPhysio("packageAssignPinnedVersion", { pin: packagePin })}
         </p>
       ) : null}
@@ -2802,7 +2802,7 @@ export function PackageAssignModal({
         </div>
       ) : null}
       {softWarn ? (
-        <p className="mb-2 text-[12px] text-amber-700">
+        <p className="mb-2 text-xs text-amber-700">
           {labels.softWarnPrefix}: {softWarn}
         </p>
       ) : null}
@@ -2831,12 +2831,12 @@ export function PackageAssignModal({
                 return (
                   <li
                     key={b.procedureCode}
-                    className="border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                    className="border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]"
                   >
                     <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate font-medium leading-tight">{b.procedureName}</div>
-                      <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                      <p className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}>
                         {labels.remaining}: {rem} / {b.quotaTotal}
                         {envelope.childTotal > 0
                           ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}`
@@ -2852,7 +2852,7 @@ export function PackageAssignModal({
                       {b.allowReplace ? (
                         <button
                           type="button"
-                          className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                          className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                           disabled={busy || rem < 1 || formSlotOpen}
                           title={finishFormTitle}
                           onClick={() => openReplace(b.procedureCode)}
@@ -2863,7 +2863,7 @@ export function PackageAssignModal({
                       {b.fulfillment === "LAB_ORDER" ? null : (
                       <button
                         type="button"
-                        className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                        className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                         disabled={rem < 1 || busy || formSlotOpen}
                         title={finishFormTitle}
                         onClick={() => fillAll(b.procedureCode)}
@@ -2873,7 +2873,7 @@ export function PackageAssignModal({
                       )}
                       <button
                         type="button"
-                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                         disabled={rem < 1 || busy || formSlotOpen}
                         onClick={() => openForm(b.procedureCode)}
                         title={
@@ -2894,18 +2894,18 @@ export function PackageAssignModal({
                           return (
                             <li
                               key={xfer.procedureCode}
-                              className="flex items-center justify-between gap-2 py-1 text-[12px]"
+                              className="flex items-center justify-between gap-2 py-1 text-xs"
                             >
                               <div className="min-w-0">
                                 <div className="truncate font-medium leading-tight">
                                   {xfer.procedureName || sku}
                                 </div>
-                                <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                                <p className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}>
                                   {labels.remaining}: {xRem} / {xfer.quotaTotal}
                                 </p>
                                 {(xfer.transfers?.length ?? 0) > 0 &&
                                 transferInfoCode === xfer.procedureCode ? (
-                                  <ul className={`mt-1 space-y-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                  <ul className={`mt-1 space-y-0.5 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                     {xfer.transfers!.map((row, index) => (
                                       <li key={`${row.createdAt}-${index}`}>
                                         {bakuDateDisplay(row.createdAt)} · {row.qty} · {row.reason}
@@ -2931,7 +2931,7 @@ export function PackageAssignModal({
                                 ) : null}
                                 <button
                                   type="button"
-                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                   disabled={xRem < 1 || busy}
                                   title={tPhysio("replaceReturnUnused")}
                                   onClick={() => void returnUnusedTransfer(xfer.procedureCode)}
@@ -2940,7 +2940,7 @@ export function PackageAssignModal({
                                 </button>
                                 <button
                                   type="button"
-                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                   disabled={xRem < 1 || busy || formSlotOpen}
                                   title={finishFormTitle}
                                   onClick={() => fillAll(xfer.procedureCode)}
@@ -2949,7 +2949,7 @@ export function PackageAssignModal({
                                 </button>
                                 <button
                                   type="button"
-                                  className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                   disabled={xRem < 1 || busy || formSlotOpen}
                                   title={finishFormTitle}
                                   onClick={() => openForm(xfer.procedureCode)}
@@ -2992,18 +2992,18 @@ export function PackageAssignModal({
                     return (
                       <li
                         key={b.procedureCode}
-                        className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                        className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]"
                       >
                         <div className="min-w-0">
                           <div className="truncate font-medium leading-tight">{b.procedureName}</div>
-                          <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                          <p className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}>
                             {labels.remaining}: {rem} / {b.quotaTotal}
                           </p>
                         </div>
                         <div className="flex shrink-0 gap-1">
                           <button
                             type="button"
-                            className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                             disabled={rem < 1 || busy || formSlotOpen || b.bookable === false}
                             title={
                               b.bookable === false
@@ -3056,7 +3056,7 @@ export function PackageAssignModal({
               <div key={group} className="mb-2">
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-2 py-1 text-left text-[12px] font-semibold text-[#1F4E79]"
+                  className="flex w-full items-center justify-between gap-2 py-1 text-left text-xs font-semibold text-[#1F4E79]"
                   onClick={() =>
                     setOpenDepts((prev) => {
                       const next = new Set(prev);
@@ -3077,12 +3077,12 @@ export function PackageAssignModal({
                   {items.map((item) => (
                     <li
                       key={item.value}
-                      className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                      className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]"
                     >
                       <span className="min-w-0 truncate font-medium">{item.label}</span>
                       <button
                         type="button"
-                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                         disabled={busy || clinicalLock || formSlotOpen}
                         title={finishFormTitle}
                         onClick={() => openCatalogLine(item.value, item.label)}
@@ -3346,7 +3346,7 @@ export function PackageAssignModal({
                     <li
                       key={lane.key}
                       id={`assign-lane-${lane.code}:${lane.regimeKey}`}
-                      className={`${CARD_CONTAINER_CLASS} px-3 py-2 text-[13px] ${
+                      className={`${CARD_CONTAINER_CLASS} px-3 py-2 text-[0.8125rem] ${
                         planFocus === `${lane.code}:${lane.regimeKey}` ? "ring-2 ring-[#1F4E79]" : ""
                       }`}
                     >
@@ -3355,7 +3355,7 @@ export function PackageAssignModal({
                           <div className="font-medium">
                             {saxlaNo != null ? (
                               <span
-                                className={`mr-1.5 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded bg-[#E8EEF4] px-1 text-[11px] font-semibold tabular-nums ${TEXT_MUTED_CLASS}`}
+                                className={`mr-1.5 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded bg-[#E8EEF4] px-1 text-[0.6875rem] font-semibold tabular-nums ${TEXT_MUTED_CLASS}`}
                               >
                                 {saxlaNo}
                               </span>
@@ -3363,19 +3363,19 @@ export function PackageAssignModal({
                             {lane.name}
                           </div>
                           {lane.params.map((line) => (
-                            <p key={line} className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>
+                            <p key={line} className={`text-xs leading-snug ${TEXT_MUTED_CLASS}`}>
                               {line}
                             </p>
                           ))}
                           {(lane.assigned?.doneQty ?? 0) > 0 ? (
-                            <p className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>
+                            <p className={`text-xs leading-snug ${TEXT_MUTED_CLASS}`}>
                               {tPhysio("doneOnCard", { count: lane.assigned?.doneQty ?? 0 })}
                             </p>
                           ) : null}
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
                           <span
-                            className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#E8EEF4] px-1.5 text-[11px] font-semibold tabular-nums ${TEXT_MUTED_CLASS}`}
+                            className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#E8EEF4] px-1.5 text-[0.6875rem] font-semibold tabular-nums ${TEXT_MUTED_CLASS}`}
                             title={tPhysio("packageAssignOnPlan")}
                             aria-label={tPhysio("packageAssignFactAria", { count: seatedTotal })}
                           >
@@ -3407,7 +3407,7 @@ export function PackageAssignModal({
                         )}
                         {lane.paidQty > 0 ? (
                           <span
-                            className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#D4A017] px-1.5 text-[11px] font-semibold tabular-nums text-[#1A1A1A] ring-1 ring-[#1F4E79]/40"
+                            className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#D4A017] px-1.5 text-[0.6875rem] font-semibold tabular-nums text-[#1A1A1A] ring-1 ring-[#1F4E79]/40"
                             title={tPhysio("stayPlanPaid")}
                             aria-label={`${tPhysio("paidLine")}: ${lane.paidQty}`}
                           >
@@ -3415,10 +3415,10 @@ export function PackageAssignModal({
                           </span>
                         ) : null}
                       </div>
-                      <div className={`flex items-center justify-between gap-2 py-0.5 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <div className={`flex items-center justify-between gap-2 py-0.5 text-xs ${TEXT_MUTED_CLASS}`}>
                         <span>{tPhysio("fromPackage")}</span>
                         <span
-                          className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
+                          className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[0.6875rem] font-semibold tabular-nums text-white ring-1 ring-white"
                           title={tPhysio("stayPlanPackage")}
                           aria-label={`${tPhysio("fromPackage")}: ${packageSeated}`}
                         >
@@ -3428,13 +3428,13 @@ export function PackageAssignModal({
                       <div className="flex items-center justify-between gap-2 py-1">
                         <span className={TEXT_MUTED_CLASS}>{tPhysio("extraLine")}</span>
                         <div className="flex items-center gap-3">
-                          <span className="text-right text-[12px] tabular-nums whitespace-nowrap">
+                          <span className="text-right text-xs tabular-nums whitespace-nowrap">
                             {lane.extraUnit == null ? "—" : lane.extraUnit.toFixed(2)}
                             <span className={TEXT_MUTED_CLASS}> · </span>
                             {lane.extraUnit == null ? "—" : (lane.extraUnit * lane.extraQty).toFixed(2)}
                           </span>
                           <span
-                            className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
+                            className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[0.6875rem] font-semibold tabular-nums text-white ring-1 ring-white"
                             title={tPhysio("stayPlanUnpaidExtra")}
                             aria-label={`${tPhysio("extraLine")}: ${lane.extraQty}`}
                           >
@@ -3486,7 +3486,7 @@ export function PackageAssignModal({
                     : formName}
                 </h4>
                 {formCode ? (
-                  <label className="flex shrink-0 items-center gap-1 text-[12px]">
+                  <label className="flex shrink-0 items-center gap-1 text-xs">
                     {labels.qty}
                     <input
                       className={`${MODAL_INPUT_CLASS} w-[5ch]`}
@@ -3554,7 +3554,7 @@ export function PackageAssignModal({
                 </div>
               ) : null}
               {formLane === "extra" && formCode ? (
-                <p className="mb-2 text-[13px] font-medium text-[#2C3E50]">
+                <p className="mb-2 text-[0.8125rem] font-medium text-[#2C3E50]">
                   {tPhysio("price")}: {formatAzn(catalogPrice(formCode))}
                   {" · "}
                   {tPhysio("extrasDraftTotal")}:{" "}
@@ -3603,7 +3603,7 @@ export function PackageAssignModal({
                   </div>
                 </>
               ) : !formCode ? (
-                <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                <p className={`mb-3 text-xs ${TEXT_MUTED_CLASS}`}>
                   {labels.pickPoolSku ?? tPhysio("packageAssignPoolHint")}
                 </p>
               ) : null}
@@ -3650,7 +3650,7 @@ export function PackageAssignModal({
                   widthPreset="select"
                 />
               </div>
-              <label className="mb-3 block text-[12px]">
+              <label className="mb-3 block text-xs">
                 {tPhysio("replaceBathsQty")}
                 <input
                   className={`${MODAL_INPUT_CLASS} mt-1 w-[6ch]`}
@@ -3714,7 +3714,7 @@ export function PackageAssignModal({
                   />
                 </div>
               ) : null}
-              <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>{todayBakuYmd()}</p>
+              <p className={`mb-2 text-xs ${TEXT_MUTED_CLASS}`}>{todayBakuYmd()}</p>
               <div className="mb-3 max-w-xs">
                 <CatalogField
                   kind="FREE_TEXT"
@@ -3724,7 +3724,7 @@ export function PackageAssignModal({
                   options={[]}
                 />
                 <p
-                  className={`mt-1 text-[11px] ${
+                  className={`mt-1 text-[0.6875rem] ${
                     replaceReason.trim().length > 0 && replaceReason.trim().length < 7
                       ? "text-red-600"
                       : TEXT_MUTED_CLASS
@@ -3784,7 +3784,7 @@ export function PackageAssignModal({
                     legendHigh={tPhysio("procedureLoadHigh")}
                   />
                 </div>
-                <div className={`mt-2 flex shrink-0 items-center gap-2 text-[11px] tabular-nums ${TEXT_MUTED_CLASS}`}>
+                <div className={`mt-2 flex shrink-0 items-center gap-2 text-[0.6875rem] tabular-nums ${TEXT_MUTED_CLASS}`}>
                   <span>{tPhysio("procedureLoadLow")}</span>
                   <div className="flex h-2 flex-1 overflow-hidden rounded">
                     {Array.from({ length: 10 }, (_, i) => (
@@ -3846,8 +3846,8 @@ export function PackageAssignModal({
                 />
               )}
             </div>
-            <div className="mt-2 flex shrink-0 flex-col gap-1.5 text-[12px] text-[#1E293B]">
-              <div className={`flex items-center gap-2 text-[11px] tabular-nums ${TEXT_MUTED_CLASS}`}>
+            <div className="mt-2 flex shrink-0 flex-col gap-1.5 text-xs text-[#1E293B]">
+              <div className={`flex items-center gap-2 text-[0.6875rem] tabular-nums ${TEXT_MUTED_CLASS}`}>
                 <span>{tPhysio("procedureLoadLow")}</span>
                 <div className="flex h-2 flex-1 overflow-hidden rounded">
                   {Array.from({ length: 10 }, (_, i) => (

@@ -175,7 +175,7 @@ export function PricingPageView({
             />
           </>
         ) : (
-          <p className="mx-auto max-w-6xl px-4 pb-4 text-[13px] text-slate-500">
+          <p className="mx-auto max-w-6xl px-4 pb-4 text-[0.8125rem] text-slate-500">
             {metersCopy.unavailableSkuNote}
           </p>
         )}

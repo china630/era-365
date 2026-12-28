@@ -30,7 +30,7 @@ export default async function RootLayout({
 
   return (
     <html lang="az" suppressHydrationWarning>
-      <body className="m-0 text-[13px]">
+      <body className="m-0 text-base">
         <ExtensionBridge />
         <Providers>
           {barePublicLayout || chromeless || (publicPath && !token) ? (

@@ -372,7 +372,7 @@ export function AccountDetailModal({
           {movements.length === 0 ? (
             <p className="text-sm text-muted-foreground">{tCommon("empty")}</p>
           ) : (
-            <table className="min-w-full text-left text-[12px]">
+            <table className="min-w-full text-left text-xs">
               <thead>
                 <tr className="border-b bg-muted/40">
                   <th className="px-3 py-2">Date</th>
@@ -404,7 +404,7 @@ export function AccountDetailModal({
           <form onSubmit={placeHold} className="grid gap-4 sm:grid-cols-2">
             <AmountInput name="amountMinor" label={t("holdAmount")} defaultMinor={50000} />
             <label>
-              <span className="mb-1 block text-[12px] text-muted-foreground">{t("holdReason")}</span>
+              <span className="mb-1 block text-xs text-muted-foreground">{t("holdReason")}</span>
               <select name="reason" className="w-full rounded border px-3 py-2 text-sm" defaultValue="MANUAL">
                 <option value="MANUAL">Manual compliance hold</option>
                 <option value="PAYMENT_PENDING">Payment pending</option>

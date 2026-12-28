@@ -555,7 +555,7 @@ export default function WorkforceRosterPage() {
                                     })
                                   : `${cell.placeCode ?? ""} ${cell.shiftTypeCode ?? cell.type ?? ""}`.trim()
                               }
-                              className="min-w-[1.75rem] rounded px-1 py-0.5 text-[10px] leading-tight"
+                              className="min-w-[1.75rem] rounded px-1 py-0.5 text-[0.625rem] leading-tight"
                               style={{
                                 background:
                                   cell.type === "WORK"

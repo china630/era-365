@@ -16,7 +16,7 @@ export default function GuestTagsPage() {
       buildBody={(v) => ({ name: v.name.trim() })}
       searchKeys={['name']}
       renderItem={(r) => (
-        <li key={String(r.id)} className="rounded-full bg-[#EBF5FB] px-3 py-1 text-[13px] text-[#2980B9]">
+        <li key={String(r.id)} className="rounded-full bg-[#EBF5FB] px-3 py-1 text-[0.8125rem] text-[#2980B9]">
           {String(r.name)}
         </li>
       )}

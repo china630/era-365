@@ -45,11 +45,11 @@ export function PlatformAppsShell({ children }: { children: ReactNode }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 border-b border-[#EBEDF0] pb-3">
         <span className="text-sm font-semibold text-[#2C3E50]">{orgName}</span>
-        <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#5D6D7E]">
+        <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#5D6D7E]">
           {badge}
         </span>
         {current?.parentOrgId ? (
-          <span className="text-[12px] text-[#7F8C8D]">{t("departmentOfParent")}</span>
+          <span className="text-xs text-[#7F8C8D]">{t("departmentOfParent")}</span>
         ) : null}
       </div>
       <nav

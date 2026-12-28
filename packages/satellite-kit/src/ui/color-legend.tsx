@@ -21,7 +21,7 @@ export function ColorLegend({ items, className = "", ariaLabel = "Legend" }: Col
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#7F8C8D] ${className}`}
+      className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#7F8C8D] ${className}`}
       role="group"
       aria-label={ariaLabel}
     >

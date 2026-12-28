@@ -97,7 +97,7 @@ export function WorkspaceSatelliteSettingsModal({
       closeLabel={tCommon("close")}
       maxWidthClass="max-w-lg"
     >
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.8125rem]">
         {connectedAt ? (
           <>
             <dt className="text-[#7F8C8D]">{t("settingsConnectedAt")}</dt>
@@ -112,13 +112,13 @@ export function WorkspaceSatelliteSettingsModal({
         ) : null}
       </dl>
 
-      <h3 className="mt-4 text-[13px] font-semibold text-[#34495E]">{t("settingsActiveModules")}</h3>
+      <h3 className="mt-4 text-[0.8125rem] font-semibold text-[#34495E]">{t("settingsActiveModules")}</h3>
       {activeModules.length === 0 ? (
-        <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("settingsNoModules")}</p>
+        <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("settingsNoModules")}</p>
       ) : (
         <ul className="mt-2 divide-y divide-[#EBEDF0]">
           {activeModules.map((m) => (
-            <li key={m.key} className="flex items-center justify-between py-1.5 text-[13px]">
+            <li key={m.key} className="flex items-center justify-between py-1.5 text-[0.8125rem]">
               <span className="text-[#34495E]">{m.name}</span>
               <span className="text-[#7F8C8D]">
                 {m.pricePerMonth > 0 ? t("priceActive", { price: m.pricePerMonth }) : t("priceIncluded")}
@@ -128,7 +128,7 @@ export function WorkspaceSatelliteSettingsModal({
         </ul>
       )}
       {total > 0 ? (
-        <p className="mt-2 text-right text-[13px] font-semibold text-[#34495E]">
+        <p className="mt-2 text-right text-[0.8125rem] font-semibold text-[#34495E]">
           {t("settingsTotal", { price: total })}
         </p>
       ) : null}

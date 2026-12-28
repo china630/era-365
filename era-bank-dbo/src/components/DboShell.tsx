@@ -77,7 +77,7 @@ export default function DboShell({ children, channel = "RETAIL" }: Props) {
               <li key={href}>
                 <Link
                   href={href}
-                  className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[10px] ${
+                  className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[0.625rem] ${
                     active ? "bg-blue-50 text-dbo-primary" : "text-dbo-muted"
                   }`}
                 >

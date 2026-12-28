@@ -51,7 +51,7 @@ export default function SuperAdminDataHubPage() {
         {SECTIONS.map((sec) => (
           <div key={sec.titleKey} className={`${CARD_CONTAINER_CLASS} p-4 space-y-3`}>
             <h2 className="text-sm font-semibold text-[#34495E]">{t(sec.titleKey)}</h2>
-            <ul className="space-y-2 text-[13px]">
+            <ul className="space-y-2 text-[0.8125rem]">
               {sec.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-[#2980B9] hover:underline">

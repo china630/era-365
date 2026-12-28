@@ -14,7 +14,7 @@ export function HotelModuleScreen({ title, subtitle, moduleKey, children }: Prop
       <PageHeader title={title} subtitle={subtitle ?? `Module: ${moduleKey}`} />
       <div className={`${CARD_CONTAINER_CLASS} p-6`}>
         {children ?? (
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             Operational screen — data grid and actions follow DESIGN.md modal CRUD pattern.
           </p>
         )}

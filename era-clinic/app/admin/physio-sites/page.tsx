@@ -686,7 +686,7 @@ export default function PhysioSitesAdminPage() {
                 options={coarseOptions}
                 required
               />
-              <label className="flex items-center gap-2 text-[13px]">
+              <label className="flex items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
@@ -744,7 +744,7 @@ export default function PhysioSitesAdminPage() {
                 rows={6}
               />
               {editSite ? (
-                <label className="flex items-center gap-2 text-[13px]">
+                <label className="flex items-center gap-2 text-[0.8125rem]">
                   <input
                     type="checkbox"
                     className={MODAL_CHECKBOX_CLASS}
@@ -801,7 +801,7 @@ export default function PhysioSitesAdminPage() {
                 rows={6}
               />
               {editList ? (
-                <label className="flex items-center gap-2 text-[13px]">
+                <label className="flex items-center gap-2 text-[0.8125rem]">
                   <input
                     type="checkbox"
                     className={MODAL_CHECKBOX_CLASS}

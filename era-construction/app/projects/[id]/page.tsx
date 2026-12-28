@@ -94,26 +94,26 @@ export default function ProjectDetailPage() {
   const overview = plan ? (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded border p-3 text-[13px]">
+        <div className="rounded border p-3 text-[0.8125rem]">
           <div className="text-[#7F8C8D]">{t("plannedBoq")}</div>
           <div className="text-lg font-semibold">{plan.totals.plannedAmountNet.toFixed(2)} AZN</div>
         </div>
-        <div className="rounded border p-3 text-[13px]">
+        <div className="rounded border p-3 text-[0.8125rem]">
           <div className="text-[#7F8C8D]">{t("approvedProgress")}</div>
           <div className="text-lg font-semibold">{plan.totals.progressApprovedNet.toFixed(2)} AZN</div>
         </div>
-        <div className="rounded border p-3 text-[13px]">
+        <div className="rounded border p-3 text-[0.8125rem]">
           <div className="text-[#7F8C8D]">{t("variance")}</div>
           <div className="text-lg font-semibold">{plan.totals.varianceAmountNet.toFixed(2)} AZN</div>
         </div>
       </div>
 
       <div>
-        <h2 className="mb-2 text-[13px] font-semibold">{t("planVsActual")}</h2>
+        <h2 className="mb-2 text-[0.8125rem] font-semibold">{t("planVsActual")}</h2>
         {plan.lines.length === 0 ? (
-          <p className="text-[12px] text-[#7F8C8D]">{t("planEmpty")}</p>
+          <p className="text-xs text-[#7F8C8D]">{t("planEmpty")}</p>
         ) : (
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-[0.8125rem]">
             <thead>
               <tr className="border-b text-[#7F8C8D]">
                 <th className="py-2">{t("item")}</th>
@@ -141,11 +141,11 @@ export default function ProjectDetailPage() {
       </div>
 
       <div>
-        <h2 className="mb-2 text-[13px] font-semibold">{t("materialRequisitions")}</h2>
+        <h2 className="mb-2 text-[0.8125rem] font-semibold">{t("materialRequisitions")}</h2>
         {requisitions.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("noRequisitions")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("noRequisitions")}</p>
         ) : (
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {requisitions.map((r) => (
               <li key={r.id} className="flex flex-wrap items-end justify-between gap-2 rounded border p-2">
                 <span>
@@ -167,7 +167,7 @@ export default function ProjectDetailPage() {
             ))}
           </ul>
         )}
-        <Link href="/material-requisitions" className="mt-2 inline-block text-[12px] text-[#2980B9] hover:underline">
+        <Link href="/material-requisitions" className="mt-2 inline-block text-xs text-[#2980B9] hover:underline">
           {t("requisitions")} →
         </Link>
       </div>
@@ -195,12 +195,12 @@ export default function ProjectDetailPage() {
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-6 p-6`}>
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : !plan ? (
-          <p className="text-[13px] text-red-600">{message || tc("notFound")}</p>
+          <p className="text-[0.8125rem] text-red-600">{message || tc("notFound")}</p>
         ) : (
           <>
-            {message ? <p className="text-[13px]">{message}</p> : null}
+            {message ? <p className="text-[0.8125rem]">{message}</p> : null}
             <ProjectHub
               projectId={id}
               tab={tab}

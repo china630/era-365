@@ -158,11 +158,11 @@ export function UpgradePlanModalHost() {
           </Button>
         </header>
         <div className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto">
-          <p className="mb-0 text-[13px] leading-relaxed text-[#7F8C8D]">{text}</p>
+          <p className="mb-0 text-[0.8125rem] leading-relaxed text-[#7F8C8D]">{text}</p>
           {preview ? (
             <div className="rounded-lg border border-[#D5DADF] bg-[#F4F5F7] px-3 py-2.5">
-              <p className="m-0 text-[13px] font-semibold text-[#34495E]">{t("upgradeModal.previewTitle")}</p>
-              <p className="mb-0 mt-1 text-[13px] leading-snug text-[#34495E]">
+              <p className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">{t("upgradeModal.previewTitle")}</p>
+              <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#34495E]">
                 {t("upgradeModal.previewBody", {
                   amount: preview.amountToPay,
                   daysRemaining: preview.daysRemaining,

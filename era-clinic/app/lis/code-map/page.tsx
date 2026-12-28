@@ -275,9 +275,9 @@ export default function LisCodeMapPage() {
             {analyteQ.trim().length >= 2 ? (
               <div className="col-span-full rounded-md border border-[#D5DADF] bg-white px-3 py-2">
                 {analytes.length === 0 ? (
-                  <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("analyteSearchEmpty")}</p>
+                  <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("analyteSearchEmpty")}</p>
                 ) : (
-                  <ul className="max-h-32 space-y-1 overflow-y-auto text-[13px]">
+                  <ul className="max-h-32 space-y-1 overflow-y-auto text-[0.8125rem]">
                     {analytes.map((a) => (
                       <li key={a.code}>
                         <button
@@ -304,7 +304,7 @@ export default function LisCodeMapPage() {
             {mapTab === "tenant" ? (
               <div className="space-y-3 p-3">
                 <div className="flex flex-wrap items-end gap-2">
-                  <label className="text-[13px]">
+                  <label className="text-[0.8125rem]">
                     {t("pickDevice")}
                     <select
                       className="mt-1 block rounded-md border border-[#D5DADF] px-2 py-1"
@@ -320,7 +320,7 @@ export default function LisCodeMapPage() {
                       ))}
                     </select>
                   </label>
-                  <label className="text-[13px]">
+                  <label className="text-[0.8125rem]">
                     {t("pickTemplate")}
                     <select
                       className="mt-1 block rounded-md border border-[#D5DADF] px-2 py-1"
@@ -337,16 +337,16 @@ export default function LisCodeMapPage() {
                   </label>
                   <button
                     type="button"
-                    className="rounded-md bg-[#0B3A5B] px-3 py-1.5 text-[13px] text-white disabled:opacity-50"
+                    className="rounded-md bg-[#0B3A5B] px-3 py-1.5 text-[0.8125rem] text-white disabled:opacity-50"
                     disabled={busy || !templateDeviceId || !templateKey}
                     onClick={() => void applyTemplate()}
                   >
                     {t("applyTemplate")}
                   </button>
-                  {notice ? <span className="text-[13px] text-emerald-800">{notice}</span> : null}
+                  {notice ? <span className="text-[0.8125rem] text-emerald-800">{notice}</span> : null}
                 </div>
                 <div className="flex flex-wrap items-end gap-2">
-                  <label className="text-[13px]">
+                  <label className="text-[0.8125rem]">
                     {t("device")}
                     <select
                       className="mt-1 block rounded-md border border-[#D5DADF] px-2 py-1"
@@ -365,7 +365,7 @@ export default function LisCodeMapPage() {
                   <Field label={t("analyte")} preset="shortText" value={draft.analyteCode} onChange={(e) => setDraft((d) => ({ ...d, analyteCode: e.target.value }))} />
                   <Field label={t("deviceUnit")} preset="shortText" value={draft.deviceUnit} onChange={(e) => setDraft((d) => ({ ...d, deviceUnit: e.target.value }))} />
                   <Field label={t("unitFactor")} preset="shortText" value={draft.unitFactor} onChange={(e) => setDraft((d) => ({ ...d, unitFactor: e.target.value }))} />
-                  <label className="flex items-center gap-1 text-[13px]">
+                  <label className="flex items-center gap-1 text-[0.8125rem]">
                     <input
                       type="checkbox"
                       checked={draft.needsReview}
@@ -375,7 +375,7 @@ export default function LisCodeMapPage() {
                   </label>
                   <button
                     type="button"
-                    className="rounded-md border border-[#D5DADF] px-3 py-1.5 text-[13px] disabled:opacity-50"
+                    className="rounded-md border border-[#D5DADF] px-3 py-1.5 text-[0.8125rem] disabled:opacity-50"
                     disabled={busy}
                     onClick={() => void saveDraft()}
                   >
@@ -436,10 +436,10 @@ export default function LisCodeMapPage() {
                         <td className={DATA_TABLE_TD_CLASS}>{row.deviceUnit || "—"}</td>
                         <td className={DATA_TABLE_TD_CLASS}>{row.unitFactor ?? "—"}</td>
                         <td className={DATA_TABLE_TD_CLASS}>
-                          <span className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${stateChipClass(row.state)}`}>
+                          <span className={`inline-flex rounded-md px-2 py-0.5 text-xs ${stateChipClass(row.state)}`}>
                             {row.needsReview ? t("needsReview") : row.state}
                           </span>
-                          <button type="button" className="ml-2 text-[12px] underline" onClick={() => setDraft({
+                          <button type="button" className="ml-2 text-xs underline" onClick={() => setDraft({
                             id: row.id,
                             deviceId: row.deviceId,
                             deviceCode: row.deviceCode,
@@ -451,7 +451,7 @@ export default function LisCodeMapPage() {
                           })}>
                             {t("editRow")}
                           </button>
-                          <button type="button" className="ml-2 text-[12px] underline" onClick={() => void removeRow(row.id)}>
+                          <button type="button" className="ml-2 text-xs underline" onClick={() => void removeRow(row.id)}>
                             {t("deleteRow")}
                           </button>
                         </td>
@@ -475,7 +475,7 @@ export default function LisCodeMapPage() {
                       <td className={DATA_TABLE_TD_CLASS}>{row.deviceCode ?? row.deviceNameNorm ?? "—"}</td>
                       <td className={DATA_TABLE_TD_CLASS}>{row.analyteCode}</td>
                       <td className={DATA_TABLE_TD_CLASS}>
-                        <span className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${stateChipClass(row.status)}`}>
+                        <span className={`inline-flex rounded-md px-2 py-0.5 text-xs ${stateChipClass(row.status)}`}>
                           {row.status}
                         </span>
                       </td>

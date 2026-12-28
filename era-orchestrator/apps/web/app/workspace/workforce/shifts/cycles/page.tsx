@@ -266,7 +266,7 @@ export default function WorkforceShiftCyclesPage() {
               fluid
             />
             <label className="block">
-              <span className="mb-1 block text-[12px] font-medium text-[#34495E]">
+              <span className="mb-1 block text-xs font-medium text-[#34495E]">
                 {t("fieldSlots")}
               </span>
               <input
