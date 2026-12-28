@@ -8,6 +8,14 @@ export * from "./ops-nav-conditions";
 /** Window event that makes every mounted ops shell re-read `/api/auth/me` (e.g. after a grants change). */
 export const OPS_NAV_PROFILE_REFRESH_EVENT = "era-ops-nav-refresh";
 
+/** Fired when the active organization changes without a full page load (Finance org picker, etc.). */
+export const OPS_NAV_ORGANIZATION_CHANGED_EVENT = "era-ops-organization-changed";
+
+export function dispatchOpsOrganizationChanged(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(OPS_NAV_ORGANIZATION_CHANGED_EVENT));
+}
+
 /**
  * One profile read for the ops shell. Stays `loading` through a single retry.
  * A failed read does not invent a menu. A refresh event keeps the current menu until the new read lands.

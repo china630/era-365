@@ -38,3 +38,17 @@ Update **this** file when a crm capability changes. Index: [`docs/COVERAGE_MATRI
 | CRM-RPT-01 | Funnel reports | Doc Y · OpsUI Y `/reports` · SatAdmin — · OrgOwner Y (read) · SuperAdmin — | API | History + dwell + first response; optional `pipelineId` filter; zero-state bar + goals DatePicker (UI deepen 2026-11-30); Demo open — **not SHIPPED**. AC-CRM-RPT 🟡 |
 | CRM-SCOPE-01 | Record-level lead scope own/group/all | Doc Y · OpsUI Y · SatAdmin Y access · OrgOwner — · SuperAdmin — | API | List ownerId-intersect; LEADS_EXPORT≠all; orphans gated; task complete scoped; SSE RINGING scoped; UAT open — **not SHIPPED**. AC-CRM-SCOPE 🟡 |
 | CRM-ACT-01 | Lead activity timeline | Doc Y · OpsUI Y `/leads/[id]` timeline · SatAdmin — · OrgOwner — · SuperAdmin — | API | Writers (normalizer/stage/convert) + lead-card feed SCREEN; card actions toast via kit (second-pass); UAT open — not SHIPPED. AC-CRM-ACT 🟡 |
+
+## AI assist and agent memory (P2 / E12)
+
+| ID | Capability | OpsUI | SatAdmin | API | Notes |
+|----|------------|-------|----------|-----|-------|
+| CRM-AI-01 | `llm_assist` guardrails + agent memory (E12) | — | Y `/api/admin/ai-policy` (commercial + guardrails JSON; no dedicated page) | Y [h] `POST /api/conversations/:id/ai/draft` → `draftText` (customer hold) + `staffDraft` (manager review); `PATCH /api/conversations/:id` (close → episodic); lead WON/LOST episodic | **Actors:** Doc Y · OpsUI — (inbox draft UI deferred) · SatAdmin Y (`/api/admin/ai-policy`) · Sales scoped (`api:llm_assist.draft` + conversation scope) · OrgOwner — · SuperAdmin —. **2026-12-26 PR #7 / [#229](https://github.com/china630/era-365/pull/229):** default **`enforce`** + **`draft_only`** (no `auto_send`); allowed drafts → `draftOnly=true`, `enforceBlocked=false`, redacted `staffDraft`; violations / faults → hold only (no raw blocked text to staff). Relax via `AI_GUARDRAILS_MODE` / `CRM_AI_GUARDRAILS_MODE` / org JSON. **PR #6 / [#228](https://github.com/china630/era-365/pull/228):** tenant `commercialPolicyJson`; empty `discountLevels` → `DISCOUNT_POLICY_UNCONFIGURED`. Memory: `@era/ai-agent-memory` + migration `20261226174500_crm_ai_guardrails_memory`. Jest **291** pkg (`crm-llm-assist-draft.spec.ts` + guardrails/scope/PATCH RBAC). **Post-merge master PR #227 into [#229](https://github.com/china630/era-365/pull/229)** (`051b9663f`): enforce + `UNIFIED-AUTH-01` BFF unchanged. HEADLESS — not SHIPPED. AC-CRM-AI-GUARD 🟡. |
+
+**Prior:** **2026-12-26 (PR #4 / [#223](https://github.com/china630/era-365/pull/223) / PLAT-AI-MEMORY-01):** shared library + orch migration only ([ADR](../adr/ai-agent-memory-shared.md)).
+
+## Unified staff auth
+
+| ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_crm_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y admin `updateOrgUser` + generated assign; promotion weak/missing → **400**; device logout `jti` | Y `/login` + admin users + `/admin/access` promote password; policy toast **az/ru/en** | Y admin users PATCH | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `df8c917df` `staff-provision` promotion gate; `f2c7c3eec` admin paths. AC-CRM-AUTH-UNIFIED 🟡 |

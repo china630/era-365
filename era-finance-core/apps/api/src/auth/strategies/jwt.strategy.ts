@@ -2,9 +2,12 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import type { UserRole } from "@erafinance/database";
+import type { Request } from "express";
 import { ExtractJwt, Strategy } from "passport-jwt";
+import { staffSessionCookieName } from "@era/contracts";
 import { cachedSecret } from "@era/satellite-kit/secrets";
 import { AuthService } from "../auth.service";
+import { FINANCE_STAFF_ACCESS_COOKIE } from "../auth-staff-cookies";
 
 export type AccessTokenPayload = {
   sub: string;
@@ -13,9 +16,20 @@ export type AccessTokenPayload = {
   role: UserRole | null;
   permissions?: string[];
   isOwner?: boolean;
+  sessionVersion?: number;
   /** Browser extension access tokens (POST /auth/extension/refresh). */
   aud?: string;
 };
+
+const STAFF_COOKIE =
+  process.env.FINANCE_AUTH_COOKIE_NAME?.trim() ||
+  staffSessionCookieName("finance_core");
+
+function staffSessionFromCookie(req: Request): string | null {
+  const cookies = req.cookies as Record<string, string | undefined> | undefined;
+  const raw = cookies?.[FINANCE_STAFF_ACCESS_COOKIE] ?? cookies?.[STAFF_COOKIE];
+  return raw?.trim() || null;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
@@ -24,7 +38,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
     private readonly auth: AuthService,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        (req: Request) => staffSessionFromCookie(req),
+      ]),
       ignoreExpiration: false,
       secretOrKeyProvider: (_request, _rawJwtToken, done) => {
         try {

@@ -1,7 +1,7 @@
-name: QA PR (mocked UI + lab connector)
+name: QA PR (lab connector)
 
-# Parked on workflow_dispatch until Linux screenshot baselines + go embed CI are green.
-# Main CI (ci.yml) remains the merge gate for this wave.
+# Playwright baselines (lab-connector-ui) stay on workflow_dispatch only.
+# Main CI (ci.yml) remains the merge gate for satellites.
 on:
   workflow_dispatch:
     inputs:
@@ -67,68 +67,6 @@ jobs:
             playwright-report
             e2e/mocked/artifacts
             e2e/mocked/snapshots
-          if-no-files-found: ignore
-
-  clinic-ui:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            era-clinic/package-lock.json
-      - name: Root QA tooling
-        run: npm ci
-      - name: Build shared packages
-        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
-      - name: Install clinic
-        working-directory: era-clinic
-        run: npm ci
-      - name: Prisma generate (clinic)
-        working-directory: era-clinic
-        env:
-          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
-        run: npx prisma generate
-      - name: Next build (dummy env)
-        working-directory: era-clinic
-        env:
-          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
-          CONTROL_PLANE_URL: http://127.0.0.1:4000
-          CONTROL_PLANE_SERVICE_TOKEN: ci-dummy-token
-          SATELLITE_EVENT_SERVICE_TOKEN: ci-dummy-token
-          ERA_SSO_SHARED_SECRET: ci-dummy-sso-secret-32chars-min
-          NEXT_TELEMETRY_DISABLED: "1"
-        run: npx next build
-      - name: Next start
-        working-directory: era-clinic
-        env:
-          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
-          CONTROL_PLANE_URL: http://127.0.0.1:4000
-          CONTROL_PLANE_SERVICE_TOKEN: ci-dummy-token
-          SATELLITE_EVENT_SERVICE_TOKEN: ci-dummy-token
-          ERA_SSO_SHARED_SECRET: ci-dummy-sso-secret-32chars-min
-          PORT: "3203"
-        run: npx next start -p 3203 &
-      - run: npx wait-on http://127.0.0.1:3203 --timeout 120000
-      - run: npx playwright install --with-deps chromium
-      - name: Mocked UI (clinic)
-        env:
-          PLAYWRIGHT_CLINIC_URL: http://127.0.0.1:3203
-          PLAYWRIGHT_SKIP_WEBSERVER: "1"
-          UPDATE_BASELINE: ${{ github.event.inputs.update_baseline == 'true' && '1' || '' }}
-        run: npm run qa:ui -- --project=clinic
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: clinic-playwright
-          path: |
-            playwright-report
-            e2e/mocked/artifacts
           if-no-files-found: ignore
 
   go-connector:

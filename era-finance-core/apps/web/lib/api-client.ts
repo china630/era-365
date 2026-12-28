@@ -1,12 +1,4 @@
-import {
-  ACCESS_TOKEN_KEY,
-  CP_ACCESS_TOKEN_KEY,
-  CP_REFRESH_TOKEN_KEY,
-  ORGS_KEY,
-  USER_KEY,
-  clearControlPlaneTokens,
-  setControlPlaneTokens,
-} from "./session-keys";
+import { USER_KEY, ORGS_KEY } from "./session-keys";
 import { isPublicWebPath } from "./public-routes";
 import { parseApiErrorPayload } from "./api-error-text";
 
@@ -59,7 +51,7 @@ function isControlPlaneApiPath(pathname: string): boolean {
   return /^\/api\/admin\/organizations\/[^/]+\/subscription$/.test(pathname);
 }
 
-/** Maps Finance `/api/...` routes to orchestrator (`/cp/...` in browser). */
+/** Maps Finance `/api/...` routes to browser `/cp/...` BFF (same-origin, httpOnly CP cookies). */
 export function resolveApiUrl(path: string): string {
   if (path.startsWith("http")) return path;
   const qIndex = path.indexOf("?");
@@ -91,80 +83,9 @@ function parsePathname(path: string): string {
   }
 }
 
-let cpRefreshInFlight: Promise<string | null> | null = null;
-
-/** Refresh Orchestrator access token using the handoff refresh JWT. */
-async function refreshControlPlaneAccessToken(): Promise<string | null> {
-  if (typeof window === "undefined") return null;
-  if (cpRefreshInFlight) return cpRefreshInFlight;
-
-  cpRefreshInFlight = (async () => {
-    const refreshToken = sessionStorage.getItem(CP_REFRESH_TOKEN_KEY);
-    if (!refreshToken) return null;
-    try {
-      const res = await fetch("/cp/auth/token/refresh", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-        credentials: "include",
-      });
-      if (!res.ok) {
-        clearControlPlaneTokens();
-        return null;
-      }
-      const data = (await res.json()) as {
-        accessToken?: string;
-        refreshToken?: string;
-      };
-      if (!data.accessToken) {
-        clearControlPlaneTokens();
-        return null;
-      }
-      setControlPlaneTokens(
-        data.accessToken,
-        data.refreshToken ?? refreshToken,
-      );
-      return data.accessToken;
-    } catch {
-      clearControlPlaneTokens();
-      return null;
-    } finally {
-      cpRefreshInFlight = null;
-    }
-  })();
-
-  return cpRefreshInFlight;
-}
-
-function applyBearerForRequest(path: string, headers: Headers): boolean {
-  const pathname = parsePathname(path);
-  if (isControlPlaneApiPath(pathname)) {
-    // Never send Finance-local JWT to Orchestrator (different identity store).
-    const cpToken = sessionStorage.getItem(CP_ACCESS_TOKEN_KEY);
-    if (cpToken) {
-      headers.set("Authorization", `Bearer ${cpToken}`);
-      return true;
-    }
-    headers.delete("Authorization");
-    return false;
-  }
-  // Respect caller-supplied Bearer (e.g. CP JWT on /auth/cp-provision).
-  if (headers.has("Authorization")) {
-    return true;
-  }
-  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-    return true;
-  }
-  return false;
-}
-
 function clearFinanceSessionAndRedirectToLogin(): void {
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
   sessionStorage.removeItem(ORGS_KEY);
-  clearControlPlaneTokens();
   const currentPath = window.location.pathname;
   if (!isPublicWebPath(currentPath)) {
     window.location.replace("/login");
@@ -216,16 +137,11 @@ export function emitClientApiError(status: number, message: string): void {
 export function apiFetch(
   path: string,
   init: RequestInit = {},
-  opts?: { allowCpRefresh?: boolean; skipErrorToast?: boolean },
+  opts?: { skipErrorToast?: boolean },
 ): Promise<Response> {
-  const allowCpRefresh = opts?.allowCpRefresh !== false;
   const headers = new Headers(init.headers);
   const pathname = parsePathname(path);
   const isCp = isControlPlaneApiPath(pathname);
-  let sentAuth = false;
-  if (typeof window !== "undefined") {
-    sentAuth = applyBearerForRequest(path, headers);
-  }
   const url = resolveApiUrl(path);
 
   const run = (requestInit: RequestInit): Promise<Response> =>
@@ -248,24 +164,9 @@ export function apiFetch(
 
     if (res.status === 401 && typeof window !== "undefined") {
       if (isAuthLoginPost || isCpProvisionPost) {
-        // Wrong password / invalid credentials — do not redirect (user is already on /login).
-        sessionStorage.removeItem(ACCESS_TOKEN_KEY);
         sessionStorage.removeItem(USER_KEY);
         sessionStorage.removeItem(ORGS_KEY);
-        clearControlPlaneTokens();
-      } else if (isCp) {
-        // Soft-fail: CP billing/subscription must not wipe the Finance ERP session.
-        if (sentAuth && allowCpRefresh) {
-          const refreshed = await refreshControlPlaneAccessToken();
-          if (refreshed) {
-            headers.set("Authorization", `Bearer ${refreshed}`);
-            return apiFetch(path, { ...init, headers }, { allowCpRefresh: false });
-          }
-          clearControlPlaneTokens();
-        } else if (sentAuth) {
-          clearControlPlaneTokens();
-        }
-      } else if (sentAuth || headers.has("Authorization")) {
+      } else if (!isCp) {
         clearFinanceSessionAndRedirectToLogin();
       }
     }
@@ -326,8 +227,6 @@ export function apiFetch(
       typeof window !== "undefined" &&
       res.status >= 400 &&
       !opts?.skipErrorToast &&
-      !opts?.skipErrorToast &&
-      !opts?.skipErrorToast &&
       !skipApiErrorToast &&
       !isRead &&
       (res.status !== 401 || isAuthLoginPost)
@@ -339,13 +238,11 @@ export function apiFetch(
 }
 
 /**
- * POST with `keepalive` for `pagehide` / unmount (includes Authorization header).
- * Fire-and-forget; errors are swallowed by the browser on unload.
+ * POST with `keepalive` for `pagehide` / unmount (cookie session only).
  */
 export function apiPostKeepalive(path: string, body: unknown): void {
   if (typeof window === "undefined") return;
   const headers = new Headers({ "Content-Type": "application/json" });
-  applyBearerForRequest(path, headers);
   const url = resolveApiUrl(path);
   void fetch(url, {
     method: "POST",

@@ -37,3 +37,9 @@ Update **this** file when a fnb capability changes. Index: [`docs/COVERAGE_MATRI
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | FNB-RBAC-01 | F&B role×permission matrix + custom roles (Variant A) | OpsUI nav by grant | SatAdmin `/admin/access` | API | UI class SCREEN; AC-FNB-RBAC 🟡; UAT open — not SHIPPED. Catalog v7: `admin:master_data` dropped. Audit, links, and limits are their own screens. Buffet cost and integration writes use the existing buffet and integration keys. A missing screen grant opens `/access-denied`; the session stays. PIN sessions still return to the floor. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_fnb_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y CP verify; waiter PIN on `POST /api/auth/login` after terminal activation; kit route-error mapping on staff admin paths; device logout `jti` | Y `/login` + terminal bind | — | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · Manager Y password/terminal bind · Waiter Y PIN on login when terminal live · OrgOwner Y launcher · SuperAdmin —. PR #231 `df8c917df` `STAFF_PROVISIONED` promotion CP-before-local; `f2c7c3eec` admin paths. AC-FNB-AUTH-UNIFIED 🟡; not SHIPPED |

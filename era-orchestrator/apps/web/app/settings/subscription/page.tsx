@@ -16,7 +16,7 @@ import type { PublicPricingResponse } from "../../../lib/public-pricing-types";
 import { fetchPublicPricingSnapshot } from "../../../lib/pricing/fetch-public-pricing";
 import { buildModuleLabeler } from "../../../lib/module-labels";
 import { orchBillingErrorMessage } from "../../../lib/orch-billing-error";
-import { getOrchAccessToken, orchFetch } from "../../../lib/orch-api";
+import { orchFetch } from "../../../lib/orch-api";
 import { useAuth } from "../../../lib/auth-context";
 import { FnbEditionCard } from "../../../components/settings/fnb-edition-card";
 import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
@@ -101,8 +101,8 @@ function groupKeyForSlug(
 }
 
 export default function SubscriptionPage() {
-  const { ready } = useRequireAuth();
-  const { token, user, memberships } = useAuth();
+  const { ready, token } = useRequireAuth();
+  const { user, memberships } = useAuth();
   const { snapshot, loading, refresh } = useSubscription();
   const t = useTranslations("settings");
   const tSub = useTranslations("settings.subscription");
@@ -137,9 +137,8 @@ export default function SubscriptionPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const token = getOrchAccessToken();
     if (!token) return;
-    void orchFetch("/v1/billing/module-states", { token })
+    void orchFetch("/v1/billing/module-states")
       .then(async (res) => (res.ok ? ((await res.json()) as { items?: ModuleStateRow[] }) : null))
       .then((data) => {
         if (cancelled || !data?.items) return;
@@ -151,14 +150,14 @@ export default function SubscriptionPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     let cancelled = false;
     if (!token) return;
     void Promise.all([
-      orchFetch("/v1/billing/marketplace", { token }),
-      orchFetch("/v1/billing/plans", { token }),
+      orchFetch("/v1/billing/marketplace"),
+      orchFetch("/v1/billing/plans"),
     ]).then(async ([mRes, pRes]) => {
       if (cancelled) return;
       if (mRes.ok) {
@@ -363,7 +362,7 @@ export default function SubscriptionPage() {
                   void runBilling(async () => {
                     const res = await orchFetch(
                       `/v1/billing/upgrade-preview?newTier=${selectedTier}`,
-                      { token: token! },
+                      {},
                     );
                     if (!res.ok) throw new Error(tSub("previewFailed"));
                     const data = (await res.json()) as { amountToPay?: string };
@@ -383,7 +382,6 @@ export default function SubscriptionPage() {
                 onClick={() =>
                   void runBilling(async () => {
                     const res = await orchFetch("/v1/subscription/select-plan", {
-                      token: token!,
                       method: "POST",
                       body: JSON.stringify({ tier: selectedTier }),
                     });
@@ -427,7 +425,6 @@ export default function SubscriptionPage() {
                       onClick={() =>
                         void runBilling(async () => {
                           const res = await orchFetch("/v1/billing/toggle-bundle", {
-                            token: token!,
                             method: "POST",
                             body: JSON.stringify({
                               bundleId: b.id,
@@ -449,7 +446,6 @@ export default function SubscriptionPage() {
                               : tSub("bundleOk"),
                           );
                           const mRes = await orchFetch("/v1/billing/marketplace", {
-                            token: token!,
                           });
                           if (mRes.ok) {
                             setMarketplace((await mRes.json()) as MarketplaceSnapshot);
@@ -486,7 +482,6 @@ export default function SubscriptionPage() {
                     .map((s) => s.trim())
                     .filter(Boolean);
                   const res = await orchFetch("/v1/billing/activate-premium", {
-                    token: token!,
                     method: "POST",
                     body: JSON.stringify({
                       modules,
@@ -523,7 +518,6 @@ export default function SubscriptionPage() {
                   void runBilling(async () => {
                     const amountAzn = Number(checkoutAmount);
                     const res = await orchFetch("/v1/billing/checkout", {
-                      token: token!,
                       method: "POST",
                       body: JSON.stringify({
                         amountAzn,
@@ -565,7 +559,6 @@ export default function SubscriptionPage() {
                   void runBilling(async () => {
                     const amountAzn = Number(ceilingAmount);
                     const res = await orchFetch("/v1/billing/tier-ceiling-unlock", {
-                      token: token!,
                       method: "POST",
                       body: JSON.stringify({ amountAzn }),
                     });

@@ -1,0 +1,52 @@
+# Industry satellites — unified staff auth (Product Readiness)
+
+**SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
+
+**Closeout (2026-12-27 PR #231 HEAD `b9ffc4701` Acceptance checklist):** Orch gate → shared kit `staff-credential-class` (no auth-rule drift); COVERAGE orch/shared notes; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 HEAD `13ed0d1b6` Acceptance checklist):** Re-ran steps 1–6; COVERAGE actor rows + IM **🟡** current since `d0a621012`; CI-only commits — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 `df8c917df`):** `STAFF_PROVISIONED` manager promotion gated at workforce fan-out + six `staff-provision.ts` satellites; clinic credential **`code`** — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 `f2c7c3eec` Acceptance Standard):** COVERAGE bank/retail/clinic/finance + industry UNIFIED-AUTH actor rows; kit **400** + UI policy; bank SatAdmin gated — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 `d367b695b`):** COVERAGE retail/construction/logistics/wholesale/auto-service/crm/fnb + shared PLATFORM-AUTH; SatAdmin promotion UI on access/settings — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance:strict` in closeout commit. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 review `81e66f4ad`):** COVERAGE clinic/crm/hotel/finance/orch/shared; orchestrator promotion password gate; Finance recent logins; ADR — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 review-2 `470c68059`):** COVERAGE hotel/finance/orch/shared; manager `staff_credential_class`; Finance orgNo — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 review `014a75d74`):** COVERAGE/IM synced for isolated-DB review fixes — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡** unchanged). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 brief `8fda8116e`):** COVERAGE actor/API rows for eleven industry lines + platform SoR; IM negatives updated; **no** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (worst **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-27 PR #231 `fc97fe3a3`):** COVERAGE/IM synced for review blockers — **no** Gate/Demo/Pilot/Edition change (rollups **🟡** unchanged).
+
+**Closeout (2026-12-27 PR #231 pass 3 `98e37cac9`):** COVERAGE/IM synced for migration SQL, cookie/logout, multi-satellite CP password sync — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
+
+**Closeout (2026-12-27 PR #231 Acceptance pass 2 `515efc4c5`):** COVERAGE/IM synced for dual-hash registry, migration SQL, credential sync, lab cookie mirror, i18n — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
+
+**Closeout (2026-12-27 PR #231 Acceptance checklist + CI `183544801`):** COVERAGE/IM synced; orch `nest build` fix only — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **unchanged**, worst **🟡**).
+
+**Closeout (2026-12-27 PR #231 review `eab35ad32`):** Blocker pass — Finance BFF login, migration safety, workforce credential sync, clinic browser vs standalone token, lab legacy cookie on refresh. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (**🟡**).
+
+**Closeout (2026-12-27 PR #231):** Restores **login/phone/PIN** + standalone **token** (nurse/lab) on top of unified SoR; `StaffLoginForm` `loginId`; COVERAGE `UNIFIED-AUTH-01` / PLATFORM-AUTH-UNIFIED API notes only. **No** Gate/Demo/Pilot/Edition/Sell change — rollups **unchanged** (worst **🟡**). IM: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md).
+
+**Closeout (2026-12-26 unified-auth PR5 / PR #230):** Header support launcher uses httpOnly BFF on industry satellites (`UNIFIED-AUTH-01` API deepen only). **No** Gate/Demo/Pilot/Edition/Sell rollup change — worst layer stays **🟡**. Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (AC-*-AUTH-UNIFIED **🟡**).
+
+**Closeout (2026-12-26 PR #227 audit + re-audit `efb227011`):** Staff login surfaces (`/login`, `/sso/callback`) already **SCREEN** on industry satellites; unified httpOnly sessions deepen **API** honesty (COVERAGE `UNIFIED-AUTH-01` = **API**; re-audit: `/api/auth/me` OR lookup, RSC cookie via instrumentation, kit `cookie-header`). **No** line flips Gate, Demo, Pilot, Edition, or Sell claim. Per-line UI rollup stays **🟡** (SCREEN until UAT-SMOKE multi-org). Implementation: [Industry-Unified-Auth-Implementation-Matrix.md](./Industry-Unified-Auth-Implementation-Matrix.md) (all AC-*-AUTH-UNIFIED **🟡**, out of BE rollup).
+
+| Line | Gate | BE | UI (staff login) | Demo | Pilot | Edition / Sell |
+|------|------|----|------------------|------|-------|----------------|
+| Clinic | unchanged | unchanged | 🟡 SCREEN; AC-CLI-AUTH-UNIFIED 🟡 | unchanged | unchanged | `clinic.yaml` untouched |
+| Hotel | unchanged | unchanged | 🟡 SCREEN; AC-HOT-AUTH-UNIFIED 🟡 | unchanged | unchanged | `hotel.yaml` untouched |
+| F&B | unchanged | unchanged | 🟡 SCREEN; AC-FNB-AUTH-UNIFIED 🟡 | unchanged | unchanged | `fnb.yaml` untouched |
+| Retail | unchanged | unchanged | 🟡 SCREEN; AC-RTL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `retail.yaml` untouched |
+| Logistics | unchanged | unchanged | 🟡 SCREEN; AC-LOG-AUTH-UNIFIED 🟡 | unchanged | unchanged | `logistics.yaml` untouched |
+| Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
+| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 | unchanged | unchanged | `crm.yaml` untouched |
+| Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
+| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
+| Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |
+
+`era-readiness-matrix` **N/A** (product acceptance track, not DELIVERY %).

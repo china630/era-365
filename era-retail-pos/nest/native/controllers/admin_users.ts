@@ -7,7 +7,8 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasPermissionBypass } from "@/lib/auth/permission-check";
 import { normalizeRoleCode, roleAssignDenied } from "@/lib/auth/retail-role-admin";
 import { recordAudit } from "@/lib/satellite-audit";
-import { createLocalUser, findRoleByCode, findUserByLogin, findUserWithRole, listUsersForOrganization, updateUserAdmin } from "@/lib/retail-user-admin.service";
+import { createLocalUser, findRoleByCode, findUserByLogin, findUserWithRole, listUsersForOrganization, patchOrganizationUser } from "@/lib/retail-user-admin.service";
+import { nestExpressAuditWebRequest } from "@era/satellite-kit";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const patchSchema = z.object({
@@ -15,6 +16,7 @@ const patchSchema = z.object({
   roleCode: z.string().trim().min(1).max(64).optional(),
   status: z.enum(["ACTIVE", "DISABLED"]).optional(),
   fullName: z.string().trim().min(1).max(200).optional(),
+  password: z.string().min(8).max(128).optional(),
 });
 
 const createSchema = z.object({
@@ -88,12 +90,22 @@ export class AdminUsersController {
       if (denied) return sendJson(httpRes, { error: denied }, 403);
     }
 
-    await updateUserAdmin(user.id, {
+    const updated = await patchOrganizationUser(organizationId, user.id, {
       ...(role ? { roleId: role.id } : {}),
       ...(body.status ? { status: body.status } : {}),
       ...(body.fullName && !user.cpEmploymentId ? { fullName: body.fullName } : {}),
+      ...(body.password ? { password: body.password } : {}),
     });
-    await recordAudit({ userId: session.sub, request: req }, "User", user.id, "USER_UPDATE", {
+    if (!updated) return sendJson(httpRes, { error: "User not found" }, 404);
+    await recordAudit(
+      {
+        userId: session.sub,
+        request: nestExpressAuditWebRequest((name) => nestHeader(httpReq, name)),
+      },
+      "User",
+      user.id,
+      "USER_UPDATE",
+      {
       before: user.role.code,
       after: role?.code ?? user.role.code,
       status: body.status ?? user.status,
@@ -141,7 +153,15 @@ export class AdminUsersController {
       password: body.password,
       roleId: role.id,
     });
-    await recordAudit({ userId: session.sub, request: req }, "User", user.id, "USER_CREATE", {
+    await recordAudit(
+      {
+        userId: session.sub,
+        request: nestExpressAuditWebRequest((name) => nestHeader(httpReq, name)),
+      },
+      "User",
+      user.id,
+      "USER_CREATE",
+      {
       login: user.login,
       roleCode: role.code,
     });

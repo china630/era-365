@@ -19,3 +19,9 @@ Update **this** file when a auto-service capability changes. Index: [`docs/COVER
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | AS-RBAC-01 | Auto role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (settings, access; cron stays on its secret) | OpsUI nav by grant | SatAdmin `/admin/access` (`STO_MANAGER`) | API | UI class SCREEN; ADR auto-domain-permissions-and-rbac; AC-AUT-RBAC 🟡; UAT-SMOKE AS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Work orders, appointments, vehicles, parts, tools, and the bay calendar split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_auto_service_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `assignOrganizationUserRole` on generated PATCH; CP sync; promotion errors → **400**; `sso:no-password`; device logout `jti` | Y `/login` + SatAdmin `/admin/access` promote password; policy toast **az/ru/en** | Y workforce provision | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `f2c7c3eec`. Multi-org UAT open; not SHIPPED |

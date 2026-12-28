@@ -4,7 +4,7 @@ name: UI geometry
 on:
   workflow_dispatch:
   pull_request:
-    branches: [dev]
+    branches: [dev, master]
     paths:
       - "e2e/ui-geometry/**"
       - "era-hotel-pms/**"

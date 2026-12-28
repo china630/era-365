@@ -86,6 +86,9 @@ export function CalcStickyQuote({
       <p className="m-0 text-[13px] text-[#5A6A75]">{wiz.todayLabel}</p>
       <p className="quote-zero m-0 text-[15px] font-semibold text-[#1E7A45]">{wiz.todayZero}</p>
       <p className="m-0 mt-3 text-[13px] text-[#5A6A75]">{wiz.afterTrialLabel}</p>
+      <p className="m-0 text-[0.75rem] font-medium text-[#5A6A75]">
+        {locale === "ru" ? "без НДС" : locale === "en" ? "excl. VAT" : "ƏDV xaric"}
+      </p>
       <p className="quote-x m-0 text-[28px] font-bold tracking-tight text-[#34495E]">
         {quote ? (
           <>

@@ -1,3 +1,10 @@
+/* Keep in sync with packages/satellite-kit/src/ui/era-desktop-root-scale.css */
+@media (min-width: 1024px) {
+  html {
+    font-size: 13px;
+  }
+}
+
 :root {
   --era-bg: #ebedf0;
   --era-text: #34495e;
@@ -28,7 +35,7 @@
 html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: var(--era-font);
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--era-text);
   background: var(--era-bg);
 }

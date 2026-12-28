@@ -23,6 +23,7 @@ export function sessionActorName(
 type FnbStaffRow = {
   organizationId: string;
   active: boolean;
+  sessionVersion?: number;
   role: { code: string; permissionsJson: string } | null;
 };
 
@@ -35,16 +36,27 @@ async function loadFnbStaff(session: SatelliteSessionPayload): Promise<FnbStaffR
     });
     return staff ? { ...staff, role: null } : null;
   }
-  const user = await prisma.user.findUnique({
-    where: { id: session.sub },
+  const organizationId = session.organizationId?.trim();
+  if (!organizationId) return null;
+  const user = await prisma.user.findFirst({
+    where: {
+      organizationId,
+      OR: [{ controlPlaneUserId: session.sub }, { id: session.sub }],
+    },
     select: {
       organizationId: true,
       status: true,
+      sessionVersion: true,
       role: { select: { code: true, permissionsJson: true } },
     },
   });
   return user
-    ? { organizationId: user.organizationId, active: user.status === "ACTIVE", role: user.role }
+    ? {
+        organizationId: user.organizationId,
+        active: user.status === "ACTIVE",
+        sessionVersion: user.sessionVersion,
+        role: user.role,
+      }
     : null;
 }
 

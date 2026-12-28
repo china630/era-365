@@ -14,7 +14,8 @@ import {
   orchBillingErrorMessage,
   orchBillingErrorPayload,
 } from "../../lib/orch-billing-error";
-import { getOrchAccessToken, orchFetch } from "../../lib/orch-api";
+import { useAuth } from "../../lib/auth-context";
+import { orchFetch } from "../../lib/orch-api";
 import {
   catalogModulesForSatellite,
   isModuleActive,
@@ -67,6 +68,7 @@ export function WorkspaceSatelliteModulesModal({
   const t = useTranslations("workspace.modulesModal");
   const tSys = useTranslations("workspace.systems");
   const tCommon = useTranslations("common");
+  const { token } = useAuth();
   const { snapshot } = useSubscription();
   const [moduleStates, setModuleStates] = useState<ModuleStateRow[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -103,11 +105,10 @@ export function WorkspaceSatelliteModulesModal({
   );
 
   const loadModuleStates = useCallback(async () => {
-    const token = getOrchAccessToken();
     if (!token) return;
     setLoadingStates(true);
     try {
-      const res = await orchFetch("/v1/billing/module-states", { token });
+      const res = await orchFetch("/v1/billing/module-states");
       if (!res.ok) {
         setModuleStates([]);
         return;
@@ -117,7 +118,7 @@ export function WorkspaceSatelliteModulesModal({
     } finally {
       setLoadingStates(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     if (open) {
@@ -132,10 +133,8 @@ export function WorkspaceSatelliteModulesModal({
       (s) => s.satelliteKey === satelliteKey,
     );
     if (connected) return true;
-    const token = getOrchAccessToken();
     if (!token) return false;
     const res = await orchFetch("/v1/subscription/connect-satellite", {
-      token,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ satelliteKey }),
@@ -149,7 +148,6 @@ export function WorkspaceSatelliteModulesModal({
     quantity?: number,
     confirmLateMonth?: "start_now" | "defer_to_first",
   ) {
-    const token = getOrchAccessToken();
     if (!token) return;
     setBusyKey(moduleKey);
     try {
@@ -162,7 +160,6 @@ export function WorkspaceSatelliteModulesModal({
       }
 
       const res = await orchFetch("/v1/billing/toggle-module", {
-        token,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

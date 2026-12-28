@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
-import { getOrchAccessToken, orchFetch } from "../../lib/orch-api";
+import { useAuth } from "../../lib/auth-context";
+import { orchFetch } from "../../lib/orch-api";
 
 type OutboxRow = {
   id: string;
@@ -17,6 +18,7 @@ type OutboxRow = {
 
 /** Finance-aligned bell — lists platform notification outbox for the active org. */
 export function OrchNotificationBell() {
+  const { token } = useAuth();
   const t = useTranslations("nav");
   const tHeader = useTranslations("header");
   const [open, setOpen] = useState(false);
@@ -25,13 +27,11 @@ export function OrchNotificationBell() {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const loadList = useCallback(async () => {
-    const token = getOrchAccessToken();
     if (!token) return;
     setLoading(true);
     try {
       const res = await orchFetch(
         "/platform/notifications/v1/outbox?limit=15&offset=0",
-        { token },
       );
       if (!res.ok) {
         setItems([]);

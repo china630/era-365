@@ -22,7 +22,7 @@ describe("support knowledge index", () => {
     expect(blob).not.toContain("do-not-index");
     expect(blob).not.toContain("hidden-value");
     expect(blob).not.toContain("4242424242424242");
-    expect(blob).toContain("[REDACTED_CARD]");
+    expect(blob).toContain("[PII:CARD:");
     expect(retrieveSnippets(snippets, "folio charge guest").join("\n")).toContain("folio.md");
   });
 });

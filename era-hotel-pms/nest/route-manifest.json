@@ -413,6 +413,10 @@
       "path": "/api/auth/logout"
     },
     {
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
       "method": "GET",
       "path": "/api/auth/me"
     },
@@ -2675,6 +2679,14 @@
     {
       "method": "POST",
       "path": "/api/spa/slots"
+    },
+    {
+      "method": "GET",
+      "path": "/api/support/{*path}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/support/{*path}"
     },
     {
       "method": "POST",

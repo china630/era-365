@@ -6,6 +6,7 @@ export function isPublicWebPath(pathname: string): boolean {
   if (pathname === "/") return true; // middleware: guest -> local /login, authed -> /home
   if (pathname === "/login") return true;
   if (pathname === "/auth/cp-handoff") return true;
+  if (pathname === "/sso/callback") return true;
   if (pathname.startsWith("/verify/")) return true;
   if (pathname.startsWith("/portal")) return true;
   if (pathname.startsWith("/buyer")) return true;
@@ -20,6 +21,7 @@ export function isPublicWebPath(pathname: string): boolean {
 export function isBarePublicWebPath(pathname: string): boolean {
   if (pathname === "/") return true;
   if (pathname === "/login") return true;
+  if (pathname === "/sso/callback") return true;
   if (pathname.startsWith("/portal")) return true;
   if (pathname.startsWith("/buyer")) return true;
   if (pathname.startsWith("/verify/")) return true;

@@ -4,7 +4,13 @@ import { join } from "node:path";
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemConfigService } from "../system-config/system-config.service";
-import { CHANNELS_LIVE_CONFIG_KEY, CHAT_MODEL_DEFAULT, SYNTHESIS_MODEL_DEFAULT } from "./support.types";
+import {
+  CHANNELS_LIVE_CONFIG_KEY,
+  CHAT_MODEL_DEFAULT,
+  GEMINI_SECRET_NAME,
+  SYNTHESIS_MODEL_DEFAULT,
+  safeSatellite,
+} from "./support.types";
 
 type EnvelopeModule = {
   decryptManagedSecret: (payload: string, name: string, key: Buffer) => string;
@@ -61,16 +67,42 @@ export class SupportSecretReader {
     return "";
   }
 
-  async modelName(kind: "chat" | "synthesis"): Promise<string> {
+  async modelName(kind: "chat" | "synthesis", satelliteKey?: string | null): Promise<string> {
+    const normalizedSatellite = safeSatellite(satelliteKey ?? undefined);
+    if (kind === "chat" && normalizedSatellite) {
+      const overrideKey = `support.gemini.${normalizedSatellite}.chat_model`;
+      const override = await this.readModelConfigKey(overrideKey);
+      if (override) return override;
+    }
     const key = kind === "chat" ? "support.gemini.chat_model" : "support.gemini.synthesis_model";
     const fallback = kind === "chat" ? CHAT_MODEL_DEFAULT : SYNTHESIS_MODEL_DEFAULT;
+    return (await this.readModelConfigKey(key)) ?? fallback;
+  }
+
+  /** Per-satellite API key override, else platform `SUPPORT_GEMINI_API_KEY`. */
+  async geminiApiKey(satelliteKey?: string | null): Promise<string> {
+    const normalizedSatellite = safeSatellite(satelliteKey ?? undefined);
+    if (normalizedSatellite) {
+      const secretAliasKey = `support.gemini.${normalizedSatellite}.api_key_secret`;
+      const alias = await this.config.getJson(secretAliasKey);
+      const secretName =
+        typeof alias === "string" && alias.trim()
+          ? alias.trim()
+          : `support.gemini.${normalizedSatellite}.api_key`;
+      const fromOverride = await this.readManaged(secretName);
+      if (fromOverride) return fromOverride;
+    }
+    return this.read(GEMINI_SECRET_NAME, false);
+  }
+
+  private async readModelConfigKey(key: string): Promise<string | null> {
     const raw = await this.config.getJson(key);
     const value = typeof raw === "string"
       ? raw.trim()
       : raw && typeof raw === "object" && typeof (raw as { model?: unknown }).model === "string"
         ? (raw as { model: string }).model.trim()
         : "";
-    return MODEL_NAME.test(value) ? value : fallback;
+    return MODEL_NAME.test(value) ? value : null;
   }
 
   async channelsLive(): Promise<boolean> {
@@ -78,7 +110,7 @@ export class SupportSecretReader {
     return raw === true || raw === "true";
   }
 
-  private async readManaged(name: string): Promise<string> {
+  async readManaged(name: string): Promise<string> {
     try {
       const row = await this.prisma.eraManagedSecret.findUnique({
         where: { name },

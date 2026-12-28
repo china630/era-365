@@ -14,6 +14,7 @@ import { AdminRolesCodePermissionsController } from "./controllers/admin_roles__
 import { AdminUserLoginsController } from "./controllers/admin_user-logins";
 import { AdminUsersController } from "./controllers/admin_users";
 import { AuthLoginController } from "./controllers/auth_login";
+import { AuthRefreshController } from "./controllers/auth_refresh";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthSessionRefreshPermissionsController } from "./controllers/auth_session_refresh-permissions";
@@ -70,6 +71,7 @@ import { UploadsController } from "./controllers/uploads";
     AdminUserLoginsController,
     AdminUsersController,
     AuthLoginController,
+    AuthRefreshController,
     AuthLogoutController,
     AuthMeController,
     AuthSessionRefreshPermissionsController,

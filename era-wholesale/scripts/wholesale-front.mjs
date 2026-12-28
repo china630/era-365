@@ -4,15 +4,14 @@
  * Local front uses WHOLESALE_FRONT_PORT (default 3209). If Docker holds 3209, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.WHOLESALE_NEST_URL ?? "http://127.0.0.1:13209";
 const nextOrigin = process.env.WHOLESALE_NEXT_URL ?? "http://127.0.0.1:23209";
 const port = Number(process.env.WHOLESALE_FRONT_PORT ?? 3209);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

@@ -82,7 +82,7 @@ export default async function LocalePricingPage({
         data={[breadcrumbs, ...(offers.length ? [jsonLdOfferCatalog(locale, offers)] : [])]}
       />
       <SiteHeader locale={locale} catalog={catalog} labels={labels} />
-      <PricingPageView initialLocale={locale} snapshot={snapshot} hideChrome />
+      <PricingPageView initialLocale={locale} snapshot={snapshot} catalog={catalog} hideChrome />
       <SiteFooter locale={locale} catalog={catalog} labels={labels} />
     </LandingPageShell>
   );

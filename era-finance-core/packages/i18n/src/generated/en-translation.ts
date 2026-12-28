@@ -192,6 +192,10 @@ export const enTranslation = {
   "ru": "RU",
   "auth": {
     "email": "Email",
+    "loginId": "Login / phone / email",
+    "organizationIdLabel": "Organization code (ERA ID)",
+    "organizationIdPlaceholder": "104221",
+    "orgCodeRequired": "Enter the six-digit organization code.",
     "password": "Password",
     "firstName": "First name",
     "lastName": "Last name",

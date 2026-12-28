@@ -50,7 +50,7 @@
 | Bank ops satellite | 3210 | `bank.era-365.online` |
 | Bank DBO channel | 3211 | `dbo.era-365.online` (planned host) |
 
-> **Точка входа (v1.0):** откройте **Orchestrator Web** `http://127.0.0.1:3000` (или `app.era-365.online`). Industry launcher и регистрация — на Orch; Finance Web — `http://127.0.0.1:3100`; SSO в сателлиты: `node scripts/sso-launch-smoke.mjs` ([QUARTET_UAT.md](./QUARTET_UAT.md)). Finance tile uses JWT handoff (`/auth/cp-handoff`) — [ADR cp-finance-handoff](./adr/cp-finance-handoff.md).
+> **Точка входа (v1.0):** откройте **Orchestrator Web** `http://127.0.0.1:3000` (или `app.era-365.online`). Industry launcher и регистрация — на Orch; Finance Web — `http://127.0.0.1:3100`; SSO в сателлиты: `node scripts/sso-launch-smoke.mjs` ([QUARTET_UAT.md](./QUARTET_UAT.md)). Staff auth canon: [ADR unified-auth-and-sessions](./adr/unified-auth-and-sessions.md). Until PR 3 ships, Finance tile may still use legacy handoff (`/auth/cp-handoff`) — [ADR cp-finance-handoff](./adr/cp-finance-handoff.md) (superseded).
 
 ---
 

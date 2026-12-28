@@ -39,6 +39,8 @@ test("shell contract", async ({ browser }) => {
     routes: string[];
     summaryHome?: boolean;
     outletCookie?: boolean;
+    /** Per ADR unified-auth: `era_<service>_session` (not legacy `era_session`). */
+    sessionCookie?: string;
   };
   const permissions = fs.existsSync(permsPath)
     ? (JSON.parse(fs.readFileSync(permsPath, "utf8")) as string[])
@@ -120,7 +122,8 @@ test("shell contract", async ({ browser }) => {
         { name: "era_i18n_lang", value: locale, domain: "127.0.0.1", path: "/" },
       ];
       if (app.auth === "satellite" && satelliteToken) {
-        cookies.push({ name: "era_session", value: satelliteToken, domain: "127.0.0.1", path: "/" });
+        const sessionName = app.sessionCookie ?? "era_session";
+        cookies.push({ name: sessionName, value: satelliteToken, domain: "127.0.0.1", path: "/" });
       }
       if (app.outletCookie) {
         cookies.push({
@@ -131,11 +134,26 @@ test("shell contract", async ({ browser }) => {
         });
       }
       if (app.auth === "finance") {
+        const financeCookie = app.sessionCookie ?? "era_finance_session";
         cookies.push({
-          name: "erafinance_access_token",
+          name: financeCookie,
           value: shapeToken,
           domain: "127.0.0.1",
           path: "/",
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        });
+      }
+      if (app.auth === "orch") {
+        cookies.push({
+          name: "era_orchestrator_session",
+          value: shapeToken,
+          domain: "127.0.0.1",
+          path: "/",
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
         });
       }
       await context.addCookies(cookies);
@@ -160,7 +178,6 @@ test("shell contract", async ({ browser }) => {
             localStorage.setItem("erafinance_sidebar_collapsed", "0");
             if (!localStorage.getItem("era.lis.lang")) localStorage.setItem("era.lis.lang", loc);
             if (auth === "platform") localStorage.setItem("era_platform_access_token", token);
-            if (auth === "orch") localStorage.setItem("era_orch_access_token", token);
             if (auth === "finance") {
               sessionStorage.setItem("erafinance_access_token", token);
               sessionStorage.setItem("erafinance_user", userJson);
@@ -229,6 +246,61 @@ test("shell contract", async ({ browser }) => {
           });
           return;
         }
+        if (pathname === "/api/auth/session" || pathname.endsWith("/auth/session")) {
+          if (app.auth === "orch") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                authenticated: true,
+                user: {
+                  id: "u-demo",
+                  email: "owner@example.test",
+                  organizationId: "org-demo",
+                  role: "OrgOwner",
+                  isSuperAdmin: true,
+                  isOwner: true,
+                  permissions,
+                },
+                expiresAt: exp * 1000,
+                hasRefresh: true,
+              }),
+            });
+            return;
+          }
+          if (app.auth === "finance") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                authenticated: true,
+                user: {
+                  id: financeMe.user.id,
+                  email: financeMe.user.email,
+                  organizationId: financeMe.user.organizationId,
+                  role: financeMe.user.role,
+                  isSuperAdmin: financeMe.user.isSuperAdmin,
+                  isOwner: financeMe.user.isOwner,
+                },
+                expiresAt: exp * 1000,
+                hasRefresh: true,
+              }),
+            });
+            return;
+          }
+        }
+        if (
+          request.method() === "POST" &&
+          (pathname === "/api/auth/refresh" || pathname.endsWith("/auth/refresh")) &&
+          app.auth === "finance"
+        ) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ ok: true }),
+          });
+          return;
+        }
         if (pathname === "/api/auth/me" || pathname.endsWith("/auth/me")) {
           const body = app.auth === "finance" ? financeMe : me;
           await route.fulfill({
@@ -273,9 +345,13 @@ test("shell contract", async ({ browser }) => {
         };
         page.on("console", onConsole);
         const shoot = async () => {
+          const sessionPath =
+            app.auth === "orch" || app.auth === "finance"
+              ? "/api/auth/session"
+              : "/api/auth/me";
           const meReady = page
             .waitForResponse(
-              (res) => res.url().includes("/api/auth/me") && res.ok(),
+              (res) => res.url().includes(sessionPath) && res.ok(),
               { timeout: 20_000 },
             )
             .catch(() => undefined);

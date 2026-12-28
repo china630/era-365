@@ -13,7 +13,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
 import { useAuth } from "../../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../../lib/orch-api";
+import { orchFetch } from "../../../../lib/orch-api";
 import { DocumentsNav } from "../../../../components/documents/documents-nav";
 import { RouteCanvas } from "../../../../components/documents/route-canvas";
 
@@ -76,17 +76,17 @@ export default function DocumentCardPage() {
   const [locationId, setLocationId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const access = () => getOrchAccessToken() ?? token;
+  const sessionActive = () => Boolean(token);
 
   const load = useCallback(async () => {
-    const tokenValue = access();
+    const tokenValue = sessionActive();
     if (!tokenValue || !params.id) return;
     const [docRes, tplRes, locRes, lookRes, linkRes] = await Promise.all([
-      orchFetch(`/v1/documents/cases/${params.id}`, { token: tokenValue }),
-      orchFetch("/v1/documents/templates", { token: tokenValue }),
-      orchFetch("/v1/documents/locations", { token: tokenValue }),
-      orchFetch("/v1/documents/lookups", { token: tokenValue }),
-      orchFetch("/v1/documents/cases", { token: tokenValue }),
+      orchFetch(`/v1/documents/cases/${params.id}`, {}),
+      orchFetch("/v1/documents/templates", {}),
+      orchFetch("/v1/documents/locations", {}),
+      orchFetch("/v1/documents/lookups", {}),
+      orchFetch("/v1/documents/cases", {}),
     ]);
     if (!docRes.ok) {
       setError(t("loadFailed"));
@@ -118,11 +118,10 @@ export default function DocumentCardPage() {
   }, [ready, load]);
 
   async function post(path: string, body?: unknown, method = "POST") {
-    const tokenValue = access();
+    const tokenValue = sessionActive();
     if (!tokenValue) return;
     setError(null);
     const res = await orchFetch(path, {
-      token: tokenValue,
       method,
       body: body ? JSON.stringify(body) : "{}",
     });
@@ -137,10 +136,9 @@ export default function DocumentCardPage() {
 
   async function saveSummary(e: FormEvent) {
     e.preventDefault();
-    const tokenValue = access();
+    const tokenValue = sessionActive();
     if (!tokenValue || !doc) return;
     const res = await orchFetch(`/v1/documents/cases/${doc.id}`, {
-      token: tokenValue,
       method: "PATCH",
       body: JSON.stringify({
         summary,

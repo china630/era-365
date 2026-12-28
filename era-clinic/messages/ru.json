@@ -195,6 +195,8 @@
     "allRoles": "Все роли",
     "allStatuses": "Все статусы",
     "editRole": "Роль",
+    "managerPromotionPasswordRequired": "Новый сложный пароль (обязателен для менеджера)",
+    "managerPromotionPasswordHint": "Не менее 8 символов; не короткий цифровой PIN.",
     "assigned": "Роль пользователя обновлена",
     "assignError": "Не удалось назначить роль",
     "crossSystemBadge": "SSO",

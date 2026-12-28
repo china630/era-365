@@ -120,6 +120,61 @@ export class StaffPinRequiredError extends Error {
   }
 }
 
+export const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+
+export function staffCredentialClassForRoleCode(
+  roleCode: string | null | undefined,
+): (typeof STAFF_CREDENTIAL_CLASS)[keyof typeof STAFF_CREDENTIAL_CLASS] {
+  const code = roleCode?.trim() ?? "";
+  if (
+    /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+    /_ADMIN$/i.test(code) ||
+    /^ADMIN_/i.test(code) ||
+    code === "CLINIC_ADMIN" ||
+    code === "Manager"
+  ) {
+    return STAFF_CREDENTIAL_CLASS.MANAGER;
+  }
+  return STAFF_CREDENTIAL_CLASS.STAFF;
+}
+
+export async function upsertOrchestratorStaffAccount(): Promise<{
+  userId: string;
+  sessionVersion: number;
+}> {
+  return { userId: "00000000-0000-4000-8000-000000000099", sessionVersion: 0 };
+}
+
+export async function rollbackOrchestratorStaffAccount(): Promise<void> {
+  return undefined;
+}
+
+export async function setOrchestratorStaffPlainPassword(): Promise<{
+  sessionVersion: number;
+}> {
+  return { sessionVersion: 1 };
+}
+
+export async function syncOrchestratorStaffTierOnRoleChange(): Promise<{
+  sessionVersion?: number;
+}> {
+  return {};
+}
+
+export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
+  controlPlaneUserId?: string;
+  sessionVersion?: number;
+}> {
+  return {
+    controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+    sessionVersion: 0,
+  };
+}
+
+export function describeStaffCredentialRouteError(): null {
+  return null;
+}
+
 export async function resolveStaffSecret(input: {
   pin?: string | null;
   pinHash?: string | null;
@@ -238,6 +293,66 @@ export const listPersonIdentifiers = jest.fn().mockResolvedValue({ identifiers: 
 export const fetchControlPlaneOrganizationName = jest
   .fn()
   .mockResolvedValue(null);
+
+export class UnifiedLocalPasswordError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "UnifiedLocalPasswordError";
+    this.status = status;
+  }
+}
+
+/** Jest stub for clinic `changeLocalPassword` unit tests (uses prisma mocks). */
+export async function changeUnifiedStaffLocalPassword(input: {
+  prisma: {
+    user: {
+      findFirst?: (args: unknown) => Promise<{
+        id: string;
+        status: string;
+        passwordHash: string;
+      } | null>;
+      findUnique?: (args: { where: { id: string } }) => Promise<{
+        id: string;
+        status: string;
+        passwordHash: string;
+      } | null>;
+      update: (args: {
+        where: { id: string };
+        data: { passwordHash: string };
+      }) => Promise<unknown>;
+    };
+  };
+  sessionSub: string;
+  currentPassword: string;
+  newPassword: string;
+}): Promise<void> {
+  const { prisma, sessionSub, currentPassword, newPassword } = input;
+  let user =
+    (prisma.user.findFirst &&
+      (await prisma.user.findFirst({
+        where: { AND: [{ id: sessionSub }] },
+      }))) ||
+    (prisma.user.findUnique &&
+      (await prisma.user.findUnique({ where: { id: sessionSub } }))) ||
+    null;
+  if (!user || user.status !== "ACTIVE") {
+    throw new UnifiedLocalPasswordError("Unauthorized", 401);
+  }
+  if (user.passwordHash === "sso:no-password") {
+    throw new UnifiedLocalPasswordError("SSO accounts have no local password", 403);
+  }
+  const stored = user.passwordHash.startsWith("salt:")
+    ? user.passwordHash.slice("salt:".length)
+    : user.passwordHash;
+  if (currentPassword !== stored) {
+    throw new UnifiedLocalPasswordError("Current password is incorrect", 401);
+  }
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: `salt:${newPassword}` },
+  });
+}
 
 /** Full-org OrgFullSliceV2 (product path). */
 export {

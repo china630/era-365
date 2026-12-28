@@ -25,6 +25,7 @@ import {
   useCan,
   useDebouncedValue,
 } from "@era/satellite-kit/ui";
+import { isPromotionToManagerCredentialTier } from "@era/satellite-kit/ui";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 
 type RoleRow = { id: string; code: string; name: string };
@@ -119,6 +120,11 @@ export default function CrmAdminUsersPage() {
   const editingUser = users.find((u) => u.id === editId);
   const workforceLocked = Boolean(editingUser?.cpEmploymentId);
   const passwordLocked = workforceLocked || Boolean(editingUser?.isCrossSystem);
+  const selectedRoleCode = roles.find((r) => r.id === roleId)?.code;
+  const promotionNeedsPassword =
+    editing &&
+    !passwordLocked &&
+    isPromotionToManagerCredentialTier(editingUser?.roleCode, selectedRoleCode);
 
   function openCreate() {
     setEditId(null);
@@ -157,6 +163,10 @@ export default function CrmAdminUsersPage() {
     e.preventDefault();
     if (!roleId) {
       showApiError({ error: tc("required") }, tc("saveFailed"));
+      return;
+    }
+    if (promotionNeedsPassword && !password.trim()) {
+      showApiError({ error: t("managerPromotionPasswordRequired") }, tc("saveFailed"));
       return;
     }
     setBusy(true);
@@ -371,12 +381,19 @@ export default function CrmAdminUsersPage() {
           ) : null}
           {!passwordLocked ? (
             <Field
-              label={editing ? t("passwordOptional") : t("password")}
+              label={
+                promotionNeedsPassword
+                  ? t("managerPromotionPasswordRequired")
+                  : editing
+                    ? t("passwordOptional")
+                    : t("password")
+              }
               preset="shortText"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required={!editing}
+              required={promotionNeedsPassword || !editing}
+              hint={promotionNeedsPassword ? t("managerPromotionPasswordHint") : undefined}
             />
           ) : (
             <p className="text-[12px] text-[#7F8C8D]">{t("workforceLocked")}</p>

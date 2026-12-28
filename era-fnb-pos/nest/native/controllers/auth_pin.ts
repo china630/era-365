@@ -1,14 +1,20 @@
 /** Lifted from nest/generated/auth_pin.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, enterSatelliteTenant, signSatelliteSession } from "@era/satellite-kit";
+import {
+  authCookieName,
+  enterSatelliteTenant,
+  orchestratorStaffAuthClientFromEnv,
+  signSatelliteSession,
+  verifyStaffCredentialsWithOrchestrator,
+} from "@era/satellite-kit";
+import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import {
   clearStaffPinFailures,
   findActiveStaffByIdForOrg,
   pinMatches,
   recordStaffPinFailure,
-  upgradeStaffPinHash,
 } from "@/lib/labor-pin";
 import { assertPinLoginQuota } from "@/lib/fnb-quota";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
@@ -78,8 +84,23 @@ export class AuthPinController {
     if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
       return sendJson(httpRes, { error: "PIN_LOCKED" }, 429);
     }
-    const match = await pinMatches(staff.pinHash, body.pin);
-    if (!match.ok) {
+    const linkedUser = await prisma.user.findFirst({
+      where: { organizationId: terminal.organizationId, login: staff.staffCode },
+      select: { id: true, controlPlaneUserId: true },
+    });
+    let pinOk = false;
+    try {
+      const client = orchestratorStaffAuthClientFromEnv();
+      await verifyStaffCredentialsWithOrchestrator(client, {
+        organizationId: terminal.organizationId,
+        identifier: staff.staffCode,
+        password: body.pin,
+      });
+      pinOk = true;
+    } catch {
+      pinOk = false;
+    }
+    if (!pinOk) {
       const fails = staff.pinFailCount + 1;
       await recordStaffPinFailure(
         staff.id,
@@ -88,11 +109,10 @@ export class AuthPinController {
       );
       return sendJson(httpRes, { error: fails >= PIN_FAIL_LIMIT ? "PIN_LOCKED" : "Invalid PIN" }, fails >= PIN_FAIL_LIMIT ? 429 : 401);
     }
-    if (match.upgradedHash) {
-      await upgradeStaffPinHash(staff.id, match.upgradedHash);
-    }
 
     await clearStaffPinFailures(staff.id);
+    const sessionSub =
+      linkedUser?.controlPlaneUserId ?? linkedUser?.id ?? staff.id;
 
     const roleCode = pinRoleToCode(staff.pinRole);
     const role = await findPinRoleByCode(terminal.organizationId, roleCode);
@@ -101,7 +121,7 @@ export class AuthPinController {
       : [];
 
     const token = await signSatelliteSession({
-      sub: staff.id,
+      sub: sessionSub,
       login: staff.staffCode,
       role: roleCode,
       fullName: staff.fullName,

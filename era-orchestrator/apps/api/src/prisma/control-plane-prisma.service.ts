@@ -29,4 +29,9 @@ export class ControlPlanePrismaService
     await this.$disconnect();
     await this.pool.end();
   }
+
+  /** Shared pool for memory store SQL (pgvector adapter). */
+  getPgPool(): Pool {
+    return this.pool;
+  }
 }

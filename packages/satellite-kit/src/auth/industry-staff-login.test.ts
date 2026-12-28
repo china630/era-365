@@ -102,3 +102,13 @@ describe("industry staff login prefix", () => {
     assert.equal(getSatelliteTenantContext()?.organizationId, undefined);
   });
 });
+
+describe("prismaStaffUserSubOrControlPlane (F&B cuid login)", () => {
+  it("matches cuid sub by local id only", async () => {
+    const { prismaStaffUserSubOrControlPlane } = await import(
+      "./prisma-staff-sub-where"
+    );
+    const cuid = "clxy1234567890abcdefghij";
+    assert.deepEqual(prismaStaffUserSubOrControlPlane(cuid).OR, [{ id: cuid }]);
+  });
+});

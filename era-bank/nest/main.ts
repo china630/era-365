@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import "@/lib/sat-bff-config";
 import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";

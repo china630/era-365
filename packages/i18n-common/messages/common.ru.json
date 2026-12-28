@@ -34,5 +34,12 @@
     "localeAz": "AZ",
     "localeRu": "RU",
     "localeEn": "EN"
+  },
+  "staffLogin": {
+    "pickOrganizationTitle": "Выберите компанию",
+    "pickOrganizationHint": "Ваш аккаунт привязан к нескольким компаниям. Выберите, куда войти.",
+    "organization": "Компания",
+    "continue": "Продолжить",
+    "forgotPassword": "Забыли пароль?"
   }
 }

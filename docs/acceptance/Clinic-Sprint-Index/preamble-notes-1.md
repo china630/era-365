@@ -4,6 +4,8 @@
 **Readiness:** [`Clinic-Product-Readiness-Matrix.md`](../Clinic-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Clinic-Implementation-Matrix.md`](../Clinic-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-CLI-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/`clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
 2026-12-22: CLI-71 paid doctor visit window is SCREEN. AC-CLI-PAID-VISIT is 🟡 and out of BE rollup. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.

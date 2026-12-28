@@ -39,7 +39,19 @@ export type { IsoCountry } from "../catalog/iso-countries";
 export { FieldSection } from "./field-section";
 export { FieldPanel } from "./field-panel";
 export { FieldGroupBox } from "./field-group-box";
+/** Pure role-tier helpers (no Node deps) — safe in client components. */
+export {
+  isPromotionToManagerCredentialTier,
+  staffCredentialClassForRoleCode,
+  STAFF_CREDENTIAL_CLASS,
+} from "../auth/staff-credential-class";
 export { buildAuthLoginLabels } from "./auth-login-labels";
+export { buildStaffLoginLabels, type StaffLoginFormLabels } from "./staff-login-labels";
+export {
+  StaffLoginForm,
+  type StaffLoginFormProps,
+  type StaffLoginSubmitInput,
+} from "./staff-login-form";
 export {
   AuthLoginCard,
   AUTH_FIELD_GROUP_CLASS,
@@ -111,7 +123,12 @@ export { EraOpsContent } from "./era-ops-content";
 export { EraOpsRouteShell, type EraOpsRouteShellProps } from "./era-ops-route-shell";
 export { EraAppHeader, type EraAppHeaderProps } from "./era-app-header";
 export { EraAppSidebar, EraAppShellLayout, type EraAppShellLayoutProps, type EraAppSidebarProps } from "./era-app-shell-layout";
-export { SupportChatWidget, type SupportChatWidgetProps } from "./SupportChatWidget";
+export {
+  SupportChatWidget,
+  resolveSupportApiBase,
+  type SupportChatWidgetProps,
+} from "./SupportChatWidget";
+export { staffSupportChatWidgetProps } from "./support-chat-defaults";
 export { HeaderProfileMenu, type HeaderProfileMenuItem, type HeaderProfileMenuProps } from "./header-profile-menu";
 export { HeaderOrganization, type HeaderOrganizationProps } from "./header-organization";
 export { HeaderTierUsageBar, type HeaderTierQuota, type HeaderTierUsageBarProps } from "./header-tier-usage-bar";
@@ -125,6 +142,8 @@ export { useControlPlaneSubscription, type ControlPlaneQuotaSnapshot } from "./u
 export { useSatelliteOpsSession, type SatelliteOpsSession } from "./use-satellite-ops-session";
 export {
   OPS_NAV_PROFILE_REFRESH_EVENT,
+  OPS_NAV_ORGANIZATION_CHANGED_EVENT,
+  dispatchOpsOrganizationChanged,
   opsNavProfileFromMe,
   opsNavRowGated,
   opsNavRowVisible,

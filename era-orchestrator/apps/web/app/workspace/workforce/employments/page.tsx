@@ -46,12 +46,11 @@ import {
   orchBillingErrorMessage,
   orchBillingErrorPayload,
 } from "../../../../lib/orch-billing-error";
-import { getOrchAccessToken, orchFetch } from "../../../../lib/orch-api";
+import { orchFetch } from "../../../../lib/orch-api";
 import { useSubscription } from "../../../../lib/subscription-context";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
 import {
   mdmWorkforceFetch,
-  orgIdFromToken,
   parseWorkforceApiError,
   workforceFetch,
 } from "../../../../lib/workforce-fetch";
@@ -232,7 +231,7 @@ function bloodLabel(code: string): string {
 }
 
 export default function WorkforceEmploymentsPage() {
-  const { ready, user } = useRequireAuth();
+  const { ready, user, token } = useRequireAuth();
   const t = useTranslations("workforceEmployments");
   const tCommon = useTranslations("common");
   const tSys = useTranslations("workspace.systems");
@@ -937,9 +936,8 @@ export default function WorkforceEmploymentsPage() {
   }
 
   async function checkDualVoenAfterHire(gpid: string) {
-    const token = getOrchAccessToken();
     if (!token) return;
-    const holdingsRes = await orchFetch("/v1/holdings", { token });
+    const holdingsRes = await orchFetch("/v1/holdings");
     if (holdingsRes.ok) {
       const holdings = (await holdingsRes.json()) as Array<{
         id: string;
@@ -1703,7 +1701,6 @@ export default function WorkforceEmploymentsPage() {
   ) {
     setEnabling(true);
     try {
-      const token = getOrchAccessToken();
       if (!token) return;
       const res = await orchFetch("/v1/billing/toggle-module", {
         token,
@@ -1766,7 +1763,7 @@ export default function WorkforceEmploymentsPage() {
   }
 
   if (!ready) return null;
-  if (!user?.organizationId && !orgIdFromToken(getOrchAccessToken())) {
+  if (!user?.organizationId && !token) {
     return <p className="text-sm text-[#7F8C8D]">{t("selectOrg")}</p>;
   }
 

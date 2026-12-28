@@ -22,3 +22,9 @@ Update **this** file when a logistics capability changes. Index: [`docs/COVERAGE
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | LOG-RBAC-01 | Logistics role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (driver trip list as a grant on both roles, trip complete, settings, access; tracking is session-only; the path token selects the trip) | OpsUI nav by grant | SatAdmin `/admin/access` (`DISPATCHER`) | API | UI class SCREEN; ADR logistics-domain-permissions-and-rbac; AC-LOG-RBAC 🟡; UAT-SMOKE LOG-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Trips split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_logistics_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `assignOrganizationUserRole` + CP sync; promotion weak/missing → **400**; `sso:no-password`; device logout `jti`; RBAC gate exceptions `/api/auth/refresh`, `/api/support/*` | Y `/login` + SatAdmin `/admin/access` promote password; policy toast **az/ru/en** | Y workforce provision | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `f2c7c3eec`. Multi-org UAT open; not SHIPPED |

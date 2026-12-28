@@ -70,8 +70,13 @@ export default async function LocaleHelpPage({
       }))
       .filter((item) => item.question && item.answer) ?? [];
 
-  const items = fromMeta.length ? fromMeta : defaultItems;
-  const faqLd = jsonLdFaqPage(items.map((item) => ({ question: item.question, answer: item.answer })));
+  const items = fromMeta.length ? fromMeta : [];
+  const faqLd = jsonLdFaqPage(
+    (items.length ? items : defaultItems).map((item) => ({
+      question: item.question,
+      answer: item.answer,
+    })),
+  );
 
   return (
     <SitePublicShell locale={locale} catalog={catalog}>
@@ -80,7 +85,7 @@ export default async function LocaleHelpPage({
         locale={locale}
         title={pageMeta?.title?.trim() || t("title")}
         calcLinkLabel={t("calcLink")}
-        items={items}
+        items={items.length ? items : undefined}
       />
     </SitePublicShell>
   );

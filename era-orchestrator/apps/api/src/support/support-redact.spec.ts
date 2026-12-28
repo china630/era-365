@@ -20,8 +20,8 @@ describe("support redaction", () => {
     expect(prompt).not.toContain(CARD);
     expect(prompt).not.toContain("user@example.com");
     expect(prompt).not.toContain("+994501112233");
-    expect(prompt).toContain("[REDACTED_CARD]");
-    expect(prompt).toContain("[REDACTED_EMAIL]");
+    expect(prompt).toContain("[PII:CARD:");
+    expect(prompt).toContain("[PII:EMAIL:");
   });
 
   it("wraps user text as untrusted data", () => {

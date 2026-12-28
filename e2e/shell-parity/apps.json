@@ -5,6 +5,7 @@
     "installCwd": "era-logistics",
     "port": 3205,
     "auth": "satellite",
+    "sessionCookie": "era_logistics_session",
     "summaryHome": true,
     "routes": ["/", "/trips"]
   },
@@ -14,6 +15,7 @@
     "installCwd": "era-wholesale",
     "port": 3209,
     "auth": "satellite",
+    "sessionCookie": "era_wholesale_session",
     "summaryHome": true,
     "routes": ["/", "/orders"]
   },
@@ -23,6 +25,7 @@
     "installCwd": "era-auto-service",
     "port": 3208,
     "auth": "satellite",
+    "sessionCookie": "era_auto_service_session",
     "summaryHome": true,
     "routes": ["/", "/work-orders"]
   },
@@ -32,6 +35,7 @@
     "installCwd": "era-construction",
     "port": 3206,
     "auth": "satellite",
+    "sessionCookie": "era_construction_session",
     "summaryHome": true,
     "routes": ["/", "/projects"]
   },
@@ -41,6 +45,7 @@
     "installCwd": "era-retail-pos",
     "port": 3204,
     "auth": "satellite",
+    "sessionCookie": "era_retail_session",
     "summaryHome": true,
     "routes": ["/", "/stock-check"]
   },
@@ -50,6 +55,7 @@
     "installCwd": "era-crm",
     "port": 3207,
     "auth": "satellite",
+    "sessionCookie": "era_crm_session",
     "summaryHome": true,
     "routes": ["/", "/leads"]
   },
@@ -59,6 +65,7 @@
     "installCwd": "era-bank",
     "port": 3210,
     "auth": "satellite",
+    "sessionCookie": "era_bank_session",
     "summaryHome": true,
     "routes": ["/", "/dashboard", "/accounts"]
   },
@@ -68,6 +75,7 @@
     "installCwd": "era-clinic",
     "port": 3203,
     "auth": "satellite",
+    "sessionCookie": "era_clinic_session",
     "summaryHome": true,
     "routes": ["/", "/patients"]
   },
@@ -77,6 +85,7 @@
     "installCwd": "era-fnb-pos",
     "port": 3202,
     "auth": "satellite",
+    "sessionCookie": "era_fnb_session",
     "outletCookie": true,
     "summaryHome": true,
     "routes": ["/", "/orders"]
@@ -87,6 +96,7 @@
     "installCwd": "era-hotel-pms",
     "port": 3201,
     "auth": "satellite",
+    "sessionCookie": "era_hotel_session",
     "summaryHome": true,
     "routes": ["/", "/guests", "/fo/room-plan"]
   },
@@ -96,6 +106,7 @@
     "installCwd": "era-finance-core",
     "port": 3100,
     "auth": "finance",
+    "sessionCookie": "era_finance_session",
     "summaryHome": false,
     "routes": ["/home", "/sales/invoices", "/admin/data"]
   },

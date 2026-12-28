@@ -13,7 +13,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useRequireAuth } from "../../../../lib/use-require-auth";
 import { useAuth } from "../../../../lib/auth-context";
-import { getOrchAccessToken, orchFetch } from "../../../../lib/orch-api";
+import { orchFetch } from "../../../../lib/orch-api";
 import { DocumentsNav } from "../../../../components/documents/documents-nav";
 
 type TaskRow = {
@@ -39,9 +39,9 @@ export default function DocumentTasksPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue) return;
-    const res = await orchFetch("/v1/documents/tasks/mine", { token: tokenValue });
+    const res = await orchFetch("/v1/documents/tasks/mine", {});
     if (!res.ok) {
       setError(t("loadFailed"));
       return;
@@ -55,12 +55,11 @@ export default function DocumentTasksPage() {
 
   async function decide(e: FormEvent, taskId: string, outcome: "APPROVED" | "REJECTED" | "ACKNOWLEDGED") {
     e.preventDefault();
-    const tokenValue = getOrchAccessToken() ?? token;
+    const tokenValue = token;
     if (!tokenValue) return;
     setError(null);
     const back = returnStep[taskId];
     const res = await orchFetch(`/v1/documents/tasks/${taskId}/decide`, {
-      token: tokenValue,
       method: "POST",
       body: JSON.stringify({
         outcome,

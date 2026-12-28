@@ -7,6 +7,8 @@ import { bakuTimeLabel } from "@era/satellite-kit/time";
 import {
   EraAppHeader,
   HeaderProfileMenu,
+  SupportChatWidget,
+  resolveSupportApiBase,
   type HeaderProfileMenuItem,
 } from "@era/satellite-kit/ui";
 import { OrchLanguageSwitcher } from "../locale/orch-language-switcher";
@@ -99,9 +101,10 @@ export function OrchHeader({
     let cancelled = false;
     async function load() {
       try {
-        const headers = new Headers();
-        if (token) headers.set("Authorization", `Bearer ${token}`);
-        const res = await fetch("/api/auth/me", { cache: "no-store", headers });
+        const res = await fetch("/api/auth/me", {
+          cache: "no-store",
+          credentials: "include",
+        });
         if (!res.ok) return;
         const body = (await res.json()) as MeBody;
         const row = body.data && typeof body.data === "object" ? body.data : body;
@@ -156,6 +159,15 @@ export function OrchHeader({
         ) : undefined
       }
       locale={ready && token ? <OrchLanguageSwitcher /> : undefined}
+      support={
+        signedIn ? (
+          <SupportChatWidget
+            apiBase="/api/cp"
+            cookieSession
+            satellite="orchestrator-web"
+          />
+        ) : undefined
+      }
       notifications={
         signedIn ? (
           <div className="shrink-0">

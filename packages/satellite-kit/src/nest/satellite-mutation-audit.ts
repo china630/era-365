@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import { tap } from "rxjs/operators";
 import { verifySatelliteSession } from "../auth/session";
+import { resolveStaffSessionAccessCookieName } from "../auth/satellite-staff-cookie-names";
 import {
   buildHttpMutationChanges,
   HTTP_MUTATION_ENTITY_TYPE,
@@ -63,7 +64,7 @@ function bearerOrCookieToken(req: Incoming): string | null {
     return authorization.slice(7).trim() || null;
   }
   const cookie = header(req, "cookie") ?? "";
-  const name = process.env.AUTH_COOKIE_NAME ?? "era_session";
+  const name = resolveStaffSessionAccessCookieName();
   for (const part of cookie.split(";")) {
     const eq = part.indexOf("=");
     if (eq <= 0) continue;

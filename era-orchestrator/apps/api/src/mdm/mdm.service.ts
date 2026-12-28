@@ -1337,6 +1337,23 @@ export class MdmService {
     return { ok: true };
   }
 
+  /** Plain person phone for orchestrator staff login aliases (workforce hire/reprovision). */
+  async getPersonPhoneForStaffAlias(
+    personId: string,
+    organizationId: string,
+  ): Promise<string | null> {
+    const canonical = await this.resolveCanonicalPersonId(personId);
+    const gate = await this.assertPersonAccessGrant(canonical, organizationId);
+    if (gate.accessDenied) return null;
+    const person = await this.mdm.globalNaturalPerson.findUnique({
+      where: { id: canonical },
+      select: { phoneCipher: true },
+    });
+    if (!person?.phoneCipher) return null;
+    const phone = (decryptText(person.phoneCipher) ?? "").trim();
+    return phone || null;
+  }
+
   async getPersonOpsProfile(personId: string, requesterOrgId?: string) {
     const profile = await this.resolveOpsProfileData(
       personId,

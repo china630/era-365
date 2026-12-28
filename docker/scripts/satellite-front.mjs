@@ -4,6 +4,7 @@
  * Both upstreams stay on 127.0.0.1. The published port is PORT (3201, 3203, …).
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const publicPort = Number(process.env.PORT ?? 3200);
 const nestPort = Number(process.env.NEST_PORT ?? 10000 + publicPort);
@@ -12,9 +13,7 @@ const nestOrigin = process.env.NEST_URL ?? `http://127.0.0.1:${nestPort}`;
 const nextOrigin = process.env.NEXT_URL ?? `http://127.0.0.1:${nextPort}`;
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

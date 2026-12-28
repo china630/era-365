@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { isLocale, type Locale } from "@era/i18n-common";
+import { LegalMarkdown } from "../../../components/site/legal-markdown";
 import { SitePublicShell } from "../../../components/site/site-public-shell";
-import { TermsPageClient } from "../../terms/terms-client";
+import { loadTermsMarkdown } from "../../../lib/legal/load-terms-markdown";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
 
@@ -36,24 +37,12 @@ export default async function LocaleTermsPage({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const t = await getTranslations({ locale, namespace: "terms" });
   const catalog = await fetchSiteCatalog(locale);
+  const markdown = loadTermsMarkdown(locale);
 
   return (
     <SitePublicShell locale={locale} catalog={catalog}>
-      <TermsPageClient
-        locale={locale}
-        content={{
-          title: t("title"),
-          intro: t("intro"),
-          section1Title: t("section1Title"),
-          section1Body: t("section1Body"),
-          section2Title: t("section2Title"),
-          section2Body: t("section2Body"),
-          section3Title: t("section3Title"),
-          section3Body: t("section3Body"),
-        }}
-      />
+      <LegalMarkdown markdown={markdown} />
     </SitePublicShell>
   );
 }

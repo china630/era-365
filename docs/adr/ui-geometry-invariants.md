@@ -25,4 +25,4 @@ Hotel and clinic smoke tests sign a synthetic staff session, stub `/api/**` with
 
 ## Consequences
 
-`npm run test:ui:geometry` runs one Playwright worker. GitHub Actions workflow `ui-geometry.yml` runs on pull requests that touch the suite, hotel, clinic, or satellite-kit, and uploads screenshots only when the job fails. This does not change Gate, Pilot, edition yaml, or readiness percentages. No new Scaffold ✅.
+`npm run test:ui:geometry` runs one Playwright worker. GitHub Actions workflow `ui-geometry.yml` runs on pull requests to `dev` or `master` that touch the suite, hotel, clinic, or satellite-kit, and uploads screenshots only when the job fails. This does not change Gate, Pilot, edition yaml, or readiness percentages. No new Scaffold ✅.
