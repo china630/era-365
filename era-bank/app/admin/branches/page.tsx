@@ -112,7 +112,7 @@ function BranchesAdminPageContent() {
               key: "id",
               header: t("colId"),
               render: (row) => (
-                <span className="font-mono text-[11px]">{row.id}</span>
+                <span className="font-mono text-[0.6875rem]">{row.id}</span>
               ),
             },
           ]}

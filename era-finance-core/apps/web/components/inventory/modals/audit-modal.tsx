@@ -319,10 +319,10 @@ export function AuditModal({
       footer={audit ? footerWorkflow : footerDraft}
     >
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-      {loading && <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>}
+      {loading && <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>}
 
       {!loading && warehouses.length === 0 && !error && (
-        <p className="text-[13px] text-[#7F8C8D]">{t("inventory.auditEmpty")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("inventory.auditEmpty")}</p>
       )}
 
       {!loading && warehouses.length > 0 && !audit && (
@@ -343,7 +343,7 @@ export function AuditModal({
           </label>
           <label className={MODAL_FIELD_LABEL_CLASS}>
             {t("inventory.auditThDateDoc")}
-            <span className="mt-1 block text-[13px] text-[#34495E]">{dateStr ? bakuDateDisplay(dateStr) : ""}</span>
+            <span className="mt-1 block text-[0.8125rem] text-[#34495E]">{dateStr ? bakuDateDisplay(dateStr) : ""}</span>
           </label>
         </div>
       )}
@@ -351,7 +351,7 @@ export function AuditModal({
       {audit && (
         <>
           <section className={`overflow-x-auto rounded-2xl border border-[#D5DADF] bg-white shadow-sm`}>
-            <table className="min-w-full text-[13px]">
+            <table className="min-w-full text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-[#EBEDF0]">
                   <th className="p-2 text-left">{t("inventory.thProduct")}</th>
@@ -374,7 +374,7 @@ export function AuditModal({
                   return (
                     <tr key={l.id} className="border-t border-[#EBEDF0]">
                       <td className="p-2">{l.product?.name ?? l.productId}</td>
-                      <td className="p-2 font-mono text-[13px]">{l.product?.sku ?? t("common.emptyValue")}</td>
+                      <td className="p-2 font-mono text-[0.8125rem]">{l.product?.sku ?? t("common.emptyValue")}</td>
                       <td className="p-2 text-right tabular-nums text-slate-600">{numStr(l.systemQty)}</td>
                       <td className="p-2 text-right">
                         <input
@@ -437,12 +437,12 @@ export function AuditModal({
           </section>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="m-0 text-[13px] text-[#7F8C8D]">
+            <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
               {t("inventory.auditTotalDiff")}:{" "}
               <span className="font-semibold tabular-nums">{totals.sumAbs.toFixed(2)}</span>
             </p>
           </div>
-          <p className="mt-2 text-[13px] text-[#7F8C8D]">{t("inventory.auditApproveHint")}</p>
+          <p className="mt-2 text-[0.8125rem] text-[#7F8C8D]">{t("inventory.auditApproveHint")}</p>
         </>
       )}
     </InventoryModalShell>

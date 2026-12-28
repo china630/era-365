@@ -322,7 +322,7 @@ export default function StaffSchedulePage() {
                             <div className="absolute right-0 z-10 mt-1 min-w-[11rem] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-md">
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={r.status === "DRAFT"}
                                 onClick={() => {
                                   setMoreMenuId(null);
@@ -416,7 +416,7 @@ export default function StaffSchedulePage() {
         closeLabel={tCommon("close")}
       >
         <form className="grid gap-3" onSubmit={(e) => e.preventDefault()}>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("colTitle")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"

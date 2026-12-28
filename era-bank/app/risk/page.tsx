@@ -79,7 +79,7 @@ export default function RiskDashboardPage() {
       )}
       {data?.lastEclRun ? (
         <div className="rounded-lg border border-border bg-card p-4 text-sm">
-          <p className="text-[12px] text-muted-foreground">{t("lastEclRun")}</p>
+          <p className="text-xs text-muted-foreground">{t("lastEclRun")}</p>
           <p className="mt-1">
             {data.lastEclRun.asOfDate
               ? bakuDateDisplay(String(data.lastEclRun.asOfDate).slice(0, 10))
@@ -101,7 +101,7 @@ export default function RiskDashboardPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border bg-card p-4">
-      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-lg font-medium">{value}</p>
     </div>
   );

@@ -114,7 +114,7 @@ export function PatientCardAnamnesis({
         </p>
         <div className="flex shrink-0 items-center gap-1">
           {authorLine ? (
-            <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{authorLine}</span>
+            <span className={`text-xs ${TEXT_MUTED_CLASS}`}>{authorLine}</span>
           ) : null}
           {!readOnly && hasAnamnesis ? (
             <button

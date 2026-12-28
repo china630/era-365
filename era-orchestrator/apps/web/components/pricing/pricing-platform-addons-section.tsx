@@ -25,8 +25,8 @@ export function PricingPlatformAddonsSection({
         <h2 id="pricing-addons-title" className="m-0 text-lg font-bold text-slate-800 md:text-xl">
           {title}
         </h2>
-        <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-slate-600">{hint}</p>
-        <p className="mt-1 max-w-3xl text-[12px] leading-relaxed text-slate-500">{xorHint}</p>
+        <p className="mt-2 max-w-3xl text-[0.8125rem] leading-relaxed text-slate-600">{hint}</p>
+        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">{xorHint}</p>
         <ul className="mt-5 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {addons.map((m) => (
             <li

@@ -226,7 +226,7 @@ export default function WardsAdminPage() {
                 </button>
               </div>
             </header>
-            <ul className="flex flex-wrap gap-2 text-[13px]">
+            <ul className="flex flex-wrap gap-2 text-[0.8125rem]">
               {ward.beds.map((bed) => (
                 <li key={bed.id} className="flex items-center gap-1 rounded border px-2 py-1">
                   <span>
@@ -315,7 +315,7 @@ export default function WardsAdminPage() {
       </ModalShell>
 
       <ModalShell open={!!confirm} title={tc("confirmDelete")} onClose={() => setConfirm(null)}>
-        <p className="text-[13px]">{confirm?.label}</p>
+        <p className="text-[0.8125rem]">{confirm?.label}</p>
         <ModalFooter
           onCancel={() => setConfirm(null)}
           onSubmit={() => void confirmDelete()}

@@ -102,7 +102,7 @@ export default function RoomTypeAvailabilityPage() {
         <DatePicker label={t('from')} fluid value={from} onChange={(iso) => setFrom(iso)} placeholder={tc('datePlaceholder')} openCalendarLabel={tc('openCalendar')} />
         <DatePicker label={t('to')} fluid value={to} onChange={(iso) => setTo(iso)} placeholder={tc('datePlaceholder')} openCalendarLabel={tc('openCalendar')} />
       </EraListFilterBar>
-      <p className="mb-3 text-[13px] text-[#7F8C8D]">{t('hint')}</p>
+      <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t('hint')}</p>
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
         <table className={DATA_TABLE_CLASS}>
           <thead>

@@ -305,7 +305,7 @@ export default function ReportingPage() {
 
   const segBtn = (isActive: boolean, disabled: boolean) =>
     [
-      "inline-flex h-8 min-h-8 items-center justify-center rounded-lg px-4 text-[13px] font-semibold transition-colors",
+      "inline-flex h-8 min-h-8 items-center justify-center rounded-lg px-4 text-[0.8125rem] font-semibold transition-colors",
       isActive
         ? "bg-[#2980B9] text-white shadow-sm hover:bg-[#2471A3]"
         : "border border-[#D5DADF] bg-white text-[#34495E] hover:bg-[#F4F5F7]",
@@ -442,7 +442,7 @@ export default function ReportingPage() {
       />
       {closeMsg && (
         <p
-          className={`rounded-lg border px-4 py-3 text-[13px] ${
+          className={`rounded-lg border px-4 py-3 text-[0.8125rem] ${
             closeFailed
               ? "border-red-200 bg-red-50 text-red-800"
               : "border-[#D5DADF] bg-[#F8F9FA] text-[#34495E]"
@@ -554,7 +554,7 @@ export default function ReportingPage() {
       {pl && activeReport === "pl" && (
         <section className="space-y-3">
           <h2 className="text-base font-semibold text-[#34495E]">{t("reporting.plTitle")}</h2>
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             {pl.dateFrom} — {pl.dateTo}
           </p>
           <div className="flex gap-2">

@@ -21,18 +21,18 @@ function Section({
 }) {
   return (
     <section className="mb-4">
-      <h2 className="mb-1 text-[12px] font-semibold uppercase tracking-wide">{title}</h2>
+      <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide">{title}</h2>
       {lines.length === 0 ? (
-        <p className="m-0 text-[11px]">— {empty}</p>
+        <p className="m-0 text-[0.6875rem]">— {empty}</p>
       ) : (
-        <table className="w-full border-collapse text-[11px]">
+        <table className="w-full border-collapse text-[0.6875rem]">
           <tbody>
             {lines.map((line, i) => (
               <tr key={`${line.when}-${i}`} className="border-b border-neutral-300 align-top">
                 <td className="w-[22%] py-1 pr-2 whitespace-nowrap">{line.when}</td>
                 <td className="py-1">
                   <div>{line.title}</div>
-                  {line.detail ? <div className="text-[10px]">{line.detail}</div> : null}
+                  {line.detail ? <div className="text-[0.625rem]">{line.detail}</div> : null}
                 </td>
               </tr>
             ))}
@@ -60,9 +60,9 @@ export default async function PrintEpisodeSummaryPage({ params, searchParams }: 
       autoPrint={sp.autoprint === "1"}
     >
       {doc.courseOpen ? (
-        <p className="mb-3 text-[11px] italic">{printLabel(lang, "episodeSummaryInterim")}</p>
+        <p className="mb-3 text-[0.6875rem] italic">{printLabel(lang, "episodeSummaryInterim")}</p>
       ) : null}
-      <p className="mb-3 text-[11px]">
+      <p className="mb-3 text-[0.6875rem]">
         {doc.programCode ? (
           <>
             <strong>{printLabel(lang, "program")}:</strong> {doc.programCode}
@@ -77,10 +77,10 @@ export default async function PrintEpisodeSummaryPage({ params, searchParams }: 
         ) : null}
       </p>
       <section className="mb-4">
-        <h2 className="mb-1 text-[12px] font-semibold uppercase tracking-wide">
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide">
           {printLabel(lang, "anamnesis")}
         </h2>
-        <p className="m-0 whitespace-pre-wrap text-[11px]">
+        <p className="m-0 whitespace-pre-wrap text-[0.6875rem]">
           {doc.anamnesis || `— ${printLabel(lang, "episodeSummaryEmpty")}`}
         </p>
       </section>

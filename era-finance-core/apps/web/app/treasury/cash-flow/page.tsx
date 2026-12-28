@@ -78,7 +78,7 @@ export default function CashFlowProjectionPage() {
         title={t("cashFlowProjection.title")}
         actions={
           <div className="flex h-8 flex-wrap items-center gap-2">
-            <span className="text-[13px] font-semibold text-[#34495E]">
+            <span className="text-[0.8125rem] font-semibold text-[#34495E]">
               {t("cashFlowProjection.horizonLabel")}
             </span>
             <Select value={days} onValueChange={setDays}>
@@ -94,7 +94,7 @@ export default function CashFlowProjectionPage() {
         }
       />
       <p className="m-0 text-sm text-muted-foreground">{t("cashFlowProjection.subtitle")}</p>
-      <p className="m-0 text-[13px] leading-snug text-[#95A5A6]">
+      <p className="m-0 text-[0.8125rem] leading-snug text-[#95A5A6]">
         {t("cashFlowProjection.algorithmHint")}
       </p>
 

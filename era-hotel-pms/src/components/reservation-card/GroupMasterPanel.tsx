@@ -342,7 +342,7 @@ export function GroupMasterPanel({
   function resultLines(result: BulkResult) {
     const skipped = result.skipped ?? [];
     return (
-      <div className="space-y-2 text-[13px] text-[#34495E]">
+      <div className="space-y-2 text-[0.8125rem] text-[#34495E]">
         <p className="m-0">{t('summaryUpdated', { count: result.updated?.length ?? 0 })}</p>
         <p className="m-0">{t('summarySkipped', { count: skipped.length })}</p>
         {(result.notSelected ?? 0) > 0 ? (
@@ -606,7 +606,7 @@ export function GroupMasterPanel({
           resultLines(summary)
         ) : (
           <div className="space-y-3">
-            <p className="m-0 text-[13px] text-[#34495E]">{t('cancelHint', { count: cancelIds.length })}</p>
+            <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('cancelHint', { count: cancelIds.length })}</p>
             <FieldTextarea
               label={t('cancelReason')}
               value={cancelReason}

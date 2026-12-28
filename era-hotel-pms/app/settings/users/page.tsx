@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
       />
 
       {quotaError && (
-        <section className={`${CARD_CONTAINER_CLASS} mb-4 border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800`}>
+        <section className={`${CARD_CONTAINER_CLASS} mb-4 border-rose-200 bg-rose-50 p-4 text-[0.8125rem] text-rose-800`}>
           {t('quotaExceeded')}
         </section>
       )}

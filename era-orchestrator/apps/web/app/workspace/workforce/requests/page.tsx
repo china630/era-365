@@ -200,7 +200,7 @@ export default function WorkforceRequestsPage() {
     <div className={LIST_PAGE_SHELL_CLASS}>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       {error ? <p className="text-sm text-red-600 mb-2">{error}</p> : null}
-      <label className="mb-3 block max-w-md text-[13px] font-medium text-[#34495E]">
+      <label className="mb-3 block max-w-md text-[0.8125rem] font-medium text-[#34495E]">
         {t("rejectReason")}
         <input
           className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -223,7 +223,7 @@ export default function WorkforceRequestsPage() {
             </span>
             {stepLabel(a.id) ? <span>{stepLabel(a.id)}</span> : null}
             <span className="text-[#7F8C8D]">{entered(a.submittedByUserId)}</span>
-            {chain(a.id) ? <span className="text-[11px] text-[#7F8C8D]">{chain(a.id)}</span> : null}
+            {chain(a.id) ? <span className="text-[0.6875rem] text-[#7F8C8D]">{chain(a.id)}</span> : null}
             <button
               type="button"
               className={PRIMARY_BUTTON_CLASS}
@@ -254,7 +254,7 @@ export default function WorkforceRequestsPage() {
             <span>{h.paid ? t("paid") : t("unpaid")}</span>
             {stepLabel(h.id) ? <span>{stepLabel(h.id)}</span> : null}
             <span className="text-[#7F8C8D]">{entered(h.submittedByUserId)}</span>
-            {chain(h.id) ? <span className="text-[11px] text-[#7F8C8D]">{chain(h.id)}</span> : null}
+            {chain(h.id) ? <span className="text-[0.6875rem] text-[#7F8C8D]">{chain(h.id)}</span> : null}
             <button
               type="button"
               className={PRIMARY_BUTTON_CLASS}
@@ -282,7 +282,7 @@ export default function WorkforceRequestsPage() {
             <span>{a.note}</span>
             {stepLabel(a.id) ? <span>{stepLabel(a.id)}</span> : null}
             <span className="text-[#7F8C8D]">{entered(a.submittedByUserId)}</span>
-            {chain(a.id) ? <span className="text-[11px] text-[#7F8C8D]">{chain(a.id)}</span> : null}
+            {chain(a.id) ? <span className="text-[0.6875rem] text-[#7F8C8D]">{chain(a.id)}</span> : null}
             {a.exceedsLimit ? <span>{t("exceedsLimit")}</span> : null}
             {a.plannedPayDate ? (
               <span>{t("plannedPay", { date: bakuDateDisplay(String(a.plannedPayDate).slice(0, 10)) })}</span>
@@ -337,7 +337,7 @@ export default function WorkforceRequestsPage() {
             options={proxyPeople}
             emptyLabel={t("proxyEmployee")}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("proxyAmount")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -346,7 +346,7 @@ export default function WorkforceRequestsPage() {
               onChange={(e) => setProxyAmount(e.target.value)}
             />
           </label>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("proxyNote")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -452,7 +452,7 @@ export default function WorkforceRequestsPage() {
                 onChange={setMgrDate}
                 placeholder={tCommon("datePlaceholder")}
               />
-              <label className="block text-[13px] font-medium text-[#34495E]">
+              <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                 {t("managerFrom")}
                 <input
                   className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -461,7 +461,7 @@ export default function WorkforceRequestsPage() {
                   onChange={(e) => setMgrFromMin(e.target.value)}
                 />
               </label>
-              <label className="block text-[13px] font-medium text-[#34495E]">
+              <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                 {t("managerTo")}
                 <input
                   className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -470,7 +470,7 @@ export default function WorkforceRequestsPage() {
                   onChange={(e) => setMgrToMin(e.target.value)}
                 />
               </label>
-              <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   type="checkbox"
                   checked={mgrPaid}
@@ -482,7 +482,7 @@ export default function WorkforceRequestsPage() {
           ) : null}
           {mgrKind === "ADVANCE" ? (
             <>
-              <label className="block text-[13px] font-medium text-[#34495E]">
+              <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                 {t("proxyAmount")}
                 <input
                   className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -491,7 +491,7 @@ export default function WorkforceRequestsPage() {
                   onChange={(e) => setMgrAmount(e.target.value)}
                 />
               </label>
-              <label className="block text-[13px] font-medium text-[#34495E]">
+              <label className="block text-[0.8125rem] font-medium text-[#34495E]">
                 {t("proxyNote")}
                 <input
                   className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"

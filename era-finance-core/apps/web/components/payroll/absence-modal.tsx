@@ -126,7 +126,7 @@ export function AbsenceModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("payroll.absenceNew")}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("payroll.absencesTitle")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("payroll.absencesTitle")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -164,7 +164,7 @@ export function AbsenceModal({
                 ))}
               </select>
               {selectedType?.description?.trim() ? (
-                <p className="mb-0 mt-2 border-l-2 border-[#D5DADF] pl-2 text-[13px] leading-relaxed text-[#7F8C8D]">
+                <p className="mb-0 mt-2 border-l-2 border-[#D5DADF] pl-2 text-[0.8125rem] leading-relaxed text-[#7F8C8D]">
                   {selectedType.description.trim()}
                 </p>
               ) : null}

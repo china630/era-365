@@ -244,11 +244,11 @@ export default function HrAnalyticsPage() {
       />
 
       {err ? (
-        <p className="text-[13px] text-red-600" role="alert">
+        <p className="text-[0.8125rem] text-red-600" role="alert">
           {err}
         </p>
       ) : null}
-      {loading ? <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+      {loading ? <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
 
       {!loading ? (
         <section className={`${CARD_CONTAINER_CLASS} overflow-x-auto p-4`}>
@@ -258,7 +258,7 @@ export default function HrAnalyticsPage() {
               gridTemplateColumns: `minmax(10rem,14rem) repeat(${daysInMonth}, minmax(1.5rem, 1fr))`,
             }}
           >
-            <div className="sticky left-0 z-20 bg-[#F4F5F7] px-2 py-2 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <div className="sticky left-0 z-20 bg-[#F4F5F7] px-2 py-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("employees.thName")}
             </div>
             {dayHeader.map((label, i) => {
@@ -269,7 +269,7 @@ export default function HrAnalyticsPage() {
               return (
                 <div
                   key={d}
-                  className={`bg-[#F4F5F7] px-0.5 py-2 text-center text-[10px] font-semibold leading-tight text-[#34495E] ${weekend ? "text-[#7F8C8D]" : ""}`}
+                  className={`bg-[#F4F5F7] px-0.5 py-2 text-center text-[0.625rem] font-semibold leading-tight text-[#34495E] ${weekend ? "text-[#7F8C8D]" : ""}`}
                 >
                   {label.split("\n").map((line, li) => (
                     <span key={li} className="block">
@@ -281,20 +281,20 @@ export default function HrAnalyticsPage() {
             })}
 
             {employees.length === 0 ? (
-              <div className="col-span-full bg-white px-3 py-8 text-center text-[13px] text-[#7F8C8D]">
+              <div className="col-span-full bg-white px-3 py-8 text-center text-[0.8125rem] text-[#7F8C8D]">
                 {t("hrAnalytics.emptyTitle")}
               </div>
             ) : null}
             {employees.map((emp) => (
               <Fragment key={emp.id}>
                 <div
-                  className="sticky left-0 z-10 border-t border-[#EBEDF0] bg-white px-2 py-1.5 text-[13px] font-medium text-[#34495E]"
+                  className="sticky left-0 z-10 border-t border-[#EBEDF0] bg-white px-2 py-1.5 text-[0.8125rem] font-medium text-[#34495E]"
                 >
                   <span className="block truncate" title={formatAzEmployeeListName(emp)}>
                     {formatAzEmployeeListName(emp)}
                   </span>
                   {emp.jobPosition?.department?.name ? (
-                    <span className="block truncate text-[11px] font-normal text-[#7F8C8D]">
+                    <span className="block truncate text-[0.6875rem] font-normal text-[#7F8C8D]">
                       {emp.jobPosition.department.name}
                     </span>
                   ) : null}
@@ -330,7 +330,7 @@ export default function HrAnalyticsPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-4 text-[12px] text-[#7F8C8D]">
+          <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#7F8C8D]">
             {legend.map((it) => (
               <span key={it.label} className="inline-flex items-center gap-2">
                 <span

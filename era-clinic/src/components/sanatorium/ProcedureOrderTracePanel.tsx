@@ -145,13 +145,13 @@ export function ProcedureOrderTracePanel({
       overlayZClass="z-[220]"
     >
       {loading ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
       ) : !trace ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
       ) : (
-        <div className="space-y-4 text-[13px]">
+        <div className="space-y-4 text-[0.8125rem]">
           <section className="space-y-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("provenance")}
             </h3>
             <dl className="grid grid-cols-[9rem_1fr] gap-y-1.5">
@@ -193,7 +193,7 @@ export function ProcedureOrderTracePanel({
           </section>
 
           <section className="space-y-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("seating")}
             </h3>
             <p className={`m-0 font-medium ${toneClass(trace.seating.seatTone)}`}>
@@ -220,7 +220,7 @@ export function ProcedureOrderTracePanel({
           </section>
 
           <section className="space-y-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("assignOutcome")}
             </h3>
             {!trace.assignOutcome ? (
@@ -271,7 +271,7 @@ export function ProcedureOrderTracePanel({
           </section>
 
           <section className="space-y-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("lifecycle")}
             </h3>
             <dl className="grid grid-cols-[9rem_1fr] gap-y-1.5">
@@ -309,7 +309,7 @@ export function ProcedureOrderTracePanel({
           </section>
 
           <section className="space-y-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t("timeline")}
             </h3>
             <ul className="m-0 space-y-2 p-0">

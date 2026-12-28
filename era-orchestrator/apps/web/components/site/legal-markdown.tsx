@@ -104,7 +104,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-[#F4F6F8] px-1 py-0.5 font-mono text-[12px] text-[#34495E]"
+          className="rounded bg-[#F4F6F8] px-1 py-0.5 font-mono text-[0.75rem] text-[#34495E]"
         >
           {token.slice(1, -1)}
         </code>,
@@ -148,7 +148,7 @@ export function LegalMarkdown({ markdown }: { markdown: string }) {
   const blocks = parseBlocks(markdown);
 
   return (
-    <article className="max-w-3xl text-[13px] leading-relaxed text-[#5A6A75]">
+    <article className="max-w-3xl text-[0.8125rem] leading-relaxed text-[#5A6A75]">
       {blocks.map((block, index) => {
         const key = `block-${index}`;
         if (block.type === "hr") {

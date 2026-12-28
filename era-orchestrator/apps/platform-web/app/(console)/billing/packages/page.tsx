@@ -187,14 +187,14 @@ export default function SuperAdminBillingPackagesPage() {
                       {visible.map((k) => (
                         <span
                           key={k}
-                          className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] text-[#475569]"
+                          className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] text-[#475569]"
                           title={k}
                         >
                           {k}
                         </span>
                       ))}
                       {more > 0 ? (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] text-slate-600">
                           {t("modulesMore", { count: more })}
                         </span>
                       ) : null}
@@ -212,11 +212,11 @@ export default function SuperAdminBillingPackagesPage() {
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>
                     {b.archivedAt ? (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] text-slate-600">
                         {t("archived")}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] text-emerald-700">
                         {t("active")}
                       </span>
                     )}

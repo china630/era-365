@@ -99,7 +99,7 @@ export default function OccupancyGridPage() {
           onChange={(value) => setDays(Array.isArray(value) ? (value[0] ?? '14') : value || '14')}
         />
       </EraListFilterBar>
-      <div className="mb-3 flex flex-wrap gap-4 text-[12px] text-[#34495E]">
+      <div className="mb-3 flex flex-wrap gap-4 text-xs text-[#34495E]">
         <span className="inline-flex items-center gap-2">
           <span className="inline-block h-4 w-8 rounded border border-[#D5DADF] bg-[#E8F8F5]" />
           {t('legendFree')}

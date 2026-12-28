@@ -29,17 +29,17 @@ export function LandingZeroKnowledge({ copy }: { copy: LandingZeroKnowledgeCopy 
                   />
                   <div className="min-w-0">
                     <p className="m-0 text-sm font-semibold text-[#34495E]">{claim.title}</p>
-                    <p className="mt-0.5 m-0 text-[13px] leading-snug text-[#5A6A75]">{claim.detail}</p>
+                    <p className="mt-0.5 m-0 text-[0.8125rem] leading-snug text-[#5A6A75]">{claim.detail}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-5 m-0 text-[12px] text-[#5A6A75]">{copy.encryptionNote}</p>
+            <p className="mt-5 m-0 text-xs text-[#5A6A75]">{copy.encryptionNote}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {copy.badges.map((b) => (
                 <span
                   key={b}
-                  className="rounded-lg border border-[#D5DADF] bg-[#EBEDF0] px-2.5 py-1 text-[11px] font-semibold text-[#34495E]"
+                  className="rounded-lg border border-[#D5DADF] bg-[#EBEDF0] px-2.5 py-1 text-[0.6875rem] font-semibold text-[#34495E]"
                 >
                   {b}
                 </span>
@@ -53,14 +53,14 @@ export function LandingZeroKnowledge({ copy }: { copy: LandingZeroKnowledgeCopy 
           >
             <LockKeyhole className="h-5 w-5 text-[#2980B9]" aria-hidden />
             <p className="mt-3 m-0 text-sm font-semibold text-[#34495E]">{copy.identityEyebrow}</p>
-            <p className="mt-1 m-0 text-[13px] text-[#5A6A75]">{copy.encryptionNote}</p>
+            <p className="mt-1 m-0 text-[0.8125rem] text-[#5A6A75]">{copy.encryptionNote}</p>
           </article>
           <article
             className={`rounded-2xl border border-[#D5DADF] bg-white p-5 ${LANDING_CARD_HOVER_CLASS}`}
           >
             <Fingerprint className="h-5 w-5 text-[#2980B9]" aria-hidden />
             <p className="mt-3 m-0 text-sm font-semibold text-[#34495E]">{copy.badges.join(" · ")}</p>
-            <p className="mt-1 m-0 text-[13px] text-[#5A6A75]">{copy.identityEyebrow}</p>
+            <p className="mt-1 m-0 text-[0.8125rem] text-[#5A6A75]">{copy.identityEyebrow}</p>
           </article>
         </div>
       </div>

@@ -74,7 +74,7 @@ export function AcceptNetworkDocumentModal({
             </SelectContent>
           </Select>
         </div>
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-[0.8125rem]">
           <input
             type="checkbox"
             checked={claimsVat}

@@ -41,7 +41,7 @@ export function DepartmentSelect({
   }, [rows]);
 
   return (
-    <label className="block text-[13px] font-medium text-[#34495E]">
+    <label className="block text-[0.8125rem] font-medium text-[#34495E]">
       {t("hrStructure.department")}
       <select
         value={value}

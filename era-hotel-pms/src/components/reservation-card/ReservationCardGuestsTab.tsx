@@ -313,13 +313,13 @@ export function ReservationCardGuestsTab({
             [row.firstName, row.middleName, row.lastName].filter(Boolean).join(' ').trim() || '—';
           if (!row.guestId) {
             const shown = [row.firstName, row.lastName].filter(Boolean).join(' ');
-            return <span className={shown ? 'text-[13px]' : TEXT_MUTED_CLASS}>{shown || '—'}</span>;
+            return <span className={shown ? 'text-[0.8125rem]' : TEXT_MUTED_CLASS}>{shown || '—'}</span>;
           }
           if (row.guestId && onOpenGuestCard) {
             return (
               <button
                 type="button"
-                className="text-left text-[13px] font-medium text-[#2980B9] underline-offset-2 hover:underline"
+                className="text-left text-[0.8125rem] font-medium text-[#2980B9] underline-offset-2 hover:underline"
                 data-testid="pax-name-link"
                 onClick={() => onOpenGuestCard(row.guestId!)}
               >
@@ -327,13 +327,13 @@ export function ReservationCardGuestsTab({
               </button>
             );
           }
-          return <span className="text-[13px]">{name}</span>;
+          return <span className="text-[0.8125rem]">{name}</span>;
         },
       },
       {
         key: 'passportNo',
         header: t('passportPin'),
-        className: 'whitespace-nowrap text-[12px]',
+        className: 'whitespace-nowrap text-xs',
         render: (row) => {
           const passport = (row.passportNo ?? '').trim();
           const pin = (row.idCardNo ?? '').trim();
@@ -345,7 +345,7 @@ export function ReservationCardGuestsTab({
       {
         key: 'birthAge',
         header: t('birthAge'),
-        className: 'whitespace-nowrap text-[12px]',
+        className: 'whitespace-nowrap text-xs',
         render: (row) => {
           const dob = row.birthDate ? String(row.birthDate).slice(0, 10) : '';
           if (!dob) return '—';
@@ -383,15 +383,15 @@ export function ReservationCardGuestsTab({
           !row.guestId && !row.firstName.trim() && !row.lastName.trim() ? (
             <span className={TEXT_MUTED_CLASS}>—</span>
           ) : row.departedAt ? (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] text-slate-700">
               {t('guestDeparted')}
             </span>
           ) : partyOpsEnabled ? (
-            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-900">
+            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[0.6875rem] text-emerald-900">
               {t('guestInHouse')}
             </span>
           ) : (
-            <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{row.guestState || '—'}</span>
+            <span className={`text-xs ${TEXT_MUTED_CLASS}`}>{row.guestState || '—'}</span>
           ),
       },
       {
@@ -462,7 +462,7 @@ export function ReservationCardGuestsTab({
                   autoFocus
                   onChange={(e) => setRowQuery(e.target.value)}
                 />
-                <ul className="mt-1 max-h-40 overflow-y-auto text-[13px]">
+                <ul className="mt-1 max-h-40 overflow-y-auto text-[0.8125rem]">
                   {hits.length === 0 ? (
                     <li className={`px-2 py-1.5 ${TEXT_MUTED_CLASS}`}>{t('searchGuestEmpty')}</li>
                   ) : (
@@ -614,12 +614,12 @@ export function ReservationCardGuestsTab({
   return (
     <div className="space-y-3" data-testid="reservation-guests-tab">
       {!hasPartyMembers ? (
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t('paxEmpty')}</p>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t('paxEmpty')}</p>
       ) : null}
 
       <div className="rounded-md border border-[#D5DADF] bg-white p-2">
         {starConfirm ? (
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[12px] text-amber-950">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-950">
             <span>
               {starConfirm.kind === 'make' ? t('starMakePrimary') : t('starClearPrimary')}
             </span>
@@ -666,7 +666,7 @@ export function ReservationCardGuestsTab({
       </div>
 
       <div className={SUBSECTION_SURFACE_CLASS} data-testid="reservation-guests-specials">
-        <p className={`mb-1 text-[11px] font-medium uppercase ${TEXT_MUTED_CLASS}`}>
+        <p className={`mb-1 text-[0.6875rem] font-medium uppercase ${TEXT_MUTED_CLASS}`}>
           {t('specialsStrip')}
         </p>
         <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -685,7 +685,7 @@ export function ReservationCardGuestsTab({
             options={withOrphanOption(byKind.TRIP_REASON ?? [], tripReason)}
           />
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#34495E]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#34495E]">
           <span>
             {t('voucherNo')}: <strong>{voucherNo || '—'}</strong>
           </span>
@@ -718,7 +718,7 @@ export function ReservationCardGuestsTab({
           />
         }
       >
-        <p className="m-0 text-[13px] text-[#34495E]">
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">
           {t('removeGuestHint', {
             name:
               removeIdx != null
@@ -728,7 +728,7 @@ export function ReservationCardGuestsTab({
           })}
         </p>
         {removeIdx != null && pax[removeIdx]?.clinicAdmittedAt ? (
-          <p className="m-0 mt-2 text-[13px] text-[#34495E]">{t('clinicRevokeHint')}</p>
+          <p className="m-0 mt-2 text-[0.8125rem] text-[#34495E]">{t('clinicRevokeHint')}</p>
         ) : null}
       </EraModal>
       {reservationId && linkPaxId ? (
@@ -759,10 +759,10 @@ export function ReservationCardGuestsTab({
         />
       </EraModal>
       {questionnaireHint ? (
-        <p className={`mt-2 text-[12px] ${TEXT_MUTED_CLASS}`}>{questionnaireHint}</p>
+        <p className={`mt-2 text-xs ${TEXT_MUTED_CLASS}`}>{questionnaireHint}</p>
       ) : null}
       {familyGrants.length > 0 ? (
-        <div className={`mt-3 space-y-1 text-[12px] ${TEXT_MUTED_CLASS}`}>
+        <div className={`mt-3 space-y-1 text-xs ${TEXT_MUTED_CLASS}`}>
           <p className="m-0 font-medium text-[#2C3E50]">{t('familyGrantsTitle')}</p>
           {familyGrants.map((g) => (
             <div key={g.id} className="flex flex-wrap items-center gap-2">
@@ -795,7 +795,7 @@ export function ReservationCardGuestsTab({
         </div>
       ) : null}
       {stayOrders.length > 0 ? (
-        <div className={`mt-3 space-y-1 text-[12px] ${TEXT_MUTED_CLASS}`}>
+        <div className={`mt-3 space-y-1 text-xs ${TEXT_MUTED_CLASS}`}>
           <p className="m-0 font-medium text-[#2C3E50]">{t('stayOrdersTitle')}</p>
           {stayOrders.map((o) => (
             <div key={o.id} className="flex flex-wrap items-center gap-2">
@@ -852,7 +852,7 @@ export function ReservationCardGuestsTab({
         </div>
       ) : null}
       {reservationId && pax.some((row) => row.id) ? (
-        <div className={`mt-3 space-y-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+        <div className={`mt-3 space-y-2 text-xs ${TEXT_MUTED_CLASS}`}>
           <p className="m-0 font-medium text-[#2C3E50]">{t('guestMsgTitle')}</p>
           <p className="m-0">{t('guestMsgHint')}</p>
           <CatalogField

@@ -472,7 +472,7 @@ function CatalogCombobox({
                     onNoMatchCreate(typed);
                   }}
                 >
-                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none" aria-hidden>
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-sm leading-none" aria-hidden>
                     +
                   </span>
                   <span className="min-w-0 truncate">

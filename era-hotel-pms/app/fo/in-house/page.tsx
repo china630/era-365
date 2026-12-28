@@ -174,7 +174,7 @@ export default function InHousePage() {
         <PageHeader title={t('title')} />
         <Link
           href="/reports?report=in-house"
-          className="rounded bg-[#ECF0F1] px-2 py-1 text-[12px] text-[#2980B9] hover:bg-[#D5DBDB]"
+          className="rounded bg-[#ECF0F1] px-2 py-1 text-xs text-[#2980B9] hover:bg-[#D5DBDB]"
         >
           PDF Report
         </Link>

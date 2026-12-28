@@ -340,7 +340,7 @@ export default function PositionsPage() {
                     <td className={`${DATA_TABLE_TD_CLASS} text-right tabular-nums`}>
                       {r.tariffAzn != null && r.tariffAzn !== "" ? String(r.tariffAzn) : "—"}
                       {r.leadership ? (
-                        <span className="mt-0.5 block text-[11px] font-normal text-[#7F8C8D]">
+                        <span className="mt-0.5 block text-[0.6875rem] font-normal text-[#7F8C8D]">
                           {t("fieldLeadership")}
                         </span>
                       ) : null}
@@ -479,17 +479,17 @@ export default function PositionsPage() {
               }))}
             emptyLabel={t("parentPositionEmpty")}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldSlots")}
             <input
               type="number"
               min={1}
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={formSlots}
               onChange={(e) => setFormSlots(Number(e.target.value))}
             />
           </label>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               checked={formLeadership}
@@ -497,10 +497,10 @@ export default function PositionsPage() {
             />
             {t("fieldLeadership")}
           </label>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldTariff")}
             <input
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               inputMode="decimal"
               value={formTariff}
               onChange={(e) => setFormTariff(e.target.value)}
@@ -517,10 +517,10 @@ export default function PositionsPage() {
             }))}
             emptyLabel={t("regimeEmpty")}
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldWeeklyHours")}
             <input
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               inputMode="decimal"
               value={formHours}
               onChange={(e) => setFormHours(e.target.value)}

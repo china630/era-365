@@ -251,10 +251,10 @@ export default function PosShiftPanel() {
                   <span className="lg:hidden"> · {tc("azn")}</span>
                 </p>
               </div>
-              <span className="hidden self-end pb-0.5 text-[10px] text-[#7F8C8D] lg:inline">{tc("azn")}</span>
+              <span className="hidden self-end pb-0.5 text-[0.625rem] text-[#7F8C8D] lg:inline">{tc("azn")}</span>
               <div className="grid min-w-0 flex-1 grid-cols-5 gap-x-1 text-center">
                 <div>
-                  <p className="text-[11px] leading-tight text-[#7F8C8D]">{t("float")}</p>
+                  <p className="text-[0.6875rem] leading-tight text-[#7F8C8D]">{t("float")}</p>
                   <p className="text-sm font-semibold tabular-nums text-[#2C3E50]">
                     {Number(shift.openingCash).toFixed(2)}
                   </p>
@@ -267,14 +267,14 @@ export default function PosShiftPanel() {
                   ] as const
                 ).map(([label, amount]) => (
                   <div key={label} className="min-w-0">
-                    <p className="text-[11px] leading-tight text-[#7F8C8D]">{label}</p>
+                    <p className="text-[0.6875rem] leading-tight text-[#7F8C8D]">{label}</p>
                     <p className="text-sm font-semibold tabular-nums text-[#2C3E50]">
                       {(amount ?? 0).toFixed(2)}
                     </p>
                   </div>
                 ))}
                 <div className="min-w-0">
-                  <p className="text-[11px] leading-tight text-[#7F8C8D]">{t("openShort")}</p>
+                  <p className="text-[0.6875rem] leading-tight text-[#7F8C8D]">{t("openShort")}</p>
                   <p className="text-sm font-semibold tabular-nums text-[#2C3E50]">
                     {shift.till?.openChecks ?? 0}
                   </p>

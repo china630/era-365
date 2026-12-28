@@ -130,11 +130,11 @@ export default function MaterialRequisitionsPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-6 p-6`}>
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         {requisitions.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
         ) : (
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {requisitions.map((r) => (
               <li key={r.id} className="flex flex-wrap items-end justify-between gap-2 rounded border p-2">
                 <span>

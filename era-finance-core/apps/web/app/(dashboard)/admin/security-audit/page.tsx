@@ -235,7 +235,7 @@ export default function AdminSecurityAuditLogPage() {
       {loadErr && <p className="text-red-600 text-sm">{loadErr}</p>}
 
       <div className={`overflow-x-auto ${CARD_CONTAINER_CLASS}`}>
-        <table className="min-w-full text-[13px]">
+        <table className="min-w-full text-[0.8125rem]">
           <thead className="bg-gray-50 text-left text-[#7F8C8D]">
             <tr>
               <th className="px-3 py-2 font-medium">

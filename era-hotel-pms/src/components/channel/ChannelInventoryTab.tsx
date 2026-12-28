@@ -64,7 +64,7 @@ export function ChannelInventoryTab({
             openCalendarLabel={tc('openCalendar')}
           />
         </div>
-        <div className="overflow-x-auto text-[12px]">
+        <div className="overflow-x-auto text-xs">
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
@@ -106,7 +106,7 @@ export function ChannelInventoryTab({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('stopSell')}</h2>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('stopSellHint')}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('stopSellHint')}</p>
           </div>
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onAddStopSell}>
             <Plus className="h-4 w-4" aria-hidden />

@@ -640,11 +640,11 @@ export default function LabOrdersPage() {
               {canUnmatchedOverview ? (
                 <Link
                   href="/lab-orders/unmatched"
-                  className="mr-3 inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-[13px] font-medium text-amber-900 hover:bg-amber-100"
+                  className="mr-3 inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-[0.8125rem] font-medium text-amber-900 hover:bg-amber-100"
                 >
                   {t("unmatchedBadge")}
                   {unmatchedOpen != null && unmatchedOpen > 0 ? (
-                    <span className="rounded-full bg-amber-600 px-1.5 text-[11px] text-white">
+                    <span className="rounded-full bg-amber-600 px-1.5 text-[0.6875rem] text-white">
                       {unmatchedOpen}
                     </span>
                   ) : null}
@@ -664,7 +664,7 @@ export default function LabOrdersPage() {
             resetLabel={tc("filterReset")}
             onReset={resetFilters}
             actionsExtra={
-              <label className={`inline-flex items-center gap-2 text-[13px] ${MODAL_FIELD_LABEL_CLASS}`}>
+              <label className={`inline-flex items-center gap-2 text-[0.8125rem] ${MODAL_FIELD_LABEL_CLASS}`}>
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
@@ -732,7 +732,7 @@ export default function LabOrdersPage() {
         }
         table={
           <>
-            <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`px-3 py-2 text-xs ${TEXT_MUTED_CLASS}`}>
               {t.rich("unpaidOnExtraTicketsHint", {
                 link: (chunks) => (
                   <a
@@ -806,7 +806,7 @@ export default function LabOrdersPage() {
                             )}
                             <span>
                               <span className="font-medium">{group.name}</span>
-                              <span className={`ml-2 text-[11px] ${TEXT_MUTED_CLASS}`}>{group.refCode}</span>
+                              <span className={`ml-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{group.refCode}</span>
                             </span>
                           </button>
                         </td>
@@ -871,14 +871,14 @@ export default function LabOrdersPage() {
                                       <>
                                         <button
                                           type="button"
-                                          className="px-2 text-[11px] font-semibold text-[#2980B9]"
+                                          className="px-2 text-[0.6875rem] font-semibold text-[#2980B9]"
                                           onClick={() => void reopenClosedUnpaid(order.id, "AWAITING")}
                                         >
                                           {t("reopenAwaiting")}
                                         </button>
                                         <button
                                           type="button"
-                                          className="px-2 text-[11px] font-semibold text-[#27AE60]"
+                                          className="px-2 text-[0.6875rem] font-semibold text-[#27AE60]"
                                           onClick={() => void reopenClosedUnpaid(order.id, "PAID")}
                                         >
                                           {t("reopenPaid")}
@@ -898,7 +898,7 @@ export default function LabOrdersPage() {
                                     {canPublish && PUBLISHABLE_LAB.has(status) ? (
                                       <button
                                         type="button"
-                                        className="rounded border border-[#2980B9] px-1.5 py-0.5 text-[11px] font-medium text-[#2980B9] whitespace-nowrap"
+                                        className="rounded border border-[#2980B9] px-1.5 py-0.5 text-[0.6875rem] font-medium text-[#2980B9] whitespace-nowrap"
                                         onClick={() =>
                                           void publishOrder(order.id, status === "IN_PROGRESS")
                                         }
@@ -971,7 +971,7 @@ export default function LabOrdersPage() {
             options={guestOptions}
             emptyLabel={t("selectPatient")}
           />
-          <label className={`flex items-center gap-2 text-[13px] ${MODAL_FIELD_LABEL_CLASS}`}>
+          <label className={`flex items-center gap-2 text-[0.8125rem] ${MODAL_FIELD_LABEL_CLASS}`}>
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}
@@ -1045,7 +1045,7 @@ export default function LabOrdersPage() {
           />
         }
       >
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
           {t("labRepeatBody", { code: pendingRepeatCode })}
         </p>
       </ModalShell>

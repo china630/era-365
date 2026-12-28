@@ -80,7 +80,7 @@ export function SickCalcModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("payroll.sickCalcTitle")}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("payroll.sickCalcHint")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("payroll.sickCalcHint")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -115,16 +115,16 @@ export function SickCalcModal({
             </div>
 
             {out ? (
-              <div className="space-y-1 rounded-lg border border-[#D5DADF] bg-[#F4F5F7] p-4 text-[13px] text-[#34495E]">
+              <div className="space-y-1 rounded-lg border border-[#D5DADF] bg-[#F4F5F7] p-4 text-[0.8125rem] text-[#34495E]">
                 <div className="font-semibold text-[#34495E]">{t("payroll.sickCalcResult")}</div>
                 <div>
                   {t("payroll.sickEmployerPay")}: {formatMoneyAzn(out.employerSickPayAmount)} AZN
                 </div>
-                <div className="text-[13px] text-[#7F8C8D]">
+                <div className="text-[0.8125rem] text-[#7F8C8D]">
                   {t("payroll.sickStajYears")}: {out.serviceWholeYears} · {t("payroll.sickEmployerPct")}: {out.employerPercent}% ·{" "}
                   {t("payroll.sickEmployerDays")}: {out.employerCalendarDays} · DSMF: {out.dsmfCalendarDays}
                 </div>
-                {out.noteAz ? <div className="text-[13px] text-[#7F8C8D]">{out.noteAz}</div> : null}
+                {out.noteAz ? <div className="text-[0.8125rem] text-[#7F8C8D]">{out.noteAz}</div> : null}
               </div>
             ) : null}
           </div>

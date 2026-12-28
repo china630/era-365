@@ -102,13 +102,13 @@ export function ReservationCardAuthorizationsPanel({
 
   return (
     <div className="rounded-lg border border-[#D5DADF] bg-[#F8FAFC] p-3">
-      <p className="mb-2 text-[13px] font-semibold text-[#34495E]">{t('cardAuth.title')}</p>
+      <p className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">{t('cardAuth.title')}</p>
       {loading ? (
-        <p className="text-[12px] text-[#7F8C8D]">{tc('loading')}</p>
+        <p className="text-xs text-[#7F8C8D]">{tc('loading')}</p>
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] font-mono text-[12px]">
+            <table className="w-full min-w-[480px] font-mono text-xs">
               <thead>
                 <tr className="text-left text-[#7F8C8D]">
                   <th className="p-1">{t('amount')}</th>
@@ -140,7 +140,7 @@ export function ReservationCardAuthorizationsPanel({
                         {row.status === 'HELD' ? (
                           <button
                             type="button"
-                            className={`${SECONDARY_BUTTON_CLASS} text-[11px]`}
+                            className={`${SECONDARY_BUTTON_CLASS} text-[0.6875rem]`}
                             disabled={disabled || busy}
                             onClick={() => void releaseAuth(row.id)}
                           >
@@ -172,7 +172,7 @@ export function ReservationCardAuthorizationsPanel({
             </div>
             <button
               type="button"
-              className={`${PRIMARY_BUTTON_CLASS} text-[12px]`}
+              className={`${PRIMARY_BUTTON_CLASS} text-xs`}
               disabled={disabled || busy}
               onClick={() => void placeHold()}
             >

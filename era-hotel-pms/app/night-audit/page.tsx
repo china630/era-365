@@ -256,14 +256,14 @@ export default function OperationsPage() {
     <>
       <PageHeader title={t('title')} />
       {msg ? (
-        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[13px] text-[#34495E]">
+        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">
           {msg}
         </p>
       ) : null}
 
       {status?.businessDate && (
         <section
-          className={`${CARD_CONTAINER_CLASS} p-4 mb-6 text-[13px] ${
+          className={`${CARD_CONTAINER_CLASS} p-4 mb-6 text-[0.8125rem] ${
             status.businessDate.lagDays > 0
               ? 'border-amber-200 bg-amber-50 text-amber-900'
               : 'border-[#2980B9]/30 bg-[#F8FAFC] text-[#34495E]'
@@ -283,11 +283,11 @@ export default function OperationsPage() {
       <section className={`${CARD_CONTAINER_CLASS} p-4 mb-6`}>
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('nightAudit')}</h2>
-          <Link href="/night-audit/logs" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/night-audit/logs" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('viewEodLogs')}
           </Link>
         </div>
-        <ul className="mb-4 space-y-1 text-[13px] text-[#7F8C8D]">
+        <ul className="mb-4 space-y-1 text-[0.8125rem] text-[#7F8C8D]">
           <li>
             {t('inHouse')} {status?.inHouseCount ?? tc('dash')}
           </li>
@@ -353,10 +353,10 @@ export default function OperationsPage() {
           </li>
           {status?.polishPreview ? (
             <li className="mt-2 rounded-lg border border-[#D5DADF] bg-[#F8FAFC] px-3 py-2">
-              <p className="m-0 mb-1 text-[12px] font-semibold text-[#34495E]">
+              <p className="m-0 mb-1 text-xs font-semibold text-[#34495E]">
                 {t('polishPreviewTitle')}
               </p>
-              <p className="m-0 mb-2 text-[11px] text-[#7F8C8D]">{t('polishPreviewHint')}</p>
+              <p className="m-0 mb-2 text-[0.6875rem] text-[#7F8C8D]">{t('polishPreviewHint')}</p>
               <ul className="m-0 list-disc space-y-0.5 pl-4">
                 <li>
                   {t('unassignedArrivals', {
@@ -395,9 +395,9 @@ export default function OperationsPage() {
             </li>
           )}
         </ul>
-        {cashBlocked && <p className="mb-3 text-[13px] text-rose-600">{t('closeCashDeskBeforeNa')}</p>}
+        {cashBlocked && <p className="mb-3 text-[0.8125rem] text-rose-600">{t('closeCashDeskBeforeNa')}</p>}
         {pendingBlocksNa && (
-          <p className="mb-3 text-[13px] text-rose-600">{t('pendingSettlementBlock')}</p>
+          <p className="mb-3 text-[0.8125rem] text-rose-600">{t('pendingSettlementBlock')}</p>
         )}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => void checkDay()} className={SECONDARY_BUTTON_CLASS} disabled={busy}>
@@ -418,7 +418,7 @@ export default function OperationsPage() {
           </button>
         </div>
         {previewSteps && previewSteps.length > 0 ? (
-          <ul className="mt-4 space-y-2 text-[13px] text-[#34495E]">
+          <ul className="mt-4 space-y-2 text-[0.8125rem] text-[#34495E]">
             {previewSteps.map((step) => (
               <li key={step.id}>
                 <div>
@@ -427,11 +427,11 @@ export default function OperationsPage() {
                   {step.detail ? ` — ${step.detail}` : ''}
                 </div>
                 {step.state === 'stop' && step.refs && step.refs.length > 0 ? (
-                  <ul className="mt-1 space-y-1 pl-5 text-[12px] text-[#7F8C8D]">
+                  <ul className="mt-1 space-y-1 pl-5 text-xs text-[#7F8C8D]">
                     {step.refs.map((ref) => (
                       <li key={ref.reservationId} className="flex flex-wrap items-center gap-2">
                         <span>{ref.label}</span>
-                        <span className="font-mono text-[11px] text-[#95A5A6]">
+                        <span className="font-mono text-[0.6875rem] text-[#95A5A6]">
                           {ref.reservationId.slice(0, 8)}
                         </span>
                         <button
@@ -450,7 +450,7 @@ export default function OperationsPage() {
           </ul>
         ) : null}
         {lastSteps.length > 0 && (
-          <ol className="mt-4 list-decimal space-y-1 pl-5 text-[13px] text-[#34495E]">
+          <ol className="mt-4 list-decimal space-y-1 pl-5 text-[0.8125rem] text-[#34495E]">
             {lastSteps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
@@ -461,7 +461,7 @@ export default function OperationsPage() {
       {runs.length > 0 && (
         <section className={`${CARD_CONTAINER_CLASS} p-4 mb-6`}>
           <h2 className="mb-2 text-sm font-semibold text-[#34495E]">{t('recentRuns')}</h2>
-          <ul className="space-y-2 text-[13px] text-[#7F8C8D]">
+          <ul className="space-y-2 text-[0.8125rem] text-[#7F8C8D]">
             {runs.map((r) => (
               <li key={r.id}>
                 {bakuDateDisplay(String(r.businessDay.date).slice(0, 10))} — {r.status} ({bakuDateTimeDisplay(r.createdAt)})
@@ -474,7 +474,7 @@ export default function OperationsPage() {
       {tourismFailed.length > 0 && (
         <section className={`${CARD_CONTAINER_CLASS} p-4 mb-6 border-amber-200 bg-amber-50`}>
           <h2 className="mb-3 text-sm font-semibold text-amber-900">{t('tourismRegistry')}</h2>
-          <ul className="space-y-2 text-[13px] text-[#34495E]">
+          <ul className="space-y-2 text-[0.8125rem] text-[#34495E]">
             {tourismFailed.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center gap-2">
                 <span>
@@ -501,7 +501,7 @@ export default function OperationsPage() {
       {deskBlocked ? (
         <section className={`${CARD_CONTAINER_CLASS} p-4`}>
           <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('noShowCandidates')}</h2>
-          <ul className="space-y-2 text-[13px] text-[#34495E]">
+          <ul className="space-y-2 text-[0.8125rem] text-[#34495E]">
             {(status?.deskHold?.missedArrivals ?? []).map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-2">
                 <span>

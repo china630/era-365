@@ -232,7 +232,7 @@ export default function RateBasesAdminPage() {
       {!skuOn ? (
         <div className="mt-4 rounded border border-[#F5B7B1] bg-[#FDEDEC] p-3 text-sm text-[#922B21]">
           <p>{t("skuOff")}</p>
-          <p className="mt-1 text-[12px] text-[#7B241C]">{t("skuOffHint")}</p>
+          <p className="mt-1 text-xs text-[#7B241C]">{t("skuOffHint")}</p>
         </div>
       ) : (
         <>

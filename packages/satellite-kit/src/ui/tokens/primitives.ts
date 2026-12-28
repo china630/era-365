@@ -31,7 +31,7 @@ export const COLOR = {
 
 export type ColorPrimitive = keyof typeof COLOR;
 
-/** Type scale (px as documented; Tailwind uses text-[13px] etc.). */
+/** Type scale (px as documented; Tailwind uses text-[0.8125rem] etc.). */
 export const FONT_SIZE = {
   /** Table header chrome */
   xs: "11px",

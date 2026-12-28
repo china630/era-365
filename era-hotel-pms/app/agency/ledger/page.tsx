@@ -68,7 +68,7 @@ export default function AgencyPortalLedgerPage() {
             : 'Your agency folio charges and payments'
         }
         actions={
-          <Link className="text-[13px] text-[#2980B9] hover:underline" href="/agency">
+          <Link className="text-[0.8125rem] text-[#2980B9] hover:underline" href="/agency">
             ← Bookings
           </Link>
         }
@@ -98,7 +98,7 @@ export default function AgencyPortalLedgerPage() {
         />
       </EraListFilterBar>
 
-      <p className="text-[12px] text-[#7F8C8D]">
+      <p className="text-xs text-[#7F8C8D]">
         Payments and invoice matching are handled by the hotel / Finance. This view shows your
         AGENCY folio activity only.
       </p>

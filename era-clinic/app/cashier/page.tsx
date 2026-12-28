@@ -585,7 +585,7 @@ export default function CashierPage() {
                       <td className={DATA_TABLE_TD_CLASS}>
                         {r.status}
                         {r.visit?.sourceEntitlements?.[0]?.status === "ACTIVE" ? (
-                          <div className="text-[11px] text-emerald-800">
+                          <div className="text-[0.6875rem] text-emerald-800">
                             {t("paidVisitWindowUntil", {
                               date: bakuDateDisplay(
                                 bakuDateKey(new Date(r.visit.sourceEntitlements[0].validUntil)),

@@ -185,7 +185,7 @@ export function ReleaseModal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto space-y-4 py-4">
           {loading ? (
-            <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
           ) : (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -233,7 +233,7 @@ export function ReleaseModal({
                   />
                 </label>
                 {virtualOut && (
-                  <div className="flex flex-col justify-end text-[13px] text-[#7F8C8D]">
+                  <div className="flex flex-col justify-end text-[0.8125rem] text-[#7F8C8D]">
                     <span>
                       {t("manufacturing.availableOutputMax")}:{" "}
                       <strong className="text-[#34495E]">{virtualOut.maxOutputUnits}</strong>

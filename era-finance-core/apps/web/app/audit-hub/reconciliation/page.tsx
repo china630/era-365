@@ -72,7 +72,7 @@ export default function AuditHubReconciliationPage() {
               checked={includeTotals}
               onChange={(e) => setIncludeTotals(e.target.checked)}
             />
-            <span className="text-[13px] font-semibold leading-snug text-[#34495E]">
+            <span className="text-[0.8125rem] font-semibold leading-snug text-[#34495E]">
               {t("auditHub.reconIncludeTotals")}
             </span>
           </label>

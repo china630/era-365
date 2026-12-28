@@ -125,7 +125,7 @@ export function PatientContraindicationsPanel({
       </ul>
 
       <ModalShell open={addOpen} title={t("addTitle")} onClose={() => setAddOpen(false)}>
-        <p className="mb-2 text-[13px]">{pendingPart}</p>
+        <p className="mb-2 text-[0.8125rem]">{pendingPart}</p>
         <Field
           label={t("noteOptional")}
           preset="shortText"
@@ -141,7 +141,7 @@ export function PatientContraindicationsPanel({
       </ModalShell>
 
       <ModalShell open={!!removeRow} title={t("removeTitle")} onClose={() => setRemoveRow(null)}>
-        <p className="text-[13px]">{removeRow?.bodyPart}</p>
+        <p className="text-[0.8125rem]">{removeRow?.bodyPart}</p>
         <ModalFooter
           onCancel={() => setRemoveRow(null)}
           onSubmit={() => void confirmRemove()}

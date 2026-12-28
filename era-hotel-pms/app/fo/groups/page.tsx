@@ -218,7 +218,7 @@ export default function GroupReservationsPage() {
                     <span className="inline-flex min-w-0 max-w-[18rem] items-baseline gap-2">
                       <span className="truncate font-medium">{row.title}</span>
                       {row.codeLine ? (
-                        <span className={`shrink-0 font-mono text-[11px] ${TEXT_MUTED_CLASS}`}>{row.codeLine}</span>
+                        <span className={`shrink-0 font-mono text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{row.codeLine}</span>
                       ) : null}
                     </span>
                   ),

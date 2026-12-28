@@ -18,4 +18,4 @@ export const PRICING_MATRIX_ROW_CLASS =
 
 /** Brand-primary CTA (matches landing / DESIGN.md #2980B9). */
 export const PRICING_PRIMARY_CTA_CLASS =
-  "inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2980B9] px-3 text-center text-[12px] font-semibold text-white no-underline shadow-sm transition-colors duration-200 hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-[#2980B9]/40 focus:ring-offset-1";
+  "inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2980B9] px-3 text-center text-xs font-semibold text-white no-underline shadow-sm transition-colors duration-200 hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-[#2980B9]/40 focus:ring-offset-1";

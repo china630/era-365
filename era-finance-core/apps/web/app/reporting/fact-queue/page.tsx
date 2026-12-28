@@ -135,7 +135,7 @@ export default function FactQueuePage() {
         title={t("reporting.factQueueTitle")}
         subtitle={t("reporting.factQueueHint")}
         leading={
-          <label className="flex flex-col gap-1 text-[13px] text-[#34495E]">
+          <label className="flex flex-col gap-1 text-[0.8125rem] text-[#34495E]">
             {t("reporting.factQueuePeriod")}
             <input
               type="month"
@@ -146,7 +146,7 @@ export default function FactQueuePage() {
           </label>
         }
         actions={
-          <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#7F8C8D]">
+          <div className="flex flex-wrap items-center gap-3 text-[0.8125rem] text-[#7F8C8D]">
             <Link href="/reporting" className="underline text-[#34495E]">
               {t("reporting.closePeriodBtn")}
             </Link>
@@ -179,7 +179,7 @@ export default function FactQueuePage() {
                     <td className={DATA_TABLE_TD_CLASS}>
                       <div className="space-y-1">
                         <div>{row.date}</div>
-                        <div className="text-[12px] text-[#7F8C8D]">{row.label}</div>
+                        <div className="text-xs text-[#7F8C8D]">{row.label}</div>
                       </div>
                     </td>
                     <td className={DATA_TABLE_TD_CLASS}>
@@ -233,7 +233,7 @@ export default function FactQueuePage() {
                             }))}
                           />
                         ) : null}
-                        <label className="flex items-center gap-2 text-[12px] text-[#34495E]">
+                        <label className="flex items-center gap-2 text-xs text-[#34495E]">
                           <input
                             type="checkbox"
                             className={MODAL_CHECKBOX_CLASS}

@@ -60,7 +60,7 @@ export default function PayrollComponentsPage() {
           {t("payroll.addComponent", { defaultValue: "Add custom component" })}
         </h2>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             Code
             <input
               className={`mt-1 block ${INPUT_BORDERED_CLASS}`}
@@ -69,7 +69,7 @@ export default function PayrollComponentsPage() {
               placeholder="CUSTOM_BONUS"
             />
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             Kind
             <select
               className={`mt-1 block ${INPUT_BORDERED_CLASS}`}
@@ -80,7 +80,7 @@ export default function PayrollComponentsPage() {
               <option value="DEDUCTION">DEDUCTION</option>
             </select>
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             Name (EN)
             <input
               className={`mt-1 block ${INPUT_BORDERED_CLASS}`}

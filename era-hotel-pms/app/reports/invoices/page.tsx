@@ -84,7 +84,7 @@ export default function InvoicesReportPage() {
   }
 
   if (!can(PERMISSIONS.REPORTS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -98,7 +98,7 @@ export default function InvoicesReportPage() {
           setIntegrateOnly(false);
         }}
         actionsExtra={
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}

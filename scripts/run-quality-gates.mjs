@@ -28,6 +28,7 @@ run("satellite session standard", "node", ["scripts/check-satellite-session-stan
 run("mutation audit belt hooks", "node", ["scripts/check-mutation-audit-belt.mjs"]);
 run("integration audit strict", "npm", ["run", "audit:integration:strict"]);
 run("design tokens", "npm", ["run", "lint:design-tokens"]);
+run("no text-[Npx]", "npm", ["run", "lint:no-text-px"]);
 run("token layers", "npm", ["run", "lint:token-layers"]);
 run("clinic seed org ban", "npm", ["run", "lint:clinic-seed-org"]);
 run("satellite seed org ban", "npm", ["run", "lint:satellite-seed-org"]);

@@ -27,7 +27,7 @@ export function ChannelHealthDetailsModal({
 
   return (
     <EraModal open={open} title={t('healthDetails')} subtitle={t('healthHint')} onClose={onClose}>
-      <div className="space-y-3 text-[13px] text-[#34495E]">
+      <div className="space-y-3 text-[0.8125rem] text-[#34495E]">
         <div>
           <span className="text-[#7F8C8D]">{t('healthAdapter')}: </span>
           {health?.adapter ?? tc('dash')}

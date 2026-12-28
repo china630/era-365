@@ -136,7 +136,7 @@ export function EmployeeAbsencesModal({
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">
               {employee ? formatAzEmployeeListName(employee) : employeeLabel || t("common.emptyValue")}
             </h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">
               {t("payroll.employeeAbsencesSubtitle", { period: periodLabel })}
             </p>
           </div>
@@ -147,16 +147,16 @@ export function EmployeeAbsencesModal({
 
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
           {loadErr ? (
-            <div className="text-[13px] text-red-700">
+            <div className="text-[0.8125rem] text-red-700">
               {t("common.loadErr")}: {loadErr}
             </div>
           ) : busy ? (
-            <div className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</div>
+            <div className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</div>
           ) : rows.length === 0 ? (
-            <div className="text-[13px] text-[#7F8C8D]">{t("common.emptyValue")}</div>
+            <div className="text-[0.8125rem] text-[#7F8C8D]">{t("common.emptyValue")}</div>
           ) : (
             <div className={`overflow-x-auto ${CARD_CONTAINER_CLASS}`}>
-              <table className="min-w-full text-[13px]">
+              <table className="min-w-full text-[0.8125rem]">
                 <thead>
                   <tr className="border-b border-[#D5DADF]">
                     <th className="p-2 text-left font-semibold text-[#34495E]">{t("payroll.absenceThType")}</th>

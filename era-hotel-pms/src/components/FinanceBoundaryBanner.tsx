@@ -15,7 +15,7 @@ export default function FinanceBoundaryBanner({ target, labelKey = 'openInFinanc
   if (!href) return null;
 
   return (
-    <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-[13px] text-[#34495E]">
+    <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-[0.8125rem] text-[#34495E]">
       <p className="text-[#7F8C8D]">{t('boundaryNote')}</p>
       <a
         href={href}

@@ -106,7 +106,7 @@ export function HeaderOrganizationSwitcher({ onNavigate }: { onNavigate?: () => 
             ) : null}
 
             {tree?.holdings?.length ? (
-              <li className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <li className="px-3 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
                 {t("orgSwitcher.holdingSection")}
               </li>
             ) : null}
@@ -153,7 +153,7 @@ export function HeaderOrganizationSwitcher({ onNavigate }: { onNavigate?: () => 
             {tree?.freeOrganizations?.length ? (
               <>
                 <li className="mt-1 border-t border-gray-100" />
-                <li className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <li className="px-3 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
                   {t("orgSwitcher.freeCompanies")}
                 </li>
                 {tree.freeOrganizations.map((o) => (

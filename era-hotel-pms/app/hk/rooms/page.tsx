@@ -151,7 +151,7 @@ export default function HkRoomsPage() {
   }
 
   if (!can(PERMISSIONS.HOUSEKEEPING_MANAGE) && !can(PERMISSIONS.ROOMS_STATUS)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionHousekeeping')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionHousekeeping')}</p>;
   }
 
   const canSet = can(PERMISSIONS.ROOMS_STATUS) || can(PERMISSIONS.HOUSEKEEPING_MANAGE);
@@ -218,9 +218,9 @@ export default function HkRoomsPage() {
         {t('roomsBoardTitle')} · {t('inList')}: {visible.length}
       </h2>
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full min-w-[720px] border-collapse text-[13px]">
+        <table className="w-full min-w-[720px] border-collapse text-[0.8125rem]">
           <thead>
-            <tr className="text-left text-[11px] text-[#7F8C8D]">
+            <tr className="text-left text-[0.6875rem] text-[#7F8C8D]">
               {[t('colOcc'), t('colRoom'), t('colType'), t('floor'), t('hk'), t('setHk')].map((label) => (
                 <th key={label} className="sticky top-0 z-10 border border-[#D5DADF] bg-white px-2 py-1.5 font-medium">
                   {label}
@@ -273,7 +273,7 @@ export default function HkRoomsPage() {
                   <td className={cell}>{room.roomType.code}</td>
                   <td className={cell}>{room.floor ?? '—'}</td>
                   <td className={cell}>
-                    {closed ? <span className="text-[12px] text-[#7F8C8D]">{room.inventoryStatus || room.status}</span> : <HkStatusMark status={hk} />}
+                    {closed ? <span className="text-xs text-[#7F8C8D]">{room.inventoryStatus || room.status}</span> : <HkStatusMark status={hk} />}
                   </td>
                   <td className={cell}>
                     {closed || !canSet ? (
@@ -282,7 +282,7 @@ export default function HkRoomsPage() {
                       <div className="w-36">
                         <CatalogField
                           kind="CLOSED_SMALL"
-                          className="!space-y-0 [&_label]:sr-only [&_select]:h-7 [&_select]:min-h-0 [&_select]:py-0 [&_select]:text-[11px] [&_select]:leading-tight"
+                          className="!space-y-0 [&_label]:sr-only [&_select]:h-7 [&_select]:min-h-0 [&_select]:py-0 [&_select]:text-[0.6875rem] [&_select]:leading-tight"
                           label={t('setHk')}
                           value={HK.includes(hk as (typeof HK)[number]) ? hk : 'CLEAN'}
                           onChange={(v) => {
@@ -317,7 +317,7 @@ export default function HkRoomsPage() {
           {headerActions}
         </div>
         <div className="shrink-0">{filters}</div>
-        {msg ? <p className="mb-2 rounded-lg bg-white px-4 py-2 text-[13px]">{msg}</p> : null}
+        {msg ? <p className="mb-2 rounded-lg bg-white px-4 py-2 text-[0.8125rem]">{msg}</p> : null}
         {table}
       </ViewportOverlay>
     );
@@ -327,7 +327,7 @@ export default function HkRoomsPage() {
     <>
       <PageHeader title={t('roomsBoardTitle')} subtitle={t('roomsBoardHint')} actions={headerActions} />
       {msg ? (
-        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[13px] text-[#34495E]">{msg}</p>
+        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">{msg}</p>
       ) : null}
       {filters}
       {table}

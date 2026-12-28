@@ -105,7 +105,7 @@ function formatAznAmount(value: string | number | null | undefined): string | nu
 
 function PipelineFallback() {
   const t = useTranslations("leads");
-  return <p className="p-6 text-[13px]">{t("loadingPipeline")}</p>;
+  return <p className="p-6 text-[0.8125rem]">{t("loadingPipeline")}</p>;
 }
 
 export default function LeadsPipelinePage() {
@@ -488,9 +488,9 @@ function LeadsPipelineContent() {
           />
         </EraListFilterBar>
 
-        {loading && <p className="text-[13px]">{tc("loading")}</p>}
+        {loading && <p className="text-[0.8125rem]">{tc("loading")}</p>}
         {prefillNotice && (
-          <p className="text-[13px] text-[#2980B9]">{prefillNotice}</p>
+          <p className="text-[0.8125rem] text-[#2980B9]">{prefillNotice}</p>
         )}
 
         <ModalShell
@@ -584,7 +584,7 @@ function LeadsPipelineContent() {
                 />
                 <button
                   type="button"
-                  className="rounded border px-2 py-1 text-[12px]"
+                  className="rounded border px-2 py-1 text-xs"
                   onClick={() => void resolveFin()}
                 >
                   {t("finLookup")}
@@ -628,8 +628,8 @@ function LeadsPipelineContent() {
 
         {!loading && leads.length === 0 ? (
           <div className="rounded border border-dashed border-[#BDC3C7] bg-[#F8F9FA] p-8 text-center">
-            <p className="text-[15px] font-medium text-[#34495E]">{t("pipelineEmptyTitle")}</p>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("pipelineEmptyHint")}</p>
+            <p className="text-[0.9375rem] font-medium text-[#34495E]">{t("pipelineEmptyTitle")}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("pipelineEmptyHint")}</p>
             <button
               type="button"
               className={`${PRIMARY_BUTTON_CLASS} mt-4`}
@@ -643,19 +643,19 @@ function LeadsPipelineContent() {
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
           {grouped.map(({ key, label, items, pipelineStageId }) => (
             <div key={key} className="rounded border p-3">
-              <h3 className="text-[12px] font-semibold uppercase text-[#7F8C8D]">
+              <h3 className="text-xs font-semibold uppercase text-[#7F8C8D]">
                 {label} ({items.length})
               </h3>
               <ul className="mt-2 space-y-2">
                 {items.length === 0 ? (
-                  <li className="rounded border border-dashed border-[#ECF0F1] px-2 py-3 text-center text-[11px] text-[#95A5A6]">
+                  <li className="rounded border border-dashed border-[#ECF0F1] px-2 py-3 text-center text-[0.6875rem] text-[#95A5A6]">
                     {t("columnEmpty")}
                   </li>
                 ) : null}
                 {items.map((lead) => {
                   const amountLabel = formatAznAmount(lead.estimatedAmount);
                   return (
-                  <li key={lead.id} className="rounded border border-[#ECF0F1] bg-[#F8F9FA] p-2.5 text-[12px] shadow-sm">
+                  <li key={lead.id} className="rounded border border-[#ECF0F1] bg-[#F8F9FA] p-2.5 text-xs shadow-sm">
                     <Link
                       href={`/leads/${lead.id}`}
                       className="font-medium text-[#2980B9] hover:underline"
@@ -663,7 +663,7 @@ function LeadsPipelineContent() {
                       {lead.title}
                     </Link>
                     {(lead.companyName || lead.contactRef) && (
-                      <div className="mt-1.5 space-y-0.5 text-[11px] text-[#7F8C8D]">
+                      <div className="mt-1.5 space-y-0.5 text-[0.6875rem] text-[#7F8C8D]">
                         {lead.companyName ? (
                           <div className="font-medium text-[#34495E]">{lead.companyName}</div>
                         ) : null}
@@ -690,17 +690,17 @@ function LeadsPipelineContent() {
                       </div>
                     ) : null}
                     {lead.taxId && (
-                      <div className="text-[11px] text-[#7F8C8D]">
+                      <div className="text-[0.6875rem] text-[#7F8C8D]">
                         VÖEN: {lead.taxId}
                       </div>
                     )}
                     {lead.prospectType === "PARTNER" && (
-                      <span className="text-[10px] text-[#E67E22]">{t("prospectPartner")}</span>
+                      <span className="text-[0.625rem] text-[#E67E22]">{t("prospectPartner")}</span>
                     )}
                     {lead.activitySector && (
-                      <div className="text-[11px]">{lead.activitySector}</div>
+                      <div className="text-[0.6875rem]">{lead.activitySector}</div>
                     )}
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.6875rem]">
                       {lead.owner ? (
                         <span className="text-[#7F8C8D]">
                           {t("owner")}: <span className="text-[#34495E]">{lead.owner.fullName}</span>
@@ -726,7 +726,7 @@ function LeadsPipelineContent() {
                       </div>
                     ) : null}
                     {lead.nextContactAt && (
-                      <div className="text-[11px] text-[#E67E22]">
+                      <div className="text-[0.6875rem] text-[#E67E22]">
                         {t("next")}: {bakuDateTimeDisplay(lead.nextContactAt)}
                       </div>
                     )}
@@ -748,7 +748,7 @@ function LeadsPipelineContent() {
                             <button
                               key={d}
                               type="button"
-                              className="rounded border px-1.5 py-0.5 text-[10px] text-[#2980B9]"
+                              className="rounded border px-1.5 py-0.5 text-[0.625rem] text-[#2980B9]"
                               onClick={() =>
                                 void scheduleFollowUpBusinessDays(lead.id, d)
                               }
@@ -759,7 +759,7 @@ function LeadsPipelineContent() {
                         </div>
                         <button
                           type="button"
-                          className="mt-1 text-[11px] text-[#2980B9] underline"
+                          className="mt-1 text-[0.6875rem] text-[#2980B9] underline"
                           onClick={() => convertLead(lead.id)}
                         >
                           {t("convert")}

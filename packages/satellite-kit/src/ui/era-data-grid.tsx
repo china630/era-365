@@ -176,7 +176,7 @@ export function EraDataGrid<T extends Record<string, unknown>>({
                     onClick={() => handleSort(col.key)}
                   >
                     {col.header}
-                    <span className="text-[10px] text-[#7F8C8D]" aria-hidden>
+                    <span className="text-[0.625rem] text-[#7F8C8D]" aria-hidden>
                       {active ? (activeSort?.dir === "asc" ? "▲" : "▼") : "↕"}
                     </span>
                   </button>
@@ -242,7 +242,7 @@ export function EraDataGrid<T extends Record<string, unknown>>({
       {(title || toolbar || onAdd) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title ? (
-            <h2 className="text-[15px] font-semibold text-[#34495E]">{title}</h2>
+            <h2 className="text-[0.9375rem] font-semibold text-[#34495E]">{title}</h2>
           ) : (
             <span />
           )}

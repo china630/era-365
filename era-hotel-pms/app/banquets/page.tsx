@@ -190,7 +190,7 @@ export default function BanquetsPage() {
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('list')}</h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem]">
             <thead>
               <tr className="border-b text-left text-[#7F8C8D]">
                 <th className="py-2 pr-3">{t('eventDate')}</th>

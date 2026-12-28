@@ -196,9 +196,9 @@ export function LetterheadSection() {
   return (
     <section id="letterhead" className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
       <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('title')}</h2>
-      <p className="m-0 text-[13px] text-[#7F8C8D]">{t('hint')}</p>
+      <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('hint')}</p>
       {profile?.controlPlane?.active ? (
-        <p className="m-0 text-[13px] text-[#34495E]">{t('cpBanner')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('cpBanner')}</p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -219,7 +219,7 @@ export function LetterheadSection() {
               onError={() => setBrokenLogo(logoVersion)}
             />
           ) : (
-            <span className="text-[12px] text-[#7F8C8D]">{t('logoNone')}</span>
+            <span className="text-xs text-[#7F8C8D]">{t('logoNone')}</span>
           )}
         </div>
         <div className="flex flex-col gap-1">
@@ -246,9 +246,9 @@ export function LetterheadSection() {
               ) : null}
             </div>
           ) : (
-            <span className="text-[12px] text-[#7F8C8D]">{t('cpLogoLocked')}</span>
+            <span className="text-xs text-[#7F8C8D]">{t('cpLogoLocked')}</span>
           )}
-          <span className="text-[12px] text-[#7F8C8D]">
+          <span className="text-xs text-[#7F8C8D]">
             {logoLocked ? t('cpLogoLocked') : saved ? t('logoHint') : t('logoSaveFirst')}
           </span>
           <input

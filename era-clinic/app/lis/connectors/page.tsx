@@ -573,7 +573,7 @@ export default function LisConnectorsAdminPage() {
               />
             ) : null}
             {pairing ? (
-              <p className={`col-span-full text-[13px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`col-span-full text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                 {t("pairingCode")}: <strong>{pairing.pairingCode}</strong> ({pairing.connectorId})
               </p>
             ) : null}
@@ -810,7 +810,7 @@ export default function LisConnectorsAdminPage() {
 
             {dataView === "unrecognized" ? (
               <>
-                <p className={`px-3 pt-3 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedHint")}</p>
+                <p className={`px-3 pt-3 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedHint")}</p>
                 <table className={DATA_TABLE_CLASS}>
                   <thead>
                     <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
@@ -826,10 +826,10 @@ export default function LisConnectorsAdminPage() {
                       const draft = unrecognizedDraft[row.id] ?? { analyteCode: "", serviceCode: "" };
                       return (
                         <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
-                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[13px]`}>
+                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[0.8125rem]`}>
                             {row.deviceCode}
                           </td>
-                          <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                          <td className={`${DATA_TABLE_TD_CLASS} text-[0.8125rem]`}>
                             {row.deviceName ?? "—"}
                             <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>
                               {row.receivedAt.slice(0, 19)}
@@ -883,7 +883,7 @@ export default function LisConnectorsAdminPage() {
                     ) : null}
                   </tbody>
                 </table>
-                <p className={`px-3 pb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                <p className={`px-3 pb-3 text-xs ${TEXT_MUTED_CLASS}`}>
                   {t("unrecognizedCodeMapHint")}
                 </p>
               </>

@@ -167,8 +167,8 @@ export default function CashFlowPage() {
         subtitle={
           <Fragment>
             <p className="m-0">{t("reports.cashFlow.hint")}</p>
-            <p className="m-0 text-[12px]">{t("reporting.activeLedger", { ledger: ledgerType })}</p>
-            <p className="m-0 mt-1 text-[12px] leading-snug text-[#7F8C8D]">{t("reports.cashFlow.glScopeNote")}</p>
+            <p className="m-0 text-xs">{t("reporting.activeLedger", { ledger: ledgerType })}</p>
+            <p className="m-0 mt-1 text-xs leading-snug text-[#7F8C8D]">{t("reports.cashFlow.glScopeNote")}</p>
           </Fragment>
         }
         leading={
@@ -252,7 +252,7 @@ export default function CashFlowPage() {
       {err ? <div className="text-sm text-red-600">{err}</div> : null}
 
       {data?.methodologyNote ? (
-        <p className="text-[12px] text-[#7F8C8D] max-w-4xl leading-snug">
+        <p className="text-xs text-[#7F8C8D] max-w-4xl leading-snug">
           {data.methodologyNote}
         </p>
       ) : null}
@@ -262,7 +262,7 @@ export default function CashFlowPage() {
           {data.sections.map((s) => (
             <div key={s.section} className={CARD_CONTAINER_CLASS}>
               <div className="flex items-center justify-between gap-3 border-b border-[#D5DADF] bg-[#F8F9FA] px-4 py-3">
-                <div className="text-[13px] font-semibold text-[#34495E]">
+                <div className="text-[0.8125rem] font-semibold text-[#34495E]">
                   {secTitle(s.section)}
                 </div>
                 <div className="text-xs text-[#7F8C8D] tabular-nums">

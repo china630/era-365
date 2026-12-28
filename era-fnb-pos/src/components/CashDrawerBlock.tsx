@@ -48,7 +48,7 @@ export function CashDrawerBlock({
         </p>
         {cells.map((cell) => (
           <div key={cell.label} className="min-w-[4.5rem]">
-            <p className="text-[11px] text-[#7F8C8D]">{cell.label}</p>
+            <p className="text-[0.6875rem] text-[#7F8C8D]">{cell.label}</p>
             <p className="font-semibold tabular-nums">
               {cell.value} {azn}
             </p>

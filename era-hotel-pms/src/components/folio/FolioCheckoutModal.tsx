@@ -658,7 +658,7 @@ export function FolioCheckoutModal({
                   emptyLabel={t('pickTerminal')}
                 />
               ) : (
-                <p className={`m-0 text-[12px] ${TEXT_DANGER_CLASS}`}>{t('noBankTerminal')}</p>
+                <p className={`m-0 text-xs ${TEXT_DANGER_CLASS}`}>{t('noBankTerminal')}</p>
               )
             ) : null}
             {line.method === 'BANK_TRANSFER' ? (
@@ -793,7 +793,7 @@ export function FolioCheckoutModal({
           />
         }
       >
-        <div className="space-y-3 text-[13px]">
+        <div className="space-y-3 text-[0.8125rem]">
           <div className="flex flex-wrap gap-2">
             <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setCheckoutChip('money')}>
               {t('checkoutChipMoney')}
@@ -890,7 +890,7 @@ export function FolioCheckoutModal({
                   title={block.title}
                   badge={`${money(block.debt)} AZN`}
                 >
-                  <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t('checkoutPayerImpliedByMove')}</p>
+                  <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t('checkoutPayerImpliedByMove')}</p>
                 </FieldSection>
               );
             }
@@ -1024,12 +1024,12 @@ export function FolioCheckoutModal({
                   />
                   )}
                   {!canPay ? (
-                    <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t('checkoutNoPaymentRight')}</p>
+                    <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t('checkoutNoPaymentRight')}</p>
                   ) : block.pendingReversal ? (
-                    <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t('checkoutPayerEarlyHint')}</p>
+                    <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t('checkoutPayerEarlyHint')}</p>
                   ) : null}
                   {choice ? (
-                    <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>
                       {choice === 'PAY'
                         ? isGuest
                           ? t('checkoutGuestPayHint')
@@ -1049,7 +1049,7 @@ export function FolioCheckoutModal({
               </FieldSection>
             );
           })}
-          <p className="m-0 font-mono text-[13px]">
+          <p className="m-0 font-mono text-[0.8125rem]">
             {t('checkoutStayNet')}: {money(blocks.reduce((sum, block) => sum + block.debt - block.credit, 0))}
           </p>
           {anyGuestDebt ? (
@@ -1063,7 +1063,7 @@ export function FolioCheckoutModal({
           {early?.applicable && outTransfers.length > 0 ? (
             <FieldSection title={tt('outAtCheckoutTitle')}>
               <div className="space-y-3">
-                <p className="m-0 text-[12px] text-[#7F8C8D]">{tt('outAtCheckoutHint')}</p>
+                <p className="m-0 text-xs text-[#7F8C8D]">{tt('outAtCheckoutHint')}</p>
                 {outTransfers.map((row) => (
                   <CatalogField
                     key={row.id}
@@ -1121,7 +1121,7 @@ export function FolioCheckoutModal({
                           emptyLabel={t('pickTerminal')}
                         />
                       ) : (
-                        <p className={`m-0 text-[12px] ${TEXT_DANGER_CLASS}`}>{t('noBankTerminal')}</p>
+                        <p className={`m-0 text-xs ${TEXT_DANGER_CLASS}`}>{t('noBankTerminal')}</p>
                       )
                     ) : null}
                     <Field
@@ -1153,8 +1153,8 @@ export function FolioCheckoutModal({
           setLaundryScan('');
         }}
       >
-        <p className="mb-2 text-[13px] text-[#7F8C8D]">{tHk('laundryOpenCheckoutHint')}</p>
-        <ul className="mb-3 space-y-2 text-[13px]">
+        <p className="mb-2 text-[0.8125rem] text-[#7F8C8D]">{tHk('laundryOpenCheckoutHint')}</p>
+        <ul className="mb-3 space-y-2 text-[0.8125rem]">
           {laundry.map((tk) => (
             <li
               key={tk.id}

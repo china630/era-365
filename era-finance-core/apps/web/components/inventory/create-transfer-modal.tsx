@@ -224,7 +224,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
         </div>
       }
     >
-      <form id={FORM_ID} className="space-y-4 text-[13px]" onSubmit={(e) => void onSubmit(e)}>
+      <form id={FORM_ID} className="space-y-4 text-[0.8125rem]" onSubmit={(e) => void onSubmit(e)}>
         <div className="rounded-lg border border-[#D5DADF] bg-[#F8F9FA] p-4">
           <label htmlFor="transfer-date" className={MODAL_FIELD_LABEL_CLASS}>
             {t("inventory.stockTransferDate")}
@@ -235,12 +235,12 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
 
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="m-0 text-[13px] font-semibold text-[#34495E]">
+            <p className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">
               {t("inventory.stockTransferLinesTitle")}
             </p>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-md border border-[#D5DADF] bg-white px-2 py-1 text-[12px] font-medium text-[#34495E] hover:bg-[#F8F9FA]"
+              className="inline-flex items-center gap-1 rounded-md border border-[#D5DADF] bg-white px-2 py-1 text-xs font-medium text-[#34495E] hover:bg-[#F8F9FA]"
               onClick={() => setLines((prev) => [...prev, newLine()])}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden />
@@ -250,7 +250,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
 
           <div className="relative rounded-lg border border-[#D5DADF] bg-white shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] table-fixed border-collapse text-[13px]">
+              <table className="w-full min-w-[720px] table-fixed border-collapse text-[0.8125rem]">
                 <colgroup>
                   <col className="w-[13rem]" />
                   <col className="w-[6.5rem]" />
@@ -309,7 +309,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                             aria-invalid={!!err(`lines.${idx}.productId`)}
                           />
                           {err(`lines.${idx}.productId`) ? (
-                            <p className="mt-1 text-[11px] text-red-600 m-0">
+                            <p className="mt-1 text-[0.6875rem] text-red-600 m-0">
                               {err(`lines.${idx}.productId`)}
                             </p>
                           ) : null}
@@ -326,7 +326,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                             aria-invalid={!!err(`lines.${idx}.quantity`)}
                           />
                           {err(`lines.${idx}.quantity`) ? (
-                            <p className="mt-1 text-[11px] text-red-600 m-0">
+                            <p className="mt-1 text-[0.6875rem] text-red-600 m-0">
                               {err(`lines.${idx}.quantity`)}
                             </p>
                           ) : null}
@@ -334,7 +334,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                         <td className="px-2 py-2">
                           <div className="flex flex-col gap-1.5">
                             <div>
-                              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                              <span className="mb-0.5 block text-[0.625rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                                 {t("inventory.stockTransferWhShort")}
                               </span>
                               <select
@@ -361,7 +361,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                               </select>
                             </div>
                             <div>
-                              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                              <span className="mb-0.5 block text-[0.625rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                                 {t("inventory.stockTransferBinShort")}
                               </span>
                               <select
@@ -386,7 +386,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                             </div>
                           </div>
                           {err(`lines.${idx}.sourceWh`) ? (
-                            <p className="mt-1 text-[11px] text-red-600 m-0">
+                            <p className="mt-1 text-[0.6875rem] text-red-600 m-0">
                               {err(`lines.${idx}.sourceWh`)}
                             </p>
                           ) : null}
@@ -394,7 +394,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                         <td className="px-2 py-2">
                           <div className="flex flex-col gap-1.5">
                             <div>
-                              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                              <span className="mb-0.5 block text-[0.625rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                                 {t("inventory.stockTransferWhShort")}
                               </span>
                               <select
@@ -421,7 +421,7 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                               </select>
                             </div>
                             <div>
-                              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                              <span className="mb-0.5 block text-[0.625rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                                 {t("inventory.stockTransferBinShort")}
                               </span>
                               <select
@@ -446,12 +446,12 @@ export function CreateTransferModal({ open, onClose, onSaved }: CreateTransferMo
                             </div>
                           </div>
                           {err(`lines.${idx}.targetWh`) ? (
-                            <p className="mt-1 text-[11px] text-red-600 m-0">
+                            <p className="mt-1 text-[0.6875rem] text-red-600 m-0">
                               {err(`lines.${idx}.targetWh`)}
                             </p>
                           ) : null}
                           {err(`lines.${idx}.route`) ? (
-                            <p className="mt-1 text-[11px] text-red-600 m-0">
+                            <p className="mt-1 text-[0.6875rem] text-red-600 m-0">
                               {err(`lines.${idx}.route`)}
                             </p>
                           ) : null}

@@ -14,7 +14,7 @@ export function PricingHeroSection({
         >
           {hero.title}
         </h1>
-        <p className="mx-auto mt-3 max-w-3xl text-center text-[15px] leading-relaxed text-slate-600">
+        <p className="mx-auto mt-3 max-w-3xl text-center text-[0.9375rem] leading-relaxed text-slate-600">
           {hero.subtitle}
         </p>
       </div>

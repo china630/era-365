@@ -368,7 +368,7 @@ export function FolioPaymentModal({
           />
         ) : null}
         {paymentCategory && pocket ? (
-          <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+          <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>
             {categoryDebt > 0.01
               ? t('categoryDebtHint', { amount: categoryDebt.toFixed(2) })
               : categoryUnused > 0.01
@@ -407,7 +407,7 @@ export function FolioPaymentModal({
           emptyLabel={t('pickMethod')}
         />
         {method === 'CL_AGENCY' || method === 'CL_COMPANY' || method === 'COMPANY_ACCOUNT' ? (
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('cityLedgerTenderHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('cityLedgerTenderHint')}</p>
         ) : null}
         {method === 'CARD' || method === 'EPOINT' ? (
           bankTerminals.length > 0 ? (
@@ -423,7 +423,7 @@ export function FolioPaymentModal({
               emptyLabel={null}
             />
           ) : (
-            <p className="m-0 text-[12px] text-amber-800">{t('noBankTerminal')}</p>
+            <p className="m-0 text-xs text-amber-800">{t('noBankTerminal')}</p>
           )
         ) : null}
         {method === 'BANK_TRANSFER' ? (

@@ -576,7 +576,7 @@ export default function SanatoriumResourcesPage() {
   const placingBar = placing ? (
     <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-[13px] font-medium">
+        <p className="m-0 text-[0.8125rem] font-medium">
           {t("placingHint", {
             patient: placing.patientName ?? "—",
             procedure: placing.procedureName ?? "—",
@@ -649,7 +649,7 @@ export default function SanatoriumResourcesPage() {
           >
             <div className="min-w-0">
               <h2 className="m-0 truncate text-lg font-semibold">{t("fullscreenTitle")}</h2>
-              <p className={`m-0 truncate text-[13px] ${TEXT_MUTED_CLASS}`}>{date}</p>
+              <p className={`m-0 truncate text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{date}</p>
             </div>
             <button
               type="button"
@@ -910,7 +910,7 @@ export default function SanatoriumResourcesPage() {
       </ModalShell>
 
       <ModalShell open={Boolean(cancelId)} title={t("cancel")} onClose={() => setCancelId(null)}>
-        <p className="text-[13px]">{t("cancelConfirm")}</p>
+        <p className="text-[0.8125rem]">{t("cancelConfirm")}</p>
         <ModalFooter
           onCancel={() => setCancelId(null)}
           onSubmit={() => void confirmCancel()}
@@ -999,7 +999,7 @@ function ProcedureCardBody({
   const status = card?.status ?? slot.status;
   const staffEmpty = !staff?.trim();
   return (
-    <div className="space-y-3 text-[13px]">
+    <div className="space-y-3 text-[0.8125rem]">
       <div>
         <p className="m-0 text-base font-semibold">{name}</p>
         {code ? <p className={`m-0 ${TEXT_MUTED_CLASS}`}>{code}</p> : null}

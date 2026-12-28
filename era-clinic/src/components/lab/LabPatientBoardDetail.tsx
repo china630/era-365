@@ -181,23 +181,23 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
   }
 
   if (!refCode.trim()) {
-    return <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("pickPatient")}</p>;
+    return <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("pickPatient")}</p>;
   }
 
   if (loading && !detail) {
-    return <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
+    return <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
   }
 
   if (!detail?.patient) {
-    return <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("patientNotFound")}</p>;
+    return <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("patientNotFound")}</p>;
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div>
-          <div className="text-[15px] font-semibold text-[#2C3E50]">{detail.patient.fullName}</div>
-          <div className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{detail.patient.refCode}</div>
+          <div className="text-[0.9375rem] font-semibold text-[#2C3E50]">{detail.patient.fullName}</div>
+          <div className={`text-xs ${TEXT_MUTED_CLASS}`}>{detail.patient.refCode}</div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {activePanel?.orderId && onOpenWorkflow ? (
@@ -223,7 +223,7 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
       </div>
 
       {detail.panels.length === 0 ? (
-        <p className={`px-1 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("noPanels")}</p>
+        <p className={`px-1 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("noPanels")}</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-1 border-b border-[#D5DADF] px-1 pb-2">
@@ -237,7 +237,7 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                 <button
                   key={panel.key}
                   type="button"
-                  className={`rounded-md px-3 py-1.5 text-[13px] ${
+                  className={`rounded-md px-3 py-1.5 text-[0.8125rem] ${
                     active
                       ? "bg-[#2980B9] text-white"
                       : "bg-[#F1F5F9] text-[#2C3E50] hover:bg-[#E2E8F0]"
@@ -246,7 +246,7 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                 >
                   {title}
                   {panel.orderStatus ? (
-                    <span className={`ml-1 text-[11px] ${active ? "text-white/80" : TEXT_MUTED_CLASS}`}>
+                    <span className={`ml-1 text-[0.6875rem] ${active ? "text-white/80" : TEXT_MUTED_CLASS}`}>
                       · {panel.orderStatus}
                     </span>
                   ) : null}
@@ -278,7 +278,7 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                       <tr key={draftKey} className="border-b border-[#D5DADF]">
                         <td className={DATA_TABLE_TD_CLASS}>
                           <span className="font-medium">{label}</span>
-                          <span className={`ml-2 text-[11px] ${TEXT_MUTED_CLASS}`}>{a.code}</span>
+                          <span className={`ml-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{a.code}</span>
                         </td>
                         <td className={DATA_TABLE_TD_CLASS}>
                           {canWrite ? (

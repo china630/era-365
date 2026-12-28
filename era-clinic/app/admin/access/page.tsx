@@ -368,7 +368,7 @@ export default function ClinicAdminAccessPage() {
                   <tr key={role.code} className={DATA_TABLE_TR_CLASS}>
                     <td className={DATA_TABLE_TD_CLASS}>
                       {role.name}
-                      <span className="ml-2 text-[12px] text-[#7F8C8D]">{role.code}</span>
+                      <span className="ml-2 text-xs text-[#7F8C8D]">{role.code}</span>
                     </td>
                     <td className={DATA_TABLE_TD_CLASS}>{role.userCount ?? 0}</td>
                     <td className={DATA_TABLE_TD_CLASS}>

@@ -548,8 +548,8 @@ export default function SanatoriumPage() {
                 <span
                   className={
                     signal === "NO_PACKAGE_CONFIRMED"
-                      ? "inline-flex rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-700"
-                      : "inline-flex rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-900"
+                      ? "inline-flex rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-[0.625rem] text-slate-700"
+                      : "inline-flex rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[0.625rem] text-amber-900"
                   }
                   title={t(`packageSignal_${signal}`)}
                 >
@@ -975,7 +975,7 @@ export default function SanatoriumPage() {
               ))}
             </FieldSelect>
           </FieldRow>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("ambulatoryHint")}</p>
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("ambulatoryHint")}</p>
         </div>
       </ModalShell>
 

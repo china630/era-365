@@ -134,7 +134,7 @@ export function MigrationSettingsForm() {
     <>
       <PageHeader title={t('ereg.settingsTitle')} subtitle={t('ereg.settingsSubtitle')} />
       <HotelModuleUpgradeBanner moduleKey="hotel_migration_pro" moduleLabelKey="migrationModule" />
-      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-3 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-3 p-4 text-[0.8125rem]`}>
         <Field label={t('ereg.username')} preset="longText" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
         <Field
           label={form.passwordSet ? t('ereg.passwordSet') : t('ereg.password')}

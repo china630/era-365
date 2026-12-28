@@ -36,7 +36,7 @@ export default async function HomePage() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
-        <p className="text-[13px] text-[#7F8C8D]">{tCommon("engineNote")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{tCommon("engineNote")}</p>
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((link) => (
             <li key={link.href}>

@@ -628,12 +628,12 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
       >
         <div className="space-y-5">
           {loading ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
           ) : !order ? (
-            <p className={`text-[13px] ${TEXT_DANGER_CLASS}`}>{t("notFound")}</p>
+            <p className={`text-[0.8125rem] ${TEXT_DANGER_CLASS}`}>{t("notFound")}</p>
           ) : (
             <>
-              <div className={`space-y-1 text-[13px] ${TEXT_MUTED_CLASS}`}>
+              <div className={`space-y-1 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                 <div>
                   {t("status")}:{" "}
                   <span className={`font-medium ${labStatusTone(order.status).text}`}>
@@ -650,13 +650,13 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                 ) : null}
               </div>
 
-              {printNotice ? <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{printNotice}</p> : null}
+              {printNotice ? <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{printNotice}</p> : null}
 
               <ol className="flex flex-wrap gap-1.5">
                 {STEP_KEYS.map((stepKey, idx) => (
                   <li
                     key={stepKey}
-                    className={`rounded border px-2 py-1 text-[11px] ${
+                    className={`rounded border px-2 py-1 text-[0.6875rem] ${
                       idx < currentStep
                         ? "border-green-500 bg-green-50 text-green-800"
                         : idx === currentStep
@@ -673,7 +673,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
               {specimens.length > 0 ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="m-0 text-[13px] font-semibold">{t("specimensTitle")}</h3>
+                    <h3 className="m-0 text-[0.8125rem] font-semibold">{t("specimensTitle")}</h3>
                     {canPrintSpecimens ? (
                       <button
                         type="button"
@@ -685,7 +685,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                       </button>
                     ) : null}
                   </div>
-                  <ul className="space-y-1 text-[13px]">
+                  <ul className="space-y-1 text-[0.8125rem]">
                     {specimens.map((s) => (
                       <li key={s.id} className="flex flex-wrap items-center gap-2">
                         <span className="font-medium tabular-nums">{s.labelCode ?? "—"}</span>
@@ -717,9 +717,9 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
               ) : null}
 
               <div className="space-y-2">
-                <h3 className="m-0 text-[13px] font-semibold">{t("resultsTable.title")}</h3>
+                <h3 className="m-0 text-[0.8125rem] font-semibold">{t("resultsTable.title")}</h3>
                 {resultRows.length === 0 ? (
-                  <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("noResults")}</p>
+                  <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("noResults")}</p>
                 ) : (
                   <div className="overflow-x-auto rounded-lg border border-[#D5DADF]">
                     <table className={DATA_TABLE_CLASS}>
@@ -744,7 +744,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                             <td className={DATA_TABLE_TD_CLASS}>
                               <div className="font-medium">{row.label ?? row.code}</div>
                               {row.label ? (
-                                <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{row.code}</div>
+                                <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{row.code}</div>
                               ) : null}
                             </td>
                             <td className={`${DATA_TABLE_TD_CLASS} ${flagClass(row.flag)}`}>
@@ -776,7 +776,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                                       <div>
                                         <div>{sentence}</div>
                                         {row.chosenRange ? (
-                                          <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                          <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                             {row.chosenRange === "__SEX_UNKNOWN__"
                                               ? t("resultsTable.sexUnknownNorm")
                                               : row.chosenRange}
@@ -856,9 +856,9 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
               {order.status === "COMPLETED" ? (
                 <div className="space-y-1">
                   {canWriteResults ? null : (
-                    <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("resultsReadOnly")}</p>
+                    <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("resultsReadOnly")}</p>
                   )}
-                  <p className={`text-[13px] ${TEXT_SUCCESS_CLASS}`}>
+                  <p className={`text-[0.8125rem] ${TEXT_SUCCESS_CLASS}`}>
                     {t("completed")}
                     {order.publishedAt
                       ? ` · ${t("published")} ${bakuDateTimeDisplay(order.publishedAt)}`

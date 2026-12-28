@@ -35,12 +35,12 @@ function XorChips({ title, chips }: { title: string | null; chips: string[] }) {
   if (chips.length === 0) return null;
   return (
     <div className="mt-5">
-      {title ? <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#5A6A75]">{title}</p> : null}
+      {title ? <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#5A6A75]">{title}</p> : null}
       <ul className="mt-2 flex list-none flex-wrap gap-1.5 p-0">
         {chips.map((chip) => (
           <li
             key={chip}
-            className="rounded-full border border-[#2980B9]/25 bg-[#EBF5FB] px-2.5 py-0.5 text-[11px] font-medium text-[#2471A3]"
+            className="rounded-full border border-[#2980B9]/25 bg-[#EBF5FB] px-2.5 py-0.5 text-[0.6875rem] font-medium text-[#2471A3]"
           >
             {chip}
           </li>
@@ -127,22 +127,22 @@ export function SatellitePageView({
   return (
     <LandingPageShell>
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wider text-[#2980B9]">{copy.kicker}</p>
+        <p className="m-0 text-xs font-semibold uppercase tracking-wider text-[#2980B9]">{copy.kicker}</p>
         <h1 className="mt-2 m-0 text-3xl font-bold tracking-tight text-[#34495E] md:text-4xl">{copy.title}</h1>
-        <p className="mt-3 m-0 max-w-3xl text-[16px] leading-relaxed text-[#5A6A75]">{copy.tagline}</p>
+        <p className="mt-3 m-0 max-w-3xl text-base leading-relaxed text-[#5A6A75]">{copy.tagline}</p>
 
         <section className="mt-8 rounded-2xl border border-[#D5DADF] bg-white p-5 shadow-sm">
-          <h2 className="m-0 text-[16px] font-bold text-[#34495E]">{copy.gateTitle}</h2>
+          <h2 className="m-0 text-base font-bold text-[#34495E]">{copy.gateTitle}</h2>
           <ul className="mt-3 space-y-2 p-0 list-none">
             {copy.gateBullets.map((b) => (
-              <li key={b} className="flex gap-2 text-[14px] leading-snug text-[#34495E]">
+              <li key={b} className="flex gap-2 text-sm leading-snug text-[#34495E]">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2980B9]" aria-hidden />
                 <span>{b}</span>
               </li>
             ))}
           </ul>
           {group?.capacity ? (
-            <p className="mt-4 m-0 text-[13px] text-[#5A6A75]">
+            <p className="mt-4 m-0 text-[0.8125rem] text-[#5A6A75]">
               {locale === "ru"
                 ? "Базовый доступ"
                 : locale === "en"
@@ -154,12 +154,12 @@ export function SatellitePageView({
           ) : null}
           <XorChips title={copy.xorTitle} chips={copy.xorChips} />
           {copy.bankNote ? (
-            <p className="mt-4 m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+            <p className="mt-4 m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-900">
               {copy.bankNote}
             </p>
           ) : null}
           <LiveModules group={group} addons={dataHubAddons} locale={locale} />
-          <p className="mt-4 m-0 text-[12px] text-[#5A6A75]">{copy.catalogNote}</p>
+          <p className="mt-4 m-0 text-xs text-[#5A6A75]">{copy.catalogNote}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href={pricingHrefForSatellite(slug)} className={`${PRIMARY_BUTTON_CLASS} text-sm no-underline`}>
               {copy.pricingCta}
@@ -206,7 +206,7 @@ export function SatellitesIndexView({ initialLocale }: { initialLocale: Locale }
     <LandingPageShell>
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <h1 className="m-0 text-3xl font-bold tracking-tight text-[#34495E] md:text-4xl">{index.title}</h1>
-        <p className="mt-3 m-0 max-w-3xl text-[16px] leading-relaxed text-[#5A6A75]">{index.intro}</p>
+        <p className="mt-3 m-0 max-w-3xl text-base leading-relaxed text-[#5A6A75]">{index.intro}</p>
         <ul className="mt-8 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {PUBLIC_SATELLITE_PAGES.map((page) => {
             const pageCopy = getSatellitePageCopy(locale, page.slug);
@@ -218,9 +218,9 @@ export function SatellitesIndexView({ initialLocale }: { initialLocale: Locale }
                   href={`/satellites/${page.slug}`}
                   className="flex h-full flex-col rounded-2xl border border-[#D5DADF] bg-white p-4 no-underline shadow-sm hover:border-[#2980B9]/40"
                 >
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#2980B9]">{kindLabel}</span>
-                  <h2 className="mt-2 m-0 text-[16px] font-semibold text-[#34495E]">{pageCopy.title}</h2>
-                  <p className="mt-2 m-0 flex-1 text-[13px] leading-snug text-[#5A6A75]">{pageCopy.tagline}</p>
+                  <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#2980B9]">{kindLabel}</span>
+                  <h2 className="mt-2 m-0 text-base font-semibold text-[#34495E]">{pageCopy.title}</h2>
+                  <p className="mt-2 m-0 flex-1 text-[0.8125rem] leading-snug text-[#5A6A75]">{pageCopy.tagline}</p>
                 </Link>
               </li>
             );

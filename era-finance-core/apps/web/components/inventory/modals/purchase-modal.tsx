@@ -268,11 +268,11 @@ export function PurchaseModal({
       <section className="space-y-2">
         <h3 className="text-sm font-semibold text-[#34495E] m-0">{title}</h3>
         {isGoods ? (
-          <p className="m-0 text-[12px] leading-snug text-[#7F8C8D]">{t("inventory.purchaseReceiptHint")}</p>
+          <p className="m-0 text-xs leading-snug text-[#7F8C8D]">{t("inventory.purchaseReceiptHint")}</p>
         ) : null}
         <div className="rounded-lg border border-[#D5DADF] bg-[#F8F9FA] p-2">
           <div className="max-h-[min(55vh,22rem)] overflow-x-auto overflow-y-auto">
-            <table className="w-full min-w-[720px] table-fixed border-collapse text-[13px]">
+            <table className="w-full min-w-[720px] table-fixed border-collapse text-[0.8125rem]">
               <thead className="border-b border-[#D5DADF] bg-[#F8FAFC] text-left text-[#34495E]">
                 <tr>
                   <th className="px-3 py-2 text-xs font-bold text-[#475569]">
@@ -410,7 +410,7 @@ export function PurchaseModal({
         <Button
           type="button"
           variant="outline"
-          className="h-9 shrink-0 gap-1.5 border-[#805AD5]/35 bg-white text-[13px] font-medium text-[#5B21B6] shadow-sm hover:bg-[#F5F3FF]"
+          className="h-9 shrink-0 gap-1.5 border-[#805AD5]/35 bg-white text-[0.8125rem] font-medium text-[#5B21B6] shadow-sm hover:bg-[#F5F3FF]"
           onClick={() => toast.info(t("inventory.purchasePdfAiToast"))}
         >
           <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
@@ -423,7 +423,7 @@ export function PurchaseModal({
         <InvoiceDocumentModalLayout
           footerActions={
             <div className="space-y-2 rounded-lg border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2">
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   type="checkbox"
                   checked={pricesIncludeVat}
@@ -432,7 +432,7 @@ export function PurchaseModal({
                 />
                 <span>{t("inventory.purchasePricesIncludeVat")}</span>
               </label>
-              <label className="block text-[13px] text-[#34495E]">
+              <label className="block text-[0.8125rem] text-[#34495E]">
                 {t("reporting.provisionalDocument")}
                 <input
                   className={MODAL_INPUT_CLASS}
@@ -440,7 +440,7 @@ export function PurchaseModal({
                   onChange={(e) => setTaxDocumentRef(e.target.value)}
                 />
               </label>
-              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 text-[13px] text-[#34495E]">
+              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 text-[0.8125rem] text-[#34495E]">
                 <span>
                   {t("inventory.purchaseTotalNet")}:{" "}
                   <strong className="tabular-nums">{totals.net.toFixed(2)}</strong> {currency}
@@ -455,14 +455,14 @@ export function PurchaseModal({
                 </span>
               </div>
               {currency !== "AZN" ? (
-                <p className="m-0 text-[12px] text-[#7F8C8D]">
+                <p className="m-0 text-xs text-[#7F8C8D]">
                   {t("inventory.purchaseFxFooterHint", {
                     azn: (totals.gross * Number(fxRateToAzn.replace(",", ".")) || 0).toFixed(2),
                   })}
                 </p>
               ) : null}
               {goodsHasRows ? (
-                <p className="m-0 text-[12px] font-medium text-[#2980B9]">
+                <p className="m-0 text-xs font-medium text-[#2980B9]">
                   {t("inventory.purchaseReceiptBadgeDraft")}
                 </p>
               ) : null}

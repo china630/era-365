@@ -226,12 +226,12 @@ export function GuestCardLeftPanel({
   }
 
   return (
-    <aside className="min-h-0 space-y-3 overflow-y-auto border-r border-[#D5DADF] pr-3 text-[13px]">
-      {locked ? <p className="m-0 text-[12px] text-[#7F8C8D]">{t('locked')}</p> : null}
+    <aside className="min-h-0 space-y-3 overflow-y-auto border-r border-[#D5DADF] pr-3 text-[0.8125rem]">
+      {locked ? <p className="m-0 text-xs text-[#7F8C8D]">{t('locked')}</p> : null}
       <fieldset disabled={locked} className="min-w-0 space-y-3 border-0 p-0">
       <FieldPanel title={t('panels.identity')}>
         {allergenCount != null && allergenCount > 0 ? (
-          <p className="mb-3 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1.5 text-[11px] font-medium text-rose-800">
+          <p className="mb-3 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1.5 text-[0.6875rem] font-medium text-rose-800">
             {t('allergenWarning')} ({allergenCount})
           </p>
         ) : null}
@@ -312,13 +312,13 @@ export function GuestCardLeftPanel({
 
       <FieldPanel title={t('panels.documentsMdm')}>
         <div className="space-y-3">
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] text-[#34495E]">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#34495E]">
             <div>
               <dt className="text-[#7F8C8D]">{t('details.phone')}</dt>
               <dd>
                 {phone || '—'}
                 {!phone ? (
-                  <p className="text-[11px] text-[#7F8C8D]">{t('summary.phoneAtCheckIn')}</p>
+                  <p className="text-[0.6875rem] text-[#7F8C8D]">{t('summary.phoneAtCheckIn')}</p>
                 ) : null}
               </dd>
             </div>
@@ -331,7 +331,7 @@ export function GuestCardLeftPanel({
               <dd>
                 {primaryDocument || t('summary.none')}
                 {!primaryDocument ? (
-                  <p className="text-[11px] text-[#7F8C8D]">{t('summary.documentAtCheckIn')}</p>
+                  <p className="text-[0.6875rem] text-[#7F8C8D]">{t('summary.documentAtCheckIn')}</p>
                 ) : null}
               </dd>
             </div>
@@ -362,8 +362,8 @@ export function GuestCardLeftPanel({
           />
 
           <div className="rounded-xl border border-[#D5DADF] bg-[#F8FAFB] p-3">
-            <p className="mb-2 text-[12px] font-medium text-[#34495E]">{t('mdm.title')}</p>
-            <p className="text-[12px] text-[#7F8C8D]">
+            <p className="mb-2 text-xs font-medium text-[#34495E]">{t('mdm.title')}</p>
+            <p className="text-xs text-[#7F8C8D]">
               {t('mdm.badge')}:{' '}
               {globalPersonId ? (
                 <span className="text-emerald-700">{maskPersonId(globalPersonId)}</span>
@@ -372,10 +372,10 @@ export function GuestCardLeftPanel({
               )}
             </p>
             {profileLoading ? (
-              <p className="mt-1 text-[11px] text-[#7F8C8D]">{t('mdm.profileLoading')}</p>
+              <p className="mt-1 text-[0.6875rem] text-[#7F8C8D]">{t('mdm.profileLoading')}</p>
             ) : null}
             {globalPersonId && mdmProfile ? (
-              <div className="mt-2 space-y-1 text-[12px]">
+              <div className="mt-2 space-y-1 text-xs">
                 {maskedFin ? (
                   <p>
                     {t('details.fin')}: <span className="font-mono">{maskedFin}</span>
@@ -414,7 +414,7 @@ export function GuestCardLeftPanel({
                 </>
               ) : null}
             </div>
-            {mdmStatus ? <p className="mt-2 text-[11px] text-[#7F8C8D]">{mdmStatus}</p> : null}
+            {mdmStatus ? <p className="mt-2 text-[0.6875rem] text-[#7F8C8D]">{mdmStatus}</p> : null}
           </div>
         </div>
       </FieldPanel>
@@ -458,7 +458,7 @@ export function GuestCardLeftPanel({
                 checked={phoneVerified}
                 onChange={(e) => onVerified('phoneVerified', e.target.checked)}
               />
-              <span className="text-[13px] font-semibold text-[#34495E]">
+              <span className="text-[0.8125rem] font-semibold text-[#34495E]">
                 {t('details.phoneVerified')}
               </span>
             </label>
@@ -469,7 +469,7 @@ export function GuestCardLeftPanel({
                 checked={emailVerified}
                 onChange={(e) => onVerified('emailVerified', e.target.checked)}
               />
-              <span className="text-[13px] font-semibold text-[#34495E]">
+              <span className="text-[0.8125rem] font-semibold text-[#34495E]">
                 {t('details.emailVerified')}
               </span>
             </label>

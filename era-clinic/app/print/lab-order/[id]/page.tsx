@@ -32,11 +32,11 @@ export default async function PrintLabOrderPage({ params, searchParams }: Props)
       {doc.sections.map((sec) => (
         <div key={sec.key || "default"} className="mb-4">
           {sec.title ? (
-            <h3 className="mb-1 border-b border-black text-[12px] font-semibold uppercase">
+            <h3 className="mb-1 border-b border-black text-xs font-semibold uppercase">
               {sec.title}
             </h3>
           ) : null}
-          <table className="w-full border-collapse text-[11px]">
+          <table className="w-full border-collapse text-[0.6875rem]">
             <thead>
               <tr className="border-b border-black">
                 <th className="p-1 text-left">{printLabel(lang, "no")}</th>
@@ -63,7 +63,7 @@ export default async function PrintLabOrderPage({ params, searchParams }: Props)
         </div>
       ))}
       {doc.expressCardNote ? (
-        <p className="mt-10 border border-black p-2 text-[11px] leading-snug">
+        <p className="mt-10 border border-black p-2 text-[0.6875rem] leading-snug">
           {printLabel(lang, "expressCardNote")}
         </p>
       ) : null}

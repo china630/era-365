@@ -314,7 +314,7 @@ function LedgerToggle() {
         ))}
       </select>
       {visibleBooks.length > 5 ? (
-        <span className="hidden sm:inline text-[10px] text-amber-700 max-w-[9rem] leading-tight">
+        <span className="hidden sm:inline text-[0.625rem] text-amber-700 max-w-[9rem] leading-tight">
           {t("ledger.softWarnManyBooks", { count: visibleBooks.length })}
         </span>
       ) : null}
@@ -621,7 +621,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {ready && token && billingBanner ? (
             <div
               className={[
-                "mb-4 rounded-lg border px-3 py-2 text-[13px] font-semibold",
+                "mb-4 rounded-lg border px-3 py-2 text-[0.8125rem] font-semibold",
                 billingBanner.tone === "hard"
                   ? "border-red-200 bg-red-50 text-red-800"
                   : "border-amber-200 bg-amber-50 text-amber-900",

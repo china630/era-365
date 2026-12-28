@@ -161,53 +161,53 @@ export function DirectBankingPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-[15px] font-semibold text-[#34495E]">
+          <h2 className="text-[0.9375rem] font-semibold text-[#34495E]">
             {t("subscriptionSettings.directBanking.title")}
           </h2>
-          <p className="mt-1 max-w-2xl text-[13px] leading-snug text-[#7F8C8D]">
+          <p className="mt-1 max-w-2xl text-[0.8125rem] leading-snug text-[#7F8C8D]">
             {t("subscriptionSettings.directBanking.subtitle")}
           </p>
         </div>
-        <Link href="/banking" className="text-[13px] font-medium text-[#2980B9] hover:underline">
+        <Link href="/banking" className="text-[0.8125rem] font-medium text-[#2980B9] hover:underline">
           {t("subscriptionSettings.directBanking.linkBanking")} →
         </Link>
       </div>
 
       {view?.syncActive && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-[13px] font-medium text-emerald-900">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-[0.8125rem] font-medium text-emerald-900">
           {t("subscriptionSettings.directBanking.syncActive")}
         </div>
       )}
 
       {!view?.credentialsEncryptionConfigured && (
-        <p className="m-0 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+        <p className="m-0 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-900">
           {t("subscriptionSettings.directBanking.encryptionWarn")}
         </p>
       )}
 
       {readOnly && (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
           {t("subscriptionSettings.directBanking.disabledReadOnly")}
         </p>
       )}
 
       {err && (
-        <p className="m-0 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[13px] text-red-700">
+        <p className="m-0 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[0.8125rem] text-red-700">
           {err}
         </p>
       )}
       {msg && (
-        <p className="m-0 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">
+        <p className="m-0 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-[0.8125rem] text-emerald-800">
           {msg}
         </p>
       )}
 
       {loading ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
       ) : (
         <>
           <fieldset className="space-y-3" disabled={readOnly}>
-            <legend className="mb-2 text-[13px] font-semibold text-[#34495E]">
+            <legend className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
               {t("subscriptionSettings.directBanking.modeLabel")}
             </legend>
             <label className="flex cursor-pointer items-center gap-2">
@@ -218,7 +218,7 @@ export function DirectBankingPanel({
                 onChange={() => setSyncMode("off")}
                 className="rounded-lg border-[#D5DADF] text-[#2980B9]"
               />
-              <span className="text-[13px] text-[#34495E]">
+              <span className="text-[0.8125rem] text-[#34495E]">
                 {t("subscriptionSettings.directBanking.modeOff")}
               </span>
             </label>
@@ -230,7 +230,7 @@ export function DirectBankingPanel({
                 onChange={() => setSyncMode("mock")}
                 className="rounded-lg border-[#D5DADF] text-[#2980B9]"
               />
-              <span className="text-[13px] text-[#34495E]">
+              <span className="text-[0.8125rem] text-[#34495E]">
                 {t("subscriptionSettings.directBanking.modeMock")}
               </span>
             </label>
@@ -242,7 +242,7 @@ export function DirectBankingPanel({
                 onChange={() => setSyncMode("rest")}
                 className="rounded-lg border-[#D5DADF] text-[#2980B9]"
               />
-              <span className="text-[13px] text-[#34495E]">
+              <span className="text-[0.8125rem] text-[#34495E]">
                 {t("subscriptionSettings.directBanking.modeRest")}
               </span>
             </label>
@@ -262,10 +262,10 @@ export function DirectBankingPanel({
                 return (
                   <div key={key} className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="m-0 text-[13px] font-semibold text-[#34495E]">
+                      <h3 className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">
                         {t(BANK_LABEL_KEY[key])}
                       </h3>
-                      <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#7F8C8D]">
+                      <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#7F8C8D]">
                         <input
                           type="checkbox"
                           checked={b.enabled}

@@ -274,10 +274,10 @@ export default function AdminIntegrationsPage() {
                 {c.lastTestOk != null ? ` · test=${c.lastTestOk ? "ok" : "fail"}` : ""}
               </div>
               {c.webhookUrl ? (
-                <p className="mt-1 break-all font-mono text-[11px]">{c.webhookUrl}</p>
+                <p className="mt-1 break-all font-mono text-[0.6875rem]">{c.webhookUrl}</p>
               ) : null}
               {c.secretsMask ? (
-                <p className="text-[11px] text-[#7F8C8D]">
+                <p className="text-[0.6875rem] text-[#7F8C8D]">
                   secrets: {Object.entries(c.secretsMask).map(([k, v]) => `${k}=${v}`).join(", ")}
                 </p>
               ) : null}

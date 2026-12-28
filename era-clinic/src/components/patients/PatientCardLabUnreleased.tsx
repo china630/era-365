@@ -44,7 +44,7 @@ export function PatientCardLabUnreleased({ patientId }: { patientId: string }) {
   if (failed) {
     return (
       <FieldGroupBox title={t("labUnreleasedTitle")} className="bg-slate-50">
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("labUnreleasedLoadFailed")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("labUnreleasedLoadFailed")}</p>
       </FieldGroupBox>
     );
   }
@@ -58,8 +58,8 @@ export function PatientCardLabUnreleased({ patientId }: { patientId: string }) {
       badge={activeCount > 0 ? activeCount : rows.length}
       className="bg-slate-50"
     >
-      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("labUnreleasedHint", { count: rows.length })}</p>
-      <ul className={`${CARD_CONTAINER_CLASS} mt-2 max-h-40 overflow-y-auto p-2 text-[13px]`}>
+      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("labUnreleasedHint", { count: rows.length })}</p>
+      <ul className={`${CARD_CONTAINER_CLASS} mt-2 max-h-40 overflow-y-auto p-2 text-[0.8125rem]`}>
         {rows.map((row) => {
           const code = row.analyteCode || row.deviceCode;
           const valuePart =
@@ -69,7 +69,7 @@ export function PatientCardLabUnreleased({ patientId }: { patientId: string }) {
               {code}
               {valuePart ? <span className="ml-2 text-slate-700">{valuePart}</span> : null}
               {row.expired ? (
-                <span className={`ml-2 text-[11px] ${TEXT_MUTED_CLASS}`}>({t("labUnreleasedExpired")})</span>
+                <span className={`ml-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>({t("labUnreleasedExpired")})</span>
               ) : null}
             </li>
           );

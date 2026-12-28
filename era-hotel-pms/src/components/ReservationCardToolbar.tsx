@@ -221,8 +221,8 @@ export function ReservationCardActions({
           type="button"
           className={
             voidKind === 'cancel'
-              ? 'rounded-md bg-amber-400 px-3 py-1.5 text-[12px] font-semibold text-amber-950 disabled:cursor-not-allowed disabled:opacity-40'
-              : 'rounded-md bg-[#E74C3C] px-3 py-1.5 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40'
+              ? 'rounded-md bg-amber-400 px-3 py-1.5 text-xs font-semibold text-amber-950 disabled:cursor-not-allowed disabled:opacity-40'
+              : 'rounded-md bg-[#E74C3C] px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40'
           }
           disabled={busy || loading || isLocked}
           onClick={() => onVoidStay(voidKind)}
@@ -274,7 +274,7 @@ export function ReservationCardToolbar(props: ReservationCardToolbarProps & { su
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D5DADF] pb-2">
       {props.subtitle ? (
-        <span className="min-w-0 truncate text-[13px] text-[#7F8C8D]">{props.subtitle}</span>
+        <span className="min-w-0 truncate text-[0.8125rem] text-[#7F8C8D]">{props.subtitle}</span>
       ) : (
         <span />
       )}

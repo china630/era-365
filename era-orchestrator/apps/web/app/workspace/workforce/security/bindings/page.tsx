@@ -255,10 +255,10 @@ export default function WorkforceSecurityBindingsPage() {
               setFilterProvisionState("");
             }}
           >
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("filterSearch")}
               <input
-                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-48 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder={t("filterSearchPlaceholder")}

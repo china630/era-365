@@ -329,7 +329,7 @@ export default function AccessPage() {
                   ) : null}
                 </>
               ) : (
-                <p className="text-[12px] text-[#7F8C8D]">{t("readOnlyHint")}</p>
+                <p className="text-xs text-[#7F8C8D]">{t("readOnlyHint")}</p>
               )}
             </div>
 
@@ -377,7 +377,7 @@ export default function AccessPage() {
 
       <div className={CARD_CONTAINER_CLASS}>
         <h3 className="mb-3 text-sm font-semibold">{t("assignTitle")}</h3>
-        <p className="mb-3 text-[13px] text-[#7F8C8D]">{t("manageUsersHint")}</p>
+        <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t("manageUsersHint")}</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[260px] flex-1">
             <CatalogField
@@ -485,7 +485,7 @@ export default function AccessPage() {
           />
         }
       >
-        <p className="text-[13px] text-[#34495E]">
+        <p className="text-[0.8125rem] text-[#34495E]">
           {t("deleteConfirm", { code: selectedRole?.code ?? "" })}
         </p>
       </ModalShell>

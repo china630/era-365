@@ -52,7 +52,7 @@ export default function GuestSourcesPage() {
       <PageHeader
         title={t('crmPages.sourcesTitle')}
         leading={
-          <Link href="/guests" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/guests" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('crmPages.backToGuests')}
           </Link>
         }
@@ -69,9 +69,9 @@ export default function GuestSourcesPage() {
         />
       </EraListFilterBar>
       {filtered.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>
       ) : (
-        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[13px]`}>
+        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[0.8125rem]`}>
           {filtered.map((s) => (
             <li key={String(s.resSource)} className="rounded-lg border border-[#D5DADF] p-3">
               {String(s.sourceName)} — {String(s.roomCount)} stays, {Number(s.totalRevenue).toFixed(2)}

@@ -111,12 +111,12 @@ export default function NightAuditEodReportPage() {
   }, [load]);
 
   if (!can(PERMISSIONS.REPORTS_READ) && !can(PERMISSIONS.NIGHT_AUDIT_RUN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   if (!report) {
     return (
-      <p className="text-[13px] text-[#7F8C8D]">
+      <p className="text-[0.8125rem] text-[#7F8C8D]">
         {t('unknownReport')}{' '}
         <Link href="/night-audit/reports" className="text-[#2980B9] hover:underline">
           {t('reportsTitle')}
@@ -166,7 +166,7 @@ export default function NightAuditEodReportPage() {
           openCalendarLabel={tc('openCalendar')}
         />
       </EraListFilterBar>
-      <p className="mb-2 text-[12px] text-[#7F8C8D]">
+      <p className="mb-2 text-xs text-[#7F8C8D]">
         <Link href="/night-audit/reports" className="text-[#2980B9] hover:underline">
           {t('backToReportsHub')}
         </Link>

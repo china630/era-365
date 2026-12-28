@@ -3405,7 +3405,7 @@ export function ReservationCardEditor({
           </div>
         }
       >
-        <div className="space-y-3 text-[13px] text-[#34495E]">
+        <div className="space-y-3 text-[0.8125rem] text-[#34495E]">
           <p className="m-0">
             {t('changeRoomPayerBody', {
               date: bakuDateDisplay(todayBakuYmd()),
@@ -3449,7 +3449,7 @@ export function ReservationCardEditor({
           />
           {groupMaster ? null : (
             <ReservationNoteLine
-              className="my-1 rounded-md border border-[#D5DADF] bg-white px-2.5 py-1 text-[12px] leading-5 text-[#34495E]"
+              className="my-1 rounded-md border border-[#D5DADF] bg-white px-2.5 py-1 text-xs leading-5 text-[#34495E]"
               notes={Object.entries(notes).map(([noteType, text]) => ({ noteType, text }))}
             />
           )}
@@ -3485,7 +3485,7 @@ export function ReservationCardEditor({
           />
         }
       >
-        <div className="space-y-2 text-[13px] text-[#34495E]">
+        <div className="space-y-2 text-[0.8125rem] text-[#34495E]">
           <p className="m-0">
             {pendingStayAction === 'earlyCheckIn'
               ? t('stayActionEarlyIn', {
@@ -3543,17 +3543,17 @@ export function ReservationCardEditor({
           }}
         />
       ) : groupMaster ? (
-        <p className={`py-8 text-center text-[13px] ${TEXT_MUTED_CLASS}`}>{tc('loading')}</p>
+        <p className={`py-8 text-center text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc('loading')}</p>
       ) : (
       <>
       {namesIncomplete ? (
-        <div className="mb-3 shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-950">
+        <div className="mb-3 shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
           {tb('namesIncomplete')}
         </div>
       ) : null}
 
       {loading && !isCreate ? (
-        <p className="py-8 text-center text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+        <p className="py-8 text-center text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
       ) : (
         <>
           <ReservationCardHeaderSnapshot
@@ -3892,7 +3892,7 @@ export function ReservationCardEditor({
                     onChanged={() => void load()}
                   />
                 ) : (
-                  <p className="text-[13px] text-[#7F8C8D]">{tb('folioTabHint')}</p>
+                  <p className="text-[0.8125rem] text-[#7F8C8D]">{tb('folioTabHint')}</p>
                 ))}
 
               {tab === 'notes' && <ReservationCardNotesTab notes={notes} onNotes={setNotes} />}
@@ -3977,7 +3977,7 @@ export function ReservationCardEditor({
           />
         }
       >
-        <p className="m-0 text-[13px] text-[#34495E]">
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">
           {clinicAdmitIdx != null && pax[clinicAdmitIdx]?.clinicAdmittedAt
             ? t('clinicRevokeHint')
             : t('clinicAdmitHint')}
@@ -4366,7 +4366,7 @@ export function ReservationCardEditor({
         }
       >
         <div className="space-y-3">
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{t('restoreHint')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('restoreHint')}</p>
           <CatalogField
             kind="ENTITY_REF"
             label={t('roomType')}
@@ -4431,7 +4431,7 @@ export function ReservationCardEditor({
         onClose={() => setNotesAlertOpen(false)}
         maxWidthClass="max-w-md"
       >
-        <div className="space-y-2 text-[13px] text-[#34495E]" data-testid="notes-alert-popup">
+        <div className="space-y-2 text-[0.8125rem] text-[#34495E]" data-testid="notes-alert-popup">
           {allergenCount > 0 ? (
             <p className="m-0 rounded bg-amber-50 px-2 py-1 text-amber-950">
               {t('notesAlertAllergens', { count: allergenCount })}

@@ -147,7 +147,7 @@ function IntangibleAssetsPageContent() {
       <PageHeader
         title={t("intangibleAssets.title")}
         subtitle={
-          <p className="m-0 text-[13px] leading-snug text-[#7F8C8D]">
+          <p className="m-0 text-[0.8125rem] leading-snug text-[#7F8C8D]">
             {t("intangibleAssets.subtitle")}
           </p>
         }

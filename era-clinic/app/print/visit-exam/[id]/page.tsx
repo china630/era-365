@@ -31,14 +31,14 @@ export default async function PrintVisitExamPage({ params, searchParams }: Props
       signatureLabel={printLabel(lang, "doctor")}
       signatureName={doc.signatureDoctor}
     >
-      <div className="mb-3 text-[11px]">
+      <div className="mb-3 text-[0.6875rem]">
         <strong>{printLabel(lang, "diagnosis")}:</strong>{" "}
         {doc.diagnoses.length > 0 ? doc.diagnoses.join("; ") : "—"}
       </div>
       {doc.rows.length === 0 ? (
-        <p className="text-[12px] italic">{printLabel(lang, "visitExamEmpty")}</p>
+        <p className="text-xs italic">{printLabel(lang, "visitExamEmpty")}</p>
       ) : (
-        <table className="w-full border-collapse text-[12px]">
+        <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="border-b border-black text-left">
               <th className="py-1 pr-2 font-semibold">{printLabel(lang, "parameter")}</th>

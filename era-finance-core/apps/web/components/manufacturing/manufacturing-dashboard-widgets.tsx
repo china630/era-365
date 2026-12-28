@@ -67,7 +67,7 @@ export function ManufacturingDashboardWidgets() {
 
   if (!ready || !token) return null;
   if (err) return <p className="text-sm text-red-600">{err}</p>;
-  if (!data) return <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>;
+  if (!data) return <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>;
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -77,7 +77,7 @@ export function ManufacturingDashboardWidgets() {
         </h2>
         <p className="mt-3 text-3xl font-bold text-[#2980B9]">{data.activeRuns.count}</p>
         {data.activeRuns.comingSoon ? (
-          <p className="mt-2 mb-0 text-[13px] text-[#7F8C8D]">
+          <p className="mt-2 mb-0 text-[0.8125rem] text-[#7F8C8D]">
             {t("manufacturing.activeRunsComingSoon")}
           </p>
         ) : (
@@ -100,7 +100,7 @@ export function ManufacturingDashboardWidgets() {
           </Link>
         </div>
         {data.recentReleases.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("manufacturing.noReleases")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("manufacturing.noReleases")}</p>
         ) : (
           <table className={`${DATA_TABLE_CLASS} min-w-full`}>
             <thead>
@@ -133,13 +133,13 @@ export function ManufacturingDashboardWidgets() {
           </Link>
         </div>
         {data.inventoryAlerts.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("manufacturing.noAlerts")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("manufacturing.noAlerts")}</p>
         ) : (
           <ul className="m-0 list-none space-y-2 p-0">
             {data.inventoryAlerts.map((a) => (
               <li
                 key={`${a.productId}-${a.recipeName}`}
-                className="rounded-lg border border-[#D5DADF] px-3 py-2 text-[13px]"
+                className="rounded-lg border border-[#D5DADF] px-3 py-2 text-[0.8125rem]"
               >
                 <div className="font-medium text-[#34495E]">{a.productName}</div>
                 <div className="text-[#7F8C8D]">

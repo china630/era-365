@@ -485,11 +485,11 @@ export default function IntegrationAdminPage() {
   ]);
 
   if (!can(PERMISSIONS.INTEGRATION_ADMIN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   if (view === 'events' && !settings) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>;
   }
 
   const toggle = (path: string, value: boolean) => {
@@ -525,20 +525,20 @@ export default function IntegrationAdminPage() {
         }
       />
       {view === 'events' && settings?.platformSubscription != null && (
-        <section className={`${CARD_CONTAINER_CLASS} mb-6 border border-dashed border-[#CBD2D9] bg-[#F4F6F8] p-4 text-[13px] text-[#34495E]`}>
+        <section className={`${CARD_CONTAINER_CLASS} mb-6 border border-dashed border-[#CBD2D9] bg-[#F4F6F8] p-4 text-[0.8125rem] text-[#34495E]`}>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {t('platformSubscription')}
             </p>
-            <span className="rounded bg-[#E8ECF0] px-2 py-0.5 text-[11px] font-medium text-[#5D6D7E]">
+            <span className="rounded bg-[#E8ECF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#5D6D7E]">
               {t('platformSubscriptionReadonlyBadge')}
             </span>
           </div>
-          <p className="mb-3 text-[12px] leading-relaxed text-[#7F8C8D]">
+          <p className="mb-3 text-xs leading-relaxed text-[#7F8C8D]">
             {t('platformSubscriptionHint')}
           </p>
           <pre
-            className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-[#E5E8EB] bg-white/70 p-3 text-[11px] text-[#5D6D7E]"
+            className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-[#E5E8EB] bg-white/70 p-3 text-[0.6875rem] text-[#5D6D7E]"
             aria-label={t('platformSubscription')}
           >
             {JSON.stringify(settings.platformSubscription, null, 2)}
@@ -547,7 +547,7 @@ export default function IntegrationAdminPage() {
       )}
 
       {view === 'events' && settings ? (
-      <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[13px] text-[#34495E]`}>
+      <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[0.8125rem] text-[#34495E]`}>
         <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">{t('mrzTitle')}</p>
         <label className="flex items-center gap-2">
           <input
@@ -558,15 +558,15 @@ export default function IntegrationAdminPage() {
           />
           {t('mrzEnabled')}
         </label>
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('mrzHint')}</p>
         {mrzModuleOn === false ? (
-          <p className="m-0 text-[13px] text-amber-900">{t('mrzModuleOff')}</p>
+          <p className="m-0 text-[0.8125rem] text-amber-900">{t('mrzModuleOff')}</p>
         ) : null}
       </section>
       ) : null}
 
       {view === 'events' && settings ? (
-      <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[13px] text-[#34495E]`}>
+      <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[0.8125rem] text-[#34495E]`}>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -576,7 +576,7 @@ export default function IntegrationAdminPage() {
           />
           {t('globalEnabled')}
         </label>
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('webhookHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('webhookHint')}</p>
         <p className="text-xs font-semibold uppercase text-[#7F8C8D]">{t('realtimeFolio')}</p>
         {(Object.keys(REALTIME_EVENT_KEYS) as (keyof typeof REALTIME_EVENT_KEYS)[]).map((key) => (
           <label key={key} className="flex items-center gap-2">

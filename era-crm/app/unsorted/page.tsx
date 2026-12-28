@@ -171,11 +171,11 @@ export default function UnsortedPage() {
 
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
         {loading ? (
-          <p className="p-4 text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="p-4 text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-[15px] font-medium text-[#34495E]">{t("emptyTitle")}</p>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("emptyHint")}</p>
+            <p className="text-[0.9375rem] font-medium text-[#34495E]">{t("emptyTitle")}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("emptyHint")}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Link href="/admin/integrations" className={PRIMARY_BUTTON_CLASS}>
                 {t("ctaIntegrations")}
@@ -205,16 +205,16 @@ export default function UnsortedPage() {
                     >
                       {lead.title}
                     </Link>
-                    <div className="text-[11px] text-[#7F8C8D]">
+                    <div className="text-[0.6875rem] text-[#7F8C8D]">
                       {lead.contactPhone || lead.contactRef}
                       {lead.sourceRef ? ` · ${lead.sourceRef}` : ""}
                     </div>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    <span className="rounded bg-[#EBF5FB] px-1.5 py-0.5 text-[10px] uppercase text-[#2980B9]">
+                    <span className="rounded bg-[#EBF5FB] px-1.5 py-0.5 text-[0.625rem] uppercase text-[#2980B9]">
                       {lead.channel}
                     </span>
-                    <div className="mt-1 text-[10px] text-[#7F8C8D]">{lead.stage}</div>
+                    <div className="mt-1 text-[0.625rem] text-[#7F8C8D]">{lead.stage}</div>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{bakuDateTimeDisplay(lead.createdAt)}</td>
                   <td className={DATA_TABLE_TD_CLASS}>

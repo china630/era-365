@@ -226,7 +226,7 @@ export default function ChildMatrixPage() {
         }
       />
       <p className="mb-3 text-xs text-[#7F8C8D]">{t('productNote')}</p>
-      <p className="mb-4 text-[13px] text-[#34495E]">
+      <p className="mb-4 text-[0.8125rem] text-[#34495E]">
         {t('umbrellaLinks')}{' '}
         <Link className="text-[#2980B9] hover:underline" href="/settings/bar-calendar">
           {t('barLink')}
@@ -243,7 +243,7 @@ export default function ChildMatrixPage() {
 
       {childAbsoluteOn != null && (
         <p
-          className={`mb-3 rounded border px-3 py-2 text-[13px] ${
+          className={`mb-3 rounded border px-3 py-2 text-[0.8125rem] ${
             childAbsoluteOn
               ? 'border-[#A9DFBF] bg-[#E8F8F5] text-[#1E8449]'
               : 'border-[#F5CBA7] bg-[#FEF5E7] text-[#9A7B4F]'
@@ -297,7 +297,7 @@ export default function ChildMatrixPage() {
                     <td className={DATA_TABLE_TD_CLASS}>{row.freeCount ?? 0}</td>
                     <td className={DATA_TABLE_TD_CLASS}>
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                        className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-medium ${
                           active
                             ? 'bg-[#E8F8F5] text-[#1E8449]'
                             : 'bg-[#F5F6F7] text-[#7F8C8D]'
@@ -414,7 +414,7 @@ export default function ChildMatrixPage() {
               childAbsoluteOn === false ? t('absoluteOff') : t('amountOverrideHint')
             }
           />
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}

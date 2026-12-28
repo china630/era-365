@@ -137,20 +137,20 @@ export default function SuperAdminBillingAddonsPage() {
   function classBadge(cls: CommercialClass) {
     if (cls === "premium") {
       return (
-        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-violet-700">
           {t("classPremium")}
         </span>
       );
     }
     if (cls === "free") {
       return (
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-700">
           {t("classFree")}
         </span>
       );
     }
     return (
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-600">
         {t("classStandard")}
       </span>
     );
@@ -258,20 +258,20 @@ export default function SuperAdminBillingAddonsPage() {
         closeLabel={tCommon("close")}
       >
         <form onSubmit={(e) => void saveModule(e)} className="grid gap-3">
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldName")}
             <input
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               required
               autoFocus
             />
           </label>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldClass")}
             <select
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={form.commercialClass}
               onChange={(e) => {
                 const commercialClass = e.target.value as CommercialClass;
@@ -289,14 +289,14 @@ export default function SuperAdminBillingAddonsPage() {
             </select>
           </label>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldPrice")}
               <input
                 type="number"
                 min={0}
                 step="0.01"
                 disabled={form.commercialClass === "free"}
-                className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px] disabled:bg-[#F8F9FA]"
+                className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem] disabled:bg-[#F8F9FA]"
                 value={form.pricePerMonth}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, pricePerMonth: e.target.value }))
@@ -304,13 +304,13 @@ export default function SuperAdminBillingAddonsPage() {
                 required
               />
             </label>
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("fieldSort")}
               <input
                 type="number"
                 min={0}
                 step="1"
-                className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={form.sortOrder}
                 onChange={(e) => setForm((p) => ({ ...p, sortOrder: e.target.value }))}
               />

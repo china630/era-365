@@ -184,8 +184,8 @@ export default function MgmtLaborDeltaPage() {
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-[12px] text-[#34495E]">
-          <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+        <label className="text-xs text-[#34495E]">
+          <span className="mb-0.5 block text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
             {t("hrMgmtDelta.period")}
           </span>
           <input

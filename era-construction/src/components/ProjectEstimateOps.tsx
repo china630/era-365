@@ -244,8 +244,8 @@ export function ProjectEstimateOps({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-[16px] font-semibold text-[#2C3E50]">{t("title")}</h2>
-        <p className="text-[12px] text-[#5D6D7E]">{t("subtitle")}</p>
+        <h2 className="text-base font-semibold text-[#2C3E50]">{t("title")}</h2>
+        <p className="text-xs text-[#5D6D7E]">{t("subtitle")}</p>
       </div>
 
       <div className={FORM_STACK_CLASS}>
@@ -282,7 +282,7 @@ export function ProjectEstimateOps({
         />
         <button
           type="button"
-          className="rounded border px-3 py-1.5 text-[12px]"
+          className="rounded border px-3 py-1.5 text-xs"
           disabled={busy}
           onClick={() =>
             run(t("financeContractSaved"), async () => {
@@ -305,11 +305,11 @@ export function ProjectEstimateOps({
       </div>
 
       {mode === "FLAT_BOQ" ? (
-        <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-[12px] text-[#5D6D7E]">
+        <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-xs text-[#5D6D7E]">
           {t("flatHint")}
         </p>
       ) : hierarchyBlocked ? (
-        <p className="rounded border border-[#F5B7B1] bg-[#FDEDEC] p-3 text-[12px] text-[#922B21]">
+        <p className="rounded border border-[#F5B7B1] bg-[#FDEDEC] p-3 text-xs text-[#922B21]">
           {t("skuOff")}
         </p>
       ) : (
@@ -354,7 +354,7 @@ export function ProjectEstimateOps({
               <>
                 <button
                   type="button"
-                  className="rounded border px-3 py-1.5 text-[12px]"
+                  className="rounded border px-3 py-1.5 text-xs"
                   disabled={busy || selected.status !== "DRAFT"}
                   onClick={() =>
                     run(t("statusChanged"), async () => {
@@ -374,7 +374,7 @@ export function ProjectEstimateOps({
                 </button>
                 <button
                   type="button"
-                  className="rounded border px-3 py-1.5 text-[12px]"
+                  className="rounded border px-3 py-1.5 text-xs"
                   disabled={busy || selected.status !== "INTERNAL_REVIEW"}
                   onClick={() =>
                     run(t("statusChanged"), async () => {
@@ -394,7 +394,7 @@ export function ProjectEstimateOps({
                 </button>
                 <button
                   type="button"
-                  className="rounded border border-green-700 px-3 py-1.5 text-[12px] text-green-800"
+                  className="rounded border border-green-700 px-3 py-1.5 text-xs text-green-800"
                   disabled={busy || selected.status !== "EXTERNAL_REVIEW"}
                   onClick={() =>
                     void (async () => {
@@ -439,7 +439,7 @@ export function ProjectEstimateOps({
             ) : null}
           </div>
           {selected ? (
-            <p className="text-[11px] text-[#5D6D7E]">{nextStepHint(selected.status)}</p>
+            <p className="text-[0.6875rem] text-[#5D6D7E]">{nextStepHint(selected.status)}</p>
           ) : null}
 
           {packages.length > 0 ? (
@@ -454,19 +454,19 @@ export function ProjectEstimateOps({
               }))}
             />
           ) : (
-            <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-[12px] text-[#5D6D7E]">
+            <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-xs text-[#5D6D7E]">
               {t("noPacks")}
             </p>
           )}
 
           {selected ? (
             <div className="space-y-4 rounded border border-[#D5D8DC] p-3">
-              <p className="text-[12px]">
+              <p className="text-xs">
                 <strong>v{selected.version}</strong> · {statusLabel(selected.status)} ·{" "}
                 {selected.title}
               </p>
 
-              <ul className="space-y-1 text-[12px]">
+              <ul className="space-y-1 text-xs">
                 {selected.documents.map((d) => (
                   <li key={d.id} className="border-b border-[#EEEEEE] py-1">
                     <span className="font-medium">{d.kind}</span> {d.cipher} — {d.title}
@@ -487,7 +487,7 @@ export function ProjectEstimateOps({
               </ul>
 
               <div className={FORM_STACK_CLASS}>
-                <h3 className="text-[13px] font-medium">{t("addDoc")}</h3>
+                <h3 className="text-[0.8125rem] font-medium">{t("addDoc")}</h3>
                 <CatalogField
                   kind="CLOSED_SMALL"
                   label={t("docKind")}
@@ -548,9 +548,9 @@ export function ProjectEstimateOps({
               </div>
 
               <div className={FORM_STACK_CLASS}>
-                <h3 className="text-[13px] font-medium">{t("addLines")}</h3>
+                <h3 className="text-[0.8125rem] font-medium">{t("addLines")}</h3>
                 {leafOptions.length === 0 ? (
-                  <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-[12px] text-[#5D6D7E]">
+                  <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-xs text-[#5D6D7E]">
                     {t("noLeafDocs")}
                   </p>
                 ) : (
@@ -639,7 +639,7 @@ export function ProjectEstimateOps({
                     />
                     <button
                       type="button"
-                      className="rounded border px-3 py-1.5 text-[12px]"
+                      className="rounded border px-3 py-1.5 text-xs"
                       disabled={busy || !lineDocId || !csvText.trim()}
                       onClick={() =>
                         run(t("csvImported"), async () => {
@@ -662,9 +662,9 @@ export function ProjectEstimateOps({
                 )}
                 {rateSkuOn ? (
                   <div className={FORM_STACK_CLASS}>
-                    <h3 className="text-[13px] font-medium">{t("applyRate")}</h3>
+                    <h3 className="text-[0.8125rem] font-medium">{t("applyRate")}</h3>
                     {rateOptions.length === 0 ? (
-                      <p className="text-[12px] text-[#5D6D7E]">
+                      <p className="text-xs text-[#5D6D7E]">
                         {t("rateBasesEmpty")}{" "}
                         <a className="underline" href="/admin/rate-bases">
                           /admin/rate-bases
@@ -710,7 +710,7 @@ export function ProjectEstimateOps({
                     )}
                   </div>
                 ) : (
-                  <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-[12px] text-[#5D6D7E]">
+                  <p className="rounded border border-[#D5D8DC] bg-[#F8F9F9] p-3 text-xs text-[#5D6D7E]">
                     {t("rateSkuOff")}
                   </p>
                 )}
@@ -722,17 +722,17 @@ export function ProjectEstimateOps({
 
       {planFact ? (
         <div className="rounded border border-[#D6EAF8] p-3">
-          <h3 className="text-[13px] font-medium text-[#1A5276]">{t("planFact")}</h3>
+          <h3 className="text-[0.8125rem] font-medium text-[#1A5276]">{t("planFact")}</h3>
           {planFact.approvedVersion == null ? (
-            <p className="mt-1 text-[12px] text-[#5D6D7E]">{t("planFactNoApproved")}</p>
+            <p className="mt-1 text-xs text-[#5D6D7E]">{t("planFactNoApproved")}</p>
           ) : (
             <>
-              <p className="text-[11px] text-[#5D6D7E]">
+              <p className="text-[0.6875rem] text-[#5D6D7E]">
                 {t("approvedVersion")}: {planFact.approvedVersion} · {t("planned")}:{" "}
                 {planFact.totals.plannedAmountNet.toFixed(2)} · {t("actual")}:{" "}
                 {planFact.totals.actualAmountNet.toFixed(2)}
               </p>
-              <ul className="mt-2 space-y-1 text-[11px]">
+              <ul className="mt-2 space-y-1 text-[0.6875rem]">
                 {planFact.lines.slice(0, 40).map((l) => (
                   <li key={l.itemCode}>
                     {l.itemCode}: plan {l.plannedAmountNet.toFixed(2)} / fact{" "}
@@ -743,13 +743,13 @@ export function ProjectEstimateOps({
             </>
           )}
           {!financeContractId.trim() ? (
-            <p className="mt-2 text-[11px] text-[#922B21]">{t("sovNeedsContractHint")}</p>
+            <p className="mt-2 text-[0.6875rem] text-[#922B21]">{t("sovNeedsContractHint")}</p>
           ) : null}
         </div>
       ) : null}
 
       {message ? (
-        <p className="text-[12px] text-[#1A5276]" role="status">
+        <p className="text-xs text-[#1A5276]" role="status">
           {message}
         </p>
       ) : null}

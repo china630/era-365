@@ -55,13 +55,13 @@ export default function FleetPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : alerts.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
         ) : (
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {alerts.map((a, i) => (
               <li key={`${a.vehicleId}-${a.type}-${i}`} className="rounded border p-3">
                 <strong>{a.plate}</strong> — {a.type}{" "}

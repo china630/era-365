@@ -43,7 +43,7 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
     <div className="relative" ref={rootRef}>
       <button
         type="button"
-        className="inline-flex items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-2 py-1.5 text-[12px] font-semibold text-[#34495E]"
+        className="inline-flex items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-2 py-1.5 text-xs font-semibold text-[#34495E]"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={listId}
@@ -74,7 +74,7 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
                 <Link
                   href={href}
                   hrefLang={loc}
-                  className={`block rounded-lg px-2.5 py-1.5 text-[12px] font-semibold no-underline ${
+                  className={`block rounded-lg px-2.5 py-1.5 text-xs font-semibold no-underline ${
                     active ? "bg-[#EBF5FB] text-[#2471A3]" : "text-[#34495E] hover:bg-[#EBEDF0]"
                   }`}
                   onClick={(e) => {

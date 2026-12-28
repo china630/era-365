@@ -330,7 +330,7 @@ export function EregDesk() {
   return (
     <div className="mb-4 space-y-3">
       <HotelModuleUpgradeBanner moduleKey="hotel_migration_pro" moduleLabelKey="migrationModule" />
-      <div className="rounded border border-[#ECF0F1] p-3 text-[13px]">
+      <div className="rounded border border-[#ECF0F1] p-3 text-[0.8125rem]">
         <p className="m-0 font-medium">{t('ereg.sessionTitle')}</p>
         <p className="m-0 text-[#7F8C8D]">
           {session?.signedIn ? t('ereg.sessionOn') : session?.twoFactorPending ? t('ereg.sessionCode') : t('ereg.sessionOff')}
@@ -420,7 +420,7 @@ export function EregDesk() {
         </FieldSelect>
         <button type="button" className="self-end rounded border px-2 py-1 text-xs" onClick={() => void load()}>{tc('search')}</button>
       </div>
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[0.8125rem]">
         <thead>
           <tr className="border-b text-left text-[#7F8C8D]">
             <th className="py-2 pr-2" />
@@ -493,7 +493,7 @@ export function EregDesk() {
       </div>
       {draft && draftId ? (
         <ModalShell title={t('ereg.formTitle')} subtitle={t('ereg.formSubtitle')} onClose={() => { setDraft(null); setDraftId(null); }} closeLabel={tc('close')}>
-          <div className="grid gap-2 text-[13px] md:grid-cols-2">
+          <div className="grid gap-2 text-[0.8125rem] md:grid-cols-2">
             <Field label={t('ereg.surname')} preset="longText" value={draft.surname} onChange={(e) => patch('surname', e.target.value)} />
             <Field label={t('ereg.givenName')} preset="longText" value={draft.givenName} onChange={(e) => patch('givenName', e.target.value)} />
             <Field label={t('ereg.documentNumber')} preset="code" value={draft.documentNumber} onChange={(e) => patch('documentNumber', e.target.value)} />
@@ -573,7 +573,7 @@ export function EregDesk() {
       ) : null}
       {confirm ? (
         <ModalShell title={t('ereg.confirmTitle')} onClose={() => setConfirm(null)} closeLabel={tc('close')}>
-          <p className="m-0 text-[13px]">
+          <p className="m-0 text-[0.8125rem]">
             {confirm.kind === 'send' ? t('ereg.confirmSend') : confirm.kind === 'batch' ? t('ereg.confirmBatch') : confirm.kind === 'terminate' ? t('ereg.confirmTerminate') : confirm.kind === 'cancel' ? t('ereg.confirmCancel') : t('ereg.confirmEdit')}
           </p>
           <div className="mt-3 flex gap-2">
@@ -584,8 +584,8 @@ export function EregDesk() {
       ) : null}
       {history ? (
         <ModalShell title={t('ereg.history')} onClose={() => setHistory(null)} closeLabel={tc('close')}>
-          {history.lines.length === 0 ? <p className="m-0 text-[13px] text-[#7F8C8D]">{t('ereg.historyEmpty')}</p> : (
-            <ul className="m-0 list-none space-y-1 p-0 text-[13px]">
+          {history.lines.length === 0 ? <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('ereg.historyEmpty')}</p> : (
+            <ul className="m-0 list-none space-y-1 p-0 text-[0.8125rem]">
               {history.lines.map((line) => (
                 <li key={line.id}>
                   {(line.fromStatus ? t(`ereg.status.${line.fromStatus}`) : '—')} → {t(`ereg.status.${line.toStatus}`)} · {bakuDateDisplay(line.seenAt)}

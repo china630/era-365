@@ -85,7 +85,7 @@ export default function LisPatientBoardPage() {
     return (
       <div className={LIST_PAGE_SHELL_CLASS}>
         <PageHeader title={t("title")} />
-        <p className={`px-3 py-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("accessDenied")}</p>
+        <p className={`px-3 py-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("accessDenied")}</p>
       </div>
     );
   }
@@ -157,14 +157,14 @@ export default function LisPatientBoardPage() {
                       >
                         <td className={DATA_TABLE_TD_CLASS}>
                           <div className="font-medium">{row.fullName}</div>
-                          <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{row.refCode}</div>
+                          <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{row.refCode}</div>
                           {row.panelsSummary.length > 0 ? (
-                            <div className={`mt-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                            <div className={`mt-0.5 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                               {row.panelsSummary.join(", ")}
                             </div>
                           ) : null}
                           {row.lastReceivedAt ? (
-                            <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                            <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                               {bakuDateDisplay(new Date(row.lastReceivedAt))}
                             </div>
                           ) : null}

@@ -26,10 +26,10 @@ function FieldRow({
 }) {
   return (
     <div className="grid grid-cols-[92px_1fr] gap-2 border-b border-black/80 py-1.5">
-      <div className="text-[11px] leading-tight">{label}</div>
-      <div className="text-[11px] leading-tight">
+      <div className="text-[0.6875rem] leading-tight">{label}</div>
+      <div className="text-[0.6875rem] leading-tight">
         <div className="min-h-[14px]">{value || " "}</div>
-        {hint ? <div className="text-[9px] text-black/70 leading-tight">{hint}</div> : null}
+        {hint ? <div className="text-[0.5625rem] text-black/70 leading-tight">{hint}</div> : null}
       </div>
     </div>
   );
@@ -51,24 +51,24 @@ function KO1Half({
   return (
     <div className="border border-black/90 p-3">
       <div className="text-center">
-        <div className="text-[11px] leading-tight">
+        <div className="text-[0.6875rem] leading-tight">
           {order.organizationName}
           {order.organizationTaxId
             ? `, ${t("print.ko1.orgVoenLabel", { lng: lang })}: ${order.organizationTaxId}`
             : ""}
         </div>
-        <div className="mt-2 text-[13px] font-semibold tracking-wide">
+        <div className="mt-2 text-[0.8125rem] font-semibold tracking-wide">
           {title}{" "}
           <span className="font-normal">
             № <span className="font-semibold">{order.orderNumber}</span>
           </span>
         </div>
         {showReceiptLabel ? (
-          <div className="mt-1 text-[11px] leading-tight">
+          <div className="mt-1 text-[0.6875rem] leading-tight">
             {t("print.ko1.receiptTitle", { lng: lang })}
           </div>
         ) : null}
-        <div className="mt-2 flex items-center justify-between text-[11px]">
+        <div className="mt-2 flex items-center justify-between text-[0.6875rem]">
           <div>
             {t("print.ko1.series", { lng: lang })}{" "}
             <span className="inline-block w-10 border-b border-black/80 align-middle" />{" "}
@@ -101,17 +101,17 @@ function KO1Half({
           value={`${order.amount}`}
           hint={t("print.ko1.amountHint", { lng: lang })}
         />
-        <div className="mt-2 border-b border-black/80 pb-2 text-[11px] leading-tight">
+        <div className="mt-2 border-b border-black/80 pb-2 text-[0.6875rem] leading-tight">
           <div className="font-medium">
             {t("print.ko1.amountWordsLabel", { lng: lang })}
           </div>
           <div className="mt-1 min-h-[16px]">{amountText}</div>
         </div>
-        <div className="mt-2 text-[11px] leading-tight">
+        <div className="mt-2 text-[0.6875rem] leading-tight">
           {t("print.ko1.depositedLine", { lng: lang })}
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 text-[11px]">
+        <div className="mt-4 grid grid-cols-3 gap-2 text-[0.6875rem]">
           <div>
             {t("print.ko1.stamp", { lng: lang })} <span className="inline-block w-10" />
           </div>
@@ -150,7 +150,7 @@ export function KO1PrintForm({
   return (
     <div className="bg-white text-black">
       <div className="mx-auto w-[210mm] min-h-[297mm] p-[10mm] print:p-0">
-        <div className="flex justify-end text-[11px]">
+        <div className="flex justify-end text-[0.6875rem]">
           <span>{t("print.ko1.formNo", { lng: lang })}</span>
         </div>
 
@@ -169,7 +169,7 @@ export function KO1PrintForm({
           />
         </div>
 
-        <div className="mt-2 text-right text-[10px]">
+        <div className="mt-2 text-right text-[0.625rem]">
           <span>{t("print.ko1.reverseSide", { lng: lang })}</span>
         </div>
       </div>

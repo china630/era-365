@@ -197,7 +197,7 @@ export default function TripDetailPage() {
 
   if (loading) {
     return (
-      <p className={`${CARD_CONTAINER_CLASS} p-6 text-[13px] text-[#7F8C8D]`}>
+      <p className={`${CARD_CONTAINER_CLASS} p-6 text-[0.8125rem] text-[#7F8C8D]`}>
         {tc("loading")}
       </p>
     );
@@ -206,7 +206,7 @@ export default function TripDetailPage() {
   if (!trip) {
     return (
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-3`}>
-        <p className="text-[13px]">{message || t("notFound")}</p>
+        <p className="text-[0.8125rem]">{message || t("notFound")}</p>
         <Link href="/trips" className={PRIMARY_BUTTON_CLASS}>
           {t("backToTrips")}
         </Link>
@@ -228,9 +228,9 @@ export default function TripDetailPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-6`}>
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
 
-        <section className="space-y-2 text-[13px]">
+        <section className="space-y-2 text-[0.8125rem]">
           <h2 className="font-semibold">{t("overview")}</h2>
           <p>
             {t("vehicle")}: <strong>{trip.vehicle.plate}</strong>
@@ -253,7 +253,7 @@ export default function TripDetailPage() {
             {STATUS_STEPS.map((s, i) => (
               <li
                 key={s}
-                className={`rounded px-2 py-0.5 text-[12px] ${
+                className={`rounded px-2 py-0.5 text-xs ${
                   i <= stepIndex ? "bg-[#2980B9] text-white" : "bg-[#ECF0F1] text-[#7F8C8D]"
                 }`}
               >
@@ -263,7 +263,7 @@ export default function TripDetailPage() {
           </ol>
         </section>
 
-        <section className="space-y-2 text-[13px] border-t pt-4">
+        <section className="space-y-2 text-[0.8125rem] border-t pt-4">
           <h2 className="font-semibold">{t("waybill")}</h2>
           {trip.waybillNumber ? (
             <p>
@@ -273,7 +273,7 @@ export default function TripDetailPage() {
                 : ""}
             </p>
           ) : (
-            <p className="text-[12px] text-[#7F8C8D]">{t("notIssued")}</p>
+            <p className="text-xs text-[#7F8C8D]">{t("notIssued")}</p>
           )}
           {!trip.waybillNumber && (
             <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void issueWaybill()}>
@@ -282,10 +282,10 @@ export default function TripDetailPage() {
           )}
         </section>
 
-        <section className="space-y-2 text-[13px]">
+        <section className="space-y-2 text-[0.8125rem]">
           <h2 className="font-semibold">{t("statusActions")}</h2>
           {trip.status === "PLANNED" && slaEta ? (
-            <p className="text-[12px] text-[#2980B9]">
+            <p className="text-xs text-[#2980B9]">
               {t("slaEta")}: {slaEta} ({t("businessDays")}: 3)
             </p>
           ) : null}
@@ -320,7 +320,7 @@ export default function TripDetailPage() {
           </div>
         </section>
 
-        <section className="space-y-2 text-[13px] border-t pt-4">
+        <section className="space-y-2 text-[0.8125rem] border-t pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">{t("pod")}</h2>
             <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setPodModalOpen(true)}>
@@ -328,14 +328,14 @@ export default function TripDetailPage() {
             </button>
           </div>
           {trip.podCapturedAt && (
-            <p className="text-[12px] text-[#7F8C8D]">
+            <p className="text-xs text-[#7F8C8D]">
               {t("captured")}: {bakuDateTimeDisplay(trip.podCapturedAt)}
               {trip.podRecipient ? ` · ${trip.podRecipient}` : ""}
             </p>
           )}
         </section>
 
-        <section className="space-y-2 text-[13px] border-t pt-4">
+        <section className="space-y-2 text-[0.8125rem] border-t pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">{t("fuelReport")}</h2>
             <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setFuelModalOpen(true)}>
@@ -343,7 +343,7 @@ export default function TripDetailPage() {
             </button>
           </div>
           {trip.fuelLiters != null && (
-            <p className="text-[12px] text-[#7F8C8D]">
+            <p className="text-xs text-[#7F8C8D]">
               {t("liters")}: {trip.fuelLiters} · {t("costAzn")}: {trip.fuelCost}
             </p>
           )}

@@ -577,7 +577,7 @@ export function ProductPageView({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-[#34495E]">{neighbor.name}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusClass(card.status)}`}
+                      className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${statusClass(card.status)}`}
                     >
                       {statusLabel(card.status, copy)}
                     </span>

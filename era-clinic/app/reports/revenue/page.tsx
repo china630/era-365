@@ -179,7 +179,7 @@ export default function RevenueReportPage() {
                       <td className={DATA_TABLE_TD_CLASS}>
                         <div>{displayLabel(row)}</div>
                         {row.name ? (
-                          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{row.revenueCode}</p>
+                          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{row.revenueCode}</p>
                         ) : null}
                       </td>
                       <td className={DATA_TABLE_TD_CLASS}>{row.quantity}</td>

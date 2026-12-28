@@ -178,7 +178,7 @@ function FixedAssetsPageContent() {
       <PageHeader
         title={t("fixedAssets.title")}
         subtitle={
-          <p className="m-0 text-[13px] leading-snug text-[#7F8C8D]">
+          <p className="m-0 text-[0.8125rem] leading-snug text-[#7F8C8D]">
             {t("fixedAssets.subtitleDepreciationPerAsset")}
           </p>
         }
@@ -229,7 +229,7 @@ function FixedAssetsPageContent() {
           <button
             type="button"
             onClick={() => void load()}
-            className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[13px] font-medium text-red-900 hover:bg-red-50"
+            className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[0.8125rem] font-medium text-red-900 hover:bg-red-50"
           >
             {t("common.retryCheck")}
           </button>

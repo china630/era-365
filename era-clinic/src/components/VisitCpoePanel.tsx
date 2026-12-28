@@ -116,7 +116,7 @@ export function VisitCpoePanel({ visitId }: Props) {
   return (
     <div className="space-y-3 border-t pt-3">
       <h3 className="text-sm font-semibold">{t("cpoeTitle")}</h3>
-      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("cpoeSubtitle")}</p>
+      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("cpoeSubtitle")}</p>
       <CatalogField
         kind="SEARCHABLE"
         label={t("cpoeTemplate")}
@@ -158,7 +158,7 @@ export function VisitCpoePanel({ visitId }: Props) {
         </button>
       </div>
       {entries.length > 0 ? (
-        <ul className="space-y-1 text-[12px]">
+        <ul className="space-y-1 text-xs">
           {entries.map((e) => (
             <li
               key={e.id}
@@ -181,7 +181,7 @@ export function VisitCpoePanel({ visitId }: Props) {
           ))}
         </ul>
       ) : (
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("cpoeEmptyHistory")}</p>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("cpoeEmptyHistory")}</p>
       )}
       <PrintLanguageDialog
         open={printOpen}

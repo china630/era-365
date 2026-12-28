@@ -213,12 +213,12 @@ export function WorkOrdersClient() {
         subtitle={t("subtitle")}
       />
       {message ? (
-        <p className="mb-3 text-[13px] text-[#2980B9]">{message}</p>
+        <p className="mb-3 text-[0.8125rem] text-[#2980B9]">{message}</p>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-          <h2 className="text-[14px] font-semibold">{t("vehicleCard")}</h2>
+          <h2 className="text-sm font-semibold">{t("vehicleCard")}</h2>
           <FieldRow cols={2}>
             <Field
               label={t("plate")}
@@ -248,7 +248,7 @@ export function WorkOrdersClient() {
             }}
           />
           {counterpartyId ? (
-            <p className="text-[12px] text-[#7F8C8D]">{t("counterparty")}: {counterpartyId}</p>
+            <p className="text-xs text-[#7F8C8D]">{t("counterparty")}: {counterpartyId}</p>
           ) : null}
           <button
             type="button"
@@ -270,8 +270,8 @@ export function WorkOrdersClient() {
         </div>
 
         <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-          <h2 className="text-[14px] font-semibold">{t("orders")}</h2>
-          <ul className="max-h-48 space-y-1 overflow-auto text-[13px]">
+          <h2 className="text-sm font-semibold">{t("orders")}</h2>
+          <ul className="max-h-48 space-y-1 overflow-auto text-[0.8125rem]">
             {orders.map((o) => (
               <li key={o.id}>
                 <button
@@ -290,24 +290,24 @@ export function WorkOrdersClient() {
 
           {selected ? (
             <>
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 {t("selected")}: <strong>{selected.code}</strong> ({selected.status})
               </p>
-              <h3 className="text-[13px] font-semibold">{t("laborLine")}</h3>
+              <h3 className="text-[0.8125rem] font-semibold">{t("laborLine")}</h3>
               <input
-                className="w-full rounded border px-2 py-1 text-[13px]"
+                className="w-full rounded border px-2 py-1 text-[0.8125rem]"
                 value={laborDesc}
                 onChange={(e) => setLaborDesc(e.target.value)}
               />
               <div className="flex gap-2">
                 <input
-                  className="w-20 rounded border px-2 py-1 text-[13px]"
+                  className="w-20 rounded border px-2 py-1 text-[0.8125rem]"
                   value={laborHours}
                   onChange={(e) => setLaborHours(e.target.value)}
                   placeholder="h"
                 />
                 <input
-                  className="flex-1 rounded border px-2 py-1 text-[13px]"
+                  className="flex-1 rounded border px-2 py-1 text-[0.8125rem]"
                   value={laborRate}
                   onChange={(e) => setLaborRate(e.target.value)}
                   placeholder="rate AZN"
@@ -321,26 +321,26 @@ export function WorkOrdersClient() {
                   {t("addLabor")}
                 </button>
               </div>
-              <h3 className="text-[13px] font-semibold">{t("partLine")}</h3>
+              <h3 className="text-[0.8125rem] font-semibold">{t("partLine")}</h3>
               <input
-                className="w-full rounded border px-2 py-1 text-[13px]"
+                className="w-full rounded border px-2 py-1 text-[0.8125rem]"
                 placeholder="SKU"
                 value={partSku}
                 onChange={(e) => setPartSku(e.target.value)}
               />
               <input
-                className="w-full rounded border px-2 py-1 text-[13px]"
+                className="w-full rounded border px-2 py-1 text-[0.8125rem]"
                 value={partDesc}
                 onChange={(e) => setPartDesc(e.target.value)}
               />
               <div className="flex gap-2">
                 <input
-                  className="w-20 rounded border px-2 py-1 text-[13px]"
+                  className="w-20 rounded border px-2 py-1 text-[0.8125rem]"
                   value={partQty}
                   onChange={(e) => setPartQty(e.target.value)}
                 />
                 <input
-                  className="flex-1 rounded border px-2 py-1 text-[13px]"
+                  className="flex-1 rounded border px-2 py-1 text-[0.8125rem]"
                   value={partPrice}
                   onChange={(e) => setPartPrice(e.target.value)}
                 />

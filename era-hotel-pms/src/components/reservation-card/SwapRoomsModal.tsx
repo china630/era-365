@@ -135,7 +135,7 @@ export function SwapRoomsModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#34495E]">{t('swapRoomsHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('swapRoomsHint')}</p>
         <CatalogField
           kind="SEARCHABLE"
           label={t('swapWithRoom')}
@@ -145,10 +145,10 @@ export function SwapRoomsModal({
           emptyLabel={tc('select')}
         />
         {loaded && options.length === 0 ? (
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{t('swapRoomsEmpty')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('swapRoomsEmpty')}</p>
         ) : null}
         {other?.room ? (
-          <p className="m-0 text-[13px] text-[#34495E]">
+          <p className="m-0 text-[0.8125rem] text-[#34495E]">
             {t('swapPreview', {
               from: selfRoomNumber,
               to: other.room.roomNumber,

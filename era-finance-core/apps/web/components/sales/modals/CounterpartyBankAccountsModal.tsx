@@ -159,19 +159,19 @@ export function CounterpartyBankAccountsModal({
     >
       <div className="space-y-4">
         <div>
-          <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#34495E]">
+          <h4 className="mb-2 flex items-center gap-2 text-[0.8125rem] font-semibold text-[#34495E]">
             <Landmark className="h-4 w-4 shrink-0" aria-hidden />
             {t("counterparties.bankAccounts_current")}
           </h4>
           {loadBusy ? (
-            <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
           ) : rows.length === 0 ? (
-            <p className="rounded-lg border border-[#D5DADF] bg-[#EBEDF0]/40 p-3 text-[13px] text-[#7F8C8D]">
+            <p className="rounded-lg border border-[#D5DADF] bg-[#EBEDF0]/40 p-3 text-[0.8125rem] text-[#7F8C8D]">
               {t("counterparties.bankAccounts_empty")}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-[#D5DADF] bg-white shadow-sm">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-[0.8125rem]">
                 <thead>
                   <tr className="border-b border-[#D5DADF] bg-[#F8FAFC]">
                     <th className="p-2 font-semibold text-[#34495E]">
@@ -190,7 +190,7 @@ export function CounterpartyBankAccountsModal({
                   {rows.map((r) => (
                     <tr key={r.id} className="border-t border-[#D5DADF] bg-white hover:bg-[#F1F5F9]">
                       <td className="p-2 align-middle">{r.bankName}</td>
-                      <td className="p-2 align-middle font-mono text-[12px]">{r.iban}</td>
+                      <td className="p-2 align-middle font-mono text-xs">{r.iban}</td>
                       <td className="p-2 align-middle text-right tabular-nums">{r.currency}</td>
                       <td className="p-2 align-middle text-right">
                         <Button

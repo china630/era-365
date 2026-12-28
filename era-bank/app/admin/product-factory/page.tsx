@@ -255,7 +255,7 @@ function ProductFactoryPageContent() {
           emptyLabel={tCommon("empty")}
         />
       )}
-      <p className="text-[12px] text-muted-foreground">{tCommon("engineNote")}</p>
+      <p className="text-xs text-muted-foreground">{tCommon("engineNote")}</p>
       {modalMode && (
         <ProductFactoryModal
           open

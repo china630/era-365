@@ -55,13 +55,13 @@ export function ChannelOverviewTab({
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t('healthTitle')}</h2>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('healthHint')}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('healthHint')}</p>
           </div>
           <button type="button" className={GHOST_BUTTON_CLASS} onClick={onOpenHealthDetails}>
             {t('healthDetails')}
           </button>
         </div>
-        <div className="flex flex-wrap gap-2 text-[12px]">
+        <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-lg border border-[#D5DADF] bg-[#F8FAFC] px-2.5 py-1 text-[#34495E]">
             <span className="text-[#7F8C8D]">{t('healthAdapter')}: </span>
             {health?.adapter ?? tc('dash')}
@@ -127,7 +127,7 @@ export function ChannelOverviewTab({
 
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <h2 className="mb-1 text-sm font-semibold text-[#34495E]">{t('otaSync')}</h2>
-        <p className="mb-3 text-[13px] text-[#7F8C8D]">{t('otaSyncHint')}</p>
+        <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t('otaSyncHint')}</p>
         <div className="mb-3 flex flex-wrap items-end gap-3">
           <DatePicker
             label={tc('from')}
@@ -175,7 +175,7 @@ export function ChannelOverviewTab({
 
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('overviewSummary')}</h2>
-        <div className="flex flex-wrap gap-3 text-[13px]">
+        <div className="flex flex-wrap gap-3 text-[0.8125rem]">
           <button type="button" className={GHOST_BUTTON_CLASS} onClick={() => onGoTab('channels')}>
             {t('overviewChannelsLink', { count: channelCount })}
           </button>

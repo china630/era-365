@@ -99,7 +99,7 @@ export function CashJournalPanel({
   }, [lines]);
 
   if (lines.length === 0) {
-    return <p className="m-0 text-[13px] text-[#7F8C8D]">{t('journalEmpty')}</p>;
+    return <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('journalEmpty')}</p>;
   }
 
   return (

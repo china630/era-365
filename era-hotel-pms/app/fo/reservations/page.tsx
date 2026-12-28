@@ -404,7 +404,7 @@ export default function ReservationsListPage() {
             <div className="mb-1 h-8 shrink-0 overflow-hidden">
               {selectedNotes.length > 0 ? (
                 <ReservationNoteLine
-                  className="m-0 h-8 overflow-hidden rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-2.5 py-1.5 text-[12px] leading-5 text-[#34495E]"
+                  className="m-0 h-8 overflow-hidden rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-2.5 py-1.5 text-xs leading-5 text-[#34495E]"
                   notes={selectedNotes}
                 />
               ) : (
@@ -440,7 +440,7 @@ export default function ReservationsListPage() {
                           href={groupReservationsHref(r.group)}
                           title={openLabel}
                           aria-label={openLabel}
-                          className="inline-flex max-w-[9rem] items-center truncate rounded border border-[#D5DADF] bg-[#F4F6F7] px-1.5 py-0 text-[10px] font-medium leading-4 text-[#34495E] hover:border-[#2980B9] hover:text-[#2980B9]"
+                          className="inline-flex max-w-[9rem] items-center truncate rounded border border-[#D5DADF] bg-[#F4F6F7] px-1.5 py-0 text-[0.625rem] font-medium leading-4 text-[#34495E] hover:border-[#2980B9] hover:text-[#2980B9]"
                           onClick={(e) => e.stopPropagation()}
                           onDoubleClick={(e) => e.stopPropagation()}
                         >

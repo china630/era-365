@@ -72,7 +72,7 @@ export function PayrollRunModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("payroll.newRun")}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("payroll.newRunHint")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("payroll.newRunHint")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -107,7 +107,7 @@ export function PayrollRunModal({
             </div>
 
             {canImport ? (
-              <label className="flex cursor-pointer items-start gap-2 text-[13px] text-[#34495E]">
+              <label className="flex cursor-pointer items-start gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   type="checkbox"
                   checked={importTimesheet}
@@ -116,7 +116,7 @@ export function PayrollRunModal({
                 />
                 <span>
                   <span className="font-semibold">{t("payroll.importTimesheet")}</span>
-                  <span className="mt-0.5 block text-[13px] text-[#7F8C8D]">{t("payroll.importTimesheetHint")}</span>
+                  <span className="mt-0.5 block text-[0.8125rem] text-[#7F8C8D]">{t("payroll.importTimesheetHint")}</span>
                 </span>
               </label>
             ) : null}

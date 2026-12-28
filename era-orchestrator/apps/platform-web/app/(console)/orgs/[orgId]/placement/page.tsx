@@ -281,7 +281,7 @@ export default function SuperAdminPlacementPage() {
               {batches.map((batch) => (
                 <tr key={batch.id} className={DATA_TABLE_TR_CLASS}>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    <div className="font-mono text-[11px] text-[#95A5A6]">
+                    <div className="font-mono text-[0.6875rem] text-[#95A5A6]">
                       {batch.id}
                     </div>
                     <div className="text-xs text-[#7F8C8D]">
@@ -312,7 +312,7 @@ export default function SuperAdminPlacementPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium">{job.satelliteKey}</span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${statusChipClass(job.status)}`}
+                              className={`rounded-full px-2 py-0.5 text-[0.625rem] font-medium ${statusChipClass(job.status)}`}
                             >
                               {job.status}
                             </span>
@@ -328,7 +328,7 @@ export default function SuperAdminPlacementPage() {
                             ) : null}
                           </div>
                           {job.applyLog ? (
-                            <div className="font-mono text-[10px] text-[#95A5A6] whitespace-pre-wrap">
+                            <div className="font-mono text-[0.625rem] text-[#95A5A6] whitespace-pre-wrap">
                               {job.applyLog.split("\n").slice(0, 4).join("\n")}
                             </div>
                           ) : null}
@@ -340,7 +340,7 @@ export default function SuperAdminPlacementPage() {
                     </ul>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    <ul className="max-h-40 space-y-1 overflow-y-auto font-mono text-[10px] text-[#7F8C8D]">
+                    <ul className="max-h-40 space-y-1 overflow-y-auto font-mono text-[0.625rem] text-[#7F8C8D]">
                       {(batch.processLogs ?? []).map((log) => (
                         <li key={log.id}>
                           <span className="text-[#34495E]">{log.phase}</span>{" "}

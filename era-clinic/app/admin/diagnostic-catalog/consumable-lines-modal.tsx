@@ -113,7 +113,7 @@ export function ConsumableLinesModal(props: {
                 setRows((prev) => prev.map((item, i) => (i === index ? { ...item, loss: e.target.value } : item)))
               }
             />
-            <label className="flex flex-col gap-1 text-[13px]">
+            <label className="flex flex-col gap-1 text-[0.8125rem]">
               <span className="text-sm opacity-80">{t("consumableBasis")}</span>
               <select
                 className="rounded border px-2 py-1"

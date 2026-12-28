@@ -152,8 +152,8 @@ export function EpisodeJournalPanel({
               type="button"
               className={
                 tab === "course"
-                  ? "rounded-md bg-[#2980B9] px-3 py-1.5 text-[13px] font-medium text-white"
-                  : "rounded-md border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-[#2C3E50]"
+                  ? "rounded-md bg-[#2980B9] px-3 py-1.5 text-[0.8125rem] font-medium text-white"
+                  : "rounded-md border border-slate-200 px-3 py-1.5 text-[0.8125rem] font-medium text-[#2C3E50]"
               }
               onClick={() => setTab("course")}
             >
@@ -163,8 +163,8 @@ export function EpisodeJournalPanel({
               type="button"
               className={
                 tab === "procedures"
-                  ? "rounded-md bg-[#2980B9] px-3 py-1.5 text-[13px] font-medium text-white"
-                  : "rounded-md border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-[#2C3E50]"
+                  ? "rounded-md bg-[#2980B9] px-3 py-1.5 text-[0.8125rem] font-medium text-white"
+                  : "rounded-md border border-slate-200 px-3 py-1.5 text-[0.8125rem] font-medium text-[#2C3E50]"
               }
               onClick={() => setTab("procedures")}
             >
@@ -191,12 +191,12 @@ export function EpisodeJournalPanel({
                       {bakuDateTimeDisplay(row.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[13px] text-slate-700">{row.summary}</p>
+                  <p className="mt-0.5 text-[0.8125rem] text-slate-700">{row.summary}</p>
                   {row.userId ? (
-                    <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{row.userId}</p>
+                    <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{row.userId}</p>
                   ) : null}
                   {row.fields && row.fields.length > 0 ? (
-                    <ul className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <ul className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>
                       {row.fields.map((f) => (
                         <li key={`${row.id}-${f.key}`}>
                           {f.key}: {f.from ?? "—"} → {f.to ?? "—"}
@@ -255,12 +255,12 @@ export function EpisodeJournalPanel({
                         </span>
                       </div>
                       {row.summary.trim() ? (
-                        <p className="mt-0.5 text-[13px] text-slate-700">
+                        <p className="mt-0.5 text-[0.8125rem] text-slate-700">
                           {row.summary}
                         </p>
                       ) : null}
                       {meta ? (
-                        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{meta}</p>
+                        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{meta}</p>
                       ) : null}
                     </div>
                     {canTrace ? (

@@ -37,7 +37,7 @@ function SheetTable({
 }) {
   return (
     <section className="nurse-sheet">
-      <p className="mb-3 text-[12px]">
+      <p className="mb-3 text-xs">
         <strong>{printLabel(lang, "date")}:</strong> {doc.titleDate}
         {" · "}
         <strong>{printLabel(lang, "staff")}:</strong> {doc.staffName}
@@ -48,7 +48,7 @@ function SheetTable({
           </>
         ) : null}
       </p>
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full border-collapse text-xs">
         <thead>
           <tr className="border-b border-black">
             <th className="p-1 text-left">{printLabel(lang, "no")}</th>
@@ -103,7 +103,7 @@ export default async function PrintNurseDayPage({ searchParams }: Props) {
         autoPrint={sp.autoprint === "1"}
       >
         {docs.length === 0 ? (
-          <p className="text-[12px]">
+          <p className="text-xs">
             {printLabel(lang, "date")}: {printDateFromYmd(date)}
           </p>
         ) : (
@@ -131,7 +131,7 @@ export default async function PrintNurseDayPage({ searchParams }: Props) {
       const empty = await buildNurseDayPrint({ lang, date, empty: true });
       return (
         <PrintShell lang={lang} branding={empty.branding} title={printLabel(lang, "nurseDay")}>
-          <p className="text-[12px]">{empty.titleDate}</p>
+          <p className="text-xs">{empty.titleDate}</p>
         </PrintShell>
       );
     }

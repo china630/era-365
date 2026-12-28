@@ -226,7 +226,7 @@ export default function MigrationQueuePage() {
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <EregDesk />
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-[0.8125rem]">
         <button
           type="button"
           className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white"
@@ -285,7 +285,7 @@ export default function MigrationQueuePage() {
           onChange={(e) => setQ(e.target.value)}
         />
       </EraListFilterBar>
-      <div className={`${CARD_CONTAINER_CLASS} p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} p-4 text-[0.8125rem]`}>
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b text-left text-[#7F8C8D]">
@@ -367,7 +367,7 @@ export default function MigrationQueuePage() {
         {gmsDetail && gmsRowId ? (
           <div className="mt-4 border-t border-[#ECF0F1] pt-3">
             <p className="font-medium">{t('gms.historyTitle', { phase: phaseLabel(gmsDetail.phase) })}</p>
-            <ul className="mt-2 space-y-1 text-[12px] text-[#34495E]">
+            <ul className="mt-2 space-y-1 text-xs text-[#34495E]">
               {gmsDetail.history.map((entry, index) => (
                 <li key={`${entry.at}-${index}`}>
                   {bakuDateTimeDisplay(entry.at)} — {phaseLabel(entry.phase)}

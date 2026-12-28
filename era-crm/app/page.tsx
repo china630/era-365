@@ -14,11 +14,11 @@ export default async function HomePage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <p className="text-[13px] text-[#7F8C8D]">{th("intro")}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{th("intro")}</p>
       <HomeTasksPanel />
       <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         <h2 className="font-medium text-[#2C3E50]">{th("quickLinks")}</h2>
-        <ul className="flex flex-wrap gap-2 text-[13px]">
+        <ul className="flex flex-wrap gap-2 text-[0.8125rem]">
           <li>
             <Link href="/leads" className={PRIMARY_BUTTON_CLASS}>
               {th("pipeline")}

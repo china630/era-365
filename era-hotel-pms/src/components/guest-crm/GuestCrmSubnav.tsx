@@ -35,7 +35,7 @@ export function GuestCrmSubnav() {
             key={item.buttonId}
             href={href}
             className={[
-              'shrink-0 truncate rounded px-2.5 py-1.5 text-[13px]',
+              'shrink-0 truncate rounded px-2.5 py-1.5 text-[0.8125rem]',
               active
                 ? 'bg-[#EBF5FB] font-medium text-[#2980B9]'
                 : 'text-[#34495E] hover:bg-[#F5F7F8]',

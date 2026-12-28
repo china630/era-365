@@ -18,7 +18,7 @@ export default function Page() {
       <PageHeader
         title={t('crmPages.familyTitle')}
         leading={
-          <Link href="/guests" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/guests" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('crmPages.backToGuests')}
           </Link>
         }

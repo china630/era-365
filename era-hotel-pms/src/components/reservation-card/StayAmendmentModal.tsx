@@ -141,7 +141,7 @@ export function StayAmendmentModal({
         </div>
       }
     >
-      <p className="mb-3 text-[12px] text-[#7F8C8D]">{t('amendFolioHint')}</p>
+      <p className="mb-3 text-xs text-[#7F8C8D]">{t('amendFolioHint')}</p>
       <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <DatePicker
           label={t('effectiveDate')}
@@ -175,7 +175,7 @@ export function StayAmendmentModal({
         />
       </div>
       {preview ? (
-        <div className="text-[12px]">
+        <div className="text-xs">
           <p className="m-0 mb-2">
             {t('folioImpact')}: {preview.folioImpact}
             {preview.differenceAmount

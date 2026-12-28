@@ -156,7 +156,7 @@ export function EraMenuItem({
       role="menuitem"
       data-era-menu-item=""
       disabled={disabled}
-      className={`block w-full px-3 py-2 text-left text-[13px] text-[#34495E] hover:bg-[#EBF5FB] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`block w-full px-3 py-2 text-left text-[0.8125rem] text-[#34495E] hover:bg-[#EBF5FB] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
       onClick={() => {
         if (disabled) return;
         onSelect?.();

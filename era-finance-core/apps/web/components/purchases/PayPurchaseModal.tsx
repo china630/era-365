@@ -169,7 +169,7 @@ export function PayPurchaseModal({
             placeholder="hotelBatchId"
             autoComplete="off"
           />
-          <p className="mt-1 mb-0 text-[11px] text-muted-foreground">
+          <p className="mt-1 mb-0 text-[0.6875rem] text-muted-foreground">
             {t("inventory.purchasePayHotelCommissionBatchHint", {
               defaultValue:
                 "From counterparty → Agency commission payable. Notifies hotel PMS after pay.",
@@ -177,10 +177,10 @@ export function PayPurchaseModal({
           </p>
         </div>
         {purchaseInvoiceId ? (
-          <p className="text-[12px] text-muted-foreground m-0">ID: {purchaseInvoiceId}</p>
+          <p className="text-xs text-muted-foreground m-0">ID: {purchaseInvoiceId}</p>
         ) : null}
         {counterpartyId ? (
-          <p className="text-[12px] text-muted-foreground m-0">CP: {counterpartyId}</p>
+          <p className="text-xs text-muted-foreground m-0">CP: {counterpartyId}</p>
         ) : null}
       </form>
     </SalesModalShell>

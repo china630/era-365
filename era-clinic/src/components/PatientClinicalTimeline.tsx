@@ -126,9 +126,9 @@ export function PatientClinicalTimeline({ patientRefId }: { patientRefId: string
 
       <div className={`${CARD_CONTAINER_CLASS} p-4 sm:p-6`}>
         {loading ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
         ) : days.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("empty")}</p>
         ) : (
           <ol className="relative space-y-8 border-l-2 border-slate-200 pl-4 sm:pl-6">
             {days.map((day) => (
@@ -136,14 +136,14 @@ export function PatientClinicalTimeline({ patientRefId }: { patientRefId: string
                 <span className="absolute -left-[1.4rem] top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-300 bg-white sm:-left-[1.9rem]">
                   <span className="h-2 w-2 rounded-full bg-slate-400" />
                 </span>
-                <h3 className="mb-3 text-[14px] font-semibold text-slate-800">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800">
                   {formatDayLabel(day.date, dayLocale, day.labelHint === "today", t("today"))}
                 </h3>
                 <ul className="space-y-3">
                   {day.events.map((ev) => (
                     <li
                       key={ev.id}
-                      className="rounded-lg border border-slate-200 bg-white p-3 text-[13px]"
+                      className="rounded-lg border border-slate-200 bg-white p-3 text-[0.8125rem]"
                     >
                       <div className="flex items-start gap-2">
                         <span
@@ -162,7 +162,7 @@ export function PatientClinicalTimeline({ patientRefId }: { patientRefId: string
                             ) : (
                               <span className="font-medium">{eventTitle(ev)}</span>
                             )}
-                            <span className="text-[11px] uppercase tracking-wide text-slate-500">
+                            <span className="text-[0.6875rem] uppercase tracking-wide text-slate-500">
                               {ev.status}
                               {ev.hasCritical ? (
                                 <span className={`ml-2 ${TEXT_DANGER_CLASS}`}>{t("critical")}</span>
@@ -170,12 +170,12 @@ export function PatientClinicalTimeline({ patientRefId }: { patientRefId: string
                             </span>
                           </div>
                           {ev.subtitle ? (
-                            <p className={`mt-0.5 text-[12px] ${TEXT_MUTED_CLASS}`}>{ev.subtitle}</p>
+                            <p className={`mt-0.5 text-xs ${TEXT_MUTED_CLASS}`}>{ev.subtitle}</p>
                           ) : null}
                           {ev.resultSummary && ev.resultSummary.length > 0 ? (
                             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3">
                               {ev.resultSummary.map((line) => (
-                                <div key={`${ev.id}-${line.code}`} className="text-[11px]">
+                                <div key={`${ev.id}-${line.code}`} className="text-[0.6875rem]">
                                   <dt className="inline text-slate-500">{line.code}: </dt>
                                   <dd
                                     className={`inline font-medium ${
@@ -201,7 +201,7 @@ export function PatientClinicalTimeline({ patientRefId }: { patientRefId: string
             ))}
           </ol>
         )}
-        <p className={`mt-4 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("tzHint")}</p>
+        <p className={`mt-4 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("tzHint")}</p>
       </div>
     </section>
   );

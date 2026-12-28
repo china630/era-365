@@ -73,7 +73,7 @@ function NavItemGroup({
       </button>
       {flyout && collapsed ? (
         <RailFlyout open anchorRef={rootRef}>
-          <p className="px-3 py-1 text-[13px] font-semibold text-[#7F8C8D]">
+          <p className="px-3 py-1 text-[0.8125rem] font-semibold text-[#7F8C8D]">
             {item.label}
           </p>
           {links}
@@ -90,7 +90,7 @@ function NavItemGroup({
               return next;
             });
           }}
-          className="flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-[13px] font-semibold text-[#7F8C8D] transition hover:border-[#D5DADF] hover:bg-[#F8F9FA]"
+          className="flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-[0.8125rem] font-semibold text-[#7F8C8D] transition hover:border-[#D5DADF] hover:bg-[#F8F9FA]"
         >
           {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden /> : null}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -219,7 +219,7 @@ export function EraOpsSidebar({
       className={`flex ${widthClass} min-w-0 shrink-0 flex-col overflow-x-hidden border-r border-[#D5DADF] bg-white`}
     >
       <div className="border-b border-[#D5DADF] px-4 py-4">
-        <p className="text-[13px] font-semibold text-[#34495E]">{title}</p>
+        <p className="text-[0.8125rem] font-semibold text-[#34495E]">{title}</p>
       </div>
       {children}
       {footer ? (

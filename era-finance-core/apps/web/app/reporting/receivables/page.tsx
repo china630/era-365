@@ -82,13 +82,13 @@ export default function ReceivablesPage() {
         subtitle={
           <Fragment>
             <p className="m-0">{t("receivables.subtitle")}</p>
-            <p className="m-0 mt-2 text-[12px] leading-snug text-[#7F8C8D]">{t("receivables.balanceSemantics")}</p>
+            <p className="m-0 mt-2 text-xs leading-snug text-[#7F8C8D]">{t("receivables.balanceSemantics")}</p>
           </Fragment>
         }
       />
 
       {data && (
-        <p className="text-[13px] text-[#7F8C8D]">
+        <p className="text-[0.8125rem] text-[#7F8C8D]">
           {t("receivables.account")}:{" "}
           <span className="font-semibold text-[#34495E]">{data.accountCode}</span>
         </p>

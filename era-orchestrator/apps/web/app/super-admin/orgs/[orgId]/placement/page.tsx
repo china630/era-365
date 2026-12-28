@@ -290,7 +290,7 @@ export default function SuperAdminPlacementPage() {
           <ul className="space-y-3 text-sm">
             {batches.map((batch) => (
               <li key={batch.id} className="border-b border-[#ECF0F1] pb-3">
-                <div className="font-mono text-[11px] text-[#95A5A6]">{batch.id}</div>
+                <div className="font-mono text-[0.6875rem] text-[#95A5A6]">{batch.id}</div>
                 <div>
                   {batch.fromTopology} → {batch.toTopology} · {batch.packaging} ·{" "}
                   <strong>{batch.status}</strong>
@@ -323,7 +323,7 @@ export default function SuperAdminPlacementPage() {
                   ))}
                 </ul>
                 {(batch.processLogs ?? []).length > 0 ? (
-                  <ul className="mt-2 max-h-32 space-y-0.5 overflow-y-auto font-mono text-[10px] text-[#7F8C8D]">
+                  <ul className="mt-2 max-h-32 space-y-0.5 overflow-y-auto font-mono text-[0.625rem] text-[#7F8C8D]">
                     {(batch.processLogs ?? []).map((log) => (
                       <li key={log.id}>
                         {log.phase} [{log.level}] {log.message}

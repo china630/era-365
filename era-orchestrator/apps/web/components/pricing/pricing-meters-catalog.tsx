@@ -7,12 +7,12 @@ export function PricingMetersCatalog({ copy }: { copy: PricingMetersCopy }) {
         <h2 id="pricing-meters-title" className="m-0 text-lg font-bold tracking-tight text-slate-800 md:text-xl">
           {copy.metersTitle}
         </h2>
-        <p className="mt-2 m-0 max-w-3xl text-[13px] leading-relaxed text-slate-600">{copy.metersHint}</p>
-        <p className="mt-1 m-0 max-w-3xl text-[12px] text-slate-500">{copy.metersCanonNote}</p>
+        <p className="mt-2 m-0 max-w-3xl text-[0.8125rem] leading-relaxed text-slate-600">{copy.metersHint}</p>
+        <p className="mt-1 m-0 max-w-3xl text-xs text-slate-500">{copy.metersCanonNote}</p>
         <div className="mt-4 overflow-x-auto">
-          <table className="min-w-[40rem] w-full border-collapse text-left text-[13px]">
+          <table className="min-w-[40rem] w-full border-collapse text-left text-[0.8125rem]">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-[0.6875rem] uppercase tracking-wide text-slate-500">
                 <th className="px-3 py-2 font-semibold"> </th>
                 <th className="px-3 py-2 font-semibold">{copy.includedCol}</th>
                 <th className="px-3 py-2 font-semibold">{copy.overageCol}</th>
@@ -58,13 +58,13 @@ export function PricingToc({
   ];
   return (
     <nav aria-label={copy.tocTitle} className="mx-auto max-w-6xl px-4 pb-4">
-      <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-500">{copy.tocTitle}</p>
+      <p className="m-0 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{copy.tocTitle}</p>
       <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
         {links.map((l) => (
           <li key={l.href}>
             <a
               href={l.href}
-              className="inline-flex rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-medium text-slate-700 no-underline hover:border-[#2980B9]/40 hover:text-[#2471A3]"
+              className="inline-flex rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 no-underline hover:border-[#2980B9]/40 hover:text-[#2471A3]"
             >
               {l.label}
             </a>

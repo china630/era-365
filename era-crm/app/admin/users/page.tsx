@@ -268,10 +268,10 @@ export default function CrmAdminUsersPage() {
 
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
         {loading ? (
-          <p className="p-4 text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="p-4 text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
             {canManage ? (
               <button
                 type="button"
@@ -348,7 +348,7 @@ export default function CrmAdminUsersPage() {
               required
             />
           ) : (
-            <p className="text-[13px] text-[#7F8C8D]">
+            <p className="text-[0.8125rem] text-[#7F8C8D]">
               {t("login")}: <strong>{login}</strong>
             </p>
           )}
@@ -396,7 +396,7 @@ export default function CrmAdminUsersPage() {
               hint={promotionNeedsPassword ? t("managerPromotionPasswordHint") : undefined}
             />
           ) : (
-            <p className="text-[12px] text-[#7F8C8D]">{t("workforceLocked")}</p>
+            <p className="text-xs text-[#7F8C8D]">{t("workforceLocked")}</p>
           )}
         </form>
       </ModalShell>

@@ -78,8 +78,8 @@ export default async function PrintExtraStornoPage({ params, searchParams }: Pro
             <div className="mt-8 border-t border-black pt-6 print:break-before-page print:mt-0 print:border-0 print:pt-0" />
           ) : null}
           <p className="mb-2 text-xs font-semibold uppercase">{printLabel(lang, copyKey)}</p>
-          <p className="mb-2 text-[11px]">{printLabel(lang, "stornoNote")}</p>
-          <table className="w-full border-collapse text-[10px]">
+          <p className="mb-2 text-[0.6875rem]">{printLabel(lang, "stornoNote")}</p>
+          <table className="w-full border-collapse text-[0.625rem]">
             <tbody>
               <tr className="border-b border-black/30">
                 <td className="p-1">{printLabel(lang, "ticketNo")}</td>
@@ -101,7 +101,7 @@ export default async function PrintExtraStornoPage({ params, searchParams }: Pro
               </tr>
             </tbody>
           </table>
-          <div className="mt-4 min-h-[18mm] w-full border border-black p-1 text-[10px]">
+          <div className="mt-4 min-h-[18mm] w-full border border-black p-1 text-[0.625rem]">
             {printLabel(lang, "signature")}
           </div>
         </Fragment>

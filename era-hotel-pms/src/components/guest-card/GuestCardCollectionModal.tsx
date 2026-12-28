@@ -160,7 +160,7 @@ export function GuestCardCollectionModal({
             placeholder={tc('datePlaceholder')}
             openCalendarLabel={tc('openCalendar')}
           />
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-[0.8125rem]">
             <input type="checkbox" checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} />
             {t('grid.primary')}
           </label>
@@ -183,7 +183,7 @@ export function GuestCardCollectionModal({
             onBlur={onContactValueBlur}
             required
           />
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-[0.8125rem]">
             <input type="checkbox" checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} />
             {t('grid.primary')}
           </label>

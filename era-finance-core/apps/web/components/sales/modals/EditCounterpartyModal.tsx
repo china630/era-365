@@ -395,8 +395,8 @@ export function EditCounterpartyModal({
       }
     >
       <div className="space-y-4">
-        {loadErr ? <p className="text-[13px] text-red-600">{loadErr}</p> : null}
-        {loadBusy ? <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+        {loadErr ? <p className="text-[0.8125rem] text-red-600">{loadErr}</p> : null}
+        {loadBusy ? <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
         <form
           id="edit-counterparty-form"
           noValidate
@@ -468,7 +468,7 @@ export function EditCounterpartyModal({
             </SelectContent>
           </Select>
         </div>
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+        <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
           <input type="checkbox" className={MODAL_CHECKBOX_CLASS}
             checked={isVatPayer}
             onChange={(e) => setIsVatPayer(e.target.checked)}
@@ -492,7 +492,7 @@ export function EditCounterpartyModal({
           />
         </div>
         {isRiskyTaxpayer === true ? (
-          <div className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[13px] font-semibold text-amber-900">
+          <div className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[0.8125rem] font-semibold text-amber-900">
             {t("counterparties.riskyTaxpayerBadge")}
           </div>
         ) : null}
@@ -543,18 +543,18 @@ export function EditCounterpartyModal({
         ) : null}
         {!loadBusy && counterpartyId ? (
           <div className="border-t border-[#E5E7EB] pt-4">
-            <h4 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+            <h4 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
               {t("counterparties.agencyLedgerSnapshotsTitle")}
             </h4>
             {agencySnapshotsBusy ? (
-              <p className="mb-0 text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+              <p className="mb-0 text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
             ) : agencySnapshots.length === 0 ? (
-              <p className="mb-0 text-[13px] text-[#7F8C8D]">
+              <p className="mb-0 text-[0.8125rem] text-[#7F8C8D]">
                 {t("counterparties.agencyLedgerSnapshotsEmpty")}
               </p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-[#D5DADF]">
-                <table className="w-full min-w-[28rem] text-left text-[12px]">
+                <table className="w-full min-w-[28rem] text-left text-xs">
                   <thead className="bg-[#F4F5F7] text-[#7F8C8D]">
                     <tr>
                       <th className="px-2 py-1.5 font-medium">{t("counterparties.agencyLedgerSnapshotsAsOf")}</th>
@@ -574,7 +574,7 @@ export function EditCounterpartyModal({
                     {agencySnapshots.map((row) => (
                       <tr key={row.id} className="border-t border-[#E5E7EB]">
                         <td className="px-2 py-1.5 tabular-nums">{row.asOfDate}</td>
-                        <td className="px-2 py-1.5 font-mono text-[11px]">{row.agencyCode}</td>
+                        <td className="px-2 py-1.5 font-mono text-[0.6875rem]">{row.agencyCode}</td>
                         <td className="px-2 py-1.5 text-right tabular-nums">
                           {String(row.balance)} {row.currency}
                         </td>
@@ -590,22 +590,22 @@ export function EditCounterpartyModal({
         ) : null}
         {!loadBusy && counterpartyId ? (
           <div className="border-t border-[#E5E7EB] pt-4">
-            <h4 className="mb-2 text-[13px] font-semibold text-[#34495E]">
+            <h4 className="mb-2 text-[0.8125rem] font-semibold text-[#34495E]">
               {t("counterparties.agencyCommissionPayableTitle", {
                 defaultValue: "Agency commission payable (hotel)",
               })}
             </h4>
             {commissionSnapshotsBusy ? (
-              <p className="mb-0 text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+              <p className="mb-0 text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
             ) : commissionSnapshots.length === 0 ? (
-              <p className="mb-0 text-[13px] text-[#7F8C8D]">
+              <p className="mb-0 text-[0.8125rem] text-[#7F8C8D]">
                 {t("counterparties.agencyCommissionPayableEmpty", {
                   defaultValue: "No commission payable snapshots from hotel PMS.",
                 })}
               </p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-[#D5DADF]">
-                <table className="w-full min-w-[28rem] text-left text-[12px]">
+                <table className="w-full min-w-[28rem] text-left text-xs">
                   <thead className="bg-[#F4F5F7] text-[#7F8C8D]">
                     <tr>
                       <th className="px-2 py-1.5 font-medium">
@@ -632,7 +632,7 @@ export function EditCounterpartyModal({
                     {commissionSnapshots.map((row) => (
                       <tr key={row.id} className="border-t border-[#E5E7EB]">
                         <td className="px-2 py-1.5 tabular-nums">{row.asOfDate}</td>
-                        <td className="px-2 py-1.5 font-mono text-[11px]">{row.hotelBatchId}</td>
+                        <td className="px-2 py-1.5 font-mono text-[0.6875rem]">{row.hotelBatchId}</td>
                         <td className="px-2 py-1.5 text-right tabular-nums">
                           {String(row.totalAmount)} {row.currency}
                         </td>

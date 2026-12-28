@@ -975,7 +975,7 @@ export function CreateInvoiceModal({
                   control={control}
                   name="vatInclusive"
                   render={({ field }) => (
-                    <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+                    <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
                       <input
                         type="checkbox"
                         className={MODAL_CHECKBOX_CLASS}
@@ -990,7 +990,7 @@ export function CreateInvoiceModal({
                   control={control}
                   name="tradeContext"
                   render={({ field }) => (
-                    <label className="flex flex-col gap-1 text-[13px] text-[#34495E]">
+                    <label className="flex flex-col gap-1 text-[0.8125rem] text-[#34495E]">
                       <span>{t("trade.context.label")}</span>
                       <select
                         className={MODAL_INPUT_CLASS}
@@ -1012,7 +1012,7 @@ export function CreateInvoiceModal({
                       control={control}
                       name="incoterms"
                       render={({ field }) => (
-                        <label className="flex flex-col gap-1 text-[13px] text-[#34495E]">
+                        <label className="flex flex-col gap-1 text-[0.8125rem] text-[#34495E]">
                           <span>{t("trade.incoterms")}</span>
                           <input
                             className={MODAL_INPUT_CLASS}
@@ -1027,7 +1027,7 @@ export function CreateInvoiceModal({
                       control={control}
                       name="countryOfDestination"
                       render={({ field }) => (
-                        <label className="flex flex-col gap-1 text-[13px] text-[#34495E]">
+                        <label className="flex flex-col gap-1 text-[0.8125rem] text-[#34495E]">
                           <span>{t("trade.countryOfDestination")}</span>
                           <input
                             className={MODAL_INPUT_CLASS}
@@ -1041,7 +1041,7 @@ export function CreateInvoiceModal({
                       control={control}
                       name="exportDeclarationRef"
                       render={({ field }) => (
-                        <label className="flex flex-col gap-1 text-[13px] text-[#34495E]">
+                        <label className="flex flex-col gap-1 text-[0.8125rem] text-[#34495E]">
                           <span>{t("trade.exportDeclarationRef")}</span>
                           <input
                             className={MODAL_INPUT_CLASS}
@@ -1054,7 +1054,7 @@ export function CreateInvoiceModal({
                   </>
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 text-[13px] text-[#34495E]">
+              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 text-[0.8125rem] text-[#34495E]">
                 <span>
                   {t("invoiceNew.totalsNet")}:{" "}
                   <strong className="tabular-nums">
@@ -1075,7 +1075,7 @@ export function CreateInvoiceModal({
                 </span>
               </div>
               {watchedCurrency && watchedCurrency !== "AZN" && grossAznHint != null && fxOk ? (
-                <p className="m-0 text-[12px] text-[#7F8C8D]">
+                <p className="m-0 text-xs text-[#7F8C8D]">
                   {t("invoiceNew.fxAznHint", { amount: grossAznHint.toFixed(2) })}
                 </p>
               ) : null}
@@ -1107,7 +1107,7 @@ export function CreateInvoiceModal({
               )}
             />
             {errors.counterpartyId?.message ? (
-              <p className="mt-1 text-[13px] text-red-600">{String(errors.counterpartyId.message)}</p>
+              <p className="mt-1 text-[0.8125rem] text-red-600">{String(errors.counterpartyId.message)}</p>
             ) : null}
           </label>
           <label className="block">
@@ -1217,9 +1217,9 @@ export function CreateInvoiceModal({
         </div>
 
         {netting?.canNet ? (
-          <div className="rounded-lg border border-[#2980B9]/35 bg-[#EBEDF0] px-3 py-2.5 text-[13px] text-[#34495E]">
+          <div className="rounded-lg border border-[#2980B9]/35 bg-[#EBEDF0] px-3 py-2.5 text-[0.8125rem] text-[#34495E]">
             <p className="m-0 font-semibold">{t("invoiceNew.nettingAvailable")}</p>
-            <p className="mb-0 mt-1 text-[12px] leading-snug text-[#7F8C8D]">
+            <p className="mb-0 mt-1 text-xs leading-snug text-[#7F8C8D]">
               {t("invoiceNew.nettingDetail", {
                 pay531: netting.payable531,
                 rec: netting.receivable,

@@ -172,7 +172,7 @@ export function RecipeModal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto py-4">
           {loading ? (
-            <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
           ) : (
             <RecipeForm value={form} onChange={setForm} disabled={busy} />
           )}

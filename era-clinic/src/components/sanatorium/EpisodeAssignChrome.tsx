@@ -35,16 +35,16 @@ export function EpisodeScheduleCards({ title, emptyLabel, items, actions }: Prop
         </div>
       ) : null}
       {items.length === 0 ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((item) => (
             <li
               key={item.id}
-              className={`${CARD_CONTAINER_CLASS} border border-emerald-100 bg-emerald-50/40 px-3 py-2 text-[13px]`}
+              className={`${CARD_CONTAINER_CLASS} border border-emerald-100 bg-emerald-50/40 px-3 py-2 text-[0.8125rem]`}
             >
               <div className="font-medium">{item.title}</div>
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                 {item.atLabel ? (
                   <span className="font-semibold text-[#34495E]">{item.atLabel}</span>
                 ) : null}
@@ -194,7 +194,7 @@ export function EpisodeAssignBlocks({
               {extrasPending.map((row) => (
                 <li
                   key={row.id}
-                  className={`${CARD_CONTAINER_CLASS} border px-3 py-2 text-[13px] ${
+                  className={`${CARD_CONTAINER_CLASS} border px-3 py-2 text-[0.8125rem] ${
                     pendingTone === "red"
                       ? "border-red-100 bg-red-50/60"
                       : "border-amber-100 bg-amber-50/50"
@@ -203,7 +203,7 @@ export function EpisodeAssignBlocks({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-medium">{row.title}</div>
-                      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                         {Number(row.amountNet).toFixed(2)} AZN · {pendingPayLabel}
                       </p>
                     </div>

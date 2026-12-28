@@ -56,7 +56,7 @@ function clockUnder(date: string, time: string) {
   return (
     <div className="leading-tight">
       <div>{date || '—'}</div>
-      {time ? <div className="text-[11px] text-[#7F8C8D]">{time}</div> : null}
+      {time ? <div className="text-[0.6875rem] text-[#7F8C8D]">{time}</div> : null}
     </div>
   );
 }
@@ -223,7 +223,7 @@ export default function HousekeepingPage() {
   }
 
   if (!can(PERMISSIONS.HOUSEKEEPING_MANAGE) && !can(PERMISSIONS.ROOMS_STATUS)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionHousekeeping')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionHousekeeping')}</p>;
   }
 
   const pdfLang = locale === 'en' || locale === 'ru' ? locale : 'az';
@@ -310,9 +310,9 @@ export default function HousekeepingPage() {
         {t('inList')}: {visibleSheet.length}
       </h2>
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full min-w-[960px] border-separate border-spacing-0 text-[12px]">
+        <table className="w-full min-w-[960px] border-separate border-spacing-0 text-xs">
           <thead>
-            <tr className="text-left text-[11px] text-[#7F8C8D]">
+            <tr className="text-left text-[0.6875rem] text-[#7F8C8D]">
               {[
                 t('colRoom'),
                 t('hk'),
@@ -370,7 +370,7 @@ export default function HousekeepingPage() {
                     }`}
                   >
                     {row.roomNumber}
-                    {noTask ? <div className="text-[11px] font-normal text-amber-800">{t('noTask')}</div> : null}
+                    {noTask ? <div className="text-[0.6875rem] font-normal text-amber-800">{t('noTask')}</div> : null}
                   </td>
                   <td className="px-1 py-1">
                     <HkStatusMark status={hk} />
@@ -386,7 +386,7 @@ export default function HousekeepingPage() {
                   <td className="px-1 py-1">
                     <input
                       type="time"
-                      className="w-24 rounded border border-[#D5DADF] px-1 py-0.5 text-[11px] disabled:bg-[#F4F6F7]"
+                      className="w-24 rounded border border-[#D5DADF] px-1 py-0.5 text-[0.6875rem] disabled:bg-[#F4F6F7]"
                       key={`${row.roomId}-${sheetDate}`}
                       aria-label={t('neededBy')}
                       disabled={readOnly}
@@ -407,7 +407,7 @@ export default function HousekeepingPage() {
                       <div className="w-[4.5rem]">
                         <CatalogField
                           kind="CLOSED_SMALL"
-                          className="!space-y-0 [&_label]:sr-only [&_select]:h-7 [&_select]:min-h-0 [&_select]:py-0 [&_select]:text-[11px] [&_select]:leading-tight"
+                          className="!space-y-0 [&_label]:sr-only [&_select]:h-7 [&_select]:min-h-0 [&_select]:py-0 [&_select]:text-[0.6875rem] [&_select]:leading-tight"
                           label={t('outcome')}
                           value={String(row.visitOutcome ?? '')}
                           disabled={readOnly}
@@ -443,7 +443,7 @@ export default function HousekeepingPage() {
                           {canComplete && task ? (
                             <button
                               type="button"
-                              className="shrink-0 rounded border border-[#D5DADF] bg-white px-1.5 py-0.5 text-[11px] leading-none text-[#34495E]"
+                              className="shrink-0 rounded border border-[#D5DADF] bg-white px-1.5 py-0.5 text-[0.6875rem] leading-none text-[#34495E]"
                               onClick={() => completeTask(task.id)}
                             >
                               {t('completeClean')}
@@ -452,7 +452,7 @@ export default function HousekeepingPage() {
                           {canInspect ? (
                             <button
                               type="button"
-                              className="shrink-0 rounded border border-[#D5DADF] bg-white px-1.5 py-0.5 text-[11px] leading-none text-[#34495E]"
+                              className="shrink-0 rounded border border-[#D5DADF] bg-white px-1.5 py-0.5 text-[0.6875rem] leading-none text-[#34495E]"
                               onClick={() => markInspected(row.roomId, row.roomNumber)}
                             >
                               {t('inspectAction')}
@@ -480,12 +480,12 @@ export default function HousekeepingPage() {
         <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
           <h1 className="text-lg font-semibold text-[#2C3E50]">
             {t('sheetTitle')}
-            {readOnly ? <span className="ml-2 text-[13px] font-normal text-[#7F8C8D]">{t('sheetReadOnly')}</span> : null}
+            {readOnly ? <span className="ml-2 text-[0.8125rem] font-normal text-[#7F8C8D]">{t('sheetReadOnly')}</span> : null}
           </h1>
           {headerActions}
         </div>
         <div className="shrink-0">{filters}</div>
-        {msg ? <p className="mb-2 rounded-lg bg-white px-4 py-2 text-[13px] text-[#34495E]">{msg}</p> : null}
+        {msg ? <p className="mb-2 rounded-lg bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">{msg}</p> : null}
         {sheet}
       </ViewportOverlay>
     );
@@ -495,7 +495,7 @@ export default function HousekeepingPage() {
     <>
       <PageHeader title={t('title')} subtitle={readOnly ? t('sheetReadOnly') : t('sheetHint')} actions={headerActions} />
       {msg ? (
-        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[13px] text-[#34495E]">{msg}</p>
+        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">{msg}</p>
       ) : null}
       {filters}
       {sheet}

@@ -44,7 +44,7 @@ export default function PaymentVoidsPage() {
       {rows.length === 0 ? (
         <p className={TEXT_MUTED_CLASS}>{t('deletePaymentHint')}</p>
       ) : (
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[0.8125rem]">
           <thead>
             <tr className="border-b border-[#D5DADF] text-left">
               <th className="p-2">{t('voidWhen')}</th>

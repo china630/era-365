@@ -48,13 +48,13 @@ export function ProcedureLoadMatrixView({
 }) {
   const locale = useLocale();
   if (!matrix || matrix.rows.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
   const rows = excludeCodes?.size
     ? matrix.rows.filter((row) => !excludeCodes.has(row.procedureCode))
     : matrix.rows;
   if (rows.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
   const days = dayColumns?.length ? dayColumns : matrix.days;
   const monthSpans = stayMonthSpans(days);
@@ -68,7 +68,7 @@ export function ProcedureLoadMatrixView({
     };
 
   const legend = showLegend ? (
-    <div className="flex items-center gap-2 text-[11px] tabular-nums">
+    <div className="flex items-center gap-2 text-[0.6875rem] tabular-nums">
       <span className={TEXT_MUTED_CLASS}>{legendLow}</span>
       <div className="flex h-2 flex-1 overflow-hidden rounded">
         {Array.from({ length: 10 }, (_, i) => (
@@ -80,7 +80,7 @@ export function ProcedureLoadMatrixView({
   ) : null;
 
   const table = (
-    <table className="w-full table-fixed border-collapse text-[12px]">
+    <table className="w-full table-fixed border-collapse text-xs">
       {!hideDayHeaders ? (
         <thead>
           <tr>
@@ -89,7 +89,7 @@ export function ProcedureLoadMatrixView({
               <th
                 key={group.ymd.slice(0, 7)}
                 colSpan={group.span}
-                className="px-0.5 py-0.5 text-center text-[12px] font-semibold text-[#2C3E50]"
+                className="px-0.5 py-0.5 text-center text-xs font-semibold text-[#2C3E50]"
               >
                 {stayMonthTitle(group.ymd, locale)}
               </th>
@@ -108,7 +108,7 @@ export function ProcedureLoadMatrixView({
             {days.map((ymd) => (
               <th
                 key={`wd-${ymd}`}
-                className={`px-0.5 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}
+                className={`px-0.5 pb-1 text-center text-[0.625rem] font-medium leading-none ${TEXT_MUTED_CLASS}`}
               >
                 {stayWeekdayShort(ymd, locale)}
               </th>
@@ -146,7 +146,7 @@ export function ProcedureLoadMatrixView({
                 <td
                   key={ymd}
                   title={title}
-                  className="h-7 border border-white/60 text-center text-[10px] tabular-nums"
+                  className="h-7 border border-white/60 text-center text-[0.625rem] tabular-nums"
                   style={{
                     backgroundColor: procedureLoadLevelColor(cell.level),
                     backgroundImage: cell.held

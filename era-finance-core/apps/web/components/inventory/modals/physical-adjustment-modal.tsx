@@ -211,7 +211,7 @@ export function PhysicalAdjustmentModal({
           </Button>
         </header>
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
-          <p className="m-0 mb-4 text-[12px] text-[#7F8C8D]">
+          <p className="m-0 mb-4 text-xs text-[#7F8C8D]">
             {t("inventory.physicalVsAuditLead")}{" "}
             <Link href="/inventory/audits" className={LINK_ACCENT_CLASS}>
               {t("inventory.physicalVsAuditLink")}
@@ -220,7 +220,7 @@ export function PhysicalAdjustmentModal({
           </p>
           <form onSubmit={onSaveDraft} className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="flex flex-col gap-1 text-[13px]">
+              <label className="flex flex-col gap-1 text-[0.8125rem]">
                 <span className="font-medium text-[#34495E]">{t("inventory.whSelect")}</span>
                 <select
                   className={INPUT_BORDERED_CLASS}
@@ -236,11 +236,11 @@ export function PhysicalAdjustmentModal({
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-[13px]">
+              <label className="flex flex-col gap-1 text-[0.8125rem]">
                 <span className="font-medium text-[#34495E]">{t("inventory.physicalDocDate")}</span>
                 <FinanceDatePicker value={date} onChange={(iso) => setDate(iso)} respectPeriodLock={false} required />
               </label>
-              <label className="flex flex-col gap-1 text-[13px]">
+              <label className="flex flex-col gap-1 text-[0.8125rem]">
                 <span className="font-medium text-[#34495E]">{t("inventory.physicalDocType")}</span>
                 <select
                   className={INPUT_BORDERED_CLASS}
@@ -254,7 +254,7 @@ export function PhysicalAdjustmentModal({
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-[13px] md:col-span-2">
+              <label className="flex flex-col gap-1 text-[0.8125rem] md:col-span-2">
                 <span className="font-medium text-[#34495E]">{t("inventory.physicalReason")}</span>
                 <input
                   type="text"
@@ -267,7 +267,7 @@ export function PhysicalAdjustmentModal({
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-[#34495E]">
+              <span className="text-[0.8125rem] font-semibold text-[#34495E]">
                 {t("inventory.physicalLines")}
               </span>
               <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={addLine}>

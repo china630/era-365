@@ -221,8 +221,8 @@ export function SidebarLogo({
         </svg>
       </div>
       <div className={["leading-tight", layoutCollapsed ? "lg:hidden" : ""].join(" ")}>
-        <div className="text-[15px] font-semibold text-gray-900">{title}</div>
-        <div className="text-[12px] text-gray-500">{subtitle}</div>
+        <div className="text-[0.9375rem] font-semibold text-gray-900">{title}</div>
+        <div className="text-xs text-gray-500">{subtitle}</div>
       </div>
     </div>
   );

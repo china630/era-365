@@ -380,7 +380,7 @@ export default function HotelAccessPage() {
                 <tr key={row.code} className={DATA_TABLE_TR_CLASS}>
                   <td className={DATA_TABLE_TD_CLASS}>
                     {row.name}
-                    <span className="ml-2 text-[12px] text-[#7F8C8D]">{row.code}</span>
+                    <span className="ml-2 text-xs text-[#7F8C8D]">{row.code}</span>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.userCount ?? 0}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
@@ -510,7 +510,7 @@ export default function HotelAccessPage() {
                               />
                               <span className="flex flex-col">
                                 <span>{t(`perm_${labelKey}` as never)}</span>
-                                <span className="font-mono text-[11px] text-[#7F8C8D]">{perm}</span>
+                                <span className="font-mono text-[0.6875rem] text-[#7F8C8D]">{perm}</span>
                               </span>
                             </label>
                           );

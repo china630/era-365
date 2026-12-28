@@ -179,7 +179,7 @@ export default function OrganizationSettingsPage() {
       key={id}
       type="button"
       onClick={() => setTab(id)}
-      className={`rounded-lg border px-3 py-1.5 text-[13px] font-medium transition ${
+      className={`rounded-lg border px-3 py-1.5 text-[0.8125rem] font-medium transition ${
         tab === id
           ? "border-[#2980B9] bg-white text-[#34495E] shadow-sm"
           : "border-transparent text-[#7F8C8D] hover:border-[#D5DADF]"
@@ -323,7 +323,7 @@ export default function OrganizationSettingsPage() {
           {tab === "general" && (
             <div className="space-y-6">
               <section className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-                <h3 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                <h3 className="m-0 text-[0.8125rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                   {t("orgSettings.cardLegalTitle")}
                 </h3>
                 <p className="m-0 text-sm text-[#34495E]">
@@ -362,7 +362,7 @@ export default function OrganizationSettingsPage() {
               </section>
 
               <section className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-                <h3 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                <h3 className="m-0 text-[0.8125rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                   {t("orgSettings.cardCompanyTitle")}
                 </h3>
                 <label className="block text-[#34495E] text-sm">
@@ -516,7 +516,7 @@ export default function OrganizationSettingsPage() {
               </section>
 
               <section className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-                <h3 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                <h3 className="m-0 text-[0.8125rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                   {t("orgSettings.cardIdentityTitle")}
                 </h3>
                 <p className="m-0 text-sm text-[#7F8C8D]">
@@ -582,7 +582,7 @@ export default function OrganizationSettingsPage() {
                 <p className="text-xs text-[#7F8C8D] leading-relaxed">
                   {t("orgSettings.bankAccountsCardHint")}
                 </p>
-                <Link href="/settings/bank-accounts" className={`${LINK_ACCENT_CLASS} text-[13px] font-semibold`}>
+                <Link href="/settings/bank-accounts" className={`${LINK_ACCENT_CLASS} text-[0.8125rem] font-semibold`}>
                   {t("orgSettings.bankAccountsCardLink")}
                 </Link>
               </div>
@@ -593,7 +593,7 @@ export default function OrganizationSettingsPage() {
                 <p className="text-xs text-[#7F8C8D] leading-relaxed">
                   {t("orgSettings.depreciationPolicyBody")}
                 </p>
-                <Link href="/fixed-assets" className={`${LINK_ACCENT_CLASS} text-[13px] font-semibold`}>
+                <Link href="/fixed-assets" className={`${LINK_ACCENT_CLASS} text-[0.8125rem] font-semibold`}>
                   {t("orgSettings.depreciationPolicyLink")}
                 </Link>
               </div>

@@ -357,7 +357,7 @@ export default function HkLaundryPage() {
                       <td className={DATA_TABLE_TD_CLASS} colSpan={7}>
                         <p className="m-0">{t('laundryCatalogEmpty')}</p>
                         <a
-                          className="mt-1 inline-block text-[13px] text-[#2980B9] hover:underline"
+                          className="mt-1 inline-block text-[0.8125rem] text-[#2980B9] hover:underline"
                           href="/settings/laundry-catalog"
                         >
                           {t('laundryCatalogLink')}

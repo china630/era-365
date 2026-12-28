@@ -21,7 +21,7 @@ import {
 } from "../../../lib/design-system";
 
 const CATALOG_TOOLBAR_SEARCH_CLASS =
-  "h-8 w-72 shrink-0 rounded-lg border border-[#D5DADF] bg-white px-2 text-[13px] text-[#34495E] shadow-sm outline-none placeholder:text-[#7F8C8D] focus:border-[#2980B9] focus:ring-1 focus:ring-[#2980B9]/30";
+  "h-8 w-72 shrink-0 rounded-lg border border-[#D5DADF] bg-white px-2 text-[0.8125rem] text-[#34495E] shadow-sm outline-none placeholder:text-[#7F8C8D] focus:border-[#2980B9] focus:ring-1 focus:ring-[#2980B9]/30";
 import { formatMoneyAzn } from "../../../lib/format-money";
 import { useRequireAuth } from "../../../lib/use-require-auth";
 import { PageHeader } from "../../../components/layout/page-header";
@@ -199,7 +199,7 @@ export default function ProductsPage() {
           </button>
           <button
             type="button"
-            className="h-8 rounded-lg border border-[#D5DADF] bg-white px-3 text-[13px]"
+            className="h-8 rounded-lg border border-[#D5DADF] bg-white px-3 text-[0.8125rem]"
             onClick={() => importRef.current?.click()}
           >
             {t("products.importExcel", "Import Excel")}

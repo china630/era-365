@@ -57,7 +57,7 @@ export function SortableTh({
         onClick={() => onSort(columnKey)}
       >
         {label}
-        <span className="text-[10px] text-[#7F8C8D]" aria-hidden>
+        <span className="text-[0.625rem] text-[#7F8C8D]" aria-hidden>
           {active ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}
         </span>
       </button>

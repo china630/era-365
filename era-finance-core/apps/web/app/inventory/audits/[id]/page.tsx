@@ -272,7 +272,7 @@ export default function InventoryAuditDetailPage() {
       />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {loading && <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>}
+      {loading && <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>}
 
       {!loading && row && lines.length > 0 && (
         <>

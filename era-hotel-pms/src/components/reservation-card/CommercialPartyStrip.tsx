@@ -492,7 +492,7 @@ export function CommercialPartyStrip({
                   disabled={disabled || visibleContracts.length === 0}
                 />
                 {visibleContracts.length === 0 ? (
-                  <p className="m-0 text-[12px] text-rose-800" data-testid="contract-create-hint">
+                  <p className="m-0 text-xs text-rose-800" data-testid="contract-create-hint">
                     {t('contractCreateHint')}{' '}
                     <Link href="/distribution/contracts" className="underline">
                       {t('openB2bContracts')}
@@ -500,7 +500,7 @@ export function CommercialPartyStrip({
                   </p>
                 ) : null}
                 {!salesContractId && visibleContracts.length > 0 ? (
-                  <p className="m-0 text-[12px] text-rose-800" data-testid="contract-required-hint">
+                  <p className="m-0 text-xs text-rose-800" data-testid="contract-required-hint">
                     {t('contractRequiredHint')}
                   </p>
                 ) : null}
@@ -527,7 +527,7 @@ function LookupPlus({
   return (
     <button
       type="button"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[18px] leading-none shadow-sm transition disabled:opacity-40 ${
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-lg leading-none shadow-sm transition disabled:opacity-40 ${
         pressed
           ? 'border-[#2C3E50] bg-[#2C3E50] text-white'
           : 'border-[#D5DADF] bg-white text-[#34495E] hover:bg-[#F4F6F7]'

@@ -39,9 +39,9 @@ function niceMax(value: number): number {
 function ChartFrame({ title, legend, children }: { title: string; legend: { label: string; color: string }[]; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-3">
-      <h2 className="mb-2 text-[13px] font-medium text-slate-700">{title}</h2>
+      <h2 className="mb-2 text-[0.8125rem] font-medium text-slate-700">{title}</h2>
       {children}
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-slate-600">
         {legend.map((item) => (
           <li key={item.label} className="flex items-center gap-1">
             <span className="inline-block h-2.5 w-2.5" style={{ background: item.color }} />
@@ -56,7 +56,7 @@ function ChartFrame({ title, legend, children }: { title: string; legend: { labe
 function GridTable({ labels, series }: { labels: string[]; series: ChartSeries[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-[11px]">
+      <table className="w-full text-left text-[0.6875rem]">
         <thead>
           <tr className="text-slate-500">
             <th className="py-1 pr-2" />
@@ -97,7 +97,7 @@ function DayHint({
 }) {
   return (
     <div
-      className={`pointer-events-none absolute top-1 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[11px] leading-snug text-white shadow-lg ${hintShift(leftPct)}`}
+      className={`pointer-events-none absolute top-1 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[0.6875rem] leading-snug text-white shadow-lg ${hintShift(leftPct)}`}
       style={{ left: `${leftPct}%` }}
     >
       <div className="mb-0.5 font-semibold">{title}</div>
@@ -139,7 +139,7 @@ function MealTableHint({
   ];
   return (
     <div
-      className={`pointer-events-none absolute top-1 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[11px] leading-snug text-white shadow-lg ${hintShift(leftPct)}`}
+      className={`pointer-events-none absolute top-1 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[0.6875rem] leading-snug text-white shadow-lg ${hintShift(leftPct)}`}
       style={{ left: `${leftPct}%` }}
     >
       <div className="mb-1 font-semibold">{title}</div>
@@ -545,7 +545,7 @@ export function BoardDayChart({
 
   return (
     <section className="relative rounded-lg border border-slate-200 bg-white p-3">
-      <h2 className="mb-2 text-[13px] font-medium text-slate-700">{title}</h2>
+      <h2 className="mb-2 text-[0.8125rem] font-medium text-slate-700">{title}</h2>
       <svg viewBox={`0 0 ${width} ${height}`} className="h-40 w-full" role="img" onMouseLeave={() => setHover(false)}>
         {cols.map((col, index) => {
           const x0 = pad.l + index * slot;
@@ -573,7 +573,7 @@ export function BoardDayChart({
         })}
       </svg>
       {hover ? <MealTableHint title={title} board={board} labels={labels} leftPct={55} /> : null}
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-slate-600">
         {[
           [labels.adult, '#2d323e'],
           [labels.child1, '#f44336'],
@@ -615,7 +615,7 @@ export function PieChart({ title, parts }: { title: string; parts: PiePart[] }) 
 
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-3">
-      <h2 className="mb-2 text-[13px] font-medium text-slate-700">{title}</h2>
+      <h2 className="mb-2 text-[0.8125rem] font-medium text-slate-700">{title}</h2>
       <div className="relative flex items-center gap-3">
         <svg viewBox="0 0 140 140" className="h-36 w-36 shrink-0" role="img" onMouseLeave={() => setHover(null)}>
           {total <= 0 ? <circle cx={cx} cy={cy} r={radius} fill="#eceff1" /> : null}
@@ -624,14 +624,14 @@ export function PieChart({ title, parts }: { title: string; parts: PiePart[] }) 
           ))}
         </svg>
         {active ? (
-          <div className="pointer-events-none absolute left-24 top-2 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[11px] text-white shadow-lg">
+          <div className="pointer-events-none absolute left-24 top-2 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[0.6875rem] text-white shadow-lg">
             <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="inline-block h-2 w-2" style={{ background: active.color }} />
               <span>{active.label}: {active.value}</span>
             </div>
           </div>
         ) : null}
-        <ul className="space-y-1 text-[11px] text-slate-600">
+        <ul className="space-y-1 text-[0.6875rem] text-slate-600">
           {parts.map((part) => (
             <li key={part.label} className="flex items-center gap-1">
               <span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: part.color }} />
@@ -668,7 +668,7 @@ export function RoomTypeChart({
             onMouseEnter={() => setHover(row.code)}
             onMouseLeave={() => setHover(null)}
           >
-            <span className="truncate text-[11px] text-slate-600">{row.code}</span>
+            <span className="truncate text-[0.6875rem] text-slate-600">{row.code}</span>
             <svg viewBox="0 0 200 18" className="h-4 w-full" role="img">
               <rect x="0" y="1" width={(row.sold / max) * 200} height="7" fill="#0d47a1aa" />
               <rect x="0" y="10" width={(row.available / max) * 200} height="7" fill="#ffff8daa" />
@@ -676,7 +676,7 @@ export function RoomTypeChart({
           </div>
         ))}
         {active ? (
-          <div className="pointer-events-none absolute right-0 top-0 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[11px] text-white shadow-lg">
+          <div className="pointer-events-none absolute right-0 top-0 z-30 rounded bg-[#2f343a] px-2.5 py-1.5 text-[0.6875rem] text-white shadow-lg">
             <div className="mb-0.5 font-semibold">{active.code}</div>
             <div className="flex items-center gap-1.5"><span className="inline-block h-2 w-2" style={{ background: '#0d47a1' }} />{soldLabel}: {active.sold}</div>
             <div className="flex items-center gap-1.5"><span className="inline-block h-2 w-2" style={{ background: '#ffff8d' }} />{availableLabel}: {active.available}</div>

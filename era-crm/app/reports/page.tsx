@@ -51,7 +51,7 @@ function FunnelBarChart({
       aria-label={ariaLabel}
     >
       {total === 0 ? (
-        <p className="mb-3 text-center text-[13px] text-[#7F8C8D]">{emptyMessage}</p>
+        <p className="mb-3 text-center text-[0.8125rem] text-[#7F8C8D]">{emptyMessage}</p>
       ) : null}
       <ul className="space-y-2">
         {padded.map((row, i) => (
@@ -65,7 +65,7 @@ function FunnelBarChart({
                 style={{ width: `${(row.count / max) * 100}%`, minWidth: row.count > 0 ? "4px" : 0 }}
               />
             </div>
-            <span className="w-8 shrink-0 text-right font-mono text-[12px] text-[#7F8C8D]">
+            <span className="w-8 shrink-0 text-right font-mono text-xs text-[#7F8C8D]">
               {row.count}
             </span>
           </li>

@@ -114,7 +114,7 @@ export function StayDayGrid({
   const list = sortStayPlanRows([...rows.values()], blockOrder, firstAt);
   const days = dayColumns?.length ? dayColumns : stayWindowDays(plan);
   if (days.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
   const checkIn = plan.days[0]!;
   const checkout = plan.checkoutYmd ?? plan.days[plan.days.length - 1]!;
@@ -125,7 +125,7 @@ export function StayDayGrid({
   const tableBlock = (
     <>
       <div style={{ width: `calc(9rem + (100% - 9rem) * ${days.length} / ${STAY_DAY_SLOTS})` }}>
-        <table className="w-full table-fixed border-separate border-spacing-0 text-[12px]">
+        <table className="w-full table-fixed border-separate border-spacing-0 text-xs">
           {showDayHeaders ? (
             <thead className="sticky top-0 z-30 bg-white">
               <tr>
@@ -134,7 +134,7 @@ export function StayDayGrid({
                   <th
                     key={group.ymd.slice(0, 7)}
                     colSpan={group.span}
-                    className="px-0.5 py-1 text-center text-[12px] font-semibold text-[#2C3E50]"
+                    className="px-0.5 py-1 text-center text-xs font-semibold text-[#2C3E50]"
                   >
                     {stayMonthTitle(group.ymd, locale)}
                   </th>
@@ -148,7 +148,7 @@ export function StayDayGrid({
                   return (
                     <th
                       key={ymd}
-                      className={`px-0 py-1 text-center text-[13px] font-semibold tabular-nums ${
+                      className={`px-0 py-1 text-center text-[0.8125rem] font-semibold tabular-nums ${
                         tone === "closed" ? TEXT_MUTED_CLASS : "text-[#2C3E50]"
                       } ${ymd === today ? todayMark : ""}`}
                     >
@@ -164,7 +164,7 @@ export function StayDayGrid({
                   return (
                     <th
                       key={`wd-${ymd}`}
-                      className={`px-0 pb-1 text-center text-[10px] font-medium leading-none ${
+                      className={`px-0 pb-1 text-center text-[0.625rem] font-medium leading-none ${
                         tone === "closed" ? TEXT_MUTED_CLASS : "text-[#64748B]"
                       } ${ymd === today ? todayMark : ""}`}
                     >
@@ -258,7 +258,7 @@ export function StayDayGrid({
         </table>
       </div>
       {list.length === 0 ? (
-        <p className={`mt-2 text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>
+        <p className={`mt-2 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>
       ) : null}
     </>
   );
@@ -267,7 +267,7 @@ export function StayDayGrid({
     <div className={ownScroll ? "flex h-full min-h-0 flex-col" : "flex flex-col"}>
       {ownScroll ? <div className="min-h-0 flex-1 overflow-auto">{tableBlock}</div> : tableBlock}
       {showLegend ? (
-        <p className={`mt-2 flex shrink-0 flex-wrap gap-3 text-[12px] text-[#1E293B]`}>
+        <p className={`mt-2 flex shrink-0 flex-wrap gap-3 text-xs text-[#1E293B]`}>
           <span className="inline-flex items-center gap-1">
             <span className={`inline-block h-2.5 w-2.5 rounded-full ${STAY_PLAN_MONEY_DOT_CLASS.package}`} />
             {legendPackage}

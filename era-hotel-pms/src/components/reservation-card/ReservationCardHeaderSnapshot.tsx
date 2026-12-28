@@ -119,7 +119,7 @@ export function ReservationCardHeaderSnapshot(props: ReservationCardHeaderSnapsh
         {items.map((s, i) => {
           const inner = (
             <>
-              <p className={`text-[10px] font-medium uppercase ${STAT_COLORS[i % STAT_COLORS.length]}`}>
+              <p className={`text-[0.625rem] font-medium uppercase ${STAT_COLORS[i % STAT_COLORS.length]}`}>
                 {s.label}
               </p>
               <p

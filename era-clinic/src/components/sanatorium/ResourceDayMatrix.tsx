@@ -425,7 +425,7 @@ export function ResourceDayMatrix({
             : []),
         ]}
       />
-      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{labels.dragHint}</p>
+      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{labels.dragHint}</p>
 
       {filtered.length === 0 || colCount === 0 ? (
         <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{labels.empty}</p>
@@ -433,13 +433,13 @@ export function ResourceDayMatrix({
         <div className="relative max-h-[70vh] overflow-auto rounded border border-[#D5DADF]">
           <div className="relative min-w-max">
             <div style={{ display: "grid", gridTemplateColumns: gridCols }}>
-              <div className={`sticky left-0 top-0 z-30 border-b border-r border-[#D5DADF] bg-white px-2 py-2 text-[11px] font-semibold ${TEXT_MUTED_CLASS}`} />
+              <div className={`sticky left-0 top-0 z-30 border-b border-r border-[#D5DADF] bg-white px-2 py-2 text-[0.6875rem] font-semibold ${TEXT_MUTED_CLASS}`} />
               {timeSlots.map((slot) => {
                 const { minute } = bakuHourMinute(slot.time);
                 return (
                   <div
                     key={slot.time}
-                    className={`sticky top-0 z-20 border-b border-[#D5DADF] bg-[#F8FAFC] px-0.5 py-2 text-center text-[10px] font-medium ${TEXT_MUTED_CLASS}`}
+                    className={`sticky top-0 z-20 border-b border-[#D5DADF] bg-[#F8FAFC] px-0.5 py-2 text-center text-[0.625rem] font-medium ${TEXT_MUTED_CLASS}`}
                   >
                     {minute === 0 ? (
                       <span className="whitespace-nowrap">{bakuTimeLabel(slot.time)}</span>
@@ -469,7 +469,7 @@ export function ResourceDayMatrix({
                 const rowMin = lanes.length > 0 ? "min-h-[4.75rem]" : "min-h-[3.25rem]";
                 return (
                   <div key={row.resourceId} className="contents">
-                    <div className="sticky left-0 z-10 flex items-center border-b border-r border-[#D5DADF] bg-white px-2 py-1 text-[12px] font-semibold text-[#34495E]">
+                    <div className="sticky left-0 z-10 flex items-center border-b border-r border-[#D5DADF] bg-white px-2 py-1 text-xs font-semibold text-[#34495E]">
                       <span className="truncate" title={cabinLabel(row.name, row.code)}>
                         {cabinLabel(row.name, row.code)}
                       </span>
@@ -596,7 +596,7 @@ export function ResourceDayMatrix({
                             onDragStart={() => {
                               if (slot.procedureOrderId) onDragStart?.(slot.procedureOrderId);
                             }}
-                            className={`absolute z-[2] cursor-pointer overflow-hidden border px-1 py-0.5 text-[10px] leading-tight ${barClass(slot.status)} ${scheduled ? "cursor-grab" : ""}`}
+                            className={`absolute z-[2] cursor-pointer overflow-hidden border px-1 py-0.5 text-[0.625rem] leading-tight ${barClass(slot.status)} ${scheduled ? "cursor-grab" : ""}`}
                             style={{
                               gridColumn: "1 / -1",
                               left: `${left}%`,
@@ -619,10 +619,10 @@ export function ResourceDayMatrix({
                           >
                             <div className="truncate font-semibold">{shortName(slot.patientName)}</div>
                             {slot.paymentBadge === "AWAITING" ? (
-                              <div className="truncate text-[10px] text-orange-800">!</div>
+                              <div className="truncate text-[0.625rem] text-orange-800">!</div>
                             ) : null}
                             {slot.paymentBadge === "COVERED" || slot.paymentBadge === "PAID_WINDOW" ? (
-                              <div className="truncate text-[10px] text-emerald-800">0 ₼</div>
+                              <div className="truncate text-[0.625rem] text-emerald-800">0 ₼</div>
                             ) : null}
                             {slot.roomNumber ? (
                               <div className="truncate">{slot.roomNumber}</div>
@@ -647,7 +647,7 @@ export function ResourceDayMatrix({
                 }}
                 title={labels.now}
               >
-                <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#E74C3C] px-1 text-[9px] text-white">
+                <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#E74C3C] px-1 text-[0.5625rem] text-white">
                   {bakuTimeLabel(new Date())}
                 </span>
               </div>

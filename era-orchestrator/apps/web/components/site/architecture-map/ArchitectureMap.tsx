@@ -325,7 +325,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
             x={600}
             y={625}
             textAnchor="middle"
-            className="fill-[#5A6A75] text-[10px] font-semibold uppercase tracking-wide"
+            className="fill-[#5A6A75] text-[0.625rem] font-semibold uppercase tracking-wide"
           >
             {copy.platformBand}
           </text>
@@ -442,7 +442,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
             className="pointer-events-none absolute bottom-4 right-4 w-[min(100%,260px)] rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-lg"
             aria-live="polite"
           >
-            <p className="m-0 text-[15px] font-semibold tracking-tight text-[#34495E]">
+            <p className="m-0 text-[0.9375rem] font-semibold tracking-tight text-[#34495E]">
               {cardSatellite.name}
             </p>
             {!hidePrices && priceForKey(cardSatellite.satelliteKey, props, copy) ? (
@@ -450,10 +450,10 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
                 {priceForKey(cardSatellite.satelliteKey, props, copy)}
               </p>
             ) : null}
-            <p className="m-0 mb-2 text-[13px] leading-snug text-[#5A6A75]">
+            <p className="m-0 mb-2 text-[0.8125rem] leading-snug text-[#5A6A75]">
               {cardSatellite.tagline || cardSatellite.description}
             </p>
-            <span className="inline-flex rounded-full border border-[#2980B9]/25 bg-[#EBF5FB] px-2 py-0.5 text-[10px] font-medium text-[#2471A3]">
+            <span className="inline-flex rounded-full border border-[#2980B9]/25 bg-[#EBF5FB] px-2 py-0.5 text-[0.625rem] font-medium text-[#2471A3]">
               {maturityLabel(cardSatellite.maturity, copy)}
             </span>
             {cardSatellite.publicSlug ? (
@@ -469,7 +469,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
       </div>
 
       {showLegend ? (
-        <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-[11px] text-[#5A6A75] lg:flex">
+        <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-[0.6875rem] text-[#5A6A75] lg:flex">
           <LegendSwatch borderColor="#a9c7db" label={copy.legendLive} />
           <LegendSwatch borderColor="#2980B9" dashed label={copy.legendPartial} />
           <LegendSwatch borderColor="#5A6A75" dotted label={copy.legendPlanned} />
@@ -621,15 +621,15 @@ function ArchNode({
           strokeWidth={1.2}
           strokeOpacity={0.45}
         />
-        <text x={w / 2} y={20} textAnchor="middle" className="fill-[#34495E] text-[11.5px] font-semibold">
+        <text x={w / 2} y={20} textAnchor="middle" className="fill-[#34495E] text-[0.7188rem] font-semibold">
           {name}
         </text>
         {price ? (
-          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[9.5px]">
+          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[0.5938rem]">
             {price}
           </text>
         ) : satellite?.tagline ? (
-          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[9.5px]">
+          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[0.5938rem]">
             {satellite.tagline.slice(0, 42)}
           </text>
         ) : null}
@@ -689,7 +689,7 @@ function ArchNode({
         textAnchor={
           layout.labelSide === "left" ? "end" : layout.labelSide === "right" ? "start" : "middle"
         }
-        className="fill-[#34495E] text-[11.5px] font-semibold"
+        className="fill-[#34495E] text-[0.7188rem] font-semibold"
       >
         {name}
       </text>
@@ -700,7 +700,7 @@ function ArchNode({
           textAnchor={
             layout.labelSide === "left" ? "end" : layout.labelSide === "right" ? "start" : "middle"
           }
-          className="fill-[#5A6A75] text-[9.5px]"
+          className="fill-[#5A6A75] text-[0.5938rem]"
         >
           {meta}
         </text>
@@ -708,18 +708,18 @@ function ArchNode({
       {satellite?.maturity === "pilot" || layout.key === "banking_dbo" ? (
         <g transform={`translate(${isCore ? 28 : 16}, ${isCore ? -46 : -30})`}>
           <rect width={36} height={14} rx={4} fill="#EBF5FB" stroke="rgba(41,128,185,.35)" />
-          <text x={18} y={10.5} textAnchor="middle" className="fill-[#2471A3] text-[8px] font-bold">
+          <text x={18} y={10.5} textAnchor="middle" className="fill-[#2471A3] text-[0.5rem] font-bold">
             {copy.maturityPilot}
           </text>
         </g>
       ) : null}
       {isCore ? (
         <>
-          <text y={28} textAnchor="middle" className="fill-[#34495E] text-[13px] font-bold">
+          <text y={28} textAnchor="middle" className="fill-[#34495E] text-[0.8125rem] font-bold">
             {name}
           </text>
           {price ? (
-            <text y={43} textAnchor="middle" className="fill-[#5A6A75] text-[10px]">
+            <text y={43} textAnchor="middle" className="fill-[#5A6A75] text-[0.625rem]">
               {price}
             </text>
           ) : null}

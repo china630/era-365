@@ -21,7 +21,7 @@ export default function OnlineCheckInStaffPage() {
   return (
     <>
       <PageHeader title={t('staffTitle')} subtitle={t('staffSubtitle')} />
-      <div className={`${CARD_CONTAINER_CLASS} max-w-2xl p-4 text-[13px] text-[#34495E]`}>
+      <div className={`${CARD_CONTAINER_CLASS} max-w-2xl p-4 text-[0.8125rem] text-[#34495E]`}>
         {enabled === false ? <p>{t('moduleOff')}</p> : <p>{t('staffBody')}</p>}
       </div>
     </>

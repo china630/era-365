@@ -128,12 +128,12 @@ export function BookerGuestField({
           disabled={disabled || busy}
           onClick={() => openCreate('')}
         >
-          <span className="inline-flex h-4 w-4 items-center justify-center text-[16px] leading-none" aria-hidden>
+          <span className="inline-flex h-4 w-4 items-center justify-center text-base leading-none" aria-hidden>
             +
           </span>
         </button>
       </div>
-      {hint ? <p className="mt-0.5 text-[11px] text-[#7F8C8D]">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[0.6875rem] text-[#7F8C8D]">{hint}</p> : null}
 
       <EraModal
         open={open}

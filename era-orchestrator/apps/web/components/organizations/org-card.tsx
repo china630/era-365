@@ -46,7 +46,7 @@ export function OrgCard({
           </div>
           <p className="truncate text-sm font-semibold text-[#34495E]">{name}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+        <span className="shrink-0 rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#475569]">
           {roleLabel}
         </span>
       </div>

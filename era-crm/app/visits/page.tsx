@@ -184,11 +184,11 @@ export default function VisitsPage() {
 
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
         {loading ? (
-          <p className="p-4 text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="p-4 text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-[15px] font-medium text-[#34495E]">{t("emptyTitle")}</p>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("emptyHint")}</p>
+            <p className="text-[0.9375rem] font-medium text-[#34495E]">{t("emptyTitle")}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t("emptyHint")}</p>
             <button
               type="button"
               className={`${PRIMARY_BUTTON_CLASS} mt-4`}
@@ -214,13 +214,13 @@ export default function VisitsPage() {
                     <Link href={`/leads/${visit.lead.id}`} className="text-[#2980B9] hover:underline">
                       {visit.lead.title}
                     </Link>
-                    <div className="text-[11px] text-[#7F8C8D]">{visit.lead.contactRef}</div>
+                    <div className="text-[0.6875rem] text-[#7F8C8D]">{visit.lead.contactRef}</div>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{bakuDateTimeDisplay(visit.visitedAt)}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
                     {visit.addressLabel ?? tc("dash")}
                     {visit.latitude != null && visit.longitude != null ? (
-                      <div className="text-[11px] text-[#7F8C8D]">
+                      <div className="text-[0.6875rem] text-[#7F8C8D]">
                         {Number(visit.latitude).toFixed(4)}, {Number(visit.longitude).toFixed(4)}
                       </div>
                     ) : null}

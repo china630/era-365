@@ -15,7 +15,7 @@ export function PricingTrialPromoBanner({
     <div
       className={`rounded-2xl border border-[#2980B9]/25 bg-gradient-to-br from-[#EBF5FB] to-white px-5 py-6 text-center md:px-8 ${className}`}
     >
-      <p className="m-0 text-[15px] font-medium leading-relaxed text-slate-700 md:text-base">
+      <p className="m-0 text-[0.9375rem] font-medium leading-relaxed text-slate-700 md:text-base">
         {text}
       </p>
       <Link

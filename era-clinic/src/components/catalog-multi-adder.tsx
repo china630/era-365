@@ -71,7 +71,7 @@ export function CatalogMultiAdder({
           {value.map((id) => (
             <li
               key={id}
-              className="flex items-center justify-between gap-2 px-2 py-1 text-[13px] text-[#2C3E50]"
+              className="flex items-center justify-between gap-2 px-2 py-1 text-[0.8125rem] text-[#2C3E50]"
             >
               <span className="min-w-0 truncate">{labelOf(id)}</span>
               <button
@@ -90,7 +90,7 @@ export function CatalogMultiAdder({
           {value.map((id) => (
             <span
               key={id}
-              className="inline-flex max-w-full items-center gap-1 rounded border border-[#BDC3C7] bg-white px-2 py-1 text-[13px] text-[#2C3E50]"
+              className="inline-flex max-w-full items-center gap-1 rounded border border-[#BDC3C7] bg-white px-2 py-1 text-[0.8125rem] text-[#2C3E50]"
             >
               <span className="truncate">{labelOf(id)}</span>
               <button

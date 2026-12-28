@@ -1,8 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @import "@era/satellite-kit/ui/era-desktop-root-scale.css";
+
 
 body {
   @apply bg-[#EBEDF0] text-[#34495E] antialiased;

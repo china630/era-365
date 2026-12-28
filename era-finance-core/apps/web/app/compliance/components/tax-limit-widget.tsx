@@ -59,10 +59,10 @@ export function TaxLimitWidget() {
     <section className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#95A5A6]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase tracking-wide text-[#95A5A6]">
             {t("compliance.taxLimit.title")}
           </h2>
-          <p className="mt-1 text-[13px] leading-snug text-[#7F8C8D]">
+          <p className="mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">
             {t("compliance.taxLimit.subtitle", {
               year: data?.year ?? bakuCalendarYear(),
             })}
@@ -70,7 +70,7 @@ export function TaxLimitWidget() {
         </div>
         <button
           type="button"
-          className="rounded-lg border border-[#D5DADF] bg-white px-3 py-1.5 text-[13px] font-medium text-[#34495E] shadow-sm hover:bg-[#F8F9FA]"
+          className="rounded-lg border border-[#D5DADF] bg-white px-3 py-1.5 text-[0.8125rem] font-medium text-[#34495E] shadow-sm hover:bg-[#F8F9FA]"
           onClick={() => void load()}
           disabled={loading}
         >
@@ -78,15 +78,15 @@ export function TaxLimitWidget() {
         </button>
       </div>
 
-      {err ? <p className="mt-3 text-[13px] text-red-600">{err}</p> : null}
+      {err ? <p className="mt-3 text-[0.8125rem] text-red-600">{err}</p> : null}
 
       {loading && !data ? (
-        <p className="mt-4 text-[13px] text-[#7F8C8D]">{t("compliance.loading")}</p>
+        <p className="mt-4 text-[0.8125rem] text-[#7F8C8D]">{t("compliance.loading")}</p>
       ) : null}
 
       {data ? (
         <div className="mt-4 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13px] text-[#34495E]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-[0.8125rem] text-[#34495E]">
             <span className="font-semibold tabular-nums">{formatAzn(data.turnoverAzn)}</span>
             <span className="text-[#7F8C8D] tabular-nums">
               / {formatAzn(data.thresholdAzn)}
@@ -98,7 +98,7 @@ export function TaxLimitWidget() {
               style={{ width: `${Math.min(100, data.progressPct)}%` }}
             />
           </div>
-          <div className="grid gap-1 text-[13px] text-[#5D6D7E] sm:grid-cols-2">
+          <div className="grid gap-1 text-[0.8125rem] text-[#5D6D7E] sm:grid-cols-2">
             <p>
               <span className="font-medium text-[#34495E]">
                 {t("compliance.taxLimit.fromInvoices")}
@@ -115,7 +115,7 @@ export function TaxLimitWidget() {
                 {formatAzn(data.unlinkedPaymentsAzn ?? data.cashStandaloneAzn)}
               </span>
             </p>
-            <p className="text-[12px] leading-snug text-[#95A5A6] sm:col-span-2">
+            <p className="text-xs leading-snug text-[#95A5A6] sm:col-span-2">
               {t("compliance.taxLimit.bandsHint", {
                 warn: formatAzn(data.warnAtAzn),
                 critical: formatAzn(data.criticalAtAzn),

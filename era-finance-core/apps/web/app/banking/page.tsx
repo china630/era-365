@@ -222,7 +222,7 @@ function BankingQuickExpenseModal({
         <DialogHeader className="shrink-0">
           <div className="min-w-0 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{t("banking.quickExpense")}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("banking.manualEntryHint")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("banking.manualEntryHint")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -428,7 +428,7 @@ function CashAccountCards({
           <h2 className="text-lg font-semibold text-gray-900 m-0">{t("banking.accountsTitle")}</h2>
         </div>
       </div>
-      {loading && <p className="text-[#7F8C8D] text-[13px] m-0">{t("common.loading")}</p>}
+      {loading && <p className="text-[#7F8C8D] text-[0.8125rem] m-0">{t("common.loading")}</p>}
       {!loading && error && (
         <EmptyState
           title={t("banking.accountsLoadErr")}
@@ -461,7 +461,7 @@ function CashAccountCards({
                 key={acc.accountCode}
                 className={`relative ${CARD_CONTAINER_CLASS} p-5`}
               >
-                <span className="absolute right-4 top-4 font-mono text-[11px] text-slate-400" title={acc.accountCode}>
+                <span className="absolute right-4 top-4 font-mono text-[0.6875rem] text-slate-400" title={acc.accountCode}>
                   {acc.accountCode}
                 </span>
                 <div className="flex items-start gap-3 pr-14">
@@ -469,7 +469,7 @@ function CashAccountCards({
                     <Icon className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate text-[14px] font-bold text-[#34495E]" title={acc.displayName}>
+                    <p className="m-0 truncate text-sm font-bold text-[#34495E]" title={acc.displayName}>
                       {acc.displayName}
                     </p>
                     <p className="m-0 mt-1 text-xs text-slate-500">
@@ -630,7 +630,7 @@ function BankingUnifiedRegistry({
 
   return (
     <section className={`space-y-4 ${disabled ? "pointer-events-none opacity-60" : ""}`}>
-      {loading && <p className="text-[#7F8C8D] text-[13px] m-0">{t("banking.loadingLines")}</p>}
+      {loading && <p className="text-[#7F8C8D] text-[0.8125rem] m-0">{t("banking.loadingLines")}</p>}
       {!loading && error ? (
         <EmptyState
           title={t("banking.loadErr")}
@@ -663,7 +663,7 @@ function BankingUnifiedRegistry({
       {!loading && !error && hasAny ? (
         <>
           {syncStatus ? (
-            <div className="flex justify-end text-[11px] text-slate-500">
+            <div className="flex justify-end text-[0.6875rem] text-slate-500">
               <span className="text-right">
                 {t("banking.lastSync")}:{" "}
                 {syncStatus.lastSyncAt
@@ -839,7 +839,7 @@ function BankingUnifiedRegistry({
                             {Array.isArray(candidatesByLine[r.id]) &&
                               (candidatesByLine[r.id] as Candidate[]).map((c) => (
                                 <div key={c.id} className="mt-1 flex flex-wrap items-center justify-end gap-1">
-                                  <span className="min-w-0 flex-1 text-right text-[13px] text-[#34495E]">
+                                  <span className="min-w-0 flex-1 text-right text-[0.8125rem] text-[#34495E]">
                                     {c.number} В· {c.counterparty.name} В· {formatMoneyAzn(c.totalAmount)}
                                   </span>
                                   <button

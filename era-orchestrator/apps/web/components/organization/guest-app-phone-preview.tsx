@@ -72,12 +72,12 @@ export function GuestAppPhonePreview(props: GuestAppPreviewState) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-white">{title}</p>
                 {props.enabled && props.deskPhone ? (
-                  <p className="truncate text-[10px] text-white/90">{props.deskPhone}</p>
+                  <p className="truncate text-[0.625rem] text-white/90">{props.deskPhone}</p>
                 ) : null}
               </div>
               <button
                 type="button"
-                className="text-[10px] text-white underline"
+                className="text-[0.625rem] text-white underline"
                 onClick={() => setBell((v) => !v)}
               >
                 {t("bell")}
@@ -91,7 +91,7 @@ export function GuestAppPhonePreview(props: GuestAppPreviewState) {
             </div>
           ) : (
             <>
-              <div className="flex justify-around border-b border-[#E8EEF2] py-1.5 text-[10px]">
+              <div className="flex justify-around border-b border-[#E8EEF2] py-1.5 text-[0.625rem]">
                 {(["today", "trip", "care", "hotel"] as TabId[]).map((id) => (
                   <button
                     key={id}
@@ -106,7 +106,7 @@ export function GuestAppPhonePreview(props: GuestAppPreviewState) {
                   </button>
                 ))}
               </div>
-              <div className="flex-1 overflow-y-auto p-3 text-[11px] text-[#2C3E50]">
+              <div className="flex-1 overflow-y-auto p-3 text-[0.6875rem] text-[#2C3E50]">
                 {bell ? (
                   <p>{t("bellEmpty")}</p>
                 ) : null}
@@ -151,7 +151,7 @@ export function GuestAppPhonePreview(props: GuestAppPreviewState) {
                         ) : null}
                       </div>
                     )}
-                    <p className="text-[10px] text-[#7F8C8D]">
+                    <p className="text-[0.625rem] text-[#7F8C8D]">
                       {t("leadAlert")}: {props.leadAlertMinutes || "10"} {t("minutes")}
                     </p>
                   </div>
@@ -173,7 +173,7 @@ export function GuestAppPhonePreview(props: GuestAppPreviewState) {
           )}
         </div>
       </div>
-      <p className="text-[10px] text-[#95A5A6]">{t("liveNote")}</p>
+      <p className="text-[0.625rem] text-[#95A5A6]">{t("liveNote")}</p>
     </div>
   );
 }

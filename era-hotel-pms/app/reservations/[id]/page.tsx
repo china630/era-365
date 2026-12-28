@@ -19,13 +19,13 @@ export default function ReservationPage() {
 
   if (!can(PERMISSIONS.RESERVATIONS_READ)) {
     return (
-      <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>
     );
   }
 
   if (!id) {
     return (
-      <p className="text-[13px] text-[#7F8C8D]">{tc('loadError')}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loadError')}</p>
     );
   }
 
@@ -34,7 +34,7 @@ export default function ReservationPage() {
       <PageHeader
         title={tb('reservationCardTitle')}
         actions={
-          <Link href="/" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('backToRack')}
           </Link>
         }

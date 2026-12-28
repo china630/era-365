@@ -147,7 +147,7 @@ function LoansPageContent() {
                 <span className="inline-flex items-center gap-1">
                   {row.status ? <StatusBadge status={String(row.status)} /> : "—"}
                   {row.isNpl || Number(row.ifrs9Stage) >= 3 ? (
-                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-800">
+                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[0.625rem] text-red-800">
                       NPL
                     </span>
                   ) : null}

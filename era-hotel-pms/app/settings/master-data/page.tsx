@@ -500,7 +500,7 @@ export default function MasterDataPage() {
           {tab === 'beds' ? (
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 text-[13px] font-medium text-[#34495E]">{t('bedTypes')}</h3>
+              <h3 className="m-0 text-[0.8125rem] font-medium text-[#34495E]">{t('bedTypes')}</h3>
               <div className="flex flex-wrap items-center gap-2">
                 <EraListFilterBar className="mb-3">
           <Field
@@ -543,7 +543,7 @@ export default function MasterDataPage() {
           {tab === 'views' ? (
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 text-[13px] font-medium text-[#34495E]">{t('roomViews')}</h3>
+              <h3 className="m-0 text-[0.8125rem] font-medium text-[#34495E]">{t('roomViews')}</h3>
               <div className="flex flex-wrap items-center gap-2">
                 <EraListFilterBar className="mb-3">
           <Field
@@ -709,7 +709,7 @@ export default function MasterDataPage() {
           <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={busy}>
             {tc('save')}
           </button>
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{t('houseOverbookHint')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('houseOverbookHint')}</p>
         </form>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>
           <table className={DATA_TABLE_CLASS}>
@@ -1081,7 +1081,7 @@ export default function MasterDataPage() {
           </FieldRow>
           <RoomContentFields value={roomTypeContent} onChange={setRoomTypeContent} buildings={buildings} />
           {editRoomType && (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"
@@ -1207,7 +1207,7 @@ export default function MasterDataPage() {
               options={roomTypes.map((rt) => ({ value: rt.id, label: rt.code }))}
             />
           </FieldRow>
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('occupancyHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('occupancyHint')}</p>
           <FieldRow cols={2}>
             <Field
               label={t('baseOccupancy')}
@@ -1248,7 +1248,7 @@ export default function MasterDataPage() {
               defaultValue={editRatePlan?.extraBedAmount ?? ''}
             />
           </FieldRow>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               name="medical"
               type="checkbox"
@@ -1258,7 +1258,7 @@ export default function MasterDataPage() {
             {t('medical')}
           </label>
           {editRatePlan && (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"
@@ -1408,7 +1408,7 @@ export default function MasterDataPage() {
             <option value="FB">{t('paymentCategory_FB')}</option>
             <option value="OTHER">{t('paymentCategory_OTHER')}</option>
           </FieldSelect>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               name="allowManualCharge"
               type="checkbox"
@@ -1417,7 +1417,7 @@ export default function MasterDataPage() {
             />
             {t('allowManualCharge')}
           </label>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               name="allowManualPayment"
               type="checkbox"
@@ -1427,7 +1427,7 @@ export default function MasterDataPage() {
             {t('allowManualPayment')}
           </label>
           {editRevenueCode && (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"
@@ -1525,7 +1525,7 @@ export default function MasterDataPage() {
           </FieldRow>
           <LocalizedNameFields idPrefix="bt" row={editBedType} />
           {editBedType && (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"
@@ -1604,7 +1604,7 @@ export default function MasterDataPage() {
           />
           <LocalizedNameFields idPrefix="rv" row={editRoomView} />
           {editRoomView && (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"
@@ -1758,7 +1758,7 @@ export default function MasterDataPage() {
           </FieldRow>
           {editRoom && (
             <>
-              <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   name="disabled"
                   type="checkbox"
@@ -1767,7 +1767,7 @@ export default function MasterDataPage() {
                 />
                 {t('disabledRooms')}
               </label>
-              <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+              <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
                 <input
                   name="deleted"
                   type="checkbox"

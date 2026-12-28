@@ -207,9 +207,9 @@ export default function InpatientPage() {
       />
 
       {loading ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
       ) : wards.length === 0 ? (
-        <div className={`${CARD_CONTAINER_CLASS} p-6 text-[13px] ${TEXT_MUTED_CLASS}`}>
+        <div className={`${CARD_CONTAINER_CLASS} p-6 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
           {t("empty")} {t("configureWardsHint")}
         </div>
       ) : (
@@ -227,7 +227,7 @@ export default function InpatientPage() {
                   <header className="mb-2">
                     <h2 className="text-sm font-semibold">{ward.name}</h2>
                     <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{ward.code}</p>
-                    <p className="mt-2 text-[13px]">
+                    <p className="mt-2 text-[0.8125rem]">
                       {t("bedsOccupied")}: {occupied} · {t("bedsFree")}: {free} / {total}
                     </p>
                   </header>
@@ -240,7 +240,7 @@ export default function InpatientPage() {
                       return (
                         <div
                           key={bed.id}
-                          className={`rounded border p-3 text-[13px] ${
+                          className={`rounded border p-3 text-[0.8125rem] ${
                             occupiedBed
                               ? "border-amber-300 bg-amber-50"
                               : "border-emerald-200 bg-emerald-50"
@@ -313,7 +313,7 @@ export default function InpatientPage() {
       )}
 
       <ModalShell open={assignOpen} title={t("assignBed")} onClose={() => setAssignOpen(false)}>
-        <div className="space-y-3 text-[13px]">
+        <div className="space-y-3 text-[0.8125rem]">
           <FieldSelect
             label={t("selectBed")}
             preset="selectWide"
@@ -372,7 +372,7 @@ export default function InpatientPage() {
       </ModalShell>
 
       <ModalShell open={transferOpen} title={t("transfer")} onClose={() => setTransferOpen(false)}>
-        <p className="mb-2 text-[13px]">{transferForm.patientName}</p>
+        <p className="mb-2 text-[0.8125rem]">{transferForm.patientName}</p>
         <FieldSelect
           label={t("selectBed")}
           preset="selectWide"

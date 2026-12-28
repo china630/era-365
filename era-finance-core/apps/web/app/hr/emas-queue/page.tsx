@@ -302,7 +302,7 @@ export default function EmasQueuePage() {
                     <td className={DATA_TABLE_TD_CLASS}>
                       {Number(String(row.salaryGrossAzn).replace(",", ".")) <= 0 ? (
                         <div className="space-y-1">
-                          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-900">
+                          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-rose-900">
                             {t("employees.emas.pendingSalaryBadge", "PENDING_SALARY")}
                           </span>
                           <p className="m-0 text-xs text-slate-600">

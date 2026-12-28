@@ -30,9 +30,9 @@ export default async function PrintUsmPage({ params, searchParams }: Props) {
       blankDates={{ sampleReceived: doc.sampleReceived, resultDate: doc.resultDate }}
     >
       {doc.rows.length === 0 ? (
-        <p className="text-[12px]">—</p>
+        <p className="text-xs">—</p>
       ) : (
-        <table className="w-full border-collapse text-[11px]">
+        <table className="w-full border-collapse text-[0.6875rem]">
           <thead>
             <tr className="border-b border-black">
               <th className="py-1 pr-2 text-left">{printLabel(lang, "parameter")}</th>

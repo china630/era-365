@@ -257,7 +257,7 @@ export default function AdminMutationAuditPage() {
       </EraListFilterBar>
 
       <section className={`${CARD_CONTAINER_CLASS} p-4 space-y-3`}>
-        <h2 className="text-[13px] font-semibold text-[#34495E]">
+        <h2 className="text-[0.8125rem] font-semibold text-[#34495E]">
           {t("auditPage.integrityCard")}
         </h2>
         <button
@@ -283,7 +283,7 @@ export default function AdminMutationAuditPage() {
       <div
         className={`${DATA_TABLE_VIEWPORT_CLASS} ${CARD_CONTAINER_CLASS} overflow-hidden`}
       >
-        <table className={`${DATA_TABLE_CLASS} min-w-full text-[13px]`}>
+        <table className={`${DATA_TABLE_CLASS} min-w-full text-[0.8125rem]`}>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>
@@ -329,12 +329,12 @@ export default function AdminMutationAuditPage() {
                 </td>
                 <td className={DATA_TABLE_TD_CLASS}>
                   <span className="font-medium">{r.entityType}</span>
-                  <span className="ml-1 break-all text-[12px] text-[#7F8C8D]">
+                  <span className="ml-1 break-all text-xs text-[#7F8C8D]">
                     {r.entityId}
                   </span>
                 </td>
                 <td className={DATA_TABLE_TD_CLASS}>{r.action}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px]`}>
+                <td className={`${DATA_TABLE_TD_CLASS} font-mono text-xs`}>
                   {r.hash ? `${r.hash.slice(0, 12)}…` : "—"}
                 </td>
                 <td className={DATA_TABLE_TD_CLASS}>
@@ -397,12 +397,12 @@ export default function AdminMutationAuditPage() {
                 <X className="h-4 w-4 shrink-0" aria-hidden />
               </Button>
             </header>
-            <div className="mt-4 grid min-h-0 max-h-[60vh] flex-1 gap-4 overflow-y-auto text-[13px] md:grid-cols-2">
+            <div className="mt-4 grid min-h-0 max-h-[60vh] flex-1 gap-4 overflow-y-auto text-[0.8125rem] md:grid-cols-2">
               <div className="flex min-h-0 flex-col gap-1.5">
                 <div className={MODAL_FIELD_LABEL_CLASS}>
                   {t("auditPage.before")}
                 </div>
-                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#D5DADF] bg-[#F4F5F7] p-3 font-mono text-[12px] text-[#34495E]">
+                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#D5DADF] bg-[#F4F5F7] p-3 font-mono text-xs text-[#34495E]">
                   {formatJson(selected.oldValues)}
                 </pre>
               </div>
@@ -410,12 +410,12 @@ export default function AdminMutationAuditPage() {
                 <div className={MODAL_FIELD_LABEL_CLASS}>
                   {t("auditPage.after")}
                 </div>
-                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#D5DADF] bg-[#F4F5F7] p-3 font-mono text-[12px] text-[#34495E]">
+                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#D5DADF] bg-[#F4F5F7] p-3 font-mono text-xs text-[#34495E]">
                   {formatJson(selected.newValues)}
                 </pre>
               </div>
             </div>
-            <p className="m-0 mt-4 text-[13px] text-[#7F8C8D]">
+            <p className="m-0 mt-4 text-[0.8125rem] text-[#7F8C8D]">
               {t("auditPage.metaClient", {
                 ip: selected.clientIp ?? "—",
                 ua: selected.userAgent ?? "—",

@@ -64,7 +64,7 @@ export default function DispatchPage() {
         </button>
       </section>
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-        <ul className="space-y-2 text-[13px]">
+        <ul className="space-y-2 text-[0.8125rem]">
           {requests.map((r) => (
             <li key={r.id} className="rounded border border-[#ECEFF1] p-2">
               <div>{r.fromLabel} → {r.toLabel} · {r.status}</div>

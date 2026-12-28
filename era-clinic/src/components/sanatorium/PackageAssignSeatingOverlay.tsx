@@ -42,8 +42,8 @@ export function PackageAssignSeatingOverlay({
     >
       <div className="flex max-w-sm flex-col items-center gap-2 rounded-lg border border-[#D0DCE8] bg-white px-6 py-5 shadow-md">
         {motionDots()}
-        <p className="text-center text-[14px] font-medium text-[#2C3E50]">{label}</p>
-        <p className={`text-center text-[12px] text-[#5A6B7D]`}>
+        <p className="text-center text-sm font-medium text-[#2C3E50]">{label}</p>
+        <p className={`text-center text-xs text-[#5A6B7D]`}>
           {t("packageAssignSeatingCountdown", { seconds })}
         </p>
       </div>

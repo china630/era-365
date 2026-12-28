@@ -26,7 +26,7 @@ export function HeaderOrganization(props: HeaderOrganizationProps) {
   return (
     <span
       className={[
-        "max-w-[140px] truncate text-[13px] font-semibold text-[#34495E] sm:max-w-[240px] sm:text-sm",
+        "max-w-[140px] truncate text-[0.8125rem] font-semibold text-[#34495E] sm:max-w-[240px] sm:text-sm",
         props.className ?? "",
       ].join(" ")}
       title={name}

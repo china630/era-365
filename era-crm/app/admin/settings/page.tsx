@@ -116,7 +116,7 @@ export default function CrmSettingsPage() {
             <td className="p-3 font-medium">{t("teamName")}</td>
             <td className="p-3">
               <div>{teamName}</div>
-              <p className="mt-1 text-[11px] text-[#7F8C8D]">{t("teamLocalHint")}</p>
+              <p className="mt-1 text-[0.6875rem] text-[#7F8C8D]">{t("teamLocalHint")}</p>
             </td>
             <td className="p-3 text-right">
               <button

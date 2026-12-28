@@ -416,7 +416,7 @@ export default function AllotmentBlocksPage() {
           ) : null
         }
       />
-      <p className="text-[13px] text-[#7F8C8D]">{t('productNote')}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{t('productNote')}</p>
 
       <EraListFilterBar
         resetLabel={tc('filterReset')}
@@ -729,7 +729,7 @@ export default function AllotmentBlocksPage() {
         }
       >
         <div className={FORM_STACK_CLASS}>
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             {pickupBlock?.code}:{' '}
             {pickupLines.map((l) => `${l.roomTypeCode} ${l.remaining}/${l.quantity}`).join(' · ') ||
               '—'}

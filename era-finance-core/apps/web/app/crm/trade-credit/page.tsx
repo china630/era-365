@@ -612,7 +612,7 @@ export default function TradeCreditGrantsPage() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-[12px] font-medium text-[#7F8C8D]">
+          <label className="mb-1 block text-xs font-medium text-[#7F8C8D]">
             {t("tradeCredit.filterCounterparty")}
           </label>
           <input
@@ -689,12 +689,12 @@ export default function TradeCreditGrantsPage() {
                               : ""
                           }`}
                         >
-                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[11px]`}>
+                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[0.6875rem]`}>
                             {row.counterpartyId}
                           </td>
                           <td className={DATA_TABLE_TD_CLASS}>
                             {row.policyGroup ? (
-                              <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-[#34495E] px-1.5 text-[12px] font-semibold text-white">
+                              <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-[#34495E] px-1.5 text-xs font-semibold text-white">
                                 {POLICY_LETTER[row.policyGroup]}
                               </span>
                             ) : (
@@ -837,7 +837,7 @@ export default function TradeCreditGrantsPage() {
                           <td className={DATA_TABLE_TD_CLASS}>
                             {bakuDateTimeDisplay(row.createdAt)}
                           </td>
-                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[11px]`}>
+                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[0.6875rem]`}>
                             {row.counterpartyId}
                           </td>
                           <td className={DATA_TABLE_TD_RIGHT_CLASS}>

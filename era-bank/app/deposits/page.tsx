@@ -143,7 +143,7 @@ function DepositsPageContent() {
                     "—"
                   )}
                   {row.adifTagged ? (
-                    <span className="ml-1 inline-flex rounded bg-blue-100 px-1.5 py-0.5 text-[10px] text-blue-800">
+                    <span className="ml-1 inline-flex rounded bg-blue-100 px-1.5 py-0.5 text-[0.625rem] text-blue-800">
                       ADİF
                     </span>
                   ) : null}

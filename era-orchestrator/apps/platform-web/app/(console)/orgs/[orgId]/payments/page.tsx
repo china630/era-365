@@ -314,16 +314,16 @@ export default function OrgPaymentsPage() {
                 badges={
                   <>
                     {!row.active ? (
-                      <span className="rounded-full bg-[#FDEDEC] px-2 py-0.5 text-[11px] font-medium text-[#C0392B]">
+                      <span className="rounded-full bg-[#FDEDEC] px-2 py-0.5 text-[0.6875rem] font-medium text-[#C0392B]">
                         {t("payOff")}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]">
+                      <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#1E8449]">
                         {t("payOn")}
                       </span>
                     )}
                     {row.fiscalHint && row.fiscalHint !== "NONE" ? (
-                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[0.6875rem] text-[#7F8C8D]">
                         {row.fiscalHint}
                       </span>
                     ) : null}
@@ -428,12 +428,12 @@ export default function OrgPaymentsPage() {
                 badges={
                   <>
                     {d.isOrgDefault ? (
-                      <span className="rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[11px] text-[#1A5276]">
+                      <span className="rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[0.6875rem] text-[#1A5276]">
                         {t("fiscalDefaultMark")}
                       </span>
                     ) : null}
                     {d.hasSecrets ? (
-                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[0.6875rem] text-[#7F8C8D]">
                         {t("fiscalSecretsMark")}
                       </span>
                     ) : null}

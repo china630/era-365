@@ -324,17 +324,17 @@ export function StayJournal({
         </div>
       </div>
       {loading ? (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('stayJournalLoading')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('stayJournalLoading')}</p>
       ) : error ? (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('stayJournalLoadError')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('stayJournalLoadError')}</p>
       ) : visible.length === 0 ? (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
           {entries.length === 0 ? t('stayJournalEmpty') : t('stayJournalNoMatch')}
         </p>
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full border-collapse text-left text-[13px] text-[#34495E]">
-            <thead className="sticky top-0 bg-[#F8FAFC] text-[12px] text-[#7F8C8D]">
+          <table className="w-full border-collapse text-left text-[0.8125rem] text-[#34495E]">
+            <thead className="sticky top-0 bg-[#F8FAFC] text-xs text-[#7F8C8D]">
               <tr>
                 <th className="border-b border-[#E8EEF2] px-2 py-2 font-medium">{t('stayJournalTime')}</th>
                 <th className="border-b border-[#E8EEF2] px-2 py-2 font-medium">{t('stayJournalActionLabel')}</th>
@@ -367,9 +367,9 @@ export function StayJournal({
                       <tr key={`${row.id}-diff`} className="border-b border-[#E8EEF2] bg-[#F8FAFC]">
                         <td colSpan={7} className="px-2 py-2">
                           {row.fields.length === 0 ? (
-                            <p className="m-0 text-[12px] text-[#7F8C8D]">{t('stayJournalNoFieldDiff')}</p>
+                            <p className="m-0 text-xs text-[#7F8C8D]">{t('stayJournalNoFieldDiff')}</p>
                           ) : (
-                            <table className="w-full border-collapse text-left text-[12px]">
+                            <table className="w-full border-collapse text-left text-xs">
                               <thead>
                                 <tr className="text-[#7F8C8D]">
                                   <th className="py-1 pr-3 font-medium">{t('stayJournalField')}</th>

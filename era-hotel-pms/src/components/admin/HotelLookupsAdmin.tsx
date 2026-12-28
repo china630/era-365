@@ -229,7 +229,7 @@ export function HotelLookupsAdmin({ kinds }: { kinds?: readonly Kind[] }) {
             defaultValue={edit?.sortOrder ?? 0}
           />
           {edit ? (
-            <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <input
                 name="active"
                 type="checkbox"

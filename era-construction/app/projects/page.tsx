@@ -111,18 +111,18 @@ export default function ProjectsPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6`}>
-        {message ? <p className="mb-3 text-[13px]">{message}</p> : null}
+        {message ? <p className="mb-3 text-[0.8125rem]">{message}</p> : null}
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc("loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc("loading")}</p>
         ) : projects.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("empty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("empty")}</p>
         ) : (
           <ul className="space-y-2">
             {projects.map((p) => (
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
-                  className="block rounded border p-3 text-[13px] hover:border-[#2980B9]"
+                  className="block rounded border p-3 text-[0.8125rem] hover:border-[#2980B9]"
                 >
                   <span className="font-semibold">{p.code}</span> — {p.name}
                   <span className="ml-2 text-[#7F8C8D]">

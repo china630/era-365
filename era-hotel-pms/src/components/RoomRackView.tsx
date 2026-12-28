@@ -146,7 +146,7 @@ function GenderChip({
   });
   return (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[12px] font-bold ${vis.className}`}
+      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-bold ${vis.className}`}
       title={male ? 'M' : 'F'}
     >
       <Icon className="h-4 w-4 shrink-0" strokeWidth={2.75} aria-hidden />
@@ -364,13 +364,13 @@ export default function RoomRackView({
   }
 
   if (loading) {
-    return <p className="text-[13px] text-[#7F8C8D]">{t('loading')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{t('loading')}</p>;
   }
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 gap-4 overflow-hidden">
       <aside
-        className={`${CARD_CONTAINER_CLASS} flex w-60 shrink-0 flex-col overflow-hidden text-[13px]`}
+        className={`${CARD_CONTAINER_CLASS} flex w-60 shrink-0 flex-col overflow-hidden text-[0.8125rem]`}
       >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <DatePicker
@@ -404,7 +404,7 @@ export default function RoomRackView({
             placeholder={t('searchPlaceholder')}
           />
         </div>
-        <div className="flex gap-3 text-[12px] text-[#7F8C8D]">
+        <div className="flex gap-3 text-xs text-[#7F8C8D]">
           <span>{t('occupied')}: {occupiedCount}</span>
           <span>{t('held')}: {heldCount}</span>
           <span>{t('vacant')}: {vacantCount}</span>
@@ -514,7 +514,7 @@ export default function RoomRackView({
           <div className="mb-2 flex items-center justify-between">
             <p className="font-semibold text-[#34495E]">{t('roomTypes')}</p>
             {typeFilters.size > 0 ? (
-              <button type="button" className="text-[11px] text-[#2980B9] hover:underline" onClick={() => setTypeFilters(new Set())}>
+              <button type="button" className="text-[0.6875rem] text-[#2980B9] hover:underline" onClick={() => setTypeFilters(new Set())}>
                 {t('allRoomTypes')}
               </button>
             ) : null}
@@ -533,10 +533,10 @@ export default function RoomRackView({
             ))}
           </div>
         </div>
-        <button type="button" className={`${SECONDARY_BUTTON_CLASS} w-full text-[12px]`} onClick={resetFilters}>
+        <button type="button" className={`${SECONDARY_BUTTON_CLASS} w-full text-xs`} onClick={resetFilters}>
           {t('resetFilters')}
         </button>
-        <p className="text-[11px] text-[#7F8C8D]">{t('forecastDisabled')}</p>
+        <p className="text-[0.6875rem] text-[#7F8C8D]">{t('forecastDisabled')}</p>
         </div>
       </aside>
 
@@ -618,7 +618,7 @@ export default function RoomRackView({
                     </div>
                   ) : (
                   <select
-                    className={`mx-auto mb-1 block h-7 min-h-0 max-w-full rounded-full border-0 px-2 py-0.5 text-center text-[10px] font-semibold ${hkMarkClass(
+                    className={`mx-auto mb-1 block h-7 min-h-0 max-w-full rounded-full border-0 px-2 py-0.5 text-center text-[0.625rem] font-semibold ${hkMarkClass(
                       room.hkCondition === 'DIRTY' ||
                         room.hkCondition === 'PICKUP' ||
                         room.hkCondition === 'CLEAN' ||
@@ -651,7 +651,7 @@ export default function RoomRackView({
                   </select>
                   )
                 ) : (
-                  <div className={`text-center text-[11px] font-semibold uppercase ${textCls}`}>
+                  <div className={`text-center text-[0.6875rem] font-semibold uppercase ${textCls}`}>
                     {tRoom(room.status)}
                   </div>
                 )}
@@ -668,16 +668,16 @@ export default function RoomRackView({
                       <GenderChip gender={guestGender} />
                     ) : null}
                   </div>
-                  <div className="text-center text-[12px] text-[#7F8C8D]">{room.roomType.code}</div>
+                  <div className="text-center text-xs text-[#7F8C8D]">{room.roomType.code}</div>
                   {touching.length > 1 ? (
                     <div className="mt-2 space-y-1">
                       {touching.map((stay) => (
                         <div key={`${stay.id}-${stay.checkInDate}`}>
-                          <div className="truncate text-[12px] font-medium text-[#34495E]">
+                          <div className="truncate text-xs font-medium text-[#34495E]">
                             {stay.guest.fullName}
                           </div>
                           {stay.checkInDate && stay.checkOutDate ? (
-                            <div className="text-[11px] text-[#7F8C8D]">
+                            <div className="text-[0.6875rem] text-[#7F8C8D]">
                               {formatStayRange(stay.checkInDate, stay.checkOutDate)}
                             </div>
                           ) : null}
@@ -687,7 +687,7 @@ export default function RoomRackView({
                   ) : active ? (
                     <div className="mt-2 space-y-1">
                       <div
-                        className="truncate text-[12px] font-medium text-[#34495E]"
+                        className="truncate text-xs font-medium text-[#34495E]"
                         draggable={Boolean(onRelocate && ['IN_HOUSE', 'CONFIRMED'].includes(active.status))}
                         onDragStart={(e) => {
                           e.stopPropagation();
@@ -706,14 +706,14 @@ export default function RoomRackView({
                         {active.guest.fullName}
                       </div>
                       {active.checkInDate && active.checkOutDate ? (
-                        <div className="text-[11px] text-[#7F8C8D]">
+                        <div className="text-[0.6875rem] text-[#7F8C8D]">
                           {formatStayRange(active.checkInDate, active.checkOutDate)}
                         </div>
                       ) : null}
                       <div className="flex w-full items-center justify-between gap-1">
                         {active.payStatus ? (
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${PAY_BADGE[active.payStatus]}`}
+                            className={`rounded px-1.5 py-0.5 text-[0.625rem] font-semibold ${PAY_BADGE[active.payStatus]}`}
                           >
                             {tPay(active.payStatus)}
                           </span>
@@ -721,24 +721,24 @@ export default function RoomRackView({
                           <span />
                         )}
                         {active.folioBalance != null && active.folioBalance > 0.01 ? (
-                          <span className="font-mono text-[11px] font-semibold text-[#E67E22]">
+                          <span className="font-mono text-[0.6875rem] font-semibold text-[#E67E22]">
                             +{active.folioBalance.toFixed(2)}
                           </span>
                         ) : null}
                         {active.folioUnused != null && active.folioUnused > 0.01 ? (
-                          <span className="font-mono text-[11px] font-semibold text-sky-700">
+                          <span className="font-mono text-[0.6875rem] font-semibold text-sky-700">
                             {active.folioUnused.toFixed(2)}
                           </span>
                         ) : null}
                         {(active.procedureCount ?? 0) > 0 ? (
-                          <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-800">
+                          <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-violet-800">
                             {t('procedures', { count: active.procedureCount ?? 0 })}
                           </span>
                         ) : null}
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-2 text-[12px] text-[#7F8C8D]">
+                    <div className="mt-2 text-xs text-[#7F8C8D]">
                       {held ? t('held') : t('vacant')}
                     </div>
                   )}

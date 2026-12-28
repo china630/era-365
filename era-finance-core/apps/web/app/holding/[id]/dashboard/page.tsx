@@ -163,14 +163,14 @@ export default function HoldingDetailsDashboardPage() {
             })}
           </h2>
         </div>
-        <p className="text-[13px] text-[#7F8C8D] mt-1">
+        <p className="text-[0.8125rem] text-[#7F8C8D] mt-1">
           {summary?.fxAsOfDate ?? "—"} · {summary?.holdingBaseCurrency ?? "AZN"}
         </p>
         <p className="text-2xl font-bold tabular-nums text-[#34495E] mt-3">
           {summary?.totalInHoldingBase ?? "—"} {summary?.holdingBaseCurrency ?? "AZN"}
         </p>
         {summary?.consolidationNote ? (
-          <p className="text-[12px] text-amber-700 mt-2">{summary.consolidationNote}</p>
+          <p className="text-xs text-amber-700 mt-2">{summary.consolidationNote}</p>
         ) : null}
 
         <div className="mt-4 h-72">
@@ -197,14 +197,14 @@ export default function HoldingDetailsDashboardPage() {
           </h2>
         </div>
         {(risk?.riskyCounterparties.length ?? 0) === 0 ? (
-          <p className="mt-3 text-[13px] text-[#7F8C8D]">
+          <p className="mt-3 text-[0.8125rem] text-[#7F8C8D]">
             {t("holdingDashboard.taxRiskEmpty", {
               defaultValue: "No risky counterparties detected in the latest check.",
             })}
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <table className="min-w-full text-[13px]">
+            <table className="min-w-full text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-[#E0E6ED]">
                   <th className="px-3 py-2 text-left font-semibold text-[#34495E]">

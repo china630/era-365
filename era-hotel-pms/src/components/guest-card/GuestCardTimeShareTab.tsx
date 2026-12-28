@@ -37,13 +37,13 @@ export function GuestCardTimeShareTab({
   ];
 
   return (
-    <div className="space-y-3 text-[13px]">
+    <div className="space-y-3 text-[0.8125rem]">
       <div className="flex flex-wrap gap-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`rounded px-2 py-1 text-[12px] ${filter === tab.id ? 'bg-[#2980B9] text-white' : 'bg-[#EBEDF0] text-[#34495E]'}`}
+            className={`rounded px-2 py-1 text-xs ${filter === tab.id ? 'bg-[#2980B9] text-white' : 'bg-[#EBEDF0] text-[#34495E]'}`}
             onClick={() => setFilter(tab.id)}
           >
             {tab.label}
@@ -65,7 +65,7 @@ export function GuestCardTimeShareTab({
       {guestId ? (
         <button
           type="button"
-          className="text-[12px] font-medium text-[#2980B9]"
+          className="text-xs font-medium text-[#2980B9]"
           onClick={async () => {
             const contractNo = window.prompt(t('timeShare.contract'));
             if (!contractNo) return;

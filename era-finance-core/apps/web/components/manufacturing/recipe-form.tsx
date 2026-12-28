@@ -199,7 +199,7 @@ export function RecipeForm({
               </label>
               <div>
                 <span className={FORM_LABEL_CLASS}>{t("manufacturing.unit")}</span>
-                <p className="mt-1 h-9 flex items-center text-[13px] text-[#7F8C8D]">
+                <p className="mt-1 h-9 flex items-center text-[0.8125rem] text-[#7F8C8D]">
                   {unitLabel(line.unitCode)}
                 </p>
               </div>
@@ -257,7 +257,7 @@ export function RecipeForm({
           </Button>
         </div>
         {value.byproducts.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("manufacturing.byproductsEmpty")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("manufacturing.byproductsEmpty")}</p>
         ) : (
           <div className="space-y-3">
             {value.byproducts.map((row) => (
@@ -294,7 +294,7 @@ export function RecipeForm({
                 </label>
                 <div>
                   <span className={FORM_LABEL_CLASS}>{t("manufacturing.unit")}</span>
-                  <p className="mt-1 h-9 flex items-center text-[13px] text-[#7F8C8D]">
+                  <p className="mt-1 h-9 flex items-center text-[0.8125rem] text-[#7F8C8D]">
                     {unitLabel(row.unitCode)}
                   </p>
                 </div>
