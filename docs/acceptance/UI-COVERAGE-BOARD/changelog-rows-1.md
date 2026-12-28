@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root on industry + finance + orch ops shells (`12.8px`); `lint:no-text-px`. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/sell/`platform.yaml`/`hotel.yaml` untouched. |
 | 2026-12-24 | Clinic CLI-57 PR #210 (`5047f9c78`): remembered `startHm` only on `courseStartYmd`; later days from clinic open (classic scan + v3 plan). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-24 | Clinic CLI-57 PR #210 (`1b9b8e6dd`/`222849b6c`): unseated ledger parity; collapse duplicate misses; seated-only card circle (classic+v3). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`8b2ebd0aa`): hotel reservation create/patch fan-out actor on stay-product (coverage only). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |

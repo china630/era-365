@@ -2,6 +2,12 @@
 
 Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
 
+## Shared ops UI shell · desktop root rem scale
+
+| ID | Capability | OpsUI | SatAdmin | Status | Blocker |
+|----|------------|-------|----------|--------|---------|
+| CP-UI-SHELL-02 | Desktop 80% density via `html` rem root (12.8px), not CSS `zoom` | Y all industry + finance + orch ops shells import `@era/satellite-kit/ui/era-desktop-root-scale.css`; `body { font-size: 1rem }`; `lint:no-text-px` | — | — | API | `docs/UI_SHELL_CONTRACT.md`; ADR `docs/adr/era-desktop-root-rem-scale.md`; shell-parity contract `12.8/16`. Typography rem migration ~3k replacements; hotel room plan grid layout in rem. **Actor columns unchanged** on capability rows. Not SHIPPED — mechanical density; no PRD AC / negative path → not Scaffold ✅. Gate `qa:shell` geometry updated; sell/editions untouched. **2026-12-28** |
+
 ## Industry satellites · FX (indirect)
 
 

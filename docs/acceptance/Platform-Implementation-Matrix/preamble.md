@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-28 desktop root rem scale):** Platform kit `era-desktop-root-scale.css` (`html { font-size: 12.8px }` from lg); ops shells `body { font-size: 1rem }`; `text-[Npx]` banned (`lint:no-text-px`). No new PRD AC sentence and no negative path → **not Scaffold ✅**. No AC row painted green. CP-UI-SHELL-02 is **API** in COVERAGE (actor columns unchanged on other IDs). Pilot [ ] unchanged. Gate `qa:shell` contract uses `12.8/16`; edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 Omnitech org fiscal policy):** AC-CP-PAY-METHODS stays Scaffold **🟡** (no PRD AC sentence for deposit prepay vs ordinary sale or mixed-tender mode). Orch `GET/PATCH …/fiscal-settings` + Payments UI Omnitech policy card; Sync `fiscalSettings` on runtime-config. Satellites consume via kit; live KKM field-intent — not Scaffold ✅. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech 6.20 + queue IN_FLIGHT):** `@era/fiscal` Omnitech driver API **6.20** prepay application on `sale`; queue `IN_FLIGHT` + `tryAcquireForSend` so background drain cannot double-send. No new platform Scaffold ✅. Proof: kit `omnitech.test.ts` / `fiscal-queue.test.ts`. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
