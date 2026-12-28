@@ -1,4 +1,4 @@
-/** Shared with docker/scripts/satellite-front.mjs and era-*/scripts/*-front.mjs */
+// Shared with docker/scripts/satellite-front.mjs and era-<satellite>/scripts/*-front.mjs copies.
 
 const STAFF_BFF_EXACT = new Set([
   "/api/auth/login",
