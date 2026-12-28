@@ -70,7 +70,7 @@ export function SignatureProviderMark({
       </svg>
       <div className="text-left leading-tight">
         <div className="text-sm font-bold text-primary">SİMA</div>
-        <div className="text-[11px] font-medium text-primary/90">
+        <div className="text-[0.6875rem] font-medium text-primary/90">
           biometrik imza
         </div>
       </div>

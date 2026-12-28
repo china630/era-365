@@ -97,19 +97,19 @@ export function TransferStayAmendModal({
       }
     >
       <form id="transfer-stay-amend" onSubmit={submit} className={FORM_STACK_CLASS}>
-        <p className="m-0 text-[13px] text-[#34495E]">{t('stayDateAmendHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('stayDateAmendHint')}</p>
         {rows.length === 0 && !busy ? (
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{tc('empty')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{tc('empty')}</p>
         ) : null}
         {rows.map((row) => (
           <div key={row.id} className="rounded-lg border border-[#D5DADF] p-3 space-y-2">
-            <p className="m-0 text-[13px] font-medium text-[#34495E]">
+            <p className="m-0 text-[0.8125rem] font-medium text-[#34495E]">
               {row.direction === 'OUT' ? t('directionOut') : t('directionIn')}
               {' · '}
               {bakuDateTimeDisplay(row.pickupAt)}
               {row.flightNo ? ` · ${row.flightNo}` : ''}
             </p>
-            <p className="m-0 text-[12px] text-[#7F8C8D]">
+            <p className="m-0 text-xs text-[#7F8C8D]">
               {t('proposedPickup')}: {bakuDateTimeDisplay(row.proposedPickupAt)}
             </p>
             <CatalogField

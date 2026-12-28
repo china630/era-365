@@ -95,10 +95,10 @@ export default function AppointmentsPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-6 p-6`}>
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         <div>
-          <h2 className="mb-2 text-[13px] font-semibold">{t("upcoming")}</h2>
-          <ul className="space-y-2 text-[13px]">
+          <h2 className="mb-2 text-[0.8125rem] font-semibold">{t("upcoming")}</h2>
+          <ul className="space-y-2 text-[0.8125rem]">
             {appointments.map((a) => (
               <li key={a.id} className="rounded border p-2">
                 <div className="font-medium">{a.vehiclePlate}</div>

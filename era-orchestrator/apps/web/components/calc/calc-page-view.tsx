@@ -164,22 +164,22 @@ export function CalcPageView({
       ) : null}
 
       <main className="mx-auto max-w-6xl px-4 py-8 pb-24 md:py-12 lg:pb-12">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wider text-[#2980B9]">ERA 365</p>
+        <p className="m-0 text-xs font-semibold uppercase tracking-wider text-[#2980B9]">ERA 365</p>
         <h1 className="mt-2 m-0 text-3xl font-bold tracking-tight text-[#34495E] md:text-4xl">{copy.title}</h1>
-        <p className="mt-3 m-0 max-w-3xl text-[16px] leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
+        <p className="mt-3 m-0 max-w-3xl text-base leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
 
         {blocked ? (
           <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{copy.unavailable}</p>
         ) : (
           <>
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#5A6A75]">{copy.presets}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[#5A6A75]">{copy.presets}</span>
               {PRESETS.map((id) => (
                 <button
                   key={id}
                   type="button"
                   data-testid={`preset-${id}`}
-                  className="rounded-full border border-[#D5DADF] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#34495E] hover:border-[#2980B9]"
+                  className="rounded-full border border-[#D5DADF] bg-white px-3 py-1.5 text-[0.8125rem] font-semibold text-[#34495E] hover:border-[#2980B9]"
                   onClick={() => patch(applyPreset(id, catalog))}
                 >
                   {copy.preset[id]}
@@ -187,7 +187,7 @@ export function CalcPageView({
               ))}
               <button
                 type="button"
-                className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#5A6A75] underline"
+                className="rounded-full px-3 py-1.5 text-[0.8125rem] font-semibold text-[#5A6A75] underline"
                 onClick={() => patch(emptyCalcState())}
               >
                 {copy.reset}
@@ -230,8 +230,8 @@ export function CalcPageView({
           className="fixed inset-x-0 bottom-0 z-20 border-t border-[#D5DADF] bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
         >
           <a href="#calc-quote" className="flex items-center justify-between gap-3 no-underline">
-            <span className="text-[12px] font-semibold text-[#1E7A45]">{wizCopy.todayZero}</span>
-            <span className="text-[12px] text-[#5A6A75]">
+            <span className="text-xs font-semibold text-[#1E7A45]">{wizCopy.todayZero}</span>
+            <span className="text-xs text-[#5A6A75]">
               {wizCopy.afterTrialLabel}{" "}
               <span className="text-lg font-bold tabular-nums text-[#2980B9]" data-testid="calc-monthly-total-mobile">
                 {fmtAzn(quote.monthlyTotalAzn)}
@@ -301,7 +301,7 @@ export function CalcExpertSections({
           <summary className="cursor-pointer text-lg font-bold tracking-tight text-[#34495E]">
             {copy.usageTitle}
           </summary>
-          <p className="mt-1 text-[13px] leading-relaxed text-[#5A6A75]">{copy.usageIntro}</p>
+          <p className="mt-1 text-[0.8125rem] leading-relaxed text-[#5A6A75]">{copy.usageIntro}</p>
           <div className="mt-4">
             <UsageSection copy={copy} state={state} onChange={onChange} bare />
           </div>
@@ -351,7 +351,7 @@ export function CoreSection({
       </div>
       {coreBundles.length > 0 ? (
         <fieldset className="mt-4">
-          <legend className="text-[13px] font-semibold text-[#34495E]">{copy.bundles}</legend>
+          <legend className="text-[0.8125rem] font-semibold text-[#34495E]">{copy.bundles}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <Choice
               pressed={coreBundles.every((b) => !state.bundleIds.includes(b.marketingId))}
@@ -376,7 +376,7 @@ export function CoreSection({
           </div>
         </fieldset>
       ) : null}
-      <h3 className="mb-2 mt-4 text-[13px] font-semibold text-[#34495E]">{copy.modules}</h3>
+      <h3 className="mb-2 mt-4 text-[0.8125rem] font-semibold text-[#34495E]">{copy.modules}</h3>
       <div className="grid gap-2 sm:grid-cols-2">
         {standards.map((mod) => {
           const key = mod.moduleKeys[0]!;
@@ -397,7 +397,7 @@ export function CoreSection({
       </div>
       {(snapshot.premiumModules ?? []).length > 0 ? (
         <>
-          <h3 className="mb-2 mt-4 text-[13px] font-semibold text-[#34495E]">{copy.premium}</h3>
+          <h3 className="mb-2 mt-4 text-[0.8125rem] font-semibold text-[#34495E]">{copy.premium}</h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {(snapshot.premiumModules ?? []).map((mod) => (
               <Choice
@@ -459,7 +459,7 @@ export function SatellitesSection({
               {on ? (
                 <div className="mt-3 space-y-3 border-t border-[#D5DADF]/80 pt-3">
                   {group.note === "banking_sandbox" ? (
-                    <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                    <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-900">
                       {ui.bankingSandboxNote}
                     </p>
                   ) : null}
@@ -587,8 +587,8 @@ export function AddonsSection({
         </div>
       ) : null}
       <div className="mt-3 rounded-2xl border border-[#D5DADF] p-3">
-        <p className="m-0 text-[13px] font-semibold text-[#34495E]">{copy.workforce}</p>
-        <p className="mt-1 text-[12px] text-[#5A6A75]">{copy.workforceHint}</p>
+        <p className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">{copy.workforce}</p>
+        <p className="mt-1 text-xs text-[#5A6A75]">{copy.workforceHint}</p>
         <RadioRow
           label={copy.workforce}
           none={copy.none}
@@ -710,22 +710,22 @@ function QuoteCard({
   return (
     <aside id="calc-quote" className="lg:sticky lg:top-24 rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm md:p-5">
       <h2 className="m-0 text-lg font-bold text-[#34495E]">{copy.quoteTitle}</h2>
-      <p className="m-0 mt-2 text-[13px] text-[#5A6A75]">{wizCopy.todayLabel}</p>
-      <p className="m-0 text-[15px] font-semibold text-[#1E7A45]">{wizCopy.todayZero}</p>
-      <p className="m-0 mt-2 text-[13px] text-[#5A6A75]">{wizCopy.afterTrialLabel}</p>
+      <p className="m-0 mt-2 text-[0.8125rem] text-[#5A6A75]">{wizCopy.todayLabel}</p>
+      <p className="m-0 text-[0.9375rem] font-semibold text-[#1E7A45]">{wizCopy.todayZero}</p>
+      <p className="m-0 mt-2 text-[0.8125rem] text-[#5A6A75]">{wizCopy.afterTrialLabel}</p>
       {quote ? (
-        <p className="m-0 text-[26px] font-bold tabular-nums tracking-tight text-[#34495E]">
+        <p className="m-0 text-[1.625rem] font-bold tabular-nums tracking-tight text-[#34495E]">
           {fmtAzn(quote.monthlyTotalAzn)}
-          <span className="text-[14px] font-semibold text-[#5A6A75]">/{wizCopy.perMonth.split("/").pop()}</span>
+          <span className="text-sm font-semibold text-[#5A6A75]">/{wizCopy.perMonth.split("/").pop()}</span>
         </p>
       ) : null}
-      <label className="mt-3 flex items-center gap-2 text-[13px] text-[#34495E]">
+      <label className="mt-3 flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
         <input type="checkbox" checked={yearly} onChange={(e) => onYearly(e.target.checked)} />
         {copy.yearlyToggle}
         {catalog.yearlyDiscountPercent > 0 ? <span className="text-[#2980B9]">−{catalog.yearlyDiscountPercent}%</span> : null}
       </label>
       {!quote || quote.lines.length === 0 ? (
-        <p className="mt-4 text-[13px] text-[#5A6A75]">{copy.empty}</p>
+        <p className="mt-4 text-[0.8125rem] text-[#5A6A75]">{copy.empty}</p>
       ) : (
         <div className="mt-4 space-y-3">
           {groups.map((group) => {
@@ -733,14 +733,14 @@ function QuoteCard({
             if (rows.length === 0) return null;
             return (
               <div key={group}>
-                <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-[#5A6A75]">{groupLabel[group]}</p>
+                <p className="m-0 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#5A6A75]">{groupLabel[group]}</p>
                 <ul className="m-0 mt-1 list-none space-y-1 p-0">
                   {rows.map((line) => (
-                    <li key={line.id} className="flex items-start justify-between gap-3 text-[13px]">
+                    <li key={line.id} className="flex items-start justify-between gap-3 text-[0.8125rem]">
                       <span className="text-[#34495E]">
                         {lineLabel(line, copy, ui)}
                         {line.kind === "bundle" && line.listAzn != null && line.listAzn > line.amountAzn ? (
-                          <span className="mt-0.5 block text-[11px] text-[#5A6A75] line-through">
+                          <span className="mt-0.5 block text-[0.6875rem] text-[#5A6A75] line-through">
                             {fmtAzn(line.listAzn)} {copy.listPrice}
                           </span>
                         ) : null}
@@ -759,7 +759,7 @@ function QuoteCard({
           <Row label={copy.recurring} value={fmtAzn(quote.recurringPerMonthAzn)} />
           <Row label={copy.usageEstimate} value={fmtAzn(quote.usageMonthlyAzn)} />
           <p className="mt-2 flex items-baseline justify-between gap-3">
-            <span className="text-[13px] font-semibold text-[#34495E]">{copy.monthlyTotal}</span>
+            <span className="text-[0.8125rem] font-semibold text-[#34495E]">{copy.monthlyTotal}</span>
             <span className="text-2xl font-bold tabular-nums text-[#2980B9]" data-testid="calc-monthly-total">
               {fmtAzn(quote.monthlyTotalAzn)}
             </span>
@@ -773,14 +773,14 @@ function QuoteCard({
       {quote && quote.warnings.length > 0 ? (
         <ul className="mt-3 list-none space-y-2 p-0">
           {quote.warnings.map((id) => (
-            <li key={id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-950">
+            <li key={id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-snug text-amber-950">
               {copy.warnings[id]}
             </li>
           ))}
         </ul>
       ) : null}
-      <p className="mt-3 text-[12px] leading-snug text-[#5A6A75]">{copy.trialNote}</p>
-      <p className="mt-1 text-[12px] leading-snug text-[#5A6A75]">{copy.bakuNote}</p>
+      <p className="mt-3 text-xs leading-snug text-[#5A6A75]">{copy.trialNote}</p>
+      <p className="mt-1 text-xs leading-snug text-[#5A6A75]">{copy.bakuNote}</p>
       <div className="mt-4 flex flex-col gap-2">
         <a href={appUrl("/register-org")} className={`${PRIMARY_BUTTON_CLASS} h-11 text-sm no-underline`}>
           {copy.register}
@@ -788,7 +788,7 @@ function QuoteCard({
         <button type="button" className={`${SECONDARY_BUTTON_CLASS} h-10 text-sm`} onClick={onShare}>
           {copied ? copy.copied : copy.share}
         </button>
-        <Link href="/pricing" className="text-center text-[12px] font-semibold text-[#2980B9] no-underline">
+        <Link href="/pricing" className="text-center text-xs font-semibold text-[#2980B9] no-underline">
           {copy.catalog}
         </Link>
       </div>
@@ -822,7 +822,7 @@ function lineLabel(line: QuoteLine, copy: CalcCopy, ui: PricingStorefrontUiCopy)
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <p className="m-0 mt-1 flex items-baseline justify-between gap-3 text-[13px] text-[#5A6A75]">
+    <p className="m-0 mt-1 flex items-baseline justify-between gap-3 text-[0.8125rem] text-[#5A6A75]">
       <span>{label}</span>
       <span className="tabular-nums text-[#34495E]">{value}</span>
     </p>
@@ -833,7 +833,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   return (
     <section id={id} className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm md:p-5">
       <h2 className="m-0 text-lg font-bold tracking-tight text-[#34495E]">{title}</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#5A6A75]">{intro}</p>
+      <p className="mt-1 text-[0.8125rem] leading-relaxed text-[#5A6A75]">{intro}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -865,10 +865,10 @@ function Choice({
       } ${disabled ? "cursor-default" : ""}`}
     >
       <span className="flex items-start justify-between gap-2">
-        <span className="text-[13px] font-semibold text-[#34495E]">{title}</span>
-        {price ? <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[#2980B9]">{price}</span> : null}
+        <span className="text-[0.8125rem] font-semibold text-[#34495E]">{title}</span>
+        {price ? <span className="shrink-0 text-xs font-semibold tabular-nums text-[#2980B9]">{price}</span> : null}
       </span>
-      {note ? <span className="mt-1 block text-[12px] leading-snug text-[#5A6A75]">{note}</span> : null}
+      {note ? <span className="mt-1 block text-xs leading-snug text-[#5A6A75]">{note}</span> : null}
     </button>
   );
 }
@@ -890,8 +890,8 @@ function Qty({
 }) {
   return (
     <div className="block">
-      <span className="text-[13px] font-semibold text-[#34495E]">{label}</span>
-      {hint ? <span className="mt-0.5 block text-[12px] leading-snug text-[#5A6A75]">{hint}</span> : null}
+      <span className="text-[0.8125rem] font-semibold text-[#34495E]">{label}</span>
+      {hint ? <span className="mt-0.5 block text-xs leading-snug text-[#5A6A75]">{hint}</span> : null}
       <span className="mt-2 inline-flex items-center rounded-xl border border-[#D5DADF] bg-white">
         <button type="button" className="h-10 w-10 text-lg text-[#34495E]" aria-label={`${label} −`} onClick={() => onChange(Math.max(min, value - 1))}>
           −
@@ -930,14 +930,14 @@ function RadioRow({
     <fieldset>
       <legend className="sr-only">{label}</legend>
       <div className="flex flex-wrap gap-2">
-        <label className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-semibold ${value === "" ? "border-[#2980B9] bg-[#2980B9]/5 text-[#2980B9]" : "border-[#D5DADF] text-[#34495E]"}`}>
+        <label className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold ${value === "" ? "border-[#2980B9] bg-[#2980B9]/5 text-[#2980B9]" : "border-[#D5DADF] text-[#34495E]"}`}>
           <input className="sr-only" type="radio" name={label} checked={value === ""} onChange={() => onChange("")} />
           {none}
         </label>
         {options.map((opt) => (
           <label
             key={opt.id}
-            className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-semibold ${value === opt.id ? "border-[#2980B9] bg-[#2980B9]/5 text-[#2980B9]" : "border-[#D5DADF] text-[#34495E]"}`}
+            className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold ${value === opt.id ? "border-[#2980B9] bg-[#2980B9]/5 text-[#2980B9]" : "border-[#D5DADF] text-[#34495E]"}`}
           >
             <input className="sr-only" type="radio" name={label} checked={value === opt.id} onChange={() => onChange(opt.id)} />
             {opt.label}

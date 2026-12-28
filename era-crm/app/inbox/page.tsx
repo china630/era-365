@@ -40,7 +40,7 @@ const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 function InboxFallback() {
   const t = useTranslations("inbox");
-  return <p className="p-4 text-[13px]">{t("loading")}</p>;
+  return <p className="p-4 text-[0.8125rem]">{t("loading")}</p>;
 }
 
 export default function InboxPage() {
@@ -235,8 +235,8 @@ function InboxContent() {
         <aside className={`overflow-auto p-3 md:col-span-3 ${CARD_CONTAINER_CLASS}`}>
           {filtered.length === 0 ? (
             <div className="flex h-full min-h-[12rem] flex-col items-center justify-center px-2 text-center">
-              <p className="text-[14px] font-medium text-[#34495E]">{t("emptyRailTitle")}</p>
-              <p className="mt-1 text-[12px] text-[var(--era-muted)]">{t("emptyRailHint")}</p>
+              <p className="text-sm font-medium text-[#34495E]">{t("emptyRailTitle")}</p>
+              <p className="mt-1 text-xs text-[var(--era-muted)]">{t("emptyRailHint")}</p>
               <Link href="/admin/integrations" className={`${PRIMARY_BUTTON_CLASS} mt-4`}>
                 {t("connectIntegrations")}
               </Link>
@@ -278,7 +278,7 @@ function InboxContent() {
                 }`}
               >
                 <div>{m.text}</div>
-                <div className="text-[10px] text-[var(--era-muted)]">
+                <div className="text-[0.625rem] text-[var(--era-muted)]">
                   {m.status} · {bakuDateTimeDisplay(m.sentAt)}
                 </div>
               </div>

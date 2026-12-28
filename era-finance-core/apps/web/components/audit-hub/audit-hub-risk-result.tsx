@@ -236,7 +236,7 @@ export function AuditHubRiskResultPanel({ payload }: { payload: unknown }) {
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <h3 className="text-xs font-semibold text-[#34495E]">{t("auditHub.riskSectionCpZ")}</h3>
         {d.counterpartyZScore.note ? (
-          <p className="mb-2 text-[11px] text-[#5D6D7E]">{d.counterpartyZScore.note}</p>
+          <p className="mb-2 text-[0.6875rem] text-[#5D6D7E]">{d.counterpartyZScore.note}</p>
         ) : null}
         <RiskPairTable
           rows={d.counterpartyZScore.items}
@@ -254,7 +254,7 @@ export function AuditHubRiskResultPanel({ payload }: { payload: unknown }) {
 
       {showRaw ? (
         <div className={`max-h-[360px] overflow-auto ${CARD_CONTAINER_CLASS} p-4`}>
-          <pre className="whitespace-pre-wrap break-all font-mono text-[11px] text-[#34495E]">
+          <pre className="whitespace-pre-wrap break-all font-mono text-[0.6875rem] text-[#34495E]">
             {JSON.stringify(parsed, null, 2)}
           </pre>
         </div>
@@ -271,11 +271,11 @@ function RiskPairTable({
   columns: { key: string; link?: (val: unknown) => string }[];
 }) {
   if (rows.length === 0) {
-    return <p className="mt-2 text-[11px] text-[#7F8C8D]">—</p>;
+    return <p className="mt-2 text-[0.6875rem] text-[#7F8C8D]">—</p>;
   }
   return (
     <div className="mt-2 max-h-[280px] overflow-auto">
-      <table className="w-full border-collapse text-left text-[11px]">
+      <table className="w-full border-collapse text-left text-[0.6875rem]">
         <thead className="sticky top-0 z-10 border-b border-[#D5DADF] bg-[#F8FAFC] text-[#475569]">
           <tr>
             {columns.map((c) => (

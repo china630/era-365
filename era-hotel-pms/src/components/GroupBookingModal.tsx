@@ -734,7 +734,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
         />
       }
     >
-      <div className="grid min-h-0 flex-1 gap-4 overflow-hidden text-[13px] lg:grid-cols-[2fr_3fr]">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-hidden text-[0.8125rem] lg:grid-cols-[2fr_3fr]">
         <aside className="min-h-0 space-y-3 overflow-y-auto border-r border-[#D5DADF] pr-3">
           <CommercialPartyStrip
             sourceId={sourceId}
@@ -878,7 +878,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
                 hint={tr('hintPackageOrRate')}
               />
               {can(PERMISSIONS.RATES_ADMIN) ? (
-                <label className="flex items-start gap-2 text-[13px] text-[#34495E]" title={tr('restrictionOverrideHint')}>
+                <label className="flex items-start gap-2 text-[0.8125rem] text-[#34495E]" title={tr('restrictionOverrideHint')}>
                   <input
                     type="checkbox"
                     className={MODAL_CHECKBOX_CLASS}
@@ -947,8 +947,8 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
         <div className="flex min-h-0 flex-col overflow-hidden">
           <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
             <div>
-              <h3 className="text-[13px] font-semibold text-[#34495E]">{t('stayLines')}</h3>
-              <p className={`${TEXT_MUTED_CLASS} mt-0.5 text-[11px]`}>{t('holderContactHint')}</p>
+              <h3 className="text-[0.8125rem] font-semibold text-[#34495E]">{t('stayLines')}</h3>
+              <p className={`${TEXT_MUTED_CLASS} mt-0.5 text-[0.6875rem]`}>{t('holderContactHint')}</p>
             </div>
             <button
               type="button"
@@ -1053,7 +1053,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
                   />
                   <button
                     type="button"
-                    className="mb-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D5DADF] bg-white text-[15px] leading-none text-[#7F8C8D] hover:bg-[#F4F5F7] disabled:pointer-events-none disabled:opacity-40"
+                    className="mb-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D5DADF] bg-white text-[0.9375rem] leading-none text-[#7F8C8D] hover:bg-[#F4F5F7] disabled:pointer-events-none disabled:opacity-40"
                     disabled={lines.length <= 1}
                     title={t('removeLine')}
                     aria-label={t('removeLine')}
@@ -1067,7 +1067,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
           </div>
 
           <div className="mt-2 shrink-0 space-y-2 border-t border-[#D5DADF] bg-white pt-2">
-            <div className="rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-[12px] text-[#34495E]">
+            <div className="rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-xs text-[#34495E]">
               <span className="font-medium">{t('totalsLabel')}</span>
               <span className={TEXT_MUTED_CLASS}>
                 {' '}
@@ -1081,7 +1081,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
             </div>
             {Object.keys(neededByType).length > 0 ? (
               <div
-                className={`rounded-md border px-3 py-2 text-[12px] ${
+                className={`rounded-md border px-3 py-2 text-xs ${
                   avlBlocked
                     ? 'border-rose-200 bg-rose-50 text-rose-900'
                     : 'border-sky-200 bg-sky-50 text-sky-900'
@@ -1115,7 +1115,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
               </div>
             ) : (
               <div
-                className={`rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}
+                className={`rounded-md border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-xs ${TEXT_MUTED_CLASS}`}
               >
                 {t('avlEmptyHint')}
               </div>

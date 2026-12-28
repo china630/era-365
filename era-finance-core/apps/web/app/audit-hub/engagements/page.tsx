@@ -195,7 +195,7 @@ export default function AuditHubEngagementsPage() {
               <div className="font-semibold">{t("auditHub.engagementsTokenOnce")}</div>
               <div className="mt-1 break-all font-mono">{lastToken}</div>
               {lastInviteId ? (
-                <div className="mt-1 text-[11px]">
+                <div className="mt-1 text-[0.6875rem]">
                   {t("auditHub.engagementsInviteIdLabel")}: {lastInviteId}
                 </div>
               ) : null}
@@ -228,7 +228,7 @@ export default function AuditHubEngagementsPage() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#F3F4F6] px-3 py-2"
                 >
                   <div>
-                    <div className="font-mono text-[11px]">{row.id}</div>
+                    <div className="font-mono text-[0.6875rem]">{row.id}</div>
                     <div className="text-[#7F8C8D]">
                       {row.status} · {row.inviteeEmail ?? row.inviteeUserId ?? "—"}
                     </div>

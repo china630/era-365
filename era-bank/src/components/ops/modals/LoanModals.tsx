@@ -515,7 +515,7 @@ export function LoanDetailModal({
               {t("colStatus")}:{" "}
               {data.status ? <StatusBadge status={data.status} /> : "—"}
               {data.isNpl ? (
-                <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-800">
+                <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[0.625rem] text-red-800">
                   NPL
                 </span>
               ) : null}
@@ -699,7 +699,7 @@ export function LoanDetailModal({
         schedule.length === 0 ? (
           <p className="text-sm text-muted-foreground">{tCommon("empty")}</p>
         ) : (
-          <table className="min-w-full text-left text-[12px]">
+          <table className="min-w-full text-left text-xs">
             <thead>
               <tr className="border-b bg-muted/40">
                 <th className="px-3 py-2">#</th>

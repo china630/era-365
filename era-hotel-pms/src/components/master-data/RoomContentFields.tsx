@@ -124,7 +124,7 @@ export function RoomContentFields({
         value={value.descriptionEn}
         onChange={(e) => onChange({ ...value, descriptionEn: e.target.value })}
       />
-      <label className="block text-[13px] text-[#34495E]">
+      <label className="block text-[0.8125rem] text-[#34495E]">
         <span className="mb-1 block font-medium">{t('photos')}</span>
         <textarea
           className={MODAL_TEXTAREA_CLASS}
@@ -134,10 +134,10 @@ export function RoomContentFields({
         />
       </label>
       <fieldset className="space-y-1">
-        <legend className="text-[13px] font-medium text-[#34495E]">{t('amenities')}</legend>
+        <legend className="text-[0.8125rem] font-medium text-[#34495E]">{t('amenities')}</legend>
         <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
           {STANDARD_AMENITY_CODES.map((code) => (
-            <label key={code} className="flex items-center gap-2 text-[13px]">
+            <label key={code} className="flex items-center gap-2 text-[0.8125rem]">
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}

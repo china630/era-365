@@ -183,7 +183,7 @@ function LoginForm() {
         >
           <div className="w-full max-w-lg rounded-2xl border border-[#E1E5EA] bg-white p-6 shadow-xl">
             <h2 className="text-lg font-semibold text-[#34495E]">{tOrg("pickTitle")}</h2>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">{tOrg("pickSubtitle")}</p>
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{tOrg("pickSubtitle")}</p>
             <ul className="mt-4 divide-y divide-[#EBEDF0]">
               {picker.memberships.map((m) => (
                 <li key={m.organizationId} className="py-2 first:pt-0 last:pb-0">
@@ -199,7 +199,7 @@ function LoginForm() {
                       </span>
                       <span className="block text-xs text-[#7F8C8D]">{roleLabel(m.role)}</span>
                     </span>
-                    <span className="shrink-0 text-[13px] font-medium text-[#2980B9]">
+                    <span className="shrink-0 text-[0.8125rem] font-medium text-[#2980B9]">
                       {switchingId === m.organizationId ? tCommon("loading") : tOrg("openWorkspace")}
                     </span>
                   </button>

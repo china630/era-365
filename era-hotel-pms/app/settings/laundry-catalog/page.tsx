@@ -119,7 +119,7 @@ export default function LaundryCatalogPage() {
   }, [rows, q, category, locale]);
 
   if (!can(PERMISSIONS.HOUSEKEEPING_MANAGE)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   function openCreate() {
@@ -360,7 +360,7 @@ export default function LaundryCatalogPage() {
               { value: 'no', label: tc('no') },
             ]}
           />
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('laundryPriceEmptyHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('laundryPriceEmptyHint')}</p>
         </form>
       </EraModal>
     </>

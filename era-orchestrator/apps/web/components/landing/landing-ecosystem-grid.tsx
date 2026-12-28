@@ -65,24 +65,24 @@ function StatusBadge({
 }) {
   if (status === "premium") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.35)]">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/15 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.35)]">
         <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 motion-safe:animate-pulse" aria-hidden />
         {label}
         {premiumGlow ? (
-          <span className="rounded bg-violet-500/20 px-1 py-px text-[9px] text-violet-200">{premiumGlow}</span>
+          <span className="rounded bg-violet-500/20 px-1 py-px text-[0.5625rem] text-violet-200">{premiumGlow}</span>
         ) : null}
       </span>
     );
   }
   if (status === "beta") {
     return (
-      <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+      <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-amber-700">
         {label}
       </span>
     );
   }
   return (
-    <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+    <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-emerald-700">
       {label}
     </span>
   );
@@ -127,7 +127,7 @@ function ModuleCard({
             />
           </div>
           <h3
-            className={`mt-3 text-[15px] font-semibold leading-snug ${
+            className={`mt-3 text-[0.9375rem] font-semibold leading-snug ${
               isPremiumSection ? "text-white" : "text-[#34495E]"
             }`}
           >
@@ -135,7 +135,7 @@ function ModuleCard({
           </h3>
           {module.priceLabel ? (
             <p
-              className={`mt-1 m-0 text-[12px] font-semibold tabular-nums ${
+              className={`mt-1 m-0 text-xs font-semibold tabular-nums ${
                 isPremiumSection ? "text-indigo-200" : "text-[#2980B9]"
               }`}
             >
@@ -145,7 +145,7 @@ function ModuleCard({
         </div>
         <ul className={`mt-3 space-y-1.5 p-0 list-none ${isPremiumSection ? "text-slate-300" : ""}`}>
           {module.tasks.map((task) => (
-            <li key={task} className="flex gap-2 text-[13px] leading-snug">
+            <li key={task} className="flex gap-2 text-[0.8125rem] leading-snug">
               <span
                 className={`mt-1.5 h-1 w-1 shrink-0 rounded-full ${
                   isPremiumSection ? "bg-indigo-400" : "bg-[#2980B9]"
@@ -192,7 +192,7 @@ export function LandingEcosystemGrid({ copy }: { copy: LandingEcosystemCopy }) {
           );
         })}
 
-        <p className="mt-8 text-center text-[11px] leading-relaxed text-slate-500 md:mt-10">
+        <p className="mt-8 text-center text-[0.6875rem] leading-relaxed text-slate-500 md:mt-10">
           {copy.disclaimer}
         </p>
       </div>

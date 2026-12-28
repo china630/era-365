@@ -61,7 +61,7 @@ export function FilterMenuButton<T extends string = string>({
               key={opt.value}
               type="button"
               role="menuitem"
-              className={`block w-full px-3 py-2 text-left text-[13px] hover:bg-[#EBF5FB] ${
+              className={`block w-full px-3 py-2 text-left text-[0.8125rem] hover:bg-[#EBF5FB] ${
                 opt.value === value ? "font-semibold text-[#2980B9]" : "text-[#34495E]"
               }`}
               onClick={() => {

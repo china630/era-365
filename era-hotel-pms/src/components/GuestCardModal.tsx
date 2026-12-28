@@ -663,13 +663,13 @@ export default function GuestCardModal({
       }
     >
       {loading && !isCreate ? (
-        <p className="py-8 text-center text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+        <p className="py-8 text-center text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
       ) : (
         <>
           <div className="mb-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${greyList ? 'bg-slate-700 text-white' : 'bg-[#F4F6F7] text-[#7F8C8D]'}`}
+              className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${greyList ? 'bg-slate-700 text-white' : 'bg-[#F4F6F7] text-[#7F8C8D]'}`}
               disabled={isLocked}
               onClick={() => setGreyList((v) => !v)}
             >
@@ -677,7 +677,7 @@ export default function GuestCardModal({
             </button>
             <button
               type="button"
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${problematic ? 'bg-red-700 text-white' : 'bg-[#F4F6F7] text-[#7F8C8D]'}`}
+              className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${problematic ? 'bg-red-700 text-white' : 'bg-[#F4F6F7] text-[#7F8C8D]'}`}
               disabled={isLocked}
               onClick={() => setProblematic((v) => !v)}
             >
@@ -690,7 +690,7 @@ export default function GuestCardModal({
                 key={s.key}
                 className="rounded-lg border border-[#D5DADF] bg-white p-2 text-center shadow-sm"
               >
-                <p className={`text-[10px] font-medium uppercase ${STAT_COLORS[i % STAT_COLORS.length]}`}>
+                <p className={`text-[0.625rem] font-medium uppercase ${STAT_COLORS[i % STAT_COLORS.length]}`}>
                   {t(`stats.${s.key}` as 'stats.totalVisit')}
                 </p>
                 <p className="text-lg font-bold text-[#34495E]">{s.value}</p>

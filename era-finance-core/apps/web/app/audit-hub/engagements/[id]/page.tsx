@@ -69,7 +69,7 @@ export default function AuditEngagementDetailPage() {
             </div>
             <div>
               <dt className="font-semibold text-[#95A5A6]">{t("auditHub.engagementsSamples")}</dt>
-              <dd className="break-all font-mono text-[11px]">
+              <dd className="break-all font-mono text-[0.6875rem]">
                 {JSON.stringify(row.sampleIds ?? [])}
               </dd>
             </div>

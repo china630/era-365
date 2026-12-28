@@ -348,7 +348,7 @@ function JoinModal({
       closeLabel={tCommon("close")}
     >
       <form onSubmit={onSubmit} className="grid gap-3">
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("taxId")}
           <input
             className={`${MODAL_INPUT_CLASS} mt-1`}
@@ -360,7 +360,7 @@ function JoinModal({
             autoFocus
           />
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("joinMessage")}
           <input
             className={`${MODAL_INPUT_CLASS} mt-1`}

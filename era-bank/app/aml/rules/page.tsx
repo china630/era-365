@@ -148,7 +148,7 @@ function AmlRulesPageInner() {
             Rule enabled
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12px] text-muted-foreground">paramsJson</span>
+            <span className="mb-1 block text-xs text-muted-foreground">paramsJson</span>
             <textarea
               className="min-h-[160px] w-full rounded border px-3 py-2 font-mono text-xs"
               value={paramsText}

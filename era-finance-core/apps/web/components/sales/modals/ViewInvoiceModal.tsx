@@ -549,8 +549,8 @@ export function ViewInvoiceModal({
         headerActions={headerActions}
       >
         <div className="space-y-4">
-          {error ? <p className="text-[13px] text-red-600">{error}</p> : null}
-          {loading ? <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+          {error ? <p className="text-[0.8125rem] text-red-600">{error}</p> : null}
+          {loading ? <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
 
           {!loading && inv && (
             <>
@@ -596,7 +596,7 @@ export function ViewInvoiceModal({
 
               {viewTab === "details" ? (
                 <>
-                <p className="m-0 text-[13px] text-[#7F8C8D]">
+                <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
                   {inv.counterparty.name}
                   <span className="text-[#7F8C8D]"> · VÖEN {inv.counterparty.taxId}</span>
                   {completedSig && inv.status !== "LOCKED_BY_SIGNATURE" ? (
@@ -606,7 +606,7 @@ export function ViewInvoiceModal({
                   ) : null}
                 </p>
 
-                <div className="space-y-4 rounded-lg border border-[#D5DADF] bg-white p-4 text-[13px] shadow-sm">
+                <div className="space-y-4 rounded-lg border border-[#D5DADF] bg-white p-4 text-[0.8125rem] shadow-sm">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <span className="text-[#7F8C8D]">{t("invoices.status")}: </span>
@@ -708,7 +708,7 @@ export function ViewInvoiceModal({
                   ) : null}
                   {showNettingCta && (
                     <div className="mt-6 space-y-2">
-                      <p className="mb-2 text-[13px] text-[#7F8C8D]">{t("invoiceView.payByNettingHint")}</p>
+                      <p className="mb-2 text-[0.8125rem] text-[#7F8C8D]">{t("invoiceView.payByNettingHint")}</p>
                       <Button type="button" variant="primary" onClick={() => openNettingModal()}>
                         {t("invoiceView.payByNetting")}
                       </Button>
@@ -716,7 +716,7 @@ export function ViewInvoiceModal({
                   )}
                   {showCreditAdjustCta && (
                     <div className="mt-4 space-y-2">
-                      <p className="mb-2 text-[13px] text-[#7F8C8D]">{t("invoiceView.creditAdjustHint")}</p>
+                      <p className="mb-2 text-[0.8125rem] text-[#7F8C8D]">{t("invoiceView.creditAdjustHint")}</p>
                       <Button type="button" variant="secondary" onClick={() => openCreditModal()}>
                         {t("invoiceView.creditAdjust")}
                       </Button>
@@ -724,7 +724,7 @@ export function ViewInvoiceModal({
                   )}
                   {showOverpaymentRefundCta && (
                     <div className="mt-4 space-y-2">
-                      <p className="mb-2 text-[13px] text-[#7F8C8D]">
+                      <p className="mb-2 text-[0.8125rem] text-[#7F8C8D]">
                         {t("invoiceView.overpaymentRefundHint")}
                       </p>
                       <Button type="button" variant="secondary" onClick={() => openOverpaymentRefund()}>
@@ -737,7 +737,7 @@ export function ViewInvoiceModal({
                       <h3 className="m-0 text-sm font-semibold text-[#34495E]">
                         {t("invoiceView.paymentsTitle")}
                       </h3>
-                      <ul className="m-0 list-none space-y-1 p-0 text-[13px]">
+                      <ul className="m-0 list-none space-y-1 p-0 text-[0.8125rem]">
                         {inv.payments!.map((p) => (
                           <li key={p.id} className="flex flex-wrap justify-between gap-2 rounded border border-[#E8EAED] px-2 py-1">
                             <span>
@@ -824,12 +824,12 @@ export function ViewInvoiceModal({
               </Button>
             </header>
             <div className="mt-4 space-y-4">
-              <p className="text-[13px] text-[#7F8C8D]">{t("reconciliation.nettingHint")}</p>
-              <p className="text-[13px] text-[#34495E]">
+              <p className="text-[0.8125rem] text-[#7F8C8D]">{t("reconciliation.nettingHint")}</p>
+              <p className="text-[0.8125rem] text-[#34495E]">
                 <span className="text-[#7F8C8D]">{t("reconciliation.nettingDr")}:</span>{" "}
                 <span className="font-mono tabular-nums">{formatMoneyAzn(netPreview.receivable)}</span>
               </p>
-              <p className="text-[13px] text-[#34495E]">
+              <p className="text-[0.8125rem] text-[#34495E]">
                 <span className="text-[#7F8C8D]">{t("reconciliation.nettingCr")}:</span>{" "}
                 <span className="font-mono tabular-nums">{formatMoneyAzn(netPreview.payable531)}</span>
               </p>
@@ -844,7 +844,7 @@ export function ViewInvoiceModal({
                   onChange={(e) => setNetAmount(e.target.value)}
                 />
               </label>
-              {netErr ? <p className="text-[13px] text-red-600">{netErr}</p> : null}
+              {netErr ? <p className="text-[0.8125rem] text-red-600">{netErr}</p> : null}
             </div>
             <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
@@ -895,7 +895,7 @@ export function ViewInvoiceModal({
               </Button>
             </header>
             <div className="mt-4 space-y-4">
-              <p className="text-[13px] text-[#7F8C8D]">{t("invoiceView.creditAdjustModalHint")}</p>
+              <p className="text-[0.8125rem] text-[#7F8C8D]">{t("invoiceView.creditAdjustModalHint")}</p>
               <label className={MODAL_FIELD_LABEL_CLASS}>
                 {t("invoiceView.creditAdjustAmount")}
                 <input
@@ -924,7 +924,7 @@ export function ViewInvoiceModal({
                 </select>
               </label>
               {creditOffset === "REVENUE" && creditVatPreview && creditVatPreview.vat > 0 ? (
-                <p className="m-0 text-[13px] text-[#34495E]">
+                <p className="m-0 text-[0.8125rem] text-[#34495E]">
                   {t("invoiceView.creditAdjustVatPreview", {
                     net: creditVatPreview.net.toFixed(2),
                     vat: creditVatPreview.vat.toFixed(2),
@@ -933,7 +933,7 @@ export function ViewInvoiceModal({
                 </p>
               ) : null}
               {creditOffset === "EXPENSE" && Number(creditAmount) > 0 ? (
-                <p className="m-0 text-[13px] text-[#7F8C8D]">
+                <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">
                   {t("invoiceView.creditAdjustExpensePreview", {
                     gross: Number(creditAmount).toFixed(2),
                   })}
@@ -949,7 +949,7 @@ export function ViewInvoiceModal({
                   placeholder={t("invoiceView.creditAdjustReasonPh")}
                 />
               </label>
-              {creditErr ? <p className="m-0 text-[13px] text-red-600">{creditErr}</p> : null}
+              {creditErr ? <p className="m-0 text-[0.8125rem] text-red-600">{creditErr}</p> : null}
             </div>
             <div className={`${MODAL_FOOTER_ACTIONS_CLASS} mt-4`}>
               <Button
@@ -1008,7 +1008,7 @@ export function ViewInvoiceModal({
               </Button>
             </header>
             <div className="mt-4 space-y-4">
-              <p className="text-[13px] text-[#7F8C8D]">{t("invoiceView.signPick")}</p>
+              <p className="text-[0.8125rem] text-[#7F8C8D]">{t("invoiceView.signPick")}</p>
               <div className="flex flex-col gap-4">
               <Button
                 type="button"
@@ -1019,7 +1019,7 @@ export function ViewInvoiceModal({
               >
                 <span className="flex w-full items-center gap-3">
                   <SignatureProviderMark provider="ASAN_IMZA" className="!p-2 !border-0 shadow-none" />
-                  <span className="text-[13px] font-semibold text-[#34495E]">{t("invoiceView.signWithAsan")}</span>
+                  <span className="text-[0.8125rem] font-semibold text-[#34495E]">{t("invoiceView.signWithAsan")}</span>
                 </span>
               </Button>
               <Button
@@ -1031,13 +1031,13 @@ export function ViewInvoiceModal({
               >
                 <span className="flex w-full items-center gap-3">
                   <SignatureProviderMark provider="SIMA" className="!p-2 !border-0 shadow-none" />
-                  <span className="text-[13px] font-semibold text-[#34495E]">{t("invoiceView.signWithSima")}</span>
+                  <span className="text-[0.8125rem] font-semibold text-[#34495E]">{t("invoiceView.signWithSima")}</span>
                 </span>
               </Button>
               </div>
               {activeSignProvider === "SIMA" && simQrPayload && (
               <div className="flex flex-col items-center gap-3 rounded-lg border border-[#2980B9]/25 bg-[#2980B9]/10 p-4">
-                <p className="text-center text-[13px] text-[#34495E]">{t("invoiceView.signSimaQrHint")}</p>
+                <p className="text-center text-[0.8125rem] text-[#34495E]">{t("invoiceView.signSimaQrHint")}</p>
                 {simQrDataUrl ? (
                   <img
                     src={simQrDataUrl}
@@ -1045,16 +1045,16 @@ export function ViewInvoiceModal({
                     className="h-[220px] w-[220px] rounded-2xl border border-white bg-white p-2 shadow-md"
                   />
                 ) : (
-                  <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+                  <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
                 )}
               </div>
               )}
               {signMessage ? (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] text-[#34495E]">
+                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[0.8125rem] text-[#34495E]">
                   {signMessage}
                 </p>
               ) : null}
-              {pollHint ? <p className="text-[13px] text-[#2980B9]">{pollHint}</p> : null}
+              {pollHint ? <p className="text-[0.8125rem] text-[#2980B9]">{pollHint}</p> : null}
             </div>
             <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button

@@ -68,7 +68,7 @@ export default function NightAuditLogsPage() {
 
   if (loading) return null;
   if (!can(PERMISSIONS.SCREEN_NIGHT_AUDIT) && !can(PERMISSIONS.NIGHT_AUDIT_RUN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   function statusLabel(status: string) {
@@ -124,7 +124,7 @@ export default function NightAuditLogsPage() {
                       {open ? (
                         <tr key={`${row.id}-detail`} className={DATA_TABLE_TR_CLASS}>
                           <td className={DATA_TABLE_TD_CLASS} colSpan={6}>
-                            <div className="space-y-2 text-[13px]">
+                            <div className="space-y-2 text-[0.8125rem]">
                               <div>
                                 <p className="m-0 font-medium">{t('colSteps')}</p>
                                 {steps.length === 0 ? (

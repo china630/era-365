@@ -33,7 +33,7 @@ export function WorkforceHubCard({
     <article className={`${CARD_CONTAINER_CLASS} flex flex-col p-4`}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#34495E]">{t("title")}</h2>
-        <span className="shrink-0 rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+        <span className="shrink-0 rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-semibold text-[#475569]">
           {badge}
         </span>
       </div>

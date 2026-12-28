@@ -21,7 +21,7 @@ const TRIGGER_INPUT_CLASS = [
 
 /** Popover list shell: DESIGN.md outer chrome `!rounded-2xl`, inner padding `p-1`. */
 const LIST_PANEL_SHELL =
-  "max-h-60 overflow-y-auto !rounded-2xl border border-[#D5DADF] bg-white p-1 text-[13px] text-[#34495E] shadow-md";
+  "max-h-60 overflow-y-auto !rounded-2xl border border-[#D5DADF] bg-white p-1 text-[0.8125rem] text-[#34495E] shadow-md";
 
 const LIST_PANEL_INLINE = `absolute left-0 right-0 top-full z-[80] mt-1 ${LIST_PANEL_SHELL}`;
 
@@ -201,13 +201,13 @@ export function AsyncCombobox<T extends { id: string }>(props: AsyncComboboxProp
   const listInner = (
     <>
       {loading && items.length === 0 ? (
-        <div className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] text-[#7F8C8D]">
+        <div className="flex items-center gap-2 rounded-lg px-2 py-2 text-[0.8125rem] text-[#7F8C8D]">
           <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
           {t("ui.asyncComboboxSearching")}
         </div>
       ) : null}
       {!loading && items.length === 0 ? (
-        <div className="rounded-lg px-2 py-2 text-[13px] text-[#7F8C8D]">{t("ui.asyncComboboxEmpty")}</div>
+        <div className="rounded-lg px-2 py-2 text-[0.8125rem] text-[#7F8C8D]">{t("ui.asyncComboboxEmpty")}</div>
       ) : null}
       {items.map((item, idx) => (
         <button
@@ -216,7 +216,7 @@ export function AsyncCombobox<T extends { id: string }>(props: AsyncComboboxProp
           role="option"
           aria-selected={item.id === value}
           className={[
-            "flex w-full cursor-pointer rounded-lg px-2 py-2 text-left text-[13px] text-[#34495E]",
+            "flex w-full cursor-pointer rounded-lg px-2 py-2 text-left text-[0.8125rem] text-[#34495E]",
             "hover:bg-slate-100 focus:bg-slate-100 focus:outline-none",
             idx === highlight ? "bg-slate-100" : "",
           ].join(" ")}
@@ -295,7 +295,7 @@ export function AsyncCombobox<T extends { id: string }>(props: AsyncComboboxProp
           aria-hidden
         />
         {loading ? (
-          <span className="pointer-events-none absolute right-8 top-1/2 flex -translate-y-1/2 items-center gap-1 text-[12px] text-[#7F8C8D]">
+          <span className="pointer-events-none absolute right-8 top-1/2 flex -translate-y-1/2 items-center gap-1 text-xs text-[#7F8C8D]">
             <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden />
           </span>
         ) : null}

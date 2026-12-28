@@ -9,7 +9,7 @@ export default async function HomePage() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
-        <ul className="space-y-2 text-[13px]">
+        <ul className="space-y-2 text-[0.8125rem]">
           <li>
             <Link href="/projects" className={PRIMARY_BUTTON_CLASS}>
               {t("openProjects")}

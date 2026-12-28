@@ -298,9 +298,9 @@ export function CalcWizardView({
   return (
     <section className="pb-16 pt-10 md:pt-12">
       <div className="mx-auto max-w-[1120px] px-4 md:px-6">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wider text-[#2980B9]">{copy.kicker}</p>
-        <h1 className="m-0 mt-2 text-[30px] font-bold tracking-tight text-[#34495E] md:text-[36px]">{copy.title}</h1>
-        <p className="m-0 mt-3 max-w-[38rem] text-[16px] leading-relaxed text-[#5A6A75]">{copy.lead}</p>
+        <p className="m-0 text-xs font-semibold uppercase tracking-wider text-[#2980B9]">{copy.kicker}</p>
+        <h1 className="m-0 mt-2 text-[1.875rem] font-bold tracking-tight text-[#34495E] md:text-[2.25rem]">{copy.title}</h1>
+        <p className="m-0 mt-3 max-w-[38rem] text-base leading-relaxed text-[#5A6A75]">{copy.lead}</p>
 
         {blocked ? (
           <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -488,7 +488,7 @@ function IndustrySoonPanel({
   const demoHref = siteLocalePath(locale, `/demo?industry=${encodeURIComponent(industrySlug)}`);
   return (
     <div className="rounded-2xl border border-[#D5DADF] bg-white p-5">
-      <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.industrySoonTitle}</h3>
+      <h3 className="m-0 text-[1.0625rem] font-semibold text-[#34495E]">{copy.industrySoonTitle}</h3>
       <p className="m-0 mt-2 text-sm text-[#5A6A75]">{copy.industrySoonLead}</p>
       <Link
         href={demoHref}
@@ -523,7 +523,7 @@ function BuildMode({
 }) {
   return (
     <>
-      <p className="m-0 text-[16px] text-[#5A6A75]">{copy.buildLead}</p>
+      <p className="m-0 text-base text-[#5A6A75]">{copy.buildLead}</p>
       <CalcExpertSections
         copy={calcCopy}
         ui={ui}

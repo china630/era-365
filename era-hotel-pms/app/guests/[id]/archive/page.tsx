@@ -107,7 +107,7 @@ export default function GuestArchivePage() {
       <PageHeader
         title={t('crmPages.archiveTitle')}
         leading={
-          <Link href="/guests" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/guests" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('crmPages.backToGuests')}
           </Link>
         }
@@ -130,9 +130,9 @@ export default function GuestArchivePage() {
         />
       </EraListFilterBar>
       {filtered.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>
       ) : (
-        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[13px]`}>
+        <ul className={`${CARD_CONTAINER_CLASS} space-y-2 p-3 text-[0.8125rem]`}>
           {filtered.map((r) => (
             <li key={r.id} className="rounded-lg border border-[#D5DADF] p-3">
               <strong>{r.title}</strong> — {r.docType}
@@ -163,7 +163,7 @@ export default function GuestArchivePage() {
           />
         }
       >
-        <div className="space-y-3 text-[13px]">
+        <div className="space-y-3 text-[0.8125rem]">
           <p className="text-[#7F8C8D]">{pendingFile?.name}</p>
           <Field
             label={t('crmPages.docTypePrompt')}

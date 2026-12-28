@@ -43,7 +43,7 @@ export function LandingIndustryTiles({
                 <p className="m-0 flex flex-wrap items-center gap-2 text-base font-semibold text-[#34495E]">
                   {ind.name}
                   {quietPilot ? (
-                    <span className={`text-[11px] font-semibold tracking-wide ${MUTED}`}>
+                    <span className={`text-[0.6875rem] font-semibold tracking-wide ${MUTED}`}>
                       {copy.pilotQuiet}
                     </span>
                   ) : null}

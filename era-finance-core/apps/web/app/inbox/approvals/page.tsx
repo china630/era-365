@@ -147,7 +147,7 @@ export default function ApprovalsInboxPage() {
                     <div className="font-medium text-[#34495E]">
                       {r.documentType} · {r.entityId.slice(0, 8)}…
                     </div>
-                    <div className="mt-1 text-[12px] text-[#7F8C8D]">
+                    <div className="mt-1 text-xs text-[#7F8C8D]">
                       {t("approvals.step")}: {r.currentStepNo}/{r.totalSteps}
                     </div>
                     <div className="mt-1">

@@ -6,10 +6,9 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-28: desktop root rem scale (CP-UI-SHELL-02) on `master` merge — `html` **12.8px** + rem + `lint:no-text-px`; shell-parity `support` slot kept. Not Scaffold ✅; gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.
-
 2026-12-27: PR #233 — orchestrator staff migrate production bundle + `migrate-all` cutover hook; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`.
-
 2026-12-27: PR #231 Acceptance checklist HEAD `b9ffc4701` — orch gate kit `auth/staff-credential-class` subpath; `npm run test:api` scope green locally; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
 2026-12-27: PR #231 Acceptance checklist HEAD `13ed0d1b6` — COVERAGE actors current; CI orch `nest build`/gate jest + hotel staff-provision mocks; `check:acceptance:strict` PASS; AC-*-AUTH-UNIFIED 🟡; no gate/sell/`*.yaml`.
 2026-12-27: PR #231 CI (`2d4089289`/`13ed0d1b6`) — orchestrator gate import/jest; hotel credential mocks; no COVERAGE/sell change.
@@ -69,7 +68,7 @@ Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code
 | S-WF-JOB-BANDS | Grade salary bands UI (`minSalary`/`maxSalary` on `/job-architecture`) | [ ] | Deferred debt — [ADR cp-workforce-job-architecture](../adr/cp-workforce-job-architecture.md) § Deferred debt. Finance remains payroll SoR; no empty-band UI pretend. |
 | S-WF-JOB-CHART-DND | Drag-edit org chart (`/org-chart`) | [ ] | Deferred debt — same ADR. Chart read-only; forms edit parents. |
 | S-NEST-API | Industry satellite API Nest cutover (hotel first) | [~] | 2026-11-12 code cutover: Nest serves industry HTTP, Next keeps UI. Not Scaffold ✅, not SHIPPED, not Pilot. Gate/BE/Demo/Sell and `platform.yaml` unchanged. [ADR](../adr/industry-satellite-api-nest-migration.md) |
-| S-CONTROL-HOME | Control Home + topology + 7d grace + SA cutover | [~] | 2026-11-03 API+SCREEN + closeout; **2026-11-05** Structure owner UX + Home summary + second-pass (token/label/create guard; UAT-SMOKE UI rows; lab signoff; CP→sat materialize open). Gate/BE/Pilot/edition **unchanged** (`mvp`, TOPO paints BE 🟡). UAT/SHOW open |
+| S-CONTROL-HOME | Control Home + topology + 7d grace + SA cutover | [~] | 2026-11-03 API+SCREEN + closeout; **2026-12-28** F&B CP→sat commercial outlet materialize (3А) create/update/delete + backfill; other satellites materialize open. Gate/BE/Pilot/edition **unchanged** (`mvp`, TOPO paints BE 🟡). UAT/SHOW open |
 | S-CHANNELS | Satellite integration channels (CP-CHANNELS-01) | [~] | 2026-11-06 peer-links parity — 10 mesh sats `/admin/links` + ChannelEdgeCard UX; SHARED pool self-URL smoke; retail POS edition hide/disable folio+settlement like F&B. Still not Scaffold ✅ (human UAT → SHOW/SHIPPED **out of wave**); Auto FOLIO PLATFORM = CODE_LEGACY only; sell/`ga` unchanged |
 | S-CHANNELS-LINKS-REST | `/admin/links` retail + finance + auto (+ wholesale/logistics/construction/CRM) | [x] | 2026-11-06 — kit wrappers + hotel OpsShell SETTINGS + finance panels/i18n; mesh parity checklist closed |
 | S-CHANNELS-RETAIL-GATE | Retail FOLIO_POST/SETTLEMENT fail-closed | [x] | 2026-11-06 — bridge + `/api/edition` + POS UI reads `folioPostEnabled`/`settlementEnabled` (parity with F&B OrdersPanel) |

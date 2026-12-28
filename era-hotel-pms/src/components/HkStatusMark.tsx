@@ -31,7 +31,7 @@ export function HkStatusMark({ status }: { status?: string | null }) {
   if (!code) return <span className="text-[#7F8C8D]">—</span>;
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none ${PILL[code]}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold leading-none ${PILL[code]}`}
     >
       {t(code)}
     </span>

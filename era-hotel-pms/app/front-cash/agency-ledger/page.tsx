@@ -195,7 +195,7 @@ export default function AgencyLedgerPage() {
   }, [summary, debouncedQ, settlement]);
 
   if (!can(PERMISSIONS.REPORTS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -250,14 +250,14 @@ export default function AgencyLedgerPage() {
       </EraListFilterBar>
 
       <FinanceBoundaryBanner target="counterparties" />
-      <p className="mb-3 text-[13px] text-[#7F8C8D]">{t('financeOnlySettlementBannerAgency')}</p>
-      <p className="mb-3 text-[13px] text-[#7F8C8D]">
+      <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t('financeOnlySettlementBannerAgency')}</p>
+      <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">
         {t('commissionPayableBanner')}{' '}
         <a className="text-[#2980B9] hover:underline" href="/distribution/agency-commission">
           {t('commissionPayableLink')}
         </a>
       </p>
-      <p className="mb-3 text-[13px]">
+      <p className="mb-3 text-[0.8125rem]">
         <a className="text-[#2980B9] hover:underline" href="/front-cash/unsettled-departures">
           {t('unsettledDeparturesLink')}
         </a>
@@ -336,7 +336,7 @@ export default function AgencyLedgerPage() {
                 </button>
                 {financeDeepLink('salesInvoices') ? (
                   <a
-                    className="self-center text-[13px] text-[#2980B9] hover:underline"
+                    className="self-center text-[0.8125rem] text-[#2980B9] hover:underline"
                     href={financeDeepLink('salesInvoices')!}
                     target="_blank"
                     rel="noreferrer"
@@ -348,7 +348,7 @@ export default function AgencyLedgerPage() {
             }
           />
           {lastSnapshot ? (
-            <p className="mb-2 text-[12px] text-[#7F8C8D]">
+            <p className="mb-2 text-xs text-[#7F8C8D]">
               {t('lastSnapshotMeta', {
                 at: bakuDateTimeDisplay(lastSnapshot.at),
                 asOf: lastSnapshot.changes?.asOfDate ?? '—',
@@ -360,7 +360,7 @@ export default function AgencyLedgerPage() {
               })}
             </p>
           ) : (
-            <p className="mb-2 text-[12px] text-[#7F8C8D]">{t('noSnapshotYet')}</p>
+            <p className="mb-2 text-xs text-[#7F8C8D]">{t('noSnapshotYet')}</p>
           )}
           <HotelDataGrid<Record<string, unknown>>
             columns={[
@@ -401,7 +401,7 @@ export default function AgencyLedgerPage() {
               <h3 className="mb-2 text-sm font-semibold text-[#34495E]">
                 {t('transferredArTitle', { count: transferred.length })}
               </h3>
-              <ul className="mb-3 space-y-1 text-[13px] text-[#7F8C8D]">
+              <ul className="mb-3 space-y-1 text-[0.8125rem] text-[#7F8C8D]">
                 {transferred.map((row) => (
                   <li key={row.id}>
                     {row.type} · {row.reservationId.slice(0, 8)} · {row.balance.toFixed(2)}{' '}
@@ -409,7 +409,7 @@ export default function AgencyLedgerPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[12px] text-[#7F8C8D]">{t('financeBankMatchHint')}</p>
+              <p className="mt-2 text-xs text-[#7F8C8D]">{t('financeBankMatchHint')}</p>
             </section>
           ) : null}
         </>

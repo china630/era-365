@@ -178,7 +178,7 @@ export default function RetailUsersPage() {
         <div className={`${CARD_CONTAINER_CLASS} grid max-w-lg gap-3 p-4`}>
           <h2 className="text-sm font-semibold text-[#34495E]">{editId ? t("edit") : t("add")}</h2>
           {!editId ? (
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {t("colLogin")}
               <input
                 className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5"
@@ -187,7 +187,7 @@ export default function RetailUsersPage() {
               />
             </label>
           ) : null}
-          <label className="text-[13px] font-medium text-[#34495E]">
+          <label className="text-[0.8125rem] font-medium text-[#34495E]">
             {t("colName")}
             <input
               className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 disabled:bg-[#F4F6F7]"
@@ -200,7 +200,7 @@ export default function RetailUsersPage() {
             ) : null}
           </label>
           {!editId || promotionNeedsPassword ? (
-            <label className="text-[13px] font-medium text-[#34495E]">
+            <label className="text-[0.8125rem] font-medium text-[#34495E]">
               {promotionNeedsPassword
                 ? t("managerPromotionPasswordRequired")
                 : t("password")}

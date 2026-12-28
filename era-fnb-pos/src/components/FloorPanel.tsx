@@ -1262,7 +1262,7 @@ export default function FloorPanel() {
                       <span className="truncate">{label}</span>
                       {count > 0 ? (
                         <span
-                          className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                          className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold ${
                             selected ? "bg-white text-[#2980B9]" : "bg-[#2980B9] text-white"
                           }`}
                         >

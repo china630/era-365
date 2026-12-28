@@ -84,7 +84,7 @@ export function LandingHubGrid({
         <h2 id="landing-hub-title" className="mt-12 m-0 text-lg font-bold tracking-tight text-[#34495E] md:text-xl">
           {hub.satellitesTitle}
         </h2>
-        <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-[#5A6A75]">{hub.satellitesIntro}</p>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#5A6A75]">{hub.satellitesIntro}</p>
 
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {industry.map((card) => {
@@ -98,11 +98,11 @@ export function LandingHubGrid({
                   <span className="inline-flex w-fit rounded-lg bg-[#F4F5F7] p-2 text-[#2980B9]">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
-                  <h3 className="mt-3 m-0 text-[15px] font-semibold text-[#34495E]">{card.title}</h3>
+                  <h3 className="mt-3 m-0 text-[0.9375rem] font-semibold text-[#34495E]">{card.title}</h3>
                   {card.priceLabel ? (
-                    <p className="mt-1 m-0 text-[12px] font-semibold tabular-nums text-[#2980B9]">{card.priceLabel}</p>
+                    <p className="mt-1 m-0 text-xs font-semibold tabular-nums text-[#2980B9]">{card.priceLabel}</p>
                   ) : null}
-                  <p className="mt-2 m-0 flex-1 text-[13px] leading-snug text-[#5A6A75]">{card.body}</p>
+                  <p className="mt-2 m-0 flex-1 text-[0.8125rem] leading-snug text-[#5A6A75]">{card.body}</p>
                 </Link>
               </li>
             );
@@ -111,8 +111,8 @@ export function LandingHubGrid({
 
         <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#D5DADF] bg-white p-5 shadow-sm md:flex-row md:items-center">
           <div>
-            <h3 className="m-0 text-[15px] font-semibold text-[#34495E]">{hub.addonsTitle}</h3>
-            <p className="mt-1 m-0 max-w-2xl text-[13px] leading-relaxed text-[#5A6A75]">{hub.addonsBody}</p>
+            <h3 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">{hub.addonsTitle}</h3>
+            <p className="mt-1 m-0 max-w-2xl text-[0.8125rem] leading-relaxed text-[#5A6A75]">{hub.addonsBody}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={addonsHref} className="rounded-xl border border-[#D5DADF] bg-white px-4 py-2 text-sm font-semibold text-[#34495E] no-underline hover:bg-[#EBEDF0]">
@@ -159,10 +159,10 @@ function FeatureCard({
       </span>
       <h3 className="mt-3 m-0 text-lg font-bold text-[#34495E]">{title}</h3>
       {priceLabel ? (
-        <p className="mt-1 m-0 text-[13px] font-semibold tabular-nums text-[#2980B9]">{priceLabel}</p>
+        <p className="mt-1 m-0 text-[0.8125rem] font-semibold tabular-nums text-[#2980B9]">{priceLabel}</p>
       ) : null}
-      <p className="mt-2 m-0 flex-1 text-[14px] leading-relaxed text-[#5A6A75]">{body}</p>
-      <span className="mt-4 text-[13px] font-semibold text-[#2980B9]">{cta}</span>
+      <p className="mt-2 m-0 flex-1 text-sm leading-relaxed text-[#5A6A75]">{body}</p>
+      <span className="mt-4 text-[0.8125rem] font-semibold text-[#2980B9]">{cta}</span>
     </Link>
   );
 }

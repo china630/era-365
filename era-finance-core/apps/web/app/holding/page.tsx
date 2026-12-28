@@ -125,12 +125,12 @@ export default function HoldingDashboardPage() {
         })}
         actions={
           <div className="flex flex-wrap items-end justify-end gap-3">
-            <label className="flex flex-col gap-1 text-[13px]">
+            <label className="flex flex-col gap-1 text-[0.8125rem]">
               <span className="text-[#7F8C8D]">
                 {t("holdingReport.holding", { defaultValue: "Holding" })}
               </span>
               <select
-                className="min-w-[220px] rounded border border-[#E0E6ED] px-2 py-1.5 text-[13px]"
+                className="min-w-[220px] rounded border border-[#E0E6ED] px-2 py-1.5 text-[0.8125rem]"
                 value={holdingId}
                 onChange={(e) => setHoldingId(e.target.value)}
               >
@@ -164,14 +164,14 @@ export default function HoldingDashboardPage() {
                 {t("treasury.moneyTitle", { defaultValue: "Maliyyə vəsaitləri" })}
               </p>
             </div>
-            <p className="mt-2 text-[13px] text-[#7F8C8D]">
+            <p className="mt-2 text-[0.8125rem] text-[#7F8C8D]">
               {summary.fxAsOfDate} · {summary.holdingBaseCurrency}
             </p>
             <p className="mt-3 text-2xl font-semibold tabular-nums text-[#34495E]">
               {summary.totalCashBankInHoldingBase ?? "—"} {summary.holdingBaseCurrency}
             </p>
             {summary.consolidationNote ? (
-              <p className="mt-2 text-[12px] text-amber-700">
+              <p className="mt-2 text-xs text-amber-700">
                 {summary.consolidationNote}
               </p>
             ) : null}
@@ -186,7 +186,7 @@ export default function HoldingDashboardPage() {
             </div>
 
             <div className="mt-3 overflow-x-auto">
-              <table className="min-w-full text-[13px]">
+              <table className="min-w-full text-[0.8125rem]">
                 <thead>
                   <tr className="border-b border-[#E0E6ED]">
                     <th className="px-3 py-2 text-left font-semibold text-[#34495E]">
@@ -247,7 +247,7 @@ export default function HoldingDashboardPage() {
       ) : holdings.length === 0 ? (
         <div className="space-y-3">
           <div className="overflow-x-auto">
-            <table className="min-w-full text-[13px]">
+            <table className="min-w-full text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-[#E0E6ED]">
                   <th className="px-3 py-2 text-left font-semibold text-[#34495E]">

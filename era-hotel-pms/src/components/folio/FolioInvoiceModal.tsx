@@ -51,11 +51,11 @@ export function FolioInvoiceModal({
   return (
     <EraModal open={open} title={t('invoiceTitle')} onClose={onClose}>
       {candidates.length === 0 ? (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('invoiceEmpty')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t('invoiceEmpty')}</p>
       ) : (
         <ul className="m-0 space-y-2 p-0">
           {candidates.map((f) => (
-            <li key={f.id} className="flex items-center justify-between gap-3 text-[13px]">
+            <li key={f.id} className="flex items-center justify-between gap-3 text-[0.8125rem]">
               <span>
                 {f.type} — {accountBalance(f).toFixed(2)} AZN
               </span>

@@ -348,7 +348,7 @@ export default function TeamSettingsPage() {
           <div className="flex items-center gap-2 border-b border-[#EBEDF0] px-4 py-3">
             <Users className="h-4 w-4 text-[#2980B9]" aria-hidden />
             <h2 className="text-sm font-semibold text-[#34495E]">{tTeam("membersTitle")}</h2>
-            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569] tabular-nums">
+            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569] tabular-nums">
               {members.length}
             </span>
           </div>
@@ -368,11 +368,11 @@ export default function TeamSettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       {m.isOwner ? (
-                        <span className="rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[11px] font-medium text-[#2980B9]">
+                        <span className="rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[0.6875rem] font-medium text-[#2980B9]">
                           {tTeam("ownerBadge")}
                         </span>
                       ) : null}
-                      <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                      <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569]">
                         {roleLabel(m.role)}
                       </span>
                       <button
@@ -406,7 +406,7 @@ export default function TeamSettingsPage() {
         <section className={`${CARD_CONTAINER_CLASS} overflow-hidden`}>
           <div className="flex items-center gap-2 border-b border-[#EBEDF0] px-4 py-3">
             <h2 className="text-sm font-semibold text-[#34495E]">{tTeam("deactivatedTitle")}</h2>
-            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569] tabular-nums">
+            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569] tabular-nums">
               {deactivated.length}
             </span>
           </div>
@@ -427,7 +427,7 @@ export default function TeamSettingsPage() {
                         {m.reason ? ` · ${m.reason}` : ""}
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                    <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569]">
                       {roleLabel(m.role)}
                     </span>
                     <button
@@ -463,7 +463,7 @@ export default function TeamSettingsPage() {
           <div className="flex items-center gap-2 border-b border-[#EBEDF0] px-4 py-3">
             <UserPlus className="h-4 w-4 text-[#2980B9]" aria-hidden />
             <h2 className="text-sm font-semibold text-[#34495E]">{tTeam("invitesTitle")}</h2>
-            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569] tabular-nums">
+            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569] tabular-nums">
               {invites.length}
             </span>
           </div>
@@ -496,7 +496,7 @@ export default function TeamSettingsPage() {
         <section className={`${CARD_CONTAINER_CLASS} overflow-hidden`}>
           <div className="flex items-center gap-2 border-b border-[#EBEDF0] px-4 py-3">
             <h2 className="text-sm font-semibold text-[#34495E]">{tTeam("requestsTitle")}</h2>
-            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569] tabular-nums">
+            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[0.6875rem] font-medium text-[#475569] tabular-nums">
               {requests.length}
             </span>
           </div>
@@ -577,21 +577,21 @@ export default function TeamSettingsPage() {
         closeLabel={tCommon("close")}
       >
         <form onSubmit={(e) => void sendInvite(e)} className="grid gap-3">
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {tTeam("inviteEmail")}
             <input
               type="email"
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               required
               autoFocus
             />
           </label>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {tTeam("inviteRole")}
             <select
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value)}
             >
@@ -630,10 +630,10 @@ export default function TeamSettingsPage() {
       >
         <form onSubmit={(e) => void confirmRemove(e)} className="grid gap-3">
           <p className="text-sm text-[#34495E]">{removeTarget?.email ?? removeTarget?.userId}</p>
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {tTeam("removeReason")}
             <input
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={removeReason}
               onChange={(e) => setRemoveReason(e.target.value)}
               maxLength={500}
@@ -668,10 +668,10 @@ export default function TeamSettingsPage() {
               {tTeam("restoreTerminatedWarning")}
             </p>
           ) : null}
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {tTeam("restoreRole")}
             <select
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               value={restoreRole}
               onChange={(e) => setRestoreRole(e.target.value)}
             >

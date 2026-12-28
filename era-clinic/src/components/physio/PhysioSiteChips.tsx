@@ -260,7 +260,7 @@ export function PhysioSiteChips({
       {value.needsSite && !hideSites ? (
         <>
           <div className={compact ? "sm:col-span-2" : undefined}>
-            <p className="mb-1 text-[12px] font-medium text-[#2C3E50]">{labels.sites}</p>
+            <p className="mb-1 text-xs font-medium text-[#2C3E50]">{labels.sites}</p>
             <div className="flex flex-wrap gap-1">
               {value.siteIds.map((id) => {
                 const site = byId.get(id);
@@ -268,7 +268,7 @@ export function PhysioSiteChips({
                 return (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#2C3E50] bg-white px-2 py-0.5 text-[12px]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#2C3E50] bg-white px-2 py-0.5 text-xs"
                   >
                     {text}
                     {editable ? (
@@ -286,7 +286,7 @@ export function PhysioSiteChips({
               })}
             </div>
             {value.sitesHintKey === "hydro_jet_safety" ? (
-              <p className="mt-1 text-[11px] leading-snug text-[#7F8C8D]">{labels.sitesHintHydroJets}</p>
+              <p className="mt-1 text-[0.6875rem] leading-snug text-[#7F8C8D]">{labels.sitesHintHydroJets}</p>
             ) : null}
             {value.siteIds.length >= 2 && editable && !value.forceSiteTogether ? (
               <div className="mt-2">
@@ -300,7 +300,7 @@ export function PhysioSiteChips({
               </div>
             ) : null}
             {value.siteIds.length >= 2 && !editable && value.siteApplyMode && !value.forceSiteTogether ? (
-              <p className="mt-1 text-[12px] text-[#7F8C8D]">
+              <p className="mt-1 text-xs text-[#7F8C8D]">
                 {value.siteApplyMode === "TURN" ? labels.turn : labels.together}
               </p>
             ) : null}
@@ -311,7 +311,7 @@ export function PhysioSiteChips({
                   const lat = value.siteLaterality[id] ?? "";
                   if (!editable) {
                     return lat ? (
-                      <p key={`lat-${id}`} className="text-[12px] text-[#7F8C8D]">
+                      <p key={`lat-${id}`} className="text-xs text-[#7F8C8D]">
                         {siteChipLabel(site, locale)}:{" "}
                         {lat === "LEFT" ? labels.left : lat === "RIGHT" ? labels.right : labels.both}
                       </p>
@@ -338,7 +338,7 @@ export function PhysioSiteChips({
           </div>
           {editable ? (
             catalog.length === 0 ? (
-              <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[12px] text-amber-900">
+              <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
                 {labels.catalogEmpty}{" "}
                 <a href="/admin/physio-sites" className="underline">
                   {labels.catalogEmptyLink}
@@ -576,7 +576,7 @@ export function PhysioSiteChips({
           />
         </div>
       ) : value.note ? (
-        <p className="text-[12px] text-[#7F8C8D]">{value.note}</p>
+        <p className="text-xs text-[#7F8C8D]">{value.note}</p>
       ) : null}
     </div>
   );

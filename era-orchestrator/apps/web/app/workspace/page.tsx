@@ -213,7 +213,7 @@ function SystemCard({
     <article className={`${CARD_CONTAINER_CLASS} flex flex-col p-4`}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#34495E]">{title}</h2>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${badgeClass}`}>
           {badge}
         </span>
       </div>
@@ -561,7 +561,7 @@ export default function WorkspacePage() {
           {activeOrgName ? (
             <span className="inline-flex items-center gap-1.5 font-medium text-[#34495E]">
               {t("contextOrg", { name: activeOrgName })}
-              <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#5D6D7E]">
+              <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-[#5D6D7E]">
                 {activeOrgBadge}
               </span>
             </span>

@@ -242,7 +242,7 @@ export default function FieldOpsPage() {
           </Link>
         }
       />
-      <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-6 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-6 text-[0.8125rem]`}>
         {message && <p>{message}</p>}
         <CatalogField
           kind={projectOptions.length > 12 ? "SEARCHABLE" : "CLOSED_MEDIUM"}
@@ -300,7 +300,7 @@ export default function FieldOpsPage() {
                         />
                       </div>
                       {bimEnabled && (item.ifcElementId || item.externalViewerUrl) ? (
-                        <div className="flex flex-wrap gap-2 text-[11px]">
+                        <div className="flex flex-wrap gap-2 text-[0.6875rem]">
                           {item.ifcElementId ? (
                             <span className="rounded border px-1.5 py-0.5 text-[#7F8C8D]">
                               {t("bimIfc")}: {item.ifcElementId}

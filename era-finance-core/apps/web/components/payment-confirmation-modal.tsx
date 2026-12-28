@@ -56,14 +56,14 @@ export function PaymentConfirmationModal(props: {
 
         <div className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto">
           {props.mode === "enable" ? (
-            <p className="m-0 text-[13px] leading-relaxed text-[#34495E]">
+            <p className="m-0 text-[0.8125rem] leading-relaxed text-[#34495E]">
               {t("billing.subscription.proRataExplain", {
                 monthly: props.monthlyAzn,
                 prorata: props.proRataAzn,
               })}
             </p>
           ) : (
-            <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50/90 p-3 text-[13px] text-amber-950">
+            <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50/90 p-3 text-[0.8125rem] text-amber-950">
               <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" aria-hidden />
               <p className="m-0">{t("billing.subscription.disableWarning")}</p>
             </div>
@@ -87,7 +87,7 @@ export function PaymentConfirmationModal(props: {
           ) : (
             <button
               type="button"
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-600 px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-1 focus:ring-red-600 ${MODAL_FOOTER_BUTTON_CLASS}`}
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-600 px-4 text-[0.8125rem] font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-1 focus:ring-red-600 ${MODAL_FOOTER_BUTTON_CLASS}`}
               onClick={props.onConfirmPay}
             >
               {t("billing.subscription.confirmDisableAz")}

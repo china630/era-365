@@ -28,9 +28,9 @@ function ReadList({
 }) {
   const t = useTranslations('guestCard');
   const { rows } = useGuestCrmList(path.replace('{id}', guestId));
-  if (rows.length === 0) return <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
+  if (rows.length === 0) return <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
   return (
-    <ul className="space-y-2 text-[13px]">
+    <ul className="space-y-2 text-[0.8125rem]">
       {rows.map((r) => (
         <li key={String(r.id)}>
           {onOpen ? (
@@ -66,9 +66,9 @@ function AnalyticsList({
       .then((r) => r.json())
       .then((data) => setRows(Array.isArray(data?.[field]) ? data[field] : []));
   }, [guestId, field]);
-  if (rows.length === 0) return <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
+  if (rows.length === 0) return <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
   return (
-    <ul className="space-y-2 text-[13px]">
+    <ul className="space-y-2 text-[0.8125rem]">
       {rows.map((r, i) => (
         <li key={String(r.id ?? i)} className="rounded-xl border border-[#D5DADF] p-3">
           {line(r)}
@@ -92,9 +92,9 @@ function ReservationList({
       .then((r) => r.json())
       .then((data) => setRows(Array.isArray(data) ? data : []));
   }, [guestId]);
-  if (rows.length === 0) return <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
+  if (rows.length === 0) return <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>;
   return (
-    <ul className="space-y-2 text-[13px]">
+    <ul className="space-y-2 text-[0.8125rem]">
       {rows.map((r) => {
         const room = r.room as { roomNumber?: string } | null;
         return (
@@ -163,9 +163,9 @@ function ArchivePanel({ guestId }: { guestId: string }) {
       </div>
       )}
       {rows.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>
       ) : (
-        <ul className="space-y-2 text-[13px]">
+        <ul className="space-y-2 text-[0.8125rem]">
           {rows.map((r) => (
             <li key={String(r.id)} className="rounded-xl border border-[#D5DADF] p-3">
               {String(r.title ?? r.docType ?? '')}
@@ -262,7 +262,7 @@ export function FamilyPanel({
               <li key={g.id}>
                 <button
                   type="button"
-                  className="w-full px-2 py-1.5 text-left text-[13px] hover:bg-[#F4F6F7]"
+                  className="w-full px-2 py-1.5 text-left text-[0.8125rem] hover:bg-[#F4F6F7]"
                   onClick={() => {
                     setRelatedGuestId(g.id);
                     setRelatedLabel(g.fullName);
@@ -295,9 +295,9 @@ export function FamilyPanel({
       </div>
       )}
       {rows.length === 0 ? (
-        <p className="text-[13px] text-[#7F8C8D]">{t('crmPages.empty')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('crmPages.empty')}</p>
       ) : (
-        <ul className="space-y-2 text-[13px]">
+        <ul className="space-y-2 text-[0.8125rem]">
           {rows.map((r) => {
             const rel = r.relatedGuest as { fullName?: string } | undefined;
             const relatedId = typeof r.relatedGuestId === 'string' ? r.relatedGuestId : '';

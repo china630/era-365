@@ -74,7 +74,7 @@ export function ReservationCardEarlyLatePanel({
   }
 
   return (
-    <p className="m-0 text-[12px] text-[#E67E22]" data-testid="early-late-fee-line">
+    <p className="m-0 text-xs text-[#E67E22]" data-testid="early-late-fee-line">
       {parts.join(' · ')}
     </p>
   );

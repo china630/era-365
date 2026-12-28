@@ -189,7 +189,7 @@ export default function ProfileSettingsPage() {
       key={value}
       type="button"
       onClick={() => setLocale(value)}
-      className={`rounded-lg border px-4 py-2 text-[13px] font-medium transition ${
+      className={`rounded-lg border px-4 py-2 text-[0.8125rem] font-medium transition ${
         locale === value
           ? "border-[#2980B9] bg-[#2980B9]/10 text-[#34495E]"
           : "border-[#D5DADF] bg-white text-[#7F8C8D] hover:border-[#2980B9]/40"
@@ -207,7 +207,7 @@ export default function ProfileSettingsPage() {
         onSubmit={(e) => void onSaveProfile(e)}
         className={`space-y-5 p-6 ${CARD_CONTAINER_CLASS}`}
       >
-        <h2 className="m-0 text-[15px] font-semibold text-[#34495E]">
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">
           {t("profile.cardPersonalTitle")}
         </h2>
         <div>
@@ -248,7 +248,7 @@ export default function ProfileSettingsPage() {
             disabled={emailLocked}
           />
           {emailLocked ? (
-            <p className="mt-1.5 text-[12px] leading-snug text-[#7F8C8D]">
+            <p className="mt-1.5 text-xs leading-snug text-[#7F8C8D]">
               {t("profile.emailVerifiedHint")}
             </p>
           ) : null}
@@ -285,7 +285,7 @@ export default function ProfileSettingsPage() {
         onSubmit={(e) => void onChangePassword(e)}
         className={`space-y-5 p-6 ${CARD_CONTAINER_CLASS}`}
       >
-        <h2 className="m-0 text-[15px] font-semibold text-[#34495E]">
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">
           {t("profile.cardPasswordTitle")}
         </h2>
         <div>
@@ -314,7 +314,7 @@ export default function ProfileSettingsPage() {
             autoComplete="new-password"
             minLength={8}
           />
-          <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("profile.passwordHint")}</p>
+          <p className="mt-1 text-xs text-[#7F8C8D]">{t("profile.passwordHint")}</p>
         </div>
         <div>
           <label className={FORM_LABEL_CLASS} htmlFor="profile-confirm-pw">

@@ -132,7 +132,7 @@ export function JobPositionModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{title}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("hrPositions.subtitle")}</p>
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("hrPositions.subtitle")}</p>
           </div>
           <Button type="button" variant="ghost" className={MODAL_CLOSE_BUTTON_CLASS} onClick={onClose} aria-label={t("common.close")}>
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -159,7 +159,7 @@ export function JobPositionModal({
                 <div className="mt-2">
                   <button
                     type="button"
-                    className="text-[13px] font-medium text-[#2980B9] hover:underline"
+                    className="text-[0.8125rem] font-medium text-[#2980B9] hover:underline"
                     onClick={() => onAddDepartment()}
                   >
                     {t("hrPositions.addDepartmentQuick")}

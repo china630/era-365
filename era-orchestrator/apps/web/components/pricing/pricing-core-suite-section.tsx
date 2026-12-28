@@ -33,7 +33,7 @@ function ModulePriceTag({
   perMonthSuffix: string;
 }) {
   return (
-    <p className="m-0 shrink-0 whitespace-nowrap text-right text-[15px] font-bold tabular-nums leading-none">
+    <p className="m-0 shrink-0 whitespace-nowrap text-right text-[0.9375rem] font-bold tabular-nums leading-none">
       <span className="text-[#2980B9]">{fmtPrice(pricePerMonthAzn)}</span>
       <span className="font-semibold text-slate-500"> {perMonthSuffix}</span>
     </p>
@@ -43,7 +43,7 @@ function ModulePriceTag({
 function ModuleCardHeading({
   name,
   subtitle,
-  titleClassName = "text-[16px] md:text-[17px]",
+  titleClassName = "text-base md:text-[1.0625rem]",
 }: {
   name: string;
   subtitle: string;
@@ -53,7 +53,7 @@ function ModuleCardHeading({
     <div className="min-w-0 flex-1 pr-2">
       <h3 className={`m-0 font-bold leading-snug text-[#2C3E50] ${titleClassName}`}>{name}</h3>
       {subtitle ? (
-        <p className="mt-1.5 m-0 text-[13px] leading-snug text-slate-500">{subtitle}</p>
+        <p className="mt-1.5 m-0 text-[0.8125rem] leading-snug text-slate-500">{subtitle}</p>
       ) : null}
     </div>
   );
@@ -64,7 +64,7 @@ function ModuleBulletList({ items }: { items: string[] }) {
   return (
     <ul className="mt-4 flex-1 list-none space-y-2 p-0">
       {items.map((item) => (
-        <li key={item} className="flex gap-2 text-[13px] leading-snug text-slate-600">
+        <li key={item} className="flex gap-2 text-[0.8125rem] leading-snug text-slate-600">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2980B9]" aria-hidden />
           <span>{item}</span>
         </li>
@@ -77,7 +77,7 @@ function CoreModuleCard({
   mod,
   perMonthSuffix,
   cardClassName = CORE_MODULE_CARD_CLASS,
-  titleClassName = "text-[16px] md:text-[17px]",
+  titleClassName = "text-base md:text-[1.0625rem]",
 }: {
   mod: StandardModule;
   perMonthSuffix: string;
@@ -133,7 +133,7 @@ export function PricingCoreSuiteSection({
         >
           {coreSuiteTitle}
         </h2>
-        <p className="mx-auto mt-2 max-w-3xl text-center text-[14px] leading-relaxed text-slate-600">
+        <p className="mx-auto mt-2 max-w-3xl text-center text-sm leading-relaxed text-slate-600">
           {coreSuiteIntro}
         </p>
 

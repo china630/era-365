@@ -157,7 +157,7 @@ export function AuditHubNasIfrsResultPanel({ payload }: { payload: unknown }) {
             {parsed.intentionalNonOpsBookCount ?? 0}
           </div>
           {parsed.intentionalNonOpsBookBreakdown?.length ? (
-            <ul className="mt-2 space-y-0.5 text-[11px] text-[#7F8C8D]">
+            <ul className="mt-2 space-y-0.5 text-[0.6875rem] text-[#7F8C8D]">
               {parsed.intentionalNonOpsBookBreakdown.map((row) => (
                 <li key={row.accountingBookId}>
                   {row.bookCode}: {row.transactionCount}
@@ -172,9 +172,9 @@ export function AuditHubNasIfrsResultPanel({ payload }: { payload: unknown }) {
         <h3 className="text-xs font-semibold text-[#34495E]">{t("auditHub.reconSectionAsym")}</h3>
         <div className="mt-2 max-h-[280px] overflow-auto">
           {parsed.items.length === 0 ? (
-            <p className="text-[11px] text-[#7F8C8D]">—</p>
+            <p className="text-[0.6875rem] text-[#7F8C8D]">—</p>
           ) : (
-            <table className="w-full border-collapse text-left text-[11px]">
+            <table className="w-full border-collapse text-left text-[0.6875rem]">
               <thead className="sticky top-0 z-10 border-b border-[#D5DADF] bg-[#F8FAFC]">
                 <tr>
                   <th className="border-b px-2 py-1.5">transactionId</th>
@@ -214,9 +214,9 @@ export function AuditHubNasIfrsResultPanel({ payload }: { payload: unknown }) {
           <h3 className="text-xs font-semibold text-[#34495E]">{t("auditHub.reconSectionTotals")}</h3>
           <div className="mt-2 max-h-[280px] overflow-auto">
             {parsed.totalsMismatchItems.length === 0 ? (
-              <p className="text-[11px] text-[#7F8C8D]">—</p>
+              <p className="text-[0.6875rem] text-[#7F8C8D]">—</p>
             ) : (
-              <table className="w-full border-collapse text-left text-[11px]">
+              <table className="w-full border-collapse text-left text-[0.6875rem]">
                 <thead className="sticky top-0 z-10 border-b border-[#D5DADF] bg-[#F8FAFC]">
                   <tr>
                     <th className="border-b px-2 py-1.5">transactionId</th>
@@ -256,7 +256,7 @@ export function AuditHubNasIfrsResultPanel({ payload }: { payload: unknown }) {
 
       {showRaw ? (
         <div className="max-h-[360px] overflow-auto rounded-lg border border-[#D5DADF] bg-[#FAFAFA] p-3">
-          <pre className="whitespace-pre-wrap break-all text-[11px]">
+          <pre className="whitespace-pre-wrap break-all text-[0.6875rem]">
             {JSON.stringify(parsed, null, 2)}
           </pre>
         </div>

@@ -263,7 +263,7 @@ export function PassportScanPreview({
           role="status"
           aria-live="polite"
           aria-label={zoomLabel}
-          className="inline-flex h-8 min-w-[4.5rem] shrink-0 items-center justify-center text-[13px] tabular-nums text-[#34495E]"
+          className="inline-flex h-8 min-w-[4.5rem] shrink-0 items-center justify-center text-[0.8125rem] tabular-nums text-[#34495E]"
         >
           {percent}%
         </span>

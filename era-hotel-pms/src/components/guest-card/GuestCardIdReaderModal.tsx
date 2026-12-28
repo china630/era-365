@@ -45,10 +45,10 @@ export function GuestCardIdReaderModal({
 
   return (
     <EraModal open={open} title={t('idReader')} onClose={onClose} maxWidthClass="max-w-lg">
-      <p className="mb-2 text-[13px] text-[#7F8C8D]">{t('idReaderHint')}</p>
-      {error ? <p className="mb-2 text-[13px] text-red-700">{error}</p> : null}
+      <p className="mb-2 text-[0.8125rem] text-[#7F8C8D]">{t('idReaderHint')}</p>
+      {error ? <p className="mb-2 text-[0.8125rem] text-red-700">{error}</p> : null}
       <textarea
-        className={`${MODAL_INPUT_CLASS} min-h-[120px] font-mono text-[12px]`}
+        className={`${MODAL_INPUT_CLASS} min-h-[120px] font-mono text-xs`}
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
         placeholder='{"firstName":"Ali","lastName":"Mammadov","passportNumber":"AA1234567"}'

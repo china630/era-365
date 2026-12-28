@@ -52,10 +52,10 @@ function MatrixCard({ title, matrix }: { title: string; matrix: TypeMatrix }) {
   ];
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-3">
-      <h2 className="text-center text-[13px] text-slate-600">{title}</h2>
+      <h2 className="text-center text-[0.8125rem] text-slate-600">{title}</h2>
       <p className="text-center text-4xl font-semibold leading-none text-sky-500">{matrix.rooms}</p>
-      <p className="mb-2 text-center text-[11px] text-slate-500">{t('rooms')}</p>
-      <table className="mb-2 w-full text-center text-[11px] text-slate-600">
+      <p className="mb-2 text-center text-[0.6875rem] text-slate-500">{t('rooms')}</p>
+      <table className="mb-2 w-full text-center text-[0.6875rem] text-slate-600">
         <tbody>
           <tr>
             {cells.slice(0, 5).map(([code]) => (
@@ -81,12 +81,12 @@ function MatrixCard({ title, matrix }: { title: string; matrix: TypeMatrix }) {
           </tr>
         </tbody>
       </table>
-      <p className="text-[12px] text-slate-700">
+      <p className="text-xs text-slate-700">
         {t('totalPax')} <b>{matrix.pax}</b>
         <span className="mx-2 text-slate-300">|</span>
         {t('totalPerson')} <b>{matrix.persons}</b>
       </p>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[0.6875rem] text-slate-500">
         {t('adult')}: {matrix.adults} · {t('child1')}: {matrix.child1} · {t('child2')}: {matrix.child2} · {t('baby')}: {matrix.baby}
       </p>
     </section>
@@ -106,8 +106,8 @@ function FlowSection({ title, card }: { title: string; card: FlowCard }) {
   ];
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-3">
-      <h2 className="mb-2 text-[13px] font-semibold text-slate-700">{title}</h2>
-      <dl className="space-y-1 text-[12px]">
+      <h2 className="mb-2 text-[0.8125rem] font-semibold text-slate-700">{title}</h2>
+      <dl className="space-y-1 text-xs">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3">
             <dt className="text-slate-500">{label}</dt>
@@ -140,10 +140,10 @@ function dmy(ymd: string): string {
 function StayTable({ rows, onOpen }: { rows: StatusListRow[]; onOpen: (id: string) => void }) {
   const t = useTranslations('foStatus');
   const tRes = useTranslations('reservationStatus');
-  if (rows.length === 0) return <p className="text-[13px] text-slate-500">{t('empty')}</p>;
+  if (rows.length === 0) return <p className="text-[0.8125rem] text-slate-500">{t('empty')}</p>;
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="w-full text-left text-[12px]">
+      <table className="w-full text-left text-xs">
         <thead className="bg-slate-50 text-slate-500">
           <tr>
             <th className="px-3 py-2">{t('guest')}</th>
@@ -282,7 +282,7 @@ export default function FoStatusPage() {
           <button
             key={item.id}
             type="button"
-            className={`px-3 py-2 text-[13px] ${tab === item.id ? 'border-b-2 border-sky-600 font-medium text-sky-700' : 'text-slate-600'}`}
+            className={`px-3 py-2 text-[0.8125rem] ${tab === item.id ? 'border-b-2 border-sky-600 font-medium text-sky-700' : 'text-slate-600'}`}
             onClick={() => setTab(item.id)}
           >
             {item.label}
@@ -290,7 +290,7 @@ export default function FoStatusPage() {
         ))}
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-4 text-[12px] text-slate-600">
+      <div className="mb-3 flex flex-wrap gap-4 text-xs text-slate-600">
         <label className="flex items-center gap-2">
           <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={waiting} onChange={(e) => setWaiting(e.target.checked)} />
           {t('includingWaiting')}
@@ -305,7 +305,7 @@ export default function FoStatusPage() {
         </label>
       </div>
 
-      {loading ? <p className="text-[13px] text-slate-500">{tc('loading')}</p> : null}
+      {loading ? <p className="text-[0.8125rem] text-slate-500">{tc('loading')}</p> : null}
 
       {data && tab === 'home' ? (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
@@ -319,8 +319,8 @@ export default function FoStatusPage() {
 
             <div className="grid items-start gap-3 lg:grid-cols-2">
               <section className="rounded-lg border border-slate-200 bg-white p-3">
-                <h2 className="mb-2 text-[14px] font-medium">{t('currentStatus')}</h2>
-                <table className="w-full text-[13px]">
+                <h2 className="mb-2 text-sm font-medium">{t('currentStatus')}</h2>
+                <table className="w-full text-[0.8125rem]">
                   <thead>
                     <tr className="text-right text-slate-500">
                       <th className="py-1 text-left" />
@@ -456,8 +456,8 @@ export default function FoStatusPage() {
             <FlowSection title={t('cancellations')} card={data.cancellations} />
             <FlowSection title={t('occupancy')} card={data.occupancy} />
             <section className="rounded-lg border border-slate-200 bg-white p-3">
-              <h2 className="mb-2 text-[13px] font-semibold text-slate-700">{t('revenues')}</h2>
-              <dl className="space-y-1 text-[12px]">
+              <h2 className="mb-2 text-[0.8125rem] font-semibold text-slate-700">{t('revenues')}</h2>
+              <dl className="space-y-1 text-xs">
                 {[
                   [t('revenueRoom'), money(data.revenues.room)],
                   [t('revenueFood'), money(data.revenues.food)],
@@ -474,8 +474,8 @@ export default function FoStatusPage() {
               </dl>
             </section>
             <section className="rounded-lg border border-slate-200 bg-white p-3">
-              <h2 className="mb-2 text-[13px] font-semibold text-slate-700">{t('exchangeRates')}</h2>
-              <table className="w-full text-[12px]">
+              <h2 className="mb-2 text-[0.8125rem] font-semibold text-slate-700">{t('exchangeRates')}</h2>
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="text-slate-500">
                     <th className="text-left">{t('currency')}</th>
@@ -493,7 +493,7 @@ export default function FoStatusPage() {
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-[10px] text-slate-400">{t('fxHint')}</p>
+              <p className="mt-2 text-[0.625rem] text-slate-400">{t('fxHint')}</p>
             </section>
             {data.forecast[0] ? (
               <BoardDayChart

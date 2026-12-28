@@ -92,7 +92,7 @@ export function CronNightJobsPanel({ embedded = false }: { embedded?: boolean })
         />
         <span>
           {t("noShowNightSweepEnabled")}
-          <span className={`mt-0.5 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+          <span className={`mt-0.5 block text-xs ${TEXT_MUTED_CLASS}`}>
             {t("noShowNightSweepEnabledHint")}
           </span>
         </span>
@@ -110,7 +110,7 @@ export function CronNightJobsPanel({ embedded = false }: { embedded?: boolean })
           options={hourOpts}
           disabled={!loaded || busy}
         />
-        <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("noShowNightSweepHourHint")}</p>
+        <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{t("noShowNightSweepHourHint")}</p>
       </div>
       <div className="mt-3">
         <button

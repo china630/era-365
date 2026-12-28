@@ -135,9 +135,9 @@ export function AdjustmentsModal({
         </label>
 
         <fieldset className="space-y-4">
-          <legend className="mb-0 text-[13px] font-semibold text-[#34495E]">{t("inventory.adjustType")}</legend>
+          <legend className="mb-0 text-[0.8125rem] font-semibold text-[#34495E]">{t("inventory.adjustType")}</legend>
           <div className="flex flex-wrap gap-6">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="radio"
               name="adjType"
@@ -147,7 +147,7 @@ export function AdjustmentsModal({
             />
             {t("inventory.adjustOut")}
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="radio"
               name="adjType"

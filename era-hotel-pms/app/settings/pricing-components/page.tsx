@@ -137,7 +137,7 @@ export default function PricingComponentsPage() {
   }
 
   if (!can(PERMISSIONS.PRICING_ADMIN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   const historyRow = rows.find((r) => r.code === historyCode);
@@ -150,7 +150,7 @@ export default function PricingComponentsPage() {
         leading={
           <Link
             href="/settings/bar-calendar"
-            className="text-[13px] text-[#2980B9] hover:underline"
+            className="text-[0.8125rem] text-[#2980B9] hover:underline"
           >
             {t('barCalendarLink')}
           </Link>
@@ -158,7 +158,7 @@ export default function PricingComponentsPage() {
       />
 
       {recommended ? (
-        <section className={`${CARD_CONTAINER_CLASS} mb-4 p-4 text-[13px] text-[#34495E]`}>
+        <section className={`${CARD_CONTAINER_CLASS} mb-4 p-4 text-[0.8125rem] text-[#34495E]`}>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">
             {t('recommendedTitle')}
           </p>
@@ -187,7 +187,7 @@ export default function PricingComponentsPage() {
       ) : null}
 
       {loading ? (
-        <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
       ) : (
         <section className={`${CARD_CONTAINER_CLASS} p-0`}>
           <div className={`${DATA_TABLE_VIEWPORT_CLASS} rounded-none border-0 shadow-none`}>
@@ -256,7 +256,7 @@ export default function PricingComponentsPage() {
         }
       >
         <div className={FORM_STACK_CLASS}>
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{t('versionHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{t('versionHint')}</p>
           <Field
             label={t('sell')}
             preset="amount"

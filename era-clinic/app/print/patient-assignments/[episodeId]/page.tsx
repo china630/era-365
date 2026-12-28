@@ -80,11 +80,11 @@ export default async function PrintPatientAssignmentsPage({
       title={printLabel(lang, "patientAssignments")}
       autoPrint={sp.autoprint === "1"}
     >
-      <p className="mb-2 text-[11px]">
+      <p className="mb-2 text-[0.6875rem]">
         {printLabel(lang, "room")}: {data.episode.roomNumber || "—"}
         {data.episode.programCode ? ` · ${data.episode.programCode}` : ""}
       </p>
-      <table className="w-full border-collapse text-[10px]">
+      <table className="w-full border-collapse text-[0.625rem]">
         <thead>
           <tr className="border-b border-black">
             <th className="p-1 text-left">{printLabel(lang, "procedureName")}</th>

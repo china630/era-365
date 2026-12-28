@@ -153,7 +153,7 @@ export default function LisLabelTemplatesAdminPage() {
                     </td>
                     <td className={DATA_TABLE_TD_CLASS}>
                       {row.isDefault ? (
-                        <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-[12px] text-emerald-800">
+                        <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-800">
                           ✓
                         </span>
                       ) : (
@@ -226,7 +226,7 @@ export default function LisLabelTemplatesAdminPage() {
             />
           </div>
           <div>
-            <p className="mb-2 text-[13px] font-semibold text-[#2C3E50]">{t("preview")}</p>
+            <p className="mb-2 text-[0.8125rem] font-semibold text-[#2C3E50]">{t("preview")}</p>
             <div
               className="inline-block rounded-md border border-[#D5DADF] bg-white p-2 shadow-sm"
               style={{ width: `${Math.min(form.widthMm, 80) * 3}px` }}
@@ -240,7 +240,7 @@ export default function LisLabelTemplatesAdminPage() {
                 height={form.heightMm * 3}
               />
             </div>
-            <p className={`mt-2 text-[11px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`mt-2 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
               {form.widthMm}×{form.heightMm} mm · Code128 {PREVIEW_LABEL_CODE}
             </p>
           </div>

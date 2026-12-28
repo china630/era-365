@@ -117,8 +117,8 @@ export default function OrdersPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
-        {message ? <p className="text-[13px]">{message}</p> : null}
-        <p className="text-[13px] text-[#7F8C8D]">{t("shellNote")}</p>
+        {message ? <p className="text-[0.8125rem]">{message}</p> : null}
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("shellNote")}</p>
         <ul className="space-y-3">
           {orders.map((order) => {
             const onAccount = (order.paymentTermDays ?? 0) > 0;
@@ -126,7 +126,7 @@ export default function OrdersPage() {
             return (
               <li
                 key={order.id}
-                className="rounded-lg border border-[#D5DADF] p-3 text-[13px]"
+                className="rounded-lg border border-[#D5DADF] p-3 text-[0.8125rem]"
               >
                 <div className="font-medium">
                   {order.orderNumber} — {order.status} —{" "}
@@ -180,7 +180,7 @@ export default function OrdersPage() {
                     {t("confirm")}
                   </button>
                 ) : order.tradeCreditGrantId ? (
-                  <p className="mt-2 font-mono text-[11px] text-[#7F8C8D]">
+                  <p className="mt-2 font-mono text-[0.6875rem] text-[#7F8C8D]">
                     grant: {order.tradeCreditGrantId}
                   </p>
                 ) : null}

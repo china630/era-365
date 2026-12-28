@@ -36,7 +36,7 @@ export function GuestCardActionGrid({
           : undefined;
         const badge =
           a.badgeCount != null && a.badgeCount > 0 ? (
-            <span className="ml-1.5 inline-flex min-w-[1.25rem] rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
+            <span className="ml-1.5 inline-flex min-w-[1.25rem] rounded-full bg-rose-600 px-1.5 text-[0.625rem] font-bold text-white">
               {a.badgeCount}
             </span>
           ) : null;
@@ -46,7 +46,7 @@ export function GuestCardActionGrid({
             <button
               key={a.buttonId ?? a.labelKey}
               type="button"
-              className="relative rounded-xl bg-[#2980B9] px-3 py-3 text-center text-[13px] font-medium text-white hover:bg-[#2471A3]"
+              className="relative rounded-xl bg-[#2980B9] px-3 py-3 text-center text-[0.8125rem] font-medium text-white hover:bg-[#2471A3]"
               onClick={() => onOpenPanel(a.panelId!)}
             >
               {label}
@@ -57,7 +57,7 @@ export function GuestCardActionGrid({
 
         if (a.href && !a.disabled) {
           const className =
-            'relative rounded-xl bg-[#2980B9] px-3 py-3 text-center text-[13px] font-medium text-white hover:bg-[#2471A3]';
+            'relative rounded-xl bg-[#2980B9] px-3 py-3 text-center text-[0.8125rem] font-medium text-white hover:bg-[#2471A3]';
           if (a.external) {
             return (
               <a
@@ -84,7 +84,7 @@ export function GuestCardActionGrid({
         return (
           <span
             key={a.buttonId ?? a.labelKey}
-            className="relative rounded-xl bg-[#2980B9]/40 px-3 py-3 text-center text-[13px] text-white/90"
+            className="relative rounded-xl bg-[#2980B9]/40 px-3 py-3 text-center text-[0.8125rem] text-white/90"
             title={title}
           >
             {label}

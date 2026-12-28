@@ -107,7 +107,7 @@ export function ModalShell({
               {title}
             </h2>
             {subtitle ? (
-              <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{subtitle}</p>
+              <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{subtitle}</p>
             ) : null}
           </div>
           <div className="flex shrink-0 items-center gap-2">

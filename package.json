@@ -61,6 +61,7 @@
     "run:quality-gates:strict": "node scripts/run-quality-gates.mjs --strict",
     "lint:token-layers": "node scripts/lint-token-layers.mjs",
     "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
+    "lint:no-text-px": "node scripts/lint-no-text-px.mjs",
     "lint:clinic-seed-org": "node scripts/check-clinic-seed-org.mjs",
     "lint:satellite-seed-org": "node scripts/check-satellite-seed-org.mjs",
     "lint:install-contract": "node scripts/lint-satellite-install-contract.mjs",

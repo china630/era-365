@@ -160,7 +160,7 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
             </option>
           ))}
         </FieldSelect>
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
           {t("registerFirstHint")}{" "}
           <Link href="/patients" className={LINK_ACCENT_CLASS}>
             {t("goToPatients")}

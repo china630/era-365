@@ -34,7 +34,7 @@ export function LandingBottomCta({
           >
             {copy.headline}
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-snug text-slate-300">{copy.subtext}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-snug text-slate-300">{copy.subtext}</p>
           <div className="mt-7 flex flex-col items-center gap-3">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a href={appUrl("/register-org")} className={`${PRIMARY_BUTTON_CLASS} h-11 px-6 text-sm no-underline`}>
@@ -49,7 +49,7 @@ export function LandingBottomCta({
                 </Link>
               ) : null}
             </div>
-            <p className="m-0 max-w-md text-center text-[11px] font-medium leading-snug tracking-tight text-slate-400">
+            <p className="m-0 max-w-md text-center text-[0.6875rem] font-medium leading-snug tracking-tight text-slate-400">
               {copy.ctaMicrocopy}
             </p>
           </div>

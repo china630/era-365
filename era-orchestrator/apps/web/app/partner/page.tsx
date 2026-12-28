@@ -117,7 +117,7 @@ export default function PartnerPage() {
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
         <div>
           <p className="text-xs text-[#7F8C8D]">{t("referralLink")}</p>
-          <p className="break-all text-[13px] text-[#2980B9]">{data.referralUrl}</p>
+          <p className="break-all text-[0.8125rem] text-[#2980B9]">{data.referralUrl}</p>
           <button
             type="button"
             className={`${SECONDARY_BUTTON_CLASS} mt-2`}
@@ -133,7 +133,7 @@ export default function PartnerPage() {
             <img src={qrUrl} alt={t("qr")} className="h-40 w-40 rounded-lg border border-[#D5DADF]" />
           </div>
         ) : null}
-        <dl className="grid grid-cols-2 gap-3 text-[13px]">
+        <dl className="grid grid-cols-2 gap-3 text-[0.8125rem]">
           <div>
             <dt className="text-[#7F8C8D]">{t("statsTotal")}</dt>
             <dd className="font-semibold">{data.stats.referredOrganizationsTotal}</dd>

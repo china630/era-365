@@ -56,9 +56,9 @@ function SummaryCard({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
         <p className="mt-1 text-2xl font-bold tabular-nums text-[#34495E]">{value}</p>
-        {hint ? <p className="mt-0.5 text-[11px] text-[#7F8C8D]">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-[0.6875rem] text-[#7F8C8D]">{hint}</p> : null}
       </div>
     </div>
   );
@@ -100,7 +100,7 @@ export default function ForecastDashboard() {
         <div>
           <Link
             href="/executive"
-            className="mb-2 inline-flex items-center gap-1 text-[13px] text-[#2980B9] hover:underline"
+            className="mb-2 inline-flex items-center gap-1 text-[0.8125rem] text-[#2980B9] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t('backExecutive')}
@@ -109,10 +109,10 @@ export default function ForecastDashboard() {
             <TrendingUp className="h-7 w-7 text-[#2980B9]" aria-hidden />
             {t('title')}
           </h1>
-          <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('subtitle')}</p>
+          <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 hidden items-center gap-1 text-[11px] font-semibold uppercase text-[#7F8C8D] sm:inline-flex">
+          <span className="mr-1 hidden items-center gap-1 text-[0.6875rem] font-semibold uppercase text-[#7F8C8D] sm:inline-flex">
             <Layers className="h-3.5 w-3.5" aria-hidden />
             {t('horizonLabel')}
           </span>
@@ -121,7 +121,7 @@ export default function ForecastDashboard() {
               key={h}
               type="button"
               onClick={() => setDays(h)}
-              className={`rounded-lg border px-3 py-2 text-[13px] font-medium ${
+              className={`rounded-lg border px-3 py-2 text-[0.8125rem] font-medium ${
                 days === h
                   ? 'border-[#2980B9] bg-[#2980B9] text-white'
                   : 'border-[#D5DADF] bg-white text-[#34495E] hover:bg-[#F8FAFC]'
@@ -136,7 +136,7 @@ export default function ForecastDashboard() {
         </div>
       </div>
 
-      {error ? <p className="mb-4 text-[13px] text-red-600">{error}</p> : null}
+      {error ? <p className="mb-4 text-[0.8125rem] text-red-600">{error}</p> : null}
       {loading ? <p className="text-[#7F8C8D]">{tc('loading')}</p> : null}
 
       {data ? (
@@ -146,7 +146,7 @@ export default function ForecastDashboard() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2980B9]/10 text-[#2980B9]">
                 <BarChart3 className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#34495E]">
+              <h2 className="text-[0.8125rem] font-semibold uppercase tracking-wide text-[#34495E]">
                 {t('summary.title')}
               </h2>
             </div>
@@ -178,7 +178,7 @@ export default function ForecastDashboard() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700">
                 <BedDouble className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#34495E]">
+              <h2 className="text-[0.8125rem] font-semibold uppercase tracking-wide text-[#34495E]">
                 {t('chart.title')}
               </h2>
             </div>
@@ -199,9 +199,9 @@ export default function ForecastDashboard() {
                       className="flex flex-1 flex-col items-center justify-end gap-1"
                       title={`${bakuDateDisplay(d.date)}: ${d.occupancyPct}% (${d.roomsSold}/${d.roomsTotal})`}
                     >
-                      <span className="text-[9px] font-semibold text-[#7F8C8D]">{d.occupancyPct}%</span>
+                      <span className="text-[0.5625rem] font-semibold text-[#7F8C8D]">{d.occupancyPct}%</span>
                       <div className={`w-full max-w-[28px] rounded-t ${barColor}`} style={{ height: h }} />
-                      <span className="text-[9px] text-[#7F8C8D]">{bakuDateShort(d.date)}</span>
+                      <span className="text-[0.5625rem] text-[#7F8C8D]">{bakuDateShort(d.date)}</span>
                     </div>
                   );
                 })}
@@ -214,12 +214,12 @@ export default function ForecastDashboard() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-500/10 text-slate-600">
                 <CalendarRange className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#34495E]">
+              <h2 className="text-[0.8125rem] font-semibold uppercase tracking-wide text-[#34495E]">
                 {t('table.title')}
               </h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="min-w-full text-[13px]">
+              <table className="min-w-full text-[0.8125rem]">
                 <thead>
                   <tr className="border-b border-[#D5DADF] bg-[#F8FAFC] text-left text-[#7F8C8D]">
                     <th className="px-3 py-2">{t('table.date')}</th>

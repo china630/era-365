@@ -52,7 +52,7 @@ export default function PrintPlaceholdersSettingsPage() {
   if (!canView) {
     return (
       <div className="p-6">
-        <p className="text-[13px] text-[#7F8C8D]">{t("printPlaceholders.adminOnly")}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t("printPlaceholders.adminOnly")}</p>
       </div>
     );
   }
@@ -69,13 +69,13 @@ export default function PrintPlaceholdersSettingsPage() {
         })}
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
-        <h2 className="m-0 text-[15px] font-semibold text-[#34495E]">
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">
           {t("printPlaceholders.baseKeys")}
         </h2>
         {loading ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p>
         ) : (
-          <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-[12px] text-[#34495E]">
+          <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-xs text-[#34495E]">
             {base.map((k) => (
               <li key={k}>{k}</li>
             ))}
@@ -83,23 +83,23 @@ export default function PrintPlaceholdersSettingsPage() {
         )}
       </div>
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
-        <h2 className="m-0 text-[15px] font-semibold text-[#34495E]">
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">
           {t("printPlaceholders.lineKeys")}
         </h2>
-        <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-[12px] text-[#34495E]">
+        <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-xs text-[#34495E]">
           {lines.map((k) => (
             <li key={k}>{k}</li>
           ))}
         </ul>
       </div>
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
-        <h2 className="m-0 text-[15px] font-semibold text-[#34495E]">
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-[#34495E]">
           {t("printPlaceholders.extraKeys")}
         </h2>
         {extraKeys.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t("printPlaceholders.noExtras")}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t("printPlaceholders.noExtras")}</p>
         ) : (
-          <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-[12px] text-[#34495E]">
+          <ul className="m-0 list-disc space-y-1 pl-5 font-mono text-xs text-[#34495E]">
             {extraKeys.map((k) => (
               <li key={k}>{k}</li>
             ))}

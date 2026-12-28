@@ -51,8 +51,8 @@ export function PrintShell({
     <div
       className={
         paper === "receipt"
-          ? "print-root mx-auto w-[58mm] max-w-[58mm] bg-white p-2 text-[10px] text-black"
-          : "print-root mx-auto max-w-[210mm] bg-white p-6 text-[12px] text-black"
+          ? "print-root mx-auto w-[58mm] max-w-[58mm] bg-white p-2 text-[0.625rem] text-black"
+          : "print-root mx-auto max-w-[210mm] bg-white p-6 text-xs text-black"
       }
     >
       <style>{`
@@ -66,7 +66,7 @@ export function PrintShell({
       <div className="no-print mb-4 flex justify-end gap-2">
         <button
           type="button"
-          className="rounded border px-3 py-1 text-[13px]"
+          className="rounded border px-3 py-1 text-[0.8125rem]"
           onClick={() => window.print()}
         >
           {printLabel(lang, "print")}
@@ -80,23 +80,23 @@ export function PrintShell({
             <img src={branding.logoDataUrl} alt="" className="h-14 w-auto object-contain" />
           ) : null}
           <div>
-            <h1 className="m-0 text-[18px] font-bold uppercase tracking-wide">{branding.clinicName}</h1>
-            {branding.address ? <p className="m-0 mt-1 text-[11px]">{branding.address}</p> : null}
-            <p className="m-0 mt-1 text-[11px]">
+            <h1 className="m-0 text-lg font-bold uppercase tracking-wide">{branding.clinicName}</h1>
+            {branding.address ? <p className="m-0 mt-1 text-[0.6875rem]">{branding.address}</p> : null}
+            <p className="m-0 mt-1 text-[0.6875rem]">
               {[branding.phone, branding.email, branding.website].filter(Boolean).join(" · ")}
             </p>
           </div>
         </div>
         {patient?.date && !blankDates ? (
-          <p className="m-0 shrink-0 whitespace-nowrap text-right text-[11px]">
+          <p className="m-0 shrink-0 whitespace-nowrap text-right text-[0.6875rem]">
             <span className="font-semibold">{printLabel(lang, "date")}</span> {patient.date}
           </p>
         ) : null}
       </header>
 
-      <h2 className={`${blankDates ? "mb-1" : "mb-3"} text-center text-[16px] font-bold uppercase`}>{title}</h2>
+      <h2 className={`${blankDates ? "mb-1" : "mb-3"} text-center text-base font-bold uppercase`}>{title}</h2>
       {blankDates ? (
-        <p className="mb-3 text-center text-[11px]">
+        <p className="mb-3 text-center text-[0.6875rem]">
           <span className="font-semibold">{printLabel(lang, "sampleReceived")}:</span>{" "}
           {blankDates.resultDate}
         </p>
@@ -104,7 +104,7 @@ export function PrintShell({
 
       {patient ? (
         paper === "receipt" ? (
-          <div className="mb-2 grid grid-cols-1 gap-y-0.5 border border-black p-1 text-[9px]">
+          <div className="mb-2 grid grid-cols-1 gap-y-0.5 border border-black p-1 text-[0.5625rem]">
             <div>
               <strong>{printLabel(lang, "patient")}:</strong> {patient.fullName}
             </div>
@@ -119,7 +119,7 @@ export function PrintShell({
             </div>
           </div>
         ) : (
-          <div className="mb-4 grid grid-cols-2 gap-x-8 gap-y-1 border border-black p-2 text-[11px]">
+          <div className="mb-4 grid grid-cols-2 gap-x-8 gap-y-1 border border-black p-2 text-[0.6875rem]">
             <div className="space-y-0.5">
               <div>
                 <strong>{printLabel(lang, "patient")}:</strong> {patient.fullName}
@@ -176,7 +176,7 @@ export function PrintShell({
       )}
 
       {branding.footer ? (
-        <footer className="mt-6 border-t border-black pt-2 text-[10px] text-neutral-700">
+        <footer className="mt-6 border-t border-black pt-2 text-[0.625rem] text-neutral-700">
           {branding.footer}
         </footer>
       ) : null}

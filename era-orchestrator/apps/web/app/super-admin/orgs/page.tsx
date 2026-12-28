@@ -123,7 +123,7 @@ export default function SuperAdminOrgsPage() {
                     <div className="font-mono text-sm font-semibold text-[#2980B9]">
                       {row.publicOrgNumber}
                     </div>
-                    <div className="font-mono text-[11px] text-[#95A5A6]">{row.id}</div>
+                    <div className="font-mono text-[0.6875rem] text-[#95A5A6]">{row.id}</div>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.operatingMode}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.deploymentTopology}</td>

@@ -44,10 +44,10 @@ export function FieldSection({
         onClick={toggle}
         aria-expanded={open}
       >
-        <span className="text-[13px] font-semibold text-[#34495E]">{title}</span>
+        <span className="text-[0.8125rem] font-semibold text-[#34495E]">{title}</span>
         <span className="flex items-center gap-2">
           {badge != null && badge !== "" ? (
-            <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#7F8C8D] shadow-sm">
+            <span className="rounded-md bg-white px-1.5 py-0.5 text-[0.6875rem] font-medium text-[#7F8C8D] shadow-sm">
               {badge}
             </span>
           ) : null}

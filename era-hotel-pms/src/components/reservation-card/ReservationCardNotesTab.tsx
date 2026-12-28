@@ -108,12 +108,12 @@ export function ReservationCardNotesTab({
         {filled.map((row) => (
           <li key={row.value} className={SUBSECTION_SURFACE_CLASS}>
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-[#34495E]">
+              <span className="text-xs font-semibold text-[#34495E]">
                 {labelFor(row.value, row.label)}
               </span>
               <button
                 type="button"
-                className={`${SECONDARY_BUTTON_CLASS} text-[11px]`}
+                className={`${SECONDARY_BUTTON_CLASS} text-[0.6875rem]`}
                 onClick={() => setEditing((v) => (v === row.value ? null : row.value))}
               >
                 {editing === row.value ? t('notesCollapse') : t('notesEdit')}
@@ -127,7 +127,7 @@ export function ReservationCardNotesTab({
                 onChange={(e) => onNotes({ ...notes, [row.value]: e.target.value })}
               />
             ) : (
-              <p className="m-0 whitespace-pre-wrap text-[13px] text-[#34495E]">
+              <p className="m-0 whitespace-pre-wrap text-[0.8125rem] text-[#34495E]">
                 {notes[row.value]}
               </p>
             )}
@@ -137,12 +137,12 @@ export function ReservationCardNotesTab({
         {editingRow && editingIsEmpty ? (
           <li className={SUBSECTION_SURFACE_CLASS} data-testid="notes-add-editor">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-[#34495E]">
+              <span className="text-xs font-semibold text-[#34495E]">
                 {labelFor(editingRow.value, editingRow.label)}
               </span>
               <button
                 type="button"
-                className={`${SECONDARY_BUTTON_CLASS} text-[11px]`}
+                className={`${SECONDARY_BUTTON_CLASS} text-[0.6875rem]`}
                 onClick={() => setEditing(null)}
               >
                 {t('notesCollapse')}
@@ -161,10 +161,10 @@ export function ReservationCardNotesTab({
 
       {empty.length > 0 ? (
         <div className="flex flex-wrap items-end gap-2" data-testid="notes-add-picker">
-          <label className={`flex min-w-[12rem] flex-1 flex-col gap-1 text-[12px] ${TEXT_MUTED_CLASS}`}>
+          <label className={`flex min-w-[12rem] flex-1 flex-col gap-1 text-xs ${TEXT_MUTED_CLASS}`}>
             {t('notesAddType')}
             <select
-              className="rounded border border-[#D5DADF] bg-white px-2 py-1.5 text-[13px] text-[#34495E]"
+              className="rounded border border-[#D5DADF] bg-white px-2 py-1.5 text-[0.8125rem] text-[#34495E]"
               value={addCode}
               onChange={(e) => setAddCode(e.target.value)}
             >
@@ -188,7 +188,7 @@ export function ReservationCardNotesTab({
       ) : null}
 
       {filled.length === 0 && empty.length === 0 && !editingIsEmpty ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t('notesEmpty')}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t('notesEmpty')}</p>
       ) : null}
     </div>
   );

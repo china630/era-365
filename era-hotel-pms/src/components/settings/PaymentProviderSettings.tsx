@@ -80,7 +80,7 @@ export function PaymentProviderSettings() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-3 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} max-w-3xl space-y-3 p-4 text-[0.8125rem]`}>
         <label className="block">
           <span className="mb-1 block">{t('provider')}</span>
           <select

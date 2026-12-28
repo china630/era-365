@@ -576,7 +576,7 @@ export default function OrdersPanel() {
               lastPaid.chrome?.phone ||
               lastPaid.chrome?.email ||
               lastPaid.chrome?.address ? (
-                <p className="m-0 text-[12px] text-[#34495E]">
+                <p className="m-0 text-xs text-[#34495E]">
                   {[
                     lastPaid.chrome.name,
                     lastPaid.chrome.phone,

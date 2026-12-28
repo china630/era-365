@@ -235,7 +235,7 @@ export default function CommsHubPage() {
                       {th.subject}
                     </span>
                     {th.unread ? (
-                      <span className="shrink-0 rounded-full bg-[#2980B9] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="shrink-0 rounded-full bg-[#2980B9] px-1.5 py-0.5 text-[0.625rem] font-semibold text-white">
                         {t("unreadBadge")}
                       </span>
                     ) : null}
@@ -264,7 +264,7 @@ export default function CommsHubPage() {
                     key={m.id}
                     className="rounded-lg border border-[#EBEDF0] bg-[#F8F9FA] px-3 py-2"
                   >
-                    <p className="text-[11px] text-[#95A5A6]">
+                    <p className="text-[0.6875rem] text-[#95A5A6]">
                       {authorLabel(m.authorUserId)}
                       {" · "}
                       {bakuDateTimeDisplay(m.createdAt)}

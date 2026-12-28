@@ -229,8 +229,8 @@ export function CreateEmployeeModal({
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h3 className="m-0 text-lg font-semibold leading-snug text-[#34495E]">{title}</h3>
-            <p className="mb-0 mt-1 text-[13px] leading-snug text-[#7F8C8D]">{t("employees.newSection")}</p>
-            <p className="mb-0 mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+            <p className="mb-0 mt-1 text-[0.8125rem] leading-snug text-[#7F8C8D]">{t("employees.newSection")}</p>
+            <p className="mb-0 mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
               {t("employees.personMdmBanner", {
                 defaultValue: "Personal data lives in MDM; this form creates a payroll extension only.",
               })}
@@ -242,13 +242,13 @@ export function CreateEmployeeModal({
         </header>
 
         <div className="mt-4 flex min-h-0 flex-1 flex-col space-y-4">
-        {loadErr ? <p className="m-0 text-[13px] text-red-600">{loadErr}</p> : null}
-        {loading ? <p className="m-0 text-[13px] text-[#7F8C8D]">{t("common.loading")}</p> : null}
+        {loadErr ? <p className="m-0 text-[0.8125rem] text-red-600">{loadErr}</p> : null}
+        {loading ? <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{t("common.loading")}</p> : null}
 
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => void onSubmit(e)}>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
             <div className="rounded-lg border border-[#D5DADF] bg-[#F8FAFB] p-3 space-y-3">
-              <p className="m-0 text-[12px] font-semibold text-[#34495E]">
+              <p className="m-0 text-xs font-semibold text-[#34495E]">
                 {t("employees.personSection", { defaultValue: "Person (MDM)" })}
               </p>
               <FieldRow cols={3}>
@@ -297,7 +297,7 @@ export function CreateEmployeeModal({
                 {resolveBusy ? "…" : t("employees.resolvePerson", { defaultValue: "Resolve in MDM" })}
               </Button>
               {resolvedPerson ? (
-                <div className="text-[13px] text-[#34495E] space-y-1">
+                <div className="text-[0.8125rem] text-[#34495E] space-y-1">
                   <div>
                     <span className="text-[#7F8C8D]">{t("employees.thName")}: </span>
                     {resolvedPerson.accessDenied
@@ -308,7 +308,7 @@ export function CreateEmployeeModal({
                     <span className="text-[#7F8C8D]">{t("employees.thFin")}: </span>
                     <span className="font-mono">{resolvedPerson.finMasked ?? "—"}</span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#7F8C8D]">{globalPersonId}</div>
+                  <div className="font-mono text-[0.6875rem] text-[#7F8C8D]">{globalPersonId}</div>
                 </div>
               ) : null}
             </div>

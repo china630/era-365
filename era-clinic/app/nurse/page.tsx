@@ -598,37 +598,37 @@ export default function NursePage() {
               {order.patientRef.fullName}
             </p>
             {roomLine(order) ? (
-              <p className="text-[12px] text-[#34495E]">
+              <p className="text-xs text-[#34495E]">
                 <span className={TEXT_MUTED_CLASS}>{t("colRoom")}: </span>
                 {roomLine(order)}
               </p>
             ) : null}
-            <p className="break-words text-[13px] font-medium leading-snug text-[#34495E]">
+            <p className="break-words text-[0.8125rem] font-medium leading-snug text-[#34495E]">
               {order.procedureName}
             </p>
-            <p className="text-[12px] text-[#34495E]">
+            <p className="text-xs text-[#34495E]">
               <span className={TEXT_MUTED_CLASS}>{t("timeLabel")}: </span>
               {timeRange(order)}
             </p>
-            <p className="text-[12px] text-[#34495E]">
+            <p className="text-xs text-[#34495E]">
               <span className={TEXT_MUTED_CLASS}>{t("cabinLabel")}: </span>
               {cabinOf(order)}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
-            <span className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}>
+            <span className={`rounded-lg px-2 py-0.5 text-[0.6875rem] font-semibold ${chip}`}>
               {statusLabel(order.status)}
             </span>
             {infoButton(order)}
           </div>
         </div>
         {order.status === "PENDING_PAY" ? (
-          <p className="rounded-lg bg-[#E74C3C] px-2 py-1.5 text-center text-[12px] font-semibold text-white">
+          <p className="rounded-lg bg-[#E74C3C] px-2 py-1.5 text-center text-xs font-semibold text-white">
             {t("unpaidBlock")}
           </p>
         ) : null}
         {cardErrors[order.id] && order.status === "SCHEDULED" ? (
-          <p className="text-[12px] font-medium leading-snug text-[#C0392B]">{cardErrors[order.id]}</p>
+          <p className="text-xs font-medium leading-snug text-[#C0392B]">{cardErrors[order.id]}</p>
         ) : null}
         {showCheckIn ? (
           <button
@@ -702,10 +702,10 @@ export default function NursePage() {
 
   const demoFilter = isDemoStaffFilter ? (
     <div className="mb-4 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
-      <p className="mb-2 text-[13px] font-bold uppercase tracking-wide text-amber-950">
+      <p className="mb-2 text-[0.8125rem] font-bold uppercase tracking-wide text-amber-950">
         {t("demoStaffFilterTitle")}
       </p>
-      <p className="mb-2 text-[12px] font-semibold text-amber-900">{t("demoStaffFilterHint")}</p>
+      <p className="mb-2 text-xs font-semibold text-amber-900">{t("demoStaffFilterHint")}</p>
       <CatalogField
         kind="SEARCHABLE"
         label={t("demoStaffFilterLabel")}
@@ -741,7 +741,7 @@ export default function NursePage() {
       onReset={resetFilters}
       actionsExtra={
         <>
-          <div className="inline-flex overflow-hidden rounded-lg border border-[#D5DADF] text-[12px]">
+          <div className="inline-flex overflow-hidden rounded-lg border border-[#D5DADF] text-xs">
             <button
               type="button"
               className={`px-3 py-1.5 ${mineOn ? CHIP_ACTIVE_CLASS : CHIP_CLASS} !rounded-none !shadow-none`}
@@ -757,7 +757,7 @@ export default function NursePage() {
               {t("filterAll")}
             </button>
           </div>
-          <div className="inline-flex overflow-hidden rounded-lg border border-[#D5DADF] text-[12px]">
+          <div className="inline-flex overflow-hidden rounded-lg border border-[#D5DADF] text-xs">
             <button
               type="button"
               className={`px-3 py-1.5 ${view === "board" ? CHIP_ACTIVE_CLASS : CHIP_CLASS} !rounded-none !shadow-none`}
@@ -773,7 +773,7 @@ export default function NursePage() {
               {t("viewList")}
             </button>
           </div>
-          <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+          <span className={`text-xs ${TEXT_MUTED_CLASS}`}>
             {loading || !boardReady
               ? tc("loading")
               : t("resultCount", { count: view === "list" ? sheetRows.length : visibleCount })}
@@ -835,7 +835,7 @@ export default function NursePage() {
 
   const unlinkedNotice =
     boardReady && mineUnlinked ? (
-      <p className="mb-3 shrink-0 text-[12px] text-amber-800">{t("mineUnlinked")}</p>
+      <p className="mb-3 shrink-0 text-xs text-amber-800">{t("mineUnlinked")}</p>
     ) : null;
 
   const board = (
@@ -887,7 +887,7 @@ export default function NursePage() {
           >
             <div className="min-w-0">
               <h2 className="m-0 truncate text-lg font-semibold">{t("fullscreenTitle")}</h2>
-              <p className={`m-0 truncate text-[13px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`m-0 truncate text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                 {isoDateToDisplay(date) || date}
               </p>
             </div>
@@ -919,9 +919,9 @@ export default function NursePage() {
           {filters}
           {view === "list" ? (
             <div className={`${CARD_CONTAINER_CLASS} mt-3 overflow-x-auto p-0`}>
-              <table className="w-full border-collapse text-[13px]">
+              <table className="w-full border-collapse text-[0.8125rem]">
                 <thead>
-                  <tr className="border-b border-[#D5DADF] text-left text-[12px] text-[#34495E]">
+                  <tr className="border-b border-[#D5DADF] text-left text-xs text-[#34495E]">
                     <th className="p-2">{t("timeLabel")}</th>
                     <th className="p-2">{t("colProcedure")}</th>
                     <th className="p-2">{t("colPatient")}</th>
@@ -985,31 +985,31 @@ export default function NursePage() {
           <dl className="space-y-3 text-sm text-[#34495E]">
             {instruction?.bodyPart ? (
               <div>
-                <dt className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("detailsBodyPart")}</dt>
+                <dt className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("detailsBodyPart")}</dt>
                 <dd className="m-0">{instruction.bodyPart}</dd>
               </div>
             ) : null}
             {instruction && instruction.sites.length > 0 ? (
               <div>
-                <dt className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("detailsSites")}</dt>
+                <dt className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("detailsSites")}</dt>
                 <dd className="m-0">{instruction.sites.join(", ")}</dd>
               </div>
             ) : null}
             {instruction?.applyMode ? (
               <div>
-                <dt className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("detailsMode")}</dt>
+                <dt className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("detailsMode")}</dt>
                 <dd className="m-0">{instruction.applyMode}</dd>
               </div>
             ) : null}
             {instruction && instruction.fields.length > 0 ? (
               <div>
-                <dt className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("detailsFields")}</dt>
+                <dt className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("detailsFields")}</dt>
                 <dd className="m-0">{instruction.fields.join(" · ")}</dd>
               </div>
             ) : null}
             {instruction?.note ? (
               <div>
-                <dt className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("detailsNote")}</dt>
+                <dt className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("detailsNote")}</dt>
                 <dd className="m-0 whitespace-pre-wrap">{instruction.note}</dd>
               </div>
             ) : null}

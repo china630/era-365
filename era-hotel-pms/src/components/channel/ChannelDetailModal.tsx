@@ -37,12 +37,12 @@ export function ChannelDetailModal({
       onClose={onClose}
     >
       {!channel ? (
-        <p className="m-0 text-[13px] text-[#7F8C8D]">{tc('dash')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{tc('dash')}</p>
       ) : (
         <div className="space-y-4">
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 text-[13px] font-semibold text-[#34495E]">{t('roomMappings')}</h3>
+              <h3 className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">{t('roomMappings')}</h3>
               <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onMapRoom}>
                 {t('mapRoomType')}
               </button>
@@ -74,7 +74,7 @@ export function ChannelDetailModal({
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 text-[13px] font-semibold text-[#34495E]">{t('rateMappings')}</h3>
+              <h3 className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">{t('rateMappings')}</h3>
               <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onMapRate}>
                 {t('mapRatePlan')}
               </button>

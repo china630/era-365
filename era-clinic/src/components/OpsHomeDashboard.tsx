@@ -104,7 +104,7 @@ function SectionPanel({
           >
             <Icon className="h-4 w-4" aria-hidden />
           </span>
-          <h2 className="truncate text-[13px] font-semibold text-[#34495E]">{title}</h2>
+          <h2 className="truncate text-[0.8125rem] font-semibold text-[#34495E]">{title}</h2>
         </div>
         {action}
       </div>
@@ -143,12 +143,12 @@ function MetricTile({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+        <p className={`text-[0.6875rem] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
           {label}
         </p>
         <p className="mt-0.5 text-xl font-bold tabular-nums text-[#34495E]">{value}</p>
         {hint ? (
-          <p className={`mt-0.5 text-[11px] leading-snug ${TEXT_MUTED_CLASS}`}>{hint}</p>
+          <p className={`mt-0.5 text-[0.6875rem] leading-snug ${TEXT_MUTED_CLASS}`}>{hint}</p>
         ) : null}
       </div>
     </>
@@ -179,16 +179,16 @@ function StatusRows({
 }) {
   const entries = Object.entries(byStatus).sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
   return (
     <ul className="space-y-2">
       {entries.map(([status, count]) => {
         const chip = STATUS_CHIP[status] ?? "bg-slate-500/10 text-slate-700";
         return (
-          <li key={status} className="flex items-center justify-between gap-3 text-[13px]">
+          <li key={status} className="flex items-center justify-between gap-3 text-[0.8125rem]">
             <span
-              className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
+              className={`inline-flex rounded-lg px-2 py-0.5 text-[0.6875rem] font-semibold ${chip}`}
             >
               {statusLabel(status)}
             </span>
@@ -214,7 +214,7 @@ function QuickLink({
   return (
     <Link
       href={href}
-      className="flex items-center gap-2.5 rounded-xl border border-[#D5DADF]/80 bg-white px-3 py-2.5 text-[13px] font-medium text-[#34495E] transition hover:border-[#2980B9]/50 hover:bg-[#F8FAFC]"
+      className="flex items-center gap-2.5 rounded-xl border border-[#D5DADF]/80 bg-white px-3 py-2.5 text-[0.8125rem] font-medium text-[#34495E] transition hover:border-[#2980B9]/50 hover:bg-[#F8FAFC]"
     >
       <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${iconClass}`}>
         <Icon className="h-4 w-4" aria-hidden />
@@ -308,7 +308,7 @@ export function OpsHomeDashboard({
   }, [load, refreshKey]);
 
   if (loading && !summary) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
   }
 
   if (!summary) return null;
@@ -331,8 +331,8 @@ export function OpsHomeDashboard({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">{t("liveSectionTitle")}</h2>
-        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("liveSectionHint")}</p>
+        <h2 className="m-0 mb-1 text-sm font-semibold text-[#34495E]">{t("liveSectionTitle")}</h2>
+        <p className={`mb-3 text-xs ${TEXT_MUTED_CLASS}`}>{t("liveSectionHint")}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {hasSanatorium ? (
             <MetricTile
@@ -402,10 +402,10 @@ export function OpsHomeDashboard({
 
       {showAppointments ? (
       <div>
-        <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">
+        <h2 className="m-0 mb-1 text-sm font-semibold text-[#34495E]">
           {t("periodSectionTitle")}
         </h2>
-        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("periodSectionHint")}</p>
+        <p className={`mb-3 text-xs ${TEXT_MUTED_CLASS}`}>{t("periodSectionHint")}</p>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricTile
               icon={Stethoscope}
@@ -441,9 +441,9 @@ export function OpsHomeDashboard({
         icon={LayoutGrid}
         title={t("proceduresByType", { n: byTypeTopN })}
       >
-        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("proceduresByTypeHint")}</p>
+        <p className={`mb-3 text-xs ${TEXT_MUTED_CLASS}`}>{t("proceduresByTypeHint")}</p>
         {summary.procedures.byType.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("emptyDay")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("emptyDay")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className={DATA_TABLE_CLASS}>
@@ -458,7 +458,7 @@ export function OpsHomeDashboard({
                 {summary.procedures.byType.map((row) => (
                   <tr key={`${row.code}-${row.name}`} className={DATA_TABLE_TR_CLASS}>
                     <td
-                      className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px] ${TEXT_MUTED_CLASS}`}
+                      className={`${DATA_TABLE_TD_CLASS} font-mono text-xs ${TEXT_MUTED_CLASS}`}
                     >
                       {row.code}
                     </td>
@@ -471,7 +471,7 @@ export function OpsHomeDashboard({
               </tbody>
             </table>
             {summary.procedures.byTypeTruncated ? (
-              <p className={`mt-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`mt-2 text-xs ${TEXT_MUTED_CLASS}`}>
                 {t("proceduresByTypeTruncated", {
                   shown: summary.procedures.byType.length,
                   total: summary.procedures.byTypeTotalKinds ?? summary.procedures.byType.length,
@@ -488,7 +488,7 @@ export function OpsHomeDashboard({
           icon={BedDouble}
           title={t("inpatientTitle")}
           action={
-            <Link href="/inpatient" className={`text-[12px] ${LINK_ACCENT_CLASS}`}>
+            <Link href="/inpatient" className={`text-xs ${LINK_ACCENT_CLASS}`}>
               {t("linkInpatient")}
             </Link>
           }

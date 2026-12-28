@@ -234,7 +234,7 @@ export default function SuperAdminSecurityPage() {
           <div className={`${CARD_CONTAINER_CLASS} p-4`}>
             <h2 className="mb-2 text-sm font-semibold text-[#34495E]">{t("stateTitle")}</h2>
             {state ? (
-              <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-[13px]">
+              <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-[0.8125rem]">
                 {Object.entries(state).map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="text-[#7F8C8D]">{k}</dt>

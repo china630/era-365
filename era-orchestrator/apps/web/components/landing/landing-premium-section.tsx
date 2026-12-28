@@ -17,7 +17,7 @@ export function LandingPremiumSection({ copy }: { copy: LandingMarketingCopy["pr
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="m-0 text-2xl font-bold text-[#34495E] md:text-3xl">{copy.title}</h2>
-          <p className="mt-3 text-[14px] leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {copy.items.map((item) => {
@@ -31,17 +31,17 @@ export function LandingPremiumSection({ copy }: { copy: LandingMarketingCopy["pr
                   <span className="inline-flex rounded-lg bg-indigo-100 p-2 text-indigo-700">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-800">
+                  <span className="rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-indigo-800">
                     {copy.plugInBadge}
                   </span>
                 </div>
-                <h3 className="mt-4 text-[15px] font-semibold leading-snug text-[#34495E]">{item.name}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#5A6A75]">{item.description}</p>
+                <h3 className="mt-4 text-[0.9375rem] font-semibold leading-snug text-[#34495E]">{item.name}</h3>
+                <p className="mt-2 text-[0.8125rem] leading-relaxed text-[#5A6A75]">{item.description}</p>
                 <ul className="mt-4 flex flex-wrap gap-2 p-0 list-none">
                   {item.highlights.map((h) => (
                     <li
                       key={h}
-                      className="rounded-md bg-violet-100/80 px-2 py-1 text-[11px] font-medium text-violet-900"
+                      className="rounded-md bg-violet-100/80 px-2 py-1 text-[0.6875rem] font-medium text-violet-900"
                     >
                       {h}
                     </li>

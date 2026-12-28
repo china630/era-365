@@ -247,11 +247,11 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
           <h2 className="text-base font-semibold">
             {part === "signers" ? t("modalitySignersTitle") : t("printBrandTitle")}
           </h2>
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
             {part === "signers" ? t("modalitySignersSubtitle") : t("printBrandSubtitle")}
           </p>
           {cp?.active && part !== "signers" ? (
-            <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("cpPrintBanner")}</p>
+            <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{t("cpPrintBanner")}</p>
           ) : null}
         </div>
         <button
@@ -266,7 +266,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
         </button>
       </div>
       {part === "signers" ? null : (
-      <div className={`${CARD_CONTAINER_CLASS} space-y-2 p-4 text-[13px]`}>
+      <div className={`${CARD_CONTAINER_CLASS} space-y-2 p-4 text-[0.8125rem]`}>
         <div className="flex items-center gap-3">
           {previewLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -348,7 +348,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
           <>
           {!cp?.logo ? (
             <div>
-              <p className="mb-1 text-[12px] font-medium">{t("logo")}</p>
+              <p className="mb-1 text-xs font-medium">{t("logo")}</p>
               <input type="file" accept="image/*" onChange={(e) => onLogo(e.target.files?.[0] ?? null)} />
               {draft.printLogoDataUrl ? (
                 <button type="button" className={`mt-2 ${SECONDARY_BUTTON_CLASS}`} onClick={() => onLogo(null)}>
@@ -357,7 +357,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
               ) : null}
             </div>
           ) : (
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
               {t("cpLogoLocked")}
             </p>
           )}
@@ -387,7 +387,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
               />
             ))}
           {cp?.address || cp?.phone || cp?.email || cp?.website ? (
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
               {t("cpContactsLocked")}
             </p>
           ) : null}
@@ -407,9 +407,9 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
             onChange={(e) => setDraft((p) => ({ ...p, printFooterAz: e.target.value }))}
           />
           <fieldset className="space-y-2">
-            <legend className="text-[12px] font-medium">{t("checkupSections")}</legend>
+            <legend className="text-xs font-medium">{t("checkupSections")}</legend>
             {draft.checkupSections.map((sec, idx) => (
-              <label key={sec.specialty} className="flex items-center gap-2 text-[13px]">
+              <label key={sec.specialty} className="flex items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}

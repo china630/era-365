@@ -131,9 +131,9 @@ export default function AuditHubBackdatingPage() {
       ) : null}
 
       {items !== null && rows.length > 0 ? (
-        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[13px] text-[#34495E]">
+        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[0.8125rem] text-[#34495E]">
           <summary className="cursor-pointer font-medium text-[#2980B9]">{t("auditHub.showRawJson")}</summary>
-          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[11px] text-[#34495E]">
+          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[0.6875rem] text-[#34495E]">
             {JSON.stringify(rows, null, 2)}
           </pre>
         </details>

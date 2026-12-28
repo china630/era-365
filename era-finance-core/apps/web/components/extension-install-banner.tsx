@@ -58,13 +58,13 @@ export function ExtensionInstallBanner(props: {
           <PlugZap className="h-5 w-5 text-[#2980B9]" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-[#34495E]">
+          <p className="text-sm font-semibold text-[#34495E]">
             {t("extension.cta.title")}
           </p>
-          <p className="mt-1 text-[13px] text-[#5D6D7E]">{t("extension.cta.body")}</p>
+          <p className="mt-1 text-[0.8125rem] text-[#5D6D7E]">{t("extension.cta.body")}</p>
           <a
             href={href}
-            className="mt-2 inline-flex text-[13px] font-semibold text-[#2980B9] underline underline-offset-2"
+            className="mt-2 inline-flex text-[0.8125rem] font-semibold text-[#2980B9] underline underline-offset-2"
             target={href.startsWith("http") ? "_blank" : undefined}
             rel={href.startsWith("http") ? "noreferrer" : undefined}
           >
@@ -74,7 +74,7 @@ export function ExtensionInstallBanner(props: {
         {props.dismissible ? (
           <button
             type="button"
-            className="rounded-md border border-[#D5DADF] px-2 py-1 text-[12px] text-[#5D6D7E] hover:bg-[#F8F9FA]"
+            className="rounded-md border border-[#D5DADF] px-2 py-1 text-xs text-[#5D6D7E] hover:bg-[#F8F9FA]"
             onClick={() => {
               setHidden(true);
               try {

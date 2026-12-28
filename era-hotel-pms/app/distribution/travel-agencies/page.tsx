@@ -247,7 +247,7 @@ export default function TravelAgenciesPage() {
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <span>{r.code}</span>
                 {isOtaAgency(r.code, r.name) ? (
-                  <span className="rounded bg-[#ECF0F1] px-1.5 py-0.5 text-[10px] font-medium uppercase text-[#7F8C8D]">
+                  <span className="rounded bg-[#ECF0F1] px-1.5 py-0.5 text-[0.625rem] font-medium uppercase text-[#7F8C8D]">
                     OTA
                   </span>
                 ) : null}
@@ -269,7 +269,7 @@ export default function TravelAgenciesPage() {
             key: 'finance',
             header: t('finance'),
             render: (r) => (
-              <span className="text-[12px] text-[#7F8C8D]" title={t('financeHint')}>
+              <span className="text-xs text-[#7F8C8D]" title={t('financeHint')}>
                 {financeHint(r, t)}
               </span>
             ),
@@ -279,7 +279,7 @@ export default function TravelAgenciesPage() {
             header: t('active'),
             render: (r) => (
               <span
-                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-medium ${
                   r.active
                     ? 'bg-[#E8F8F5] text-[#1E8449]'
                     : 'bg-[#F5F6F7] text-[#7F8C8D]'
@@ -404,9 +404,9 @@ export default function TravelAgenciesPage() {
           }}
         >
           {issuedPassword ? (
-            <p className="text-[13px] text-[#34495E]">
+            <p className="text-[0.8125rem] text-[#34495E]">
               {t('invitePasswordOnce')}
-              <span className="mt-2 block select-all font-mono text-[15px]">{issuedPassword}</span>
+              <span className="mt-2 block select-all font-mono text-[0.9375rem]">{issuedPassword}</span>
             </p>
           ) : (
             <Field
@@ -559,7 +559,7 @@ export default function TravelAgenciesPage() {
               hint={t('paymentTermsHint')}
             />
           </FieldRow>
-          <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               name="active"
               type="checkbox"

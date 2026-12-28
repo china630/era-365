@@ -190,10 +190,10 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
   }
 
   if (missing) {
-    return <main className="mx-auto max-w-lg p-6 text-[15px]">{t('notFound')}</main>;
+    return <main className="mx-auto max-w-lg p-6 text-[0.9375rem]">{t('notFound')}</main>;
   }
   if (!site) {
-    return <main className="mx-auto max-w-lg p-6 text-[15px]">{t('loading')}</main>;
+    return <main className="mx-auto max-w-lg p-6 text-[0.9375rem]">{t('loading')}</main>;
   }
 
   const theme = site.document.theme;
@@ -249,18 +249,18 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
                   {t('search')}
                 </button>
               </form>
-              {buildingClosed ? <p className="mt-3 text-[14px]">{t('buildingClosed')}</p> : null}
-              {offers && offers.length === 0 && !buildingClosed ? <p className="mt-3 text-[14px]">{t('noAvailability')}</p> : null}
-              {message ? <p className="mt-3 text-[14px]">{message}</p> : null}
+              {buildingClosed ? <p className="mt-3 text-sm">{t('buildingClosed')}</p> : null}
+              {offers && offers.length === 0 && !buildingClosed ? <p className="mt-3 text-sm">{t('noAvailability')}</p> : null}
+              {message ? <p className="mt-3 text-sm">{message}</p> : null}
               <div className="mt-4 grid gap-3">
                 {(roomTypeId ? offers?.filter((offer) => offer.roomTypeId === roomTypeId) : offers)?.map((offer) => (
                   <article key={`${offer.roomTypeId}-${offer.ratePlanId}`} className="rounded border p-4 md:flex md:items-start md:justify-between">
                     <div>
                       <h2 className="text-lg font-semibold">{offer.roomTypeName}</h2>
-                      <p className="text-[13px] text-[#566573]">{offer.ratePlanName} · {t('sleeps', { count: offer.adultCapacity })}</p>
-                      {offer.buildingName ? <p className="text-[13px]">{t('inBuilding', { name: offer.buildingName })}</p> : null}
-                      <p className="mt-2 text-[14px]">{offer.description}</p>
-                      <ul className="mt-2 flex flex-wrap gap-2 text-[12px]">
+                      <p className="text-[0.8125rem] text-[#566573]">{offer.ratePlanName} · {t('sleeps', { count: offer.adultCapacity })}</p>
+                      {offer.buildingName ? <p className="text-[0.8125rem]">{t('inBuilding', { name: offer.buildingName })}</p> : null}
+                      <p className="mt-2 text-sm">{offer.description}</p>
+                      <ul className="mt-2 flex flex-wrap gap-2 text-xs">
                         {offer.amenities.map((code) => (
                           <li key={code} className="rounded bg-[#F4F6F7] px-2 py-1">{amenityLabel(code)}</li>
                         ))}
@@ -268,7 +268,7 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
                     </div>
                     <div className="mt-3 md:mt-0 md:text-right">
                       <p className="text-xl font-semibold">{offer.totalAmount} {offer.currency}</p>
-                      <p className="text-[12px] text-[#566573]">{t('available', { count: offer.available })}</p>
+                      <p className="text-xs text-[#566573]">{t('available', { count: offer.available })}</p>
                       <button type="button" className="mt-2 rounded px-3 py-2 text-white" style={{ background: theme.primaryColor }} disabled={busy} onClick={() => void book(offer)}>
                         {t('book')}
                       </button>
@@ -295,8 +295,8 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
                   <article key={building.id} className="rounded border p-3">
                     {building.photoUrl ? <img src={building.photoUrl} alt="" className="mb-2 h-32 w-full rounded object-cover" /> : null}
                     <h3 className="font-semibold">{building.name}</h3>
-                    <p className="text-[13px] text-[#566573]">{building.bookable ? t('open') : t(`closed_${building.serviceStatus}`)}</p>
-                    {building.description ? <p className="mt-1 text-[14px]">{building.description}</p> : null}
+                    <p className="text-[0.8125rem] text-[#566573]">{building.bookable ? t('open') : t(`closed_${building.serviceStatus}`)}</p>
+                    {building.description ? <p className="mt-1 text-sm">{building.description}</p> : null}
                   </article>
                 ))}
               </div>
@@ -312,16 +312,16 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
                   <article key={room.id} className="rounded border p-3">
                     {room.photos[0] ? <img src={room.photos[0]} alt="" className="mb-2 h-40 w-full rounded object-cover" /> : null}
                     <h3 className="font-semibold">{room.name}</h3>
-                    {room.buildingName ? <p className="text-[13px]">{t('inBuilding', { name: room.buildingName })}</p> : null}
-                    <p className="mt-1 text-[14px]">{room.description}</p>
-                    <ul className="mt-2 flex flex-wrap gap-2 text-[12px]">
+                    {room.buildingName ? <p className="text-[0.8125rem]">{t('inBuilding', { name: room.buildingName })}</p> : null}
+                    <p className="mt-1 text-sm">{room.description}</p>
+                    <ul className="mt-2 flex flex-wrap gap-2 text-xs">
                       {room.amenities.map((code) => (
                         <li key={code} className="rounded bg-[#F4F6F7] px-2 py-1">{amenityLabel(code)}</li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-[13px]">{t('sleeps', { count: room.adultCapacity })}</p>
+                    <p className="mt-2 text-[0.8125rem]">{t('sleeps', { count: room.adultCapacity })}</p>
                     {!roomTypeId ? (
-                      <button type="button" className="mt-2 text-[13px] underline" onClick={() => router.push(`/site/${site.slug}/rooms/${room.id}`)}>
+                      <button type="button" className="mt-2 text-[0.8125rem] underline" onClick={() => router.push(`/site/${site.slug}/rooms/${room.id}`)}>
                         {t('details')}
                       </button>
                     ) : null}
@@ -336,11 +336,11 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
           return (
             <section key={block.id} className="mx-auto max-w-5xl px-4 py-6 md:px-8">
               <h2 className="text-2xl font-semibold">{restaurant.name}</h2>
-              <p className="text-[13px] text-[#566573]">{[restaurant.cuisine, restaurant.hours].filter(Boolean).join(' · ')}</p>
+              <p className="text-[0.8125rem] text-[#566573]">{[restaurant.cuisine, restaurant.hours].filter(Boolean).join(' · ')}</p>
               {restaurant.photoUrl ? <img src={restaurant.photoUrl} alt="" className="mt-3 h-48 w-full rounded object-cover md:h-64" /> : null}
-              <p className="mt-3 text-[15px]">{restaurant.description}</p>
+              <p className="mt-3 text-[0.9375rem]">{restaurant.description}</p>
               {restaurant.dishes.length ? (
-                <ul className="mt-2 list-disc pl-5 text-[14px]">{restaurant.dishes.map((dish) => <li key={dish}>{dish}</li>)}</ul>
+                <ul className="mt-2 list-disc pl-5 text-sm">{restaurant.dishes.map((dish) => <li key={dish}>{dish}</li>)}</ul>
               ) : null}
               {restaurant.menuUrl ? <a className="mt-2 inline-block underline" href={restaurant.menuUrl}>{t('menu')}</a> : null}
             </section>
@@ -354,7 +354,7 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
               <h2 className="text-2xl font-semibold">{t('amenities')}</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {codes.map((code) => (
-                  <li key={code} className="rounded px-3 py-1 text-[13px] text-white" style={{ background: theme.primaryColor }}>{amenityLabel(code)}</li>
+                  <li key={code} className="rounded px-3 py-1 text-[0.8125rem] text-white" style={{ background: theme.primaryColor }}>{amenityLabel(code)}</li>
                 ))}
               </ul>
             </section>
@@ -373,7 +373,7 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
         }
         if (block.id === 'contacts') {
           return (
-            <section key={block.id} className="mx-auto max-w-5xl px-4 py-6 text-[15px] md:px-8">
+            <section key={block.id} className="mx-auto max-w-5xl px-4 py-6 text-[0.9375rem] md:px-8">
               <h2 className="text-2xl font-semibold">{t('contacts')}</h2>
               {theme.address ? <p className="mt-2">{theme.address}</p> : null}
               {theme.phone ? <p>{theme.phone}</p> : null}

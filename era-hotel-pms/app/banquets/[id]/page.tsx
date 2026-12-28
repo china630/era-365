@@ -301,7 +301,7 @@ export default function BanquetDetailPage() {
 
       {tab === 'lines' && (
         <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <table className="mb-4 w-full text-[13px]">
+          <table className="mb-4 w-full text-[0.8125rem]">
             <thead>
               <tr className="border-b text-left text-[#7F8C8D]">
                 <th className="py-2">{t('lineKind')}</th>
@@ -472,7 +472,7 @@ export default function BanquetDetailPage() {
 
       {tab === 'settlement' && settlement && (
         <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <p className="mb-3 text-[13px] text-[#7F8C8D]">{t('settlementVsFolioHint')}</p>
+          <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">{t('settlementVsFolioHint')}</p>
           <dl className="grid max-w-md grid-cols-2 gap-3 text-sm">
             <dt className="text-[#7F8C8D]">{t('plannedRevenue')}</dt>
             <dd>{String(settlement.plannedRevenue)} AZN</dd>

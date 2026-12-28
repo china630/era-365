@@ -51,7 +51,7 @@ export function CompanySelectBlockingModal({ open }: { open: boolean }) {
               ? t("companiesPage.selectCompanyTitle", { defaultValue: "Şirkət seçin" })
               : t("companiesPage.noCompanyTitle", { defaultValue: "Şirkət yoxdur" })}
           </h2>
-          <p className="mt-2 text-[13px] text-[#7F8C8D]">
+          <p className="mt-2 text-[0.8125rem] text-[#7F8C8D]">
             {hasOrgs
               ? t("companiesPage.selectCompanyHint", {
                   defaultValue: "Davam etmək üçün aktiv şirkəti seçməlisiniz.",
@@ -73,7 +73,7 @@ export function CompanySelectBlockingModal({ open }: { open: boolean }) {
                   onClick={() => void pick(org)}
                 >
                   <span className="block font-semibold">{org.name}</span>
-                  <span className="block text-[12px] font-normal opacity-80">
+                  <span className="block text-xs font-normal opacity-80">
                     {org.taxId} · {org.role}
                   </span>
                 </button>

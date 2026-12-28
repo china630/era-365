@@ -81,7 +81,7 @@ export default function FnbAuditPage() {
   return (
     <>
       <PageHeader title={t("title")} />
-      <p className="mb-4 text-[13px] text-[#7F8C8D]">{t("subtitle")}</p>
+      <p className="mb-4 text-[0.8125rem] text-[#7F8C8D]">{t("subtitle")}</p>
       <EraListFilterBar
         resetLabel={tc("cancel")}
         onReset={() => {
@@ -168,13 +168,13 @@ export default function FnbAuditPage() {
                   <td className={DATA_TABLE_TD_CLASS}>
                     <button
                       type="button"
-                      className="text-[12px] text-[#2980B9] hover:underline"
+                      className="text-xs text-[#2980B9] hover:underline"
                       onClick={() => setExpandedId(expandedId === row.id ? null : row.id)}
                     >
                       {expandedId === row.id ? t("hideChanges") : t("showChanges")}
                     </button>
                     {expandedId === row.id && (
-                      <pre className="mt-1 max-h-32 overflow-auto rounded bg-[#F8F9FA] p-2 text-[11px]">
+                      <pre className="mt-1 max-h-32 overflow-auto rounded bg-[#F8F9FA] p-2 text-[0.6875rem]">
                         {JSON.stringify(row.changes, null, 2)}
                       </pre>
                     )}

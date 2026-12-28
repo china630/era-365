@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root (`12.8px`) merged to `master` with support/terms/calc retail fixes; `lint:no-text-px`. No screen appeared or vanished. Not SHOW. Gate/sell yaml untouched. |
 | 2026-12-26 | Industry PR #227 **re-audit** (`efb227011`): RSC cookie + `/api/auth/me` OR lookup; `/login` + `/sso/callback` unchanged **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
 | 2026-12-26 | Industry PR #227 unified staff auth audit: `/login` + `/sso/callback` (10 satellites + bank ops). **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
 | 2026-12-26 | Finance UNIFIED-AUTH-01: `/login` (StaffLoginForm + BFF) + `/sso/callback`; cp-handoff retired. **SCREEN**; COVERAGE **API**; AC-FIN-AUTH-UNIFIED 🟡. Not SHOW. Gate/Pilot/`finance.yaml` untouched. |

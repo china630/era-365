@@ -42,7 +42,7 @@ type MobileSection = "solutions" | "industries" | "resources" | null;
 
 const CLOSE_DELAY_MS = 180;
 const NAV_LINK =
-  "inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[14px] font-medium text-[#34495E] no-underline hover:text-[#2980B9]";
+  "inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-[#34495E] no-underline hover:text-[#2980B9]";
 const NAV_LINK_OPEN = "text-[#2980B9]";
 
 function groupSatellites(catalog: SiteCatalogResponse) {
@@ -329,12 +329,12 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                       >
                         <span className="font-medium">{ind.name}</span>
                         {ind.maturity === "pilot" ? (
-                          <span className="text-[11px] font-semibold text-[#5A6A75]">
+                          <span className="text-[0.6875rem] font-semibold text-[#5A6A75]">
                             {labels.pilot.toLowerCase()}
                           </span>
                         ) : null}
                         {ind.maturity === "in_development" ? (
-                          <span className="text-[11px] font-semibold text-[#5A6A75]">
+                          <span className="text-[0.6875rem] font-semibold text-[#5A6A75]">
                             {labels.comingSoon}
                           </span>
                         ) : null}
@@ -372,7 +372,7 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             <SiteLocaleLinks locale={locale} />
             <a
               href={appUrl("/login")}
-              className="px-1 text-[14px] font-medium text-[#34495E] no-underline hover:text-[#2980B9]"
+              className="px-1 text-sm font-medium text-[#34495E] no-underline hover:text-[#2980B9]"
               onClick={() => track("cta_login_click", { location: "header" })}
             >
               {labels.login}
@@ -468,7 +468,7 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                           >
                             {ind.name}
                             {ind.maturity === "in_development" ? (
-                              <span className="text-[11px] text-[#5A6A75]">{labels.comingSoon}</span>
+                              <span className="text-[0.6875rem] text-[#5A6A75]">{labels.comingSoon}</span>
                             ) : null}
                           </Link>
                         </li>
@@ -670,7 +670,7 @@ function MegaPanel({
 function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#5A6A75]">
+      <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#5A6A75]">
         {title}
       </p>
       {children}
@@ -722,13 +722,13 @@ function ProductList({
                     <PilotBadge label={labels.pilot} />
                   ) : null}
                   {quietPilot && (s.maturity === "pilot" || s.maturity === "in_development") ? (
-                    <span className="text-[11px] font-semibold text-[#5A6A75]">
+                    <span className="text-[0.6875rem] font-semibold text-[#5A6A75]">
                       {labels.pilot.toLowerCase()}
                     </span>
                   ) : null}
                 </span>
                 {blurb ? (
-                  <span className="mt-0.5 block truncate text-[12px] text-[#5A6A75]">
+                  <span className="mt-0.5 block truncate text-xs text-[#5A6A75]">
                     {blurb}
                   </span>
                 ) : null}
@@ -767,7 +767,7 @@ function IndustryBundle({
                   </span>
                   <span>{item.name}</span>
                   {item.maturity === "pilot" ? (
-                    <span className="text-[11px] font-semibold text-[#5A6A75]">
+                    <span className="text-[0.6875rem] font-semibold text-[#5A6A75]">
                       {labels.pilot.toLowerCase()}
                     </span>
                   ) : null}

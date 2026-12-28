@@ -84,10 +84,10 @@ export function DiagnosticCatalogPicker({
         </FieldSelect>
       </div>
       {favoritesMode === "only" && favoriteKeys.length > 0 && (
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{labels.favoritesOnlyHint}</p>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{labels.favoritesOnlyHint}</p>
       )}
       {items.length === 0 ? (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{labels.empty}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{labels.empty}</p>
       ) : (
         <ul className="max-h-64 space-y-1 overflow-y-auto rounded border p-2">
           {items.map((item) => {
@@ -97,7 +97,7 @@ export function DiagnosticCatalogPicker({
               <li key={item.code}>
                 <button
                   type="button"
-                  className={`flex w-full items-start gap-2 rounded px-2 py-1.5 text-left text-[13px] ${
+                  className={`flex w-full items-start gap-2 rounded px-2 py-1.5 text-left text-[0.8125rem] ${
                     isOn ? `bg-blue-50 ${LINK_ACCENT_CLASS}` : "hover:bg-slate-50"
                   }`}
                   onClick={() => toggle(item.code)}
@@ -105,13 +105,13 @@ export function DiagnosticCatalogPicker({
                   <input type="checkbox" readOnly checked={isOn} className={`mt-0.5 ${MODAL_CHECKBOX_CLASS}`} />
                   <span className="flex-1">
                     <span className="font-medium">{pickL10n(item.title, locale)}</span>
-                    <span className={`block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                    <span className={`block text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                       {item.code} · {item.modality}
                       {item.category ? ` / ${item.category}` : ""}
                     </span>
                   </span>
                   {fav && (
-                    <span className={`${SECONDARY_BUTTON_CLASS} !px-1.5 !py-0 text-[10px]`}>
+                    <span className={`${SECONDARY_BUTTON_CLASS} !px-1.5 !py-0 text-[0.625rem]`}>
                       {labels.favoriteBadge}
                     </span>
                   )}

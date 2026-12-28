@@ -401,17 +401,17 @@ export function TourRosterModal({ open, departureId, onClose, onEdit, onChanged 
         }
       >
         {!dep ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
         ) : (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#34495E]">
+            <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-[#34495E]">
               <TourDepartureStatusBadge status={dep.status} label={departureStatusLabel(dep.status)} />
               <span>
                 {t('pickup')}: {bakuDateTimeDisplay(dep.pickupAt)} → {t('return')}:{' '}
                 {bakuDateTimeDisplay(dep.returnAt)}
               </span>
             </div>
-            <p className="m-0 text-[13px] text-[#34495E]">
+            <p className="m-0 text-[0.8125rem] text-[#34495E]">
               {t('meetingPoint')}: {dep.meetingPoint?.trim() || t('notSet')}
               {' · '}
               {t('guide')}: {dep.guideName?.trim() || t('notSet')}
@@ -422,7 +422,7 @@ export function TourRosterModal({ open, departureId, onClose, onEdit, onChanged 
               {t('price')}: {Number(dep.price)}
             </p>
             {!dep.vehicleId && canMutate ? (
-              <p className="m-0 text-[12px] text-[#9A7D0A]">{t('vehicleMissingHint')}</p>
+              <p className="m-0 text-xs text-[#9A7D0A]">{t('vehicleMissingHint')}</p>
             ) : null}
 
             <HotelDataGrid<Booking & Record<string, unknown>>
@@ -570,10 +570,10 @@ export function TourRosterModal({ open, departureId, onClose, onEdit, onChanged 
                 emptyLabel={null}
               />
             ) : (
-              <p className="m-0 text-[13px] text-[#922B21]">{t('noBankTerminal')}</p>
+              <p className="m-0 text-[0.8125rem] text-[#922B21]">{t('noBankTerminal')}</p>
             )
           ) : null}
-          {dep ? <p className="text-[13px]">{t('price')}: {Number(dep.price)}</p> : null}
+          {dep ? <p className="text-[0.8125rem]">{t('price')}: {Number(dep.price)}</p> : null}
         </form>
       </EraModal>
 
@@ -591,8 +591,8 @@ export function TourRosterModal({ open, departureId, onClose, onEdit, onChanged 
         }
       >
         <form id={closeFormId} onSubmit={closeBoarding} className={FORM_STACK_CLASS}>
-          <p className="text-[13px]">{t('closeBoardingHint')}</p>
-          <p className="text-[12px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem]">{t('closeBoardingHint')}</p>
+          <p className="text-xs text-[#7F8C8D]">
             {t('boardSelectedCount', { count: selectedReserved })}
           </p>
         </form>

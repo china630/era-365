@@ -23,7 +23,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   const empty = !value || value === "—";
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#95A5A6]">
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#95A5A6]">
         {label}
       </dt>
       <dd
@@ -129,7 +129,7 @@ export default function OrgCardPage() {
                 >
                   {d.name}
                 </Link>
-                <span className="ml-2 font-mono text-[11px] text-[#95A5A6]">
+                <span className="ml-2 font-mono text-[0.6875rem] text-[#95A5A6]">
                   {d.publicOrgNumber}
                 </span>
               </li>

@@ -36,17 +36,17 @@ export function PricingCoreSuiteBanner({
                 <p className="m-0 text-3xl font-bold tabular-nums tracking-tight text-[#34495E] md:text-4xl">
                   {coreSuite.trialPrice}
                 </p>
-                <span className="inline-flex rounded-md border border-[#2980B9]/30 bg-[#2980B9]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2980B9]">
+                <span className="inline-flex rounded-md border border-[#2980B9]/30 bg-[#2980B9]/10 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-[#2980B9]">
                   {coreSuite.trialBadge}
                 </span>
               </div>
-              <p className="mt-3 m-0 text-[15px] font-semibold leading-snug text-[#34495E]">
+              <p className="mt-3 m-0 text-[0.9375rem] font-semibold leading-snug text-[#34495E]">
                 {coreSuite.postTrialPriceLine}
               </p>
-              <p className="mt-2 m-0 text-[13px] leading-relaxed text-[#5A6A75]">{coreSuite.body}</p>
+              <p className="mt-2 m-0 text-[0.8125rem] leading-relaxed text-[#5A6A75]">{coreSuite.body}</p>
               <ul className="mt-3 grid list-none gap-1.5 p-0 sm:grid-cols-2">
                 {coreSuite.bullets.map((item) => (
-                  <li key={item} className="flex gap-2 text-[12px] leading-snug text-slate-700">
+                  <li key={item} className="flex gap-2 text-xs leading-snug text-slate-700">
                     <span
                       className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2980B9]"
                       aria-hidden

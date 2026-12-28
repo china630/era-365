@@ -199,13 +199,13 @@ export default function NightAuditReportsHubPage() {
   );
 
   if (!can(PERMISSIONS.REPORTS_READ) && !can(PERMISSIONS.NIGHT_AUDIT_RUN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   const renderGroup = (group: ReportDef['group'], title: string) => (
     <div className="mb-4 last:mb-0">
-      <h2 className="mb-2 text-[13px] font-semibold text-[#2C3E50]">{title}</h2>
-      <ol className="m-0 list-none space-y-2 p-0 text-[13px] text-[#34495E]">
+      <h2 className="mb-2 text-[0.8125rem] font-semibold text-[#2C3E50]">{title}</h2>
+      <ol className="m-0 list-none space-y-2 p-0 text-[0.8125rem] text-[#34495E]">
         {reports
           .filter((r) => r.group === group)
           .map((r) => (
@@ -237,9 +237,9 @@ export default function NightAuditReportsHubPage() {
   return (
     <>
       <PageHeader title={t('reportsTitle')} subtitle={t('reportsSubtitle')} />
-      {!date ? <p className="mb-4 text-[13px] text-[#7F8C8D]">{tc('loading')}</p> : null}
+      {!date ? <p className="mb-4 text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p> : null}
       <section className={`${CARD_CONTAINER_CLASS} mb-4 p-4`}>
-        <h2 className="mb-2 text-[13px] font-semibold text-[#2C3E50]">
+        <h2 className="mb-2 text-[0.8125rem] font-semibold text-[#2C3E50]">
           Report Pack (PDF)
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export default function NightAuditReportsHubPage() {
               key={p.slug}
               href={date ? href : '#'}
               aria-disabled={!date}
-              className="rounded bg-[#ECF0F1] px-2 py-1 text-[12px] text-[#2980B9] hover:bg-[#D5DBDB]"
+              className="rounded bg-[#ECF0F1] px-2 py-1 text-xs text-[#2980B9] hover:bg-[#D5DBDB]"
             >
               {p.label}
             </Link>
@@ -263,7 +263,7 @@ export default function NightAuditReportsHubPage() {
             type="button"
             disabled={!date || downloading}
             onClick={() => void downloadZip()}
-            className={`${PRIMARY_BUTTON_CLASS} px-3 py-1 text-[12px]`}
+            className={`${PRIMARY_BUTTON_CLASS} px-3 py-1 text-xs`}
           >
             {downloading ? tc('loading') : tr('downloadZip')}
           </button>
@@ -285,7 +285,7 @@ export default function NightAuditReportsHubPage() {
         {renderGroup('p1', t('reportsGroupP1'))}
         {renderGroup('p0', t('reportsGroupOps'))}
         {renderGroup('fo', t('reportsGroupFo'))}
-        <p className="mt-3 mb-0 text-[12px] text-[#7F8C8D]">{t('reportsHubHint')}</p>
+        <p className="mt-3 mb-0 text-xs text-[#7F8C8D]">{t('reportsHubHint')}</p>
       </section>
     </>
   );

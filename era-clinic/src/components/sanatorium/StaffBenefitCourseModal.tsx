@@ -114,7 +114,7 @@ export function StaffBenefitCourseModal({ open, onClose, onOpened }: Props) {
     >
       <div className={FORM_STACK_CLASS}>
         {loadError ? (
-          <p className={`text-[13px] text-[#C0392B]`}>{loadError}</p>
+          <p className={`text-[0.8125rem] text-[#C0392B]`}>{loadError}</p>
         ) : (
           <CatalogField
             kind="SEARCHABLE"
@@ -138,7 +138,7 @@ export function StaffBenefitCourseModal({ open, onClose, onOpened }: Props) {
             </option>
           ))}
         </FieldSelect>
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("staffCourseHint")}</p>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("staffCourseHint")}</p>
       </div>
     </ModalShell>
   );

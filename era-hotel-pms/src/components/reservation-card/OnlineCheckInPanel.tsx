@@ -61,7 +61,7 @@ export function OnlineCheckInPanel({ reservationId }: { reservationId: string })
     status.phase === 'COMPLETED' ? t('statusCompleted') : status.phase === 'AWAITING' ? t('statusAwaiting') : t('statusNone');
 
   return (
-    <div className="mb-3 rounded-lg border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-[13px]">
+    <div className="mb-3 rounded-lg border border-[#D5DADF] bg-[#F8F9FA] px-3 py-2 text-[0.8125rem]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
           <span className="font-medium text-[#2C3E50]">{t('title')}</span>
@@ -79,7 +79,7 @@ export function OnlineCheckInPanel({ reservationId }: { reservationId: string })
         ) : null}
       </div>
       {link ? (
-        <p className="mt-2 break-all text-[12px] text-[#34495E]">
+        <p className="mt-2 break-all text-xs text-[#34495E]">
           {t('copyHint')}{' '}
           <a className="text-[#2980B9] underline" href={link}>
             {link}

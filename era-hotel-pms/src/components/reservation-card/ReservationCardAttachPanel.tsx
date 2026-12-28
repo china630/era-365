@@ -22,7 +22,7 @@ export function ReservationCardAttachPanel({
   return (
     <div className="space-y-2 rounded-lg border border-[#D5DADF] bg-[#F8FAFC] p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-semibold text-[#34495E]">{t('attach')}</span>
+        <span className="text-[0.8125rem] font-semibold text-[#34495E]">{t('attach')}</span>
         <button
           type="button"
           className={PRIMARY_BUTTON_CLASS}
@@ -42,7 +42,7 @@ export function ReservationCardAttachPanel({
           }}
         />
       </div>
-      <table className="w-full text-[12px]">
+      <table className="w-full text-xs">
         <thead>
           <tr className="text-left text-[#7F8C8D]">
             <th className="p-1">{t('attachFile')}</th>
@@ -67,7 +67,7 @@ export function ReservationCardAttachPanel({
         </tbody>
       </table>
       {onRefresh ? (
-        <button type="button" className="text-[12px] text-[#2980B9] hover:underline" onClick={onRefresh}>
+        <button type="button" className="text-xs text-[#2980B9] hover:underline" onClick={onRefresh}>
           {t('attachRefresh')}
         </button>
       ) : null}

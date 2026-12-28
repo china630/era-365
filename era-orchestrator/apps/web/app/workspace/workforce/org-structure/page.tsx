@@ -675,7 +675,7 @@ export default function OrgStructurePage() {
           <label className="block text-xs font-medium text-[#34495E]">
             {t("csvEditor")}
             <textarea
-              className="mt-1 block min-h-[5rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[12px] text-[#34495E]"
+              className="mt-1 block min-h-[5rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-xs text-[#34495E]"
               value={importCsv}
               onChange={(e) => {
                 setImportCsv(e.target.value);

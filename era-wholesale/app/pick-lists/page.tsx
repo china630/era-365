@@ -153,9 +153,9 @@ export default function PickListsPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} space-y-6 p-6`}>
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         {creditLimit != null && (
-          <p className="text-[13px]">
+          <p className="text-[0.8125rem]">
             {t("limit")}: {creditLimit} AZN
             {creditAvailable != null ? ` · ${t("available")}: ${creditAvailable} AZN` : ""}
             {creditStopList ? ` · ${t("stopList")}` : ""}
@@ -164,8 +164,8 @@ export default function PickListsPage() {
         )}
 
         <div>
-          <h2 className="mb-2 text-[13px] font-semibold">{t("openPickLists")}</h2>
-          <ul className="space-y-3 text-[13px]">
+          <h2 className="mb-2 text-[0.8125rem] font-semibold">{t("openPickLists")}</h2>
+          <ul className="space-y-3 text-[0.8125rem]">
             {pickLists.map((pl) => (
               <li key={pl.id} className="rounded border p-3">
                 <div className="font-medium">

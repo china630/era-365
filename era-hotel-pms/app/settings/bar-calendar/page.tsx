@@ -181,7 +181,7 @@ export default function BarCalendarPage() {
   }
 
   if (!can(PERMISSIONS.RATES_ADMIN)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -192,7 +192,7 @@ export default function BarCalendarPage() {
         leading={
           <Link
             href="/settings/master-data"
-            className="text-[13px] text-[#2980B9] hover:underline"
+            className="text-[0.8125rem] text-[#2980B9] hover:underline"
           >
             {t('masterDataLink')}
           </Link>
@@ -200,7 +200,7 @@ export default function BarCalendarPage() {
       />
 
       {recommended ? (
-        <p className={`${CARD_CONTAINER_CLASS} mb-3 p-3 text-[13px] text-[#34495E]`}>
+        <p className={`${CARD_CONTAINER_CLASS} mb-3 p-3 text-[0.8125rem] text-[#34495E]`}>
           {t('recommendedMin', {
             bb: recommended.extraAdultBb.toFixed(2),
             fb: recommended.extraAdultFb.toFixed(2),
@@ -215,7 +215,7 @@ export default function BarCalendarPage() {
       ) : null}
 
       {plans.length === 0 ? (
-        <p className={`${CARD_CONTAINER_CLASS} p-4 text-[13px] text-[#7F8C8D]`}>
+        <p className={`${CARD_CONTAINER_CLASS} p-4 text-[0.8125rem] text-[#7F8C8D]`}>
           {t('noBarPlans')}
         </p>
       ) : (
@@ -291,11 +291,11 @@ export default function BarCalendarPage() {
         >
           {t('fillRange')}
         </button>
-        <p className="basis-full text-[12px] text-[#7F8C8D]">{t('fillHint')}</p>
+        <p className="basis-full text-xs text-[#7F8C8D]">{t('fillHint')}</p>
       </section>
 
       <div className="overflow-x-auto rounded-lg border border-[#D5DADF]">
-        <table className="min-w-full text-[12px]">
+        <table className="min-w-full text-xs">
           <thead>
             <tr className="bg-[#F8FAFC]">
               <th className="p-2 text-left">{t('roomType')}</th>

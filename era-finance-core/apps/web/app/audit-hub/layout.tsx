@@ -68,13 +68,13 @@ export default function AuditHubLayout({
       )}
 
       {probingGuest ? (
-        <div className="rounded-2xl border border-[#D5DADF] bg-[#EBEDF0]/60 px-4 py-3 text-[13px] text-[#34495E]">
+        <div className="rounded-2xl border border-[#D5DADF] bg-[#EBEDF0]/60 px-4 py-3 text-[0.8125rem] text-[#34495E]">
           {t("auditHub.guestSessionChecking")}
         </div>
       ) : null}
 
       {locked ? (
-        <div className="rounded-2xl border border-[#D5DADF] bg-[#FFFBF0] px-4 py-3 text-[13px] text-[#34495E]">
+        <div className="rounded-2xl border border-[#D5DADF] bg-[#FFFBF0] px-4 py-3 text-[0.8125rem] text-[#34495E]">
           {t("auditHub.paywall")}
         </div>
       ) : (
@@ -90,7 +90,7 @@ export default function AuditHubLayout({
                   key={tab.href}
                   href={tab.href}
                   className={[
-                    "rounded-lg border px-3 py-1.5 text-[13px] font-medium transition",
+                    "rounded-lg border px-3 py-1.5 text-[0.8125rem] font-medium transition",
                     active
                       ? "border-[#2980B9] bg-white text-[#34495E] shadow-sm"
                       : "border-transparent text-[#7F8C8D] hover:border-[#D5DADF]",

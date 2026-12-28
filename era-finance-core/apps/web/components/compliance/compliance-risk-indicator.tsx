@@ -66,7 +66,7 @@ export function ComplianceRiskIndicator() {
   return (
     <Link
       href="/compliance"
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5DADF] bg-white px-2 py-1.5 text-[12px] font-medium text-[#34495E] shadow-sm transition hover:border-[#2980B9]/40 hover:bg-[#2980B9]/5"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5DADF] bg-white px-2 py-1.5 text-xs font-medium text-[#34495E] shadow-sm transition hover:border-[#2980B9]/40 hover:bg-[#2980B9]/5"
       title={t("compliance.riskIndicatorAria", {
         posture: summary ? t(`compliance.posture.${summary.posture}`) : "—",
       })}

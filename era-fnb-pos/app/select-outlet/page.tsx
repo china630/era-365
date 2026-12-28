@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import {
   AuthPublicShell,
   PRIMARY_BUTTON_CLASS,
+  parseApiError,
   showApiError,
 } from "@era/satellite-kit/ui";
 import { useLocale } from "next-intl";
@@ -37,12 +38,20 @@ export default function SelectOutletPage() {
   const [outlets, setOutlets] = useState<OutletRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [staffName, setStaffName] = useState("");
 
   const load = useCallback(() => {
+    setLoadError("");
     return fetch("/api/outlets")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok) {
+          setLoadFailed(true);
+          setLoadError(parseApiError(d, t("loadFailed")));
+          setOutlets([]);
+          return [] as OutletRow[];
+        }
         const rows = Array.isArray(d?.outlets) ? (d.outlets as OutletRow[]) : [];
         setOutlets(rows);
         setLoadFailed(false);
@@ -50,9 +59,11 @@ export default function SelectOutletPage() {
       })
       .catch(() => {
         setLoadFailed(true);
+        setLoadError(t("loadFailed"));
+        setOutlets([]);
         return [] as OutletRow[];
       });
-  }, []);
+  }, [t]);
 
   async function pick(outlet: OutletRow) {
     setBusy(true);
@@ -106,7 +117,11 @@ export default function SelectOutletPage() {
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 p-6">
           <h1 className="mb-4 text-xl font-semibold text-[#2C3E50]">{t("title")}</h1>
-          {loadFailed ? <p className="text-sm text-[#E74C3C]">{t("loadFailed")}</p> : null}
+          {loadFailed ? (
+            <p role="alert" className="text-sm text-[#E74C3C]">
+              {loadError || t("loadFailed")}
+            </p>
+          ) : null}
           {outlets.length === 0 && !loadFailed ? (
             <p className="text-sm text-[#7F8C8D]">{t("empty")}</p>
           ) : null}
@@ -160,7 +175,9 @@ export default function SelectOutletPage() {
       </div>
       <p className="mb-4 text-center text-sm text-[#7F8C8D]">{t("hint")}</p>
       {loadFailed ? (
-        <p className="text-center text-sm text-[#E74C3C]">{t("loadFailed")}</p>
+        <p role="alert" className="text-center text-sm text-[#E74C3C]">
+          {loadError || t("loadFailed")}
+        </p>
       ) : null}
       {outlets.length === 0 && !loadFailed ? (
         <p className="text-center text-sm text-[#7F8C8D]">{t("empty")}</p>

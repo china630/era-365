@@ -27,7 +27,7 @@ export default function HomePage() {
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-lg border border-[#D5DADF] bg-[#F8FAFC] px-3 py-2 text-[13px] font-medium text-[#2980B9] hover:border-[#2980B9]/40"
+            className="rounded-lg border border-[#D5DADF] bg-[#F8FAFC] px-3 py-2 text-[0.8125rem] font-medium text-[#2980B9] hover:border-[#2980B9]/40"
           >
             {nav(item.key)}
           </Link>

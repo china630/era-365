@@ -173,7 +173,7 @@ Semantic widths live in `@era/satellite-kit/ui` — **`field-presets.ts`** (`FIE
 ## Typography
 
 - **System fonts:** SF Pro, Segoe UI, sans-serif stack.
-- **Base UI size:** **13px** on desktop (≥1024px) via shared root scale `html { font-size: 13px }` and `body { font-size: 1rem }` (`@era/satellite-kit/ui/era-desktop-root-scale.css`); mobile/tablet keeps **16px** root. Fields, buttons (see § Buttons), and dense tables use **13px-equivalent** tokens; prefer `rem`/Tailwind spacing over ad-hoc `zoom`. Public marketing may opt out on `<html>` — see `docs/UI_SHELL_CONTRACT.md`.
+- **Base UI size:** **12.8px on desktop** (80% of 16px) via shared root scale `html { font-size: 12.8px }` and `body { font-size: 1rem }` (`@era/satellite-kit/ui/era-desktop-root-scale.css`); mobile/tablet keeps **16px** root. Fields, buttons (see § Buttons), and dense tables use **rem** / Tailwind tokens, not `text-[Npx]` or CSS `zoom`. Public marketing may opt out on `<html>` — see `docs/UI_SHELL_CONTRACT.md`. ADR: `docs/adr/era-desktop-root-rem-scale.md`.
 - **Modal / page titles in chrome:** **`text-lg`** (18px) where specified in § Modal & Dialog Standards.
 
 ---

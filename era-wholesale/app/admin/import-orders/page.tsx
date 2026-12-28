@@ -132,10 +132,10 @@ export default function ImportOrdersAdminPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} mt-4 space-y-6 p-6`}>
-        {message ? <p className="text-[13px]">{message}</p> : null}
+        {message ? <p className="text-[0.8125rem]">{message}</p> : null}
         <div>
           <h2 className="mb-2 text-sm font-semibold">{t("list")}</h2>
-          <ul className="space-y-2 text-[13px]">
+          <ul className="space-y-2 text-[0.8125rem]">
             {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3">
                 <span>

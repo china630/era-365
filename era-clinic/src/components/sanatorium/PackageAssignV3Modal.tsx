@@ -1042,7 +1042,7 @@ export function PackageAssignV3Modal({
       <h4 className="m-0 mb-2 font-medium">{form.procedureName}</h4>
       <div className="mb-2 grid gap-2 sm:grid-cols-2">
         {!form.orderId ? (
-          <label className="text-[12px]">
+          <label className="text-xs">
             {t("packageAssignV3Day")}
             <select
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1059,7 +1059,7 @@ export function PackageAssignV3Modal({
             </select>
           </label>
         ) : (
-          <label className="text-[12px]">
+          <label className="text-xs">
             {t("packageAssignV3Day")}
             <select
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1078,7 +1078,7 @@ export function PackageAssignV3Modal({
             </select>
           </label>
         )}
-        <label className="text-[12px]">
+        <label className="text-xs">
           {t("packageAssignV3Time")}
           <select
             className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1093,7 +1093,7 @@ export function PackageAssignV3Modal({
             ))}
           </select>
         </label>
-        <label className="text-[12px]">
+        <label className="text-xs">
           {t("packageAssignV3Cabin")}
           <select
             className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1108,7 +1108,7 @@ export function PackageAssignV3Modal({
             ))}
           </select>
         </label>
-        <label className="text-[12px]">
+        <label className="text-xs">
           {t("packageAssignV3Staff")}
           <select
             className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1125,7 +1125,7 @@ export function PackageAssignV3Modal({
         </label>
       </div>
       {form.ymd && !form.orderId && needsPaid(form.procedureCode, form.ymd) ? (
-        <label className="mb-2 flex items-center gap-2 text-[13px] text-[#E74C3C]">
+        <label className="mb-2 flex items-center gap-2 text-[0.8125rem] text-[#E74C3C]">
           <input
             type="checkbox"
             checked={form.confirmedPaid}
@@ -1161,7 +1161,7 @@ export function PackageAssignV3Modal({
       />
       {form.orderId ? (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <label className="text-[12px]">
+          <label className="text-xs">
             {t("packageAssignReason")}
             <input
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1169,7 +1169,7 @@ export function PackageAssignV3Modal({
               onChange={(event) => setForm({ ...form, reason: event.target.value })}
             />
           </label>
-          <label className="text-[12px]">
+          <label className="text-xs">
             {t("packageAssignV3ScopeThis")}
             <select
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1186,7 +1186,7 @@ export function PackageAssignV3Modal({
         {form.orderId && seatInForm && !seatInForm.paid && !seatInForm.started ? (
           <button
             type="button"
-            className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`}
+            className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[0.8125rem]`}
             onClick={() => {
               const orderId = form.orderId;
               setForm(null);
@@ -1215,7 +1215,7 @@ export function PackageAssignV3Modal({
             onChange={(event) => setStornoReason(event.target.value)}
             placeholder={t("packageAssignReason")}
           />
-          <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`} onClick={() => void storno(seatInForm.orderId)}>
+          <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[0.8125rem]`} onClick={() => void storno(seatInForm.orderId)}>
             {t("packageAssignStorno")}
           </button>
         </div>
@@ -1264,7 +1264,7 @@ export function PackageAssignV3Modal({
               {!seatInForm.paid && !seatInForm.started ? (
                 <button
                   type="button"
-                  className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`}
+                  className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[0.8125rem]`}
                   onClick={() => {
                     const orderId = form.orderId;
                     setForm(null);
@@ -1288,20 +1288,20 @@ export function PackageAssignV3Modal({
           )
         }
       >
-        <p className="m-0 text-[12px] text-[#1E293B]">
+        <p className="m-0 text-xs text-[#1E293B]">
           {seatStatusLabel(seatFact({ ymd: seatInForm.ymd, todayYmd: plan?.todayYmd ?? "", started: seatInForm.started }))}
           {" · "}
           {seatInForm.inPackage
             ? t("fromPackage")
             : `${t("extraLine")}${rowOf(seatInForm.procedureCode)?.price != null ? ` · ${Number(rowOf(seatInForm.procedureCode)?.price).toFixed(2)} AZN` : ""}`}
         </p>
-        <p className="m-0 mt-1 text-[12px] text-[#1E293B]">
+        <p className="m-0 mt-1 text-xs text-[#1E293B]">
           {seatInForm.ymd} · {seatInForm.time || "—"} · {seatInForm.cabin || "—"} · {seatInForm.staff || "—"}
         </p>
         {(seatInForm.siteIds ?? []).length > 0 ? (
-          <p className="m-0 mt-1 text-[12px]">{(seatInForm.siteIds ?? []).map(siteLabel).join(", ")}</p>
+          <p className="m-0 mt-1 text-xs">{(seatInForm.siteIds ?? []).map(siteLabel).join(", ")}</p>
         ) : null}
-        {seatInForm.note ? <p className="m-0 mt-1 text-[12px]">{seatInForm.note}</p> : null}
+        {seatInForm.note ? <p className="m-0 mt-1 text-xs">{seatInForm.note}</p> : null}
         {seatReadOnly ? null : (
           <>
             <div className="mt-2">
@@ -1332,7 +1332,7 @@ export function PackageAssignV3Modal({
               />
             </div>
             <div className="mt-2 grid gap-2">
-              <label className="text-[12px]">
+              <label className="text-xs">
                 {t("packageAssignV3ScopeThis")}
                 <select
                   className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1343,7 +1343,7 @@ export function PackageAssignV3Modal({
                   <option value="fromDay">{t("packageAssignV3ScopeFromDay")}</option>
                 </select>
               </label>
-              <label className="text-[12px]">
+              <label className="text-xs">
                 {t("packageAssignReason")}
                 <input
                   className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1359,7 +1359,7 @@ export function PackageAssignV3Modal({
                 </button>
                 {moveOpen ? (
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    <label className="text-[12px]">
+                    <label className="text-xs">
                       {t("packageAssignV3Day")}
                       <select
                         className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1377,7 +1377,7 @@ export function PackageAssignV3Modal({
                         ))}
                       </select>
                     </label>
-                    <label className="text-[12px]">
+                    <label className="text-xs">
                       {t("packageAssignV3Time")}
                       <select
                         className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1392,7 +1392,7 @@ export function PackageAssignV3Modal({
                         ))}
                       </select>
                     </label>
-                    <label className="text-[12px]">
+                    <label className="text-xs">
                       {t("packageAssignV3Cabin")}
                       <select
                         className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1407,7 +1407,7 @@ export function PackageAssignV3Modal({
                         ))}
                       </select>
                     </label>
-                    <label className="text-[12px]">
+                    <label className="text-xs">
                       {t("packageAssignV3Staff")}
                       <select
                         className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1436,7 +1436,7 @@ export function PackageAssignV3Modal({
               onChange={(event) => setStornoReason(event.target.value)}
               placeholder={t("packageAssignReason")}
             />
-            <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`} onClick={() => void storno(seatInForm.orderId)}>
+            <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[0.8125rem]`} onClick={() => void storno(seatInForm.orderId)}>
               {t("packageAssignStorno")}
             </button>
           </div>
@@ -1469,10 +1469,10 @@ export function PackageAssignV3Modal({
         seatingContinued={seatingContinued}
         t={(key, values) => t(key, values)}
       />
-      {error ? <p role="alert" className={`mb-2 text-[13px] ${TEXT_DANGER_CLASS}`}>{error}</p> : null}
-      {!plan ? <p className={`mb-2 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignV3Loading")}</p> : null}
+      {error ? <p role="alert" className={`mb-2 text-[0.8125rem] ${TEXT_DANGER_CLASS}`}>{error}</p> : null}
+      {!plan ? <p className={`mb-2 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("packageAssignV3Loading")}</p> : null}
       {(plan?.asks ?? []).map((ask) => (
-        <div key={`${ask.kind}-${ask.procedureCode}-${ask.ymd ?? ""}`} className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-[13px]">
+        <div key={`${ask.kind}-${ask.procedureCode}-${ask.ymd ?? ""}`} className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-[0.8125rem]">
           <p className="m-0 font-medium">{displayName(ask.procedureCode)}</p>
           {ask.kind === "checkoutMorning" ? <p className="m-0">{t("packageAssignCheckoutAskBody")}</p> : null}
           {ask.kind === "addAsPaid" ? <p className="m-0">{t("packageAssignAddAsPaidAsk")}</p> : null}
@@ -1515,7 +1515,7 @@ export function PackageAssignV3Modal({
         <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("packageBalanceTitle")}</h4>
-            {packagePin ? <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignPinnedVersion", { pin: packagePin })}</p> : null}
+            {packagePin ? <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t("packageAssignPinnedVersion", { pin: packagePin })}</p> : null}
             <ul className="space-y-1">
               {menuBalances.map((balance) => {
                 const childTransfers = balances.filter((row) => {
@@ -1531,11 +1531,11 @@ export function PackageAssignV3Modal({
                 const poolHint = balance.isPool || balance.needsSkuPicker || balance.isQuotaAlias;
                 const members = poolMembers(balance.procedureCode);
                 return (
-                  <li key={balance.procedureCode} className="border-b border-slate-100 px-1 py-1.5 text-[13px]">
+                  <li key={balance.procedureCode} className="border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div className="truncate font-medium leading-tight">{balance.procedureName}</div>
-                        <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                        <p className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}>
                           {t("remaining")}: {rem} / {balance.quotaTotal}
                           {envelope.childTotal > 0 ? ` · ${t("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}` : ""}
                           {poolHint ? ` · ${t("packageAssignPoolHint")}` : ""}
@@ -1545,7 +1545,7 @@ export function PackageAssignV3Modal({
                         {balance.allowReplace ? (
                           <button
                             type="button"
-                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                             disabled={busy || rem < 1}
                             onClick={() =>
                               setReplaceDraft({
@@ -1562,7 +1562,7 @@ export function PackageAssignV3Modal({
                         {balance.fulfillment === "LAB_ORDER" ? null : (
                           <button
                             type="button"
-                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                             disabled={busy || rem < 1}
                             onClick={() => onBalanceAll(balance)}
                           >
@@ -1571,7 +1571,7 @@ export function PackageAssignV3Modal({
                         )}
                         <button
                           type="button"
-                          className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                          className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                           disabled={busy || rem < 1}
                           aria-label={tc("add")}
                           onClick={() => onBalancePlus(balance)}
@@ -1586,7 +1586,7 @@ export function PackageAssignV3Modal({
                           <li key={member.code}>
                             <button
                               type="button"
-                              className="text-left text-[12px] text-[#1F4E79]"
+                              className="text-left text-xs text-[#1F4E79]"
                               disabled={busy}
                               onClick={() => {
                                 const qty = skuPick.mode === "all" ? rem : 1;
@@ -1606,7 +1606,7 @@ export function PackageAssignV3Modal({
                     ) : null}
                     {replaceDraft?.from === balance.procedureCode ? (
                       <div className="mt-2 grid gap-1">
-                        <label className="text-[12px]">
+                        <label className="text-xs">
                           {t("replaceBathsTo")}
                           <select
                             className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1623,7 +1623,7 @@ export function PackageAssignV3Modal({
                               ))}
                           </select>
                         </label>
-                        <label className="text-[12px]">
+                        <label className="text-xs">
                           {t("replaceBathsQty")}
                           <input
                             type="number"
@@ -1639,7 +1639,7 @@ export function PackageAssignV3Modal({
                             }
                           />
                         </label>
-                        <label className="text-[12px]">
+                        <label className="text-xs">
                           {t("packageAssignReason")}
                           <input
                             className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
@@ -1662,17 +1662,17 @@ export function PackageAssignV3Modal({
                         {childTransfers.map((xfer) => {
                           const xRem = liveRemaining(xfer);
                           return (
-                          <li key={xfer.procedureCode} className="flex items-center justify-between gap-2 py-1 text-[12px]">
+                          <li key={xfer.procedureCode} className="flex items-center justify-between gap-2 py-1 text-xs">
                             <div className="min-w-0">
                               <div className="truncate font-medium leading-tight">{xfer.procedureName || bathTransferSku(xfer.procedureCode)}</div>
-                              <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                              <p className={`text-[0.6875rem] leading-tight ${TEXT_MUTED_CLASS}`}>
                                 {t("remaining")}: {xRem} / {xfer.quotaTotal}
                               </p>
                             </div>
                             <div className="flex shrink-0 gap-1">
                               <button
                                 type="button"
-                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                 disabled={busy || xRem < 1}
                                 title={t("replaceReturnUnused")}
                                 onClick={() => void returnTransfer(xfer.procedureCode)}
@@ -1681,7 +1681,7 @@ export function PackageAssignV3Modal({
                               </button>
                               <button
                                 type="button"
-                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                 disabled={busy || xRem < 1}
                                 onClick={() => onBalanceAll(xfer)}
                               >
@@ -1689,7 +1689,7 @@ export function PackageAssignV3Modal({
                               </button>
                               <button
                                 type="button"
-                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[0.6875rem]`}
                                 disabled={busy || xRem < 1}
                                 aria-label={tc("add")}
                                 onClick={() => onBalancePlus(xfer)}
@@ -1744,7 +1744,7 @@ export function PackageAssignV3Modal({
                     <div key={group.department} className="mb-2">
                       <button
                         type="button"
-                        className="flex w-full items-center justify-between gap-2 py-1 text-left text-[12px] font-semibold text-[#1F4E79]"
+                        className="flex w-full items-center justify-between gap-2 py-1 text-left text-xs font-semibold text-[#1F4E79]"
                         onClick={() =>
                           setOpenDepts((prev) => {
                             const next = new Set(prev);
@@ -1760,11 +1760,11 @@ export function PackageAssignV3Modal({
                       {deptOpen ? (
                         <ul className="space-y-1">
                           {group.rows.map((item) => (
-                            <li key={item.code} className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]">
+                            <li key={item.code} className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[0.8125rem]">
                               <span className="min-w-0 truncate font-medium">{item.name}</span>
                               <button
                                 type="button"
-                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-xs`}
                                 disabled={busy}
                                 aria-label={tc("add")}
                                 onClick={() => openForm("cell", item.code)}
@@ -1808,7 +1808,7 @@ export function PackageAssignV3Modal({
                     (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
                   );
                 return (
-                  <li key={code} className={`${CARD_CONTAINER_CLASS} px-2 pb-1 text-[13px] ${border}`}>
+                  <li key={code} className={`${CARD_CONTAINER_CLASS} px-2 pb-1 text-[0.8125rem] ${border}`}>
                     <div className="flex h-12 items-center gap-2">
                       <button type="button" className="min-w-0 flex-1 truncate text-left font-medium" onClick={openCard}>
                         {displayName(code)}
@@ -1844,13 +1844,13 @@ export function PackageAssignV3Modal({
                       </div>
                     </div>
                     {state !== "paid" ? (
-                      <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#1F4E79]">
+                      <div className="flex h-5 items-center justify-between gap-2 text-[0.6875rem] leading-none text-[#1F4E79]">
                         <span className="min-w-0 truncate">{t("fromPackage")}</span>
                         <span className="rounded-full bg-[#1F4E79] px-1.5 py-0.5 text-white tabular-nums">{packageSeats}</span>
                       </div>
                     ) : null}
                     {state !== "package" ? (
-                      <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#C0392B]">
+                      <div className="flex h-5 items-center justify-between gap-2 text-[0.6875rem] leading-none text-[#C0392B]">
                         <span className="min-w-0 truncate">
                           {t("extraLine")}
                           {priceLine ? ` · ${priceLine}` : ""}
@@ -1918,7 +1918,7 @@ export function PackageAssignV3Modal({
             ))}
             {form && form.mode === "procedure" ? formPanel : null}
           </div>
-            <p className="shrink-0 border-t border-[#D5DADF] bg-white pt-2 text-right text-[13px] font-semibold tabular-nums">
+            <p className="shrink-0 border-t border-[#D5DADF] bg-white pt-2 text-right text-[0.8125rem] font-semibold tabular-nums">
               {t("amountDue")}: {unpaidDue.toFixed(2)} AZN
             </p>
           </div>
@@ -1926,12 +1926,12 @@ export function PackageAssignV3Modal({
         <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
           <div className="min-h-0 flex-1 overflow-auto">
             <div style={{ width: `calc(9rem + ${columnDays.length} * ${STAY_DAY_CELL_PX}px)` }}>
-            <table className="w-full table-fixed border-separate border-spacing-0 text-[12px]">
+            <table className="w-full table-fixed border-separate border-spacing-0 text-xs">
               <thead>
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
                   {monthSpans.map((group) => (
-                    <th key={group.ymd.slice(0, 7)} colSpan={group.span} className="px-0.5 py-0.5 text-center text-[12px] font-semibold text-[#2C3E50]">
+                    <th key={group.ymd.slice(0, 7)} colSpan={group.span} className="px-0.5 py-0.5 text-center text-xs font-semibold text-[#2C3E50]">
                       {stayMonthTitle(group.ymd, locale)}
                     </th>
                   ))}
@@ -1939,7 +1939,7 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={ymd} className={`h-[26px] w-[26px] px-0 text-center text-[13px] font-semibold leading-none tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
+                    <th key={ymd} className={`h-[26px] w-[26px] px-0 text-center text-[0.8125rem] font-semibold leading-none tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
                       {ymd.slice(8)}
                     </th>
                   ))}
@@ -1947,7 +1947,7 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-0 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={`wd-${ymd}`} className={`h-[26px] w-[26px] px-0 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
+                    <th key={`wd-${ymd}`} className={`h-[26px] w-[26px] px-0 text-center text-[0.625rem] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
                       {stayWeekdayShort(ymd, locale)}
                     </th>
                   ))}
@@ -2008,7 +2008,7 @@ export function PackageAssignV3Modal({
                       return (
                         <td
                           key={ymd}
-                          className={`h-[26px] w-[26px] px-0 text-center text-[10px] leading-none tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
+                          className={`h-[26px] w-[26px] px-0 text-center text-[0.625rem] leading-none tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
                           style={cell && cell.count > 0 ? { backgroundColor: procedureLoadLevelColor(cell.level) } : undefined}
                           title={cell && cell.capacity != null ? `${cell.count}/${cell.capacity}` : undefined}
                         >
@@ -2024,8 +2024,8 @@ export function PackageAssignV3Modal({
             {loadMatrix && loadRows.length === 0 ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadAllAssigned")}</p> : null}
             {!loadMatrix ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadEmpty")}</p> : null}
           </div>
-          <div className="mt-2 flex shrink-0 flex-col gap-1.5 text-[12px] text-[#1E293B]">
-            <div className={`flex items-center gap-2 text-[11px] tabular-nums ${TEXT_MUTED_CLASS}`}>
+          <div className="mt-2 flex shrink-0 flex-col gap-1.5 text-xs text-[#1E293B]">
+            <div className={`flex items-center gap-2 text-[0.6875rem] tabular-nums ${TEXT_MUTED_CLASS}`}>
               <span>{t("procedureLoadLow")}</span>
               <div className="flex h-2 flex-1 overflow-hidden rounded">
                 {Array.from({ length: 10 }, (_, index) => (
@@ -2064,7 +2064,7 @@ export function PackageAssignV3Modal({
       />
       {hoverSeat && hoverBox ? (
         <div
-          className="pointer-events-none fixed z-40 max-w-56 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] leading-snug text-[#1E293B] shadow"
+          className="pointer-events-none fixed z-40 max-w-56 rounded border border-slate-200 bg-white px-2 py-1 text-[0.6875rem] leading-snug text-[#1E293B] shadow"
           style={{ top: hoverBox.top, left: hoverBox.left }}
         >
           <p className="m-0 font-medium">{displayName(hoverSeat.procedureCode, hoverSeat.procedureName)}</p>

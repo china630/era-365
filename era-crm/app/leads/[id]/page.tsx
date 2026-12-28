@@ -370,8 +370,8 @@ export default function LeadDetailPage() {
     await load();
   }
 
-  if (loading) return <p className="p-6 text-[13px]">{tc("loading")}</p>;
-  if (!lead) return <p className="p-6 text-[13px]">{tc("notFound")}</p>;
+  if (loading) return <p className="p-6 text-[0.8125rem]">{tc("loading")}</p>;
+  if (!lead) return <p className="p-6 text-[0.8125rem]">{tc("notFound")}</p>;
 
   return (
     <>
@@ -386,10 +386,10 @@ export default function LeadDetailPage() {
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-6`}>
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("partyBlock")}
           </h2>
-          <dl className="mt-2 grid gap-1 text-[13px] sm:grid-cols-2">
+          <dl className="mt-2 grid gap-1 text-[0.8125rem] sm:grid-cols-2">
             <div>
               <dt className="text-[#7F8C8D]">{tLeads("partyKind")}</dt>
               <dd>{lead.partyKind}</dd>
@@ -431,14 +431,14 @@ export default function LeadDetailPage() {
             {lead.globalPersonId && (
               <div>
                 <dt className="text-[#7F8C8D]">MDM</dt>
-                <dd className="font-mono text-[11px]">{lead.globalPersonId}</dd>
+                <dd className="font-mono text-[0.6875rem]">{lead.globalPersonId}</dd>
               </div>
             )}
           </dl>
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("actions")}
           </h2>
           <div className="mt-2 flex flex-wrap items-end gap-2">
@@ -473,7 +473,7 @@ export default function LeadDetailPage() {
             )}
           </div>
           <div className="mt-6 space-y-2">
-            <h3 className="text-[12px] font-semibold uppercase text-[#7F8C8D]">
+            <h3 className="text-xs font-semibold uppercase text-[#7F8C8D]">
               {t("paymentTitle")}
             </h3>
             <p className="text-xs text-[#7F8C8D]">{t("paymentHint")}</p>
@@ -492,7 +492,7 @@ export default function LeadDetailPage() {
                 /* ignore */
               }
               return (
-                <dl className="text-[13px]">
+                <dl className="text-[0.8125rem]">
                   <div>
                     <dt className="text-[#7F8C8D]">{t("paymentStatus")}</dt>
                     <dd>{status || t("paymentNone")}</dd>
@@ -542,7 +542,7 @@ export default function LeadDetailPage() {
           </div>
 
           <div className="mt-6 space-y-3">
-            <h3 className="text-[12px] font-semibold uppercase text-[#7F8C8D]">
+            <h3 className="text-xs font-semibold uppercase text-[#7F8C8D]">
               {t("customTitle")}
             </h3>
             {fieldDefs.length === 0 ? (
@@ -620,7 +620,7 @@ export default function LeadDetailPage() {
               </button>
             ) : null}
             <div className="space-y-2 pt-2">
-              <h3 className="text-[12px] font-semibold uppercase text-[#7F8C8D]">
+              <h3 className="text-xs font-semibold uppercase text-[#7F8C8D]">
                 {t("tagsTitle")}
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -628,7 +628,7 @@ export default function LeadDetailPage() {
                   <button
                     key={tag.id}
                     type="button"
-                    className="rounded border border-[#D5DADF] px-2 py-0.5 text-[12px]"
+                    className="rounded border border-[#D5DADF] px-2 py-0.5 text-xs"
                     onClick={() => void removeTag(tag.id)}
                     title={t("tagRemove")}
                   >
@@ -659,7 +659,7 @@ export default function LeadDetailPage() {
           </div>
 
           <div className="mt-4 space-y-2">
-            <h3 className="text-[12px] font-semibold uppercase text-[#7F8C8D]">
+            <h3 className="text-xs font-semibold uppercase text-[#7F8C8D]">
               {t("mergeTitle")}
             </h3>
             <p className="text-xs text-[#7F8C8D]">{t("mergeHint")}</p>
@@ -685,10 +685,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("emailThreads")}
           </h2>
-          <ul className="mt-2 space-y-1 text-[12px]">
+          <ul className="mt-2 space-y-1 text-xs">
             {mailThreads.length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noEmailThreads")}</li>
             ) : (
@@ -710,7 +710,7 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("calls")}
           </h2>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -730,7 +730,7 @@ export default function LeadDetailPage() {
               {t("clickToCall")}
             </button>
           </div>
-          <ul className="mt-2 space-y-1 text-[12px]">
+          <ul className="mt-2 space-y-1 text-xs">
             {calls.length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noCalls")}</li>
             ) : (
@@ -748,10 +748,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("timeline")}
           </h2>
-          <ul className="mt-2 space-y-1 text-[12px]">
+          <ul className="mt-2 space-y-1 text-xs">
             {activities.length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noActivities")}</li>
             ) : (
@@ -768,10 +768,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("stageHistory")}
           </h2>
-          <ul className="mt-2 space-y-1 text-[12px]">
+          <ul className="mt-2 space-y-1 text-xs">
             {lead.stageHistory.map((h) => (
               <li key={`${h.changedAt}-${h.toStage}`}>
                 {h.fromStage ?? "—"} → {h.toStage}{" "}
@@ -784,10 +784,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("visits")}
           </h2>
-          <ul className="mt-2 space-y-1 text-[12px]">
+          <ul className="mt-2 space-y-1 text-xs">
             {lead.visits.length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noVisits")}</li>
             ) : (
@@ -801,10 +801,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("selections")}
           </h2>
-          <ul className="mt-2 space-y-3 text-[12px]">
+          <ul className="mt-2 space-y-3 text-xs">
             {(lead.selectionPackages ?? []).length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noSelections")}</li>
             ) : (
@@ -869,10 +869,10 @@ export default function LeadDetailPage() {
         </section>
 
         <section>
-          <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
+          <h2 className="text-[0.8125rem] font-semibold uppercase text-[#7F8C8D]">
             {t("warranty")}
           </h2>
-          <ul className="mt-2 space-y-3 text-[12px]">
+          <ul className="mt-2 space-y-3 text-xs">
             {(lead.warrantyCases ?? []).length === 0 ? (
               <li className="text-[#7F8C8D]">{t("noWarranty")}</li>
             ) : (
@@ -1095,7 +1095,7 @@ export default function LeadDetailPage() {
           />
         }
       >
-        <p className="text-[13px] text-[#34495E]">{t("mergeConfirm")}</p>
+        <p className="text-[0.8125rem] text-[#34495E]">{t("mergeConfirm")}</p>
       </ModalShell>
     </>
   );

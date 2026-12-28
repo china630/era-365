@@ -319,7 +319,7 @@ export function ReservationCardPricingTab({
             </div>
           ) : null}
           <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full table-fixed font-mono text-[12px]" data-testid="rate-grid-table">
+          <table className="w-full table-fixed font-mono text-xs" data-testid="rate-grid-table">
             <colgroup>
               <col className="w-[6%]" />
               <col className="w-[20%]" />
@@ -356,7 +356,7 @@ export function ReservationCardPricingTab({
                       {onPostNight && kind !== 'posted' && !isCreate && (!businessDate || row.stayDate.slice(0, 10) <= businessDate) ? (
                         <button
                           type="button"
-                          className="ml-2 text-[11px] text-[#2980B9] hover:underline disabled:opacity-40"
+                          className="ml-2 text-[0.6875rem] text-[#2980B9] hover:underline disabled:opacity-40"
                           disabled={busy || isLocked}
                           onClick={() => onPostNight(row.stayDate.slice(0, 10))}
                         >
@@ -368,7 +368,7 @@ export function ReservationCardPricingTab({
                     <td className="px-2 py-1 text-right">
                       <input
                         type="number"
-                        className={`h-7 w-24 ${MODAL_INPUT_CLASS} !py-0 text-[12px] text-right disabled:bg-transparent disabled:text-[#95A5A6]`}
+                        className={`h-7 w-24 ${MODAL_INPUT_CLASS} !py-0 text-xs text-right disabled:bg-transparent disabled:text-[#95A5A6]`}
                         step="0.01"
                         value={row.amount}
                         disabled={locked}
@@ -428,10 +428,10 @@ export function ReservationCardPricingTab({
               <tr>
                 <td />
                 <td />
-                <td className="px-2 py-1.5 text-right text-[14px] font-medium text-[#95A5A6]">
+                <td className="px-2 py-1.5 text-right text-sm font-medium text-[#95A5A6]">
                   {money(tariffTotal)}
                 </td>
-                <td className="whitespace-nowrap px-2 py-1.5 text-right text-[18px] font-semibold text-[#34495E]">
+                <td className="whitespace-nowrap px-2 py-1.5 text-right text-lg font-semibold text-[#34495E]">
                   {t('stayGrandTotal')}: {money(stayTotal)} AZN
                 </td>
                 <td />
@@ -441,12 +441,12 @@ export function ReservationCardPricingTab({
           </table>
         </div>
       ) : isCreate && quoteText ? (
-        <div className={`${SUBSECTION_SURFACE_CLASS} text-[13px]`} data-testid="pricing-quote-preview">
+        <div className={`${SUBSECTION_SURFACE_CLASS} text-[0.8125rem]`} data-testid="pricing-quote-preview">
           <p className="m-0 font-medium text-[#34495E]">{t('quotePreview')}</p>
           <p className={`m-0 mt-1 ${TEXT_MUTED_CLASS}`}>{quoteText}</p>
         </div>
       ) : (
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tb('quotePending')}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tb('quotePending')}</p>
       )}
     </div>
   );

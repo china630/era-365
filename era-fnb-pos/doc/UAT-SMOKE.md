@@ -145,7 +145,7 @@ Evidence: not signed — FNB-HALL-01 stays API/SCREEN, not SHIPPED. Open: ikram 
 1. `/admin/settings` → **Cafés / outlets** table
 2. Manager with `api:outlets.manage`: **New outlet** → code + name + **shape** (seeds caps) + optional copy menu/halls/tables (duplicate code → 409; code `RESTAURANT` → 400)
 3. Edit outlet → rename code/name, caps (till/tables/buffet), contacts; DELETE blocked while OPEN shift
-4. Password login → `/select-outlet` tiles → cookie `era_fb_outlet_id`; buffet-only → home `/admin/buffet` (not floor). PIN: credentials → till outlets → names → PIN
+4. Password login (SHARED: body `orgNo` or bound host) → `/select-outlet` tiles → cookie `era_fb_outlet_id`; buffet-only → home `/admin/buffet` (not floor). **SHARED:** session JWT must carry `organizationId` — `/api/outlets` empty/fail without it; failed load shows a user-visible error (not a blank page). **CP→F&B (3А):** commercial outlets created/updated/suspended on orchestrator Structure materialize to F&B ops rows; CP outlet **delete** deactivates the ops row (`active: false`) so the point drops off `/select-outlet` without wiping menu/history. PIN: credentials → till outlets → names → PIN
 5. Floor dropdown lists till outlets only; Buffet admin prefers `capBuffetPlanner`; `/admin/tables` shows copied halls/tables when copy was used
 6. Pay a ticket → response `printChrome` shows org/outlet header lines on the till after pay
 

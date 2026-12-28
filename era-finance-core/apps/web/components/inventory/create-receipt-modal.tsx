@@ -354,7 +354,7 @@ export function CreateReceiptModal({
         </div>
       }
     >
-      <form id={FORM_ID} className="space-y-4 text-[13px]" onSubmit={(e) => void onSubmit(e)}>
+      <form id={FORM_ID} className="space-y-4 text-[0.8125rem]" onSubmit={(e) => void onSubmit(e)}>
         <div className="rounded-lg border border-[#D5DADF] bg-[#F8F9FA] p-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -410,19 +410,19 @@ export function CreateReceiptModal({
               ))}
             </select>
             {basisOptions.length === 0 ? (
-              <p className="mt-1 text-[12px] text-[#7F8C8D] m-0">{t("inventory.receiptBasisEmptyHint")}</p>
+              <p className="mt-1 text-xs text-[#7F8C8D] m-0">{t("inventory.receiptBasisEmptyHint")}</p>
             ) : null}
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-semibold text-[#34495E] m-0">
+          <p className="mb-2 text-[0.8125rem] font-semibold text-[#34495E] m-0">
             {t("inventory.receiptLinesTitle")}
           </p>
           <div className="relative rounded-lg border border-[#D5DADF] bg-white shadow-sm">
             {basisLinesLoading ? (
               <div
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg bg-white/75 text-[13px] text-[#34495E]"
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg bg-white/75 text-[0.8125rem] text-[#34495E]"
                 aria-busy="true"
               >
                 <Loader2 className="h-8 w-8 shrink-0 animate-spin text-[#2980B9]" aria-hidden />
@@ -430,7 +430,7 @@ export function CreateReceiptModal({
               </div>
             ) : null}
             <div className="overflow-x-auto max-h-[min(55vh,22rem)] overflow-y-auto">
-              <table className="w-full min-w-[640px] table-fixed border-collapse text-[13px]">
+              <table className="w-full min-w-[640px] table-fixed border-collapse text-[0.8125rem]">
                 <colgroup>
                   <col />
                   <col className="w-[7rem]" />

@@ -116,7 +116,7 @@ export default function RoomInfoModal({
       subtitle={`${room.roomType.name} · ${tRoom(room.status)}`}
     >
       {activeReservation ? (
-        <div className="space-y-2 text-[13px] text-[#34495E]">
+        <div className="space-y-2 text-[0.8125rem] text-[#34495E]">
           <p>
             {t('guest')}: {activeReservation.guest.fullName}
           </p>
@@ -183,7 +183,7 @@ export default function RoomInfoModal({
           </div>
         </div>
       ) : (
-        <p className="text-[13px] text-[#7F8C8D]">{t('noReservation')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{t('noReservation')}</p>
       )}
 
       <div className="mt-6 border-t border-[#D5DADF] pt-4">
@@ -192,7 +192,7 @@ export default function RoomInfoModal({
           <HkStatusMark status={room.hkCondition ?? room.status} />
         </div>
         {occupied ? (
-          <p className="mb-2 text-[12px] text-[#7F8C8D]">{t('occupiedHkLocked')}</p>
+          <p className="mb-2 text-xs text-[#7F8C8D]">{t('occupiedHkLocked')}</p>
         ) : null}
         <div className="flex flex-wrap gap-2">
           {hkCodes.map((code) => (
@@ -202,7 +202,7 @@ export default function RoomInfoModal({
               disabled={busy || occupied}
               title={occupied ? t('occupiedHkLocked') : undefined}
               onClick={() => onSetHk(code)}
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none disabled:opacity-40 ${hkMarkClass(code)}`}
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold leading-none disabled:opacity-40 ${hkMarkClass(code)}`}
             >
               {tHk(code)}
             </button>

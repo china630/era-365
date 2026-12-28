@@ -1,4 +1,11 @@
-import { Body, Controller, Headers, Post, UnauthorizedException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Headers,
+  Post,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { StructureService } from "./structure.service";
 
@@ -22,6 +29,20 @@ export class StructureInternalController {
     if (!expected || !got || got !== expected) {
       throw new UnauthorizedException("Service token required");
     }
+  }
+
+  @Post("outlets/sync-fnb")
+  async syncFnbOutlets(
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-service-token") xServiceToken: string | undefined,
+    @Body() body: { organizationId?: string },
+  ) {
+    this.assertServiceToken(authorization || xServiceToken);
+    const organizationId = body.organizationId?.trim() ?? "";
+    if (!organizationId) {
+      throw new BadRequestException("organizationId required");
+    }
+    return this.structure.backfillFnbCommercialOutlets(organizationId);
   }
 
   @Post("outlets/upsert")

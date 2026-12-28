@@ -29,7 +29,7 @@ export function PricingPremiumPanel({
         >
           {title}
         </h2>
-        <p className="mt-1.5 m-0 max-w-2xl text-[13px] leading-relaxed text-slate-600">
+        <p className="mt-1.5 m-0 max-w-2xl text-[0.8125rem] leading-relaxed text-slate-600">
           {hint}
         </p>
 
@@ -51,22 +51,22 @@ export function PricingPremiumPanel({
                       checked={checked}
                       onChange={() => onTogglePremium(mod.slug)}
                     />
-                    <h3 className="m-0 text-[16px] font-bold leading-snug">{mod.name}</h3>
+                    <h3 className="m-0 text-base font-bold leading-snug">{mod.name}</h3>
                   </label>
-                  <p className="m-0 shrink-0 text-[14px] font-bold tabular-nums text-slate-200">
+                  <p className="m-0 shrink-0 text-sm font-bold tabular-nums text-slate-200">
                     {mod.priceLabel}
                   </p>
                 </div>
 
                 {mod.description ? (
-                  <p className="mt-3 m-0 text-[13px] leading-snug text-slate-400">
+                  <p className="mt-3 m-0 text-[0.8125rem] leading-snug text-slate-400">
                     {mod.description}
                   </p>
                 ) : null}
 
                 <ul className="mt-4 flex-1 list-none space-y-2.5 p-0">
                   {mod.bullets.map((item) => (
-                    <li key={item} className="flex gap-2 text-[13px] leading-snug text-slate-300">
+                    <li key={item} className="flex gap-2 text-[0.8125rem] leading-snug text-slate-300">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2980B9]" aria-hidden />
                       <span>{item}</span>
                     </li>
@@ -83,7 +83,7 @@ export function PricingPremiumPanel({
                     {premiumUpgradeCta}
                   </Link>
                   <div className="absolute inset-0 flex items-center justify-center rounded-xl border border-white/10 bg-white/10 px-3 backdrop-blur-md">
-                    <p className="m-0 text-center text-[11px] font-semibold leading-snug text-slate-100">
+                    <p className="m-0 text-center text-[0.6875rem] font-semibold leading-snug text-slate-100">
                       {premiumLockedTitle}
                     </p>
                   </div>

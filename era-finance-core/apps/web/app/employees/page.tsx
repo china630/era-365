@@ -255,7 +255,7 @@ export default function EmployeesPage() {
               href={cpTerminateUrl(r.cpEmploymentId)}
               target="_blank"
               rel="noreferrer"
-              className={`${SECONDARY_BUTTON_CLASS} whitespace-nowrap px-2 py-1 text-[11px]`}
+              className={`${SECONDARY_BUTTON_CLASS} whitespace-nowrap px-2 py-1 text-[0.6875rem]`}
               title={t(
                 "employees.terminateInCpTitle",
                 "Finance delete archives the mirror only. Terminate employment in Control Plane for ƏMAS / labor compliance.",
@@ -491,19 +491,19 @@ export default function EmployeesPage() {
             {visibleRows.map((r) => (
               <div
                 key={r.id}
-                className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm text-[13px] space-y-1"
+                className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm text-[0.8125rem] space-y-1"
               >
                 <div className="font-semibold text-[#34495E]">
                   {formatAzEmployeeListName(r)}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {isPendingFin(r) ? (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-amber-900">
                       PENDING_FIN
                     </span>
                   ) : null}
                   {isSalaryZero(r) ? (
-                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-semibold text-rose-900">
+                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-rose-900">
                       {t("employees.salaryZeroBadge")}
                     </span>
                   ) : null}
@@ -516,7 +516,7 @@ export default function EmployeesPage() {
                   />
                   {t("bulk.employees.select")}
                 </label>
-                <div className="text-[13px] text-[#34495E]">
+                <div className="text-[0.8125rem] text-[#34495E]">
                   {t("employees.thFin")}:{" "}
                   <span className="font-mono tabular-nums">{r.finCode}</span> ·{" "}
                   {r.kind === "CONTRACTOR"
@@ -524,7 +524,7 @@ export default function EmployeesPage() {
                     : t("employees.kindEmployee")}
                 </div>
                 {r.voen && (
-                  <div className="text-[13px] text-right font-mono tabular-nums">
+                  <div className="text-[0.8125rem] text-right font-mono tabular-nums">
                     {t("employees.thVoen")}: {r.voen}
                   </div>
                 )}
@@ -577,7 +577,7 @@ export default function EmployeesPage() {
                       <div className="flex flex-col items-end gap-1">
                         <span>{r.finCode}</span>
                         {isPendingFin(r) ? (
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-900">
                             PENDING_FIN
                           </span>
                         ) : null}
@@ -613,7 +613,7 @@ export default function EmployeesPage() {
                       <div className="flex flex-col items-end gap-1">
                         <span>{formatMoneyAzn(r.salary)}</span>
                         {isSalaryZero(r) ? (
-                          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-900">
+                          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-rose-900">
                             {t("employees.salaryZeroBadge")}
                           </span>
                         ) : null}

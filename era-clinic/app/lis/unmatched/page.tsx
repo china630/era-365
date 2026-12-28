@@ -136,8 +136,8 @@ function deviceDisplayName(row: {
 
 function tabButtonClass(active: boolean): string {
   return active
-    ? `${PRIMARY_BUTTON_CLASS} !py-1 !text-[13px]`
-    : `${SECONDARY_BUTTON_CLASS} !py-1 !text-[13px]`;
+    ? `${PRIMARY_BUTTON_CLASS} !py-1 !text-[0.8125rem]`
+    : `${SECONDARY_BUTTON_CLASS} !py-1 !text-[0.8125rem]`;
 }
 
 function formatAnalyteLine(code: string, value: string, unit?: string | null): string {
@@ -512,7 +512,7 @@ export default function LabUnmatchedOverviewPage() {
 
   function renderActions(row: ListRow) {
     if (row.source === "mirror") {
-      return <span className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("mirrorReadOnly")}</span>;
+      return <span className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("mirrorReadOnly")}</span>;
     }
     if (!canMatch) return <span className={TEXT_MUTED_CLASS}>—</span>;
 
@@ -625,7 +625,7 @@ export default function LabUnmatchedOverviewPage() {
             </div>
             {tab === "OPEN" ? (
               <>
-                <p className="self-end pb-2 text-[14px] font-semibold">
+                <p className="self-end pb-2 text-sm font-semibold">
                   {t("openTotal", { count: totalOpen })}
                 </p>
                 {summary && Object.keys(summary.byConnector).length > 0 ? (
@@ -633,7 +633,7 @@ export default function LabUnmatchedOverviewPage() {
                     {Object.entries(summary.byConnector).map(([connectorId, bucket]) => (
                       <span
                         key={connectorId}
-                        className="inline-flex rounded-md bg-slate-500/10 px-2 py-1 text-[12px] text-slate-800"
+                        className="inline-flex rounded-md bg-slate-500/10 px-2 py-1 text-xs text-slate-800"
                         title={t("colOldest")}
                       >
                         {connectorLabel(connectorId)}: {bucket.open}
@@ -695,7 +695,7 @@ export default function LabUnmatchedOverviewPage() {
                           <td className={DATA_TABLE_TD_CLASS}>{row.pid?.trim() || tLis("reason.no_id")}</td>
                           <td className={DATA_TABLE_TD_CLASS}>
                             {row.preview ? (
-                              <span className="text-[12px]" title={row.preview}>
+                              <span className="text-xs" title={row.preview}>
                                 {row.preview}
                               </span>
                             ) : (
@@ -705,7 +705,7 @@ export default function LabUnmatchedOverviewPage() {
                           <td className={DATA_TABLE_TD_CLASS}>{row.deviceLabel}</td>
                           <td className={DATA_TABLE_TD_CLASS}>{reasonLabel(row.reason)}</td>
                           <td className={DATA_TABLE_TD_CLASS}>
-                            <span className="inline-flex rounded-md bg-slate-500/10 px-2 py-0.5 text-[12px] text-slate-700">
+                            <span className="inline-flex rounded-md bg-slate-500/10 px-2 py-0.5 text-xs text-slate-700">
                               {row.source === "raw" ? distStateLabel(row.status) : row.status}
                             </span>
                           </td>
@@ -718,7 +718,7 @@ export default function LabUnmatchedOverviewPage() {
                         {tab === "OPEN" && isOpen && events.length > 0 ? (
                           <tr className={DATA_TABLE_TR_CLASS}>
                             <td colSpan={mainColSpan} className={DATA_TABLE_TD_CLASS}>
-                              <ul className={`space-y-1 text-[13px] ${TEXT_MUTED_CLASS}`}>
+                              <ul className={`space-y-1 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                                 {events.map((ev, idx) => (
                                   <li key={`${row.id}-ev-${idx}`}>
                                     <span className="font-mono">{ev.kind}</span>
@@ -787,7 +787,7 @@ export default function LabUnmatchedOverviewPage() {
         title={t("addToOrderTitle")}
         onClose={() => setAddToOrderModal(null)}
       >
-        <p className={`mb-3 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("addToOrderHint")}</p>
+        <p className={`mb-3 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("addToOrderHint")}</p>
         <Field
           label={t("labOrderId")}
           preset="shortText"
@@ -808,8 +808,8 @@ export default function LabUnmatchedOverviewPage() {
         onClose={() => setConflictModal(null)}
       >
         <div className="space-y-3">
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("conflictHint")}</p>
-          <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("conflictHint")}</p>
+          <label className="flex cursor-pointer items-start gap-2 text-[0.8125rem]">
             <input
               type="radio"
               name="conflictChoice"
@@ -823,7 +823,7 @@ export default function LabUnmatchedOverviewPage() {
               {conflictModal?.existing}
             </span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+          <label className="flex cursor-pointer items-start gap-2 text-[0.8125rem]">
             <input
               type="radio"
               name="conflictChoice"

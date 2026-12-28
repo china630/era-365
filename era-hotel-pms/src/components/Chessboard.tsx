@@ -310,7 +310,7 @@ export default function Chessboard() {
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
       {arrivals.some((a) => !a.room && a.status === 'CONFIRMED') ? (
-        <div className="mb-2 flex shrink-0 flex-wrap gap-2 text-[13px]">
+        <div className="mb-2 flex shrink-0 flex-wrap gap-2 text-[0.8125rem]">
           <span className="text-amber-800">{t('unassigned')}</span>
           {arrivals
             .filter((a) => !a.room && a.status === 'CONFIRMED')

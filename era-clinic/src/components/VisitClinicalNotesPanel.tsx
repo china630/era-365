@@ -157,7 +157,7 @@ export function VisitClinicalNotesPanel({ visitId }: Props) {
   return (
     <div className="space-y-3 border-t pt-3">
       <h3 className="text-sm font-semibold">{t("clinicalNotesTitle")}</h3>
-      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("clinicalNotesSubtitle")}</p>
+      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("clinicalNotesSubtitle")}</p>
       <CatalogField
         kind="SEARCHABLE"
         label={t("clinicalNotesTemplate")}
@@ -209,7 +209,7 @@ export function VisitClinicalNotesPanel({ visitId }: Props) {
         ) : null}
       </div>
       {notes.length > 0 ? (
-        <ul className="space-y-1 text-[12px] text-slate-600">
+        <ul className="space-y-1 text-xs text-slate-600">
           {notes.map((n) => (
             <li key={n.id}>
               <button
@@ -227,7 +227,7 @@ export function VisitClinicalNotesPanel({ visitId }: Props) {
           ))}
         </ul>
       ) : (
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("clinicalNotesEmpty")}</p>
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("clinicalNotesEmpty")}</p>
       )}
     </div>
   );

@@ -417,11 +417,11 @@ export function PassportScanModal({
   }
 
   const fields = parsed ? (
-    <div className="grid gap-2 text-[13px]">
+    <div className="grid gap-2 text-[0.8125rem]">
       {parsed.checksOk ? null : (
         <div className="space-y-1">
           <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>
-          <label className="flex items-start gap-2 text-[13px]">
+          <label className="flex items-start gap-2 text-[0.8125rem]">
             <input
               type="checkbox"
               className="mt-1"
@@ -508,13 +508,13 @@ export function PassportScanModal({
               }}
             />
           ) : null}
-          <p className="text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
-          {pdfNote ? <p className="text-[13px] text-[#B9770E]">{pdfNote}</p> : null}
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t('mrzHint')}</p>
+          {pdfNote ? <p className="text-[0.8125rem] text-[#B9770E]">{pdfNote}</p> : null}
           {pageCount > 1 ? (
-            <p className="text-[13px] text-[#7F8C8D]">{t('mrzPages', { count: pageCount })}</p>
+            <p className="text-[0.8125rem] text-[#7F8C8D]">{t('mrzPages', { count: pageCount })}</p>
           ) : null}
           {isUsableCrop(drag) ? (
-            <label className="flex flex-col gap-1 text-[13px] text-[#2C3E50]">
+            <label className="flex flex-col gap-1 text-[0.8125rem] text-[#2C3E50]">
               {t('mrzAngle', { deg: drag.angleDeg })}
               <input
                 type="range"
@@ -528,7 +528,7 @@ export function PassportScanModal({
             </label>
           ) : null}
           {!isUsableCrop(drag) && drag ? (
-            <p className="text-[13px] text-[#B9770E]">{t('mrzCropSmall')}</p>
+            <p className="text-[0.8125rem] text-[#B9770E]">{t('mrzCropSmall')}</p>
           ) : null}
           <button
             type="button"
@@ -542,7 +542,7 @@ export function PassportScanModal({
       ) : (
         <div className="space-y-3">
           {currentSnap ? (
-            <div className="grid gap-2 rounded border border-[#ECEFF1] p-3 text-[13px] md:grid-cols-2">
+            <div className="grid gap-2 rounded border border-[#ECEFF1] p-3 text-[0.8125rem] md:grid-cols-2">
               <div>
                 <p className="m-0 font-semibold text-[#7F8C8D]">{t('mrzAsWas')}</p>
                 <p className="m-0">
@@ -560,31 +560,31 @@ export function PassportScanModal({
           ) : null}
           {fields}
           {match?.kind === 'passport' && match.nameClash ? (
-            <p className="text-[13px] text-red-700">{t('mrzNameClash')}</p>
+            <p className="text-[0.8125rem] text-red-700">{t('mrzNameClash')}</p>
           ) : null}
           {match?.kind === 'mrz' ? (
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {t('mrzRawHit')}
             </p>
           ) : null}
           {match?.kind === 'fin' ? (
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {t('mrzFinHit')}
             </p>
           ) : null}
           {match?.kind === 'passport' ? (
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {match.guest.passportNo}
             </p>
           ) : null}
           {match?.kind === 'identity' ? (
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               {t('mrzExists')} {match.guests[0]?.lastName} {match.guests[0]?.firstName}
               {match.expiry === 'older' ? ` · ${t('mrzOlderBook')}` : ` · ${t('mrzNewBook')}`}
             </p>
           ) : null}
           {match?.kind === 'similar' ? (
-            <p className="text-[13px] text-[#B9770E]">
+            <p className="text-[0.8125rem] text-[#B9770E]">
               {t('mrzSimilar')} ({t(`mrzSimilarReason.${match.reason}`)})
             </p>
           ) : null}

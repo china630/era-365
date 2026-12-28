@@ -36,7 +36,7 @@ export default async function PrintStudiesPage({ params, searchParams }: Props) 
       title={printLabel(lang, "labs")}
       autoPrint={sp.autoprint === "1"}
     >
-      <table className="w-full border-collapse text-[10px]">
+      <table className="w-full border-collapse text-[0.625rem]">
         <thead>
           <tr className="border-b border-black">
             <th className="p-1 text-left">{printLabel(lang, "no")}</th>

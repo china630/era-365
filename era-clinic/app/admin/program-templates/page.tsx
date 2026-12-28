@@ -1312,10 +1312,10 @@ ${head}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
-                                <p className="m-0 text-[13px] font-semibold text-slate-800">
+                                <p className="m-0 text-[0.8125rem] font-semibold text-slate-800">
                                   {b.procedureName || b.procedureCode}
                                 </p>
-                                <p className={`mb-0 mt-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                <p className={`mb-0 mt-0.5 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                   {defaultBlockName(inferBlockKind(b.procedureCode, b.kind), t)}
                                   {" · "}
                                   {t(`blockQuotaMode_${mode}`)}
@@ -1373,14 +1373,14 @@ ${head}
                                 )}
                               />
                               {mode === "DAILY_RATE" ? (
-                                <label className="block text-[12px] text-slate-700">
+                                <label className="block text-xs text-slate-700">
                                   <span className="font-medium">{t("quotaPerNight")}</span>
                                   <input
                                     type="number"
                                     min={0.01}
                                     max={12}
                                     step={0.01}
-                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[0.8125rem]"
                                     value={b.quotaPerNight ?? 1}
                                     onChange={(e) => {
                                       const n = Math.max(0.01, Number(e.target.value) || 0.01);
@@ -1402,19 +1402,19 @@ ${head}
                                       );
                                     }}
                                   />
-                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                  <span className={`mt-0.5 block text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                     {t("quotaPerNightHint")}
                                   </span>
                                 </label>
                               ) : null}
                               {mode === "WEEKLY" ? (
-                                <label className="block text-[12px] text-slate-700">
+                                <label className="block text-xs text-slate-700">
                                   <span className="font-medium">{t("quotaPerWeek")}</span>
                                   <input
                                     type="number"
                                     min={1}
                                     max={21}
-                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[0.8125rem]"
                                     value={b.quotaPerWeek ?? 1}
                                     onChange={(e) => {
                                       const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
@@ -1427,18 +1427,18 @@ ${head}
                                       );
                                     }}
                                   />
-                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                  <span className={`mt-0.5 block text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                     {t("quotaPerWeekHint")}
                                   </span>
                                 </label>
                               ) : null}
                               {mode === "PER_STAY" ? (
-                                <label className="block text-[12px] text-slate-700">
+                                <label className="block text-xs text-slate-700">
                                   <span className="font-medium">{t("stayQty")}</span>
                                   <input
                                     type="number"
                                     min={1}
-                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[0.8125rem]"
                                     value={b.quotaTotal ?? 1}
                                     onChange={(e) => {
                                       const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
@@ -1454,13 +1454,13 @@ ${head}
                                 </label>
                               ) : null}
                               {mode === "DAILY_RATE" ? (
-                                <label className="block text-[12px] text-slate-700">
+                                <label className="block text-xs text-slate-700">
                                   <span className="font-medium">{t("dailyUseCap")}</span>
                                   <input
                                     type="number"
                                     min={1}
                                     max={12}
-                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[0.8125rem]"
                                     value={b.dailyUseCap ?? Math.ceil(rate)}
                                     onChange={(e) => {
                                       const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
@@ -1473,13 +1473,13 @@ ${head}
                                       );
                                     }}
                                   />
-                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                  <span className={`mt-0.5 block text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                     {t("dailyUseCapHint")}
                                   </span>
                                 </label>
                               ) : null}
                             </div>
-                            <p className={`mb-0 mt-1 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                            <p className={`mb-0 mt-1 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                               {mode === "DAILY_RATE"
                                 ? t("dailyRateExample", {
                                     nights: exampleNights,
@@ -1511,7 +1511,7 @@ ${head}
         subtitle={t("subtitle")}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <label className={`flex items-center gap-1.5 text-[12px] ${TEXT_MUTED_CLASS}`}>
+            <label className={`flex items-center gap-1.5 text-xs ${TEXT_MUTED_CLASS}`}>
               <input
                 type="checkbox"
                 checked={includeRetired}
@@ -1679,7 +1679,7 @@ ${head}
       >
         <div className={`${FORM_STACK_CLASS} max-h-[min(70vh,42rem)] overflow-y-auto pr-1`}>
           {editingId ? (
-            <p className={`rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-950`}>
+            <p className={`rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950`}>
               {pinStayCount > 0
                 ? t("versionWarnOpen", {
                     version: editingVersion,
@@ -1708,7 +1708,7 @@ ${head}
 
           {!editingId && createStep === 2 ? (
             <div className="space-y-3">
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("quotaModeStepHint")}</p>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("quotaModeStepHint")}</p>
               <CatalogField
                 kind="CLOSED_SMALL"
                 label={t("quotaMode")}
@@ -1724,7 +1724,7 @@ ${head}
                   { value: "DAILY_RATE", label: t("quotaMode_DAILY_RATE") },
                 ]}
               />
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                 {form.quotaMode === "DAILY_RATE"
                   ? t("quotaMode_DAILY_RATE_hint")
                   : form.quotaMode === "FIXED"
@@ -1760,7 +1760,7 @@ ${head}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[12px] text-slate-700">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
             <span className="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-medium">
               {t(isDailyRate ? "quotaMode_DAILY_RATE" : "quotaMode_FIXED")}
             </span>
@@ -1811,7 +1811,7 @@ ${head}
               />
             </div>
             {isDailyRate ? (
-              <label className="inline-flex items-center gap-2 pb-2 text-[12px] text-slate-700">
+              <label className="inline-flex items-center gap-2 pb-2 text-xs text-slate-700">
                 <input
                   type="checkbox"
                   checked={form.countSunday}
@@ -1849,14 +1849,14 @@ ${head}
           <section className={`${FIELD_SECTION_CLASS} space-y-3 p-3`}>
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h3 className="text-[13px] font-semibold text-slate-800">
+                <h3 className="text-[0.8125rem] font-semibold text-slate-800">
                   {isDailyRate ? t("blocksDailyTitle") : t("blocksMatrixTitle")}
                 </h3>
-                <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                   {isDailyRate ? t("blocksDailyHint") : t("blocksMatrixHint")}
                 </p>
                 {!isDailyRate ? (
-                  <p className={`mt-1 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("knotsRemoveHint")}</p>
+                  <p className={`mt-1 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("knotsRemoveHint")}</p>
                 ) : null}
               </div>
               <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={openBlockCreate}>
@@ -1866,12 +1866,12 @@ ${head}
             </div>
             {!isDailyRate ? (
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-2 text-[12px] text-slate-700">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700">
                 <span className="shrink-0 font-medium">{t("customNights")}</span>
                 <input
                   type="number"
                   min={1}
-                  className="w-16 rounded border border-slate-300 px-2 py-1 text-[13px]"
+                  className="w-16 rounded border border-slate-300 px-2 py-1 text-[0.8125rem]"
                   value={knotNights}
                   onChange={(e) => setKnotNights(e.target.value)}
                   aria-label={t("customNights")}
@@ -1888,14 +1888,14 @@ ${head}
             </div>
             ) : null}
             {blocks.length === 0 ? (
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("addBlockFirst")}</p>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("addBlockFirst")}</p>
             ) : null}
             {!isDailyRate && blocks.length > 0 && nightCols.length === 0 ? (
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("addNightFirst")}</p>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("addNightFirst")}</p>
             ) : null}
             {!isDailyRate && blocks.length > 0 && nightCols.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[40rem] text-[12px]">
+                <table className="w-full min-w-[40rem] text-xs">
                   <thead>
                     <tr>
                       <th className="sticky left-0 z-[1] min-w-[14rem] bg-white p-1 text-left">
@@ -1930,7 +1930,7 @@ ${head}
                             <div className="font-medium text-slate-800">
                               {b.procedureName || b.procedureCode}
                             </div>
-                            <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                            <div className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                               {defaultBlockName(inferBlockKind(b.procedureCode, b.kind), t)}
                             </div>
                           </td>
@@ -1947,13 +1947,13 @@ ${head}
                                 aria-label={`${b.procedureName || b.procedureCode} stay qty`}
                               />
                             ) : (
-                              <span className={`text-[11px] ${TEXT_MUTED_CLASS}`}>—</span>
+                              <span className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>—</span>
                             )}
                           </td>
                           {nightCols.map((n) => (
                             <td key={n} className="p-1 text-center">
                               {isStay ? (
-                                <span className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                <span className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
                                   {stayQty(b.procedureCode) || "—"}
                                 </span>
                               ) : (
@@ -2004,16 +2004,16 @@ ${head}
 
           {recalcPreview ? (
             <section className={`${FIELD_SECTION_CLASS} space-y-2 p-3`}>
-              <h3 className="text-[13px] font-semibold text-slate-800">{t("recalcPreviewTitle")}</h3>
-              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+              <h3 className="text-[0.8125rem] font-semibold text-slate-800">{t("recalcPreviewTitle")}</h3>
+              <p className={`text-xs ${TEXT_MUTED_CLASS}`}>
                 {recalcPreview.openCourseCount === 0
                   ? t("recalcNoOpen")
                   : t("recalcPreviewHint", { count: recalcPreview.openCourseCount })}
               </p>
-              <p className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{t("recalcClosedStay")}</p>
+              <p className={`text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("recalcClosedStay")}</p>
               {recalcPreview.lines.length > 0 ? (
                 <div className="max-h-48 overflow-auto">
-                  <table className="w-full text-[11px]">
+                  <table className="w-full text-[0.6875rem]">
                     <thead>
                       <tr>
                         <th className="p-1 text-left">{t("recalcPatient")}</th>
@@ -2118,8 +2118,8 @@ ${head}
         overlayZClass="z-[240]"
       >
         <div className={`${FORM_STACK_CLASS} max-h-[min(70vh,42rem)] overflow-y-auto pr-1`}>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("publishCutoverHint")}</p>
-          <label className="inline-flex items-center gap-2 text-[12px] text-slate-700">
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("publishCutoverHint")}</p>
+          <label className="inline-flex items-center gap-2 text-xs text-slate-700">
             <input
               type="checkbox"
               checked={form.countSunday}
@@ -2131,7 +2131,7 @@ ${head}
             </span>
           </label>
           {renderDailyRateEditor() ?? (
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("addBlockFirst")}</p>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("addBlockFirst")}</p>
           )}
         </div>
         <ModalFooter
@@ -2160,7 +2160,7 @@ ${head}
               }
             />
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 text-[13px] text-slate-800">
+              <label className="inline-flex items-center gap-2 text-[0.8125rem] text-slate-800">
                 <input
                   type="checkbox"
                   checked={blockDraft.showInProcedures}
@@ -2185,7 +2185,7 @@ ${head}
                 />
                 {t("showInProcedures")}
               </label>
-              <label className="inline-flex items-center gap-2 text-[13px] text-slate-800">
+              <label className="inline-flex items-center gap-2 text-[0.8125rem] text-slate-800">
                 <input
                   type="checkbox"
                   checked={blockDraft.allowReplace}
@@ -2212,7 +2212,7 @@ ${head}
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden />
                 </button>
-                <span className="w-6 text-center text-[13px] tabular-nums">
+                <span className="w-6 text-center text-[0.8125rem] tabular-nums">
                   {blockDraft.showInProcedures ? blockDraft.procedureOrder : "—"}
                 </span>
                 <button
@@ -2495,13 +2495,13 @@ ${head}
                 }
               />
               {blockDraft.memberCodes.length === 0 ? (
-                <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("membersEmptyHint")}</p>
+                <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("membersEmptyHint")}</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5" aria-label={t("blockMembers")}>
                   {blockDraft.memberCodes.map((code) => (
                     <span
                       key={code}
-                      className="inline-flex max-w-full items-center gap-1 rounded-md border border-slate-200 bg-slate-50 py-1 pl-2 pr-1 text-[12px] text-slate-800"
+                      className="inline-flex max-w-full items-center gap-1 rounded-md border border-slate-200 bg-slate-50 py-1 pl-2 pr-1 text-xs text-slate-800"
                     >
                       <span className="truncate" title={procLabel(code)}>
                         {procShortLabel(code)}
@@ -2530,7 +2530,7 @@ ${head}
       </ModalShell>
 
       <ModalShell open={!!deleteId} title={tc("confirmDelete")} onClose={() => setDeleteId(null)}>
-        <p className={`mb-3 text-[13px] ${TEXT_MUTED_CLASS}`}>
+        <p className={`mb-3 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
           {deleteTarget && (deleteTarget.pinInstanceCount ?? 0) > 0
             ? t("confirmCloseBody", {
                 count: deleteTarget.pinInstanceCount ?? 0,

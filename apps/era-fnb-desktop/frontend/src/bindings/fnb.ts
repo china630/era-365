@@ -60,10 +60,16 @@ type GoService = {
   ApplyUpdate: () => Promise<void>;
 };
 
+/**
+ * Wails v3 uses generated `Call.ByID` bindings (`wails3 generate bindings` on Windows).
+ * Until those are checked in, the webview still exposes the Go service on `globalThis`.
+ */
 function service(): GoService {
-  const go = (globalThis as { go?: { main?: { Service?: GoService } } }).go?.main?.Service;
-  if (!go) throw new Error("bindings_missing");
-  return go;
+  const wailsV3 = (globalThis as { wails?: { Service?: GoService } }).wails?.Service;
+  if (wailsV3) return wailsV3;
+  const legacy = (globalThis as { go?: { main?: { Service?: GoService } } }).go?.main?.Service;
+  if (legacy) return legacy;
+  throw new Error("bindings_missing");
 }
 
 export const api: DesktopApi = {

@@ -280,8 +280,8 @@ export default function LisPanelTemplatesPage() {
       {tab === "import" ? (
         <div className={`${CARD_CONTAINER_CLASS} p-4`}>
           <h2 className="mb-3 text-sm font-semibold">{t("importTitle")}</h2>
-          <p className={`mb-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("importHint")}</p>
-          <form onSubmit={(e) => void runImport(e)} className="flex flex-wrap items-end gap-3 text-[13px]">
+          <p className={`mb-4 text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{t("importHint")}</p>
+          <form onSubmit={(e) => void runImport(e)} className="flex flex-wrap items-end gap-3 text-[0.8125rem]">
             <FieldSelect
               label={t("selectProfile")}
               preset="select"
@@ -315,7 +315,7 @@ export default function LisPanelTemplatesPage() {
               <input
                 type="file"
                 accept=".csv,text/csv"
-                className="text-[13px]"
+                className="text-[0.8125rem]"
                 onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
                 required
               />
@@ -358,7 +358,7 @@ export default function LisPanelTemplatesPage() {
             onChange={(e) => setForm({ ...form, delimiter: e.target.value })}
           />
           <fieldset className="space-y-2">
-            <legend className="text-[13px] font-semibold">{t("columnMapping")}</legend>
+            <legend className="text-[0.8125rem] font-semibold">{t("columnMapping")}</legend>
             {MAPPING_KEYS.map((key) => (
               <Field
                 key={key}

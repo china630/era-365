@@ -134,7 +134,7 @@ export default function AuditHubSamplingPage() {
       {result ? (
         <div className={`${CARD_CONTAINER_CLASS} space-y-2 p-4`}>
           <div className="text-xs font-semibold text-[#95A5A6]">{t("auditHub.samplingSummary")}</div>
-          <dl className="grid gap-1 text-[13px] text-[#34495E] sm:grid-cols-2">
+          <dl className="grid gap-1 text-[0.8125rem] text-[#34495E] sm:grid-cols-2">
             <div>
               <dt className="text-[#7F8C8D]">ID</dt>
               <dd className="m-0 font-mono text-xs">{result.id}</dd>
@@ -182,9 +182,9 @@ export default function AuditHubSamplingPage() {
       ) : null}
 
       {result ? (
-        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[13px] text-[#34495E]">
+        <details className="rounded-xl border border-[#D5DADF] bg-white p-3 text-[0.8125rem] text-[#34495E]">
           <summary className="cursor-pointer font-medium text-[#2980B9]">{t("auditHub.showRawJson")}</summary>
-          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all text-[11px] text-[#34495E]">
+          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all text-[0.6875rem] text-[#34495E]">
             {JSON.stringify(result, null, 2)}
           </pre>
         </details>

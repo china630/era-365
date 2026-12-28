@@ -19,13 +19,13 @@ const MONEY_TONE: Record<string, string> = {
 export function TourDepartureStatusBadge({ status, label }: { status: string; label: string }) {
   const tone = DEPARTURE_TONE[status] ?? 'bg-[#EBEDF0] text-[#34495E]';
   return (
-    <span className={`inline-flex rounded-md px-2 py-0.5 text-[12px] font-medium ${tone}`}>{label}</span>
+    <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${tone}`}>{label}</span>
   );
 }
 
 export function TourMoneyBadge({ status, label }: { status: string; label: string }) {
   const tone = MONEY_TONE[status] ?? 'bg-[#EBEDF0] text-[#34495E]';
   return (
-    <span className={`inline-flex rounded-md px-2 py-0.5 text-[12px] font-medium ${tone}`}>{label}</span>
+    <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${tone}`}>{label}</span>
   );
 }

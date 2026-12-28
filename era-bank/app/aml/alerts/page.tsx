@@ -190,9 +190,9 @@ function AmlAlertsPageInner() {
                 <dd>{formatAznMinor(detail.amountMinor)}</dd>
               </div>
             </dl>
-            <p className="rounded bg-muted/40 p-3 text-[13px]">{detail.narrative ?? "—"}</p>
+            <p className="rounded bg-muted/40 p-3 text-[0.8125rem]">{detail.narrative ?? "—"}</p>
             <label className="block">
-              <span className="mb-1 block text-[12px] text-muted-foreground">Resolution note</span>
+              <span className="mb-1 block text-xs text-muted-foreground">Resolution note</span>
               <textarea
                 className="w-full rounded border px-3 py-2 text-sm"
                 value={note}

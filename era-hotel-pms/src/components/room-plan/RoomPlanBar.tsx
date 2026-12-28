@@ -74,12 +74,12 @@ function BarTooltip({
   return createPortal(
     <div
       role="tooltip"
-      className="pointer-events-none fixed z-[200] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-lg border border-[#D5DADF] bg-white text-[12px] leading-snug shadow-lg"
+      className="pointer-events-none fixed z-[200] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-lg border border-[#D5DADF] bg-white text-xs leading-snug shadow-lg"
       style={{ left: Math.max(8, left), top: Math.max(8, top) }}
     >
       <div className="flex items-start justify-between gap-2 border-b border-[#E8EEF2] bg-[#F8FAFC] px-3 py-2">
-        <p className="text-[13px] font-semibold text-[#2C3E50]">{names}</p>
-        <span className="shrink-0 rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[10px] font-semibold text-[#2980B9]">
+        <p className="text-[0.8125rem] font-semibold text-[#2C3E50]">{names}</p>
+        <span className="shrink-0 rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[0.625rem] font-semibold text-[#2980B9]">
           {tRes(bar.status)}
         </span>
       </div>
@@ -259,7 +259,7 @@ export function RoomPlanBar({
         </svg>
         {showOccupancyBadge ? (
           <span
-            className="pointer-events-none absolute top-1/2 z-[2] flex h-[18px] w-[14px] -translate-y-1/2 items-center justify-center rounded-[3px] text-[11px] font-black leading-none text-white shadow-sm"
+            className="pointer-events-none absolute top-1/2 z-[2] flex h-[18px] w-[14px] -translate-y-1/2 items-center justify-center rounded-[3px] text-[0.6875rem] font-black leading-none text-white shadow-sm"
             style={{
               left: Math.max(2, shape.leftConcave ? CHEVRON_PX - 2 : 2),
               backgroundColor: occupancyMark,
@@ -270,7 +270,7 @@ export function RoomPlanBar({
           </span>
         ) : null}
         <span
-          className={`pointer-events-none absolute inset-0 flex items-center truncate text-left text-[10px] font-bold ${
+          className={`pointer-events-none absolute inset-0 flex items-center truncate text-left text-[0.625rem] font-bold ${
             debt ? 'pr-8' : 'pr-2'
           }`}
           style={{ paddingLeft: labelPadLeft, color: theme.text }}
@@ -279,7 +279,7 @@ export function RoomPlanBar({
         </span>
         {debt ? (
           <span
-            className="pointer-events-none absolute top-1/2 z-[3] -translate-y-1/2 rounded-[2px] bg-[#E74C3C] px-1 py-px text-[9px] font-bold leading-none text-white shadow-sm"
+            className="pointer-events-none absolute top-1/2 z-[3] -translate-y-1/2 rounded-[2px] bg-[#E74C3C] px-1 py-px text-[0.5625rem] font-bold leading-none text-white shadow-sm"
             style={{ right: Math.max(2, CHEVRON_PX / 2 - 4) }}
           >
             {debt}

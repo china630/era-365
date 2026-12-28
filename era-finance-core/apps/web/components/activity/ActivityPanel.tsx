@@ -179,19 +179,19 @@ export function ActivityPanel({ entityType, entityId, canComment = true }: Props
                   <div className="font-medium text-[#2C3E50]">
                     {it.summary ?? `${t("activityStream.systemEvent")}: ${verbLabel(it.verb)}`}
                   </div>
-                  <div className="mt-0.5 text-[10px] text-[#95A5A6]">
+                  <div className="mt-0.5 text-[0.625rem] text-[#95A5A6]">
                     {bakuDateTimeDisplay(it.createdAt)}
                   </div>
                 </div>
               ) : (
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7F8C8D]">
+                  <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-[#7F8C8D]">
                     <span>
                       {it.authorEmail ?? it.authorUserId.slice(0, 8)} ·{" "}
                       {bakuDateTimeDisplay(it.createdAt)}
                     </span>
                     {it.commentKind === "AUDIT_NOTE" ? (
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-amber-900">
                         {t("activityStream.auditNoteBadge")}
                       </span>
                     ) : null}
@@ -224,7 +224,7 @@ export function ActivityPanel({ entityType, entityId, canComment = true }: Props
                         <div className="mt-1 flex gap-2">
                           <button
                             type="button"
-                            className="text-[11px] text-[#3498DB] hover:underline"
+                            className="text-[0.6875rem] text-[#3498DB] hover:underline"
                             onClick={() => {
                               setEditingId(it.id);
                               setEditBody(it.body);
@@ -234,7 +234,7 @@ export function ActivityPanel({ entityType, entityId, canComment = true }: Props
                           </button>
                           <button
                             type="button"
-                            className="text-[11px] text-red-600 hover:underline"
+                            className="text-[0.6875rem] text-red-600 hover:underline"
                             onClick={() => void removeComment(it.id)}
                           >
                             {t("activityStream.delete")}
@@ -251,7 +251,7 @@ export function ActivityPanel({ entityType, entityId, canComment = true }: Props
       )}
 
       {showAuditHubActivityChrome ? (
-        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[11px] text-[#34495E]">
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[0.6875rem] text-[#34495E]">
           <input
             type="checkbox"
             checked={onlyAuditNotes}
@@ -263,7 +263,7 @@ export function ActivityPanel({ entityType, entityId, canComment = true }: Props
 
       {canComment && (
         <div className="mt-4 space-y-2 border-t border-[#F3F4F6] pt-3">
-          <p className="text-[10px] text-[#95A5A6]">{t("activityStream.hintMention")}</p>
+          <p className="text-[0.625rem] text-[#95A5A6]">{t("activityStream.hintMention")}</p>
           <textarea
             className="w-full rounded border border-[#D1D5DB] p-2 text-xs"
             rows={3}

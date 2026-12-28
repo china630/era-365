@@ -91,7 +91,7 @@ export function PricingResourceMatrix({
         >
           {title}
         </h2>
-        <p className="mt-1.5 m-0 max-w-4xl text-[12px] leading-relaxed text-slate-600">
+        <p className="mt-1.5 m-0 max-w-4xl text-xs leading-relaxed text-slate-600">
           {hint}
         </p>
 
@@ -99,7 +99,7 @@ export function PricingResourceMatrix({
           <div className="min-w-[52rem]">
             <div className={`${PRICING_MATRIX_ROW_CLASS} ${GRID_CLASS} px-1 py-1`}>
               <div className="flex items-end px-3 py-1.5" aria-hidden>
-                <p className="m-0 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="m-0 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">
                   {unitPriceLabels.metricColumn}
                 </p>
               </div>
@@ -115,8 +115,8 @@ export function PricingResourceMatrix({
                         : "border-slate-200/80"
                     }`}
                   >
-                    <div className="flex h-full flex-col px-3 py-1.5 text-[13px]">
-                      <h3 className="m-0 text-center text-[10px] font-bold uppercase tracking-wide text-[#2980B9]">
+                    <div className="flex h-full flex-col px-3 py-1.5 text-[0.8125rem]">
+                      <h3 className="m-0 text-center text-[0.625rem] font-bold uppercase tracking-wide text-[#2980B9]">
                         {tier.columnTitle}
                       </h3>
                       <div className="mt-1 flex flex-1 flex-col items-center justify-center text-center">
@@ -127,7 +127,7 @@ export function PricingResourceMatrix({
                       <div className="mt-1.5 shrink-0">
                         {isCurrent ? (
                           <span
-                            className="inline-flex h-7 w-full items-center justify-center rounded-lg border border-slate-300 bg-slate-100 px-2 text-center text-[11px] font-semibold text-slate-600"
+                            className="inline-flex h-7 w-full items-center justify-center rounded-lg border border-slate-300 bg-slate-100 px-2 text-center text-[0.6875rem] font-semibold text-slate-600"
                             aria-current="true"
                           >
                             {tier.ctaLabel}
@@ -136,7 +136,7 @@ export function PricingResourceMatrix({
                           <Link
                             href={tierCheckoutHref(tier)}
                             onClick={() => onSelectTier(tier.id)}
-                            className="inline-flex h-7 w-full items-center justify-center rounded-lg bg-[#2980B9] px-2 text-center text-[11px] font-semibold text-white no-underline transition-colors hover:bg-[#216f9e]"
+                            className="inline-flex h-7 w-full items-center justify-center rounded-lg bg-[#2980B9] px-2 text-center text-[0.6875rem] font-semibold text-white no-underline transition-colors hover:bg-[#216f9e]"
                           >
                             {tier.ctaLabel}
                           </Link>
@@ -158,9 +158,9 @@ export function PricingResourceMatrix({
                         <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200/80 bg-white/80 text-[#2980B9]">
                           <Icon className="h-3.5 w-3.5" aria-hidden />
                         </span>
-                        <span className="text-[13px] font-semibold leading-snug text-slate-800">
+                        <span className="text-[0.8125rem] font-semibold leading-snug text-slate-800">
                           {row.label}
-                          <span className="mt-0.5 block text-[12px] font-normal tabular-nums text-slate-600">
+                          <span className="mt-0.5 block text-xs font-normal tabular-nums text-slate-600">
                             {row.value}
                           </span>
                         </span>
@@ -168,7 +168,7 @@ export function PricingResourceMatrix({
                       {tiers.map((tier) => (
                         <div
                           key={`${row.id}-${tier.id}`}
-                          className="flex items-center justify-center px-3 py-1.5 text-center text-[11px] text-slate-500"
+                          className="flex items-center justify-center px-3 py-1.5 text-center text-[0.6875rem] text-slate-500"
                           aria-hidden
                         >
                           {"\u2014"}

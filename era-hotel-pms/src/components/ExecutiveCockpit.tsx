@@ -93,7 +93,7 @@ function SectionPanel({
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2980B9]/10 text-[#2980B9]">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#34495E]">{title}</h2>
+        <h2 className="text-[0.8125rem] font-semibold uppercase tracking-wide text-[#34495E]">{title}</h2>
       </div>
       <div className="p-4">{children}</div>
     </section>
@@ -121,9 +121,9 @@ function MetricTile({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
         <p className="mt-0.5 text-xl font-bold tabular-nums text-[#34495E]">{value}</p>
-        {hint ? <p className="mt-0.5 text-[11px] text-[#7F8C8D]">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-[0.6875rem] text-[#7F8C8D]">{hint}</p> : null}
       </div>
     </div>
   );
@@ -154,16 +154,16 @@ function CompareTile({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">{label}</p>
         <div className="mt-1 flex flex-wrap items-baseline gap-2">
           <p className="text-2xl font-bold tabular-nums text-[#34495E]">{format(today)}</p>
-          <span className={`inline-flex items-center gap-0.5 text-[12px] font-medium ${deltaClass}`}>
+          <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${deltaClass}`}>
             <DeltaIcon className="h-3.5 w-3.5" aria-hidden />
             {delta >= 0 ? '+' : ''}
             {format(delta)}
           </span>
         </div>
-        <dl className="mt-2 grid grid-cols-2 gap-2 border-t border-[#EBEDF0] pt-2 text-[12px]">
+        <dl className="mt-2 grid grid-cols-2 gap-2 border-t border-[#EBEDF0] pt-2 text-xs">
           <div>
             <dt className="text-[#7F8C8D]">−1d</dt>
             <dd className="font-medium tabular-nums text-[#34495E]">{format(yesterday)}</dd>
@@ -202,11 +202,11 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
             <Building2 className="h-6 w-6 shrink-0" aria-hidden />
           </span>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{t('hotelStatus')}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{t('hotelStatus')}</p>
             <p className="text-xl font-bold">{statusLabel}</p>
           </div>
         </div>
-        <p className="max-w-md text-[12px] leading-snug opacity-90">{t(`statusHint.${data.hotelStatus}`)}</p>
+        <p className="max-w-md text-xs leading-snug opacity-90">{t(`statusHint.${data.hotelStatus}`)}</p>
       </div>
 
       {data.clinicCapacity && data.clinicCapacity.riskLevel !== 'ok' ? (
@@ -219,22 +219,22 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
         >
           <Stethoscope className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-[12px] font-semibold uppercase tracking-wide">
+            <p className="text-xs font-semibold uppercase tracking-wide">
               {t('clinicCapacity.title')} · {data.clinicCapacity.riskLevel}
               {data.clinicCapacity.remainingPct != null
                 ? ` · ${data.clinicCapacity.remainingPct}% ${t('clinicCapacity.remaining')}`
                 : ''}
             </p>
-            <p className="text-[13px] leading-snug">
+            <p className="text-[0.8125rem] leading-snug">
               {data.clinicCapacity.message ??
                 t('clinicCapacity.fallback', {
                   pct: data.clinicCapacity.remainingPct ?? '—',
                 })}
             </p>
             {!data.clinicCapacity.bookingAllowed ? (
-              <p className="text-[12px] font-medium">{t('clinicCapacity.blocked')}</p>
+              <p className="text-xs font-medium">{t('clinicCapacity.blocked')}</p>
             ) : (
-              <p className="text-[12px]">{t('clinicCapacity.warnSoft')}</p>
+              <p className="text-xs">{t('clinicCapacity.warnSoft')}</p>
             )}
           </div>
         </div>
@@ -248,13 +248,13 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
                 <Percent className="h-6 w-6" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                   {t('occupancy.title')}
                 </p>
                 <p className="mt-1 text-3xl font-bold tabular-nums text-[#2980B9]">
                   {data.occupancy.factPct}%
                 </p>
-                <dl className="mt-3 space-y-1.5 text-[13px]">
+                <dl className="mt-3 space-y-1.5 text-[0.8125rem]">
                   <div className="flex justify-between gap-2">
                     <dt className="text-[#7F8C8D]">{t('occupancy.plan')}</dt>
                     <dd className="font-semibold tabular-nums">{data.occupancy.planPct}%</dd>
@@ -266,7 +266,7 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
                       {deviation} pp
                     </dd>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#7F8C8D]">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] text-[#7F8C8D]">
                     <BedDouble className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     {data.occupancy.roomsFact} / {data.occupancy.roomsPlan} {t('occupancy.roomsNote')}
                   </div>
@@ -314,7 +314,7 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
               ))}
             </div>
             <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+              <p className="mb-2 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
                 <ConciergeBell className="h-3.5 w-3.5" aria-hidden />
                 {t('revenue.breakdownToday')}
               </p>
@@ -324,13 +324,13 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
                     key={key}
                     className="flex items-center justify-between gap-2 rounded-lg border border-[#EBEDF0] bg-white px-3 py-2"
                   >
-                    <span className="flex items-center gap-2 text-[12px] text-[#34495E]">
+                    <span className="flex items-center gap-2 text-xs text-[#34495E]">
                       <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${cls}`}>
                         <Icon className="h-3.5 w-3.5" aria-hidden />
                       </span>
                       {t(`revenue.${key}`)}
                     </span>
-                    <span className="text-[13px] font-semibold tabular-nums">{money(val)}</span>
+                    <span className="text-[0.8125rem] font-semibold tabular-nums">{money(val)}</span>
                   </div>
                 ))}
               </div>
@@ -383,7 +383,7 @@ export default function ExecutiveCockpit({ data }: { data: CockpitData }) {
       </div>
 
       <div className={`${CARD_CONTAINER_CLASS} flex flex-wrap gap-2 p-3`}>
-        <span className="mr-1 flex w-full items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D] sm:w-auto">
+        <span className="mr-1 flex w-full items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D] sm:w-auto">
           <DoorOpen className="h-3.5 w-3.5" aria-hidden />
           {t('drill.title')}
         </span>

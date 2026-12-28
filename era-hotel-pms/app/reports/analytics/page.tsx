@@ -84,7 +84,7 @@ function AnalyticsContent() {
   }, [load]);
 
   if (!can(PERMISSIONS.REPORTS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionReports')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionReports')}</p>;
   }
 
   return (
@@ -110,12 +110,12 @@ function AnalyticsContent() {
         />
       </EraListFilterBar>
 
-      {loading && <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p>}
+      {loading && <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>}
 
       {!loading && sources && (
         <section className={`${CARD_CONTAINER_CLASS} p-4 mb-6`}>
           <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('bookingSourcesTitle')}</h2>
-          <p className="mb-3 text-[13px] text-[#7F8C8D]">
+          <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">
             {t('totalRevenue')}: {sources.totalRevenue.toFixed(2)} AZN
           </p>
           <div className={DATA_TABLE_VIEWPORT_CLASS}>
@@ -146,10 +146,10 @@ function AnalyticsContent() {
       {!loading && cancellations && (
         <section className={`${CARD_CONTAINER_CLASS} p-4 mb-6`}>
           <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('cancellationsTitle')}</h2>
-          <p className="mb-3 text-[13px] text-[#7F8C8D]">
+          <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">
             {t('totalCancelled')}: {cancellations.totalCancelled}
           </p>
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[0.8125rem]">
             {cancellations.bySource.map((row) => (
               <li key={row.code}>
                 {row.code}: {row.count}
@@ -162,7 +162,7 @@ function AnalyticsContent() {
       {!loading && demographics && (
         <section className={`${CARD_CONTAINER_CLASS} p-4`}>
           <h2 className="mb-3 text-sm font-semibold text-[#34495E]">{t('demographicsTitle')}</h2>
-          <p className="mb-3 text-[13px] text-[#7F8C8D]">
+          <p className="mb-3 text-[0.8125rem] text-[#7F8C8D]">
             {t('adults')}: {demographics.adults} · {t('childBand0_6')}: {demographics.childBand0_6} ·{' '}
             {t('childBand7_11')}: {demographics.childBand7_11}
           </p>

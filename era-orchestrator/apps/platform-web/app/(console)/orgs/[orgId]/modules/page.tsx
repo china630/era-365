@@ -152,7 +152,7 @@ export default function OrgModulesPage() {
                     code={s.satelliteKey}
                     badges={
                       s.trialOverridden ? (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-800">
                           {t("overridden")}
                         </span>
                       ) : null
@@ -197,7 +197,7 @@ export default function OrgModulesPage() {
                   code={m.moduleKey}
                   badges={
                     m.trialOverridden ? (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-800">
                         {t("overridden")}
                       </span>
                     ) : null

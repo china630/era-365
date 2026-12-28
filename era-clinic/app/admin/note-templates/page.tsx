@@ -71,7 +71,7 @@ export default function NoteTemplatesAdminPage() {
   return (
     <div className="space-y-4">
       <PageHeader className="!mb-0" title={t("noteTemplatesTitle")} />
-      <p className="text-[13px] text-[#7F8C8D]">{t("noteTemplatesHint")}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{t("noteTemplatesHint")}</p>
       <div className={DATA_TABLE_VIEWPORT_CLASS}>
         <table className={DATA_TABLE_CLASS}>
           <thead>

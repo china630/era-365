@@ -46,14 +46,14 @@ export function SuperAdminDataHubNav() {
   return (
     <nav className="w-full lg:w-56 shrink-0 space-y-5 border-b lg:border-b-0 lg:border-r border-[#E5E9EC] pb-4 lg:pb-0 lg:pr-4">
       {pathname !== "/admin/data" ? (
-        <Link href="/admin/data" className="block px-1 text-[13px] text-[#2980B9] underline">
+        <Link href="/admin/data" className="block px-1 text-[0.8125rem] text-[#2980B9] underline">
           {t("superAdmin.dataHubBack")}
         </Link>
       ) : null}
       <Link
         href="/admin/data"
         className={[
-          "block rounded-lg px-3 py-2 text-[13px] font-semibold",
+          "block rounded-lg px-3 py-2 text-[0.8125rem] font-semibold",
           pathname === "/admin/data" ? activeClass : idleClass,
         ].join(" ")}
       >
@@ -61,7 +61,7 @@ export function SuperAdminDataHubNav() {
       </Link>
       {LINK_GROUPS.map((g) => (
         <div key={g.groupKey}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D] mb-2 px-1">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D] mb-2 px-1">
             {t(g.groupKey)}
           </p>
           <ul className="space-y-0.5">
@@ -73,7 +73,7 @@ export function SuperAdminDataHubNav() {
                   <Link
                     href={it.href}
                     className={[
-                      "block rounded-lg px-3 py-1.5 text-[13px]",
+                      "block rounded-lg px-3 py-1.5 text-[0.8125rem]",
                       active ? activeClass : idleClass,
                     ].join(" ")}
                   >

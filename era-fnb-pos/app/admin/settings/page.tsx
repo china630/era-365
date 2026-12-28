@@ -608,7 +608,7 @@ export default function AdminSettingsPage() {
         />
         {canManageOutlets ? (
           <>
-            <p className="m-0 text-[12px] text-[#7F8C8D]">{t("outletContactsHint")}</p>
+            <p className="m-0 text-xs text-[#7F8C8D]">{t("outletContactsHint")}</p>
             <CatalogField
               kind="FREE_TEXT"
               label={t("outletPhone")}

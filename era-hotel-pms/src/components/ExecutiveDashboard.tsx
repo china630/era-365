@@ -39,7 +39,7 @@ export default function ExecutiveDashboard() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-[#34495E]">{t('title')}</h1>
-          <p className="mt-1 text-[13px] text-[#7F8C8D]">{t('subtitle')}</p>
+          <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">{t('subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DatePicker
@@ -55,8 +55,8 @@ export default function ExecutiveDashboard() {
         </div>
       </div>
 
-      {error ? <p className="mb-4 text-[13px] text-red-600">{error}</p> : null}
-      {loading ? <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p> : null}
+      {error ? <p className="mb-4 text-[0.8125rem] text-red-600">{error}</p> : null}
+      {loading ? <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p> : null}
       {data ? <ExecutiveCockpit data={data} /> : null}
     </div>
   );

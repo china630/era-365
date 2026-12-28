@@ -145,7 +145,7 @@ export default function MedicalPage() {
 
   if (!can(PERMISSIONS.MEDICAL_MANAGE)) {
     return (
-      <p className="text-[13px] text-[#7F8C8D]">{tc('noPermissionMedical')}</p>
+      <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermissionMedical')}</p>
     );
   }
 
@@ -153,7 +153,7 @@ export default function MedicalPage() {
     <>
       <PageHeader title={t('title')} />
       {msg ? (
-        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[13px] text-[#34495E]">
+        <p className="mb-4 rounded-lg border border-[#D5DADF] bg-white px-4 py-2 text-[0.8125rem] text-[#34495E]">
           {msg}
         </p>
       ) : null}
@@ -166,7 +166,7 @@ export default function MedicalPage() {
             {t('createAlert')}
           </button>
         </div>
-        <ul className="space-y-1 text-[13px] text-[#34495E]">
+        <ul className="space-y-1 text-[0.8125rem] text-[#34495E]">
           {alerts.map((a) => (
             <li key={a.id}>
               {a.guest.fullName}: {a.message}

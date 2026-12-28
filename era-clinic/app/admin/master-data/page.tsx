@@ -1011,7 +1011,7 @@ export default function MasterDataPage() {
         }
       />
       {cpWorkforceMode && tab === "practitioners" ? (
-        <p className={`mb-3 ${SUBSECTION_SURFACE_CLASS} p-3 text-[13px]`}>
+        <p className={`mb-3 ${SUBSECTION_SURFACE_CLASS} p-3 text-[0.8125rem]`}>
           {t("workforceHireViaCp")}
         </p>
       ) : null}
@@ -1028,7 +1028,7 @@ export default function MasterDataPage() {
         ))}
       </div>
       {tab === "procedureTypes" && blockedNonCabin.length > 0 ? (
-        <p className={`mb-3 text-[13px] ${TEXT_DANGER_CLASS}`}>
+        <p className={`mb-3 text-[0.8125rem] ${TEXT_DANGER_CLASS}`}>
           {t("blockedNonCabin", { codes: blockedNonCabin.map((row) => row.code).join(", ") })}
         </p>
       ) : null}
@@ -1044,7 +1044,7 @@ export default function MasterDataPage() {
           onChange={(e) => setQ(e.target.value)}
         />
         {tab === "practitioners" ? (
-          <label className="flex items-center gap-2 self-end pb-2 text-[13px]">
+          <label className="flex items-center gap-2 self-end pb-2 text-[0.8125rem]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}
@@ -1338,7 +1338,7 @@ export default function MasterDataPage() {
                 }}
               />
               {form.code ? (
-                <div className="flex flex-wrap gap-3 text-[13px]">
+                <div className="flex flex-wrap gap-3 text-[0.8125rem]">
                   {(
                     [
                       ["descriptionAz", "AZ"],
@@ -1406,12 +1406,12 @@ export default function MasterDataPage() {
                 emptyLabel={null}
               />
               {opsLocked ? (
-                <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+                <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
                   {form.fullName} · {form.code}
                 </p>
               ) : null}
               {!opsLocked && globalPersonId && !mdmEditorOpen ? (
-                <div className="flex items-center justify-between gap-2 text-[13px]">
+                <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
                   <p className={TEXT_MUTED_CLASS}>
                     {t("mdmLinked", { id: maskPersonId(globalPersonId) })}
                   </p>

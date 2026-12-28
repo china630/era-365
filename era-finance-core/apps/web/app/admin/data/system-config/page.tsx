@@ -120,12 +120,12 @@ export default function DataHubSystemConfigPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key} className={DATA_TABLE_TR_CLASS}>
-                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px]`}>{r.key}</td>
+                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-xs`}>{r.key}</td>
                   <td className={`${DATA_TABLE_TD_CLASS} max-w-xs`}>{r.description}</td>
-                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[11px] max-w-md truncate`}>
+                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[0.6875rem] max-w-md truncate`}>
                     {JSON.stringify(r.effectiveValue)}
                   </td>
-                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[11px] max-w-md truncate`}>
+                  <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[0.6875rem] max-w-md truncate`}>
                     {JSON.stringify(r.defaultValue)}
                   </td>
                   <td className={`${DATA_TABLE_TD_CLASS} whitespace-nowrap space-x-2`}>
@@ -134,7 +134,7 @@ export default function DataHubSystemConfigPage() {
                         {t("superAdmin.dataHubEdit")}
                       </button>
                     ) : (
-                      <span className="text-[12px] text-[#7F8C8D]">{t("superAdmin.dataHubReadOnly")}</span>
+                      <span className="text-xs text-[#7F8C8D]">{t("superAdmin.dataHubReadOnly")}</span>
                     )}
                     {r.allowReset ? (
                       <button
@@ -162,7 +162,7 @@ export default function DataHubSystemConfigPage() {
           <div className={`${CARD_CONTAINER_CLASS} max-w-lg w-full p-4 space-y-3`}>
             <h2 className="text-sm font-semibold text-[#34495E]">{editKey}</h2>
             <textarea
-              className="w-full min-h-[200px] rounded-lg border border-[#D5DADF] p-2 font-mono text-[12px]"
+              className="w-full min-h-[200px] rounded-lg border border-[#D5DADF] p-2 font-mono text-xs"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />

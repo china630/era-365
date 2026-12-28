@@ -29,8 +29,9 @@ The numbers below are the contract. A page that misses one is a failure unless `
 | Header content inset | same horizontal padding as main (`px-3` / `sm:px-6`), so the title and the top-menu content share a left edge |
 | Page column | full width of the padded main; no second padding and no `max-width` centering. Room plan and the clinic resource matrix stay full width of that column; the title is still `PageHeader` |
 | Main padding at 390 | bottom 96 |
-| Body | 13px on desktop (`html { font-size: 13px }` from lg + `body { font-size: 1rem }`; mobile stays 16px root), font-family starts with `"Segoe UI"`, background `#EBEDF0`, text `#34495E` |
-| Sidebar link | height 35.5, 13px, weight 600 active / 500 inactive, active colour `#2980B9` |
+| Body | 12.8px on desktop (`html { font-size: 12.8px }` from lg + `body { font-size: 1rem }`; mobile stays 16px root), font-family starts with `"Segoe UI"`, background `#EBEDF0`, text `#34495E` |
+| Sidebar link | height 32.5 at desktop root, 12.8px rem body, weight 600 active / 500 inactive, active colour `#2980B9` |
+| Header right (1440) | status → plan → language → **support** → bell → organization → profile |
 | Scroll | the document does not scroll; `main` does |
 | Overlays | no `position: fixed; inset: 0` with `role="dialog"` outside `[data-era-modal]`. Full-screen boards keep the header visible |
 | Bell | `aria-label` is the Azerbaijani string `Bildirişlər` |
@@ -40,9 +41,11 @@ Screenshots are artefacts. Pixel goldens are optional (`UPDATE_BASELINE=1`) and 
 
 ## Desktop root scale
 
-SSOT: `packages/satellite-kit/src/ui/era-desktop-root-scale.css` (import `@era/satellite-kit/ui/era-desktop-root-scale.css` in every ops `globals.css`). Public marketing on `era-365.online` sets `data-era-public-marketing="true"` on `<html>` via `LandingPageShell` so global 13px root does not stack with `PUBLIC_SITE_SCALE_ROOT_CLASS` (`era-orchestrator/apps/web/lib/site/public-site-scale.ts`). Never use CSS `zoom`.
+SSOT: `packages/satellite-kit/src/ui/era-desktop-root-scale.css` (import `@era/satellite-kit/ui/era-desktop-root-scale.css` in every ops `globals.css`). Desktop root is **12.8px** (80% of 16px). Public marketing on `era-365.online` sets `data-era-public-marketing="true"` on `<html>` via `LandingPageShell` so the compact root does not stack with `PUBLIC_SITE_SCALE_ROOT_CLASS` (`era-orchestrator/apps/web/lib/site/public-site-scale.ts`). Never use CSS `zoom` (ADR `docs/adr/era-desktop-root-rem-scale.md`).
 
-Measured desktop geometry in the gate is the legacy 16px-root contract multiplied by `13/16` because shell chrome uses rem.
+Measured desktop geometry in the gate is the legacy 16px-root contract multiplied by `12.8/16` because shell chrome uses `rem`.
+
+Typography in ops UI must use `rem` / Tailwind rem tokens — not `text-[Npx]` (`npm run lint:no-text-px`).
 
 ## Still open
 

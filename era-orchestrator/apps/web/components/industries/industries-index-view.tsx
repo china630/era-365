@@ -21,7 +21,7 @@ type Filter = "all" | "prod" | "pilot";
 
 function SoonChip({ label }: { label: string }) {
   return (
-    <span className="rounded-full bg-[#EEF0F2] px-2 py-0.5 text-[10px] font-semibold text-[#5A6A75]">
+    <span className="rounded-full bg-[#EEF0F2] px-2 py-0.5 text-[0.625rem] font-semibold text-[#5A6A75]">
       {label}
     </span>
   );
@@ -95,7 +95,7 @@ function IndustryIndexCard({
           {presetChips.map((p) => (
             <span
               key={p.slug}
-              className="rounded-full border border-[#EBEDF0] bg-[#F7F9FA] px-2 py-0.5 text-[11px] text-[#5A6A75]"
+              className="rounded-full border border-[#EBEDF0] bg-[#F7F9FA] px-2 py-0.5 text-[0.6875rem] text-[#5A6A75]"
             >
               {p.name}
             </span>

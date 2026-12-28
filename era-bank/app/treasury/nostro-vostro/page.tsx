@@ -201,7 +201,7 @@ function NostroVostroPageInner() {
             <form onSubmit={(e) => void reconcile(e)} className="space-y-3 rounded border p-3">
               <h4 className="font-medium">Reconcile</h4>
               <label className="block">
-                <span className="mb-1 block text-[12px] text-muted-foreground">Statement balance (minor)</span>
+                <span className="mb-1 block text-xs text-muted-foreground">Statement balance (minor)</span>
                 <input
                   className="w-full rounded border px-3 py-2 text-sm"
                   type="number"

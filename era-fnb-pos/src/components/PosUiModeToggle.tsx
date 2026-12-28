@@ -33,7 +33,7 @@ export default function PosUiModeToggle({ compact = false }: { compact?: boolean
     <button
       type="button"
       className={`inline-flex items-center rounded-lg border border-[#D5DADF] bg-white px-2.5 font-semibold text-[#34495E] shadow-sm hover:border-[#2980B9] ${
-        compact ? "h-8 text-xs" : "h-9 text-[13px]"
+        compact ? "h-8 text-xs" : "h-9 text-[0.8125rem]"
       }`}
       onClick={() => setMode(next)}
       title={mode === "elektra" ? t("switchClassic") : t("switchElektra")}

@@ -60,7 +60,7 @@ export default function SpaReservationsPage() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <p className="mb-2 text-[13px]">
+      <p className="mb-2 text-[0.8125rem]">
         <Link href="/procedures" className="text-[#2980B9]">
           {t('openScheduler')}
         </Link>

@@ -173,7 +173,7 @@ export function TransferModal({
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold text-[#34495E]">{t("inventory.transferLines")}</span>
+            <span className="text-[0.8125rem] font-semibold text-[#34495E]">{t("inventory.transferLines")}</span>
             <Button type="button" variant="secondary" onClick={() => addLine()}>
               <Plus className="h-4 w-4 shrink-0" aria-hidden />
               {t("inventory.transferAddLine")}

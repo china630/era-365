@@ -437,7 +437,7 @@ function ImportCard({
       <label className="block text-xs font-medium text-[#34495E]">
         {t("csvEditor")}
         <textarea
-          className="mt-1 block min-h-[7rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[12px] text-[#34495E]"
+          className="mt-1 block min-h-[7rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-xs text-[#34495E]"
           value={csv}
           onChange={(e) => onCsvChange(e.target.value)}
           placeholder={t("csvPlaceholder")}

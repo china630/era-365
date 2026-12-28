@@ -26,8 +26,8 @@ export function PackageAssignUnseatedLedger({
   if (!rows.length) return null;
   return (
     <div className="mt-auto shrink-0 border-t border-[#E8EEF4] bg-[#FFFBF8] pt-2">
-      <p className="text-[12px] font-medium text-[#2C3E50]">{title}</p>
-      <ul className="max-h-40 space-y-1.5 overflow-y-auto py-1 text-[12px]">
+      <p className="text-xs font-medium text-[#2C3E50]">{title}</p>
+      <ul className="max-h-40 space-y-1.5 overflow-y-auto py-1 text-xs">
         {rows.map((miss, index) => {
           const who = miss.procedureName || miss.procedureCode || "—";
           const line = formatUnseatedLedgerLine(miss, t);
@@ -38,7 +38,7 @@ export function PackageAssignUnseatedLedger({
           );
         })}
       </ul>
-      <p className={`pb-1 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeQuotaHint")}</p>
+      <p className={`pb-1 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeQuotaHint")}</p>
     </div>
   );
 }

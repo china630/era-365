@@ -33,10 +33,10 @@ export function GuestCardToolbar({
 
   return (
     <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D5DADF] pb-2">
-      <span className="min-w-0 truncate text-[13px] font-semibold text-[#34495E]">
+      <span className="min-w-0 truncate text-[0.8125rem] font-semibold text-[#34495E]">
         {subtitle ?? t('title')}
         {guestId ? (
-          <span className="ml-2 font-mono text-[11px] font-normal text-[#7F8C8D]">{guestId.slice(0, 8)}</span>
+          <span className="ml-2 font-mono text-[0.6875rem] font-normal text-[#7F8C8D]">{guestId.slice(0, 8)}</span>
         ) : null}
       </span>
       <div className="flex flex-wrap gap-2">
@@ -71,7 +71,7 @@ export function GuestCardToolbar({
             <div className="absolute right-0 top-full z-10 mt-1 min-w-[140px] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-lg">
               <button
                 type="button"
-                className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#F8FAFC]"
+                className="block w-full px-3 py-2 text-left text-[0.8125rem] hover:bg-[#F8FAFC]"
                 onClick={() => {
                   setMenuOpen(false);
                   window.print();
@@ -81,7 +81,7 @@ export function GuestCardToolbar({
               </button>
               <button
                 type="button"
-                className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#F8FAFC]"
+                className="block w-full px-3 py-2 text-left text-[0.8125rem] hover:bg-[#F8FAFC]"
                 onClick={() => {
                   setMenuOpen(false);
                   window.print();

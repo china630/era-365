@@ -42,7 +42,7 @@ export function TrialBanner() {
 
   if (hasFutureTrial && expiresAt) {
     return (
-      <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+      <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[0.8125rem] text-amber-900">
         {t("trialBanner.demoUntilPaidStart", {
           date: bakuDateDisplay(firstDayOfNextBakuMonth(expiresAt)),
         })}
@@ -52,7 +52,7 @@ export function TrialBanner() {
 
   if (showPostpaidFirstInvoice) {
     return (
-      <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-[13px] text-blue-900">
+      <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-[0.8125rem] text-blue-900">
         {t("trialBanner.postpaidFirstInvoiceAt", {
           date: bakuDateDisplay(firstDayOfNextBakuMonth(now)),
         })}
@@ -62,7 +62,7 @@ export function TrialBanner() {
 
   if (snapshot.readOnly) {
     return (
-      <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-800">
+      <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[0.8125rem] text-red-800">
         <div className="font-semibold">{t("trialBanner.readOnlyTitle")}</div>
         <div className="mt-1 text-red-700">{t("trialBanner.readOnlyBody")}</div>
         <Link href={`${(process.env.NEXT_PUBLIC_ORCH_WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/settings/subscription`} className={`${LINK_ACCENT_CLASS} mt-2 inline-flex`}>

@@ -393,10 +393,10 @@ export default function WorkingHoursPage() {
           {scheduleLoadError ? (
             <div
               role="alert"
-              className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[13px] text-[#922B21]"
+              className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[0.8125rem] text-[#922B21]"
             >
               <p>{t("scheduleLoadError")}</p>
-              <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{scheduleLoadError}</p>
+              <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{scheduleLoadError}</p>
               <button
                 type="button"
                 className={`${SECONDARY_BUTTON_CLASS} mt-2`}
@@ -409,7 +409,7 @@ export default function WorkingHoursPage() {
           {!scheduleLoadError && work ? (
             <>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold text-[#2C3E50]">{t("chipSchedule")}</h2>
+            <h2 className="text-[0.8125rem] font-semibold text-[#2C3E50]">{t("chipSchedule")}</h2>
             <button
               type="button"
               className={TABLE_ROW_ICON_BTN_CLASS}
@@ -440,7 +440,7 @@ export default function WorkingHoursPage() {
               </tbody>
             </table>
           </div>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("saturdayIsShort")}</p>
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("saturdayIsShort")}</p>
             </>
           ) : null}
         </section>
@@ -463,7 +463,7 @@ export default function WorkingHoursPage() {
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </button>
-              <span className="min-w-[10rem] text-center text-[13px] font-semibold capitalize text-[#2C3E50]">
+              <span className="min-w-[10rem] text-center text-[0.8125rem] font-semibold capitalize text-[#2C3E50]">
                 {monthTitle}
               </span>
               <button
@@ -483,10 +483,10 @@ export default function WorkingHoursPage() {
             {calendarLoadError ? (
               <div
                 role="alert"
-                className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[13px] text-[#922B21]"
+                className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[0.8125rem] text-[#922B21]"
               >
                 <p>{t("calendarLoadError")}</p>
-                <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{calendarLoadError}</p>
+                <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{calendarLoadError}</p>
                 <button
                   type="button"
                   className={`${SECONDARY_BUTTON_CLASS} mt-2`}
@@ -498,7 +498,7 @@ export default function WorkingHoursPage() {
             ) : null}
             {!calendarLoadError ? (
               <>
-            <div className={`grid grid-cols-7 gap-1 text-center text-[11px] ${TEXT_MUTED_CLASS}`}>
+            <div className={`grid grid-cols-7 gap-1 text-center text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>
               {CAL_WEEKDAY_KEYS.map((key) => (
                 <div key={key}>{ts(`weekday_${key}`)}</div>
               ))}
@@ -519,7 +519,7 @@ export default function WorkingHoursPage() {
                   <button
                     key={cell.ymd}
                     type="button"
-                    className={`min-h-[3.5rem] rounded border border-[#D5DADF] p-1.5 text-left text-[11px] ${bg} ${
+                    className={`min-h-[3.5rem] rounded border border-[#D5DADF] p-1.5 text-left text-[0.6875rem] ${bg} ${
                       selected ? "ring-2 ring-[#2980B9]" : "hover:border-[#2980B9]/60"
                     }`}
                     onClick={() => selectDay(cell.ymd!)}
@@ -531,7 +531,7 @@ export default function WorkingHoursPage() {
                         : `${row?.startHour ?? "—"}–${row?.endHour ?? "—"}`}
                     </div>
                     {row?.overridden ? (
-                      <div className="text-[10px] text-[#2980B9]">{t("overridden")}</div>
+                      <div className="text-[0.625rem] text-[#2980B9]">{t("overridden")}</div>
                     ) : null}
                   </button>
                 );
@@ -580,7 +580,7 @@ export default function WorkingHoursPage() {
                 </button>
               </div>
             ) : null}
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("calendarHint")}</p>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("calendarHint")}</p>
               </>
             ) : null}
           </div>
@@ -591,7 +591,7 @@ export default function WorkingHoursPage() {
       {chip === "peaks" ? (
         <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold text-[#2C3E50]">{t("chipPeaks")}</h2>
+            <h2 className="text-[0.8125rem] font-semibold text-[#2C3E50]">{t("chipPeaks")}</h2>
             <button
               type="button"
               className={PRIMARY_BUTTON_CLASS}
@@ -615,10 +615,10 @@ export default function WorkingHoursPage() {
           {peaksLoadError ? (
             <div
               role="alert"
-              className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[13px] text-[#922B21]"
+              className="rounded border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[0.8125rem] text-[#922B21]"
             >
               <p>{t("peaksLoadError")}</p>
-              <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{peaksLoadError}</p>
+              <p className={`mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{peaksLoadError}</p>
               <button
                 type="button"
                 className={`${SECONDARY_BUTTON_CLASS} mt-2`}
@@ -630,8 +630,8 @@ export default function WorkingHoursPage() {
           ) : null}
           {!peaksLoadError ? (
             <>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("peakHint")}</p>
-          <p className="text-[13px]">
+          <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("peakHint")}</p>
+          <p className="text-[0.8125rem]">
             <Link href="/admin/master-data?tab=procedureTypes" className={LINK_ACCENT_CLASS}>
               {t("ownProceduresLink")}
             </Link>
@@ -736,7 +736,7 @@ export default function WorkingHoursPage() {
                 {WEEKDAYS.map((d) => {
                   const on = draft.closedWeekdays.includes(d);
                   return (
-                    <label key={d} className="inline-flex items-center gap-1.5 text-[13px]">
+                    <label key={d} className="inline-flex items-center gap-1.5 text-[0.8125rem]">
                       <input
                         type="checkbox"
                         className={MODAL_CHECKBOX_CLASS}
@@ -754,7 +754,7 @@ export default function WorkingHoursPage() {
                 })}
               </div>
             </div>
-            <label className="inline-flex items-center gap-2 text-[13px]">
+            <label className="inline-flex items-center gap-2 text-[0.8125rem]">
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}
@@ -763,7 +763,7 @@ export default function WorkingHoursPage() {
               />
               {t("legacyPeakCards")}
             </label>
-            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("legacyPeakHint")}</p>
+            <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("legacyPeakHint")}</p>
           </div>
         ) : null}
       </ModalShell>

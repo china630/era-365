@@ -58,7 +58,7 @@ export function OrgListRow({
             <p className="text-sm leading-snug text-[#5D6D7E]">{subtitle}</p>
           ) : null}
           {code ? (
-            <p className="font-mono text-[11px] text-[#95A5A6]">{code}</p>
+            <p className="font-mono text-[0.6875rem] text-[#95A5A6]">{code}</p>
           ) : null}
           {controls ? <div className="pt-1">{controls}</div> : null}
         </div>

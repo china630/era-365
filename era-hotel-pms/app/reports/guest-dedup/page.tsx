@@ -149,7 +149,7 @@ export default function GuestDedupReportPage() {
   }
 
   if (!can(PERMISSIONS.REPORTS_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{t('noAccess')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{t('noAccess')}</p>;
   }
 
   const canMerge = can(PERMISSIONS.GUESTS_WRITE);
@@ -162,13 +162,13 @@ export default function GuestDedupReportPage() {
       <PageHeader
         title={t('title')}
         leading={
-          <Link href="/reports/analytics" className="text-[13px] text-[#2980B9] hover:underline">
+          <Link href="/reports/analytics" className="text-[0.8125rem] text-[#2980B9] hover:underline">
             {t('analytics')}
           </Link>
         }
       />
       {summary && (
-        <section className={`${CARD_CONTAINER_CLASS} mb-4 grid grid-cols-2 gap-3 p-4 text-[13px] md:grid-cols-3`}>
+        <section className={`${CARD_CONTAINER_CLASS} mb-4 grid grid-cols-2 gap-3 p-4 text-[0.8125rem] md:grid-cols-3`}>
           <div>{t('total')}: <strong>{summary.totalGuests}</strong></div>
           <div>{t('withoutPerson')}: <strong>{summary.withoutGlobalPersonId}</strong></div>
           <div>{t('groups')}: <strong>{summary.suspectedDuplicateGroups}</strong></div>
@@ -176,7 +176,7 @@ export default function GuestDedupReportPage() {
         </section>
       )}
       {pending && (
-        <section className={`${CARD_CONTAINER_CLASS} mb-4 space-y-3 p-4 text-[13px]`}>
+        <section className={`${CARD_CONTAINER_CLASS} mb-4 space-y-3 p-4 text-[0.8125rem]`}>
           <p className="m-0 font-semibold text-[#34495E]">
             {pending.needsPersonMerge ? t('confirmPeople') : t('confirmKeep')}
           </p>
@@ -234,7 +234,7 @@ export default function GuestDedupReportPage() {
             key={`${group.matchType}-${group.key}`}
             className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}
           >
-            <h2 className="m-0 text-[13px] font-semibold text-[#34495E]">
+            <h2 className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">
               {t(`match.${group.matchType}`)}
               {group.nameClash ? ` · ${t('passportNameClash')}` : ''}
               {group.matchType === 'NAME_BIRTH' || group.matchType === 'GLOBAL_PERSON_ID'
@@ -243,7 +243,7 @@ export default function GuestDedupReportPage() {
             </h2>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {group.guests.map((guest) => (
-                <div key={guest.id} className="space-y-2 rounded border border-[#ECEFF1] p-3 text-[13px]">
+                <div key={guest.id} className="space-y-2 rounded border border-[#ECEFF1] p-3 text-[0.8125rem]">
                   <div className="font-semibold text-[#2C3E50]">{guest.fullName}</div>
                   {canMerge && editingId === guest.id ? (
                     <GuestEditForm
@@ -277,7 +277,7 @@ export default function GuestDedupReportPage() {
                       {t('editGuest')}
                     </button>
                   ) : null}
-                  <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] text-[#34495E]">
+                  <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#34495E]">
                     <dt className="text-[#7F8C8D]">{t('birth')}</dt>
                     <dd className="m-0">
                       {guest.birthDate
@@ -334,7 +334,7 @@ export default function GuestDedupReportPage() {
           </article>
         ))}
         {visibleGroups.length === 0 ? (
-          <p className="text-[13px] text-[#7F8C8D]">{t('empty')}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{t('empty')}</p>
         ) : null}
       </section>
     </>

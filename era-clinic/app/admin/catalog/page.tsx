@@ -464,13 +464,13 @@ export default function CatalogAdminPage() {
         }
       />
       {missingListPriceCount > 0 ? (
-        <p className="mb-3 text-[13px] text-amber-700">
+        <p className="mb-3 text-[0.8125rem] text-amber-700">
           {t("missingListPriceNote", { count: missingListPriceCount })}
         </p>
       ) : null}
       {latestSync ? (
         <p
-          className={`mb-3 text-[13px] ${isStale(latestSync.toISOString()) ? "text-amber-700" : TEXT_MUTED_CLASS}`}
+          className={`mb-3 text-[0.8125rem] ${isStale(latestSync.toISOString()) ? "text-amber-700" : TEXT_MUTED_CLASS}`}
         >
           {t("lastSync")}: {bakuDateTimeDisplay(latestSync)}
           {isStale(latestSync.toISOString()) ? ` · ${t("stale")}` : ""}
@@ -531,9 +531,9 @@ export default function CatalogAdminPage() {
       </EraListFilterBar>
       <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         {loading ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
         ) : filteredRows.length === 0 ? (
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+          <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>
             {t("empty")}{" "}
             <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void sync()}>
               {t("syncFromFinance")}
@@ -661,7 +661,7 @@ export default function CatalogAdminPage() {
           />
           </FieldRow>
           {draft.department ? (
-            <div className="flex flex-wrap gap-3 text-[13px]">
+            <div className="flex flex-wrap gap-3 text-[0.8125rem]">
               {(["nameAz", "nameRu", "nameEn"] as const).map((key, index) => {
                 const dept = deptRows.find((item) => item.code === draft.department);
                 const text = dept?.[key]?.trim();
@@ -680,7 +680,7 @@ export default function CatalogAdminPage() {
           ) : null}
           {history.length > 0 ? (
             <div className="overflow-hidden rounded border border-[#D5DADF]">
-              <p className="border-b border-[#D5DADF] bg-[#F4F6F7] px-3 py-2 text-[13px] font-semibold text-[#34495E]">
+              <p className="border-b border-[#D5DADF] bg-[#F4F6F7] px-3 py-2 text-[0.8125rem] font-semibold text-[#34495E]">
                 {t("priceHistory")}
               </p>
               <table className={DATA_TABLE_CLASS}>

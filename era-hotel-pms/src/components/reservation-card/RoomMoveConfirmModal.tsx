@@ -60,7 +60,7 @@ export function RoomMoveConfirmModal({
       }
     >
       <div className="space-y-3">
-        <p className="m-0 text-[13px] text-[#34495E]">{t('moveReasonHint')}</p>
+        <p className="m-0 text-[0.8125rem] text-[#34495E]">{t('moveReasonHint')}</p>
         {askReason ? (
           <CatalogField
             kind="CLOSED_SMALL"

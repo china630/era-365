@@ -117,7 +117,7 @@ function FieldInput({
 
   if (field.type === "boolean") {
     return (
-      <label className={`${ROW_CLASS} text-[13px]`}>
+      <label className={`${ROW_CLASS} text-[0.8125rem]`}>
         <span className={LABEL_CLASS}>{labelText}</span>
         <input
           type="checkbox"
@@ -224,7 +224,7 @@ export function TemplateResultForm({
   }, [item]);
 
   if (!item) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{labels.noTemplate}</p>;
+    return <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{labels.noTemplate}</p>;
   }
 
   const isLab = item.kind === "lab_panel" && (item.analytes?.length ?? 0) > 0;
@@ -234,7 +234,7 @@ export function TemplateResultForm({
     <div className="space-y-3">
       {metaFields.length > 0 && !isLab && (
         <div className="space-y-1.5">
-          <p className={`text-[12px] font-medium ${TEXT_MUTED_CLASS}`}>{labels.meta}</p>
+          <p className={`text-xs font-medium ${TEXT_MUTED_CLASS}`}>{labels.meta}</p>
           {metaFields.map((f) => (
             <FieldInput
               key={f.key}
@@ -250,8 +250,8 @@ export function TemplateResultForm({
       {isLab ? (
         <div className="space-y-1.5">
           <div className={ROW_CLASS}>
-            <p className={`m-0 text-[12px] font-medium ${TEXT_MUTED_CLASS}`}>{labels.analytes}</p>
-            <p className={`m-0 text-[12px] font-medium ${TEXT_MUTED_CLASS}`}>{labels.value}</p>
+            <p className={`m-0 text-xs font-medium ${TEXT_MUTED_CLASS}`}>{labels.analytes}</p>
+            <p className={`m-0 text-xs font-medium ${TEXT_MUTED_CLASS}`}>{labels.value}</p>
           </div>
           {(item.analytes as CatalogAnalyteDef[]).map((a) => {
             const line = lines.find((l) => l.code === a.code) ?? {
@@ -288,8 +288,8 @@ export function TemplateResultForm({
             return (
               <div key={a.code} className={ROW_CLASS}>
                 <div>
-                  <p className="m-0 text-[13px] font-medium">{name}</p>
-                  <p className={`m-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{a.code}</p>
+                  <p className="m-0 text-[0.8125rem] font-medium">{name}</p>
+                  <p className={`m-0 text-[0.6875rem] ${TEXT_MUTED_CLASS}`}>{a.code}</p>
                 </div>
                 {isQual ? (
                   <FieldSelect
@@ -322,7 +322,7 @@ export function TemplateResultForm({
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className={`text-[12px] font-medium ${TEXT_MUTED_CLASS}`}>{labels.fields}</p>
+          <p className={`text-xs font-medium ${TEXT_MUTED_CLASS}`}>{labels.fields}</p>
           {fields.map((f) => (
             <FieldInput
               key={f.key}

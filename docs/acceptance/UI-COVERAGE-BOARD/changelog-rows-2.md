@@ -12,6 +12,7 @@
 | 2026-11-10 | Hotel room swap is on the reservation card menu for any two in-house doors. HOT-FO-04 and HOT-FO-06/07 stay **SCREEN**. AC-HOT-AMEND stays 🟡. Hotel SHOW rollup unchanged. |
 | 2026-11-10 | Org access keys. ORCH-ACCESS-01 **SCREEN** (not SHOW). AC-CP-ACCESS 🟡 out of BE rollup. Gate/Pilot/edition unchanged. |
 | 2026-11-10 | MDM person dedup queue + resolve phone polish. ORCH-MDM-04 **SCREEN** (not SHOW). AC-CP-MDM-DEDUP 🟡 out of BE rollup. Gate/Pilot/edition unchanged. |
+| 2026-12-28 | FNB-09 + CP-STRUCTURE-01 — CP→F&B outlet materialize (3А) + select-outlet errors; UI stays **SCREEN**; not SHOW. Gate/sell unchanged. |
 | 2026-11-10 | Platform operator `/structure` stub removed. CP-STRUCTURE-01 UI stays owner `/workspace/structure` **SCREEN** (not SHOW). Gate/Pilot/edition unchanged. |
 | 2026-11-30 | Platform org shell UI unify + second-pass (`OrgTabFrame` / list-row / Field modals / sat-label). CP-SA-CONSOLE / PAY-METHODS / ACCESS / CHANNELS / PLACE stay **SCREEN** (not SHOW). Gate/Pilot/edition unchanged. |
 | 2026-11-10 | Platform org console IA split. Paths: `/payments`, `/channels`, `/modules`, `/structure`, card on `/orgs/[id]`. CP-SA-CONSOLE / PAY-METHODS / CHANNELS / PLACE stay **SCREEN** (not SHOW). Gate/Pilot/edition unchanged. |

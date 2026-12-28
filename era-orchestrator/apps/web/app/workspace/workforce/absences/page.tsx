@@ -515,7 +515,7 @@ export default function WorkforceAbsencesPage() {
                     <td className={DATA_TABLE_TD_CLASS}>
                       {t(`status.${r.status}` as "status.DRAFT")}
                       {approval[r.id]?.configured ? (
-                        <span className="mt-0.5 block text-[11px] text-[#7F8C8D]">
+                        <span className="mt-0.5 block text-[0.6875rem] text-[#7F8C8D]">
                           {t("colStep")} {approval[r.id].stepOrder + 1}
                           {approval[r.id].orgUnitName ? ` · ${approval[r.id].orgUnitName}` : ""}
                         </span>
@@ -627,10 +627,10 @@ export default function WorkforceAbsencesPage() {
             required
             fluid
           />
-          <label className="block text-[13px] font-medium text-[#34495E]">
+          <label className="block text-[0.8125rem] font-medium text-[#34495E]">
             {t("fieldNote")}
             <textarea
-              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
               rows={3}
               value={fNote}
               onChange={(e) => setFNote(e.target.value)}
@@ -653,16 +653,16 @@ export default function WorkforceAbsencesPage() {
           <p className="text-sm text-red-700">{detailError ?? t("notFound")}</p>
         ) : (
           <div className="space-y-3">
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <span className="font-semibold text-[#34495E]">{t("colPerson")}: </span>
               {detail.person?.displayName ??
                 (detail.person?.accessDenied ? t("maskedPerson") : "—")}
             </p>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <span className="font-semibold text-[#34495E]">{t("colKind")}: </span>
               {t(`kind.${detail.kind}` as "kind.VACATION")}
             </p>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <span className="font-semibold text-[#34495E]">{t("colPeriod")}: </span>
               {bakuDateDisplay(detail.startDate)} — {bakuDateDisplay(detail.endDate)}
               {" · "}
@@ -675,7 +675,7 @@ export default function WorkforceAbsencesPage() {
                 : ""}
             </p>
             {detail.approval?.configured ? (
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 <span className="font-semibold text-[#34495E]">{t("colStep")}: </span>
                 {(detail.approval.stepOrder ?? 0) + 1}
                 {detail.approval.orgUnitName ? ` · ${detail.approval.orgUnitName}` : ""}
@@ -684,18 +684,18 @@ export default function WorkforceAbsencesPage() {
                   : ""}
               </p>
             ) : null}
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <span className="font-semibold text-[#34495E]">{t("colStatus")}: </span>
               {t(`status.${detail.status}` as "status.DRAFT")}
             </p>
             {detail.note ? (
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 <span className="font-semibold text-[#34495E]">{t("fieldNote")}: </span>
                 {detail.note}
               </p>
             ) : null}
             {detail.rejectionReason ? (
-              <p className="text-[13px] text-red-700">{detail.rejectionReason}</p>
+              <p className="text-[0.8125rem] text-red-700">{detail.rejectionReason}</p>
             ) : null}
 
             {detailError ? <p className="text-sm text-red-700">{detailError}</p> : null}
@@ -723,7 +723,7 @@ export default function WorkforceAbsencesPage() {
                   </button>
                   <div className="w-full space-y-2">
                     <input
-                      className="block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                      className="block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                       placeholder={t("rejectReasonPlaceholder")}
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
@@ -760,7 +760,7 @@ export default function WorkforceAbsencesPage() {
                     fluid
                   />
                   <input
-                    className="block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                    className="block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                     placeholder={t("rejectReasonPlaceholder")}
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}

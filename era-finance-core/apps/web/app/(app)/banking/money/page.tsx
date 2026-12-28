@@ -142,7 +142,7 @@ export default function TreasuryMoneyDashboardPage() {
               <h2 className="text-base font-semibold text-[#34495E] m-0">
                 {t("banking.segmentCash")}
               </h2>
-              <Link href="/banking/cash" className="text-[13px] text-action hover:underline">
+              <Link href="/banking/cash" className="text-[0.8125rem] text-action hover:underline">
                 {t("treasury.openKassa")}
               </Link>
             </div>
@@ -184,7 +184,7 @@ export default function TreasuryMoneyDashboardPage() {
               <h2 className="text-base font-semibold text-[#34495E] m-0">
                 {t("banking.segmentBank")}
               </h2>
-              <Link href="/banking" className="text-[13px] text-action hover:underline">
+              <Link href="/banking" className="text-[0.8125rem] text-action hover:underline">
                 {t("treasury.openBank")}
               </Link>
             </div>

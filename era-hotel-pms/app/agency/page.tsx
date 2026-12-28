@@ -137,7 +137,7 @@ export default function AgencyPortalHomePage() {
         title="Agency portal"
         subtitle={agencyCode ? `Agency ${agencyCode}` : 'Your contract bookings'}
         actions={
-          <Link className="text-[13px] text-[#2980B9] hover:underline" href="/agency/ledger">
+          <Link className="text-[0.8125rem] text-[#2980B9] hover:underline" href="/agency/ledger">
             City ledger statement
           </Link>
         }

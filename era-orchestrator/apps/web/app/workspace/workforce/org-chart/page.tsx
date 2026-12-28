@@ -54,7 +54,7 @@ function ChartTree({
       {kids.map((n) => (
         <li key={n.id}>
           <div
-            className="rounded-lg px-2 py-1.5 text-[13px] text-[#2C3E50] hover:bg-[#F5F7FA]"
+            className="rounded-lg px-2 py-1.5 text-[0.8125rem] text-[#2C3E50] hover:bg-[#F5F7FA]"
             style={{ marginLeft: depth === 0 ? 0 : undefined }}
           >
             {n.label}
@@ -180,7 +180,7 @@ export default function OrgChartPage() {
                   {orphanRoots.map((n) => (
                     <li
                       key={n.id}
-                      className="rounded-lg px-2 py-1.5 text-[13px] text-[#2C3E50]"
+                      className="rounded-lg px-2 py-1.5 text-[0.8125rem] text-[#2C3E50]"
                     >
                       {n.label}
                     </li>

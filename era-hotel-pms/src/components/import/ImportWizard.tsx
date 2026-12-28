@@ -130,7 +130,7 @@ export function ImportWizard({ entities }: Props) {
       </div>
 
       {totalPhases > 0 ? (
-        <p className="text-[13px] font-medium text-[#34495E]">
+        <p className="text-[0.8125rem] font-medium text-[#34495E]">
           {t('phaseProgress', { current: phaseIndex + 1, total: totalPhases })}
         </p>
       ) : null}
@@ -141,7 +141,7 @@ export function ImportWizard({ entities }: Props) {
             <h2 className="text-base font-semibold text-[#34495E]">
               {t(`phase.${current.phase.id}.title`)}
             </h2>
-            <p className="mt-1 text-[13px] text-[#7F8C8D]">
+            <p className="mt-1 text-[0.8125rem] text-[#7F8C8D]">
               {t(`phase.${current.phase.id}.hint`)}
             </p>
           </header>
@@ -191,7 +191,7 @@ export function ImportWizard({ entities }: Props) {
         </button>
       </div>
 
-      <p className="rounded border border-[#D5DADF] bg-[#F8F9FA] p-3 text-[13px] text-[#7F8C8D]">
+      <p className="rounded border border-[#D5DADF] bg-[#F8F9FA] p-3 text-[0.8125rem] text-[#7F8C8D]">
         {t('coaNote')}
       </p>
     </div>

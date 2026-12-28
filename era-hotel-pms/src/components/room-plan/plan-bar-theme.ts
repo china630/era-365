@@ -125,6 +125,8 @@ export type PlanBarInput = {
   status: ReservationStatus;
   checkInDate: string;
   checkOutDate: string;
+  /** Reservation header checkout; segment bars still paint slice dates but overdue uses this. */
+  headerCheckOutDate?: string;
   shareEligible?: boolean;
   shareGender?: string | null;
   adults?: number | null;
@@ -217,7 +219,7 @@ export function resolvePlanBarDayState(
   if (hasOverlappingShareRoommate(bar, roomBars)) return 'multiple';
 
   const ci = hotelDateKey(bar.checkInDate);
-  const co = hotelDateKey(bar.checkOutDate);
+  const co = hotelDateKey(bar.headerCheckOutDate ?? bar.checkOutDate);
 
   if (bar.status === 'CONFIRMED') {
     // Arrival day and overdue (still not checked in) stay yellow until CI.

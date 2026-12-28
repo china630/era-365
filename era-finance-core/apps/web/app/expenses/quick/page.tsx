@@ -106,7 +106,7 @@ export default function QuickExpensePage() {
         onSubmit={(e) => void submit(e)}
         className={`${CARD_CONTAINER_CLASS} space-y-4 p-5`}
       >
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("quickExpense.amount")}
           <input
             type="number"
@@ -118,11 +118,11 @@ export default function QuickExpensePage() {
             className={`mt-1 block w-full ${INPUT_BORDERED_CLASS}`}
           />
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("quickExpense.date")}
           <FinanceDatePicker value={date} onChange={(iso) => setDate(iso)} respectPeriodLock={false} />
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("quickExpense.description")}
           <input
             value={description}
@@ -130,7 +130,7 @@ export default function QuickExpensePage() {
             className={`mt-1 block w-full ${INPUT_BORDERED_CLASS}`}
           />
         </label>
-        <label className="block text-[13px] font-medium text-[#34495E]">
+        <label className="block text-[0.8125rem] font-medium text-[#34495E]">
           {t("quickExpense.department")}
           <select
             value={departmentId}

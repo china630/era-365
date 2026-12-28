@@ -83,7 +83,7 @@ export default function FolioBalancesPage() {
   }, [load]);
 
   if (!can(PERMISSIONS.FOLIO_READ)) {
-    return <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>;
+    return <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>;
   }
 
   return (
@@ -183,7 +183,7 @@ export default function FolioBalancesPage() {
         defaultSort={{ key: 'roomNumber', dir: 'asc' }}
         emptyMessage={t('empty')}
       />
-      <p className="mt-2 text-right font-mono text-[13px] text-[#34495E]">
+      <p className="mt-2 text-right font-mono text-[0.8125rem] text-[#34495E]">
         {t('unusedTotal')}: {rows.reduce((sum, row) => sum + row.unused, 0).toFixed(2)} AZN
       </p>
       <ReservationCardModal

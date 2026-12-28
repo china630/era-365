@@ -43,8 +43,8 @@ export function EmptyState({
       <p
         className={
           compact
-            ? "text-[12px] font-semibold text-[#34495E]"
-            : "text-[13px] font-semibold text-[#34495E]"
+            ? "text-xs font-semibold text-[#34495E]"
+            : "text-[0.8125rem] font-semibold text-[#34495E]"
         }
       >
         {title}
@@ -53,8 +53,8 @@ export function EmptyState({
         <p
           className={
             compact
-              ? "mt-1 max-w-md text-center text-[12px] leading-snug text-[#5D6D7E]"
-              : "mt-2 max-w-md text-[13px] leading-snug text-[#5D6D7E]"
+              ? "mt-1 max-w-md text-center text-xs leading-snug text-[#5D6D7E]"
+              : "mt-2 max-w-md text-[0.8125rem] leading-snug text-[#5D6D7E]"
           }
         >
           {description}

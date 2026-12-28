@@ -22,19 +22,19 @@ export const APP_SHELL_CLASS =
   "min-h-screen bg-[#EBEDF0] text-[#34495E] antialiased font-['Segoe_UI',system-ui,sans-serif]";
 
 export const PRIMARY_BUTTON_CLASS =
-  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white bg-[#2980B9] shadow-sm transition hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9] disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[0.8125rem] font-semibold text-white bg-[#2980B9] shadow-sm transition hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9] disabled:opacity-50 disabled:pointer-events-none";
 
 export const SECONDARY_BUTTON_CLASS =
-  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D5DADF] bg-white px-4 text-[13px] font-medium text-[#34495E] shadow-sm transition hover:bg-[#F4F5F7] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/40 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D5DADF] bg-white px-4 text-[0.8125rem] font-medium text-[#34495E] shadow-sm transition hover:bg-[#F4F5F7] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/40 disabled:opacity-50 disabled:pointer-events-none";
 
 export const GHOST_BUTTON_CLASS =
-  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2 text-[13px] font-medium text-[#7F8C8D] transition hover:bg-[#F4F5F7] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/30 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2 text-[0.8125rem] font-medium text-[#7F8C8D] transition hover:bg-[#F4F5F7] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/30 disabled:opacity-50 disabled:pointer-events-none";
 
 export const SUCCESS_BUTTON_CLASS =
-  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white bg-[#27AE60] shadow-sm transition hover:bg-[#229954] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#27AE60] disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[0.8125rem] font-semibold text-white bg-[#27AE60] shadow-sm transition hover:bg-[#229954] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#27AE60] disabled:opacity-50 disabled:pointer-events-none";
 
 export const DANGER_BUTTON_CLASS =
-  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white bg-[#E74C3C] shadow-sm transition hover:bg-[#C0392B] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#E74C3C] disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[0.8125rem] font-semibold text-white bg-[#E74C3C] shadow-sm transition hover:bg-[#C0392B] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#E74C3C] disabled:opacity-50 disabled:pointer-events-none";
 
 export const CARD_CONTAINER_CLASS =
   "rounded-2xl border border-[#D5DADF] bg-white shadow-sm";
@@ -63,17 +63,17 @@ export const MODAL_CLOSE_BUTTON_CLASS =
 export const MODAL_FOOTER_ACTIONS_CLASS = "mt-4 flex justify-end gap-2";
 
 export const MODAL_FOOTER_BUTTON_CLASS =
-  "inline-flex h-9 min-h-9 shrink-0 items-center justify-center rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex h-9 min-h-9 shrink-0 items-center justify-center rounded-lg px-4 text-[0.8125rem] font-semibold disabled:opacity-50 disabled:pointer-events-none";
 
 export const MODAL_FOOTER_PRIMARY_CLASS = `${MODAL_FOOTER_BUTTON_CLASS} bg-[#2980B9] text-white hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]`;
 
 export const MODAL_FOOTER_OUTLINE_CLASS = `${MODAL_FOOTER_BUTTON_CLASS} border border-[#D5DADF] bg-white font-medium text-[#34495E] hover:bg-[#F4F5F7] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/40`;
 
 export const MODAL_FIELD_LABEL_CLASS =
-  "mb-px block text-[13px] font-semibold text-[#34495E]";
+  "mb-px block text-[0.8125rem] font-semibold text-[#34495E]";
 
 const MODAL_INPUT_BASE =
-  "w-full rounded-lg border border-[#D5DADF] bg-white px-3 text-[13px] text-[#34495E] shadow-sm placeholder:text-[#7F8C8D] focus:outline-none focus:ring-1 focus:ring-[#2980B9] disabled:bg-[#F4F5F7] disabled:text-[#7F8C8D]";
+  "w-full rounded-lg border border-[#D5DADF] bg-white px-3 text-[0.8125rem] text-[#34495E] shadow-sm placeholder:text-[#7F8C8D] focus:outline-none focus:ring-1 focus:ring-[#2980B9] disabled:bg-[#F4F5F7] disabled:text-[#7F8C8D]";
 
 export const MODAL_INPUT_CLASS = `${MODAL_INPUT_BASE} box-border h-9 min-h-9 leading-normal`;
 
@@ -122,7 +122,7 @@ export const LIST_WORKSPACE_CLASS = "flex min-h-0 flex-1 flex-col gap-3";
 export const DATA_TABLE_VIEWPORT_CLASS =
   "max-h-[min(70vh,56rem)] overflow-auto overflow-x-auto rounded-2xl border border-[#D5DADF] bg-white shadow-sm [clip-path:inset(0_round_1rem)]";
 
-export const DATA_TABLE_CLASS = "min-w-full border-collapse text-[13px]";
+export const DATA_TABLE_CLASS = "min-w-full border-collapse text-[0.8125rem]";
 
 export const DATA_TABLE_HEAD_ROW_CLASS =
   "sticky top-0 z-10 border-b border-[#D5DADF] bg-[#F8FAFC] shadow-[0_1px_0_0_#D5DADF] [&>th:first-child]:rounded-tl-[0.95rem] [&>th:last-child]:rounded-tr-[0.95rem]";
@@ -136,7 +136,7 @@ export const DATA_TABLE_TH_RIGHT_CLASS =
 export const DATA_TABLE_TR_CLASS =
   "border-b border-[#D5DADF] bg-white transition-colors hover:bg-[#F1F5F9]";
 
-export const DATA_TABLE_TD_CLASS = "px-4 py-2 align-middle text-[13px] text-[#34495E]";
+export const DATA_TABLE_TD_CLASS = "px-4 py-2 align-middle text-[0.8125rem] text-[#34495E]";
 
 export const TABLE_ROW_ICON_BTN_CLASS =
   "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent bg-transparent transition-colors hover:bg-[#EBEDF0] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9]/25 disabled:pointer-events-none disabled:opacity-50";
@@ -153,26 +153,26 @@ export const FORM_FIELD_GROUP_CLASS = "min-w-0 space-y-1";
 export const FORM_STACK_CLASS = "space-y-5";
 
 export const LINK_ACCENT_CLASS =
-  "text-[13px] font-medium text-[#2980B9] hover:text-[#2471A3] hover:underline";
+  "text-[0.8125rem] font-medium text-[#2980B9] hover:text-[#2471A3] hover:underline";
 
 /** Underline tabs (reservation card, guest card, settings). */
 export const TAB_STRIP_CLASS = "mb-2 flex flex-wrap gap-1 border-b border-[#D5DADF]";
 
 export const TAB_ITEM_CLASS =
-  "border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-[#7F8C8D] transition hover:text-[#34495E]";
+  "border-b-2 border-transparent px-3 py-2 text-[0.8125rem] font-medium text-[#7F8C8D] transition hover:text-[#34495E]";
 
 export const TAB_ITEM_ACTIVE_CLASS =
-  "border-b-2 border-[#2980B9] px-3 py-2 text-[13px] font-medium text-[#2980B9]";
+  "border-b-2 border-[#2980B9] px-3 py-2 text-[0.8125rem] font-medium text-[#2980B9]";
 
 /** Compact filter / sub-tab chips (folio subtabs) — light tray + white inactive pills. */
 export const CHIP_GROUP_CLASS =
   "flex flex-wrap gap-1.5 rounded-xl border border-[#D5DADF] bg-[#F8FAFC] p-1.5";
 
 export const CHIP_CLASS =
-  "rounded-lg border border-transparent bg-white px-2.5 py-1 text-[12px] font-medium text-[#34495E] shadow-sm transition hover:bg-[#F4F5F7]";
+  "rounded-lg border border-transparent bg-white px-2.5 py-1 text-xs font-medium text-[#34495E] shadow-sm transition hover:bg-[#F4F5F7]";
 
 export const CHIP_ACTIVE_CLASS =
-  "rounded-lg border border-transparent bg-[#2980B9] px-2.5 py-1 text-[12px] font-medium text-white shadow-sm";
+  "rounded-lg border border-transparent bg-[#2980B9] px-2.5 py-1 text-xs font-medium text-white shadow-sm";
 
 /** Collapsible FieldSection shell + light header strip. */
 export const FIELD_SECTION_CLASS =
@@ -192,7 +192,7 @@ export const FIELD_PANEL_CLASS =
   "min-w-0 rounded-xl border border-[#D5DADF] bg-white px-3 pb-3 pt-1";
 
 export const FIELD_PANEL_LEGEND_CLASS =
-  "ml-1 px-1.5 text-[13px] font-semibold text-[#34495E]";
+  "ml-1 px-1.5 text-[0.8125rem] font-semibold text-[#34495E]";
 
 /** @deprecated Prefer FIELD_PANEL_LEGEND_CLASS; kept for any leftover header strip imports. */
 export const FIELD_PANEL_HEADER_CLASS = FIELD_PANEL_LEGEND_CLASS;
@@ -205,7 +205,7 @@ export const FIELD_GROUP_BOX_LEGEND_CLASS = FIELD_PANEL_LEGEND_CLASS;
 export const FIELD_GROUP_BOX_BODY_CLASS = FIELD_PANEL_BODY_CLASS;
 
 /** Nested summary / balance blocks inside FieldSection / FieldPanel. */
-export const SUBSECTION_SURFACE_CLASS = "rounded-lg bg-[#F8FAFC] p-2 text-[12px] text-[#34495E]";
+export const SUBSECTION_SURFACE_CLASS = "rounded-lg bg-[#F8FAFC] p-2 text-xs text-[#34495E]";
 export const TEXT_SUCCESS_CLASS = "text-[#27AE60]";
 
 export const TEXT_DANGER_CLASS = "text-[#E74C3C]";
@@ -217,19 +217,19 @@ export const DROPDOWN_PANEL_CLASS =
   "absolute right-0 top-full z-10 mt-1 min-w-[160px] rounded-lg border border-[#D5DADF] bg-white py-1 shadow-lg";
 
 export const DROPDOWN_ITEM_CLASS =
-  "block w-full px-3 py-2 text-left text-[13px] text-[#34495E] transition hover:bg-[#F8FAFC]";
+  "block w-full px-3 py-2 text-left text-[0.8125rem] text-[#34495E] transition hover:bg-[#F8FAFC]";
 
 /** Segmented AZ / RU / EN control — auth header + app header (DESIGN.md public auth). */
 export const LOCALE_TOGGLE_GROUP_CLASS =
   "inline-flex shrink-0 rounded-lg border border-[#D5DADF] bg-white p-0.5 shadow-sm";
 export const LOCALE_TOGGLE_ACTIVE_CLASS =
-  "inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-[12px] font-semibold bg-[#2980B9] text-white transition";
+  "inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-xs font-semibold bg-[#2980B9] text-white transition";
 
 export const LOCALE_TOGGLE_INACTIVE_CLASS =
-  "inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-[12px] font-semibold text-[#7F8C8D] transition hover:bg-[#F4F5F7] hover:text-[#34495E]";
+  "inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-xs font-semibold text-[#7F8C8D] transition hover:bg-[#F4F5F7] hover:text-[#34495E]";
 
 export const FORM_INPUT_CLASS =
-  "box-border h-9 min-h-9 w-full rounded-lg border border-[#D5DADF] bg-white px-3 text-[13px] text-[#34495E] placeholder:text-[#7F8C8D] focus:outline-none focus:ring-1 focus:ring-[#2980B9] disabled:bg-[#F4F5F7]";
+  "box-border h-9 min-h-9 w-full rounded-lg border border-[#D5DADF] bg-white px-3 text-[0.8125rem] text-[#34495E] placeholder:text-[#7F8C8D] focus:outline-none focus:ring-1 focus:ring-[#2980B9] disabled:bg-[#F4F5F7]";
 
 /** Expanded sidebar width (280px) — matches Finance MainSidebar. */
 export const APP_SIDEBAR_WIDTH = "17.5rem";

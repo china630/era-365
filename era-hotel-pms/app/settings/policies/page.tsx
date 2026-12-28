@@ -303,12 +303,12 @@ export default function PoliciesPage() {
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <div className="flex w-full min-w-0 flex-col gap-4">
         {!canHk && !canPrice && !canPack && !canTours ? (
-          <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>
+          <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('noPermission')}</p>
         ) : null}
         {show('tours') && canTours && tourOps ? (
         <section id="tours" className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{tt('title')}</h2>
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{tt('subtitle')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{tt('subtitle')}</p>
           <CatalogField
             kind="CLOSED_SMALL"
             label={tt('chargeMode')}
@@ -324,7 +324,7 @@ export default function PoliciesPage() {
               { value: 'CHARGE_ON_ADD', label: tt('chargeOnAdd') },
             ]}
           />
-          <p className="m-0 text-[12px] text-[#7F8C8D]">{tt('chargeModeHint')}</p>
+          <p className="m-0 text-xs text-[#7F8C8D]">{tt('chargeModeHint')}</p>
           <CatalogField
             kind="CLOSED_SMALL"
             label={tt('boardingCloseMode')}
@@ -355,7 +355,7 @@ export default function PoliciesPage() {
               }
             />
           ) : null}
-          <label className="flex items-start gap-3 text-[13px] text-[#34495E]">
+          <label className="flex items-start gap-3 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={`${MODAL_CHECKBOX_CLASS} mt-0.5`}
@@ -364,7 +364,7 @@ export default function PoliciesPage() {
             />
             <span>{tt('allowOverbook')}</span>
           </label>
-          <label className="flex items-start gap-3 text-[13px] text-[#34495E]">
+          <label className="flex items-start gap-3 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={`${MODAL_CHECKBOX_CLASS} mt-0.5`}
@@ -390,7 +390,7 @@ export default function PoliciesPage() {
           {hash !== 'laundry' ? (
           <>
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{th('policyTitle')}</h2>
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{th('policyHint')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{th('policyHint')}</p>
           <label className="block text-sm text-[#34495E]">
             {th('linenEvery')}
             <input
@@ -507,7 +507,7 @@ export default function PoliciesPage() {
               />
             </div>
           ) : null}
-          <p className="m-0 text-[13px]">
+          <p className="m-0 text-[0.8125rem]">
             <Link className="text-[#2980B9] hover:underline" href="/settings/laundry-catalog">
               {th('laundryCatalogLink')}
             </Link>
@@ -523,9 +523,9 @@ export default function PoliciesPage() {
         {show('pricing') && canPrice ? (
         <section id="pricing" className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{tp('title')}</h2>
-          <p className="m-0 text-[13px] text-[#7F8C8D]">{tp('subtitle')}</p>
+          <p className="m-0 text-[0.8125rem] text-[#7F8C8D]">{tp('subtitle')}</p>
           {priceRows.map((row) => (
-            <label key={row.key} className="flex items-start gap-3 text-[13px] text-[#34495E]">
+            <label key={row.key} className="flex items-start gap-3 text-[0.8125rem] text-[#34495E]">
               <input
                 type="checkbox"
                 className={`${MODAL_CHECKBOX_CLASS} mt-0.5`}
@@ -543,7 +543,7 @@ export default function PoliciesPage() {
           <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy === 'price' || !policy} onClick={() => void savePrice()}>
             {tc('save')}
           </button>
-          <ul className="m-0 list-disc space-y-1 pl-5 text-[13px]">
+          <ul className="m-0 list-disc space-y-1 pl-5 text-[0.8125rem]">
             <li><Link className="text-[#2980B9] hover:underline" href="/settings/bar-calendar">{tp('linkBarCalendar')}</Link></li>
             <li><Link className="text-[#2980B9] hover:underline" href="/settings/daily-prices">{tp('linkDailyPrices')}</Link></li>
             <li><Link className="text-[#2980B9] hover:underline" href="/settings/package-prices">{tp('linkPackagePrices')}</Link></li>
@@ -570,7 +570,7 @@ export default function PoliciesPage() {
               ['cancelRoomChangePlans', 'naCancelRoomMoves'],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="flex items-start gap-3 text-[13px] text-[#34495E]">
+            <label key={key} className="flex items-start gap-3 text-[0.8125rem] text-[#34495E]">
               <input
                 type="checkbox"
                 className={`${MODAL_CHECKBOX_CLASS} mt-0.5`}
@@ -590,7 +590,7 @@ export default function PoliciesPage() {
         <section id="reports" className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
           <h2 className="m-0 text-sm font-semibold text-[#34495E]">{tr('reports.nightlyPack')}</h2>
           {eligible.map((r) => (
-            <label key={r.id} className="flex items-center gap-3 text-[13px] text-[#34495E]">
+            <label key={r.id} className="flex items-center gap-3 text-[0.8125rem] text-[#34495E]">
               <input
                 type="checkbox"
                 className={MODAL_CHECKBOX_CLASS}

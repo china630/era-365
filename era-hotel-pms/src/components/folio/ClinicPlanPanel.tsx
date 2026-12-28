@@ -138,7 +138,7 @@ export function ClinicPlanPanel({
 
   return (
     <FieldSection title={t('clinicPaidTitle')}>
-      <div className="space-y-2 text-[13px]">
+      <div className="space-y-2 text-[0.8125rem]">
         <div className="flex flex-wrap items-end gap-2">
           <CatalogField
             kind="OPS_HOT"

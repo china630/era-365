@@ -543,7 +543,7 @@ export default function PosCheckoutPage() {
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("outletPreset")}
             <select
               className="mt-1 w-full rounded border px-2 py-1"
@@ -577,7 +577,7 @@ export default function PosCheckoutPage() {
           />
         </div>
         {paymentMethod === "ROOM_CHARGE" ? (
-          <label className="block text-[13px]">
+          <label className="block text-[0.8125rem]">
             {t("roomNumber")}
             <input
               className="mt-1 w-full rounded border px-2 py-1"
@@ -685,7 +685,7 @@ export default function PosCheckoutPage() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 border-t pt-4">
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("productSearch")}
             <div className="mt-1 flex gap-2">
               <input
@@ -703,7 +703,7 @@ export default function PosCheckoutPage() {
               </button>
             </div>
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("promoCode")}
             <div className="mt-1 flex gap-2">
               <input
@@ -721,7 +721,7 @@ export default function PosCheckoutPage() {
               </button>
             </div>
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("customerPhone")}
             <input
               className="mt-1 w-full rounded border px-2 py-1"
@@ -729,7 +729,7 @@ export default function PosCheckoutPage() {
               onChange={(e) => setCustomerPhone(e.target.value)}
             />
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("loyaltyRef")}
             <input
               className="mt-1 w-full rounded border px-2 py-1"
@@ -740,7 +740,7 @@ export default function PosCheckoutPage() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("lineDescription")}
             <input
               className="mt-1 w-full rounded border px-2 py-1"
@@ -748,7 +748,7 @@ export default function PosCheckoutPage() {
               onChange={(e) => updateLineForm("description", e.target.value)}
             />
           </label>
-          <label className="text-[13px]">
+          <label className="text-[0.8125rem]">
             {t("unitPrice")}
             <input
               className="mt-1 w-full rounded border px-2 py-1"
@@ -757,7 +757,7 @@ export default function PosCheckoutPage() {
             />
           </label>
           {activeLineFields.includes("qty") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("qty")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -768,7 +768,7 @@ export default function PosCheckoutPage() {
           )}
           {(activeLineFields.includes("plu") ||
             activeLineFields.includes("sku")) && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("pluSku")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -778,7 +778,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("barcode") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("barcode")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -788,7 +788,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("size") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("size")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -798,7 +798,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("color") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("color")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -808,7 +808,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("serial") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("serial")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -818,7 +818,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("batch") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("batch")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -828,7 +828,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("isWeighted") && (
-            <label className="flex items-center gap-2 text-[13px] pt-5">
+            <label className="flex items-center gap-2 text-[0.8125rem] pt-5">
               <input
                 type="checkbox"
                 checked={lineForm.isWeighted}
@@ -838,7 +838,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {lineForm.isWeighted && activeLineFields.includes("isWeighted") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("weightKg")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -848,7 +848,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {activeLineFields.includes("rxRequired") && (
-            <label className="flex items-center gap-2 text-[13px] pt-5">
+            <label className="flex items-center gap-2 text-[0.8125rem] pt-5">
               <input
                 type="checkbox"
                 checked={lineForm.rxRequired}
@@ -858,7 +858,7 @@ export default function PosCheckoutPage() {
             </label>
           )}
           {lineForm.rxRequired && activeLineFields.includes("rxRequired") && (
-            <label className="text-[13px]">
+            <label className="text-[0.8125rem]">
               {t("rxApprovedBy")}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -871,8 +871,8 @@ export default function PosCheckoutPage() {
 
         {receipt?.lines && receipt.lines.length > 0 && (
           <div className="space-y-2">
-            <p className="text-[13px] font-medium">{t("receiptLines")}</p>
-            <ul className="space-y-1 text-[13px]">
+            <p className="text-[0.8125rem] font-medium">{t("receiptLines")}</p>
+            <ul className="space-y-1 text-[0.8125rem]">
               {receipt.lines.map((line) => (
                 <li
                   key={line.id}
@@ -885,7 +885,7 @@ export default function PosCheckoutPage() {
                   {canVoidLine && receipt.status === "OPEN" && line.lineStatus === "ACTIVE" && (
                     <button
                       type="button"
-                      className="rounded border px-2 py-0.5 text-[12px]"
+                      className="rounded border px-2 py-0.5 text-xs"
                       disabled={loading}
                       onClick={() => voidLine(line.id)}
                     >
@@ -899,34 +899,34 @@ export default function PosCheckoutPage() {
         )}
 
         {shift && (
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             {t("shift")}: {shift.id.slice(0, 8)} ({shift.status}) · Preset: {preset}
           </p>
         )}
         {receipt && (
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             {t("receipt")}: {receipt.id.slice(0, 8)} —{" "}
             {Number(receipt.amountNet).toFixed(2)} AZN ({receipt.status})
           </p>
         )}
         {xReport && (
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             X-report: {xReport.paidReceiptCount} paid receipts,{" "}
             {xReport.totalSales.toFixed(2)} AZN
           </p>
         )}
         {zSummary && (
-          <p className="text-[13px] text-[#7F8C8D]">
+          <p className="text-[0.8125rem] text-[#7F8C8D]">
             Z-summary: {zSummary.receiptCount} receipts,{" "}
             {zSummary.totalSales.toFixed(2)} AZN total sales
           </p>
         )}
-        {message && <p className="text-[13px]">{message}</p>}
+        {message && <p className="text-[0.8125rem]">{message}</p>}
         {printChrome?.name ||
         printChrome?.phone ||
         printChrome?.email ||
         printChrome?.address ? (
-          <p className="text-[12px] text-[#34495E]">
+          <p className="text-xs text-[#34495E]">
             {[printChrome.name, printChrome.phone, printChrome.email, printChrome.address]
               .filter(Boolean)
               .join(" · ")}

@@ -243,12 +243,12 @@ export function ReservationCardSubModals({
       }
     >
       {loading ? (
-        <p className="text-[13px] text-[#7F8C8D]">{tc('loading')}</p>
+        <p className="text-[0.8125rem] text-[#7F8C8D]">{tc('loading')}</p>
       ) : open === 'folioRouting' ? (
-        <form id={formId} className="space-y-3 text-[13px]" onSubmit={(e) => void saveRouting(e)}>
+        <form id={formId} className="space-y-3 text-[0.8125rem]" onSubmit={(e) => void saveRouting(e)}>
           <p className="m-0 text-[#7F8C8D]">{t('subModal.routingHint')}</p>
           <p className="m-0 font-semibold text-[#34495E]">{t('subModal.stayOverrides')}</p>
-          <table className="w-full border-collapse text-[12px]">
+          <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="text-left text-[#7F8C8D]">
                 <th className="pb-1">{t('subModal.revenueCode')}</th>
@@ -303,7 +303,7 @@ export function ReservationCardSubModals({
             </button>
           </div>
           <p className="m-0 font-semibold text-[#34495E]">{t('subModal.propertyRules')}</p>
-          <ul className="m-0 list-disc pl-5 text-[12px] text-[#7F8C8D]">
+          <ul className="m-0 list-disc pl-5 text-xs text-[#7F8C8D]">
             {rules.map((r) => (
               <li key={r.revenueCodeId}>
                 {r.revenueCode?.code ?? r.revenueCodeId} → {r.targetFolioType}
@@ -311,7 +311,7 @@ export function ReservationCardSubModals({
             ))}
           </ul>
           <p className="m-0 font-semibold text-[#34495E]">{t('subModal.openFolios')}</p>
-          <p className="m-0 text-[12px] text-[#7F8C8D]">
+          <p className="m-0 text-xs text-[#7F8C8D]">
             {folios.map((f) => `${f.type} (${f.status})`).join(', ') || '—'}
           </p>
         </form>

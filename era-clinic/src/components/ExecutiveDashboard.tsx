@@ -191,7 +191,7 @@ function StatusSplitMiniTable({
               <tr key={status} className={DATA_TABLE_TR_CLASS}>
                 <td className={DATA_TABLE_TD_CLASS}>
                   <span
-                    className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
+                    className={`inline-flex rounded-lg px-2 py-0.5 text-[0.6875rem] font-semibold ${chip}`}
                   >
                     {statusLabel(status)}
                   </span>
@@ -297,7 +297,7 @@ export function ExecutiveDashboard({
   if (loading && !summary) {
     return (
       <div className="space-y-3">
-        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <p className={`text-[0.8125rem] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
         <KpiSkeleton />
       </div>
     );
@@ -325,8 +325,8 @@ export function ExecutiveDashboard({
     <div className={`space-y-4 ${loading ? "opacity-80" : ""}`}>
       {embedded ? null : (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
-          <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("moneySectionHint")}</p>
+          <h2 className="m-0 text-sm font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
+          <p className={`m-0 text-xs ${TEXT_MUTED_CLASS}`}>{t("moneySectionHint")}</p>
         </div>
       )}
       <div className="grid gap-3 md:grid-cols-3">
@@ -347,23 +347,23 @@ export function ExecutiveDashboard({
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="m-0 text-[13px] font-semibold text-[#34495E]">
+                  <h3 className="m-0 text-[0.8125rem] font-semibold text-[#34495E]">
                     {t(card.titleKey)}
                   </h3>
                   <p className="mb-0 mt-1 text-2xl font-semibold tabular-nums text-[#34495E]">
                     {money.paid.toFixed(2)} AZN
                   </p>
-                  <p className={`mb-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                  <p className={`mb-0 text-xs ${TEXT_MUTED_CLASS}`}>
                     {t("amountPaidHero", { count: money.paidCount })}
                   </p>
                 </div>
               </div>
-              <dl className="mt-3 space-y-1 text-[13px]">
+              <dl className="mt-3 space-y-1 text-[0.8125rem]">
                 <div className="flex items-center justify-between gap-3">
                   <dt className={TEXT_MUTED_CLASS}>{t("amountPaidCompletedLabel")}</dt>
                   <dd className="m-0 tabular-nums font-medium">
                     {money.paidCompleted.toFixed(2)} AZN
-                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                    <span className={`ml-1 text-xs font-normal ${TEXT_MUTED_CLASS}`}>
                       ({money.paidCompletedCount})
                     </span>
                   </dd>
@@ -372,7 +372,7 @@ export function ExecutiveDashboard({
                   <dt className={TEXT_MUTED_CLASS}>{t("amountPrepaidLabel")}</dt>
                   <dd className="m-0 tabular-nums font-medium">
                     {money.prepaid.toFixed(2)} AZN
-                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                    <span className={`ml-1 text-xs font-normal ${TEXT_MUTED_CLASS}`}>
                       ({money.prepaidCount})
                     </span>
                   </dd>
@@ -381,7 +381,7 @@ export function ExecutiveDashboard({
                   <dt className={TEXT_MUTED_CLASS}>{t("amountCompletedLabel")}</dt>
                   <dd className="m-0 tabular-nums font-medium">
                     {money.completed.toFixed(2)} AZN
-                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                    <span className={`ml-1 text-xs font-normal ${TEXT_MUTED_CLASS}`}>
                       ({money.completedCount})
                     </span>
                   </dd>
@@ -390,7 +390,7 @@ export function ExecutiveDashboard({
                   <dt className={TEXT_MUTED_CLASS}>{t("amountPendingLabel")}</dt>
                   <dd className="m-0 tabular-nums font-medium">
                     {money.pending.toFixed(2)} AZN
-                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                    <span className={`ml-1 text-xs font-normal ${TEXT_MUTED_CLASS}`}>
                       ({money.pendingCount})
                     </span>
                   </dd>
@@ -425,7 +425,7 @@ export function ExecutiveDashboard({
       </div>
 
       {embedded ? null : (
-        <div className="grid gap-3 text-[13px] sm:grid-cols-2">
+        <div className="grid gap-3 text-[0.8125rem] sm:grid-cols-2">
           <div className="rounded-lg border border-[#D5DADF] p-3">
             <dt className={TEXT_MUTED_CLASS}>{t("visitsToday")}</dt>
             <dd className="text-xl font-semibold">{summary.visitsToday}</dd>

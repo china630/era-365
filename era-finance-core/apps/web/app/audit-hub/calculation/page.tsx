@@ -100,7 +100,7 @@ function AuditHubCalculationInner() {
       {err ? <p className="text-sm text-red-600">{err}</p> : null}
       {json ? (
         <div className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <pre className="max-h-[min(70vh,520px)] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-[#34495E]">
+          <pre className="max-h-[min(70vh,520px)] overflow-auto whitespace-pre-wrap break-all font-mono text-[0.6875rem] leading-relaxed text-[#34495E]">
             {json}
           </pre>
         </div>

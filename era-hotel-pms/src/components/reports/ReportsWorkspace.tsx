@@ -264,7 +264,7 @@ export function ReportsWorkspace() {
                       key={report.slug}
                       type="button"
                       onClick={() => openReport(report.slug)}
-                      className={`mb-0.5 block w-full truncate rounded-lg px-2 py-1.5 text-left text-[13px] ${
+                      className={`mb-0.5 block w-full truncate rounded-lg px-2 py-1.5 text-left text-[0.8125rem] ${
                         active ? 'bg-[#EBF5FB] font-medium text-[#2980B9]' : 'text-[#34495E] hover:bg-[#F8F9FA]'
                       }`}
                     >

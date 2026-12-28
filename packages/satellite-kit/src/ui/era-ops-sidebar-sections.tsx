@@ -236,7 +236,7 @@ function CollapsibleSection({
         {Icon ? (
           <Icon className="h-4 w-4 shrink-0 text-[#7F8C8D]" aria-hidden />
         ) : null}
-        <span className={rail.collapsed ? "flex-1 truncate text-[13px] font-semibold lg:sr-only" : "flex-1 truncate text-[13px] font-semibold"}>
+        <span className={rail.collapsed ? "flex-1 truncate text-[0.8125rem] font-semibold lg:sr-only" : "flex-1 truncate text-[0.8125rem] font-semibold"}>
           {section.title}
         </span>
         {open ? (
@@ -248,7 +248,7 @@ function CollapsibleSection({
       {flyoutOpen ? (
         <RailModeContext.Provider value={{ ...rail, collapsed: false }}>
           <RailFlyout open anchorRef={rootRef}>
-            <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+            <p className="px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[#7F8C8D]">
               {section.title}
             </p>
             {branches}

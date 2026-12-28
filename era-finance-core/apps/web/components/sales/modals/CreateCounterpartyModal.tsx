@@ -20,7 +20,7 @@ import { Button } from "../../ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../ui/select";
 import { SalesModalFooter, SalesModalShell } from "./modal-shell";
 
-const lbl = "block text-[12px] font-medium text-[#34495E] mb-1";
+const lbl = "block text-xs font-medium text-[#34495E] mb-1";
 
 function isPoisonLookupName(name: string): boolean {
   const n = name.trim();
@@ -380,7 +380,7 @@ export function CreateCounterpartyModal({
             </Button>
         </div>
         {(manualCheckTax || manualCheckInternal) && (
-          <div className="flex flex-wrap gap-2 text-[12px]">
+          <div className="flex flex-wrap gap-2 text-xs">
             {manualCheckTax ? (
               <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-900">Tax ✓</span>
             ) : null}
@@ -420,7 +420,7 @@ export function CreateCounterpartyModal({
           </Select>
         </div>
         <div className="grid grid-cols-2 gap-3 items-center">
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#34495E]">
+          <label className="flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[#34495E]">
             <input
               type="checkbox"
               className={MODAL_CHECKBOX_CLASS}
@@ -431,7 +431,7 @@ export function CreateCounterpartyModal({
             <span>{t("counterparties.vatPayerCheckbox")}</span>
           </label>
           {isRiskyTaxpayer === true ? (
-            <div className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[13px] font-semibold text-amber-900">
+            <div className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[0.8125rem] font-semibold text-amber-900">
               {t("counterparties.riskyTaxpayerBadge")}
             </div>
           ) : (
@@ -507,7 +507,7 @@ export function CreateCounterpartyModal({
               </Button>
             </div>
             {finVerified ? (
-              <span className="mt-1 inline-block rounded bg-violet-100 px-2 py-0.5 text-[12px] text-violet-900">
+              <span className="mt-1 inline-block rounded bg-violet-100 px-2 py-0.5 text-xs text-violet-900">
                 FIN ✓
                 {mdmPersonId ? ` · MDM ${mdmPersonId.slice(0, 4)}…${mdmPersonId.slice(-4)}` : ""}
               </span>

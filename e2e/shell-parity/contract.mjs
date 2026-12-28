@@ -9,7 +9,7 @@
  * - Finance super-admin pages use this same shell; extra items are super-admin only.
  *
  * Still the recommended value from the UI audit, not restated as an owner decision:
- * - Body font 13px on desktop (via `html { font-size: 13px }` + `body { font-size: 1rem }`).
+ * - Body font 12.8px on desktop (via `html { font-size: 12.8px }` + `body { font-size: 1rem }`).
  * - Full-screen boards keep the header visible (no fixed inset-0 dialog over the shell).
  *
  * Desktop geometry below is the legacy 16px-root contract scaled by `DESKTOP_ROOT_FONT_PX / 16`
@@ -17,7 +17,7 @@
  */
 
 /** Matches `packages/satellite-kit/src/ui/era-desktop-root-scale.css` */
-export const DESKTOP_ROOT_FONT_PX = 13;
+export const DESKTOP_ROOT_FONT_PX = 12.8;
 const DESKTOP_UI_SCALE = DESKTOP_ROOT_FONT_PX / 16;
 
 function desktopPx(legacy16pxBaseline) {
@@ -46,7 +46,7 @@ export const SHELL_CONTRACT = {
     left: desktopPx(24),
   },
   mainPaddingMobileBottomPx: 96,
-  // Measured at 13px root: `py-2` (rem) + `text-base` (1rem body text).
+  // Measured at 12.8px root: `py-2` (rem) + `text-base` (1rem body text).
   sidebarLinkHeightPx: 32.5,
   sidebarLinkFontSizePx: DESKTOP_ROOT_FONT_PX,
   sidebarLinkWeightActive: "600",

@@ -44,7 +44,7 @@ export function PricingHospitalitySection({
             {title}
           </h2>
         </div>
-        <p className="max-w-3xl text-[13px] leading-relaxed text-slate-600">{intro}</p>
+        <p className="max-w-3xl text-[0.8125rem] leading-relaxed text-slate-600">{intro}</p>
 
         {gate ? (
           <div className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
@@ -58,7 +58,7 @@ export function PricingHospitalitySection({
 
         {bundles.length > 0 ? (
           <>
-            <p className="mt-6 text-[13px] font-semibold text-slate-700">{bundleSelectLabel}</p>
+            <p className="mt-6 text-[0.8125rem] font-semibold text-slate-700">{bundleSelectLabel}</p>
             <div className="mt-3 grid gap-4 md:grid-cols-3">
               {bundles.map((b) => {
                 const selected = selectedHospitalityBundleId === b.marketingId;
@@ -74,11 +74,11 @@ export function PricingHospitalitySection({
                     }`}
                   >
                     <h3 className="font-semibold text-slate-800">{b.name}</h3>
-                    <p className="mt-1 text-[12px] text-slate-600">{b.moduleLine}</p>
+                    <p className="mt-1 text-xs text-slate-600">{b.moduleLine}</p>
                     <p className="mt-2 text-sm font-semibold text-slate-800">
                       {fmtAzn(b.discountedPriceAzn)}
                       {perMonthSuffix}
-                      <span className="ml-2 text-[12px] font-normal text-slate-500">
+                      <span className="ml-2 text-xs font-normal text-slate-500">
                         ({b.discountBadge})
                       </span>
                     </p>
@@ -106,7 +106,7 @@ export function PricingHospitalitySection({
           </ul>
         ) : null}
 
-        <p className="mt-4 text-[12px] text-slate-500">
+        <p className="mt-4 text-xs text-slate-500">
           <Link href="/register-org" className="font-medium text-sky-700 hover:underline">
             Регистрация
           </Link>

@@ -556,7 +556,7 @@ export default function TimesheetsPage() {
         setPage(1);
       }}
     >
-      <label className="text-[13px] font-medium text-[#34495E]">
+      <label className="text-[0.8125rem] font-medium text-[#34495E]">
         {t("monthFilter")}
         <input
           type="month"
@@ -568,7 +568,7 @@ export default function TimesheetsPage() {
             setMonth(Number(v.slice(5, 7)));
             setPage(1);
           }}
-          className="mt-1 block rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+          className="mt-1 block rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
         />
       </label>
       <CatalogField
@@ -671,7 +671,7 @@ export default function TimesheetsPage() {
                     <th
                       key={d}
                       title={cal ? t(`dayType.${cal.dayType}` as "dayType.working") : undefined}
-                      className={`min-w-[36px] border-l border-[#D5DADF] py-1 text-center text-[11px] font-semibold text-[#34495E] ${
+                      className={`min-w-[36px] border-l border-[#D5DADF] py-1 text-center text-[0.6875rem] font-semibold text-[#34495E] ${
                         isToday
                           ? "bg-[#FDECEC]"
                           : future
@@ -685,7 +685,7 @@ export default function TimesheetsPage() {
                                   : "bg-[#F8FAFC]"
                       }`}
                     >
-                      <div className="text-[10px] font-normal text-[#7F8C8D]">
+                      <div className="text-[0.625rem] font-normal text-[#7F8C8D]">
                         {weekdayShortUtc(year, month, d, locale)}
                       </div>
                       {d}
@@ -702,7 +702,7 @@ export default function TimesheetsPage() {
                   >
                     {personName(persons, emp.globalPersonId, unnamed)}
                     {emp.orgUnit?.name ? (
-                      <span className="mt-0.5 block text-[11px] font-normal text-[#7F8C8D]">
+                      <span className="mt-0.5 block text-[0.6875rem] font-normal text-[#7F8C8D]">
                         {emp.orgUnit.name}
                       </span>
                     ) : null}
@@ -761,7 +761,7 @@ export default function TimesheetsPage() {
                     return (
                       <td
                         key={d}
-                        className={`border-l border-[#D5DADF] p-0 text-center text-[13px] ${tint}`}
+                        className={`border-l border-[#D5DADF] p-0 text-center text-[0.8125rem] ${tint}`}
                       >
                         <button
                           type="button"
@@ -792,19 +792,19 @@ export default function TimesheetsPage() {
                         >
                           <span className="block">{cellCode(typ)}</span>
                           {shiftCodes[emp.id]?.[dayIso] ? (
-                            <span className="mt-0.5 block text-[8px] font-semibold leading-tight text-[#5D6D7E]">
+                            <span className="mt-0.5 block text-[0.5rem] font-semibold leading-tight text-[#5D6D7E]">
                               {shiftCodes[emp.id][dayIso]}
                             </span>
                           ) : null}
                           {src === "faceid" ? (
-                            <span className="block text-[9px] font-semibold uppercase tracking-wide text-[#0B6E99]">
+                            <span className="block text-[0.5625rem] font-semibold uppercase tracking-wide text-[#0B6E99]">
                               {t("sourceFaceid")}
                             </span>
                           ) : null}
                           {(() => {
                             const line = minutesLine(e, t);
                             return line ? (
-                              <span className="mt-0.5 block text-[8px] font-normal leading-tight text-[#5D6D7E]">
+                              <span className="mt-0.5 block text-[0.5rem] font-normal leading-tight text-[#5D6D7E]">
                                 {line}
                               </span>
                             ) : null;
@@ -870,25 +870,25 @@ export default function TimesheetsPage() {
             options={empOptions}
           />
           <div className="flex flex-wrap gap-3">
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("batchFrom")}
               <input
                 type="number"
                 min={1}
                 max={editableLastDay || 1}
-                className="mt-1 block w-20 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-20 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={batchFrom}
                 onChange={(e) => setBatchFrom(Number(e.target.value))}
                 disabled={!canEdit}
               />
             </label>
-            <label className="block text-[13px] font-medium text-[#34495E]">
+            <label className="block text-[0.8125rem] font-medium text-[#34495E]">
               {t("batchTo")}
               <input
                 type="number"
                 min={1}
                 max={editableLastDay || 1}
-                className="mt-1 block w-20 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+                className="mt-1 block w-20 rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[0.8125rem]"
                 value={batchTo}
                 onChange={(e) => setBatchTo(Number(e.target.value))}
                 disabled={!canEdit}
