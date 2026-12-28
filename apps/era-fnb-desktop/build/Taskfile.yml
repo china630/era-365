@@ -1,8 +1,8 @@
 version: '3'
 
 # Shared tasks for ERA F&B desktop (Wails v3).
-# The frontend bindings are hand-written in frontend/src/bindings, so no
-# `wails3 generate bindings` step is needed here.
+# Hand-written API surface: frontend/src/bindings/fnb.ts (+ @wailsio/runtime).
+# Optional on Windows CI: `wails3 generate bindings` → frontend/bindings for Call.ByID.
 
 tasks:
   go:mod:tidy:

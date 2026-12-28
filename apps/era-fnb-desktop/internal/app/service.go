@@ -36,6 +36,7 @@ type Snapshot struct {
 	OrgCode          string            `json:"orgCode"`
 	BaseURL          string            `json:"baseUrl"`
 	ErrorCode        string            `json:"errorCode"`
+	ErrorDetail      string            `json:"errorDetail"`
 	RetryAfter       string            `json:"retryAfter"`
 	DeviceStatus     string            `json:"deviceStatus"`
 	StatusReason     string            `json:"statusReason"`
@@ -150,6 +151,9 @@ type Service struct {
 	updateReady     string
 	updateURL       string
 	updateSHA       string
+	lastErrorCode   string
+	lastErrorDetail string
+	lastRetryAfter  string
 }
 
 type policyDoc struct {
@@ -372,21 +376,36 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 	defer s.mu.Unlock()
 	s.orgCode = strings.TrimSpace(orgCode)
 	if res.Kind == eraapi.ResolveSuspended {
+		s.lastErrorCode = "org_suspended"
+		s.lastErrorDetail = ""
+		s.lastRetryAfter = ""
 		s.note("error", "resolve.suspended", "suspended")
 		return errors.New("org_suspended")
 	}
 	if res.Kind == eraapi.ResolveRateLimited {
+		s.lastErrorCode = "rate_limited"
+		s.lastRetryAfter = res.RetryAfter
+		s.lastErrorDetail = ""
 		return fmt.Errorf("rate_limited:%s", res.RetryAfter)
 	}
 	if res.Kind == eraapi.ResolveNotFound {
+		s.lastErrorCode = "org_not_found"
+		s.lastErrorDetail = ""
+		s.lastRetryAfter = ""
 		return errors.New("org_not_found")
 	}
 	if err != nil || res.Kind != eraapi.ResolveOK {
 		s.offline = true
+		s.lastErrorCode = "network"
+		s.lastErrorDetail = ""
+		s.lastRetryAfter = ""
 		return errors.New("network")
 	}
 	s.baseURL = strings.TrimRight(res.BaseURL, "/")
 	s.offline = false
+	s.lastErrorCode = ""
+	s.lastErrorDetail = ""
+	s.lastRetryAfter = ""
 	return nil
 }
 
@@ -396,8 +415,15 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	base := s.baseURL
 	s.mu.Unlock()
 	if base == "" {
+		s.mu.Lock()
+		s.lastErrorCode = "no_server"
+		s.lastErrorDetail = ""
+		s.mu.Unlock()
 		return errors.New("no_server")
 	}
+	s.mu.Lock()
+	orgNo := strings.TrimSpace(s.orgCode)
+	s.mu.Unlock()
 	var parsed struct {
 		Token string `json:"token"`
 		User  struct {
@@ -406,14 +432,23 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 			Permissions []string `json:"permissions"`
 		} `json:"user"`
 	}
-	_, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", map[string]string{
-		"login": login, "password": password,
-	}, &parsed)
+	payload := map[string]string{"login": login, "password": password}
+	if orgNo != "" {
+		payload["orgNo"] = orgNo
+	}
+	status, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", payload, &parsed)
 	if err != nil || parsed.Token == "" {
+		s.mu.Lock()
+		s.lastErrorCode = "login_failed"
+		s.lastErrorDetail = loginErrorDetail(status, err)
+		s.mu.Unlock()
 		return errors.New("login_failed")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.lastErrorCode = ""
+	s.lastErrorDetail = ""
+	s.lastRetryAfter = ""
 	s.staffName = parsed.User.FullName
 	if s.staffName == "" {
 		s.staffName = parsed.User.Login
@@ -730,8 +765,9 @@ func (s *Service) Snapshot() Snapshot {
 	if switches == nil {
 		switches = map[string]string{}
 	}
-	errCode := ""
-	retry := ""
+	errCode := s.lastErrorCode
+	retry := s.lastRetryAfter
+	detail := s.lastErrorDetail
 	unknown := false
 	for _, job := range s.printJobs {
 		if job.Status == "UNKNOWN" {
@@ -745,7 +781,7 @@ func (s *Service) Snapshot() Snapshot {
 	}
 	return Snapshot{
 		Version: version.Version(), Language: s.settings.Language, Phase: phase,
-		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, RetryAfter: retry,
+		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, ErrorDetail: detail, RetryAfter: retry,
 		DeviceStatus: dev.Status, StatusReason: dev.StatusReason, Profile: s.profile,
 		Kiosk: s.kiosk, TechnicalMode: s.settings.TechnicalMode, Offline: s.offline,
 		Outbox: n, PolicyAt: s.policyAt, Fiscal: fiscal, PrintersReady: ready,
@@ -772,6 +808,21 @@ func (s *Service) kdsLate() int {
 		return s.policy.KdsLateMin
 	}
 	return 20
+}
+
+func loginErrorDetail(status int, err error) string {
+	switch {
+	case status == http.StatusUnauthorized:
+		return "invalid_credentials"
+	case status == http.StatusBadRequest:
+		return "invalid_request"
+	case status >= 500:
+		return "server_error"
+	case err != nil:
+		return "network"
+	default:
+		return "login_failed"
+	}
 }
 
 func (s *Service) note(level, code, message string) {

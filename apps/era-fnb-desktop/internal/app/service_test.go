@@ -14,6 +14,7 @@ import (
 func TestFlowAndQuit(t *testing.T) {
 	approved := false
 	var gotProduct string
+	var loginOrgNo string
 	var ops = map[string]int{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -26,6 +27,11 @@ func TestFlowAndQuit(t *testing.T) {
 			}
 			_, _ = w.Write([]byte(`{"baseUrl":"` + "http://" + r.Host + `"}`))
 		case r.URL.Path == "/api/auth/login":
+			var body struct {
+				OrgNo string `json:"orgNo"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			loginOrgNo = body.OrgNo
 			_, _ = w.Write([]byte(`{"token":"staff-token"}`))
 		case r.URL.Path == "/api/fnb/desktop/v1/register" && r.Method == http.MethodPost:
 			_, _ = w.Write([]byte(`{"deviceId":"dev-1","status":"PENDING","claimSecret":"claim-1"}`))
@@ -76,6 +82,9 @@ func TestFlowAndQuit(t *testing.T) {
 	if err := svc.ConnectOrg(context.Background(), "403"); err == nil || err.Error() != "org_suspended" {
 		t.Fatalf("suspended %v", err)
 	}
+	if snap := svc.Snapshot(); snap.ErrorCode != "org_suspended" {
+		t.Fatalf("snapshot error %q", snap.ErrorCode)
+	}
 	if err := svc.ConnectOrg(context.Background(), "100"); err != nil {
 		t.Fatal(err)
 	}
@@ -84,6 +93,9 @@ func TestFlowAndQuit(t *testing.T) {
 	}
 	if err := svc.Login(context.Background(), "cashier", "secret"); err != nil {
 		t.Fatal(err)
+	}
+	if loginOrgNo != "100" {
+		t.Fatalf("login orgNo %q", loginOrgNo)
 	}
 	if err := svc.Register(context.Background()); err != nil {
 		t.Fatal(err)

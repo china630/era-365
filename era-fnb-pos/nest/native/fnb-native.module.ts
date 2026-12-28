@@ -69,6 +69,8 @@ import { ImportEntityController } from "./controllers/import__entity";
 import { InHouseController } from "./controllers/in-house";
 import { IntegrationSettlementConfirmedController } from "./controllers/integration_settlement-confirmed";
 import { IntegrationStaffProvisionController } from "./controllers/integration_staff-provision";
+import { InternalV1CommercialOutletsSyncController } from "./controllers/internal_v1_commercial-outlets_sync";
+import { InternalV1CommercialOutletsUpsertController } from "./controllers/internal_v1_commercial-outlets_upsert";
 import { InternalV1KafeBootstrapOwnerController } from "./controllers/internal_v1_kafe_bootstrap-owner";
 import { InternalV1ShiftsOpenController } from "./controllers/internal_v1_shifts_open";
 import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_workforce_roles";
@@ -223,6 +225,8 @@ import { KitApiController } from "../kit-api.controller";
     InHouseController,
     IntegrationSettlementConfirmedController,
     IntegrationStaffProvisionController,
+    InternalV1CommercialOutletsSyncController,
+    InternalV1CommercialOutletsUpsertController,
     InternalV1KafeBootstrapOwnerController,
     InternalV1ShiftsOpenController,
     InternalV1WorkforceRolesController,
