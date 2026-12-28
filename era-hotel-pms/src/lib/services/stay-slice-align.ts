@@ -46,7 +46,10 @@ type WorkingSlice = {
 /**
  * Make stay slices cover the reservation header and no more.
  * Dates clamp to [check-in, check-out). A missing door on a live segment
- * becomes the header door. An internal hole is filled on that door.
+ * becomes the header door. An internal hole is filled on that door, except
+ * when the header arrival moved earlier onto the same door/tariff — the
+ * touch slice is stretched back instead of inserting a gap row. After holes
+ * are reconciled, adjacent same-door/tariff segments coalesce once.
  * A longer stay extends the last slice. Tariff roomTypeId on an existing
  * slice is left as stored.
  */
@@ -130,13 +133,26 @@ export function alignStaySlices(input: {
       let cursor = cin;
       for (const slice of ordered) {
         if (slice.fromKey > cursor) {
-          creates.push({
-            fromDate: bakuCivilUtcDate(cursor),
-            toDate: bakuCivilUtcDate(slice.fromKey),
+          const fill = {
             roomId: input.roomId,
             roomTypeId: slice.roomTypeId,
             ratePlanId: slice.ratePlanId,
-          });
+          };
+          const stretchHead =
+            cursor === cin &&
+            slice.roomId === fill.roomId &&
+            slice.roomTypeId === fill.roomTypeId &&
+            slice.ratePlanId === fill.ratePlanId;
+          if (stretchHead) {
+            slice.fromKey = cursor;
+            slice.fromChanged = true;
+          } else {
+            creates.push({
+              fromDate: bakuCivilUtcDate(cursor),
+              toDate: bakuCivilUtcDate(slice.fromKey),
+              ...fill,
+            });
+          }
         }
         if (slice.toKey > cursor) cursor = slice.toKey;
       }
@@ -153,6 +169,8 @@ export function alignStaySlices(input: {
     }
   }
 
+  coalesceAdjacentWorkingSlices(working, deletes);
+
   const updates: AlignSliceUpdate[] = [];
   for (const slice of working) {
     if (!slice.fromChanged && !slice.toChanged && !slice.roomChanged) continue;
@@ -165,6 +183,33 @@ export function alignStaySlices(input: {
   }
 
   return { updates, deletes, creates };
+}
+
+/**
+ * Merge touch-adjacent slices on the same door and tariff (e.g. after early check-in
+ * pulled the header without rewriting slices). Room moves on different doors stay split.
+ */
+function coalesceAdjacentWorkingSlices(working: WorkingSlice[], deletes: string[]): void {
+  if (working.length < 2) return;
+  working.sort((a, b) => (a.fromKey < b.fromKey ? -1 : a.fromKey > b.fromKey ? 1 : 0));
+  let i = 0;
+  while (i < working.length - 1) {
+    const cur = working[i]!;
+    const next = working[i + 1]!;
+    if (
+      cur.toKey === next.fromKey &&
+      cur.roomId === next.roomId &&
+      cur.roomTypeId === next.roomTypeId &&
+      cur.ratePlanId === next.ratePlanId
+    ) {
+      cur.toKey = next.toKey;
+      cur.toChanged = true;
+      deletes.push(next.id);
+      working.splice(i + 1, 1);
+      continue;
+    }
+    i += 1;
+  }
 }
 
 export type RateRetariffUpdate = {

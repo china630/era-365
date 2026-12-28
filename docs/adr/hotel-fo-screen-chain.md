@@ -96,6 +96,8 @@ A checkout that falls on the first visible column is inside the window: half-day
 
 An **IN_HOUSE** stay whose checkout day is already before today is still on the door. The query also returns those rows (`checkOutDate < from`), regardless of window start. The bar runs from max(arrival, window start) through the end of today and uses the dashed crimson `overdueDeparture` token. Availability counts that door occupied through today. Nothing is checked out and no date is written. CHECKED_OUT stays whose checkout is before the window stay hidden.
 
+**Stay slices on the plan:** when one reservation paints several segments, touch-adjacent slices on the same door with the same charged `roomTypeId` and `ratePlanId` collapse to one bar for display (write-path `alignStaySlices` uses the same rule). Segment bars still carry the reservation `checkOutDate` as `headerCheckOutDate`; overdue / expected-departure day-state uses that header checkout, not an intermediate slice end, so a stale split does not show false **Gecikmiş çıxış**.
+
 ## Realized arrivals / departures (business day)
 
 List chips «arrived/departed today» and FO Status realized tabs attribute to the open **business day** stamped on `Stay` at check-in/out — not wall civil day of `actual*`. Giriş/Çıxış columns on those surfaces show the same stamps when present (else planned). Fact timestamps stay wall clock. Canon: [hotel-fo-business-day-checkin-out.md](./hotel-fo-business-day-checkin-out.md).

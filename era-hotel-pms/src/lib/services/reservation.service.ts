@@ -1464,6 +1464,10 @@ export async function checkInReservation(
       source: 'user',
       fields: [{ key: 'status', from: reservation.status, to: 'IN_HOUSE' }],
     });
+    if (pulledArrival) {
+      const { alignReservationStaySlices } = await import('./stay-slice.service');
+      await alignReservationStaySlices(id);
+    }
     await publishOpenStay('reservation.checked_in', result);
     const { enqueueMigrationOnCheckIn } = await import('@/lib/migration/ereg-queue.service');
     void enqueueMigrationOnCheckIn(id).catch((e) =>

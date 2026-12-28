@@ -3,6 +3,8 @@ export type PlanSlice = {
   fromDate: Date;
   toDate: Date;
   roomId: string | null;
+  roomTypeId?: string;
+  ratePlanId?: string;
 };
 
 export type PlanRoomChange = {
@@ -32,7 +34,7 @@ export function roomPlanSpans(input: {
   changes: PlanRoomChange[];
   dayKey: (date: Date) => string;
 }): { placed: PlanSpan[]; unplaced: PlanSlice[] } {
-  const slices = input.slices;
+  const slices = coalesceAdjacentPlanSlices(input.slices, input.dayKey);
   if (slices.length === 0) {
     return input.roomId
       ? {
@@ -79,4 +81,31 @@ export function roomPlanSpans(input: {
   }
 
   return { placed, unplaced };
+}
+
+function planSlicesTouchMerge(last: PlanSlice, slice: PlanSlice, dayKey: (date: Date) => string): boolean {
+  if (last.roomId == null || slice.roomId == null || last.roomId !== slice.roomId) return false;
+  if (dayKey(last.toDate) !== dayKey(slice.fromDate)) return false;
+  if (last.roomTypeId && slice.roomTypeId && last.roomTypeId !== slice.roomTypeId) return false;
+  if (last.ratePlanId && slice.ratePlanId && last.ratePlanId !== slice.ratePlanId) return false;
+  return true;
+}
+
+/** Same door + tariff touch segments collapse for plan paint (matches alignStaySlices). */
+export function coalesceAdjacentPlanSlices(
+  slices: PlanSlice[],
+  dayKey: (date: Date) => string,
+): PlanSlice[] {
+  if (slices.length < 2) return slices;
+  const sorted = [...slices].sort((a, b) => a.fromDate.getTime() - b.fromDate.getTime());
+  const out: PlanSlice[] = [];
+  for (const slice of sorted) {
+    const last = out[out.length - 1];
+    if (last && planSlicesTouchMerge(last, slice, dayKey)) {
+      last.toDate = slice.toDate;
+      continue;
+    }
+    out.push({ ...slice });
+  }
+  return out;
 }
