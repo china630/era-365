@@ -95,10 +95,10 @@ func TestUpdateCheckAcceptsSignedNewerManifest(t *testing.T) {
 	}
 	pub := priv.Public().(ed25519.PublicKey)
 	sum := update.SumHex([]byte("pkg"))
-	sig := base64.StdEncoding.EncodeToString(ed25519.Sign(priv, []byte(sum+"|0.1.5")))
+	sig := base64.StdEncoding.EncodeToString(ed25519.Sign(priv, []byte(sum+"|0.1.6")))
 	svc := shiftService(t, func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"available": true, "version": "0.1.5", "sha256": sum, "signature": sig, "url": "https://example.test/pkg",
+			"available": true, "version": "0.1.6", "sha256": sum, "signature": sig, "url": "https://example.test/pkg",
 		})
 	})
 	svc.policy.UpdatePublicKey = base64.StdEncoding.EncodeToString(pub)
@@ -106,7 +106,7 @@ func TestUpdateCheckAcceptsSignedNewerManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !view.Available || view.Version != "0.1.5" {
+	if !view.Available || view.Version != "0.1.6" {
 		t.Fatalf("%+v", view)
 	}
 }

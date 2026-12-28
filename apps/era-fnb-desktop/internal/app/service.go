@@ -424,20 +424,14 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	s.mu.Lock()
 	orgNo := strings.TrimSpace(s.orgCode)
 	s.mu.Unlock()
-	var parsed struct {
-		Token string `json:"token"`
-		User  struct {
-			FullName    string   `json:"fullName"`
-			Login       string   `json:"login"`
-			Permissions []string `json:"permissions"`
-		} `json:"user"`
-	}
 	payload := map[string]string{"login": login, "password": password}
 	if orgNo != "" {
 		payload["orgNo"] = orgNo
 	}
-	status, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", payload, &parsed)
-	if err != nil || parsed.Token == "" {
+	var raw json.RawMessage
+	status, err := eraapi.PostJSONHeaders(ctx, s.http, base+"/api/auth/login", "", staffLoginRequestHeaders(), payload, &raw)
+	token, user, ok := parseStaffLoginResponse(raw)
+	if err != nil || !ok {
 		s.mu.Lock()
 		s.lastErrorCode = "login_failed"
 		s.lastErrorDetail = loginErrorDetail(status, err)
@@ -449,13 +443,13 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	s.lastErrorCode = ""
 	s.lastErrorDetail = ""
 	s.lastRetryAfter = ""
-	s.staffName = parsed.User.FullName
+	s.staffName = user.FullName
 	if s.staffName == "" {
-		s.staffName = parsed.User.Login
+		s.staffName = user.Login
 	}
-	s.permissions = parsed.User.Permissions
+	s.permissions = user.Permissions
 	dev, _ := s.secrets.Load()
-	dev.StaffToken = parsed.Token
+	dev.StaffToken = token
 	if err := s.secrets.Save(dev); err != nil {
 		return err
 	}

@@ -95,15 +95,20 @@ type RegisterResponse struct {
 
 // PostJSON sends a bearer JSON request and decodes the body when status is 2xx.
 func PostJSON(ctx context.Context, client *http.Client, endpoint, bearer string, payload any, dest any) (int, error) {
-	return doJSON(ctx, client, http.MethodPost, endpoint, bearer, "", payload, dest)
+	return PostJSONHeaders(ctx, client, endpoint, bearer, nil, payload, dest)
+}
+
+// PostJSONHeaders is PostJSON with extra request headers (standalone auth, product UA, etc.).
+func PostJSONHeaders(ctx context.Context, client *http.Client, endpoint, bearer string, extra map[string]string, payload any, dest any) (int, error) {
+	return doJSON(ctx, client, http.MethodPost, endpoint, bearer, "", extra, payload, dest)
 }
 
 // GetJSON sends a bearer GET. claim is the optional X-Fnb-Claim header.
 func GetJSON(ctx context.Context, client *http.Client, endpoint, bearer, claim string, dest any) (int, error) {
-	return doJSON(ctx, client, http.MethodGet, endpoint, bearer, claim, nil, dest)
+	return doJSON(ctx, client, http.MethodGet, endpoint, bearer, claim, nil, nil, dest)
 }
 
-func doJSON(ctx context.Context, client *http.Client, method, endpoint, bearer, claim string, payload any, dest any) (int, error) {
+func doJSON(ctx context.Context, client *http.Client, method, endpoint, bearer, claim string, extra map[string]string, payload any, dest any) (int, error) {
 	if client == nil {
 		client = http.DefaultClient
 	}
@@ -127,6 +132,11 @@ func doJSON(ctx context.Context, client *http.Client, method, endpoint, bearer, 
 	}
 	if claim != "" {
 		req.Header.Set("X-Fnb-Claim", claim)
+	}
+	for k, v := range extra {
+		if strings.TrimSpace(k) != "" && v != "" {
+			req.Header.Set(k, v)
+		}
 	}
 	res, err := client.Do(req)
 	if err != nil {
