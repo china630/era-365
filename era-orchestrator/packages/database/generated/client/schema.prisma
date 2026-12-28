@@ -2389,6 +2389,7 @@ model Organization {
   buyerOrgGrants                   BuyerOrgGrant[]
   profile                          OrganizationProfile?
   guestApp                         OrganizationGuestApp?
+  staffLoginAliases                UserStaffLoginAlias[]
 
   @@index([ownerId])
   @@index([parentOrgId])
@@ -2609,16 +2610,24 @@ model OrgPaymentMethod {
   @@map("org_payment_methods")
 }
 
+/// Password tier for satellite workforce (orchestrator SoR); distinct from CP portal membership role.
+enum StaffCredentialClass {
+  STAFF
+  MANAGER
+}
+
 /// Platform identity (shared `users` table during control-plane migration).
 model User {
   id                    String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   email                 String                        @unique
   passwordHash          String                        @map("password_hash")
+  staffCredentialClass  StaffCredentialClass          @default(STAFF) @map("staff_credential_class")
   isSuperAdmin          Boolean                       @default(false) @map("is_super_admin")
   firstNameCipher       String?                       @map("first_name_cipher")
   lastNameCipher        String?                       @map("last_name_cipher")
   createdAt             DateTime                      @default(now()) @map("created_at")
   updatedAt             DateTime                      @updatedAt @map("updated_at")
+  sessionVersion        Int                           @default(0) @map("session_version")
   memberships           OrganizationMembership[]
   membershipEvents      OrganizationMembershipEvent[] @relation("MembershipEventSubject")
   earlyAccessEvents     EarlyAccessEvent[]
@@ -2632,8 +2641,44 @@ model User {
   commsParticipations   CommsParticipant[]            @relation("CommsParticipantUser")
   supportConversations  SupportConversation[]         @relation("SupportConversationUser")
   supportMessagesSent   SupportMessage[]              @relation("SupportMessageSender")
+  staffLoginAliases     UserStaffLoginAlias[]
+  staffSatelliteImports UserStaffSatelliteImport[]
 
   @@map("users")
+}
+
+/// Org-scoped staff login / phone aliases for unified credential registry (ADR unified-auth).
+enum StaffLoginAliasKind {
+  LOGIN
+  PHONE
+}
+
+model UserStaffLoginAlias {
+  id              String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  kind            StaffLoginAliasKind
+  normalizedValue String              @map("normalized_value") @db.VarChar(320)
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, kind, normalizedValue])
+  @@index([userId])
+  @@map("user_staff_login_aliases")
+}
+
+/// One-time satellite credential import marker (no password copy; orchestrator hash is SoR).
+model UserStaffSatelliteImport {
+  id        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  label     String   @db.VarChar(128)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, label])
+  @@index([userId])
+  @@map("user_staff_satellite_imports")
 }
 
 /// Org-scoped Control Home messaging (CP-COMMS-01). Not satellite integration channels.
