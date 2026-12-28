@@ -14,3 +14,9 @@ Update **this** file when a retail capability changes. Index: [`docs/COVERAGE_MA
 **Fiscal metadata (2026-12-22):** receipts store additive `fiscalMetadata` beside `fiscalNumber`. Own-fiscal return passes stored ids + lines into kit `refund`. **2026-12-23** Prisma `FiscalSaleQueue` + background drain + receipt completion back-fill on own-fiscal pay. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID. AC-RET-FISCAL stays External.
 
 ---
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_retail_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `patchOrganizationUser` + CP sync before role PATCH; promotion weak/missing → **400** (`describeStaffCredentialRouteError`); Nest create/PATCH audit via `nestExpressAuditWebRequest` (no 500 after success); `sso:no-password`; device logout `jti` | Y `/login` + `/settings/users` + `/admin/access` promotion password **az/ru/en**; API errors → kit policy toast | Y SatAdmin user create/role PATCH (`RET-STAFF-01`) | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `df8c917df` `staff-provision` CP sync on role change; `f2c7c3eec` admin audit. Negatives: `staff-provision.spec.ts`, `retail-admin-audit-route-error.spec.ts`. Multi-org UAT open; not SHIPPED |

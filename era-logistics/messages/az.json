@@ -250,7 +250,9 @@
       "api_reports_fuel": "Yanacaq hesabatları",
       "api_customs_preview": "HS / valyuta baxışı",
       "admin_access_manage": "Rolları və girişi idarə et"
-    }
+    },
+    "managerPromotionPasswordRequired": "Yeni mürəkkəb şifrə (menecer üçün məcburi)",
+    "managerPromotionPasswordHint": "Minimum 8 simvol; qısa rəqəmsal PIN deyil."
   },
   "adminLinks": {
     "title": "İnteqrasiya əlaqələri",

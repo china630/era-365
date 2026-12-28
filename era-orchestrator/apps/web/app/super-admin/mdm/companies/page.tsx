@@ -9,7 +9,6 @@ import {
 } from "@era/satellite-kit/ui";
 import { SuperAdminDataTable } from "../../../../components/super-admin-data-table";
 import { cpAdminFetch } from "../../../../lib/cp-admin-fetch";
-import { ORCH_TOKEN_KEY } from "../../../../lib/orch-api";
 
 export default function MdmCompaniesPage() {
   const t = useTranslations("superAdmin.mdmCompanies");
@@ -66,13 +65,11 @@ export default function MdmCompaniesPage() {
     setError(null);
     setMsg(null);
     try {
-      const token =
-        typeof window !== "undefined" ? localStorage.getItem(ORCH_TOKEN_KEY) : null;
       const res = await fetch("/api/cp-mdm/organizations/lookup-by-voen", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ taxId: voen }),
       });
@@ -104,13 +101,11 @@ export default function MdmCompaniesPage() {
     setError(null);
     setMsg(null);
     try {
-      const token =
-        typeof window !== "undefined" ? localStorage.getItem(ORCH_TOKEN_KEY) : null;
       const res = await fetch("/api/cp-mdm/organizations/link", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           organizationId: orgId.trim(),

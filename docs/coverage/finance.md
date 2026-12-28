@@ -2,8 +2,16 @@
 
 Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
 
-## era-clinic (`CLI-*`)
+## Unified staff auth (era-finance-core)
+
+| ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch verify with **orgNo** → UUID; industry login form + BFF | Y `/login` **`auth.organizationIdLabel`** (RU/AZ i18n audit) + recent-login datalist + `loginId` **az/ru/en** | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. PR #231 `f2c7c3eec` CI i18n. AC-FIN-AUTH-UNIFIED 🟡 |
+
+## Finance ↔ clinic (`CLI-*`)
+
 ### MDM natural-person identity
+
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
 | FIN-CIT-01 | Natural person via MDM (HR/CP) | TZ §28.2 | Y | — | Y | Y | — | SHIPPED | — |

@@ -18,6 +18,10 @@ describe("SupportModule dependency injection", () => {
     const prisma = {
       eraManagedSecret: { findUnique: jest.fn() },
       systemConfig: { findUnique: jest.fn() },
+      auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
+      getPgPool: jest.fn().mockReturnValue({
+        query: jest.fn().mockResolvedValue({ rows: [{ exists: false }], rowCount: 0 }),
+      }),
       $connect: jest.fn(),
       $disconnect: jest.fn(),
     };

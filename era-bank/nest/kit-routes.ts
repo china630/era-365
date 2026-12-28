@@ -5,6 +5,8 @@ import {
   platformLinksGet,
 } from "@era/satellite-kit";
 import { GET as billingStatusGet } from "@era/satellite-kit/billing/status-route";
+import "./support-bff-config";
+import { registerExpressSupportBff } from "@era/satellite-kit/support/register-express-support-bff";
 import { prisma } from "@/lib/prisma";
 import { runWithNestHttp, runWithStaffTenantIfPresent, sendRouteError, sendWebResponse } from "./bridge";
 
@@ -52,6 +54,12 @@ function mount(
 
 /** Kit re-exports the generator skips. Same handlers as the Next route files. */
 export function registerKitRoutes(http: Express) {
+  registerExpressSupportBff(http, {
+    runWithNestHttp,
+    runWithStaffTenantIfPresent,
+    sendWebResponse,
+    sendRouteError,
+  });
   mount(http, "get", "/api/public/platform-links", platformLinksGet);
   mount(http, "get", "/api/platform/billing-status", billingStatusGet);
   mount(http, "get", "/api/internal/v1/runtime-config", runtimeConfig.GET);

@@ -117,6 +117,8 @@
     "role": "Роль",
     "password": "Пароль",
     "passwordOptional": "Новый пароль (необязательно)",
+    "managerPromotionPasswordRequired": "Новый сложный пароль (обязателен для менеджера)",
+    "managerPromotionPasswordHint": "Не менее 8 символов; не короткий цифровой PIN.",
     "allRoles": "Все роли",
     "allStatuses": "Все статусы",
     "statusActive": "Активен",
@@ -555,7 +557,9 @@
       "admin_access_manage": "Управление ролями и доступом"
     },
     "readOnlyHint": "Только просмотр — для правок нужен Access manage.",
-    "deleteConfirm": "Удалить роль {code}? Это необратимо."
+    "deleteConfirm": "Удалить роль {code}? Это необратимо.",
+    "managerPromotionPasswordRequired": "Новый сложный пароль (обязателен для менеджера)",
+    "managerPromotionPasswordHint": "Не менее 8 символов; не короткий цифровой PIN."
   },
   "adminLinks": {
     "title": "Связи интеграции",

@@ -117,3 +117,21 @@ export function footerIndustriesByGroup(catalog: SiteCatalogResponse): Array<{
     }))
     .filter((row) => row.industries.length > 0);
 }
+
+/** Pack industry groups into five balanced columns for the footer “skirt”. */
+export function footerIndustriesSkirtColumns(
+  catalog: SiteCatalogResponse,
+  columnCount = 5,
+): Array<
+  Array<{
+    group: PublicSiteIndustryGroup;
+    industries: PublicSiteIndustry[];
+  }>
+> {
+  const rows = footerIndustriesByGroup(catalog);
+  const cols: (typeof rows)[] = Array.from({ length: columnCount }, () => []);
+  rows.forEach((row, i) => {
+    cols[i % columnCount]?.push(row);
+  });
+  return cols;
+}

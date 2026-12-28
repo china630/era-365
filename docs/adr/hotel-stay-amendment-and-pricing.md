@@ -10,7 +10,7 @@ Do not clone Opera (folio windows, upgrade offers, share split). Copy Opera **la
 
 - Posted nights are not rewritten.
 - New charged product (`roomTypeId` + `ratePlanId`) starts from an **effective date** (stay slices: `[from, to)` exclusive).
-- Saving the reservation card clamps those slices to the header stay. A missing door on a live segment is pinned to the header door. The charged `roomTypeId` on an existing slice is not rewritten. A slice must not run past checkout, so the room plan bar ends with the card.
+- Saving the reservation card clamps those slices to the header stay. A missing door on a live segment is pinned to the header door. The charged `roomTypeId` on an existing slice is not rewritten. A slice must not run past checkout, so the room plan bar ends with the card. When the header arrival moves earlier onto the same door and tariff (for example **CHECK_IN_EARLY** pulling the arrival day back), `alignStaySlices` stretches the touch segment from the new arrival instead of inserting a separate gap row, then coalesces any adjacent same-door/tariff segments in one pass. Room moves on different doors stay separate segments.
 - Physical door type may differ from charged type (`givenRoomTypeId` / complimentary relocate). Inventory follows the physical door once a door is assigned.
 - Manual Price is **stay-level** (nightly or stay total spread). Stay % is mutually exclusive. Per-night lock only.
 

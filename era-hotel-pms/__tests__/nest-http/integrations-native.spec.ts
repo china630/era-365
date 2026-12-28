@@ -13,6 +13,7 @@ import { recordInternalConsumption } from "@/lib/services/internal-consumption.s
 import { InternalV1ConsumptionController } from "../../nest/native/controllers/internal_v1_consumption";
 import { IntegrationGlStatusController } from "../../nest/native/controllers/integration_gl-status";
 import { IntegrationErpSimulateController } from "../../nest/native/controllers/integration_erp_simulate";
+import { staffCookieHeader } from "./staff-cookie";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 
@@ -134,12 +135,12 @@ describe("native integration and internal controllers", () => {
     const guard = new ApiAccessGuard();
     expect(() =>
       guard.canActivate(
-        guardContext({ url: "/api/internal/v1/consumption", cookie: "era_session=staff" }) as never,
+        guardContext({ url: "/api/internal/v1/consumption", cookie: staffCookieHeader() }) as never,
       ),
     ).toThrow(UnauthorizedException);
     expect(() =>
       guard.canActivate(
-        guardContext({ url: "/api/integration/gl-status", cookie: "era_session=staff" }) as never,
+        guardContext({ url: "/api/integration/gl-status", cookie: staffCookieHeader() }) as never,
       ),
     ).toThrow(UnauthorizedException);
     expect(

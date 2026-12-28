@@ -25,6 +25,9 @@ export const AUTH_ONLY_API_ROUTES: readonly string[] = [
 export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
   /** Kit billing banner: verifies the session token itself, read-only status. */
   "/api/platform/billing-status",
+  "/api/auth/refresh",
+  /** Kit support BFF: verifies staff session and mints CP tokens; proxies `/v1/support/*` only. */
+  "/api/support/*",
 ];
 
 /** Any-of grants per staff API. Unlisted paths deny. First match wins. */

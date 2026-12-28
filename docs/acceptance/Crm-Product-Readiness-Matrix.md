@@ -10,6 +10,16 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-26 Acceptance Standard — PR #229 post-merge #227 + Acceptance Standard re-run):** COVERAGE `CRM-AI-01` + `UNIFIED-AUTH-01` actor/API honesty (jest **291**); IM AC-CRM-AI-GUARD 🟡 + Industry AC-CRM-AUTH-UNIFIED 🟡 (no Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; Sprint `S-AI-CRM` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A (engineering API/% unchanged).
+
+**Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PR #229 enforce draft_only review):** COVERAGE CRM-AI-01 actor/API notes (`draftText` hold vs `staffDraft`); IM AC-CRM-AI-GUARD 🟡 (`crm-llm-assist-draft.spec.ts` + guardrails suite, jest **290**); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡** (worst layers) · Sell/`mvp` **unchanged**; Sprint `S-AI-CRM` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A (not sell).
+
+**Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PR #7 enforce):** COVERAGE CRM-AI-01 default `enforce` + `draft_only`; IM AC-CRM-AI-GUARD 🟡 (`crm-guardrails.spec.ts` + `crm-guardrails-failopen.spec.ts`); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance:strict` PASS; `era-readiness-matrix` N/A.
+
+**Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PATCH write RBAC):** COVERAGE CRM-AI-01 PATCH note (`api:conversations.write`); IM proof `crm-conversation-patch-rbac.spec.ts`; AC-CRM-AI-GUARD 🟡 unchanged. PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance:strict` PASS; `era-readiness-matrix` N/A.
+
+**Closeout checklist (2026-12-26 Acceptance Standard — CRM-AI-01 PR #228 audit):** COVERAGE CRM-AI-01 actors + scope/discount notes; IM AC-CRM-AI-GUARD 🟡 (no Scaffold ✅ — HEADLESS, no field UAT, enforce PR #7); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` **unchanged**; Sprint `S-AI-CRM` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; engineering DELIVERY % unchanged → `era-readiness-matrix` N/A (not sell).
+
 **Closeout (2026-11-18 selections/warranty):** CRM-SEL-01 / CRM-WAR-01 API/SCREEN; AC-CRM-SEL / AC-CRM-WAR 🟡 out of BE rollup. Gate / BE ✅ / UI 🟡 / Demo 🟡 / Pilot / Sell unchanged. Edition `mvp` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-18 product UI):** ModalShell add warranty / selection item + empty states — still UI 🟡 SCREEN (not SHOW). Demo/Pilot/Sell/edition untouched.

@@ -1,6 +1,10 @@
 | Date | Change |
 |------|--------|
-| 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root on industry + finance + orch ops shells (`12.8px`); `lint:no-text-px`. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/sell/`platform.yaml`/`hotel.yaml` untouched. |
+| 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root (`12.8px`) merged to `master` with support/terms/calc retail fixes; `lint:no-text-px`. No screen appeared or vanished. Not SHOW. Gate/sell yaml untouched. |
+| 2026-12-26 | Industry PR #227 **re-audit** (`efb227011`): RSC cookie + `/api/auth/me` OR lookup; `/login` + `/sso/callback` unchanged **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
+| 2026-12-26 | Industry PR #227 unified staff auth audit: `/login` + `/sso/callback` (10 satellites + bank ops). **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
+| 2026-12-26 | Finance UNIFIED-AUTH-01: `/login` (StaffLoginForm + BFF) + `/sso/callback`; cp-handoff retired. **SCREEN**; COVERAGE **API**; AC-FIN-AUTH-UNIFIED 🟡. Not SHOW. Gate/Pilot/`finance.yaml` untouched. |
+| 2026-12-26 | CP-SUPPORT-01 launcher in header `support` slot (PR #218); Finance unconfigured placeholder. **SCREEN**; not SHOW. Gate/Pilot/`platform.yaml` untouched. |
 | 2026-12-24 | Clinic CLI-57 PR #210 (`5047f9c78`): remembered `startHm` only on `courseStartYmd`; later days from clinic open (classic scan + v3 plan). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-24 | Clinic CLI-57 PR #210 (`1b9b8e6dd`/`222849b6c`): unseated ledger parity; collapse duplicate misses; seated-only card circle (classic+v3). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`8b2ebd0aa`): hotel reservation create/patch fan-out actor on stay-product (coverage only). Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |

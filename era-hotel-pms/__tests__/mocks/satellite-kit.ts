@@ -1,6 +1,153 @@
 /** Jest stub — kit barrel pulls jose ESM under CJS Jest. */
 const als: { organizationId?: string } = {};
 
+export function authCookieName(): string {
+  return process.env.AUTH_COOKIE_NAME ?? "era_hotel_session";
+}
+
+export function satelliteStaffAccessCookieName(service: string): string {
+  if (service === "industry_hotel_pms") return "era_hotel_session";
+  const slug = String(service).replace(/^industry_/, "").replace(/_/g, "-");
+  return `era_${slug}_session`;
+}
+
+export function clearSatelliteStaffSessionCookies(
+  res: { clearCookie?: (name: string, options?: unknown) => void },
+  service: unknown,
+): void {
+  if (typeof res.clearCookie !== "function") return;
+  const access = satelliteStaffAccessCookieName(String(service ?? "industry_hotel_pms"));
+  res.clearCookie(access, {});
+  res.clearCookie(access.replace(/_session$/, "_refresh"), {});
+}
+
+export function clearSatelliteStaffSessionCookiesWithLegacy(
+  res: { clearCookie?: (name: string, options?: unknown) => void },
+  service: unknown,
+): void {
+  clearSatelliteStaffSessionCookies(res, service);
+  if (typeof res.clearCookie !== "function") return;
+  res.clearCookie("era_session", {});
+  res.clearCookie("era_session_refresh", {});
+}
+
+export function expressCookieReader(req: {
+  cookies?: Record<string, string | undefined>;
+}): { get: (name: string) => { value: string } | undefined } {
+  return {
+    get(name: string) {
+      const v = req.cookies?.[name];
+      return typeof v === "string" ? { value: v } : undefined;
+    },
+  };
+}
+
+export function expressKitHeaders(req: {
+  get?: (name: string) => string | undefined;
+  headers?: Record<string, unknown>;
+}): { get: (name: string) => string | null } {
+  return {
+    get(name: string) {
+      const direct = req.get?.(name);
+      if (direct) return direct;
+      const bag = req.headers ?? {};
+      const lower = name.toLowerCase();
+      const value = bag[lower] ?? bag[name];
+      if (Array.isArray(value)) return value[0] == null ? null : String(value[0]);
+      return value == null ? null : String(value);
+    },
+  };
+}
+
+export async function handleSatelliteStaffLogoutRequest(input: {
+  res: { clearCookie?: (name: string, options?: unknown) => void };
+  service: unknown;
+  prisma?: unknown;
+  cookies?: unknown;
+  headers?: unknown;
+  loadUser?: unknown;
+  cookieName?: string;
+}): Promise<void> {
+  await finishSatelliteStaffLogout({
+    res: input.res,
+    service: input.service,
+    prisma: input.prisma,
+    sessionSub: undefined,
+  });
+}
+
+export const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
+
+export function staffCredentialClassForRoleCode(
+  roleCode: string | null | undefined,
+): (typeof STAFF_CREDENTIAL_CLASS)[keyof typeof STAFF_CREDENTIAL_CLASS] {
+  const code = roleCode?.trim() ?? "";
+  if (
+    /(?:^|[_-])(ADMIN|MANAGER|DIRECTOR|OWNER|SUPERVISOR|HEAD)(?:$|[_-])/i.test(code) ||
+    code === "Hotel_Admin" ||
+    code === "Manager"
+  ) {
+    return STAFF_CREDENTIAL_CLASS.MANAGER;
+  }
+  return STAFF_CREDENTIAL_CLASS.STAFF;
+}
+
+export async function upsertOrchestratorStaffAccount(): Promise<{
+  userId: string;
+  sessionVersion: number;
+}> {
+  return { userId: "00000000-0000-4000-8000-000000000099", sessionVersion: 0 };
+}
+
+export async function rollbackOrchestratorStaffAccount(): Promise<void> {
+  return undefined;
+}
+
+export async function setOrchestratorStaffPlainPassword(): Promise<{
+  sessionVersion: number;
+}> {
+  return { sessionVersion: 1 };
+}
+
+export async function syncOrchestratorStaffTierOnRoleChange(): Promise<{
+  sessionVersion?: number;
+}> {
+  return {};
+}
+
+export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
+  controlPlaneUserId?: string;
+  sessionVersion?: number;
+}> {
+  return {
+    controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+    sessionVersion: 0,
+  };
+}
+
+export function describeStaffCredentialRouteError(): null {
+  return null;
+}
+
+export async function finishSatelliteStaffLogout(input: {
+  res: { clearCookie?: (name: string, options?: unknown) => void };
+  service: unknown;
+  prisma?: unknown;
+  sessionSub?: string | null;
+}): Promise<void> {
+  clearSatelliteStaffSessionCookiesWithLegacy(input.res, input.service);
+  const sub = input.sessionSub?.trim();
+  const prisma = input.prisma as
+    | { user?: { updateMany?: (args: unknown) => Promise<unknown> } }
+    | undefined;
+  if (sub && prisma?.user?.updateMany) {
+    await prisma.user.updateMany({
+      where: { OR: [{ id: sub }, { controlPlaneUserId: sub }] },
+      data: { sessionVersion: { increment: 1 } },
+    });
+  }
+}
+
 export function satelliteOrganizationId(): string {
   return process.env.ERA_SATELLITE_ORGANIZATION_ID || "test-org";
 }
@@ -173,6 +320,45 @@ export async function authenticateIndustryStaffLogin(): Promise<{
   error: string;
 }> {
   return { ok: false, status: 401, error: "Invalid credentials" };
+}
+
+export async function authenticateUnifiedIndustryStaffLogin(): Promise<{
+  ok: false;
+  status: 401;
+  error: string;
+}> {
+  return { ok: false, status: 401, error: "Invalid credentials" };
+}
+
+export async function finishUnifiedStaffLoginCookies(input: {
+  jsonBody: Record<string, unknown>;
+}): Promise<Record<string, unknown>> {
+  return input.jsonBody;
+}
+
+export async function handleSatelliteStaffRefreshRequest(): Promise<{
+  ok: false;
+  status: 401;
+  body: { error: string };
+}> {
+  return { ok: false, status: 401, body: { error: "Unauthorized" } };
+}
+
+export function orchestratorStaffAuthClientFromEnv(): {
+  controlPlaneBaseUrl: string;
+  serviceToken: string;
+} {
+  return { controlPlaneBaseUrl: "http://127.0.0.1:3999", serviceToken: "test-token" };
+}
+
+export async function resolveOrchestratorStaffUserIdByEmail(): Promise<{
+  userId: string;
+  sessionVersion: number;
+}> {
+  return {
+    userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    sessionVersion: 0,
+  };
 }
 
 export class SatelliteOrganizationUnboundError extends Error {

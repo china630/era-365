@@ -48,7 +48,7 @@ import {
   updateRolePermissions,
 } from "@/lib/admin-roles.service";
 import {
-  assignUserRole,
+  assignOrganizationUserRole,
   findOrgRoleByCode as findUserOrgRoleByCode,
   findOrgUserWithRole,
   listOrgUsers,
@@ -329,6 +329,7 @@ export class AdminController {
         .object({
           userId: z.string().trim().min(1),
           roleCode: z.string().trim().min(1).max(64),
+          password: z.string().min(8).max(128).optional(),
         })
         .parse(body);
       const roleCode = normalizeRoleCode(parsed.roleCode);
@@ -342,7 +343,12 @@ export class AdminController {
         toRoleCode: role.code,
       });
       if (denied) throw new ForbiddenException({ error: denied });
-      await assignUserRole(user.id, role.id);
+      await assignOrganizationUserRole(
+        session.organizationId,
+        user.id,
+        role.id,
+        parsed.password,
+      );
       await recordAudit(
         { userId: session.sub, request: expressKitHeaders(req) },
         "User",

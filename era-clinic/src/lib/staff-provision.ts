@@ -5,11 +5,15 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
+  applyStaffProvisionOrchestratorCredentialSync,
   resolveStaffSecret,
   splitFullNameToParts,
   StaffPinRequiredError,
 } from "@era/satellite-kit";
+
 import { prisma } from "@/lib/prisma";
+
+const SSO_NO_PASSWORD = "sso:no-password";
 import {
   parseClinicRoleStaffKind,
 } from "@/lib/clinic-roles";
@@ -219,15 +223,45 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
-    let passwordHash: string | undefined;
-    try {
-      ({ passwordHash } = await resolveStaffSecret(p));
-    } catch (err) {
-      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+    const plainPin = p.pin?.trim();
+    if (resolved.mode === "create" && !plainPin) {
+      try {
+        await resolveStaffSecret(p);
+      } catch (err) {
+        if (err instanceof StaffPinRequiredError) throw err;
         throw err;
       }
-      // Existing user without pin/pinHash: keep current passwordHash.
     }
+
+    let previousRoleCode: string | null | undefined;
+    if (resolved.mode === "update" && resolved.existing) {
+      const prevRole = await prisma.role.findUnique({
+        where: { id: resolved.existing.roleId },
+        select: { code: true },
+      });
+      previousRoleCode = prevRole?.code;
+    }
+    let controlPlaneUserId: string | undefined =
+      resolved.mode === "update"
+        ? resolved.existing?.controlPlaneUserId ?? resolved.existing?.id
+        : undefined;
+    let sessionVersion: number | undefined;
+    if (plainPin || resolved.mode === "update") {
+      const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
+        organizationId,
+        login,
+        nextRoleCode: role.code,
+        mode: resolved.mode,
+        existingControlPlaneUserId: controlPlaneUserId,
+        previousRoleCode,
+        plainPin,
+      });
+      controlPlaneUserId = cpSync.controlPlaneUserId ?? controlPlaneUserId;
+      sessionVersion = cpSync.sessionVersion;
+    } else {
+      throw new StaffPinRequiredError();
+    }
+
     let userId: string;
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
@@ -237,25 +271,28 @@ export async function handleStaffProvisionEvent(event: unknown) {
           fullName: p.fullName,
           roleId: role.id,
           status: "ACTIVE",
-          ...(passwordHash ? { passwordHash } : {}),
+          passwordHash: SSO_NO_PASSWORD,
           globalPersonId,
           cpEmploymentId,
+          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
+          ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
       userId = resolved.existing.id;
     } else {
-      if (!passwordHash) throw new StaffPinRequiredError();
       const user = await prisma.user.create({
         data: {
+          ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
           organizationId,
           login,
           fullName: p.fullName,
-          passwordHash,
+          passwordHash: SSO_NO_PASSWORD,
           roleId: role.id,
           isCrossSystem: true,
           globalPersonId,
           cpEmploymentId,
+          ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });

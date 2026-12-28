@@ -9,7 +9,18 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
-**Closeout (2026-12-28 desktop root rem scale):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Global rem density is not a new screen; UI-COVERAGE-BOARD classes unchanged (no SHOW). Rollup stays 🟡 (worst of Gate ✅, BE 🟡, UI 🟡, Demo 🟡, Pilot [ ]). `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+**Closeout (2026-12-28 desktop root rem scale, NAFTA → `master`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Global rem density is not a new screen; UI-COVERAGE-BOARD classes unchanged (no SHOW). Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+**Closeout (2026-12-26 PR #226 audit, PR #5 support enforce + memory):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Tenant episodic isolation + name-heuristic hardening are HEADLESS/API — no UI/Demo lift. AC-CP-SUPPORT / AC-PLAT-AI-GUARD / AC-PLAT-AI-MEMORY stay 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 support enforce + memory wire, PR #5):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HEADLESS guardrails + memory wiring does not lift UI/Demo. AC rows stay 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 AI agent memory library, PR #4 / #223):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. PLAT-AI-MEMORY-01 is HEADLESS (no actor screen). AC-PLAT-AI-MEMORY stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 support guardrails shadow, PR #221):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HEADLESS guardrails contour does not lift UI/Demo. AC-CP-SUPPORT and AC-PLAT-AI-GUARD stay 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 support header launcher, PR #218):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Header launcher (SCREEN) does not lift UI or Demo to ✅. Finance chat stays placeholder until a dedicated wiring PR. AC-CP-SUPPORT stays 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-26 AI guardrails library, PR #219):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. PLAT-AI-GUARD-01 is HEADLESS (no actor screen). AC-PLAT-AI-GUARD stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A. Live-probe hardening (`7cf97a532`) does not change rollup layers.
 
 **Closeout (2026-12-21 programmatic SEO):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Public `/{locale}/compare|integrations|use-cases` and Super Admin `/pseo` are SCREEN and do not lift UI or Demo to ✅. AC-CP-SITE stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO. Rollup stays 🟡 (worst of Gate ✅, BE 🟡, UI 🟡, Demo 🟡, Pilot [ ]). `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
 

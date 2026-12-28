@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { ClinicJson } from "@/lib/clinic-json";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSession,
   type SatelliteStaffSessionPayload,
@@ -75,6 +76,8 @@ function clinicJsonFromHttpException(err: unknown): ClinicJson | null {
 }
 
 export function handleRouteError(err: unknown) {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return new ClinicJson(staffCredential.status, staffCredential.body);
   const fromHttp = clinicJsonFromHttpException(err);
   if (fromHttp) return fromHttp;
   if (isSatelliteBillingBlockedError(err)) {
@@ -193,17 +196,27 @@ export type ClinicSessionUser = {
 
 export async function loadClinicSessionUser(session: {
   sub: string;
-}): Promise<ClinicSessionUser | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: session.sub },
+  organizationId: string;
+}): Promise<(ClinicSessionUser & { sessionVersion: number }) | null> {
+  const user = await prisma.user.findFirst({
+    where: {
+      organizationId: session.organizationId,
+      OR: [{ controlPlaneUserId: session.sub }, { id: session.sub }],
+    },
     select: {
       organizationId: true,
       status: true,
+      sessionVersion: true,
       role: { select: { code: true, permissionsJson: true } },
     },
   });
   return user
-    ? { organizationId: user.organizationId, active: user.status === "ACTIVE", role: user.role }
+    ? {
+        organizationId: user.organizationId,
+        active: user.status === "ACTIVE",
+        sessionVersion: user.sessionVersion,
+        role: user.role,
+      }
     : null;
 }
 

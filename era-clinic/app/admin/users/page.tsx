@@ -20,6 +20,7 @@ import {
   showSuccess,
   useDebouncedValue,
 } from "@era/satellite-kit/ui";
+import { isPromotionToManagerCredentialTier } from "@era/satellite-kit/ui";
 
 type RoleRow = { code: string; name: string; isSystem?: boolean };
 type UserRow = {
@@ -45,7 +46,13 @@ export default function ClinicAdminUsersPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [editUser, setEditUser] = useState<UserRow | null>(null);
   const [roleCode, setRoleCode] = useState("");
+  const [password, setPassword] = useState("");
   const debouncedQ = useDebouncedValue(q, 300);
+
+  const promotionNeedsPassword = Boolean(
+    editUser &&
+      isPromotionToManagerCredentialTier(editUser.roleCode, roleCode),
+  );
 
   const roleOptions = useMemo(
     () => roles.map((r) => ({ value: r.code, label: r.name })),
@@ -98,12 +105,18 @@ export default function ClinicAdminUsersPage() {
 
   async function assignUserRole() {
     if (!editUser || !roleCode) return;
+    if (promotionNeedsPassword && !password.trim()) {
+      showApiError({ error: t("managerPromotionPasswordRequired") }, t("assignError"));
+      return;
+    }
     setBusy(true);
     try {
+      const payload: { roleCode: string; password?: string } = { roleCode };
+      if (password.trim()) payload.password = password.trim();
       const res = await fetch(`/api/admin/users/${encodeURIComponent(editUser.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roleCode }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         showApiError(await res.json().catch(() => ({})), t("assignError"));
@@ -111,6 +124,7 @@ export default function ClinicAdminUsersPage() {
       }
       showSuccess(t("assigned"));
       setEditUser(null);
+      setPassword("");
       await load();
     } catch (e) {
       showApiError({ error: e instanceof Error ? e.message : t("assignError") });
@@ -199,6 +213,7 @@ export default function ClinicAdminUsersPage() {
                       onClick={() => {
                         setEditUser(user);
                         setRoleCode(user.roleCode);
+                        setPassword("");
                       }}
                     >
                       <Pencil className="h-4 w-4" aria-hidden />
@@ -228,6 +243,18 @@ export default function ClinicAdminUsersPage() {
           disabled={busy}
           widthPreset="select"
         />
+        {promotionNeedsPassword ? (
+          <Field
+            label={t("managerPromotionPasswordRequired")}
+            preset="shortText"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={busy}
+            hint={t("managerPromotionPasswordHint")}
+          />
+        ) : null}
         <ModalFooter
           onCancel={() => setEditUser(null)}
           onSubmit={() => void assignUserRole()}

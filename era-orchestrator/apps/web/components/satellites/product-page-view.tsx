@@ -22,6 +22,12 @@ import {
   type SiteFaqItem,
 } from "../../lib/site/site-catalog-types";
 import { getSiteNavCopy } from "../../lib/i18n/site-nav-copy";
+import {
+  getProductHeroAsideCopy,
+  productModuleGroupTitles,
+} from "../../lib/i18n/product-hero-aside-copy";
+import { resolveProductPricingModules } from "../../lib/site/product-pricing-modules";
+import { ProductHeroAside } from "./product-hero-aside";
 
 const STATUS_RANK: Record<PublicSiteArchitectureEdge["realizationStatus"], number> = {
   live: 3,
@@ -191,10 +197,13 @@ export function ProductPageView({
   const gate = industryGroup?.gate;
   const capacity = industryGroup?.capacity;
 
-  const modulesFromPricing = useMemo(() => {
+  const moduleGroupTitles = useMemo(() => productModuleGroupTitles(locale), [locale]);
+  const heroAsideCopy = useMemo(() => getProductHeroAsideCopy(locale), [locale]);
+
+  const pricingModuleGroups = useMemo(() => {
     if (!pricingLive) return [];
-    return (industryGroup?.modules ?? []).filter((m) => m.key !== gate?.key);
-  }, [industryGroup, gate?.key, pricingLive]);
+    return resolveProductPricingModules(pricing, product, moduleGroupTitles);
+  }, [moduleGroupTitles, pricing, pricingLive, product]);
 
   const defaultPresetBundle = useMemo(() => {
     if (!pricingLive) return null;
@@ -278,30 +287,24 @@ export function ProductPageView({
   const summary = heroSummary(product);
   const faqItems = productFaqItems(product.faq, locale);
 
-  const hotelCoreMod = modulesFromPricing.find((m) => m.key === "hotel_core");
+  const hotelCoreMod = pricingModuleGroups
+    .flatMap((g) => g.modules)
+    .find((m) => m.key === "hotel_core");
 
-  const moduleGroups = useMemo(() => {
-    type Row = (typeof modulesFromPricing)[number];
-    const groups = new Map<
-      string,
-      { title: string; sortKey: string; modules: Row[] }
-    >();
-
-    for (const mod of modulesFromPricing) {
-      const prof = product.modules?.find((m) => m.key === mod.key);
-      if (!shouldRenderModuleCard(prof, mod.pricePerMonth, mod.key)) continue;
-      const gk = prof?.groupKey?.trim() || "_default";
-      const title =
-        pickSiteLocale(prof?.groupNames, locale) ||
-        prof?.groupName ||
-        copy.modulesTitle;
-      const existing = groups.get(gk);
-      if (existing) existing.modules.push(mod);
-      else groups.set(gk, { title, sortKey: gk, modules: [mod] });
-    }
-
-    return [...groups.values()].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  }, [copy.modulesTitle, locale, modulesFromPricing, product.modules]);
+  const heroFromPrice = useMemo(() => {
+    if (catalogQuote?.quote.monthlyTotalAzn) return catalogQuote.quote.monthlyTotalAzn;
+    if (gate?.pricePerMonth) return gate.pricePerMonth + (pricing.foundationMonthlyAzn ?? 0);
+    const modRows = pricingModuleGroups.flatMap((g) => g.modules);
+    const minMod = modRows.reduce(
+      (min, m) => (m.pricePerMonth > 0 && m.pricePerMonth < min ? m.pricePerMonth : min),
+      Number.POSITIVE_INFINITY,
+    );
+    if (Number.isFinite(minMod)) return minMod;
+    const financeCore = pricing.pricingModules?.find((m) => m.key === "finance_core");
+    if (financeCore?.pricePerMonth) return financeCore.pricePerMonth;
+    if (pricing.foundationMonthlyAzn) return pricing.foundationMonthlyAzn;
+    return null;
+  }, [catalogQuote, gate, pricing.foundationMonthlyAzn, pricing.pricingModules, pricingModuleGroups]);
 
   const accessSignedLine = useMemo(() => {
     if (!gate || !pricingLive) return null;
@@ -373,7 +376,15 @@ export function ProductPageView({
               ))}
             </ul>
           </div>
-        ) : null}
+        ) : (
+          <ProductHeroAside
+            locale={locale}
+            product={product}
+            copy={copy}
+            fromPriceAzn={heroFromPrice}
+            calcHref={calcHref}
+          />
+        )}
       </section>
 
       {product.audience?.trim() || relatedIndustries.length > 0 ? (
@@ -451,27 +462,18 @@ export function ProductPageView({
         </section>
       ) : null}
 
-      {moduleGroups.some((g) => g.modules.length > 0) ? (
+      {pricingModuleGroups.some((g) => g.modules.length > 0) ? (
         <section className="mt-12">
           <h2 className="m-0 text-2xl font-bold text-[#34495E]">{copy.modulesTitle}</h2>
-          {moduleGroups.map((group, gi) => (
-            <details
-              key={group.sortKey}
-              className="group mt-4 border-b border-[#D5DADF] pb-2"
-              open={gi === 0}
-            >
-              <summary className="cursor-pointer list-none py-2 text-base font-semibold text-[#34495E] [&::-webkit-details-marker]:hidden">
-                <span className="flex min-h-[44px] items-center justify-between gap-3">
-                  {group.title}
-                  <span className="text-sm font-medium text-[#2980B9] group-open:hidden">{copy.expand}</span>
-                  <span className="hidden text-sm font-medium text-[#2980B9] group-open:inline">
-                    {copy.collapse}
-                  </span>
-                </span>
-              </summary>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {pricingModuleGroups.map((group) => (
+            <div key={group.groupKey} className="mt-6">
+              {pricingModuleGroups.length > 1 ? (
+                <h3 className="m-0 text-lg font-semibold text-[#34495E]">{group.title}</h3>
+              ) : null}
+              <ul className="mt-3 m-0 list-none divide-y divide-[#EBEDF0] rounded-2xl border border-[#D5DADF] bg-white p-0">
                 {group.modules.map((mod) => {
                   const prof = product.modules?.find((m) => m.key === mod.key);
+                  if (!shouldRenderModuleCard(prof, mod.pricePerMonth, mod.key)) return null;
                   const priceLabel = formatModulePriceLabel(
                     locale,
                     copy,
@@ -482,34 +484,44 @@ export function ProductPageView({
                   if (!priceLabel) return null;
                   const desc =
                     prof?.contentStatus === "approved" && prof.description?.trim()
-                      ? clampDescription(prof.description)
-                      : "";
-                  const badges: string[] = [];
-                  if (prof?.maturity === "pilot") badges.push(copy.modelPilot);
-                  if (mod.isPremium) badges.push(copy.modelPremium);
-                  const footnote = [prof?.priceNote, ...badges].filter(Boolean).join(" · ");
+                      ? prof.description.trim()
+                      : heroAsideCopy.moduleFallback;
+                  const linked = integrationCards
+                    .filter((c) => c.labels.length > 0)
+                    .slice(0, 4)
+                    .map((c) => catalog.satellites.find((s) => s.satelliteKey === c.neighborKey)?.name)
+                    .filter(Boolean) as string[];
                   return (
-                    <div
-                      key={mod.key}
-                      className="rounded-2xl border border-[#D5DADF] bg-white p-4"
-                    >
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
-                        <p className="m-0 font-semibold text-[#34495E]">{prof?.name || mod.name}</p>
-                        <p className="m-0 shrink-0 text-left font-bold text-[#34495E] sm:text-right">
-                          {priceLabel}
-                        </p>
-                      </div>
-                      {desc ? (
-                        <p className="mt-1 m-0 line-clamp-2 text-sm text-[#5A6A75]">{desc}</p>
-                      ) : null}
-                      {footnote ? (
-                        <p className="mt-2 m-0 text-xs text-[#5A6A75]">{footnote}</p>
-                      ) : null}
-                    </div>
+                    <li key={mod.key}>
+                      <details className="group px-4">
+                        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-semibold text-[#34495E] [&::-webkit-details-marker]:hidden">
+                          <span>{prof?.name || mod.name}</span>
+                          <span className="shrink-0 font-bold text-[#34495E]">{priceLabel}</span>
+                        </summary>
+                        <div className="border-t border-[#EBEDF0] pb-4 pt-2">
+                          <p className="m-0 text-sm leading-relaxed text-[#5A6A75]">{desc}</p>
+                          {linked.length ? (
+                            <p className="mt-3 m-0 text-xs text-[#5A6A75]">
+                              <span className="font-semibold text-[#34495E]">
+                                {heroAsideCopy.worksWith}:{" "}
+                              </span>
+                              {linked.join(" · ")} · ERA Core
+                            </p>
+                          ) : (
+                            <p className="mt-3 m-0 text-xs text-[#5A6A75]">
+                              <span className="font-semibold text-[#34495E]">
+                                {heroAsideCopy.worksWith}:{" "}
+                              </span>
+                              ERA Core
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    </li>
                   );
                 })}
-              </div>
-            </details>
+              </ul>
+            </div>
           ))}
         </section>
       ) : null}

@@ -66,8 +66,13 @@ export default function KafeLandingPage() {
       const data = (await res.json().catch(() => ({}))) as {
         message?: string;
         error?: string;
-        accessToken?: string;
-        refreshToken?: string;
+        user?: {
+          id: string;
+          email: string;
+          organizationId?: string | null;
+          role?: string | null;
+          isSuperAdmin?: boolean;
+        };
         claims?: {
           sub?: string;
           email?: string;
@@ -98,23 +103,36 @@ export default function KafeLandingPage() {
       const publicOrgNumber = data.kafe?.publicOrgNumber;
       const organizationId =
         data.kafe?.organizationId ?? data.claims?.organizationId ?? "";
-      if (data.accessToken && data.claims?.email) {
-        login(
-          data.accessToken,
-          {
-            id: data.claims.sub ?? "",
-            email: data.claims.email,
-            organizationId: organizationId || null,
-            role: data.claims.role,
-            isSuperAdmin: data.claims.isSuperAdmin,
-          },
-          data.refreshToken,
-        );
+      const loginRes = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email.trim(), password: form.password }),
+      });
+      const session = loginRes.ok
+        ? ((await loginRes.json().catch(() => ({}))) as { user?: typeof data.user })
+        : null;
+      const sessionUser =
+        session?.user ??
+        (data.claims?.email
+          ? {
+              id: data.claims.sub ?? "",
+              email: data.claims.email,
+              organizationId: organizationId || null,
+              role: data.claims.role ?? null,
+              isSuperAdmin: data.claims.isSuperAdmin,
+            }
+          : null);
+      if (sessionUser?.email) {
+        login({
+          id: sessionUser.id,
+          email: sessionUser.email,
+          organizationId: sessionUser.organizationId ?? null,
+          role: sessionUser.role ?? null,
+          isSuperAdmin: sessionUser.isSuperAdmin,
+        });
         if (pool && organizationId) {
-          const ticket = await fetchSatelliteSsoTicket(
-            data.accessToken,
-            organizationId,
-          );
+          const ticket = await fetchSatelliteSsoTicket(organizationId);
           if (ticket) {
             window.location.href = buildSatelliteSsoLaunchUrlFromTicket(
               pool,

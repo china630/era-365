@@ -9,9 +9,11 @@ jest.mock("@/lib/session", () => ({
 }));
 
 jest.mock("@era/satellite-kit", () => {
-  const { authenticateIndustryStaffLogin } = jest.requireActual(
-    "../../packages/satellite-kit/dist/auth/industry-staff-login.js",
-  ) as { authenticateIndustryStaffLogin: (...args: unknown[]) => Promise<unknown> };
+  const { authenticateUnifiedIndustryStaffLogin } = jest.requireActual(
+    "../../packages/satellite-kit/dist/auth/unified-industry-staff-login.js",
+  ) as {
+    authenticateUnifiedIndustryStaffLogin: (...args: unknown[]) => Promise<unknown>;
+  };
   class IndustryModuleInactiveError extends Error {
     readonly status = 403;
     readonly moduleKey: string;
@@ -29,9 +31,13 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
-    authenticateIndustryStaffLogin,
+    authenticateUnifiedIndustryStaffLogin,
+    finishUnifiedStaffLoginCookies: jest.fn(
+      async (input: { jsonBody: Record<string, unknown> }) => input.jsonBody,
+    ),
     IndustryModuleInactiveError,
     SatelliteChannelDisabledError,
+    describeStaffCredentialRouteError: jest.fn(() => null),
     executeSatelliteSsoExchange: jest.fn(),
     satelliteRuntimeConfig: () => ({ deploymentTopology: "ONPREM" }),
     authCookieName: () => "era_fb_session",

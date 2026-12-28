@@ -48,6 +48,35 @@ jest.mock("@/lib/request-organization", () => ({
   enterRequestTenant: jest.fn(),
 }));
 
+jest.mock("@era/satellite-kit", () => {
+  const actual = jest.requireActual("./mocks/satellite-kit") as Record<string, unknown>;
+  class StaffPinRequiredError extends Error {
+    readonly code = "PIN_REQUIRED";
+    constructor(message = "Staff PIN or pinHash is required") {
+      super(message);
+      this.name = "StaffPinRequiredError";
+    }
+  }
+  return {
+    ...actual,
+    StaffPinRequiredError,
+    resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
+      if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
+      if (input.pin?.trim()) return { passwordHash: `salt:${input.pin.trim()}` };
+      throw new StaffPinRequiredError();
+    }),
+    upsertOrchestratorStaffAccount: jest.fn(async () => ({
+      userId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    applyStaffProvisionOrchestratorCredentialSync: jest.fn(async () => ({
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      sessionVersion: 0,
+    })),
+    syncOrchestratorStaffTierOnRoleChange: jest.fn(async () => ({ sessionVersion: 0 })),
+  };
+});
+
 const CP_EMPLOYMENT_ID = "550e8400-e29b-41d4-a716-446655440000";
 const FIN_EMPLOYEE_ID = "660e8400-e29b-41d4-a716-446655440001";
 const ORG_ID = "770e8400-e29b-41d4-a716-446655440002";
@@ -93,12 +122,24 @@ describe("clinic staff-provision", () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
+    const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
+      "@era/satellite-kit",
+    );
+    expect(applyStaffProvisionOrchestratorCredentialSync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: ORG_ID,
+        login: "dr-test",
+        plainPin: TEST_STAFF_PIN,
+        mode: "create",
+      }),
+    );
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "dr-test",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
           cpEmploymentId: CP_EMPLOYMENT_ID,
         }),
       }),

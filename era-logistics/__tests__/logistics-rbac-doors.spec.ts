@@ -99,7 +99,11 @@ describe("Logistics doors (LOG-RBAC-01)", () => {
   });
 
   it("tracking is any staff session; the path token selects the trip", () => {
-    expect(HANDLER_GATE_EXCEPTIONS).toEqual(["/api/platform/billing-status"]);
+    expect(HANDLER_GATE_EXCEPTIONS).toEqual([
+      "/api/platform/billing-status",
+      "/api/auth/refresh",
+      "/api/support/*",
+    ]);
     expect(apiRoutePermissions("/api/tracking/abc")).toBe("auth");
   });
 });

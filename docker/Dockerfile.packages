@@ -12,6 +12,8 @@ COPY packages/era-fiscal packages/era-fiscal
 COPY packages/satellite-kit packages/satellite-kit
 COPY packages/clinic-domain packages/clinic-domain
 COPY packages/integrations-kit packages/integrations-kit
+COPY packages/ai-guardrails packages/ai-guardrails
+COPY packages/ai-agent-memory packages/ai-agent-memory
 RUN npm config set strict-ssl false \
   && cd packages/i18n-common && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../era-contracts && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
@@ -19,7 +21,9 @@ RUN npm config set strict-ssl false \
   && cd ../era-fiscal && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../satellite-kit && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
   && cd ../clinic-domain && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
-  && cd ../integrations-kit && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done
+  && cd ../integrations-kit && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
+  && cd ../ai-guardrails && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done \
+  && cd ../ai-agent-memory && for i in 1 2 3 4 5; do rm -rf node_modules && npm install && npm run build && break || sleep 15; done
 
 FROM node:22-alpine
 WORKDIR /workspace/packages

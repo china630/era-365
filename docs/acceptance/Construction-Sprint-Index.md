@@ -4,6 +4,8 @@
 **Readiness:** [`Construction-Product-Readiness-Matrix.md`](./Construction-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Construction-Implementation-Matrix.md`](./Construction-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Pilot lab [~] · Sell: do not claim GA — field/`ga` closed  
 2026-12-06: typecheck-only closeout. Rollup, Gate, Pilot, and `construction.yaml` unchanged.  

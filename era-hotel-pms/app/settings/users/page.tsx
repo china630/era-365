@@ -22,6 +22,7 @@ import {
   showApiError,
   showSuccess,
 } from '@era/satellite-kit/ui';
+import { isPromotionToManagerCredentialTier } from '@era/satellite-kit/ui';
 import { EraModal, EraModalFooter } from '@/components/EraModal';
 
 interface Role {
@@ -102,6 +103,11 @@ export default function AdminUsersPage() {
   const editingUser = users.find((u) => u.id === editId);
   const workforceLocked = Boolean(editingUser?.cpEmploymentId);
   const passwordLocked = workforceLocked || Boolean(editingUser?.isCrossSystem);
+  const selectedRoleCode = roles.find((r) => r.id === roleId)?.code;
+  const promotionNeedsPassword =
+    editing &&
+    !passwordLocked &&
+    isPromotionToManagerCredentialTier(editingUser?.role, selectedRoleCode);
 
   function openCreate() {
     setEditId(null);
@@ -128,6 +134,10 @@ export default function AdminUsersPage() {
     e.preventDefault();
     if (!roleId) {
       showApiError({ error: tc('required') }, tc('failed'));
+      return;
+    }
+    if (promotionNeedsPassword && !password.trim()) {
+      showApiError({ error: t('managerPromotionPasswordRequired') }, tc('failed'));
       return;
     }
     setBusy(true);
@@ -308,13 +318,20 @@ export default function AdminUsersPage() {
           />
           {passwordLocked ? null : (
             <Field
-              label={editing ? t('newPasswordOptional') : tAuth('password')}
+              label={
+                promotionNeedsPassword
+                  ? t('managerPromotionPasswordRequired')
+                  : editing
+                    ? t('newPasswordOptional')
+                    : tAuth('password')
+              }
               preset="shortText"
               id="user-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required={!editing}
+              required={promotionNeedsPassword || !editing}
+              hint={promotionNeedsPassword ? t('managerPromotionPasswordHint') : undefined}
             />
           )}
           <CatalogField

@@ -127,7 +127,8 @@ describe("native auth, public, cron, and night audit controllers", () => {
     }
     const login = fs.readFileSync(path.join(controllerDir, "auth_login.ts"), "utf8");
     expect(login).toContain("describeLoginHostBinding");
-    expect(login).toContain("cookieSeconds");
+    expect(login).toContain("finishUnifiedStaffLoginCookies");
+    expect(login).toContain("authenticateUnifiedIndustryStaffLogin");
     const cron = fs.readFileSync(path.join(controllerDir, "cron_auto-bar.ts"), "utf8");
     expect(cron).toContain('cronSecretEnv: "HOTEL_CRON_SECRET"');
     expect(cron).toContain("addHotelDays(fromKey, 90)");

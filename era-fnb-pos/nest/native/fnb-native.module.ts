@@ -45,6 +45,7 @@ import { AdminRolesController } from "./controllers/admin_roles";
 import { AdminRolesCodeController } from "./controllers/admin_roles__code";
 import { AdminRolesCodePermissionsController } from "./controllers/admin_roles__code_permissions";
 import { AuthLoginController } from "./controllers/auth_login";
+import { AuthRefreshController } from "./controllers/auth_refresh";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthPinController } from "./controllers/auth_pin";
@@ -68,6 +69,8 @@ import { ImportEntityController } from "./controllers/import__entity";
 import { InHouseController } from "./controllers/in-house";
 import { IntegrationSettlementConfirmedController } from "./controllers/integration_settlement-confirmed";
 import { IntegrationStaffProvisionController } from "./controllers/integration_staff-provision";
+import { InternalV1CommercialOutletsSyncController } from "./controllers/internal_v1_commercial-outlets_sync";
+import { InternalV1CommercialOutletsUpsertController } from "./controllers/internal_v1_commercial-outlets_upsert";
 import { InternalV1KafeBootstrapOwnerController } from "./controllers/internal_v1_kafe_bootstrap-owner";
 import { InternalV1ShiftsOpenController } from "./controllers/internal_v1_shifts_open";
 import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_workforce_roles";
@@ -198,6 +201,7 @@ import { KitApiController } from "../kit-api.controller";
     AdminRolesCodeController,
     AdminRolesCodePermissionsController,
     AuthLoginController,
+    AuthRefreshController,
     AuthLogoutController,
     AuthMeController,
     AuthPinController,
@@ -221,6 +225,8 @@ import { KitApiController } from "../kit-api.controller";
     InHouseController,
     IntegrationSettlementConfirmedController,
     IntegrationStaffProvisionController,
+    InternalV1CommercialOutletsSyncController,
+    InternalV1CommercialOutletsUpsertController,
     InternalV1KafeBootstrapOwnerController,
     InternalV1ShiftsOpenController,
     InternalV1WorkforceRolesController,

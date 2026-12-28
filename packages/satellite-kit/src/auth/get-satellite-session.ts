@@ -19,6 +19,8 @@ import {
   verifySatelliteSession,
   type SatelliteSessionPayload,
 } from "./session";
+import { assertLiveSessionVersion } from "./satellite-staff-refresh";
+import { isStaffSessionSidRevoked } from "./staff-session-revocation";
 
 /** A verified staff session: the org is always present. */
 export type SatelliteStaffSessionPayload = SatelliteSessionPayload & { organizationId: string };
@@ -27,6 +29,8 @@ export type SatelliteStaffSessionPayload = SatelliteSessionPayload & { organizat
 export type SatelliteSessionUser = {
   organizationId: string | null | undefined;
   active: boolean;
+  /** Mirrored Orchestrator `User.sessionVersion` for unified staff JWT invalidation. */
+  sessionVersion?: number | null;
 };
 
 export type ReadSatelliteStaffSessionInput<U extends SatelliteSessionUser> = {
@@ -39,6 +43,8 @@ export type ReadSatelliteStaffSessionInput<U extends SatelliteSessionUser> = {
   enterTenant?: (ctx: SatelliteTenantContext) => void;
   /** Billing SOFT/HARD gate. Default asks the orchestrator; `false` skips (tests). */
   billingGate?: SatelliteBillingGate | false;
+  /** Default `verifySatelliteSession`; support BFF passes `verifyStaffAccessSession`. */
+  verifyAccessToken?: (token: string) => Promise<SatelliteSessionPayload>;
 };
 
 export type SatelliteStaffSession<U extends SatelliteSessionUser> = {
@@ -66,12 +72,15 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
   );
   if (!token) return null;
 
+  const verify = input.verifyAccessToken ?? verifySatelliteSession;
   let payload: SatelliteSessionPayload;
   try {
-    payload = await verifySatelliteSession(token);
+    payload = await verify(token);
   } catch {
     return null;
   }
+
+  if (isStaffSessionSidRevoked(payload.sid)) return null;
 
   const organizationId = payload.organizationId?.trim();
   if (!organizationId) return null;
@@ -81,6 +90,11 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
   const user = await input.loadUser(session);
   if (!user || !user.active) return null;
   if (user.organizationId?.trim() !== organizationId) return null;
+  try {
+    assertLiveSessionVersion(user.sessionVersion, session.sessionVersion);
+  } catch {
+    return null;
+  }
 
   const gate = input.billingGate ?? assertSatelliteBillingAllows;
   if (gate && !isPlatformSuperAdminUser({ email: session.email, login: session.login })) {

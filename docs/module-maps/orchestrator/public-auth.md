@@ -14,6 +14,7 @@
 | `/demo`, `/contact`, `/api/demo-request` | `app/[locale]/demo`, `contact`, `app/api/demo-request` | Demo → CRM `form_generic`; contacts from `system_config` site.* |
 | `/help`, `/terms`, `/partner` | `app/help`, `app/terms`, `app/partner` | Public |
 | GA4 (marketing only) | `app/layout.tsx`, `lib/analytics/ga-measurement-id.ts` | `gtag.js` via `next/script` on `era-365.online` / `www`. Default ID `G-7XNQ9WCV8F` in production. Override or disable with `NEXT_PUBLIC_GA_MEASUREMENT_ID` (empty string skips). Cabinet host `app.era-365.online` does not load GA. No CSP header in this app today. |
+| Public marketing UX (PR1) | `era-orchestrator/apps/web` locale routes | Wizard calculator, product hero aside, pricing summary table, FAQ tabs, compare/use-case hubs, partners clients band, footer industry skirt, desktop `82.5%` scale on `LandingPageShell` only. Terms: `content/legal/terms-*.md` + `LegalMarkdown`. VAT copy: ƏDV xaric / без НДС / excl. VAT on pricing surfaces. |
 | `/portal/person-access` | `app/portal/person-access/page.tsx` | MDM Phase 2 citizen consent (guest QR session) |
 | `/agency/login` | `app/agency/login/page.tsx` | Hotel agency portal login → pick property → HMAC SSO |
 | `/buyer/login` | `app/buyer/login/page.tsx` | Trade-credit buyer portal login → pick seller org → HMAC SSO to Finance `/buyer` (`trade_credit_control`) |

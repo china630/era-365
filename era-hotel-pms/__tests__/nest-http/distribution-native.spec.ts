@@ -27,6 +27,7 @@ import { AgenciesController } from "../../nest/native/controllers/agencies";
 import { AgencyLedgerController } from "../../nest/native/controllers/agency_ledger";
 import { DistributionAgencyCommissionBatchesIdPayController } from "../../nest/native/controllers/distribution_agency-commission_batches__id_pay";
 import { DistributionAgencyCommissionLinesIdDisputeController } from "../../nest/native/controllers/distribution_agency-commission_lines__id_dispute";
+import { staffCookieHeader } from "./staff-cookie";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 
@@ -141,7 +142,7 @@ describe("native distribution, agency, and company controllers", () => {
     const access = new ApiAccessGuard();
     expect(() =>
       access.canActivate(
-        guardContext({ url: "/api/agency/ledger", cookie: "era_session=staff-token" }) as never,
+        guardContext({ url: "/api/agency/ledger", cookie: staffCookieHeader("staff-token") }) as never,
       ),
     ).toThrow(UnauthorizedException);
     expect(() => access.canActivate(guardContext({ url: "/api/agency/ledger" }) as never)).toThrow(UnauthorizedException);

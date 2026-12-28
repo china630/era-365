@@ -7,6 +7,7 @@ import { jwtVerify } from "jose";
 import { cachedSecret } from "../secrets/read";
 import { resolveHostBoundLoginOrganizationId } from "../tenancy/login-hostname-memory";
 import { orchWebUrl } from "../platform/orch-web-url";
+import { staffSessionCookieName, type StaffSessionServiceKey } from "@era/contracts";
 import { STAFF_ACCESS_DENIED_PATH } from "./role-forbidden";
 
 export { STAFF_ACCESS_DENIED_PATH } from "./role-forbidden";
@@ -99,11 +100,36 @@ export function getBearerOrCookieToken(
   cookies: CookieReader,
   headers: HeaderReader,
   cookieName: string,
+  legacyCookieNames: readonly string[] = ["era_session"],
 ): string | undefined {
   const cookie = cookies.get(cookieName)?.value;
   if (cookie) return cookie;
+  for (const legacy of legacyCookieNames) {
+    if (legacy === cookieName) continue;
+    const legacyVal = cookies.get(legacy)?.value;
+    if (legacyVal) return legacyVal;
+  }
   const auth = headers.get("authorization");
   if (auth?.startsWith("Bearer ")) return auth.slice(7);
+  const rawCookie = headers.get("cookie");
+  if (rawCookie) {
+    const parts = rawCookie.split(";").map((p) => p.trim());
+    const names = [cookieName, ...legacyCookieNames];
+    for (const part of parts) {
+      const eq = part.indexOf("=");
+      if (eq <= 0) continue;
+      const name = part.slice(0, eq);
+      if (!names.includes(name)) continue;
+      const val = part.slice(eq + 1);
+      if (val) {
+        try {
+          return decodeURIComponent(val);
+        } catch {
+          return val;
+        }
+      }
+    }
+  }
   return undefined;
 }
 
@@ -121,7 +147,11 @@ export function eraPathnameRequestHeaders(
 }
 
 export function authCookieName(): string {
-  return process.env.AUTH_COOKIE_NAME ?? "era_session";
+  const raw = process.env.STAFF_SESSION_SERVICE_KEY?.trim();
+  if (raw) {
+    return staffSessionCookieName(raw as StaffSessionServiceKey);
+  }
+  return process.env.AUTH_COOKIE_NAME?.trim() || "era_session";
 }
 
 function jwtSecret(): Uint8Array {

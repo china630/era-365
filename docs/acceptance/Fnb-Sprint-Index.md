@@ -4,6 +4,8 @@
 **Readiness:** [`Fnb-Product-Readiness-Matrix.md`](./Fnb-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Fnb-Implementation-Matrix.md`](./Fnb-Implementation-Matrix.md)
 
+**Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
 **Staff access cards (2026-12-20):** FNB-CARD-01 API/SCREEN. MSR/RFID + PIN fallback. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
@@ -34,7 +36,7 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-RBAC | F&B RBAC Variant A + custom roles | [~] | AC-FNB-RBAC 🟡; `/admin/access` clone; system seed; UAT open — not Pilot |
 | S-BUFFET | Buffet Planner module (`fnb_buffet_planner`) | [~] | FNB-BUFFET-01 API/SCREEN; WP0–WP8 + second-pass + tail (modal kind, Spawn-free); staging NAFTANI rename; UAT FB-5 unsigned; `mvp` |
 | S-BUFFET-COST | Buffet cost attribution (HYBRID / residual) + staff overlap + management covers | [ ] | Waves 1–6 + Phase A–D + chef-ready + WP0–WP8 + second-pass + tail API/SCREEN; punchlist open/unsigned; C3 won't-do; C8 = future RBAC; not sellable |
-| S-OUTLET | Multi-outlet create + caps + Elektra gate | [~] | FNB-09 / FB-OUTLET-01; staging RESTAURANT→NAFTANI (rename, data kept); kill-script rename path; UAT open — not SHIPPED |
+| S-OUTLET | Multi-outlet create + caps + Elektra gate | [~] | FNB-09 / FB-OUTLET-01; **CP→F&B materialize (3А)** create/update/delete + SHARED/select-outlet errors; staging RESTAURANT→NAFTANI; UAT open — not SHIPPED |
 | S-AUD | Mutation audit Layer A belt (ecosystem standard) | [~] | FNB-AUD-01 / AC-FNB-AUD 🟡; Wave B PAY/DISCOUNT/ROOM_CHARGE/DEFER_HUB + PosShift; Wave E compound `(organizationId, createdAt)` 2026-10-29; hash-chain deferred; UAT open — not SHIPPED; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | [~] | FNB-CEDVEL-01 / AC-FNB-CEDVEL 🟡; `/admin/cedvel` last before Settings; PIN StaffRoster separate; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-CARD | Staff access cards (MSR/RFID) + PIN fallback | [~] | FNB-CARD-01 / AC-FNB-CARD 🟡; `/pin` + `/admin/roster` + desktop; HMAC + last4; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
@@ -43,6 +45,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-DESKTOP | Windows desktop 0.1.4 (device, hall, payments/fiscal, kitchen print, shift/X/Z) | [~] | FNB-DESKTOP-01 API/SCREEN; Elektra default + Classic switchable; no PRD AC — no Scaffold ✅; UAT unsigned; Windows exe not built; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-28 (PR1 CP→F&B outlet sync closeout):** checklist 1–6 — COVERAGE FNB-09 + orch CP-STRUCTURE/CP-OUTLET; IM/PRM/UI board/Sprint aligned; no Scaffold ✅ / not SHOW / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-20 (staff access cards closeout):** checklist 1–6 — COVERAGE FNB-CARD-01 API/SCREEN (OpsUI `/pin` + switch, SatAdmin `/admin/roster`, desktop till); IM AC-FNB-CARD 🟡 out of BE rollup (no PRD AC); PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-CARD [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 

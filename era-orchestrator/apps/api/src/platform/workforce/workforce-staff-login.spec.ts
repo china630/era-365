@@ -1,4 +1,6 @@
+import { randomInt } from "crypto";
 import { generateStaffPin } from "@era/satellite-kit";
+import { verifyStaffPasswordHash } from "../../auth/staff-password.util";
 import {
   defaultSatelliteStaffLogin,
   normalizeSatelliteStaffLogin,
@@ -8,6 +10,7 @@ import {
   verifyStoredStaffPin,
   assertSatelliteLoginAvailable,
 } from "./workforce-staff-login";
+import { hashStaffPin } from "@era/satellite-kit/auth/staff-pin";
 
 describe("workforce-staff-login", () => {
   const empId = "08e0a901-1234-4678-9abc-def012345678";
@@ -58,6 +61,12 @@ describe("workforce-staff-login", () => {
     await expect(
       requireSatelliteStaffPinHash({ satelliteStaffPinHash: pinHash }),
     ).resolves.toBe(pinHash);
+  });
+
+  it("login verify accepts runtime 4-digit PIN scrypt hash", async () => {
+    const pin = String(randomInt(1000, 10000));
+    const hash = await hashStaffPin(pin);
+    await expect(verifyStaffPasswordHash(pin, hash)).resolves.toBe(true);
   });
 
   it("verifyStoredStaffPin accepts legacy plaintext with TODO(contract) path", async () => {

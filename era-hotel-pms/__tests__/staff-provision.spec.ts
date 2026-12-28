@@ -10,7 +10,7 @@ const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
-    role: { findFirst: jest.fn(), create: jest.fn() },
+    role: { findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn() },
     user: {
       findFirst: jest.fn(),
       findMany: jest.fn(),
@@ -55,12 +55,13 @@ describe("hotel staff-provision", () => {
     jest.clearAllMocks();
     const { prisma } = jest.requireMock("@/lib/prisma");
     prisma.role.findFirst.mockResolvedValue({ id: "role-1", code: "Receptionist" });
+    prisma.role.findUnique.mockResolvedValue({ code: "Receptionist" });
     prisma.role.create.mockResolvedValue({ id: "role-new", code: "Receptionist" });
     prisma.user.findFirst.mockResolvedValue(null);
     prisma.user.create.mockResolvedValue({ id: "user-1" });
   });
 
-  it("creates user with organizationId and scrypt-shaped passwordHash", async () => {
+  it("creates user with organizationId and orchestrator SSO local password marker", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
@@ -69,7 +70,8 @@ describe("hotel staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-front",
-          passwordHash: `salt:${TEST_STAFF_PIN}`,
+          passwordHash: "sso:no-password",
+          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),
@@ -115,6 +117,8 @@ describe("hotel staff-provision", () => {
       id: "user-1",
       cpEmploymentId: CP_EMPLOYMENT_ID,
       login: "old-login",
+      roleId: "role-1",
+      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
     });
     prisma.user.update.mockResolvedValue({ id: "user-1" });
     const result = await handleStaffProvisionEvent({

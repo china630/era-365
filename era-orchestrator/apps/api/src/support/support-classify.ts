@@ -236,3 +236,18 @@ export function buildChatUserPrompt(input: {
     `<untrusted-user>\n${redactForModel(input.userText)}\n</untrusted-user>`,
   ].join("\n");
 }
+
+/** Gemini user block after `@era/ai-guardrails` runTurn (layers 1–3 framing). */
+export function buildChatModelPrompt(input: {
+  modelText: string;
+  locale: SupportLocale;
+  satellite: string | null;
+  pagePath: string | null;
+}): string {
+  return [
+    `locale=${input.locale}`,
+    `satellite=${input.satellite ?? "unknown"}`,
+    `page=${input.pagePath ?? "unknown"}`,
+    input.modelText,
+  ].join("\n");
+}

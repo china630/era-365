@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_BARE_PUBLIC_PAGE_PREFIXES } from "../auth/middleware-helpers";
 import { EraAppHeader, type EraAppHeaderProps } from "./era-app-header";
 import { EraAppShellLayout, EraAppSidebar } from "./era-app-shell-layout";
+import { SupportChatWidget, type SupportChatWidgetProps } from "./SupportChatWidget";
+import { staffSupportChatWidgetProps } from "./support-chat-defaults";
 import { EraOpsContent } from "./era-ops-content";
 import { EraOpsSidebarSections } from "./era-ops-sidebar-sections";
 import { EraOpsSidebarNav } from "./era-ops-sidebar";
@@ -31,6 +33,8 @@ export type EraAppRouteShellProps = {
   sidebarFooter?: ReactNode;
   /** Org billing SOFT/HARD banner (kit route `/api/platform/billing-status`). Default on. */
   billingBanner?: boolean;
+  /** Header support launcher props; set `false` to hide. Default mounts `SupportChatWidget`. */
+  supportChat?: SupportChatWidgetProps | false;
 };
 
 function defaultActive(pathname: string, href: string): boolean {
@@ -58,6 +62,7 @@ export function EraAppRouteShell({
   tierBar,
   sidebarFooter,
   billingBanner = true,
+  supportChat,
 }: EraAppRouteShellProps) {
   const pathname = usePathname() ?? "";
   const barePrefixes = [...DEFAULT_BARE_PUBLIC_PAGE_PREFIXES, ...barePublicPrefixes];
@@ -106,6 +111,11 @@ export function EraAppRouteShell({
 
   const effectiveSidebarCollapsed = sidebarCollapsed;
 
+  const supportLauncher =
+    supportChat === false ? null : (
+      <SupportChatWidget {...(supportChat ?? staffSupportChatWidgetProps())} />
+    );
+
   return (
     <EraAppShellLayout
       mobileNavOpen={mobileNavOpen}
@@ -122,6 +132,7 @@ export function EraAppRouteShell({
           notifications={notifications}
           locale={locale}
           tierBar={tierBar}
+          support={supportLauncher}
         />
       }
       sidebar={

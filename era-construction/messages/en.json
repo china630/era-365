@@ -602,7 +602,9 @@
       "api_change_requests": "Change requests",
       "api_change_requests_read": "View change requests",
       "admin_access_manage": "Manage roles and access"
-    }
+    },
+    "managerPromotionPasswordRequired": "New complex password (required for manager)",
+    "managerPromotionPasswordHint": "Minimum 8 characters; not a short numeric PIN."
   },
   "adminLinks": {
     "title": "Integration links",

@@ -38,6 +38,7 @@ import { WorkforceRosterCache } from "./workforce-roster-cache";
 import { WorkforceScopeService } from "./workforce-scope.service";
 import { WorkforceSeatService } from "./workforce-seat.service";
 import { MembershipAccessService } from "../../organization/membership-access.service";
+import { AuthService } from "../../auth/auth.service";
 import { filterEntitledSatellites, shouldAllocateNewSeat } from "./workforce-satellite-keys";
 import {
   assertSatelliteLoginAvailable,
@@ -47,6 +48,10 @@ import {
   requireSatelliteStaffPinHash,
   staffCodeFromEmployment,
 } from "./workforce-staff-login";
+import {
+  assertPlatformStaffReadyForSatelliteRole,
+  normalizeSatelliteStaffCredentialPassword,
+} from "./workforce-satellite-credential-gate";
 
 function parseDateOnly(iso: string): Date {
   const d = iso.slice(0, 10);
@@ -91,6 +96,7 @@ export class WorkforceProvisionService {
     private readonly subscriptionAccess: SubscriptionAccessService,
     @Inject(forwardRef(() => WorkforcePersonnelOrdersService))
     private readonly personnelOrders: WorkforcePersonnelOrdersService,
+    private readonly authService: AuthService,
     @Optional() private readonly rosterCache?: WorkforceRosterCache,
     @Optional()
     @Inject(forwardRef(() => MembershipAccessService))
@@ -252,6 +258,27 @@ export class WorkforceProvisionService {
         satelliteStaffPin: null as string | null,
       };
     });
+
+    if (employment.satelliteStaffLogin && employment.satelliteStaffPinHash) {
+      const hirePhone = await this.mdm.getPersonPhoneForStaffAlias(
+        globalPersonId,
+        organizationId,
+      );
+      const sync = await this.authService.syncPlatformStaffFromEmployment({
+        employmentId: employment.id,
+        organizationId,
+        login: employment.satelliteStaffLogin,
+        phone: hirePhone,
+        pinHash: employment.satelliteStaffPinHash,
+      });
+      if (sync.conflicts.length > 0) {
+        this.logger.warn(
+          `staff credential sync conflicts employment=${employment.id}: ${sync.conflicts.join("; ")}`,
+        );
+      }
+      (employment as { platformUserId?: string | null }).platformUserId =
+        sync.platformUserId;
+    }
 
     const bindings = [];
     for (const satelliteKey of entitledKeys) {
@@ -532,7 +559,7 @@ export class WorkforceProvisionService {
     });
 
     const loginOverride = normalizeSatelliteStaffLogin(opts?.login);
-    const pinOverride = normalizeNewSatelliteStaffPin(opts?.pin);
+    const pinOverride = normalizeSatelliteStaffCredentialPassword(opts?.pin);
     if ((loginOverride || pinOverride) && bindings.length === 0) {
       if (opts?.satelliteKeys === undefined) {
         throw new BadRequestException({
@@ -579,6 +606,24 @@ export class WorkforceProvisionService {
         employment.satelliteStaffPin = null;
       }
       cpSaved = true;
+      if (employment.satelliteStaffLogin && freshPinHash) {
+        const personPhone = await this.mdm.getPersonPhoneForStaffAlias(
+          employment.globalPersonId,
+          organizationId,
+        );
+        const sync = await this.authService.syncPlatformStaffFromEmployment({
+          employmentId: employment.id,
+          organizationId,
+          login: employment.satelliteStaffLogin,
+          phone: personPhone || null,
+          pinHash: freshPinHash,
+        });
+        if (sync.conflicts.length > 0) {
+          this.logger.warn(
+            `staff credential sync conflicts employment=${employmentId}: ${sync.conflicts.join("; ")}`,
+          );
+        }
+      }
     }
 
     const link = await this.scope.resolveScopeForCommercialOrg(organizationId);
@@ -599,6 +644,7 @@ export class WorkforceProvisionService {
           binding,
           fullName,
           position: employment.position,
+          pin: pinOverride,
         });
       }
     }
@@ -970,6 +1016,7 @@ export class WorkforceProvisionService {
       satelliteStaffLogin?: string | null;
       satelliteStaffPin?: string | null;
       satelliteStaffPinHash?: string | null;
+      platformUserId?: string | null;
     };
     binding: { id: string; satelliteKey: string; satelliteRole: string };
     fullName: string;
@@ -982,6 +1029,16 @@ export class WorkforceProvisionService {
       args.employment.id,
       args.employment.satelliteStaffLogin,
       args.login,
+    );
+    await assertPlatformStaffReadyForSatelliteRole(
+      { prisma: this.prisma, authService: this.authService },
+      {
+        organizationId: args.organizationId,
+        platformUserId: args.employment.platformUserId,
+        satelliteRole: args.binding.satelliteRole,
+        login,
+        pinOverride: args.pin,
+      },
     );
     const pinHash = await requireSatelliteStaffPinHash({
       pinOverride: args.pin,

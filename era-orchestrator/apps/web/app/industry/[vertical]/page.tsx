@@ -18,7 +18,6 @@ import { useRequireAuth } from "../../../lib/use-require-auth";
 import { useSubscription } from "../../../lib/subscription-context";
 import { workspacePricingHref } from "../../../lib/workspace-access";
 import {
-  ensureFreshOrchAccessToken,
   fetchSatelliteLaunchUrl,
   fetchSatelliteSsoTicket,
 } from "../../../lib/open-finance";
@@ -27,7 +26,7 @@ export default function IndustryVerticalPage() {
   const { vertical } = useParams<{ vertical: string }>();
   const router = useRouter();
   const t = useTranslations("industry");
-  const { ready, user } = useRequireAuth();
+  const { ready, user, token } = useRequireAuth();
   const { snapshot, loading } = useSubscription();
   const item = industryItemByVertical(String(vertical ?? ""));
 
@@ -49,19 +48,18 @@ export default function IndustryVerticalPage() {
     const organizationId = user.organizationId;
     const popup = window.open("", "_blank");
     void (async () => {
-      const token = await ensureFreshOrchAccessToken();
       if (!token) {
         popup?.close();
         router.push("/login?reason=session_expired");
         return;
       }
-      const fromRegistry = await fetchSatelliteLaunchUrl(token, industry.slug);
+      const fromRegistry = await fetchSatelliteLaunchUrl(industry.slug);
       const base = fromRegistry?.baseUrl ?? satelliteUrlForItem(industry);
       if (!base) {
         popup?.close();
         return;
       }
-      const ticket = await fetchSatelliteSsoTicket(token, organizationId);
+      const ticket = await fetchSatelliteSsoTicket(organizationId);
       if (!ticket) {
         popup?.close();
         window.alert("SSO ticket failed. Try again or re-login.");

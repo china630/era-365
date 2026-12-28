@@ -18,3 +18,9 @@ Update **this** file when a construction capability changes. Index: [`docs/COVER
 | ID | Capability | OpsUI | SatAdmin | Status | Notes |
 |----|------------|-------|----------|--------|-------|
 | CN-RBAC-01 | Construction role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (act approve as a grant, settings, access) | OpsUI nav by grant | SatAdmin `/admin/access` (`PROJECT_MANAGER`) | API | UI class SCREEN; ADR construction-domain-permissions-and-rbac; AC-CON-RBAC 🟡; UAT-SMOKE CN-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Project, BOQ, daily log, punch list, gantt, requisitions, CDE, and claims split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
+
+## Unified staff auth
+
+| ID | Capability | Doc | Status | Blocker |
+|----|------------|-----|--------|---------|
+| UNIFIED-AUTH-01 | Unified staff login + `era_construction_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `assignOrganizationUserRole` + CP sync; promotion errors → **400** + stable `code`; `sso:no-password`; device logout `jti` | Y `/login` + SatAdmin `/admin/access` promote password; policy toast **az/ru/en** | Y role assign API | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `df8c917df` `staff-provision` promotion gate; `f2c7c3eec` admin paths. Multi-org UAT open; not SHIPPED |

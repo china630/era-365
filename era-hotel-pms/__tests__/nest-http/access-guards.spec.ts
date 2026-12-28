@@ -4,6 +4,7 @@ import { ApiAccessGuard } from "../../nest/native/guards/api-access.guard";
 import { PlacementFreezeGuard } from "../../nest/native/guards/placement-freeze.guard";
 import { HOTEL_SESSION_KEY } from "../../nest/native/session";
 import { bootHotelHttp } from "./boot-app";
+import { staffCookieHeader } from "./staff-cookie";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 
@@ -56,7 +57,7 @@ describe("hotel API access and placement freeze", () => {
         context({
           url: "/api/open/v1/reservations",
           method: "GET",
-          headers: { cookie: "era_session=staff" },
+          headers: { cookie: staffCookieHeader() },
         }) as never,
       ),
     ).toThrow(UnauthorizedException);
@@ -68,7 +69,7 @@ describe("hotel API access and placement freeze", () => {
         context({
           url: "/api/agency/ledger",
           method: "GET",
-          headers: { cookie: "era_session=staff" },
+          headers: { cookie: staffCookieHeader() },
         }) as never,
       ),
     ).toThrow(UnauthorizedException);

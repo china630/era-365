@@ -29,6 +29,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     SatelliteChannelDisabledError,
+    describeStaffCredentialRouteError: jest.fn(() => null),
     requireSatelliteModule: jest.fn(async (moduleKey: string) => {
       // Simulate unbound / source=fallback (kit fail-closed).
       throw new IndustryModuleInactiveError(moduleKey);

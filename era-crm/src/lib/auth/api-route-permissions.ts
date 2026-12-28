@@ -28,6 +28,10 @@ export const AUTH_ONLY_API_ROUTES: readonly string[] = [
 export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
   /** Kit billing banner: verifies the session token itself, read-only status. */
   "/api/platform/billing-status",
+  /** Unified staff session refresh: kit handler reads refresh cookie. */
+  "/api/auth/refresh",
+  /** Kit support BFF: verifies staff session and mints CP tokens; proxies `/v1/support/*` only. */
+  "/api/support/*",
 ];
 
 /**
@@ -38,6 +42,7 @@ export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
 export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/admin/links", [P.ADMIN_PIPELINE]],
   ["/api/admin/convert-settings", [P.ADMIN_PIPELINE]],
+  ["/api/admin/ai-policy", [P.ADMIN_PIPELINE]],
   ["/api/admin/webhooks", [P.ADMIN_INTEGRATIONS]],
   ["/api/admin/api-keys", [P.ADMIN_INTEGRATIONS]],
   ["/api/admin/api-keys/*", [P.ADMIN_INTEGRATIONS]],
@@ -87,6 +92,7 @@ export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/mdm/voen-lookup", [P.LEADS_WRITE, P.ADMIN_PIPELINE]],
   ["/api/inbox", [P.INBOX, P.CONVERSATIONS_READ]],
   ["/api/conversations", [P.CONVERSATIONS_READ, P.CONVERSATIONS_WRITE]],
+  ["/api/conversations/*/ai/draft", [P.LLM_ASSIST_DRAFT, P.CONVERSATIONS_READ]],
   ["/api/conversations/**", [P.CONVERSATIONS_READ, P.CONVERSATIONS_WRITE]],
   ["/api/calls", [P.CALLS_READ]],
   ["/api/calls/originate", [P.CALLS_ORIGINATE]],

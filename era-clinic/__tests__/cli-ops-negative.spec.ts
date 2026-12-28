@@ -24,8 +24,10 @@ jest.mock("@era/satellite-kit", () => {
       this.moduleKey = moduleKey;
     }
   }
+  const actual = jest.requireActual<typeof import("@era/satellite-kit")>("@era/satellite-kit");
   return {
     IndustryModuleInactiveError,
+    describeStaffCredentialRouteError: actual.describeStaffCredentialRouteError,
     requireSatelliteModule: jest.fn(async (moduleKey: string) => {
       throw new IndustryModuleInactiveError(moduleKey);
     }),

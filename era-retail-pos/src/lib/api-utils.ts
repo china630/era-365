@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
+  describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
   IndustryModuleInactiveError,
@@ -27,6 +28,8 @@ export function jsonError(message: string, status: number) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  const staffCredential = describeStaffCredentialRouteError(err);
+  if (staffCredential) return staffCredential;
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,
@@ -98,12 +101,16 @@ export async function getSatelliteSession(explicit?: {
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
-    loadUser: async ({ sub }) => {
-      const user = await prisma.user.findUnique({
-        where: { id: sub },
+    loadUser: async ({ sub, organizationId }) => {
+      const user = await prisma.user.findFirst({
+        where: {
+          organizationId,
+          OR: [{ controlPlaneUserId: sub }, { id: sub }],
+        },
         select: {
           organizationId: true,
           status: true,
+          sessionVersion: true,
           login: true,
           email: true,
           role: { select: ROLE_GRANT_SELECT },
@@ -113,6 +120,7 @@ export async function getSatelliteSession(explicit?: {
         ? {
             organizationId: user.organizationId,
             active: user.status === "ACTIVE",
+            sessionVersion: user.sessionVersion,
             login: user.login,
             email: user.email,
             role: user.role as RoleGrantRow | null,

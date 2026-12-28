@@ -4,7 +4,7 @@ import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
-import { userPermissions } from '@/lib/services/user.service';
+import { getUserPermissions } from '@/lib/services/user.service';
 import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
 import { canRunHotelImport } from '@/lib/import/auth';
 import { fetchControlPlaneOrganizationName, getRuntimeConfigMemory } from '@era/satellite-kit';
@@ -30,7 +30,7 @@ export class AuthMeController {
     // Wave 2: remap leftover legacy keys for active sessions (idempotent at v2).
     await ensureHotelRolesForOrganization(organizationId);
 
-    const user = await loadUserWithRole(session.sub);
+    const user = await loadUserWithRole(session.sub, organizationId);
     if (!user) throw new HttpException({ error: 'Unauthorized' }, 401);
 
     const profile = await loadHotelProfileSummary();
@@ -49,7 +49,7 @@ export class AuthMeController {
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
-      : userPermissions(user);
+      : await getUserPermissions(user);
 
     const guestModules = await getHotelPolicy();
 

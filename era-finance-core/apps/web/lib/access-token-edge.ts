@@ -1,8 +1,8 @@
 import type { NextResponse } from "next/server";
 
-import { ACCESS_TOKEN_COOKIE_KEY } from "./session-keys";
+import { FIN_ACCESS_COOKIE } from "./fin-bff-cookies";
 
-export { ACCESS_TOKEN_COOKIE_KEY };
+export const ACCESS_TOKEN_COOKIE_KEY = FIN_ACCESS_COOKIE;
 
 export type AccessTokenEdgeState = "missing" | "invalid" | "valid";
 
@@ -33,5 +33,6 @@ export function clearAccessTokenCookie(res: NextResponse): void {
     path: "/",
     maxAge: 0,
     sameSite: "lax",
+    httpOnly: true,
   });
 }

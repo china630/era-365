@@ -158,7 +158,7 @@ body {
   background-color: #ebedf0;
 }
 
-/* Shell contract: page title line-height is 28px. */
+/* Shell contract: page title line-height tracks PageHeader `leading-7`. */
 body h1 {
   line-height: 1.75rem !important;
 }

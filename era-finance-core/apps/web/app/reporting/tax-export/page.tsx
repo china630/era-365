@@ -284,10 +284,8 @@ export default function TaxExportPage() {
       setErr(null);
       const path = `/api/reporting/tax-declarations/${item.id}/download`;
       const url = `${apiBaseUrl()}${path}`;
-      const headers = new Headers();
-      headers.set("Authorization", `Bearer ${token}`);
       try {
-        const res = await fetch(url, { credentials: "include", headers });
+        const res = await fetch(url, { credentials: "include" });
         if (!res.ok) {
           let message = `${t("reporting.taxExportErr")}: ${res.status}`;
           try {

@@ -113,7 +113,7 @@ body {
   font-size: 1rem;
 }
 
-/* Shell contract: page title line-height is 28px. Beats PageHeader `leading-tight` (25px). */
+/* Shell contract: page title line-height tracks PageHeader `leading-7`. */
 body h1 {
   line-height: 1.75rem !important;
 }

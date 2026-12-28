@@ -4,15 +4,14 @@
  * Local front uses CRM_FRONT_PORT (default 3207). If Docker holds 3207, set another port.
  */
 import http from "node:http";
+import { satelliteFrontOriginForPath } from "../../packages/satellite-kit/runtime/front-proxy-staff-auth.mjs";
 
 const nestOrigin = process.env.CRM_NEST_URL ?? "http://127.0.0.1:13207";
 const nextOrigin = process.env.CRM_NEXT_URL ?? "http://127.0.0.1:23207";
 const port = Number(process.env.CRM_FRONT_PORT ?? 3207);
 
 function originFor(urlPath) {
-  const path = urlPath.split("?")[0];
-  if (path === "/api" || path.startsWith("/api/")) return nestOrigin;
-  return nextOrigin;
+  return satelliteFrontOriginForPath(urlPath ?? "/", nextOrigin, nestOrigin);
 }
 
 function firstHeader(value) {

@@ -34,5 +34,12 @@
     "localeAz": "AZ",
     "localeRu": "RU",
     "localeEn": "EN"
+  },
+  "staffLogin": {
+    "pickOrganizationTitle": "Choose company",
+    "pickOrganizationHint": "Your account belongs to more than one company. Select where to sign in.",
+    "organization": "Company",
+    "continue": "Continue",
+    "forgotPassword": "Forgot password?"
   }
 }

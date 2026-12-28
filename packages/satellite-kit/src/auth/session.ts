@@ -1,5 +1,7 @@
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { randomUUID } from "crypto";
 import { cachedSecret } from "../secrets/read";
+import { resolveStaffSessionAccessCookieName } from "./satellite-staff-cookie-names";
 
 export type SatelliteSessionPayload = {
   sub: string;
@@ -16,6 +18,10 @@ export type SatelliteSessionPayload = {
   financeRole?: string;
   /** Domain permission codes (industry satellite RBAC; optional). */
   permissions?: string[];
+  /** Orchestrator-driven invalidation (password reset / force change). */
+  sessionVersion?: number;
+  /** Per-login session id — revoked on logout without bumping global sessionVersion. */
+  sid?: string;
   /** F&B / retail PIN clock sessions — never get OrgOwner bypass. */
   pin?: boolean;
   /** Bound outlet for PIN / device sessions (F&B Kafe). */
@@ -36,7 +42,7 @@ function sessionKey(): Uint8Array {
 }
 
 export function authCookieName(): string {
-  return process.env.AUTH_COOKIE_NAME ?? "era_session";
+  return resolveStaffSessionAccessCookieName();
 }
 
 export async function signSatelliteSession(
@@ -56,21 +62,23 @@ export async function signSatelliteSession(
   if (Array.isArray(payload.permissions)) {
     claims.permissions = payload.permissions;
   }
+  if (payload.sessionVersion != null) {
+    claims.sessionVersion = payload.sessionVersion;
+  }
   if (payload.pin === true) claims.pin = true;
   if (payload.outletId) claims.outletId = payload.outletId;
 
+  const sid = payload.sid?.trim() || randomUUID();
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
+    .setJti(sid)
     .setIssuedAt()
     .setExpirationTime("8h")
     .sign(sessionKey());
 }
 
-export async function verifySatelliteSession(
-  token: string,
-): Promise<SatelliteSessionPayload> {
-  const { payload } = await jwtVerify(token, sessionKey());
+function sessionPayloadFromJwt(payload: JWTPayload): SatelliteSessionPayload {
   const sub = payload.sub;
   if (!sub || typeof sub !== "string") throw new Error("Invalid token subject");
   const rolesRaw = payload.roles;
@@ -81,8 +89,13 @@ export async function verifySatelliteSession(
   const permissions = Array.isArray(permissionsRaw)
     ? permissionsRaw.map(String)
     : undefined;
+  const sid =
+    (typeof payload.jti === "string" && payload.jti.trim()) ||
+    (typeof payload.sid === "string" && payload.sid.trim()) ||
+    undefined;
   return {
     sub,
+    sid,
     login: String(payload.login ?? ""),
     role: String(payload.role ?? ""),
     fullName: String(payload.fullName ?? ""),
@@ -96,7 +109,35 @@ export async function verifySatelliteSession(
       ? String(payload.financeRole)
       : undefined,
     permissions,
+    sessionVersion:
+      typeof payload.sessionVersion === "number"
+        ? payload.sessionVersion
+        : undefined,
     pin: payload.pin === true,
     outletId: payload.outletId ? String(payload.outletId) : undefined,
   };
+}
+
+export async function verifySatelliteSession(
+  token: string,
+): Promise<SatelliteSessionPayload> {
+  const { payload } = await jwtVerify(token, sessionKey());
+  if (payload.typ === "refresh") {
+    throw new Error("Refresh token cannot be used as access token");
+  }
+  return sessionPayloadFromJwt(payload);
+}
+
+/** Staff access JWT only — rejects agency/buyer/guest contour actor claims. */
+export async function verifyStaffAccessSession(
+  token: string,
+): Promise<SatelliteSessionPayload> {
+  const { payload } = await jwtVerify(token, sessionKey());
+  if (payload.typ === "refresh") {
+    throw new Error("Refresh token cannot be used as access token");
+  }
+  if (typeof payload.actor === "string" && payload.actor.length > 0) {
+    throw new Error("External contour token");
+  }
+  return sessionPayloadFromJwt(payload);
 }

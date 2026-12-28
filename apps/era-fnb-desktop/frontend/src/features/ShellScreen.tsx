@@ -24,6 +24,7 @@ const empty: Snapshot = {
   orgCode: "",
   baseURL: "",
   errorCode: "",
+  errorDetail: "",
   retryAfter: "",
   deviceStatus: "",
   statusReason: "",
@@ -217,9 +218,17 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           ? tr("connect.network")
           : snap.errorCode === "org_not_found"
             ? tr("connect.notFound")
-            : snap.statusReason === "device_revoked"
-              ? tr("connect.suspended")
-              : "";
+            : snap.errorCode === "login_failed"
+              ? tr("login.failed")
+              : snap.errorCode === "no_server"
+                ? tr("connect.network")
+                : snap.statusReason === "device_revoked"
+                  ? tr("connect.suspended")
+                  : "";
+  const errorDetailText =
+    snap.errorDetail && snap.errorDetail !== "login_failed" && snap.errorDetail !== snap.errorCode
+      ? snap.errorDetail
+      : "";
 
   const current = floor?.tickets.find((row) => row.id === ticketId) as Ticket | undefined;
   const nav = NAV.filter((item) => {
@@ -316,7 +325,12 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           </nav>
         ) : null}
         <main className="flex min-h-0 flex-1 flex-col overflow-auto p-3" role="tabpanel">
-          {errorText ? <p role="alert">{errorText}</p> : null}
+          {errorText ? (
+            <p role="alert" className="mx-auto mb-2 max-w-md rounded-lg border border-[#E74C3C]/40 bg-[#FDEDEC] px-3 py-2 text-[13px] text-[#922B21]">
+              {errorText}
+              {errorDetailText ? <span className="mt-1 block text-[12px] opacity-90">{errorDetailText}</span> : null}
+            </p>
+          ) : null}
           {snap.kitchenAlert ? <p role="alert">{tr("kitchen.down")}</p> : null}
           {snap.phase === "connect" ? (
             <Card className="mx-auto mt-16 w-full max-w-md p-6">
@@ -324,7 +338,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 className="flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void api.connectOrg(code).then(reload);
+                  void api.connectOrg(code).then(reload).catch(() => reload());
                 }}
               >
                 <h1 className="text-[18px] font-semibold">{tr("connect.title")}</h1>
@@ -344,7 +358,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 className="flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void api.login(login, password).then(reload);
+                  void api.login(login, password).then(reload).catch(() => reload());
                 }}
               >
                 <h1 className="text-[18px] font-semibold">{tr("login.title")}</h1>

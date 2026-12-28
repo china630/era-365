@@ -22,6 +22,8 @@ import { PricingPlatformAddonsSection } from "./pricing-platform-addons-section"
 import { PricingPremiumPanel } from "./pricing-premium-panel";
 import { PricingResourceMatrix } from "./pricing-resource-matrix";
 import { PricingMetersCatalog, PricingToc } from "./pricing-meters-catalog";
+import { PricingSummaryTable } from "./pricing-summary-table";
+import type { SiteCatalogResponse } from "../../lib/site/site-catalog-types";
 
 const PRICING_LOGIN_BTN_CLASS =
   "inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm no-underline transition-all duration-200 hover:bg-slate-50";
@@ -29,10 +31,12 @@ const PRICING_LOGIN_BTN_CLASS =
 export function PricingPageView({
   initialLocale,
   snapshot,
+  catalog,
   hideChrome = false,
 }: {
   initialLocale: Locale;
   snapshot: PublicPricingResponse;
+  catalog?: SiteCatalogResponse;
   /** When true, omit local sticky header (parent renders SiteHeader). */
   hideChrome?: boolean;
 }) {
@@ -116,7 +120,27 @@ export function PricingPageView({
 
       <main className="pb-10">
         <PricingHeroSection hero={view.hero} />
-        <PricingToc copy={metersCopy} showSkuSections={showSku} />
+        {catalog && !view.unavailable ? (
+          <div className="mx-auto max-w-6xl px-4">
+            <PricingSummaryTable locale={locale} catalog={catalog} snapshot={snapshot} />
+          </div>
+        ) : null}
+        <details className="mx-auto max-w-6xl px-4">
+          <summary className="cursor-pointer text-sm font-semibold text-[#2980B9]">
+            {locale === "ru"
+              ? "Подробные тарифы и метры"
+              : locale === "en"
+                ? "Detailed tariffs & meters"
+                : "Ətraflı tariflər və metrlər"}
+          </summary>
+          <p className="mt-2 text-sm text-[#5A6A75]">
+            {locale === "ru"
+              ? "Цены без НДС (ƏDV xaric)."
+              : locale === "en"
+                ? "Prices exclude VAT (ƏDV)."
+                : "Qiymətlər ƏDV xaric."}
+          </p>
+          <PricingToc copy={metersCopy} showSkuSections={showSku} />
 
         {showSku ? (
           <>
@@ -181,6 +205,7 @@ export function PricingPageView({
         )}
 
         <PricingMetersCatalog copy={metersCopy} />
+        </details>
 
         {showSku && view.tiers.length > 0 ? (
           <PricingResourceMatrix

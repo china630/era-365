@@ -18,9 +18,12 @@ export async function listActiveAgentUsers() {
   });
 }
 
-export async function findUserProfileById(id: string) {
-  return prisma.user.findUnique({
-    where: { id },
+export async function findUserProfileById(id: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      OR: [{ controlPlaneUserId: id }, { id }],
+    },
     select: { id: true, login: true, email: true, fullName: true },
   });
 }

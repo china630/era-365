@@ -41,6 +41,8 @@ export interface RoomPlanReservationBar {
   roomId: string | null;
   checkInDate: string;
   checkOutDate: string;
+  /** Whole-stay checkout for overdue / departure day-state when `barKey` is a slice segment. */
+  headerCheckOutDate?: string;
   status: ReservationStatus;
   paymentMethod?: string | null;
   paidBy?: string | null;

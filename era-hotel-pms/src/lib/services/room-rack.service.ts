@@ -245,7 +245,16 @@ export async function listRoomsForRack(): Promise<RackRoomDto[]> {
       guest: { select: { fullName: true, sex: true } },
       agency: { select: { code: true } },
       source: { select: { code: true } },
-      staySlices: { select: { id: true, fromDate: true, toDate: true, roomId: true } },
+      staySlices: {
+        select: {
+          id: true,
+          fromDate: true,
+          toDate: true,
+          roomId: true,
+          roomTypeId: true,
+          ratePlanId: true,
+        },
+      },
       roomChanges: {
         where: { status: { not: 'CANCELLED' } },
         select: { fromRoomId: true, effectiveAt: true },

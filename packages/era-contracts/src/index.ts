@@ -44,6 +44,7 @@ export * from "./mdm";
 export * from "./workforce";
 export * from "./tender";
 export * from "./access";
+export * from "./auth";
 export * from "./organization-profile";
 export * from "./lab-demo";
 export * from "./clinic/lis-connector";

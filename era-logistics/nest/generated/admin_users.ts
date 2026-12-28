@@ -4,12 +4,13 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasPermissionBypass } from "@/lib/auth/permission-check";
 import { normalizeRoleCode, roleAssignDenied } from "@/lib/auth/logistics-role-admin";
 import { recordAudit } from "@/lib/satellite-audit";
-import { listUsersForOrganization, findRoleInOrganization, findUserWithRoleInOrganization, assignUserRole } from "@/lib/logistics-user.service";
+import { listUsersForOrganization, findRoleInOrganization, findUserWithRoleInOrganization, assignOrganizationUserRole } from "@/lib/logistics-user.service";
 import { enterLogisticsStaff, logisticsNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithLogisticsTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 const patchSchema = z.object({
   userId: z.string().trim().min(1),
   roleCode: z.string().trim().min(1).max(64),
+  password: z.string().min(8).max(128).optional(),
 });
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
@@ -83,7 +84,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
     });
     if (denied) return sendJson(httpRes, { error: denied }, 403);
 
-    await assignUserRole(user.id, role.id);
+    await assignOrganizationUserRole(organizationId, user.id, role.id, body.password);
     await recordAudit({ userId: session.sub, request: req }, "User", user.id, "USER_ROLE_ASSIGN", {
       before: user.role.code,
       after: role.code,

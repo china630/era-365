@@ -4,7 +4,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasPermissionBypass } from "@/lib/auth/permission-check";
 import { normalizeRoleCode, roleAssignDenied } from "@/lib/auth/crm-role-admin";
 import {
-  assignUserRole,
+  assignOrganizationUserRole,
   createOrgUser,
   findOrgRoleByCode,
   findOrgRoleById,
@@ -26,6 +26,7 @@ import {
 const patchAssignSchema = z.object({
   userId: z.string().trim().min(1),
   roleCode: z.string().trim().min(1).max(64),
+  password: z.string().min(8).max(128).optional(),
 });
 
 const createSchema = z.object({
@@ -215,7 +216,12 @@ export function register(http: {
           });
           if (denied) return sendJson(httpRes, { error: denied }, 403);
 
-          await assignUserRole(user.id, role.id);
+          await assignOrganizationUserRole(
+            organizationId,
+            user.id,
+            role.id,
+            body.password,
+          );
           await recordAudit(
             { userId: session!.sub, request: req },
             "User",
