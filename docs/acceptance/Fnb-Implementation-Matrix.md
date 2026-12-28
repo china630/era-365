@@ -111,3 +111,5 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-fnb-pos/__tests__/fnb-buffet-cost-settings.spec.ts` | FNB-BUFFET-COST-01 Wave 1 (out of AC rollup) |
 | `era-finance-core/apps/api/__tests__/buffet-food-cost-run.math.spec.ts` | FNB-BUFFET-COST-01 Wave 5 (out of AC rollup) |
 | `era-finance-core/apps/api/__tests__/outlet-budget-run.math.spec.ts` | FNB-BUFFET-COST-01 Wave 6 (out of AC rollup) |
+| `era-fnb-pos/__tests__/commercial-outlet-materialize.spec.ts` | (no AC) FNB-09 CP→F&B upsert/sync + batch skip `RESTAURANT` — not Scaffold ✅ |
+| `era-orchestrator/apps/api/src/structure/structure-delete-outlet.spec.ts` | (no AC) FNB-09 CP outlet delete → F&B ops deactivate — not Scaffold ✅ |
