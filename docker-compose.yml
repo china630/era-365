@@ -271,6 +271,7 @@ services:
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       ERA_JWT_ISSUER: ${ERA_JWT_ISSUER:-era-orchestrator}
       ERA_JWT_AUDIENCE_FINANCE: ${ERA_JWT_AUDIENCE_FINANCE:-era-finance-core}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       ERA_JWT_VERIFY_MODE: ${ERA_JWT_VERIFY_MODE:-dual}
       ERA_JWT_JWKS_URL: ${ERA_JWT_JWKS_URL:-http://orchestrator:4000/.well-known/jwks.json}
       ERA_AUTH_MODE: ${ERA_AUTH_MODE:-legacy}

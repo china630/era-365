@@ -90,10 +90,15 @@ export async function resolveOrchestratorStaffUserIdByEmail(
   if (!res.ok) {
     throw new Error(`resolve-staff-email failed (${res.status})`);
   }
-  const json = (await res.json()) as { id?: string; sessionVersion?: number };
-  if (!json.id) throw new Error("resolve-staff-email missing id");
+  const json = (await res.json()) as {
+    userId?: string;
+    id?: string;
+    sessionVersion?: number;
+  };
+  const userId = json.userId ?? json.id;
+  if (!userId) throw new Error("resolve-staff-email missing userId");
   return {
-    userId: json.id,
+    userId,
     sessionVersion: json.sessionVersion ?? 0,
   };
 }
