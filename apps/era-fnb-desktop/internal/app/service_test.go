@@ -15,6 +15,7 @@ func TestFlowAndQuit(t *testing.T) {
 	approved := false
 	var gotProduct string
 	var loginOrgNo string
+	var loginStandalone string
 	var ops = map[string]int{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -27,12 +28,18 @@ func TestFlowAndQuit(t *testing.T) {
 			}
 			_, _ = w.Write([]byte(`{"baseUrl":"` + "http://" + r.Host + `"}`))
 		case r.URL.Path == "/api/auth/login":
+			loginStandalone = r.Header.Get("X-Era-Standalone-Auth")
 			var body struct {
 				OrgNo string `json:"orgNo"`
 			}
 			_ = json.NewDecoder(r.Body).Decode(&body)
 			loginOrgNo = body.OrgNo
-			_, _ = w.Write([]byte(`{"token":"staff-token"}`))
+			_, _ = w.Write([]byte(`{
+				"authenticated":true,
+				"token":"staff-token",
+				"user":{"login":"cashier","fullName":"Cashier","permissions":["api:tickets.open"]},
+				"data":{"user":{"login":"cashier","fullName":"Cashier","permissions":["api:tickets.open"]}}
+			}`))
 		case r.URL.Path == "/api/fnb/desktop/v1/register" && r.Method == http.MethodPost:
 			_, _ = w.Write([]byte(`{"deviceId":"dev-1","status":"PENDING","claimSecret":"claim-1"}`))
 		case r.URL.Path == "/api/fnb/desktop/v1/register/dev-1":
@@ -96,6 +103,12 @@ func TestFlowAndQuit(t *testing.T) {
 	}
 	if loginOrgNo != "100" {
 		t.Fatalf("login orgNo %q", loginOrgNo)
+	}
+	if loginStandalone != "1" {
+		t.Fatalf("standalone header %q", loginStandalone)
+	}
+	if snap := svc.Snapshot(); len(snap.Permissions) == 0 {
+		t.Fatalf("permissions not loaded %+v", snap)
 	}
 	if err := svc.Register(context.Background()); err != nil {
 		t.Fatal(err)

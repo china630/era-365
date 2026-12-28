@@ -1,4 +1,4 @@
-# ERA F&B desktop 0.1.4
+# ERA F&B desktop 0.1.5
 
 Windows portable terminal for ERA F&B. Milestone 2.4 adds cash shift open, cash in and cash out, X/Z reports, gün sonu, and a signed update check. Earlier milestones cover the shell, halls and tickets, payments and fiscal, and kitchen routing.
 
@@ -9,3 +9,5 @@ The shared window, quit, secrets, outbox, and ESC/POS pieces live in `packages/e
 Build on Windows: `.\build.ps1`. `cmd/verify-exe` in the shell package takes the expected version as an argument.
 
 Default control plane: `https://api.era-365.online` (platform, not a tenant). A manual server URL is stored only when technician mode is on.
+
+Staff login uses `POST /api/auth/login` with header `X-Era-Standalone-Auth: 1` and optional body `orgNo` (six-digit ERA ID on SHARED pool). The client accepts either a direct Nest JSON body or the Next BFF envelope with `token` for bearer calls to `/api/fnb/desktop/v1/*`.
