@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-28 PR #233 merge `master`):** Doc SSOT merge only — combined #231 + #233 ORCH-AUTH / hotel·fnb UNIFIED-AUTH rows + Platform-Sprint (#234–#236 + #233). **No** new negatives / AC promotion. AC-* **🟡**; gate/sell/`*.yaml` unchanged.
+
 **Closeout (2026-12-27 PR #233 idempotent redeploy):** Import label after full row; skip already-imported on later deploys; cross-satellite preflight all pending aliases. Negatives: `staff-migrate-cutover.integration` (deleted alias not recreated), `staff-migrate-cross-satellite-preflight`. AC-* **🟡**; gate/sell/`*.yaml` unchanged.
 
 **Closeout (2026-12-27 PR #233 deploy cutover):** Production staff credential migrate: esbuild `scripts/dist/*.cjs`, baked Prisma schemas in orchestrator image, `migrate-staff-credentials-all` inside container (compose DB URLs; no host `POSTGRES_PASSWORD`); strict `keep-orch-password` satellite triple; one-time import labels for password/class/aliases; cross-satellite duplicate new-staff login preflight. Negatives: `staff-migrate-credential-transfer.spec.mjs`, `staff-migrate-cutover.integration.spec.mjs` (bundled cjs), `staff-migrate-cross-satellite.spec.mjs`. **Each AC-*-AUTH-UNIFIED stays 🟡** (no field production cutover UAT). Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
