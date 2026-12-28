@@ -231,7 +231,7 @@ function CollapsibleNavSection({
           }
         }}
         className={[
-          "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-[0.8125rem] transition",
+          "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-base transition",
           layoutCollapsed ? "lg:justify-center lg:px-2" : "",
           headerOn
             ? "border-[#D5DADF] bg-[#F8F9FA] text-[#34495E]"
@@ -249,7 +249,7 @@ function CollapsibleNavSection({
         />
         <span
           className={[
-            "flex-1 truncate text-left text-[0.8125rem] font-semibold",
+            "flex-1 truncate text-left text-base font-semibold",
             layoutCollapsed ? "lg:sr-only" : "",
           ].join(" ")}
         >
@@ -315,7 +315,7 @@ function SideNavItem(props: {
         props.onNavClick?.();
       }}
       className={[
-        "flex items-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem] transition",
+        "flex items-center gap-2 rounded-lg px-3 py-2 text-base transition",
         props.isActive ? "font-semibold" : "font-medium",
         iconOnly ? "lg:justify-center lg:px-2 lg:gap-0" : "",
         props.isActive
@@ -341,7 +341,7 @@ function SideNavItem(props: {
       )}
       <span
         className={[
-          "min-w-0 flex-1 truncate text-[0.8125rem]",
+          "min-w-0 flex-1 truncate text-base",
           props.isActive ? "font-semibold" : "font-medium",
           iconOnly ? "lg:sr-only" : "",
         ].join(" ")}

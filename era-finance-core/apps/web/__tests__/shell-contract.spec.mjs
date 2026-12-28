@@ -9,14 +9,15 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), "utf8");
 }
 
-test("body is 13px Segoe UI and the page title line-height is 28px", () => {
+test("body uses desktop root rem scale and the page title line-height is 28px", () => {
   const layout = read("app/layout.tsx");
   const css = read("app/globals.css");
-  assert.match(layout, /text-\[13px\]/);
+  assert.match(layout, /text-base/);
   assert.doesNotMatch(layout, /fontFamily:\s*"system-ui"/);
+  assert.match(css, /@era\/satellite-kit\/ui\/era-desktop-root-scale\.css/);
   assert.match(css, /font-family:\s*"Segoe UI", system-ui, sans-serif/);
-  assert.match(css, /font-size:\s*13px/);
-  assert.match(css, /body h1\s*\{[^}]*line-height:\s*28px\s*!important/s);
+  assert.match(css, /font-size:\s*1rem/);
+  assert.match(css, /body h1\s*\{[^}]*line-height:\s*1\.75rem\s*!important/s);
   assert.match(css, /align-self:\s*flex-start/);
 });
 
@@ -49,10 +50,11 @@ test("super-admin data hub uses the common shell", () => {
   assert.match(gate, /isSuperAdmin/);
 });
 
-test("sidebar links carry the contract weight on the anchor", () => {
+test("sidebar links carry the contract weight and text-base on the anchor", () => {
   const sidebar = read("components/layout/Sidebar.tsx");
   const item = sidebar.slice(sidebar.indexOf("function SideNavItem"));
   assert.match(item, /props\.isActive \? "font-semibold" : "font-medium"/);
+  assert.match(item, /py-2 text-base transition/);
 });
 
 test("PWA assets skip the login redirect and the buyer worker leaves /api/ alone", () => {
