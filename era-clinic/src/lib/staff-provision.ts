@@ -6,6 +6,7 @@ import {
 } from "@era/contracts";
 import {
   applyStaffProvisionOrchestratorCredentialSync,
+  existingControlPlaneUserIdForProvision,
   resolveStaffProvisionUserKeys,
   resolveStaffSecret,
   splitFullNameToParts,
@@ -244,7 +245,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
     }
     let controlPlaneUserId: string | undefined =
       resolved.mode === "update"
-        ? resolved.existing?.controlPlaneUserId ?? resolved.existing?.id
+        ? existingControlPlaneUserIdForProvision(resolved.existing)
         : undefined;
     let sessionVersion: number | undefined;
     if (plainPin || resolved.mode === "update") {

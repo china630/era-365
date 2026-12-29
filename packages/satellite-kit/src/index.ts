@@ -241,6 +241,7 @@ export {
   resolveStaffProvisionUserKeys,
   StaffProvisionMissingOrchestratorIdError,
   StaffProvisionOrchestratorUserIdMismatchError,
+  existingControlPlaneUserIdForProvision,
   isOrchestratorStaffUserId,
 } from "./auth/staff-provision-user-keys";
 export { applyStaffProvisionLocalUser } from "./auth/staff-provision-apply-local-user";

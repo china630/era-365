@@ -24,6 +24,14 @@ export function isOrchestratorStaffUserId(id: string): boolean {
   return ORCHESTRATOR_STAFF_USER_ID_RE.test(id.trim());
 }
 
+/** Orch JWT `sub` from an existing row; never treat legacy local PK as orchestrator id. */
+export function existingControlPlaneUserIdForProvision(
+  existing: { controlPlaneUserId?: string | null } | null | undefined,
+): string | undefined {
+  const cp = existing?.controlPlaneUserId?.trim() ?? "";
+  return isOrchestratorStaffUserId(cp) ? cp : undefined;
+}
+
 /**
  * Resolve satellite `User.id` for STAFF_PROVISIONED (must equal orchestrator user id).
  * @throws StaffProvisionMissingOrchestratorIdError | StaffProvisionOrchestratorUserIdMismatchError

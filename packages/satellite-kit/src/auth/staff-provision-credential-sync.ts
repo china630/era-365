@@ -43,20 +43,14 @@ export async function applyStaffProvisionOrchestratorCredentialSync(input: {
         sessionVersion: sync.sessionVersion,
       };
     }
-    if (plainPin) {
-      const cp = await upsertOrchestratorStaffAccount({
-        organizationId,
-        login,
-        plainPassword: plainPin,
-        staffCredentialClass: staffCredentialClassForRoleCode(nextRoleCode),
-        client: input.client,
-      });
-      return { controlPlaneUserId: cp.userId, sessionVersion: cp.sessionVersion };
-    }
-    if (isPromotionToManagerCredentialTier(input.previousRoleCode, nextRoleCode)) {
-      assertManagerPromotionPlainPassword(null);
-    }
-    return {};
+    const cp = await upsertOrchestratorStaffAccount({
+      organizationId,
+      login,
+      plainPassword: plainPin || undefined,
+      staffCredentialClass: staffCredentialClassForRoleCode(nextRoleCode),
+      client: input.client,
+    });
+    return { controlPlaneUserId: cp.userId, sessionVersion: cp.sessionVersion };
   }
 
   if (!plainPin) {

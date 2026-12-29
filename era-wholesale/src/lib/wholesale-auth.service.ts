@@ -1,9 +1,12 @@
 import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 
-export function findUserWithRoleById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
+export function findUserWithRoleById(userId: string, organizationId?: string) {
+  return prisma.user.findFirst({
+    where: {
+      ...(organizationId ? { organizationId } : {}),
+      ...prismaStaffUserSubOrControlPlane(userId),
+    },
     include: { role: true },
   });
 }

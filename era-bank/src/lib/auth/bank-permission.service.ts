@@ -1,3 +1,4 @@
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import {
   ALL_PERMISSIONS,
@@ -22,8 +23,8 @@ export async function permissionsForRoleCode(
 export async function permissionsForUserId(
   userId: string,
 ): Promise<Permission[]> {
-  const user = await prisma.opsUser.findUnique({
-    where: { id: userId },
+  const user = await prisma.opsUser.findFirst({
+    where: prismaStaffUserSubOrControlPlane(userId),
     include: { opsRole: true },
   });
   if (!user) return [];

@@ -1,71 +1,97 @@
 # Unified auth — satellite `User.id` ↔ orchestrator UUID
 
-Primary-key alignment for industry satellites (ADR `docs/adr/unified-auth-and-sessions.md` §4.1).
+Primary-key alignment for industry satellites and Finance (ADR `docs/adr/unified-auth-and-sessions.md` §4.1).
 
-- **Production clinic (`industry_clinic`):** user PK + FK cascade applied manually on 2026-12-29 (35 users). No script re-run required for that org.
-- **New hires:** application code sets `User.id = control_plane_user_id = orchestrator User.id` on every `STAFF_PROVISIONED` create (satellite-kit `applyStaffProvisionLocalUser`).
-- **Legacy rows (transition):** until PK SQL runs, staff keep local `cuid` PK; `control_plane_user_id` must equal JWT `sub`. Session code uses `id OR controlPlaneUserId` lookup — **do not** deactivate users on reprovision.
+- **Production clinic (`industry_clinic`):** PK migration applied manually **2026-12-29** (35 users). Script kept for staging/DR; idempotent when map is empty.
+- **New hires:** `User.id = controlPlaneUserId = orchestrator User.id` on every `STAFF_PROVISIONED` create (`applyStaffProvisionLocalUser`).
+- **Legacy rows (transition):** session code uses `id OR controlPlaneUserId` until prod SQL is verified; reprovision sets `controlPlaneUserId` from orchestrator (no deactivation for PK drift).
 
-## Migration checklist (per satellite)
+## Execution order (prod maintenance window)
 
-| Satellite | DB / script | Dry-run `local_pk_users` (last) | Prod SQL applied | Verified (jwt smoke) | OR fallback removed in code |
-|-----------|-------------|---------------------------------|------------------|----------------------|------------------------------|
-| Clinic | `migrate-industry_clinic-user-ids.sql` | _ops_ | **2026-12-29** | _ops_ | follow-up PR |
-| F&B POS | `migrate-industry_fnb_pos-user-ids.sql` | | | | |
-| Retail | `migrate-industry_retail-user-ids.sql` | | | | |
-| CRM | `migrate-industry_crm-user-ids.sql` | | | | |
-| Wholesale | `migrate-industry_wholesale-user-ids.sql` | | | | |
-| Logistics | `migrate-industry_logistics-user-ids.sql` | | | | |
-| Construction | `migrate-industry_construction-user-ids.sql` | | | | |
-| Auto service | `migrate-industry_auto_service-user-ids.sql` | | | | |
-| Bank ops | `migrate-industry_banking-ops-user-ids.sql` | | | | |
-| Hotel | N/A (uuid PK on create) | | | | |
-| Finance | N/A (`User` already `@db.Uuid`) | | | | |
+Run **one satellite at a time** in this order (quietest load first; **F&B last**):
 
-Fill dry-run counts and dates when ops runs scripts. **Remove OR fallback only after** “Prod SQL applied” and “Verified” are checked — separate code PR per satellite.
+1. **CRM** — `industry_crm` — `migrate-industry_crm-user-ids.sql`
+2. **Retail** — `industry_retail` — `migrate-industry_retail-user-ids.sql`
+3. **Hotel** — `industry_hotel` — `migrate-industry_hotel-user-ids.sql`
+4. **Finance** — `erafinance` — `migrate-finance-user-ids.sql` (**refresh tokens invalid** — all users re-login)
+5. **F&B POS** — `industry_fnb_pos` — `migrate-industry_fnb_pos-user-ids.sql`
 
-## Dry-run counts (per database)
+**Also scripted (same playbook, schedule with ops):** wholesale, logistics, construction, auto-service, bank ops, clinic (re-run only on non-prod).
 
-Run on the satellite Postgres **before** apply. Replace nothing; read-only.
+### Before each database
+
+```bash
+pg_dump -Fc -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -f "backup-${DBNAME}-$(date -u +%Y%m%dT%H%M%SZ).dump"
+```
+
+Run matching `*-dryrun.sql` and archive counts.
+
+### Apply
+
+```bash
+psql -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -v ON_ERROR_STOP=1 -f scripts/unified-auth/migrate-<name>.sql
+```
+
+**Finance:** edit `migrate-finance-user-ids.sql` — fill `_finance_email_orch_map` `VALUES` from orchestrator user export (email → `User.id`).
+
+**Industry satellites:** map is built from `users.control_plane_user_id` where `id <> control_plane_user_id` (hotel: `"User"` table, uuid PK).
+
+### Verification (per DB)
+
+1. Final `SELECT` in script: `remaining_pk_mismatch` **must be 0**.
+2. Dry-run union: all per-column counts **0** for rows still pointing at old PKs.
+3. JWT smoke: staff login → `GET /api/auth/me` → `id` equals orchestrator `sub`.
+4. Checklist row below: Prod SQL + Verified.
+
+Regenerate column lists from Prisma after schema changes:
+
+```bash
+node scripts/unified-auth/generate-migrate-sql.mjs
+```
+
+## Migration checklist
+
+| Satellite | DB | Apply script | Dry-run |
+|-----------|-----|--------------|---------|
+| CRM | `industry_crm` | `migrate-industry_crm-user-ids.sql` | `migrate-industry_crm-user-ids-dryrun.sql` |
+| Retail | `industry_retail` | `migrate-industry_retail-user-ids.sql` | `migrate-industry_retail-user-ids-dryrun.sql` |
+| Hotel | `industry_hotel` | `migrate-industry_hotel-user-ids.sql` | `migrate-industry_hotel-user-ids-dryrun.sql` |
+| Finance | `erafinance` | `migrate-finance-user-ids.sql` | `migrate-finance-user-ids-dryrun.sql` |
+| F&B | `industry_fnb_pos` | `migrate-industry_fnb_pos-user-ids.sql` | `migrate-industry_fnb_pos-user-ids-dryrun.sql` |
+| Wholesale | `industry_wholesale` | `migrate-industry_wholesale-user-ids.sql` | `…-dryrun.sql` |
+| Logistics | `industry_logistics` | `migrate-industry_logistics-user-ids.sql` | `…-dryrun.sql` |
+| Construction | `industry_construction` | `migrate-industry_construction-user-ids.sql` | `…-dryrun.sql` |
+| Auto service | `industry_auto_service` | `migrate-industry_auto_service-user-ids.sql` | `…-dryrun.sql` |
+| Bank ops | `industry_banking` | `migrate-industry_banking-ops-user-ids.sql` | `…-dryrun.sql` |
+| Clinic | `industry_clinic` | `migrate-industry_clinic-user-ids.sql` | `…-dryrun.sql` (prod done 2026-12-29) |
+
+| Satellite | Prod SQL | Verified |
+|-----------|----------|----------|
+| Clinic | **2026-12-29** | _ops_ |
+| CRM | | |
+| Retail | | |
+| Hotel | | |
+| Finance | | |
+| F&B | | |
+| _others_ | | |
+
+Remove `controlPlaneUserId` OR fallback in app code **only after** Verified — separate PR per satellite.
+
+## Global dry-run counts
 
 ```sql
--- Users still on local cuid-style ids (not orchestrator UUID)
 SELECT COUNT(*) AS local_pk_users
 FROM users u
 WHERE u.id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$';
 
--- Rows with control_plane_user_id set but PK still local (pre-migration drift)
 SELECT COUNT(*) AS cp_id_pk_mismatch
 FROM users u
 WHERE u.control_plane_user_id IS NOT NULL
-  AND u.id <> u.control_plane_user_id::text;
-
--- Active staff resolvable via transition OR (control_plane_user_id = orch sub)
-SELECT COUNT(*) AS active_transition_ok
-FROM users u
-WHERE u.status = 'ACTIVE'
-  AND u.control_plane_user_id IS NOT NULL
-  AND u.id <> u.control_plane_user_id::text;
+  AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text;
 ```
 
-Table name `users` matches Prisma `@@map("users")` on most satellites; bank ops uses `ops_users` — see per-satellite script headers.
+Hotel: use `"User"` instead of `users`. Bank: `ops_users`. Finance: compare `users.id` to orchestrator map (no `control_plane_user_id`).
 
-## Apply scripts (idempotent design, **do not run from CI**)
+Credential hash migration: `era-orchestrator/scripts/migrate-staff-credentials-from-satellites.ts` — `docs/runbooks/unified-auth-staff-credential-migration.md`.
 
-| Satellite | Script | Staff model |
-|-----------|--------|-------------|
-| Clinic | `migrate-industry_clinic-user-ids.sql` | `users` — **prod done 2026-12-29** |
-| F&B POS | `migrate-industry_fnb_pos-user-ids.sql` | `users` |
-| Retail | `migrate-industry_retail-user-ids.sql` | `users` |
-| CRM | `migrate-industry_crm-user-ids.sql` | `users` |
-| Wholesale | `migrate-industry_wholesale-user-ids.sql` | `users` |
-| Logistics | `migrate-industry_logistics-user-ids.sql` | `users` |
-| Construction | `migrate-industry_construction-user-ids.sql` | `users` |
-| Auto service | `migrate-industry_auto_service-user-ids.sql` | `users` |
-| Bank ops | `migrate-industry_banking-ops-user-ids.sql` | `ops_users` |
-| Hotel | N/A (already `@default(uuid())`; provisioning sets orch id) | `users` |
-| Finance | N/A (`User` already `@db.Uuid`) | `users` |
-
-Each `migrate-*.sql` documents FK tables for that satellite. Populate `_auth_user_id_map` from orchestrator employment + email join (ADR §4.1 step 2) before `UPDATE` FKs.
-
-Credential/hash migration remains `era-orchestrator/scripts/migrate-staff-credentials-from-satellites.ts` (runbook `docs/runbooks/unified-auth-staff-credential-migration.md`).
+**Do not run apply scripts from CI.**
