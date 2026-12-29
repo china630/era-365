@@ -33,6 +33,8 @@ describe("formatPlacedLaterWarningLines", () => {
       packageAssignPlacedLaterWhen: "{date} {hm}",
       packageAssignPlacedLaterSkipped: "{days}: {reason}",
       packageAssignPlacedLaterDutyNoStaff: "нет сотрудника в графике дежурств",
+      packageAssignPlacedLaterOutsideHours: "вне рабочих часов",
+      packageAssignMissOutsideHours: "вне рабочих часов",
       packageAssignMissStaffBusy: "staff busy",
     };
     let out = map[key] ?? key;
@@ -55,5 +57,18 @@ describe("formatPlacedLaterWarningLines", () => {
     expect(lines[0]).toContain("Fito terapiya (boçka)");
     expect(lines[0]).toContain("29.12–31.12");
     expect(lines[0]).toContain("нет сотрудника в графике дежурств");
+  });
+
+  it("formats outside_hours skipped days with dedicated copy", () => {
+    const warnings: PlacedLaterWarning[] = [
+      {
+        code: "SVC-PARA",
+        name: "Parafin",
+        placedAt: "2026-12-30T09:00:00.000Z",
+        skippedDays: [{ date: "2026-12-29", reason: "outside_hours" }],
+      },
+    ];
+    const lines = formatPlacedLaterWarningLines(warnings, t);
+    expect(lines[0]).toContain("вне рабочих часов");
   });
 });

@@ -636,7 +636,7 @@ After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **stick
 
 ## Amendment 2026-12-29 — placed-later warning (successful seat after skipped days)
 
-When the scan seats on a civil day **after** `searchFrom`, commit returns `placedLaterWarnings[]` (`code`, `name`, `placedAt`, `skippedDays[]` with consecutive-day compression). Reasons reuse scan codes (`no_staff`, `closed`, `cabin_busy`, …). `package_assign` audit stores the same array. `PackageAssignModal` shows a non-blocking yellow `showWarning` after a successful Saxla (unseated ledger unchanged for full misses). Placement choice is unchanged.
+When the scan seats on a civil day **after** `searchFrom`, commit returns `placedLaterWarnings[]` (`code`, `name`, `placedAt`, `skippedDays[]` with consecutive-day compression). Reasons reuse scan codes (`no_staff`, `outside_hours` when duration or Saxla start exceeds civil close while staff exists, `closed`, `cabin_busy`, …); skipped-day verdicts come from scan accrual only (no second `attachFreeWindows` pass on success). `package_assign` audit stores the same array. `PackageAssignModal` and `PackageAssignV3Modal` show a non-blocking yellow `showWarning` after a successful Saxla (unseated ledger unchanged for full misses). `assignPackageMenuLines` propagates the same field. Placement choice is unchanged.
 
 ## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
 

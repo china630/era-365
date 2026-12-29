@@ -3216,6 +3216,8 @@
     "packageAssignPlacedLaterWhen": "{date} {hm}",
     "packageAssignPlacedLaterSkipped": "{days}: {reason}",
     "packageAssignPlacedLaterDutyNoStaff": "növbə cədvəlində işçi yoxdur",
+    "packageAssignPlacedLaterOutsideHours": "iş saatlarından kənar (müalicə gün bitmədən əvvəl sığmır)",
+    "packageAssignMissOutsideHours": "iş saatlarından kənar",
     "packageAssignNotPlaced": "{count} × {name} — plana düşmədi",
     "replacedProceduresTitle": "Əvəz edilmiş prosedurlar",
     "replaceBaths": "Əvəz et",

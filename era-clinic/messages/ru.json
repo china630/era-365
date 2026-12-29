@@ -3216,6 +3216,8 @@
     "packageAssignPlacedLaterWhen": "{date} {hm}",
     "packageAssignPlacedLaterSkipped": "{days}: {reason}",
     "packageAssignPlacedLaterDutyNoStaff": "нет сотрудника в графике дежурств",
+    "packageAssignPlacedLaterOutsideHours": "вне рабочих часов (процедура не укладывается до закрытия)",
+    "packageAssignMissOutsideHours": "вне рабочих часов",
     "packageAssignNotPlaced": "{count} × {name} — не село",
     "replacedProceduresTitle": "Заменённые процедуры",
     "replaceBaths": "Заменить",

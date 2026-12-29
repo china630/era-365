@@ -108,6 +108,9 @@ function placedLaterReasonText(
   if (reason === "no_staff" || reason === "staff_missing") {
     return t("packageAssignPlacedLaterDutyNoStaff");
   }
+  if (reason === "outside_hours") {
+    return t("packageAssignPlacedLaterOutsideHours");
+  }
   const { packageAssignMissReasonText } =
     require("@/lib/package-assign-toasts") as typeof import("@/lib/package-assign-toasts");
   return packageAssignMissReasonText(reason, (key) => t(key));
@@ -141,6 +144,16 @@ export function formatPlacedLaterWarningLines(
 function formatHm(d: Date): string {
   const { hour, minute } = bakuHourMinute(d);
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+/** Non-blocking yellow toast body after Saxla when the API returns `placedLaterWarnings`. */
+export function placedLaterWarningToastText(
+  value: unknown,
+  t: (key: string, values?: Record<string, string | number>) => string,
+): string | null {
+  const rows = readPlacedLaterWarnings(value);
+  if (rows.length === 0) return null;
+  return formatPlacedLaterWarningLines(rows, t).join("\n");
 }
 
 export function readPlacedLaterWarnings(value: unknown): PlacedLaterWarning[] {

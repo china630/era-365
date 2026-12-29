@@ -2099,6 +2099,7 @@ export async function assignPackageProcedures(
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
   seatingDeadlineMs?: number;
+  placedLaterWarnings?: PlacedLaterWarning[];
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
@@ -4389,6 +4390,7 @@ export async function assignPackageMenuLines(
   let seatingDeadlineMs: number | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
   const unplaced: UnplacedPackageLine[] = [];
+  let placedLaterWarnings: PlacedLaterWarning[] = [];
   if (studies.length > 0) await preflightPackageStudies(episodeId, studies);
   if (procedures.length > 0) {
     const result = await assignPackageProcedures(episodeId, procedures, {
@@ -4408,6 +4410,9 @@ export async function assignPackageMenuLines(
     if (result.misses) misses.push(...result.misses);
     if (result.seatMisses) seatMisses.push(...result.seatMisses);
     if (result.unplaced) unplaced.push(...result.unplaced);
+    if (result.placedLaterWarnings?.length) {
+      placedLaterWarnings.push(...result.placedLaterWarnings);
+    }
   }
   if (studies.length > 0) {
     placed += await assignPackageStudies(episodeId, studies);
@@ -4426,6 +4431,9 @@ export async function assignPackageMenuLines(
     ...(seatingContinued ? { seatingContinued } : {}),
     ...(seatingBudgetMs != null ? { seatingBudgetMs } : {}),
     ...(seatingDeadlineMs != null ? { seatingDeadlineMs } : {}),
+    ...(placedLaterWarnings.length > 0
+      ? { placedLaterWarnings: mergePlacedLaterWarnings(placedLaterWarnings) }
+      : {}),
   };
 }
 

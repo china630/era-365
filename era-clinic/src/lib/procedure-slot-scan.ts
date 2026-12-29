@@ -40,6 +40,7 @@ export type PlacementFailureReason =
   | "patient_rest"
   | "rest_before_close"
   | "no_slot"
+  | "outside_hours"
   | "past"
   | "not_scheduled"
   | "anamnesis"
@@ -254,6 +255,7 @@ export type PlacementBlockCounts = {
   patient_rest: number;
   lunch: number;
   rest_before_close: number;
+  outside_hours: number;
 };
 
 /** One civil day's verdict. Cabin/staff free windows are Baku `HH:MM–HH:MM` ranges on that ymd. */
@@ -788,7 +790,7 @@ export function evaluateCandidateSlot(
       ? Math.min(win.endHour, 12)
       : win.endHour;
   if (endHm.hour > endLimit || (endHm.hour === endLimit && endHm.minute > 0)) {
-    return fail("no_slot");
+    return fail("outside_hours");
   }
   if (startHm.hour >= order.typeHours.lunchStartHour && startHm.hour < order.typeHours.lunchEndHour) {
     return fail("lunch");
@@ -976,7 +978,10 @@ export function placementBlockReason(
   if (blocks.day_full > 0) return "day_full";
   if (blocks.same_day > 0) return "same_day";
   if (blocks.closed > 0) return "closed";
-  if (!sawStaffPool) return "no_staff";
+  if (!sawStaffPool) {
+    if (blocks.outside_hours > 0) return "outside_hours";
+    return "no_staff";
+  }
   if (blocks.rest_before_close > 0) return "rest_before_close";
   if (blocks.patient_rest > 0) return "patient_rest";
   if (blocks.lunch > 0) return "lunch";
@@ -1005,6 +1010,7 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "patient_rest") blocks.patient_rest += 1;
   else if (reason === "lunch") blocks.lunch += 1;
   else if (reason === "rest_before_close") blocks.rest_before_close += 1;
+  else if (reason === "outside_hours") blocks.outside_hours += 1;
 }
 
 function emptyBlockCounts(): PlacementBlockCounts {
@@ -1019,6 +1025,7 @@ function emptyBlockCounts(): PlacementBlockCounts {
     patient_rest: 0,
     lunch: 0,
     rest_before_close: 0,
+    outside_hours: 0,
   };
 }
 
@@ -1262,7 +1269,7 @@ export function dayFreeResourceWindows(
   };
 }
 
-function attachFreeWindows(
+export function attachFreeWindows(
   days: PlacementDayVerdict[],
   order: ScanOrder,
   ctx: DayFreeWindowsInput,
@@ -1274,6 +1281,7 @@ function attachFreeWindows(
       day.reason === "no_cabin" ||
       day.reason === "no_staff" ||
       day.reason === "no_slot" ||
+      day.reason === "outside_hours" ||
       day.reason === "group_hold";
     if (!showWindows) return day;
     const needCabin = showWindows;
@@ -1647,6 +1655,15 @@ export function scanProcedureSlots(input: {
     let lastYmd = "";
     const blocks = emptyBlockCounts();
     const dayAcc = new Map<string, DayScanAcc>();
+    if (
+      !order.pinYmd &&
+      startYmd === searchYmd &&
+      slotStart &&
+      bakuDateKey(slotStart) > searchYmd &&
+      courseHmAtOrPastDayClose(courseHm, windowForDay(order, searchYmd))
+    ) {
+      noteScanDay(dayAcc, searchYmd, "outside_hours", false);
+    }
     const opened = slotStart != null;
     const daySpanHours = Math.max(
       1,
@@ -1780,6 +1797,7 @@ export function scanProcedureSlots(input: {
           (verdict.reason === "day_full" ||
             verdict.reason === "same_day" ||
             verdict.reason === "no_staff" ||
+            verdict.reason === "outside_hours" ||
             verdict.reason === "closed");
         if (verdict.reason === "cabin_busy") {
           const cabinAt = nextCabinGridTime(
@@ -1906,19 +1924,7 @@ export function scanProcedureSlots(input: {
         if (searchYmd <= dayBefore) {
           fillClosedScanDays(dayAcc, searchYmd, dayBefore, input.closedYmds);
         }
-        const skipped = attachFreeWindows(
-          verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd),
-          order,
-          {
-            slotMinutes: input.slotMinutes,
-            allocations: input.allocations,
-            allocationsByResource: occupancy.byResource,
-            allocationsByStaff: occupancy.byStaff,
-            staffByTypeAndYmd: input.staffByTypeAndYmd,
-            noonCheckoutYmd: input.noonCheckoutYmd,
-            now: input.now,
-          },
-        );
+        const skipped = verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd);
         if (skipped.length > 0) {
           placed = { ...placed, skippedDays: skipped };
         }

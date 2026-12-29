@@ -59,10 +59,7 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
-import {
-  formatPlacedLaterWarningLines,
-  readPlacedLaterWarnings,
-} from "@/lib/placed-later-warnings";
+import { placedLaterWarningToastText } from "@/lib/placed-later-warnings";
 import {
   bathTransferEnvelope,
   isBathTransferQuota,
@@ -2219,14 +2216,10 @@ export function PackageAssignModal({
           : outcomeMisses;
         publishAssignOutcome(outcomeRequested, missesForPanel);
       }
-      const placedLater = readPlacedLaterWarnings(payload.placedLaterWarnings);
-      if (placedLater.length > 0) {
-        showWarning(
-          formatPlacedLaterWarningLines(placedLater, (key, values) => tPhysio(key, values)).join(
-            "\n",
-          ),
-        );
-      }
+      const placedLaterToast = placedLaterWarningToastText(payload.placedLaterWarnings, (key, values) =>
+        tPhysio(key, values),
+      );
+      if (placedLaterToast) showWarning(placedLaterToast);
       if (!pendingCheckout && releasePackageHold) {
         await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
           method: "POST",
