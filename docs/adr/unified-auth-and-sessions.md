@@ -55,6 +55,7 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 - **`enterSatelliteTenant` / ALS `enterWith` do not survive** return from `authenticateUnifiedIndustryStaffLogin` or `authenticateIndustryStaffLogin` (`openStaffLogin` documents this). Nest has no Next `work-unit` fallback — Prisma tenant extension throws **`Satellite organizationId is not bound`** unless the handler entered the org.
 - **Contract:** Successful unified/industry staff login returns `organizationId`. Every caller must run follow-up work (roles, outlets, cookies, `onSharedOrgSnapshot` hooks) inside **`runWithSatelliteTenant` / `runInSatelliteTenant`** with that id. **Never rely on the process bind inside a request.**
 - Kit wraps in-lookup Prisma only; desired-state `onSharedOrgSnapshot` runs the hook inside `runWithSatelliteTenant` after SHARED clears the process bind.
+- **Rollout:** F&B (`industry_fnb_pos`) implements explicit post-auth tenant in the first hotfix PR; hotel, retail, construction, and clinic controllers align in follow-up PRs (clinic already matches the contract).
 
 ### 2. Unified login forms (2B)
 
