@@ -83,7 +83,8 @@ import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morning";
 import {
   type CheckoutMorningStayCapCtx,
-  maxCheckoutMorningProcedureAdds,
+  checkoutMorningGrossSlotMax,
+  resolveCheckoutMorningDurationMin,
 } from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
@@ -472,6 +473,9 @@ export function PackageAssignModal({
   const [staySeatMax, setStaySeatMax] = useState(0);
   const [checkoutMorningStayCap, setCheckoutMorningStayCap] =
     useState<CheckoutMorningStayCapCtx | null>(null);
+  const [procedureDurationMinByCode, setProcedureDurationMinByCode] = useState<
+    Record<string, number>
+  >({});
   const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
   const [seatingContinued, setSeatingContinued] = useState(false);
   const [saxlaDayStartHour, setSaxlaDayStartHour] = useState(9);
@@ -526,6 +530,13 @@ export function PackageAssignModal({
         ? (payload.checkoutMorningStayCap as CheckoutMorningStayCapCtx)
         : null,
     );
+    if (payload.procedureDurationMinByCode && typeof payload.procedureDurationMinByCode === "object") {
+      setProcedureDurationMinByCode(
+        payload.procedureDurationMinByCode as Record<string, number>,
+      );
+    } else {
+      setProcedureDurationMinByCode({});
+    }
     if (typeof payload.seatingBudgetMs === "number" && Number.isFinite(payload.seatingBudgetMs)) {
       setSeatingBudgetMs(payload.seatingBudgetMs);
     }
@@ -762,6 +773,7 @@ export function PackageAssignModal({
             code: string;
             name: string;
             departmentName?: string;
+            durationMin?: number | null;
           }>;
           if (Array.isArray(rows)) {
             setAllCodes(
@@ -774,6 +786,14 @@ export function PackageAssignModal({
                     : "",
               })),
             );
+            setProcedureDurationMinByCode((prev) => {
+              const next = { ...prev };
+              for (const r of rows) {
+                if (!r.code) continue;
+                next[r.code] = resolveCheckoutMorningDurationMin(r.durationMin);
+              }
+              return next;
+            });
           }
         }
       } catch {
@@ -1112,19 +1132,19 @@ export function PackageAssignModal({
     return n;
   }
 
+  function checkoutMorningDurationMinForCode(code: string): number {
+    const fromBoard = procedureDurationMinByCode[code];
+    if (fromBoard != null && Number.isFinite(fromBoard)) return fromBoard;
+    return resolveCheckoutMorningDurationMin(undefined);
+  }
+
   /** Max fits-before-departure on checkout civil day (shared rule with server stay cap). */
   function checkoutMorningSlotMaxForCode(code: string): number {
     if (!code || !checkoutMorningFreeForCode(code)) return 0;
-    const cap = checkoutMorningStayCap;
-    if (!cap?.active || cap.pastCutoff) return 0;
-    return maxCheckoutMorningProcedureAdds({
-      now: new Date(),
-      finishBy: new Date(cap.finishByMs),
-      dayStartHour: cap.dayStartHour,
-      durationMin: 30,
-      slotMinutes: cap.slotMinutes,
-      occupiedOnCheckout: 0,
-    });
+    return checkoutMorningGrossSlotMax(
+      checkoutMorningStayCap,
+      checkoutMorningDurationMinForCode(code),
+    );
   }
 
   /** Soft ask only when departure morning itself can accept a pin. */

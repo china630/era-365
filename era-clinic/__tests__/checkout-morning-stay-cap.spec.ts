@@ -1,6 +1,9 @@
 import {
+  type CheckoutMorningStayCapCtx,
+  checkoutMorningGrossSlotMax,
   isCheckoutCivilDay,
   maxCheckoutMorningProcedureAdds,
+  resolveCheckoutMorningDurationMin,
   resolveCheckoutMorningFinishAt,
 } from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 import { parseBakuDateTime } from "@/lib/baku-day";
@@ -20,6 +23,33 @@ describe("resolveCheckoutMorningFinishAt", () => {
     const endsOn = parseBakuDateTime("2026-12-29", "10:30");
     const finish = resolveCheckoutMorningFinishAt(endsOn, "2026-12-29");
     expect(finish).toEqual(parseBakuDateTime("2026-12-29", "10:30"));
+  });
+});
+
+describe("resolveCheckoutMorningDurationMin", () => {
+  it("falls back to 30 only when missing (server parity)", () => {
+    expect(resolveCheckoutMorningDurationMin(null)).toBe(30);
+    expect(resolveCheckoutMorningDurationMin(undefined)).toBe(30);
+    expect(resolveCheckoutMorningDurationMin(60)).toBe(60);
+  });
+});
+
+describe("checkoutMorningGrossSlotMax (UI board)", () => {
+  const finishBy = parseBakuDateTime("2026-12-29", "12:00");
+  const now = parseBakuDateTime("2026-12-29", "09:00");
+  const cap: CheckoutMorningStayCapCtx = {
+    active: true,
+    pastCutoff: false,
+    finishByMs: finishBy.getTime(),
+    dayStartHour: 9,
+    slotMinutes: 5,
+  };
+
+  it("60-min procedure allows half the slots of 30-min", () => {
+    const short = checkoutMorningGrossSlotMax(cap, 30, now);
+    const long = checkoutMorningGrossSlotMax(cap, 60, now);
+    expect(short).toBe(6);
+    expect(long).toBe(3);
   });
 });
 

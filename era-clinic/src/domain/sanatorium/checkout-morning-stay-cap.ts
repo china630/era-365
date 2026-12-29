@@ -3,13 +3,17 @@ import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morn
 import {
   type CheckoutMorningStayCapCtx,
   maxCheckoutMorningProcedureAdds,
+  resolveCheckoutMorningDurationMin,
   resolveCheckoutMorningFinishAt,
 } from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 
 export type { CheckoutMorningStayCapCtx } from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 export {
+  CHECKOUT_MORNING_DEFAULT_DURATION_MIN,
+  checkoutMorningGrossSlotMax,
   isCheckoutCivilDay,
   maxCheckoutMorningProcedureAdds,
+  resolveCheckoutMorningDurationMin,
   resolveCheckoutMorningFinishAt,
 } from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 
@@ -78,7 +82,7 @@ export async function remainingCheckoutMorningSlotQty(
     now,
     finishBy: new Date(ctx.finishByMs),
     dayStartHour: ctx.dayStartHour,
-    durationMin: pt?.durationMin ?? 30,
+    durationMin: resolveCheckoutMorningDurationMin(pt?.durationMin),
     slotMinutes: ctx.slotMinutes,
     occupiedOnCheckout: occupied,
   });

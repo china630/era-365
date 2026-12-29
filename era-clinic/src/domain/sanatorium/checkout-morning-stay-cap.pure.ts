@@ -4,6 +4,18 @@ import {
   parseBakuDateTime,
 } from "@/lib/baku-day";
 
+/** Same fallback as server `remainingCheckoutMorningSlotQty` when `ProcedureType` is missing. */
+export const CHECKOUT_MORNING_DEFAULT_DURATION_MIN = 30;
+
+export function resolveCheckoutMorningDurationMin(
+  durationMin?: number | null,
+): number {
+  if (durationMin == null || !Number.isFinite(durationMin) || durationMin < 1) {
+    return CHECKOUT_MORNING_DEFAULT_DURATION_MIN;
+  }
+  return Math.floor(durationMin);
+}
+
 function alignDurationToSlotMinutes(durationMin: number, slotMinutes: number): number {
   const slot = Math.max(1, Math.floor(slotMinutes));
   const raw = Math.max(1, Math.floor(Number(durationMin) || 0));
@@ -54,6 +66,23 @@ export function maxCheckoutMorningProcedureAdds(opts: {
   const perMs = slotMin * 60_000;
   const fit = Math.floor(windowMs / perMs);
   return Math.max(0, fit - Math.max(0, Math.floor(opts.occupiedOnCheckout)));
+}
+
+/** Gross slot budget on checkout morning (occupied seats subtracted in stay-seat-usage). */
+export function checkoutMorningGrossSlotMax(
+  cap: CheckoutMorningStayCapCtx | null | undefined,
+  durationMin: number,
+  now: Date = new Date(),
+): number {
+  if (!cap?.active || cap.pastCutoff) return 0;
+  return maxCheckoutMorningProcedureAdds({
+    now,
+    finishBy: new Date(cap.finishByMs),
+    dayStartHour: cap.dayStartHour,
+    durationMin: resolveCheckoutMorningDurationMin(durationMin),
+    slotMinutes: cap.slotMinutes,
+    occupiedOnCheckout: 0,
+  });
 }
 
 export type CheckoutMorningStayCapCtx = {
