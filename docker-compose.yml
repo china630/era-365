@@ -83,6 +83,20 @@ services:
     networks:
       - era-network
 
+  # Edge 503 page + JSON MAINTENANCE_MODE (Traefik routes here when overlay is on).
+  era-maintenance:
+    build:
+      context: .
+      dockerfile: era-maintenance/Dockerfile
+    container_name: era-maintenance
+    restart: unless-stopped
+    environment:
+      MAINTENANCE_STATE_PATH: /data/maintenance/state.json
+    volumes:
+      - ./data/maintenance:/data/maintenance:ro
+    networks:
+      - era-network
+
   traefik:
     image: traefik:v2.10
     container_name: era-traefik
@@ -93,7 +107,7 @@ services:
       - "8080:8080"
     volumes:
       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
-      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
       - ./docker-data/letsencrypt:/letsencrypt
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
@@ -204,6 +218,11 @@ services:
       NEXT_PUBLIC_SATELLITE_BANK_URL: ${ERA_BANK_ORIGIN:-http://127.0.0.1:3210}
       # Nightly/droplet migrate-all already applied schema; skip boot migrate.
       SKIP_PRISMA_MIGRATE: ${SKIP_PRISMA_MIGRATE:-0}
+      MAINTENANCE_STATE_PATH: /data/maintenance/state.json
+      MAINTENANCE_OVERLAY_PATH: /traefik/dynamic/maintenance-overlay.yml
+      MAINTENANCE_TRAEFIK_DYNAMIC_PATH: /traefik/dynamic/dynamic.yml
+      MAINTENANCE_BYPASS_SECRET: ${MAINTENANCE_BYPASS_SECRET:-}
+      MAINTENANCE_BYPASS_COOKIE_DOMAIN: ${MAINTENANCE_BYPASS_COOKIE_DOMAIN:-.era-365.online}
     depends_on:
       postgres:
         condition: service_healthy
@@ -215,6 +234,8 @@ services:
       - "${ORCHESTRATOR_API_PUBLISH_PORT:-4000}:4000"
     volumes:
       - ./era-orchestrator/dev-rs256-jwk.json:/run/era/rs256.jwk.json:ro
+      - ./data/maintenance:/data/maintenance
+      - ./traefik/dynamic:/traefik/dynamic
     networks:
       - era-network
 

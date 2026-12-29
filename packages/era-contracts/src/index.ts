@@ -48,3 +48,4 @@ export * from "./auth";
 export * from "./organization-profile";
 export * from "./lab-demo";
 export * from "./clinic/lis-connector";
+export * from "./maintenance";

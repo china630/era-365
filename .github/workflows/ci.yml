@@ -50,6 +50,8 @@ jobs:
           node-version: "22"
       - name: Build shared packages
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Maintenance idle overlay Traefik v2.10 load test
+        run: node --test scripts/__tests__/maintenance-overlay-traefik.spec.mjs
       - name: Integration audit suite (strict)
         run: node scripts/run-integration-audits.mjs --strict
       - name: Integration audit unit tests

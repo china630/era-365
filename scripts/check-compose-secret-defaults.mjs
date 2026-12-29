@@ -22,6 +22,8 @@ export const OPTIONAL_EMPTY_SECRETS = new Set([
   "DATA_HUB_DEV_API_KEYS",
   "SENTRY_AUTH_TOKEN",
   "ERA_SECRETS_MASTER_KEY_FILE",
+  // Set in prod before issuing bypass cookies; orchestrator fails maintenance mint when missing in production.
+  "MAINTENANCE_BYPASS_SECRET",
 ]);
 
 /**
