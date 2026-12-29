@@ -89,6 +89,13 @@ async function sleepMs(ms) {
   await new Promise((r) => setTimeout(r, ms));
 }
 
+/** Prod overlay uses websecure+TLS; HTTP harness uses entrypoint web on :80 only. */
+function adaptOverlayYamlForHttpHarness(yaml) {
+  return yaml
+    .replace(/(\s+entryPoints:\s*\n\s+- )websecure/g, "$1web")
+    .replace(/\n\s+tls:\s*\n\s+certResolver: letsencrypt/g, "");
+}
+
 function curlStatus(containerName, host) {
   const out = execSync(
     [
@@ -193,7 +200,10 @@ test("Traefik v2.10.7 routes hosts 200 when idle; 503 when clinic on; 200 after 
     const activeYaml = contracts.emitTraefikMaintenanceYaml(
       contracts.buildMaintenanceOverlay(clinicOn, baseRouters),
     );
-    writeFileSync(join(dynamicDir, "maintenance-overlay.yml"), activeYaml);
+    writeFileSync(
+      join(dynamicDir, "maintenance-overlay.yml"),
+      adaptOverlayYamlForHttpHarness(activeYaml),
+    );
     await sleepMs(2500);
     await waitTraefikReady(traefikName);
 
@@ -223,7 +233,10 @@ test("Traefik v2.10.7 routes hosts 200 when idle; 503 when clinic on; 200 after 
     const globalYaml = contracts.emitTraefikMaintenanceYaml(
       contracts.buildMaintenanceOverlay(globalOn, baseRouters),
     );
-    writeFileSync(join(dynamicDir, "maintenance-overlay.yml"), globalYaml);
+    writeFileSync(
+      join(dynamicDir, "maintenance-overlay.yml"),
+      adaptOverlayYamlForHttpHarness(globalYaml),
+    );
     await sleepMs(2500);
     assert.equal(
       curlStatus(traefikName, "clinic.era-365.online"),
