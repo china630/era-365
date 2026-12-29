@@ -18,6 +18,7 @@ import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium
 import { requestOrganizationId } from "@/lib/request-organization";
 import { type CabinScanBag } from "@/lib/treatment-planner.service";
 import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { mergePlacedLaterWarnings, type PlacedLaterWarning } from "@/lib/placed-later-warnings";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import {
   releaseProcedureOccupancy,
@@ -2479,6 +2480,7 @@ export async function assignPackageProcedures(
     schedulingMode?: "OPEN" | "FIXED";
     days?: UnplacedDayVerdict[];
   }> = [];
+  const placedLaterWarnings: PlacedLaterWarning[] = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
   const { pinOpenAttendanceOrders } = await import(
@@ -2641,6 +2643,9 @@ export async function assignPackageProcedures(
         cabinBag,
       });
       if (placement.seatingContinued) cabinBag.seatingContinued = true;
+      if (placement.placedLaterWarnings?.length) {
+        placedLaterWarnings.push(...placement.placedLaterWarnings);
+      }
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       misses.push(
         ...placement.failures.map((row) => ({
@@ -2689,6 +2694,9 @@ export async function assignPackageProcedures(
         cabinBag,
       });
       if (placement.seatingContinued) cabinBag.seatingContinued = true;
+      if (placement.placedLaterWarnings?.length) {
+        placedLaterWarnings.push(...placement.placedLaterWarnings);
+      }
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       placedIds.push(...placement.placedIds);
       misses.push(
@@ -2814,6 +2822,7 @@ export async function assignPackageProcedures(
     daysByProcedure: collectMissDaysByProcedure(misses),
   });
 
+  const mergedLaterWarnings = mergePlacedLaterWarnings(placedLaterWarnings);
   return {
     placed,
     softWarn,
@@ -2825,6 +2834,7 @@ export async function assignPackageProcedures(
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(mergedLaterWarnings.length > 0 ? { placedLaterWarnings: mergedLaterWarnings } : {}),
     ...(cabinBag.seatingContinued ? { seatingContinued: true as const } : {}),
     seatingBudgetMs: cabinBag.seatingBudgetMs,
     seatingDeadlineMs: cabinBag.deadlineMs,
@@ -4282,6 +4292,7 @@ export async function assignPackageMenuLines(
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
   seatingDeadlineMs?: number;
+  placedLaterWarnings?: PlacedLaterWarning[];
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));

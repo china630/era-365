@@ -239,6 +239,8 @@ export type PlannedPlacement = {
   patientRestMinutes: number;
   inPackage: boolean;
   resourceGapMinutes: number;
+  /** Civil days skipped before this seat (search started earlier). */
+  skippedDays?: PlacementDayVerdict[];
 };
 
 export type PlacementBlockCounts = {
@@ -1598,6 +1600,7 @@ export function scanProcedureSlots(input: {
       undefined,
       startYmd,
     );
+    const searchYmd = bakuDateKey(searchFrom);
     let slotStart = nextOpenSlot(
       searchFrom,
       order,
@@ -1896,11 +1899,35 @@ export function scanProcedureSlots(input: {
       occupancy.add(staffRow);
     }
 
-    if (placed) planned.push(placed);
+    if (placed) {
+      const placedYmd = bakuDateKey(placed.slotStart);
+      if (placedYmd > searchYmd) {
+        const dayBefore = addBakuDays(placedYmd, -1);
+        if (searchYmd <= dayBefore) {
+          fillClosedScanDays(dayAcc, searchYmd, dayBefore, input.closedYmds);
+        }
+        const skipped = attachFreeWindows(
+          verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd),
+          order,
+          {
+            slotMinutes: input.slotMinutes,
+            allocations: input.allocations,
+            allocationsByResource: occupancy.byResource,
+            allocationsByStaff: occupancy.byStaff,
+            staffByTypeAndYmd: input.staffByTypeAndYmd,
+            noonCheckoutYmd: input.noonCheckoutYmd,
+            now: input.now,
+          },
+        );
+        if (skipped.length > 0) {
+          placed = { ...placed, skippedDays: skipped };
+        }
+      }
+      planned.push(placed);
+    }
     else {
       if (attempt >= attemptCap && !placed) hitAttemptCap = true;
       const searchHm = bakuHourMinute(searchFrom);
-      const searchYmd = bakuDateKey(searchFrom);
       fillClosedScanDays(dayAcc, searchYmd, lastYmd || order.pinYmd || searchYmd, input.closedYmds);
       const days = attachFreeWindows(verdictsFromScanDays(dayAcc), order, {
         slotMinutes: input.slotMinutes,

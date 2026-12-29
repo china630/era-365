@@ -18,6 +18,7 @@ import {
   DatePicker,
   showApiError,
   showSuccess,
+  showWarning,
 } from "@era/satellite-kit/ui";
 import { ChevronDown, Info, Minus, Plus, Trash2 } from "lucide-react";
 
@@ -58,6 +59,10 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
+import {
+  formatPlacedLaterWarningLines,
+  readPlacedLaterWarnings,
+} from "@/lib/placed-later-warnings";
 import {
   bathTransferEnvelope,
   isBathTransferQuota,
@@ -2155,6 +2160,14 @@ export function PackageAssignModal({
           ? outcomeMisses.filter((row) => !isPackageAssignNoonHold(row))
           : outcomeMisses;
         publishAssignOutcome(outcomeRequested, missesForPanel);
+      }
+      const placedLater = readPlacedLaterWarnings(payload.placedLaterWarnings);
+      if (placedLater.length > 0) {
+        showWarning(
+          formatPlacedLaterWarningLines(placedLater, (key, values) => tPhysio(key, values)).join(
+            "\n",
+          ),
+        );
       }
       if (!pendingCheckout && releasePackageHold) {
         await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {

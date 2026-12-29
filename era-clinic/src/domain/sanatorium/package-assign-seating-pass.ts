@@ -3,6 +3,7 @@ import {
   type CabinScanBag,
   type PlaceConfirmedResult,
 } from "@/lib/treatment-planner.service";
+import { mergePlacedLaterWarnings } from "@/lib/placed-later-warnings";
 
 type PlaceOpts = NonNullable<Parameters<typeof placeConfirmedProcedures>[1]>;
 
@@ -22,6 +23,7 @@ export async function placeConfirmedWithinSeatingBudget(
   const placedIds: string[] = [];
   const finalFailures: PlaceConfirmedResult["failures"] = [];
   const timeoutById = new Map<string, PlaceConfirmedResult["failures"][number]>();
+  const laterWarnings: NonNullable<PlaceConfirmedResult["placedLaterWarnings"]> = [];
   let seatingContinued = false;
   let passes = 0;
 
@@ -36,6 +38,9 @@ export async function placeConfirmedWithinSeatingBudget(
     });
     for (const id of result.placedIds) {
       if (!placedIds.includes(id)) placedIds.push(id);
+    }
+    if (result.placedLaterWarnings?.length) {
+      laterWarnings.push(...result.placedLaterWarnings);
     }
     const retry: string[] = [];
     for (const row of result.failures) {
@@ -64,11 +69,13 @@ export async function placeConfirmedWithinSeatingBudget(
     );
   }
 
+  const placedLaterWarnings = mergePlacedLaterWarnings(laterWarnings);
   return {
     placed: placedIds.length,
     placedIds,
     missingCabinNames: [],
     failures: finalFailures,
     seatingContinued,
+    ...(placedLaterWarnings.length > 0 ? { placedLaterWarnings } : {}),
   };
 }

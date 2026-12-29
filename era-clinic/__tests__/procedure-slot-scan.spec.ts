@@ -128,6 +128,42 @@ describe("scanProcedureSlots", () => {
     expect(result.failures[0]?.procedureName).toBe("Parafin");
   });
 
+  it("attaches skipped no_staff days when the seat lands after the search start day", () => {
+    const search = parseBakuDateTime("2026-12-29", "12:30");
+    const staffByTypeAndYmd = new Map<string, { id: string; fullName: string; code: string }[]>();
+    for (const ymd of ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]) {
+      const onDuty =
+        ymd >= "2027-01-01"
+          ? [{ id: "nurse-1", fullName: "A", code: "N1" }]
+          : [];
+      staffByTypeAndYmd.set(`type-1|${ymd}`, onDuty);
+    }
+    const result = scanProcedureSlots({
+      orders: [order()],
+      now: search,
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-05",
+      closedYmds: new Set(),
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseStartYmd: "2026-12-29",
+      courseHm: { hour: 12, minute: 30 },
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe("2027-01-01");
+    const skipped = result.planned[0]?.skippedDays ?? [];
+    expect(skipped.map((day) => day.ymd)).toEqual(
+      expect.arrayContaining(["2026-12-29", "2026-12-30", "2026-12-31"]),
+    );
+    expect(skipped.every((day) => day.reason === "no_staff")).toBe(true);
+  });
+
   it("reports no open day when the stay has already ended", () => {
     const result = scanProcedureSlots({
       orders: [order()],
