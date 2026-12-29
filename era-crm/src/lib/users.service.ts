@@ -1,4 +1,4 @@
-import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit/auth/prisma-staff-sub-where";
 import { prisma } from "@/lib/prisma";
 
 const AGENT_ROLES = ["SALES_AGENT", "SALES_LEAD", "BUSINESS_OWNER"];

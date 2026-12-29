@@ -80,6 +80,10 @@
       "types": "./dist/auth/staff-credential-class.d.ts",
       "default": "./dist/auth/staff-credential-class.js"
     },
+    "./auth/prisma-staff-sub-where": {
+      "types": "./dist/auth/prisma-staff-sub-where.d.ts",
+      "default": "./dist/auth/prisma-staff-sub-where.js"
+    },
     "./auth/guest-identity-token": {
       "types": "./dist/auth/guest-identity-token.d.ts",
       "default": "./dist/auth/guest-identity-token.js"

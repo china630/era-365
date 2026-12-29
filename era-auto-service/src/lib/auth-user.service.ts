@@ -1,4 +1,4 @@
-import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit/auth/prisma-staff-sub-where";
 import { prisma } from "@/lib/prisma";
 
 export async function findUserWithRoleById(id: string, organizationId?: string) {

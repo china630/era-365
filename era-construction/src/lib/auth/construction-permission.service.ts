@@ -1,4 +1,4 @@
-import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit/auth/prisma-staff-sub-where";
 import { prisma } from "@/lib/prisma";
 import { ALL_PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { effectiveRolePermissions, type RoleGrantRow } from "@/lib/auth/permission-catalog";
