@@ -4,7 +4,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STATE_PATH="${MAINTENANCE_STATE_PATH:-$ROOT/data/maintenance/state.json}"
-OVERLAY_PATH="${MAINTENANCE_OVERLAY_PATH:-$ROOT/traefik/dynamic/maintenance-overlay.yml}"
+export MAINTENANCE_STATE_PATH="$STATE_PATH"
+export MAINTENANCE_OVERLAY_PATH="${MAINTENANCE_OVERLAY_PATH:-$ROOT/traefik/dynamic/maintenance-overlay.yml}"
+export MAINTENANCE_TRAEFIK_DYNAMIC_PATH="${MAINTENANCE_TRAEFIK_DYNAMIC_PATH:-$ROOT/traefik/dynamic/dynamic.yml}"
 
 usage() {
   cat <<'EOF'
@@ -15,7 +17,26 @@ Usage: maintenance.sh on|off <scope> [scope...]
 Scopes: global clinic hotel fnb finance crm hr warehouse procurement
 
 State file: MAINTENANCE_STATE_PATH (default data/maintenance/state.json)
+Overlay is written atomically before state.json on toggle.
+
+Prod: if host lacks built @era/contracts, use orchestrator container:
+  docker exec era-orchestrator node /app/scripts/maintenance/render-maintenance-overlay.mjs
 EOF
+}
+
+run_node_or_exec() {
+  local script_name="$1"
+  shift
+  if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx era-orchestrator; then
+    docker exec \
+      -e ERA_CONTRACTS_MAINTENANCE_ENTRY=/packages/era-contracts/dist/maintenance/index.js \
+      -e MAINTENANCE_TRAEFIK_DYNAMIC_PATH="${MAINTENANCE_TRAEFIK_DYNAMIC_PATH:-/traefik/dynamic/dynamic.yml}" \
+      -e MAINTENANCE_STATE_PATH="${MAINTENANCE_STATE_PATH}" \
+      -e MAINTENANCE_OVERLAY_PATH="${MAINTENANCE_OVERLAY_PATH}" \
+      era-orchestrator node "/app/scripts/maintenance/${script_name}" "$@"
+  else
+    node "$ROOT/scripts/maintenance/${script_name}" "$@"
+  fi
 }
 
 ensure_state() {
@@ -32,42 +53,17 @@ fs.writeFileSync(path, JSON.stringify(doc, null, 2) + "\n");
   fi
 }
 
-toggle_scopes() {
-  local mode="$1"
-  shift
-  ensure_state
-  node -e '
-const fs = require("node:fs");
-const [path, mode, ...scopesArg] = process.argv.slice(1);
-const allowed = new Set(["global","clinic","hotel","fnb","finance","crm","hr","warehouse","procurement"]);
-for (const s of scopesArg) {
-  if (!allowed.has(s)) {
-    console.error("Unknown scope:", s);
-    process.exit(1);
-  }
-}
-const doc = JSON.parse(fs.readFileSync(path, "utf8"));
-for (const s of scopesArg) doc.scopes[s] = mode === "on";
-doc.updatedAt = new Date().toISOString();
-fs.writeFileSync(path, JSON.stringify(doc, null, 2) + "\n");
-' "$STATE_PATH" "$mode" "$@"
-}
-
-render_overlay() {
-  ensure_state
-  (cd "$ROOT" && npx --yes tsx scripts/maintenance/render-traefik-overlay.ts "$STATE_PATH")
-}
-
 cmd="${1:-}"
 case "$cmd" in
   on|off)
     shift
     if [ $# -lt 1 ]; then usage >&2; exit 1; fi
-    toggle_scopes "$cmd" "$@"
-    render_overlay
+    ensure_state
+    run_node_or_exec toggle-maintenance-scopes.mjs "$cmd" "$@"
     ;;
   render)
-    render_overlay
+    ensure_state
+    run_node_or_exec render-maintenance-overlay.mjs
     ;;
   status)
     ensure_state

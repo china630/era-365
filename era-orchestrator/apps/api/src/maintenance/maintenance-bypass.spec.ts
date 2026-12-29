@@ -6,6 +6,19 @@ import {
 describe("maintenance bypass cookie", () => {
   const secret = "test-maintenance-bypass-secret";
 
+  it("ignores ERA_SSO_SHARED_SECRET in production", () => {
+    const prevNode = process.env.NODE_ENV;
+    const prevMaint = process.env.MAINTENANCE_BYPASS_SECRET;
+    const prevSso = process.env.ERA_SSO_SHARED_SECRET;
+    process.env.NODE_ENV = "production";
+    delete process.env.MAINTENANCE_BYPASS_SECRET;
+    process.env.ERA_SSO_SHARED_SECRET = "sso-fallback";
+    expect(mintMaintenanceBypassCookieValue("u1")).toBeNull();
+    process.env.NODE_ENV = prevNode;
+    process.env.MAINTENANCE_BYPASS_SECRET = prevMaint;
+    process.env.ERA_SSO_SHARED_SECRET = prevSso;
+  });
+
   beforeEach(() => {
     process.env.MAINTENANCE_BYPASS_SECRET = secret;
   });

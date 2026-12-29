@@ -29,8 +29,6 @@ module.exports = {
       "<rootDir>/../../../../packages/satellite-kit/src/integration/person-name.ts",
     "^@era/satellite-kit/secrets$":
       "<rootDir>/../../../../packages/satellite-kit/src/secrets/index.ts",
-    "^@era/contracts/maintenance$":
-      "<rootDir>/../../../../packages/era-contracts/dist/maintenance/index.js",
     "^@era/fiscal$":
       "<rootDir>/../../../../packages/era-fiscal/dist/index.js",
     "^@era/satellite-kit$":

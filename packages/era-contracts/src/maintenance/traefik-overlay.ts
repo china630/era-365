@@ -1,6 +1,7 @@
 import type { MaintenanceScopeId, MaintenanceState } from "./types";
 import { MAINTENANCE_SCOPE_IDS } from "./types";
 import { maintenanceTraefikTargetsForState } from "./scopes";
+import type { TraefikRouterBase } from "./parse-traefik-dynamic";
 
 export type TraefikMaintenanceOverlay = {
   http: {
@@ -12,7 +13,7 @@ export type TraefikMaintenanceOverlay = {
 
 export function buildMaintenanceOverlay(
   state: MaintenanceState,
-  baseRules: Readonly<Record<string, string>>,
+  baseRouters: Readonly<Record<string, TraefikRouterBase>>,
 ): TraefikMaintenanceOverlay {
   const flags = state.scopes ?? ({} as MaintenanceState["scopes"]);
   const enabled = new Set<MaintenanceScopeId>(
@@ -41,16 +42,18 @@ export function buildMaintenanceOverlay(
   };
 
   for (const target of targets) {
-    const rule = baseRules[target.router];
-    if (!rule) continue;
+    const base = baseRouters[target.router];
+    if (!base) continue;
+    const rule = base.rule;
+    const service = target.serviceOverride ?? base.service;
     const safe = target.router.replace(/[^a-z0-9-]/gi, "-");
     routers[`${safe}-maint-bypass`] = {
-      rule: `${rule} && HeadersRegexp(\`Cookie\`, \`.*era_maint_bypass=[^;]+\`)`,
+      rule: `(${rule}) && HeadersRegexp(\`Cookie\`, \`.*era_maint_bypass=[^;]+\`)`,
       entryPoints: ["websecure"],
       tls: { certResolver: "letsencrypt" },
       priority: 350,
       middlewares: ["maintenance-bypass-auth"],
-      service: target.service,
+      service,
     };
     routers[`${safe}-maint`] = {
       rule,

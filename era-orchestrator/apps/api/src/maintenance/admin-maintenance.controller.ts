@@ -17,7 +17,7 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { SuperAdminGuard } from "../common/guards/super-admin.guard";
 import type { EraJwtPayload } from "../auth/jwt-payload.type";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
-import { maintenanceStateSchema } from "@era/contracts/maintenance";
+import { maintenanceStateSchema } from "@era/contracts";
 import { MaintenanceService } from "./maintenance.service";
 
 const patchSchema = z.object({
@@ -63,12 +63,14 @@ export class AdminMaintenanceController {
   bypassCookie(@CurrentUser() user: EraJwtPayload, @Res({ passthrough: true }) res: Response) {
     const cookie = this.maintenance.issueBypassCookie(user.sub);
     const secure = process.env.NODE_ENV === "production";
+    const domain = process.env.MAINTENANCE_BYPASS_COOKIE_DOMAIN?.trim();
     res.cookie(cookie.name, cookie.value, {
       httpOnly: true,
       secure,
       sameSite: "lax",
       maxAge: cookie.maxAge * 1000,
       path: "/",
+      ...(domain ? { domain } : {}),
     });
     return { ok: true, expiresInSeconds: cookie.maxAge };
   }

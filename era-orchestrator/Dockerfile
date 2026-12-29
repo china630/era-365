@@ -40,6 +40,7 @@ COPY era-crm/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/crm.prism
 COPY era-auto-service/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/auto.prisma
 COPY era-wholesale/prisma/schema.prisma /workspace/staff-migrate-schemas-tmp/wholesale.prisma
 
+COPY scripts/maintenance /workspace/scripts/maintenance
 COPY era-orchestrator era-orchestrator
 
 RUN mkdir -p /workspace/staff-migrate-schemas /workspace/staff-migrate-schemas-tmp \
@@ -99,6 +100,7 @@ RUN apk add --no-cache openssl wget \
   && adduser --system --uid 1001 era
 
 COPY --from=builder --chown=era:nodejs /workspace/era-orchestrator /app
+COPY --from=builder --chown=era:nodejs /workspace/scripts/maintenance /app/scripts/maintenance
 COPY --from=builder --chown=era:nodejs /workspace/packages/era-contracts /packages/era-contracts
 COPY --from=builder --chown=era:nodejs /workspace/packages/i18n-common /packages/i18n-common
 COPY --from=builder --chown=era:nodejs /workspace/packages/era-storage /packages/era-storage

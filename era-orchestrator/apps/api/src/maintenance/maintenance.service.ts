@@ -3,7 +3,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from "@nestjs/common";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   MAINTENANCE_SCOPE_DEFINITIONS,
@@ -12,13 +12,14 @@ import {
   createDefaultMaintenanceState,
   emitTraefikMaintenanceYaml,
   maintenanceStateSchema,
+  parseTraefikDynamicRouters,
   type MaintenanceState,
-} from "@era/contracts/maintenance";
-import { TRAEFIK_BASE_RULES } from "./traefik-base-rules";
+} from "@era/contracts";
 import {
   maintenanceBypassCookieHeader,
   mintMaintenanceBypassCookieValue,
 } from "./maintenance-bypass";
+import { atomicWriteFile, assertDirWritable } from "./maintenance-fs.util";
 
 export type MaintenanceAdminView = MaintenanceState & {
   scopeDefinitions: typeof MAINTENANCE_SCOPE_DEFINITIONS;
@@ -42,6 +43,25 @@ export class MaintenanceService {
     );
   }
 
+  private dynamicYamlPath(): string {
+    return (
+      process.env.MAINTENANCE_TRAEFIK_DYNAMIC_PATH?.trim() ||
+      resolve(process.cwd(), "traefik/dynamic/dynamic.yml")
+    );
+  }
+
+  private loadBaseRouters() {
+    const path = this.dynamicYamlPath();
+    try {
+      return parseTraefikDynamicRouters(readFileSync(path, "utf8"));
+    } catch (err) {
+      this.log.error(`Failed to read Traefik dynamic config at ${path}: ${String(err)}`);
+      throw new InternalServerErrorException(
+        `Traefik dynamic config missing or unreadable (${path})`,
+      );
+    }
+  }
+
   readState(): MaintenanceState {
     const fallback = createDefaultMaintenanceState();
     try {
@@ -62,20 +82,17 @@ export class MaintenanceService {
     }
   }
 
-  private writeState(state: MaintenanceState): void {
-    const path = this.statePath();
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`, "utf8");
-  }
+  private persistStateAndOverlay(state: MaintenanceState): void {
+    const statePath = this.statePath();
+    const overlayPath = this.overlayPath();
+    assertDirWritable(dirname(statePath), "Maintenance state directory");
+    assertDirWritable(dirname(overlayPath), "Traefik dynamic overlay directory");
 
-  renderOverlay(state: MaintenanceState): void {
-    const overlay = buildMaintenanceOverlay(
-      state,
-      TRAEFIK_BASE_RULES,
+    const yaml = emitTraefikMaintenanceYaml(
+      buildMaintenanceOverlay(state, this.loadBaseRouters()),
     );
-    const outPath = this.overlayPath();
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, emitTraefikMaintenanceYaml(overlay), "utf8");
+    atomicWriteFile(overlayPath, yaml);
+    atomicWriteFile(statePath, `${JSON.stringify(state, null, 2)}\n`);
   }
 
   getAdminView(): MaintenanceAdminView {
@@ -110,11 +127,15 @@ export class MaintenanceService {
     };
     maintenanceStateSchema.parse(next);
     try {
-      this.writeState(next);
-      this.renderOverlay(next);
+      this.persistStateAndOverlay(next);
     } catch (err) {
       this.log.error(`Maintenance persist failed: ${String(err)}`);
-      throw new InternalServerErrorException("Failed to persist maintenance state");
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new InternalServerErrorException(
+        msg.includes("not writable")
+          ? msg
+          : "Failed to persist maintenance state",
+      );
     }
     return this.getAdminView();
   }

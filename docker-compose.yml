@@ -220,6 +220,9 @@ services:
       SKIP_PRISMA_MIGRATE: ${SKIP_PRISMA_MIGRATE:-0}
       MAINTENANCE_STATE_PATH: /data/maintenance/state.json
       MAINTENANCE_OVERLAY_PATH: /traefik/dynamic/maintenance-overlay.yml
+      MAINTENANCE_TRAEFIK_DYNAMIC_PATH: /traefik/dynamic/dynamic.yml
+      MAINTENANCE_BYPASS_SECRET: ${MAINTENANCE_BYPASS_SECRET:-}
+      MAINTENANCE_BYPASS_COOKIE_DOMAIN: ${MAINTENANCE_BYPASS_COOKIE_DOMAIN:-.era-365.online}
     depends_on:
       postgres:
         condition: service_healthy

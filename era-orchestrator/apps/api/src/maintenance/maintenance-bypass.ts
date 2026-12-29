@@ -2,14 +2,14 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   MAINTENANCE_BYPASS_COOKIE_NAME,
   MAINTENANCE_BYPASS_TTL_SECONDS,
-} from "@era/contracts/maintenance";
+} from "@era/contracts";
 
 export function maintenanceBypassSecret(): string {
-  const fromEnv =
-    process.env.MAINTENANCE_BYPASS_SECRET?.trim() ||
-    process.env.ERA_SSO_SHARED_SECRET?.trim() ||
-    "";
-  return fromEnv;
+  const dedicated = process.env.MAINTENANCE_BYPASS_SECRET?.trim() ?? "";
+  if (process.env.NODE_ENV === "production") {
+    return dedicated;
+  }
+  return dedicated || process.env.ERA_SSO_SHARED_SECRET?.trim() || "";
 }
 
 export type MaintenanceBypassPayload = {

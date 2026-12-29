@@ -3,6 +3,7 @@ import { ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { Public } from "../auth/decorators/public.decorator";
 import { parseMaintenanceBypassCookie } from "./maintenance-bypass";
+import { sendMaintenanceForwardAuthDenied } from "./forward-auth-response";
 
 @ApiTags("internal")
 @Controller("v1/internal/maintenance")
@@ -15,7 +16,7 @@ export class InternalMaintenanceController {
     const match = /(?:^|;\s*)era_maint_bypass=([^;]+)/.exec(cookieHeader);
     const payload = parseMaintenanceBypassCookie(match?.[1]);
     if (!payload) {
-      res.status(401).send("invalid bypass");
+      sendMaintenanceForwardAuthDenied(req, res);
       return;
     }
     res.status(200).send("ok");

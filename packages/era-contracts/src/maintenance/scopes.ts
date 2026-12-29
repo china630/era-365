@@ -8,8 +8,8 @@ import type { MaintenanceScopeId } from "./types";
 export type MaintenanceTraefikTarget = {
   /** Router key in dynamic.yml (e.g. clinic, hotel-pms) */
   router: string;
-  /** Load-balancer service key in dynamic.yml */
-  service: string;
+  /** Overrides service from dynamic.yml when scope maps to another backend (e.g. hr → finance-web). */
+  serviceOverride?: string;
 };
 
 export type MaintenanceScopeDefinition = {
@@ -25,10 +25,33 @@ export const MAINTENANCE_GLOBAL_EXEMPT_ROUTERS = [
   "http-to-https",
 ] as const;
 
-const T = (router: string, service?: string): MaintenanceTraefikTarget => ({
+const T = (router: string, serviceOverride?: string): MaintenanceTraefikTarget => ({
   router,
-  service: service ?? router,
+  ...(serviceOverride ? { serviceOverride } : {}),
 });
+
+/** Extra routers covered when scope `global` is enabled (service resolved from dynamic.yml). */
+export const MAINTENANCE_GLOBAL_EXTRA_ROUTERS = [
+  "site-apex",
+  "site-www",
+  "orchestrator-app",
+  "orchestrator-api",
+  "data-hub",
+  "finance-web",
+  "finance-api",
+  "hotel-pms",
+  "fnb-pos",
+  "retail-pos",
+  "logistics",
+  "construction",
+  "crm",
+  "auto-service",
+  "wholesale",
+  "clinic",
+  "bank",
+  "dbo",
+  "tablet-apps",
+] as const;
 
 export const MAINTENANCE_SCOPE_DEFINITIONS: MaintenanceScopeDefinition[] = [
   {
@@ -64,7 +87,7 @@ export const MAINTENANCE_SCOPE_DEFINITIONS: MaintenanceScopeDefinition[] = [
   {
     id: "hr",
     labelKey: "hr",
-    targets: [T("finance-web", "finance-web")],
+    targets: [T("finance-web")],
   },
   {
     id: "warehouse",
@@ -99,28 +122,7 @@ export function maintenanceTraefikTargetsForState(
         byRouter.set(target.router, target);
       }
     }
-    // Marketing + workspace + API hosts (except platform console).
-    for (const router of [
-      "site-apex",
-      "site-www",
-      "orchestrator-app",
-      "orchestrator-api",
-      "data-hub",
-      "finance-web",
-      "finance-api",
-      "hotel-pms",
-      "fnb-pos",
-      "retail-pos",
-      "logistics",
-      "construction",
-      "crm",
-      "auto-service",
-      "wholesale",
-      "clinic",
-      "bank",
-      "dbo",
-      "tablet-apps",
-    ] as const) {
+    for (const router of MAINTENANCE_GLOBAL_EXTRA_ROUTERS) {
       if (
         MAINTENANCE_GLOBAL_EXEMPT_ROUTERS.includes(
           router as (typeof MAINTENANCE_GLOBAL_EXEMPT_ROUTERS)[number],
@@ -131,7 +133,7 @@ export function maintenanceTraefikTargetsForState(
       const fromDef = MAINTENANCE_SCOPE_DEFINITIONS.flatMap((d) => d.targets).find(
         (t) => t.router === router,
       );
-      byRouter.set(router, fromDef ?? T(router));
+      byRouter.set(router, fromDef ?? { router });
     }
   }
 
