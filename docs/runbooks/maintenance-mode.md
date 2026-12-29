@@ -107,13 +107,23 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env 
   up -d --force-recreate traefik
 ```
 
-5. **Full revert to pre-maintenance (single dynamic file)** — only if abandoning the directory overlay layout:
+5. **Full revert to pre–edge-maintenance Traefik** — abandon directory overlay + `era-maintenance`; restore the **single-file** layout from `master` before this PR merged:
 
-   - Merge maintenance routes out of the live config; keep one file `traefik/dynamic/dynamic.yml` on the host.
-   - In `traefik/traefik.yml`, set file provider to a single file, e.g. `providers.file.filename: /etc/traefik/dynamic/dynamic.yml` (remove `directory` + `watch` on the folder).
-   - In compose, mount **one file** instead of the directory, e.g. `./traefik/dynamic/dynamic.yml:/etc/traefik/dynamic/dynamic.yml:ro` (drop `maintenance-overlay.yml` and the directory bind).
-   - Remove `era-maintenance` service and orchestrator maintenance volume mounts if no longer used.
-   - `docker compose … up -d --force-recreate traefik orchestrator` and smoke all public hosts.
+   1. On the droplet repo, **revert the merge commit** that landed edge maintenance (`git revert -m 1 <merge-sha>`), **or** restore these paths from the parent of that merge (same as pre-PR `master`):
+      - `traefik/traefik.yml` — file provider `filename: /etc/traefik/dynamic.yml`, `watch: true` (not `directory: /etc/traefik/dynamic`)
+      - `traefik/dynamic.yml` — single routing file on the host (not `traefik/dynamic/`)
+      - `docker-compose.yml` — Traefik volumes:
+        - `./traefik/traefik.yml:/etc/traefik/traefik.yml:ro`
+        - `./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro`
+        (drop `./traefik/dynamic:/etc/traefik/dynamic`, `era-maintenance`, orchestrator `data/maintenance` / `traefik/dynamic` binds if the revert does not already remove them)
+   2. Recreate Traefik so static config and mounts apply:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env \
+  up -d --force-recreate traefik
+```
+
+   3. Confirm routing: clinic, platform, marketing/www hosts return **200** (not 503/404). If maintenance was on, run step 1–2 of this rollback first or ensure overlay files are gone.
 
 ## Deploy hook
 
