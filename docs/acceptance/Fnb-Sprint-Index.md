@@ -51,7 +51,7 @@ Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-20 (staff access cards closeout):** checklist 1–6 — COVERAGE FNB-CARD-01 API/SCREEN (OpsUI `/pin` + switch, SatAdmin `/admin/roster`, desktop till); IM AC-FNB-CARD 🟡 out of BE rollup (no PRD AC); PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-CARD [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 
-**2026-12-29 (PR #250 SHARED tenant hotfix closeout):** checklist 1–6 — COVERAGE `UNIFIED-AUTH-01` + FNB-CARD-01 API/actors; Industry IM AC-FNB-AUTH-UNIFIED 🟡 (negatives only, no Scaffold ✅); PRM/Sell/`fnb.yaml` untouched (rollup **🟡**); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+**2026-12-29 (PR #250 `943d1b027` closeout):** checklist 1–6 — COVERAGE `UNIFIED-AUTH-01`, FNB-CARD-01, FNB-AUD-01; IM/PRM AC-FNB 🟡 (reference tenant + jest negatives; no Scaffold ✅); Gate/Sell/`fnb.yaml` unchanged (rollup **🟡**); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-29 (desktop 0.1.5 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 + UNIFIED-AUTH-01 desktop actor; IM/PRM 🟡 out of BE rollup; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `check:acceptance` + `:strict` PASS; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 
