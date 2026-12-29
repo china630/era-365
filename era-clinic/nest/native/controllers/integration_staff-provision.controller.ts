@@ -71,7 +71,6 @@ export class IntegrationStaffProvisionController {
       code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" ? 409 : 400;
     throw new HttpException({ error: message, ...(code ? { code } : {}) }, status);
   }
-
-        });
+    });
   }
 }
