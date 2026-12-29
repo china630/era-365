@@ -10,7 +10,9 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-29 table autonumber / bulk / TABLE_DUPLICATE):** Prod bugfix on `POST /api/tables`, `POST /api/tables/bulk`, Elektra **+ New table**, `/floor/hall`, `/admin/tables` — autonumber, localized duplicate, numeric-equivalent skip, `PosTable`-scoped P2002. COVERAGE FNB-03 + FNB-HALL-01 notes; IM negative-path index; UAT-SMOKE §7. **No Scaffold ✅** (no PRD AC). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-29 table create re-review `43a0e8c60`):** NO-GO fixes: no global P2002; `TABLE_DUPLICATE` on table routes only; typed code exact match; az **Masa**; admin save `busy`; owner-kept single-create grid auto-place (module map + coverage). COVERAGE actors FNB-03/FNB-HALL-01; IM/ Sprint/UI board synced. **No Scaffold ✅** (no PRD AC). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 table autonumber / bulk / TABLE_DUPLICATE):** Prod bugfix on `POST /api/tables`, `POST /api/tables/bulk`, Elektra **+ New table**, `/floor/hall`, `/admin/tables` — autonumber, localized duplicate, numeric-equivalent skip (bulk). Superseded for P2002 scope by re-review row above. UAT-SMOKE §7.
 
 **Closeout (2026-12-29 desktop 0.1.5 auth + release build):** Desktop standalone login aligned with unified auth + SHARED `orgNo`; release pipeline generates Wails bindings before Vite. UI class stays SCREEN, not SHOW (UAT unsigned; exe artifact = `fnb-desktop-release` only). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 

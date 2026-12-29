@@ -41,11 +41,13 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-AUD | Mutation audit Layer A belt (ecosystem standard) | [~] | FNB-AUD-01 / AC-FNB-AUD 🟡; Wave B PAY/DISCOUNT/ROOM_CHARGE/DEFER_HUB + PosShift; Wave E compound `(organizationId, createdAt)` 2026-10-29; hash-chain deferred; UAT open — not SHIPPED; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | [~] | FNB-CEDVEL-01 / AC-FNB-CEDVEL 🟡; `/admin/cedvel` last before Settings; PIN StaffRoster separate; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-CARD | Staff access cards (MSR/RFID) + PIN fallback | [~] | FNB-CARD-01 / AC-FNB-CARD 🟡; `/pin` + `/admin/roster` + desktop; HMAC + last4; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
-| S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; **2026-12-29** table create autonumber/bulk API tests; UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
+| S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; **2026-12-29** table re-review `43a0e8c60` (exact codes, route P2002, grid auto-place, saving busy); UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-DESKTOP | Windows desktop 0.1.5 (device, hall, payments/fiscal, kitchen print, shift/X/Z; auth + release CI) | [~] | FNB-DESKTOP-01 API/SCREEN; standalone login + `wails3 generate bindings` in release; no PRD AC — no Scaffold ✅; UAT unsigned; exe via `fnb-desktop-release`; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-29 (table create re-review closeout):** checklist 1–6 — COVERAGE FNB-03 actors + FNB-HALL-01 notes; IM/PRM negative-path index; Sprint S-HALL; UI board deepen; no Scaffold ✅ / Gate/Pilot/Sell / `fnb.yaml` unchanged; `check:acceptance:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-28 (PR1 CP→F&B outlet sync closeout):** checklist 1–6 — COVERAGE FNB-09 + orch CP-STRUCTURE/CP-OUTLET; IM/PRM/UI board/Sprint aligned; no Scaffold ✅ / not SHOW / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
