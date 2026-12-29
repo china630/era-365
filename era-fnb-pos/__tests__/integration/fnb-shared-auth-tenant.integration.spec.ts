@@ -34,7 +34,7 @@ jest.mock("@era/satellite-kit/auth/orchestrator-staff-auth", () => ({
   })),
   orchestratorStaffAuthClientFromEnv: jest.fn(() => ({
     controlPlaneBaseUrl: "http://127.0.0.1:4000",
-    serviceToken: "integration-test-token-16ch",
+    serviceToken: "integration-test-token-16ch", // secrets-scan:allow integration mock S2S token fixture
   })),
 }));
 
