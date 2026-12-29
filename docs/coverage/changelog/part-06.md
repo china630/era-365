@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-29 | Clinic CLI-57: `evaluateCandidateSlot` rejects procedure end after civil `dayClose` or on a later calendar day (fixes 8h+ slots that wrapped past midnight); `placement-scan-parity` expected updated for all `d480_*` scenarios (18 rows: no longer seats at 16:00/16:50 across midnight). AC-CLI-ASSIGN stays 🟡. |
 | 2026-12-29 | Clinic CLI-57: `placedLaterWarnings` (classic + V3; master placement parity `placement-scan-parity`; display-only `outside_hours`; menu-lines; no success-path free-window rewalk). AC-CLI-ASSIGN stays 🟡. Gate/Pilot/edition untouched. |
 | 2026-11-01 | Clinic patient assignment ledger (CLI-64) acceptance closeout: OpsUI Y; SatAdmin/OrgOwner/SuperAdmin —; SCREEN; AC-CLI-ASSIGN-LEDGER 🟡 out of BE rollup; UI SCREEN not SHOW; S-22 [~]; `clinic.yaml` `mvp` / `pilot_ready: false` untouched. ADR clinic-patient-assignment-ledger. |
 | 2026-11-01 | Clinic CLI-64 second-pass closeout: print route RBAC (`/print/patient-assignments` → `screen:reports.procedures`); room filter options stay episode-wide; empty visit lines not treated as inPackage. Status stays SCREEN; AC 🟡; Gate/Demo/Pilot/edition untouched. |

@@ -17,6 +17,7 @@ import {
 } from "@/lib/procedure-slot-scan";
 import * as procedureSlotScan from "@/lib/procedure-slot-scan";
 import type { TenantWorkHours } from "@/domain/settings/scheduling-settings";
+import { buildPlacementParityScenarios } from "./fixtures/placement-parity-scenarios";
 
 const hours: TenantWorkHours = {
   dayStartHour: 8,
@@ -255,6 +256,13 @@ describe("scanProcedureSlots", () => {
     attachSpy.mockRestore();
     expect(result.planned).toHaveLength(1);
     expect(attachSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not place an 8-hour procedure that would end after civil close (midnight wrap)", () => {
+    const scenario = buildPlacementParityScenarios().find((s) => s.id === "d480_t1600_pinnone_stall");
+    expect(scenario).toBeDefined();
+    const result = scanProcedureSlots(scenario!.input);
+    expect(result.planned).toEqual([]);
   });
 
   it("reports no open day when the stay has already ended", () => {
@@ -933,6 +941,34 @@ describe("evaluateCandidateSlot", () => {
     });
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) expect(verdict.reason).toBe("no_staff");
+  });
+
+  it("refuses a long procedure that would end after midnight even though clock hour wraps", () => {
+    const long = { ...order(), durationMin: 480 };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: long,
+      slotStart: parseBakuDateTime("2026-10-16", "16:00"),
+      slotEnd: parseBakuDateTime("2026-10-17", "00:00"),
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("no_slot");
+  });
+
+  it("allows a procedure ending exactly at civil day close", () => {
+    const twoHours = { ...order(), durationMin: 120 };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: twoHours,
+      slotStart: parseBakuDateTime("2026-10-16", "15:00"),
+      slotEnd: parseBakuDateTime("2026-10-16", "17:00"),
+    });
+    expect(verdict.ok).toBe(true);
+  });
+
+  it("still accepts a normal same-day slot unchanged", () => {
+    const verdict = evaluateCandidateSlot(slot);
+    expect(verdict.ok).toBe(true);
   });
 });
 
