@@ -47,6 +47,9 @@ run_in_orchestrator() {
   fi
   if command -v docker >/dev/null 2>&1 && [ -f "$ROOT/docker-compose.yml" ]; then
     COMPOSE=(docker compose -f "$ROOT/docker-compose.yml")
+    if [ -f "$ROOT/docker-compose.prod.yml" ]; then
+      COMPOSE+=(-f "$ROOT/docker-compose.prod.yml")
+    fi
     if [ -f "$ROOT/.env" ]; then
       COMPOSE+=(--env-file "$ROOT/.env")
     fi

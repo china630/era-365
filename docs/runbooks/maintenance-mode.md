@@ -31,7 +31,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env 
   up -d --force-recreate traefik
 ```
 
-Use `providers.file.directory: /etc/traefik/dynamic` and mount `./traefik/dynamic`. Ship `maintenance-overlay.yml` with idle content `http: {}` (maintenance off).
+Use `providers.file.directory: /etc/traefik/dynamic` and mount `./traefik/dynamic`. Ship `maintenance-overlay.yml` **comment-only** when maintenance is off (no `http:` key — Traefik 2.10.7 rejects `http: {}`).
 5. **Create dirs + chown** (see above).
 6. Set `MAINTENANCE_BYPASS_SECRET` in env / managed secrets; set `MAINTENANCE_BYPASS_COOKIE_DOMAIN=.era-365.online`.
 7. `docker compose … up -d era-maintenance` then **recreate orchestrator** (mounts + env).
@@ -82,7 +82,7 @@ With **global** on (except platform console):
 
 ## Rollback
 
-1. Turn maintenance **off** (writes idle overlay `http: {}` — Traefik must not see an invalid empty router map):
+1. Turn maintenance **off** (renderer writes **comment-only** `maintenance-overlay.yml`):
 
 ```bash
 ./docker/scripts/maintenance.sh off global clinic hotel fnb finance crm hr warehouse procurement
@@ -90,22 +90,30 @@ With **global** on (except platform console):
 
 Or set all scopes `false` in platform UI and **Save**.
 
-2. Confirm `traefik/dynamic/maintenance-overlay.yml` contains only `http: {}` and hosts route normally (watch reload; no Traefik restart).
+2. Confirm `traefik/dynamic/maintenance-overlay.yml` has only generator comments (no `http:` key). Check clinic/platform/www return **200** (watch reload; no Traefik restart).
 
-3. If Traefik still serves stale 503 or 404 on all hosts after fixing the overlay, **recreate** (not restart):
+3. If hosts stay **503** or **404**, **recreate** Traefik (not `docker restart`):
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env \
   up -d --force-recreate traefik
 ```
 
-4. Restore from backup only if `traefik/dynamic/` or static `traefik/traefik.yml` was edited by hand:
+4. Restore `traefik/dynamic/` from backup if files were corrupted:
 
 ```bash
-# example — adjust backup path and timestamp
 cp -a /opt/backups/traefik-YYYYMMDD/dynamic/* traefik/dynamic/
-docker compose … up -d --force-recreate traefik
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env \
+  up -d --force-recreate traefik
 ```
+
+5. **Full revert to pre-maintenance (single dynamic file)** — only if abandoning the directory overlay layout:
+
+   - Merge maintenance routes out of the live config; keep one file `traefik/dynamic/dynamic.yml` on the host.
+   - In `traefik/traefik.yml`, set file provider to a single file, e.g. `providers.file.filename: /etc/traefik/dynamic/dynamic.yml` (remove `directory` + `watch` on the folder).
+   - In compose, mount **one file** instead of the directory, e.g. `./traefik/dynamic/dynamic.yml:/etc/traefik/dynamic/dynamic.yml:ro` (drop `maintenance-overlay.yml` and the directory bind).
+   - Remove `era-maintenance` service and orchestrator maintenance volume mounts if no longer used.
+   - `docker compose … up -d --force-recreate traefik orchestrator` and smoke all public hosts.
 
 ## Deploy hook
 

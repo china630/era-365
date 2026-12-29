@@ -6,7 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-29: edge maintenance — PR #244 HEAD `641cedf2b` (idle `http: {}`, Traefik CI, maintenance.sh in-container, optional bypass secret, www bypass). AC 🟡; `check:acceptance` + `:strict` PASS. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
+2026-12-29: edge maintenance — PR #244 (idle comment-only overlay for Traefik 2.10.7, host-routing CI, maintenance.sh compose+prod fallback, runbook revert). AC 🟡; `check:acceptance` + `:strict` PASS. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-28: desktop root rem scale (CP-UI-SHELL-02) on `master` merge — `html` **12.8px** + rem + `lint:no-text-px`; shell-parity `support` slot kept. Not Scaffold ✅; gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.
 2026-12-27: PR #233 — orchestrator staff migrate production bundle + `migrate-all` cutover hook; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`.

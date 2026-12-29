@@ -19,12 +19,13 @@ describe("maintenance overlay (contracts)", () => {
     "orchestrator-app": { rule: "Host(`app.era-365.online`)", service: "orchestrator-web" },
   };
 
-  it("emits Traefik 2.10 idle overlay when all scopes are off", () => {
+  it("emits comment-only idle overlay when all scopes are off (Traefik 2.10.7)", () => {
     const state = createDefaultMaintenanceState();
     const yaml = emitTraefikMaintenanceYaml(
       buildMaintenanceOverlay(state, baseRouters),
     );
     expect(yaml).toBe(TRAEFIK_IDLE_MAINTENANCE_OVERLAY_YAML);
+    expect(yaml).not.toMatch(/^http:/m);
   });
 
   it("parentheses bypass rule so || host rules do not leak to apex hosts", () => {
