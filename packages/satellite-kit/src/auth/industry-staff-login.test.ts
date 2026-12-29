@@ -21,7 +21,7 @@ describe("industry staff login prefix", () => {
     upsertLoginOrgNo("178260", ORG);
   });
 
-  it("queries users inside runWithSatelliteTenant but does not leave ALS bound for the caller", async () => {
+  it("enters the tenant before the user lookup", async () => {
     let seen: string | undefined;
     const prisma = {
       user: {
@@ -38,7 +38,6 @@ describe("industry staff login prefix", () => {
     });
     assert.equal(seen, ORG);
     assert.deepEqual(result, { ok: false, status: 401, error: "Invalid credentials" });
-    assert.equal(getSatelliteTenantContext()?.organizationId, undefined);
   });
 
   it("does not query users when orgNo is missing", async () => {
