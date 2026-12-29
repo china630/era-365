@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-29 PR #243 r4):** COVERAGE actor/API notes — Prisma-accurate industry migrate SQL + CI Postgres apply tests; finance prod PK dated in README; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). Field prod SQL + dry-run still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 PR #243 review):** COVERAGE/API honesty: create PK = orch UUID; **transition** session OR-match until prod SQL per satellite; legacy reprovision not locked out. IM AC-* **🟡** — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #243 r3):** Finance PK SQL removed from PR (audit HMAC chain); README industry-only playbook + finance separate procedure; COVERAGE finance/orch/shared; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.

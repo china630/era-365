@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-29: PR #243 r4 — `migrate-sql-lib.mjs` industry PK SQL regen; CI `unified-auth-migrate-sql.spec.mjs`; README finance prod **2026-12-29**; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-29: PR #243 review r2 — runnable prod PK SQL industry DBs; README order CRM→retail→hotel→F&B; auth/me+permissions OR; legacy reprovision upsert; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS (41 WARN); no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-29: PR #243 r3 — finance user-id SQL **withdrawn** (audit chain); README finance separate procedure; orch audit-chain doc only; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-29: PR #243 review — create `User.id` = orch UUID; transition session `id OR controlPlaneUserId`; legacy reprovision ACTIVE; login **400** `STAFF_LOGIN_INVALID_BODY`; migration checklist `scripts/unified-auth/README.md`; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.

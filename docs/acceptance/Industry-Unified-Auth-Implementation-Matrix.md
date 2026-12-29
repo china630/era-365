@@ -3,7 +3,9 @@
 **Canon:** [ERA-Acceptance-Standard](../products/ERA-Acceptance-Standard.md) · [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md)  
 **Coverage:** `UNIFIED-AUTH-01` per satellite (`docs/coverage/<satellite>.md`) · cross-cutting [PLATFORM-AUTH-UNIFIED](../coverage/shared.md#unified-staff-auth-cross-cutting)  
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
-**Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
+**Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`; **PR #243 r4:** `scripts/__tests__/unified-auth-migrate-sql.spec.mjs` (Postgres apply per industry DB).
+
+**Closeout (2026-12-29 PR #243 r4 — SQL generator + CI):** Rewrote industry PK scripts via `migrate-sql-lib.mjs` (Prisma `"User"`/`@map`, TEMP `_auth_user_id_map`, CASCADE FK order, jsonb user-id keys, exclude token hashes, collision guard). CI packages job: `unified-auth-migrate-sql.spec.mjs` (**21/21** locally). README: **erafinance** PK prod **2026-12-29** (separate HMAC reseal); satellite audit no reseal. Negatives: spec applies each `migrate-industry_*.sql` on Prisma DDL + seeded mismatch row. **Prod industry dry-run on restored copies not re-run here** → **each AC-*-AUTH-UNIFIED stays 🟡**. Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-28 PR #233 merge `master`):** Doc SSOT merge only — combined #231 + #233 ORCH-AUTH / hotel·fnb UNIFIED-AUTH rows + Platform-Sprint (#234–#236 + #233). **No** new negatives / AC promotion. AC-* **🟡**; gate/sell/`*.yaml` unchanged.
 
