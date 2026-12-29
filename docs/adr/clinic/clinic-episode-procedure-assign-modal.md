@@ -472,6 +472,14 @@ Unified PackageAssign card:
 3. **Server:** package Saxla, paid extras prescribe, and replace use `remainingUnifiedStayQty` — **OPEN and FIXED alike** = free day-buckets in the tail for that code. Only day-pinned statuses occupy a bucket (`SCHEDULED` / `CHECKED_IN` / `COMPLETED` / `NO_SHOW` / `PENDING_PAY`); **PROPOSED** does not (matches stay-plan marks). Saxla/replace/extras preflight may pass `includeCheckoutMorning: true` so leftovers can hold for the checkout-morning ask; the default board horizon still excludes the checkout civil day until the guest agrees. Multi-line extras accumulate against that remaining (same as package Saxla `usedInRequest`).
 4. Units: `stay-seat-usage`, `stay-seat-cap-and-paid-extras` FIXED remaining case, `extras-assign-quota` multi-line STAY_QTY.
 
+## Amendment 2026-12-29 — checkout civil day slot capacity (not one seat)
+
+1. **Bug:** On the checkout civil day `staySeatMax` is 0 (tail ended yesterday). `remainingStayAdds` only granted a soft +1 when `stayWorkingDays > 0`, so paid «+» refused with «Свободных дней в хвосте: 0» while the server extras path with `includeCheckoutMorning: true` still allowed at most **one** day-bucket per code. Guests departing 12:00 needed multiple paid procedures that fit the morning window (rooms 303/503 class).
+2. **Rule:** On the **checkout civil day only**, stay-add capacity = how many procedures of that code still fit **before departure** (default finish-by **12:00** Baku; earlier when `endsOn` stores a real clock on that day). Working day / Sunday / clinic-closed gates stay on `isCheckoutMorningSoftEligible`. After the cutoff, capacity is 0. Non-checkout days keep tail day-buckets + soft +1 unchanged.
+3. **Single source:** `checkout-morning-stay-cap.pure` (`maxCheckoutMorningProcedureAdds`, `checkoutMorningGrossSlotMax`, `resolveCheckoutMorningDurationMin` fallback 30) + server `remainingCheckoutMorningSlotQty` + `stay-seat-usage` (`checkoutMorningSlotMax` / `checkoutDayOccupied`). UI reads `checkoutMorningStayCap` (`dayStartHour` / `slotMinutes` from tenant scheduling — not a client constant) and `procedureDurationMinByCode` from package-assign snapshot (refreshed from `GET /api/procedure-types` `durationMin`).
+4. **Not limited to one mark per code** on checkout morning: existing checkout-day marks reduce slot budget only by count, not by blocking eligibility.
+5. Units: `checkout-morning-stay-cap.spec.ts`, `stay-seat-cap-checkout-day.spec.ts`, `stay-seat-usage` checkout civil day case.
+
 ## Amendment 2026-12-04 — card + soft-aligned (no extra checkout hard day)
 
 1. **Bug:** `bumpLanePlus` gated package goal with hard-only `maxStayGoalQty`. When every mark sat in the tail (`seatsInHorizon == staySeatMax`), soft morning could not raise goal (bath/paraffin stuck at 3) while SKUs with past-outside seats still reached 4 via `outside + tail` headroom — an outside lottery, not a physio privilege.

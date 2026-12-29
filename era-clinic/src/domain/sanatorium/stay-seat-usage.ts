@@ -87,8 +87,15 @@ export function maxEditableStayGoalQty(opts: {
   seatsInHorizon: number;
   stayWorkingDays: number;
   checkoutMorningFree?: boolean;
+  checkoutMorningSlotMax?: number;
+  checkoutDayOccupied?: number;
 }): number {
   const hard = maxStayGoalQty(opts);
+  const slotMax = nonNegInt(opts.checkoutMorningSlotMax);
+  if (opts.checkoutMorningFree && slotMax > 0) {
+    const occupied = nonNegInt(opts.checkoutDayOccupied);
+    return hard + Math.max(0, slotMax - occupied);
+  }
   const stay = nonNegInt(opts.stayWorkingDays);
   const seats = nonNegInt(opts.seatsInHorizon);
   const soft =
@@ -106,13 +113,24 @@ export function remainingStayAdds(opts: {
   seatsInHorizon: number;
   stayWorkingDays: number;
   checkoutMorningFree?: boolean;
+  /**
+   * On checkout civil day: procedures that still fit before departure (not one seat).
+   * When set and checkout morning is free, replaces the legacy soft +1 tail bucket.
+   */
+  checkoutMorningSlotMax?: number;
+  checkoutDayOccupied?: number;
 }): number {
+  const slotMax = nonNegInt(opts.checkoutMorningSlotMax);
+  if (opts.checkoutMorningFree && slotMax > 0) {
+    const occupied = nonNegInt(opts.checkoutDayOccupied);
+    return Math.max(0, slotMax - occupied);
+  }
   const seats = nonNegInt(opts.seatsInHorizon);
   const stay = nonNegInt(opts.stayWorkingDays);
   const freeTail = Math.max(0, stay - seats);
   const over = Math.max(0, seats - stay);
   // Soft checkout only after a real tail. stay=0 (pre-load / unknown) must not
-  // unlock a fake “ən çox 1” morning slot.
+  // unlock a fake “ən çox 1” morning slot — unless checkoutMorningSlotMax handles checkout day.
   const checkout = opts.checkoutMorningFree && stay > 0 && over < 1 ? 1 : 0;
   return freeTail + checkout;
 }
@@ -127,11 +145,21 @@ export function remainingStayAddsWithDraft(opts: {
   unsavedAdds: number;
   stayWorkingDays: number;
   checkoutMorningFree?: boolean;
+  checkoutMorningSlotMax?: number;
+  checkoutDayOccupied?: number;
 }): number {
+  const slotMax = nonNegInt(opts.checkoutMorningSlotMax);
+  if (opts.checkoutMorningFree && slotMax > 0) {
+    const occupied =
+      nonNegInt(opts.checkoutDayOccupied) + nonNegInt(opts.unsavedAdds);
+    return Math.max(0, slotMax - occupied);
+  }
   return remainingStayAdds({
     seatsInHorizon: nonNegInt(opts.seatsInHorizon) + nonNegInt(opts.unsavedAdds),
     stayWorkingDays: opts.stayWorkingDays,
     checkoutMorningFree: opts.checkoutMorningFree,
+    checkoutMorningSlotMax: opts.checkoutMorningSlotMax,
+    checkoutDayOccupied: opts.checkoutDayOccupied,
   });
 }
 
@@ -141,6 +169,8 @@ export function canAddOneStaySeat(opts: {
   unsavedAdds: number;
   stayWorkingDays: number;
   checkoutMorningFree?: boolean;
+  checkoutMorningSlotMax?: number;
+  checkoutDayOccupied?: number;
 }): boolean {
   return remainingStayAddsWithDraft(opts) >= 1;
 }
