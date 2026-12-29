@@ -17,20 +17,11 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { SuperAdminGuard } from "../common/guards/super-admin.guard";
 import type { EraJwtPayload } from "../auth/jwt-payload.type";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
-import {
-  MAINTENANCE_SCOPE_IDS,
-  maintenanceStateSchema,
-} from "@era/contracts/maintenance";
+import { maintenanceStateSchema } from "@era/contracts/maintenance";
 import { MaintenanceService } from "./maintenance.service";
 
 const patchSchema = z.object({
-  scopes: z
-    .object(
-      Object.fromEntries(
-        MAINTENANCE_SCOPE_IDS.map((id) => [id, z.boolean().optional()]),
-      ),
-    )
-    .partial(),
+  scopes: maintenanceStateSchema.shape.scopes.partial(),
   message: maintenanceStateSchema.shape.message,
   estimatedEndAt: maintenanceStateSchema.shape.estimatedEndAt,
 });

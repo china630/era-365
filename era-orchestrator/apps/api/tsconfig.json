@@ -38,6 +38,9 @@
       ],
       "@era/satellite-kit/secrets": [
         "../../../packages/satellite-kit/dist/secrets/index"
+      ],
+      "@era/contracts/maintenance": [
+        "../../../packages/era-contracts/dist/maintenance/index"
       ]
     }
   },
