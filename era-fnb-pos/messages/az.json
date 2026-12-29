@@ -78,6 +78,9 @@
     "add": "Əlavə et",
     "tablesUnavailable": "Masalar əlçatan deyil",
     "managerOnly": "Masanı yalnız menecer əlavə edir",
+    "adding": "Əlavə olunur…",
+    "createFailed": "Masa əlavə olunmadı",
+    "tableDuplicate": "Stol {code} bu zalda artıq var",
     "loading": "Yüklənir…",
     "unavailable": "Bu sessiya üçün əlçatan deyil",
     "closedSales": "Bağlanmış satış",
@@ -561,7 +564,13 @@
       "empty": "Masa yoxdur — əlavə edin və ya seed işlədin.",
       "statusFree": "BOŞ",
       "statusOccupied": "DOLU",
-      "occupiedDelete": "Açıq çeki olan masanı silmək olmaz. Əvvəl çeki bağlayın."
+      "occupiedDelete": "Açıq çeki olan masanı silmək olmaz. Əvvəl çeki bağlayın.",
+      "tableDuplicate": "Stol {code} bu zalda artıq var",
+      "bulkAdd": "Kütləvi masa əlavə et",
+      "bulkCount": "Say",
+      "bulkStart": "Başlanğıc nömrəsi",
+      "bulkHint": "Mövcud kodlar keçilir; yeni masalar şəbəkədə yerləşdirilir (6 sütun, 120 px).",
+      "bulkDone": "Yaradıldı: {created}, keçildi: {skipped}"
     },
     "dailyMenu": {
       "title": "Günün menyusu paneli",

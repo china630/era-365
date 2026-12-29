@@ -14,6 +14,7 @@ import {
 import { FnbSoldOutError } from "@/lib/fnb-sold-out";
 import { FnbWaiterNoPayError } from "@/lib/fnb-roles";
 import { ShiftRequiredError, ShiftStaleError } from "@/lib/open-shift";
+import { isPosTableOutletCodeConflict, TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
 export function jsonOk<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
 }
@@ -76,6 +77,18 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   }
   if (err instanceof ShiftRequiredError || err instanceof ShiftStaleError) {
     return { status: 409, body: { error: err.message, code: err.code } };
+  }
+  if (isPosTableOutletCodeConflict(err)) {
+    return {
+      status: 409,
+      body: { error: "Table code already exists in this outlet", code: TABLE_DUPLICATE_CODE },
+    };
+  }
+  if (err instanceof Error) {
+    const appCode = (err as Error & { code?: unknown }).code;
+    if (appCode === TABLE_DUPLICATE_CODE) {
+      return { status: 409, body: { error: err.message, code: TABLE_DUPLICATE_CODE } };
+    }
   }
   if (err instanceof Error && err.name === "FiscalError") {
     return { status: 400, body: { error: err.message } };

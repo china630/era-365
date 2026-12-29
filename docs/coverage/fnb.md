@@ -8,7 +8,7 @@ Update **this** file when a fnb capability changes. Index: [`docs/COVERAGE_MATRI
 |----|------------|-------|--------|---------|
 | FNB-01 | CARD pay + shift | Y `/orders` | SHIPPED | — |
 | FNB-02 | Real KKM NBC | mock | STUB | external. **2026-12-22** tickets store additive `fiscalMetadata`; refund/void pass stored ids + lines. **2026-12-23** Prisma `FiscalSaleQueue` + background drain + completion on `Ticket`; org fiscal policy via Sync. Live Omnitech stays VENDOR until field cert. Status stays STUB |
-| FNB-03 | Admin modal CRUD (menu categories/items, tables) | Y `/admin/menu`, `/admin/tables` | SHIPPED | — |
+| FNB-03 | Admin modal CRUD (menu categories/items, tables) | Y `/admin/menu`, `/admin/tables` | SHIPPED | **2026-12-29** bulk table add (`POST /api/tables/bulk`), autonumber single create, `TABLE_DUPLICATE` 409; `/floor/hall` refresh + in-flight disable |
 | FNB-04 | Menu price history | Y `/admin/menu` history modal | SHIPPED | — |
 | FNB-05 | Standalone sale/shift → Finance GL | Y pay + Z-close events | SHIPPED | LOCAL_CASHIER only; hotel paths via NA |
 | FNB-06 | Recipe SKU + Finance deep-link | Y menu admin | SHIPPED | BOM SoT Finance |

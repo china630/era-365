@@ -70,6 +70,9 @@
     "add": "Add",
     "tablesUnavailable": "Tables are not available",
     "managerOnly": "Only a manager can add a table",
+    "adding": "Adding…",
+    "createFailed": "Could not add table",
+    "tableDuplicate": "Table {code} already exists in this hall",
     "loading": "Loading…",
     "unavailable": "Not available for this session",
     "closedSales": "Closed sales",
@@ -553,7 +556,13 @@
       "empty": "No tables — add one or run seed.",
       "statusFree": "FREE",
       "statusOccupied": "OCCUPIED",
-      "occupiedDelete": "Close the open check before deleting this table."
+      "occupiedDelete": "Close the open check before deleting this table.",
+      "tableDuplicate": "Table {code} already exists in this hall",
+      "bulkAdd": "Bulk add tables",
+      "bulkCount": "Count",
+      "bulkStart": "Start number",
+      "bulkHint": "Existing codes are skipped; new tables are laid out on a grid (6 per row, 120 px).",
+      "bulkDone": "Created: {created}, skipped: {skipped}"
     },
     "dailyMenu": {
       "title": "Daily menu board",

@@ -162,6 +162,7 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/shifts/open` | SHIFTS_OPEN | zod body | unknown | `shifts_open.ts` |
 | GET | `api/tables` | TABLES_MANAGE | zod body | unknown | `tables.ts` |
 | POST | `api/tables` | TABLES_MANAGE | zod body | unknown | `tables.ts` |
+| POST | `api/tables/bulk` | TABLES_MANAGE | zod body | unknown | `tables_bulk.ts` |
 | PATCH | `api/tables/:id` | TABLES_MANAGE | zod body | unknown | `tables__id.ts` |
 | DELETE | `api/tables/:id` | TABLES_MANAGE | zod body | unknown | `tables__id.ts` |
 | GET | `api/tickets` | TICKETS_OPEN | zod body | unknown | `tickets.ts` |

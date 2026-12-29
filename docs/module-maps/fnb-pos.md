@@ -5,7 +5,7 @@
 | Route | API | Role |
 |-------|-----|------|
 | `/floor` | tickets, lines qty, pay, void, tables, outlets, sold-out | Cashier till with two switchable modes. Default **Elektra**: full-screen hall chessboard, then a 3-column order screen (categories, dish photos, check). **Classic** keeps the previous 3-column single page (tables, menu, check). Mode is stored per device in `localStorage` (`era.fnb.pos.uiMode`). On shelled pages the toggle is in the left header slot; Elektra hall and order keep it in their own header. |
-| `/floor/hall` | `GET /api/tables`, `POST /api/tables` | Hall grid for `hallMode` outlets. Occupied cell: check, waiter, covers, total, Baku time. New table is `api:tables.manage` |
+| `/floor/hall` | `GET /api/tables`, `POST /api/tables` | Hall grid for `hallMode` outlets. Occupied cell: check, waiter, covers, total, Baku time. New table is `api:tables.manage`; empty name/code → server next free outlet code; duplicate → `409 TABLE_DUPLICATE` (localized); list refresh after create. |
 | `/reports/x` | `GET /api/reports/x`, `GET /api/reports/handover` | X report (open till line, hideable blocks) plus room handover and one cash act per outlet |
 | `/reports/journal` | `GET /api/reports/journal` | Manager day journal. White till, yellow room, purple limit. `screen:sales` |
 | `/admin/limits` | `GET/POST /api/admin/limit-holders`, `POST …/settle` | Debt ceiling per person. Ceiling returns only after settle |
@@ -41,7 +41,7 @@ Org bind: runtime-config `onSharedOrgSnapshot` → `FnbOrgProfile` + kafe outlet
 | `/admin/roster` | `GET /api/labor/roster`, `POST/DELETE /api/labor/roster/:id/access-card` | Manager — PIN staff list, bind / rebind / unbind access card (`hasAccessCard`, `accessCardLast4`). Live HID capture. ADR [fnb-staff-access-card](../adr/fnb-staff-access-card.md) |
 | `/admin/cedvel` | `GET/POST /api/admin/cedvel/week` (+ copyPreviousWeek), `…/personnel`, `…/binding` | Manager — WEEK_PERSON staff cədvəl. Click cell → shift; settings collapsed. Workforce picker. PIN `StaffRoster` stays; cards bind on `/admin/roster`. ADR [hotel-department-duty-schedules](../adr/hotel-department-duty-schedules.md). UAT open — not SHIPPED |
 | `/admin/import` | `/api/import`, `/api/import/[entity]` | Manager — shell item **Cutover import**. EN `#30`/`#31`: category `Revenue Code` (41xx); dish `Finance SKU` + `Recipe SKU` (BOM SoT Finance). Order: product-groups → product-cards → fnb-transactions |
-| `/admin/tables` | `/api/halls`, `/api/halls/[id]`, `/api/tables`, `/api/tables/[id]` | Manager — halls on the left, tables of the selected hall on the right. `hallId` null is the main hall. |
+| `/admin/tables` | `/api/halls`, `/api/halls/[id]`, `/api/tables`, `/api/tables/bulk`, `/api/tables/[id]` | Manager — halls on the left, tables of the selected hall on the right. `hallId` null is the main hall. Bulk add: count + start number (default next free), skips existing outlet codes, grid `pos_x`/`pos_y` (6×120 px). |
 | `/admin/daily-menu` | `/api/admin/daily-menu` | Manager |
 | `/admin/buffet` | Plans APIs below | Planlar — module `fnb_buffet_planner`; spawn week + kind filter; covers rollup; composition modals |
 | `/admin/buffet/templates` | `…/templates` (+ `[id]`, `slots`, `spawn`, `capture-from-plan`) | Şablonlar — `kind` GUEST\|STAFF; list + composition ModalShell; 21-slot seed |
