@@ -1,7 +1,10 @@
+import { randomBytes } from "crypto";
 import {
   rosterPinSessionPrincipal,
   verifyRosterPinWithOrchestrator,
 } from "../../packages/satellite-kit/dist/auth/roster-orchestrator-staff-link.js";
+
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock(
   "../../packages/satellite-kit/dist/auth/orchestrator-staff-auth.js",
@@ -34,14 +37,14 @@ describe("fnb roster PIN orchestrator verify", () => {
         login: "alim-2005",
         controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
       },
-      pin: "123456",
+      pin: TEST_STAFF_PIN,
     });
     expect(ok).toBe(true);
     expect(verifyStaffCredentialsWithOrchestrator).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({
         identifier: "alim-2005",
-        password: "123456",
+        password: TEST_STAFF_PIN,
       }),
     );
     expect(verifyStaffCredentialsWithOrchestrator.mock.calls[0]?.[1]?.identifier).not.toBe(
@@ -49,7 +52,7 @@ describe("fnb roster PIN orchestrator verify", () => {
     );
   });
 
-  it("session principal uses linked login and orchestrator sub", () => {
+  it("session principal uses roster id as sub and linked login", () => {
     const principal = rosterPinSessionPrincipal({
       rosterStaffId: "roster-1",
       rosterStaffCode: "C37116E6",
@@ -60,7 +63,7 @@ describe("fnb roster PIN orchestrator verify", () => {
       },
     });
     expect(principal).toEqual({
-      sessionSub: "00000000-0000-4000-8000-000000000099",
+      sessionSub: "roster-1",
       sessionLogin: "alim-2005",
     });
   });

@@ -24,7 +24,10 @@ import {
   recordSatelliteAudit,
   type SatelliteAuditWriter,
 } from "../audit/satellite-audit";
-import { peekSatelliteRequestOrganizationId } from "../tenancy/satellite-tenant-context";
+import {
+  peekSatelliteRequestOrganizationId,
+  runWithSatelliteTenant,
+} from "../tenancy/satellite-tenant-context";
 
 export type SatelliteMutationAuditRow = Parameters<SatelliteAuditWriter>[0] & {
   organizationId: string;
@@ -135,32 +138,34 @@ export class SatelliteMutationAuditInterceptor implements NestInterceptor {
       : isMutationAuditExemptPath(path, extra);
     if (exempt) return;
     const organizationId = actor.organizationId;
-    await recordSatelliteAudit(
-      async (row) => {
-        await this.write({ ...row, organizationId });
-      },
-      {
-        userId: actor.userId,
-        entityType: HTTP_MUTATION_ENTITY_TYPE,
-        entityId: inferMutationEntityId(path),
-        action: method,
-        ipAddress:
-          header(req, "x-forwarded-for")?.split(",")[0]?.trim() ??
-          header(req, "x-real-ip") ??
-          req.ip ??
-          null,
-        changes: buildHttpMutationChanges({
-          method,
-          path,
-          statusCode: status,
-          actorKind: inferActorKind({
-            pathname: path,
-            userActorHeader: header(req, "x-user-actor"),
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      await recordSatelliteAudit(
+        async (row) => {
+          await this.write({ ...row, organizationId });
+        },
+        {
+          userId: actor.userId,
+          entityType: HTTP_MUTATION_ENTITY_TYPE,
+          entityId: inferMutationEntityId(path),
+          action: method,
+          ipAddress:
+            header(req, "x-forwarded-for")?.split(",")[0]?.trim() ??
+            header(req, "x-real-ip") ??
+            req.ip ??
+            null,
+          changes: buildHttpMutationChanges({
+            method,
+            path,
+            statusCode: status,
+            actorKind: inferActorKind({
+              pathname: path,
+              userActorHeader: header(req, "x-user-actor"),
+            }),
+            correlationId: header(req, "x-request-id") ?? header(req, "x-correlation-id"),
           }),
-          correlationId: header(req, "x-request-id") ?? header(req, "x-correlation-id"),
-        }),
-      },
-    );
+        },
+      );
+    });
   }
 }
 

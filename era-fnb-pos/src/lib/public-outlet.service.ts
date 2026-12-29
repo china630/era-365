@@ -28,8 +28,8 @@ export async function findActiveOutletByPublicSlug(slug: string) {
   if (!publicSlug) return null;
   const organizationIds = await listCronOrganizationIds(fetchFnbPoolOrganizationIds);
   for (const organizationId of organizationIds) {
-    const outlet = await runWithSatelliteTenant({ organizationId }, () =>
-      prisma.outlet.findFirst({ where: { publicSlug, active: true } }),
+    const outlet = await runWithSatelliteTenant({ organizationId }, async () =>
+      await prisma.outlet.findFirst({ where: { publicSlug, active: true } }),
     );
     if (outlet) return outlet;
   }

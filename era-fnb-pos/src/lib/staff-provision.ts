@@ -103,9 +103,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
     const platformUserId = p.platformUserId?.trim();
     let controlPlaneUserId: string | undefined =
       platformUserId ||
-      (resolved.mode === "update"
-        ? resolved.existing?.controlPlaneUserId ?? resolved.existing?.id
-        : undefined);
+      (resolved.mode === "update" ? resolved.existing?.controlPlaneUserId ?? undefined : undefined);
     let sessionVersion: number | undefined;
     const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
       organizationId,

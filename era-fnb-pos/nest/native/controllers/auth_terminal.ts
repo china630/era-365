@@ -44,7 +44,8 @@ export class AuthTerminalController {
     if (!live) return sendJson(httpRes, { bound: false });
     const staff = await runWithSatelliteTenant(
       { organizationId: live.claims.organizationId },
-      () => listTerminalStaffRoster(live.claims.organizationId, live.outlet.id),
+      async () =>
+        await listTerminalStaffRoster(live.claims.organizationId, live.outlet.id),
     );
     return sendJson(httpRes, {
       bound: true,

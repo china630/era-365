@@ -40,10 +40,7 @@ export function rosterPinSessionPrincipal(input: {
   rosterStaffCode: string;
   linkedUser: LinkedStaffUserRow | null;
 }): { sessionSub: string; sessionLogin: string } {
-  const sessionSub =
-    input.linkedUser?.controlPlaneUserId?.trim() ||
-    input.linkedUser?.id ||
-    input.rosterStaffId;
+  const sessionSub = input.rosterStaffId;
   const sessionLogin = input.linkedUser?.login?.trim() || input.rosterStaffCode;
   return { sessionSub, sessionLogin };
 }

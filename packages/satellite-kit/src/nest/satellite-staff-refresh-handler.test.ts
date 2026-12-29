@@ -4,6 +4,8 @@ import {
   signSatelliteRefreshToken,
 } from "../auth/satellite-staff-refresh";
 import { satelliteStaffRefreshCookieName } from "../auth/satellite-staff-cookie-names";
+import { clearProcessOrganizationBind } from "../tenancy/organization-bind-runtime";
+import { resolveSatelliteTenantOrgId } from "../tenancy/satellite-tenant-context";
 import { handleSatelliteStaffRefreshRequest } from "./satellite-staff-refresh-handler";
 
 describe("handleSatelliteStaffRefreshRequest", () => {
@@ -54,5 +56,39 @@ describe("handleSatelliteStaffRefreshRequest", () => {
     });
     assert.equal(result.ok, true);
     assert.ok(cookiesSet.length >= 1);
+  });
+
+  it("runs loadUserForRefresh inside ALS from refresh token org (SHARED, no process bind)", async () => {
+    clearProcessOrganizationBind();
+    const refresh = await signSatelliteRefreshToken({
+      sub: "orch-user-id",
+      organizationId: "org-shared-a",
+      sessionVersion: 1,
+    });
+    const name = satelliteStaffRefreshCookieName(service);
+    let tenantDuringLoad: string | null = null;
+    const result = await handleSatelliteStaffRefreshRequest({
+      service,
+      res: { cookie() {}, clearCookie() {} },
+      req: { headers: { cookie: `${name}=${refresh}` } },
+      loadUserForRefresh: async (_sub, organizationId) => {
+        tenantDuringLoad = resolveSatelliteTenantOrgId();
+        assert.equal(organizationId, "org-shared-a");
+        return {
+          id: "local-cuid",
+          active: true,
+          sessionVersion: 1,
+          sessionPayload: {
+            sub: "orch-user-id",
+            login: "u",
+            role: "ADMIN",
+            fullName: "U",
+            organizationId: "org-shared-a",
+          },
+        };
+      },
+    });
+    assert.equal(result.ok, true);
+    assert.equal(tenantDuringLoad, "org-shared-a");
   });
 });

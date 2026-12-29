@@ -7,7 +7,7 @@ import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { ALL_PERMISSIONS, effectiveRolePermissions } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { prisma } from "@/lib/prisma";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson, sendRouteError } from "../../bridge";
+import { sendJson, sendRouteError } from "../../bridge";
 
 @Controller()
 export class AuthRefreshController {
@@ -18,8 +18,7 @@ export class AuthRefreshController {
     @Res({ passthrough: false }) httpRes: Response,
   ) {
     try {
-      await runWithStaffTenantIfPresent(httpReq, async () => {
-        const out = await handleSatelliteStaffRefreshRequest({
+      const out = await handleSatelliteStaffRefreshRequest({
           req: httpReq,
           res: httpRes,
           service: SAT_STAFF_SERVICE,
@@ -62,13 +61,12 @@ export class AuthRefreshController {
               },
             };
           },
-        });
-        if (!out.ok) {
-          sendJson(httpRes, out.body, out.status);
-          return;
-        }
-        sendJson(httpRes, out.body, 200);
       });
+      if (!out.ok) {
+        sendJson(httpRes, out.body, out.status);
+        return;
+      }
+      sendJson(httpRes, out.body, 200);
     } catch (err) {
       await sendRouteError(httpRes, err);
     }

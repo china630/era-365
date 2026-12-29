@@ -83,9 +83,7 @@ export function runInSatelliteTenant<T>(
       "organizationId is required for runInSatelliteTenant",
     );
   }
-  return Promise.resolve(
-    runWithSatelliteTenant({ organizationId: id }, fn),
-  );
+  return runWithSatelliteTenant({ organizationId: id }, async () => await fn());
 }
 
 /**

@@ -25,7 +25,7 @@ describe("roster-orchestrator-staff-link", () => {
     assert.equal(row?.login, "alim-2005");
   });
 
-  it("session principal prefers controlPlaneUserId and staff login", () => {
+  it("session principal uses roster id as sub and staff login for verify", () => {
     const principal = rosterPinSessionPrincipal({
       rosterStaffId: "roster-1",
       rosterStaffCode: "C37116E6",
@@ -35,7 +35,7 @@ describe("roster-orchestrator-staff-link", () => {
         controlPlaneUserId: "cp-uuid",
       },
     });
-    assert.equal(principal.sessionSub, "cp-uuid");
+    assert.equal(principal.sessionSub, "roster-1");
     assert.equal(principal.sessionLogin, "alim-2005");
   });
 
@@ -70,7 +70,7 @@ describe("roster-orchestrator-staff-link", () => {
       client,
       organizationId: "770e8400-e29b-41d4-a716-446655440002",
       linkedUser: { id: "local-1", login: "alim-2005", controlPlaneUserId: "cp-uuid" },
-      pin: "123456",
+      pin: "482917", // secrets-scan:allow test fixture staff PIN
     });
     assert.equal(ok, true);
     assert.equal(capturedIdentifier, "alim-2005");
@@ -82,7 +82,7 @@ describe("roster-orchestrator-staff-link", () => {
       client: { controlPlaneBaseUrl: "http://x", serviceToken: "t" },
       organizationId: "org-1",
       linkedUser: null,
-      pin: "123456",
+      pin: "482917", // secrets-scan:allow test fixture staff PIN
     });
     assert.equal(ok, false);
   });
