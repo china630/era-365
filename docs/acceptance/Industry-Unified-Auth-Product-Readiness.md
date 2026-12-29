@@ -4,7 +4,9 @@
 
 **Closeout (2026-12-29 PR #243 review):** COVERAGE/API honesty: create PK = orch UUID; **transition** session OR-match until prod SQL per satellite; legacy reprovision not locked out. IM AC-* **🟡** — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-29 PR #243 review round 2):** COVERAGE actor notes for runnable prod PK SQL (all industry DBs + finance) + CRM/auto session/reprovision fixes; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). Prod migration not applied in field. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+**Closeout (2026-12-29 PR #243 r3):** Finance PK SQL removed from PR (audit HMAC chain); README industry-only playbook + finance separate procedure; COVERAGE finance/orch/shared; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 review round 2):** COVERAGE actor notes for industry prod PK SQL + CRM/auto session/reprovision fixes; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). Prod migration not applied in field. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #243 staff PK alignment, superseded on session path by review):** initial closeout noted PK-only session — **not** deploy-safe for unmigrated satellites; corrected in review commit on same PR.
 
