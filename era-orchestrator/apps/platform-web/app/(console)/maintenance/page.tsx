@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CARD_CONTAINER_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import {
+  CARD_CONTAINER_CLASS,
+  MODAL_CHECKBOX_CLASS,
+  MODAL_INPUT_CLASS,
+  MODAL_TEXTAREA_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+} from "@era/satellite-kit/ui";
 import { cpAdminFetch } from "@/lib/cp-admin-fetch";
 
 type ScopeId =
@@ -103,6 +110,7 @@ export default function PlatformMaintenancePage() {
             <label key={id} className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
                 checked={Boolean(state.scopes[id])}
                 onChange={(e) =>
                   setState({
@@ -119,7 +127,7 @@ export default function PlatformMaintenancePage() {
         <label className="block text-sm">
           {t("messageAz")}
           <textarea
-            className="mt-1 block min-h-[4rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1 text-sm"
+            className={`${MODAL_TEXTAREA_CLASS} mt-1 block min-h-[4rem] w-full`}
             value={state.message.az}
             onChange={(e) =>
               setState({ ...state, message: { ...state.message, az: e.target.value } })
@@ -129,7 +137,7 @@ export default function PlatformMaintenancePage() {
         <label className="block text-sm">
           {t("messageRu")}
           <textarea
-            className="mt-1 block min-h-[4rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1 text-sm"
+            className={`${MODAL_TEXTAREA_CLASS} mt-1 block min-h-[4rem] w-full`}
             value={state.message.ru}
             onChange={(e) =>
               setState({ ...state, message: { ...state.message, ru: e.target.value } })
@@ -139,7 +147,7 @@ export default function PlatformMaintenancePage() {
         <label className="block text-sm">
           {t("messageEn")}
           <textarea
-            className="mt-1 block min-h-[4rem] w-full rounded-lg border border-[#D5DADF] px-2 py-1 text-sm"
+            className={`${MODAL_TEXTAREA_CLASS} mt-1 block min-h-[4rem] w-full`}
             value={state.message.en}
             onChange={(e) =>
               setState({ ...state, message: { ...state.message, en: e.target.value } })
@@ -149,7 +157,7 @@ export default function PlatformMaintenancePage() {
         <label className="block text-sm">
           {t("estimatedEnd")}
           <input
-            className="mt-1 block h-9 w-full max-w-md rounded-lg border border-[#D5DADF] px-2 text-sm"
+            className={`${MODAL_INPUT_CLASS} mt-1 block w-full max-w-md`}
             value={state.estimatedEndAt ?? ""}
             onChange={(e) =>
               setState({
