@@ -20,6 +20,7 @@ import {
   Sparkles,
   Tags,
   Users,
+  Wrench,
 } from "lucide-react";
 import { EraAppSidebar } from "@era/satellite-kit/ui";
 import {
@@ -236,6 +237,13 @@ export function PlatformSidebar({
           label={t("platformPseo")}
           isActive={pathname.startsWith("/pseo")}
           icon={Tags}
+          onNavClick={onNavClick}
+        />
+        <SideNavItem
+          href="/maintenance"
+          label={t("platformMaintenance")}
+          isActive={pathname.startsWith("/maintenance")}
+          icon={Wrench}
           onNavClick={onNavClick}
         />
         <SideNavItem

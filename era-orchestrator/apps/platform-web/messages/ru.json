@@ -238,6 +238,32 @@
       "colOrg": "ID организации",
       "colCreated": "Когда"
     },
+    "maintenance": {
+      "title": "Техработы",
+      "subtitle": "Страница 503 на периметре и переключатели Traefik по сателлитам. Консоль платформы доступна при глобальном режиме.",
+      "loading": "Загрузка…",
+      "messageAz": "Текст (AZ)",
+      "messageRu": "Текст (RU)",
+      "messageEn": "Текст (EN)",
+      "estimatedEnd": "Ожидаемое окончание (локальное, ISO или пусто)",
+      "scopesTitle": "Области",
+      "save": "Сохранить",
+      "saving": "Сохранение…",
+      "saved": "Сохранено",
+      "bypass": "Выдать bypass-cookie (12 ч)",
+      "bypassDone": "Bypass-cookie установлен в этом браузере",
+      "scopes": {
+        "global": "Глобально (все публичные хосты)",
+        "clinic": "Клиника",
+        "hotel": "Hotel PMS",
+        "fnb": "F&B POS",
+        "finance": "Финансы",
+        "crm": "CRM",
+        "hr": "HR (хост finance)",
+        "warehouse": "Склад (logistics)",
+        "procurement": "Закупки (wholesale)"
+      }
+    },
     "billing": {
       "title": "Настройка биллинга",
       "subtitle": "Каталог тарифов, квоты и коммерческие пакеты.",
@@ -1104,6 +1130,7 @@
     "platformMdmDedup": "Похожие люди",
     "platformReference": "Справочники",
     "platformEarlyAccess": "Early access",
+    "platformMaintenance": "Техработы",
     "platformSecurity": "Безопасность",
     "platformSupport": "Поддержка",
     "platformChannex": "Channex",

@@ -238,6 +238,32 @@
       "colOrg": "Təşkilat ID",
       "colCreated": "Nə vaxt"
     },
+    "maintenance": {
+      "title": "Texniki işlər",
+      "subtitle": "Kənar 503 səhifəsi və hər sputnik üçün Traefik rejimi. Qlobal rejimdə platforma konsolu açıq qalır.",
+      "loading": "Yüklənir…",
+      "messageAz": "Mesaj (AZ)",
+      "messageRu": "Mesaj (RU)",
+      "messageEn": "Mesaj (EN)",
+      "estimatedEnd": "Təxmini bitmə (lokal, ISO və ya boş)",
+      "scopesTitle": "Sahələr",
+      "save": "Saxla",
+      "saving": "Saxlanır…",
+      "saved": "Saxlandı",
+      "bypass": "Bypass cookie ver (12s)",
+      "bypassDone": "Bypass cookie bu brauzerdə quruldu",
+      "scopes": {
+        "global": "Qlobal (bütün ictimai hostlar)",
+        "clinic": "Klinika",
+        "hotel": "Hotel PMS",
+        "fnb": "F&B POS",
+        "finance": "Maliyyə",
+        "crm": "CRM",
+        "hr": "HR (maliyyə hostu)",
+        "warehouse": "Anbar (logistika)",
+        "procurement": "Satınalma (topdan)"
+      }
+    },
     "billing": {
       "title": "Billing konfiqurasiyası",
       "subtitle": "Tarif kataloqu, kvotalar və kommersiya paketləri.",
@@ -1104,6 +1130,7 @@
     "platformMdmDedup": "Oxşar şəxslər",
     "platformReference": "Sorğu kitabları",
     "platformEarlyAccess": "Early access",
+    "platformMaintenance": "Texniki işlər",
     "platformSecurity": "Təhlükəsizlik",
     "platformSupport": "Dəstək",
     "platformChannex": "Channex",
