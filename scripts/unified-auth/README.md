@@ -10,7 +10,9 @@ Primary-key alignment for **industry** satellites (ADR `docs/adr/unified-auth-an
 
 **Do not use** any removed `migrate-finance-user-ids.sql` from this PR — it was unsafe (wrong FK/`users.id` order, permanent `_auth_user_id_map`, ignored JSON `audit_logs.new_values` and `dual_approval_requests.approver_ids`). Finance `audit_logs.user_id` participates in the **HMAC audit hash chain**; bulk `UPDATE` without a chain-aware reseal breaks verify → `audit-chain-cron` (06:00) → **`HARD_BLOCK_PLATFORM`**.
 
-User PK alignment for **erafinance** is **out of scope** for this folder; owner will run a **separate procedure** (pending decision). Session transition still uses orch `sub` + app-side lookup until that lands.
+**erafinance** user PK alignment was applied **2026-12-29** in production via a **separate procedure** (orchestrator email map + audit **HMAC reseal**). It is **not** generated in this folder. Do not resurrect the removed bulk SQL from PR #243.
+
+**Satellite audit logs:** `satellite_audit_logs.user_id` is hashed in `integrity_hash` **without** embedding `user_id` in the payload — updating `user_id` on industry satellites does **not** require an audit reseal (unlike Finance `audit_logs`).
 
 ## Orchestrator control-plane DB
 
