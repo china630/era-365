@@ -32,7 +32,7 @@
 4. `GET /api/menu` — seeded items
 5. `GET /api/menu?dailyOnly=true` — board uses **Asia/Baku** civil `@db.Date` (`bakuCivilUtcDate(todayBakuYmd())`), not host midnight / UTC slice
 6. Manager: `/admin/menu` — categories on the left, one dish table (name + price) on the right; search; inactive hidden unless “show inactive”; PLU / recipe SKU / image inside the dish modal
-7. Manager: `/admin/tables` — create/edit/delete static tables
+7. Manager: `/admin/tables` — create/edit/delete static tables; empty code on create → next outlet number; **Bulk add** (count + start ≥1) skips existing codes (numeric-equivalent for bulk); typed codes must match exactly (`5` and `05` can coexist). Duplicate → localized `TABLE_DUPLICATE` on table APIs (not raw Prisma). Single create lands on next free hall grid cell when layout is crowded. Elektra **+ New table** and `/floor/hall` use server autonumber with in-flight disable (admin Save `busy` while POST/PATCH).
 8. Manager: `/admin/daily-menu` (or DailyMenuAdminPanel) — default board date = Asia/Baku today
 9. RBAC Variant A: doors are grants (`api:*` / `screen:*`), not role names. Waiter can fire/pay (hotel); manager required for void/Z — strip void on `/admin/access` → API 403. Kitchen without `screen:admin.menu` cannot open that page. Kitchen also cannot `GET /api/tickets` / `GET /api/menu` (till-read grants).
 

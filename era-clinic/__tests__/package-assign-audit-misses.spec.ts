@@ -75,4 +75,28 @@ describe("package assign commit audit", () => {
     expect(unplaced[0]?.days).toHaveLength(2);
     expect(JSON.stringify(payload.misses)).toContain("cabinFree");
   });
+
+  it("stores placedLaterWarnings for package_assign audit replay", () => {
+    const payload = packageAssignAuditPayload({
+      lineCount: 1,
+      placed: 1,
+      cancelled: 0,
+      placedLaterWarnings: [
+        {
+          code: "SVC-PARA",
+          name: "Parafin",
+          placedAt: "2027-01-01T09:00:00.000Z",
+          skippedDays: [{ date: "2026-12-29", to: "2026-12-31", reason: "no_staff" }],
+        },
+      ],
+    });
+    expect(payload.placedLaterWarnings).toEqual([
+      {
+        code: "SVC-PARA",
+        name: "Parafin",
+        placedAt: "2027-01-01T09:00:00.000Z",
+        skippedDays: [{ date: "2026-12-29", to: "2026-12-31", reason: "no_staff" }],
+      },
+    ]);
+  });
 });

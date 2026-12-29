@@ -1,0 +1,1622 @@
+{
+  "d20_t0900_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "09:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t0900_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t0900_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d20_t1200_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "12:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1200_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1200_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d20_t1500_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "15:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1500_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1500_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d20_t1600_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "16:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1600_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1600_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d20_t1650_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1650_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1650_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d20_t1800_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1800_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1800_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d20_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t0900_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "09:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t0900_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t0900_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t1200_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "12:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1200_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1200_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t1500_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "15:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1500_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1500_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t1600_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "16:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1600_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1600_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t1650_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1650_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1650_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d30_t1800_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1800_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1800_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d30_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t0900_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "09:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t0900_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t0900_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t1200_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "12:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1200_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1200_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t1500_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "15:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1500_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1500_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t1600_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "16:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1600_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1600_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t1650_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1650_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1650_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d60_t1800_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1800_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1800_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d60_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t0900_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "09:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t0900_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t0900_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t1200_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "14:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1200_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1200_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t1500_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "15:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1500_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1500_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t1600_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1600_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1600_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t1650_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1650_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1650_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d120_t1800_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1800_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1800_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d120_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t0900_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-29",
+        "hm": "09:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t0900_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t0900_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t1200_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1200_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1200_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t1500_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1500_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1500_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t1600_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1600_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1600_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t1650_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1650_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1650_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d240_t1800_pinnone_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1800_pinnone_stlate": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2027-01-01",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1800_pin2026-12-30_stall": {
+    "planned": [
+      {
+        "code": "SVC-PARA",
+        "ymd": "2026-12-30",
+        "hm": "08:00",
+        "staffId": "nurse-1",
+        "resourceId": "cabin-1"
+      }
+    ],
+    "failures": []
+  },
+  "d240_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t0900_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t0900_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t0900_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t0900_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1200_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1200_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1200_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1200_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1500_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1500_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1500_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1500_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1600_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1600_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1600_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1600_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1650_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1650_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1650_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1650_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1800_pinnone_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1800_pinnone_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2027-01-09"
+      }
+    ]
+  },
+  "d480_t1800_pin2026-12-30_stall": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  },
+  "d480_t1800_pin2026-12-30_stlate": {
+    "planned": [],
+    "failures": [
+      {
+        "code": "SVC-PARA",
+        "reason": "no_staff",
+        "ymd": "2026-12-30"
+      }
+    ]
+  }
+}

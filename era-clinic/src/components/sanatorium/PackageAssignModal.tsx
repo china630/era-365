@@ -18,6 +18,7 @@ import {
   DatePicker,
   showApiError,
   showSuccess,
+  showWarning,
 } from "@era/satellite-kit/ui";
 import { ChevronDown, Info, Minus, Plus, Trash2 } from "lucide-react";
 
@@ -58,6 +59,7 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
+import { placedLaterWarningToastText } from "@/lib/placed-later-warnings";
 import {
   bathTransferEnvelope,
   isBathTransferQuota,
@@ -2214,6 +2216,10 @@ export function PackageAssignModal({
           : outcomeMisses;
         publishAssignOutcome(outcomeRequested, missesForPanel);
       }
+      const placedLaterToast = placedLaterWarningToastText(payload.placedLaterWarnings, (key, values) =>
+        tPhysio(key, values),
+      );
+      if (placedLaterToast) showWarning(placedLaterToast);
       if (!pendingCheckout && releasePackageHold) {
         await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
           method: "POST",

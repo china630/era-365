@@ -15,7 +15,9 @@ import {
   bakuYmdSpanDays,
   type ScanOrder,
 } from "@/lib/procedure-slot-scan";
+import * as procedureSlotScan from "@/lib/procedure-slot-scan";
 import type { TenantWorkHours } from "@/domain/settings/scheduling-settings";
+import { buildPlacementParityScenarios } from "./fixtures/placement-parity-scenarios";
 
 const hours: TenantWorkHours = {
   dayStartHour: 8,
@@ -126,6 +128,141 @@ describe("scanProcedureSlots", () => {
     expect(result.planned).toEqual([]);
     expect(result.failures[0]?.reason).toBe("no_staff");
     expect(result.failures[0]?.procedureName).toBe("Parafin");
+  });
+
+  it("attaches skipped no_staff days when the seat lands after the search start day", () => {
+    const search = parseBakuDateTime("2026-12-29", "12:30");
+    const staffByTypeAndYmd = new Map<string, { id: string; fullName: string; code: string }[]>();
+    for (const ymd of ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]) {
+      const onDuty =
+        ymd >= "2027-01-01"
+          ? [{ id: "nurse-1", fullName: "A", code: "N1" }]
+          : [];
+      staffByTypeAndYmd.set(`type-1|${ymd}`, onDuty);
+    }
+    const result = scanProcedureSlots({
+      orders: [order()],
+      now: search,
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-05",
+      closedYmds: new Set(),
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseStartYmd: "2026-12-29",
+      courseHm: { hour: 12, minute: 30 },
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe("2027-01-01");
+    const skipped = result.planned[0]?.skippedDays ?? [];
+    expect(skipped.map((day) => day.ymd)).toEqual(
+      expect.arrayContaining(["2026-12-29", "2026-12-30", "2026-12-31"]),
+    );
+    expect(skipped.every((day) => day.reason === "no_staff")).toBe(true);
+  });
+
+  it("labels skipped days outside_hours when duration exceeds day close while staff is on duty", () => {
+    const lateOrder = { ...order(), durationMin: 20 };
+    const search = parseBakuDateTime("2026-12-29", "16:50");
+    const staffByTypeAndYmd = new Map<string, { id: string; fullName: string; code: string }[]>();
+    for (const ymd of ["2026-12-29", "2026-12-30"]) {
+      staffByTypeAndYmd.set(`type-1|${ymd}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]);
+    }
+    const result = scanProcedureSlots({
+      orders: [lateOrder],
+      now: search,
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-05",
+      closedYmds: new Set(),
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseStartYmd: "2026-12-29",
+      courseHm: { hour: 16, minute: 50 },
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe("2026-12-30");
+    const skipped = result.planned[0]?.skippedDays ?? [];
+    expect(skipped.some((day) => day.ymd === "2026-12-29" && day.reason === "outside_hours")).toBe(true);
+  });
+
+  it("labels search days outside_hours when Saxla starts after civil close", () => {
+    const search = parseBakuDateTime("2026-12-29", "18:00");
+    const staffByTypeAndYmd = new Map<string, { id: string; fullName: string; code: string }[]>();
+    for (const ymd of ["2026-12-29", "2026-12-30"]) {
+      staffByTypeAndYmd.set(`type-1|${ymd}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]);
+    }
+    const result = scanProcedureSlots({
+      orders: [order()],
+      now: search,
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-05",
+      closedYmds: new Set(),
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseStartYmd: "2026-12-29",
+      courseHm: { hour: 18, minute: 0 },
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe("2026-12-30");
+    const skipped = result.planned[0]?.skippedDays ?? [];
+    expect(skipped.some((day) => day.ymd === "2026-12-29" && day.reason === "outside_hours")).toBe(true);
+  });
+
+  it("does not recompute free windows when a later-day seat succeeds", () => {
+    const search = parseBakuDateTime("2026-12-29", "12:30");
+    const staffByTypeAndYmd = new Map<string, { id: string; fullName: string; code: string }[]>();
+    for (const ymd of ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]) {
+      const onDuty =
+        ymd >= "2027-01-01"
+          ? [{ id: "nurse-1", fullName: "A", code: "N1" }]
+          : [];
+      staffByTypeAndYmd.set(`type-1|${ymd}`, onDuty);
+    }
+    const attachSpy = jest.spyOn(procedureSlotScan, "attachFreeWindows");
+    const result = scanProcedureSlots({
+      orders: [order()],
+      now: search,
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-05",
+      closedYmds: new Set(),
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseStartYmd: "2026-12-29",
+      courseHm: { hour: 12, minute: 30 },
+    });
+    attachSpy.mockRestore();
+    expect(result.planned).toHaveLength(1);
+    expect(attachSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not place an 8-hour procedure that would end after civil close (midnight wrap)", () => {
+    const scenario = buildPlacementParityScenarios().find((s) => s.id === "d480_t1600_pinnone_stall");
+    expect(scenario).toBeDefined();
+    const result = scanProcedureSlots(scenario!.input);
+    expect(result.planned).toEqual([]);
   });
 
   it("reports no open day when the stay has already ended", () => {
@@ -804,6 +941,34 @@ describe("evaluateCandidateSlot", () => {
     });
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) expect(verdict.reason).toBe("no_staff");
+  });
+
+  it("refuses a long procedure that would end after midnight even though clock hour wraps", () => {
+    const long = { ...order(), durationMin: 480 };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: long,
+      slotStart: parseBakuDateTime("2026-10-16", "16:00"),
+      slotEnd: parseBakuDateTime("2026-10-17", "00:00"),
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("no_slot");
+  });
+
+  it("allows a procedure ending exactly at civil day close", () => {
+    const twoHours = { ...order(), durationMin: 120 };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: twoHours,
+      slotStart: parseBakuDateTime("2026-10-16", "15:00"),
+      slotEnd: parseBakuDateTime("2026-10-16", "17:00"),
+    });
+    expect(verdict.ok).toBe(true);
+  });
+
+  it("still accepts a normal same-day slot unchanged", () => {
+    const verdict = evaluateCandidateSlot(slot);
+    expect(verdict.ok).toBe(true);
   });
 });
 

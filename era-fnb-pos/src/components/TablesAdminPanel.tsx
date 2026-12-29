@@ -12,9 +12,11 @@ import {
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { CARD_CLASS } from "@/lib/design-system";
+import { maxNumericTableCode } from "@/lib/pos-table-code";
 
 type Hall = { id: string; name: string; sortOrder: number; tableCount: number };
 
@@ -51,6 +53,10 @@ export default function TablesAdminPanel() {
   const [form, setForm] = useState<Form>(emptyForm(""));
   const [hallModal, setHallModal] = useState<"create" | "edit" | null>(null);
   const [hallDraft, setHallDraft] = useState({ id: "", name: "" });
+  const [bulkModal, setBulkModal] = useState(false);
+  const [bulkForm, setBulkForm] = useState({ count: "30", start: "", seats: "4" });
+  const [bulkError, setBulkError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     const [tablesRes, hallsRes] = await Promise.all([fetch("/api/tables"), fetch("/api/halls")]);
@@ -73,6 +79,13 @@ export default function TablesAdminPanel() {
     setModal("create");
   }
 
+  function openBulk() {
+    const start = String(maxNumericTableCode(tables.map((row) => row.code)) + 1);
+    setBulkForm({ count: "30", start, seats: "4" });
+    setBulkError("");
+    setBulkModal(true);
+  }
+
   function openEdit(row: TableRow) {
     setForm({
       id: row.id,
@@ -85,31 +98,107 @@ export default function TablesAdminPanel() {
   }
 
   async function save() {
-    const payload = {
-      code: form.code.trim(),
-      name: form.name.trim(),
+    if (saving) return;
+    const trimmedCode = form.code.trim();
+    const trimmedName = form.name.trim();
+    if (modal === "edit" && (!trimmedCode || !trimmedName)) {
+      showApiError({ error: t("codeNameRequired") }, t("saveFailed"));
+      return;
+    }
+    setSaving(true);
+    const createPayload = {
+      ...(trimmedCode ? { code: trimmedCode } : {}),
+      ...(trimmedName ? { name: trimmedName } : {}),
       seats: Number(form.seats) || 4,
       hallId: form.hallId || null,
     };
+    try {
     const res =
       modal === "create"
         ? await fetch("/api/tables", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(createPayload),
           })
         : await fetch(`/api/tables/${form.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+              code: trimmedCode,
+              name: trimmedName,
+              seats: Number(form.seats) || 4,
+              hallId: form.hallId || null,
+            }),
           });
     const data = await res.json();
     if (!res.ok) {
-      showApiError(data, t("saveFailed"));
+      if (data?.code === "TABLE_DUPLICATE") {
+        showApiError(
+          { error: t("tableDuplicate", { code: String(data.tableCode ?? trimmedCode) }) },
+          t("saveFailed"),
+        );
+      } else {
+        showApiError(data, t("saveFailed"));
+      }
       return;
     }
     setModal(null);
     await load();
+  } finally {
+    setSaving(false);
+  }
+  }
+
+  async function saveBulk() {
+    if (saving) return;
+    const count = Number(bulkForm.count);
+    const startNumber = Number(bulkForm.start);
+    setBulkError("");
+    if (!Number.isFinite(count) || count < 1) {
+      setBulkError(t("bulkCountInvalid"));
+      return;
+    }
+    if (bulkForm.start.trim() !== "" && (!Number.isFinite(startNumber) || startNumber < 1)) {
+      setBulkError(t("bulkStartInvalid"));
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/tables/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          count,
+          ...(Number.isFinite(startNumber) && startNumber > 0
+            ? { startNumber }
+            : {}),
+          seats: Number(bulkForm.seats) || 4,
+          hallId: selectedHallId,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        if (data?.code === "TABLE_DUPLICATE") {
+          showApiError(
+            { error: t("tableDuplicate", { code: String(data.tableCode ?? "") }) },
+            t("saveFailed"),
+          );
+        } else {
+          showApiError(data, t("saveFailed"));
+        }
+        return;
+      }
+      showSuccess(
+        t("bulkDone", {
+          created: String(data?.created?.length ?? 0),
+          skipped: String(data?.skipped?.length ?? 0),
+        }),
+      );
+      setBulkModal(false);
+      await load();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function remove(id: string) {
@@ -183,10 +272,15 @@ export default function TablesAdminPanel() {
       <PageHeader
         title={t("title")}
         actions={
-          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCreate}>
-            <Plus className="mr-1 inline h-4 w-4" />
-            {t("add")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openBulk} disabled={saving}>
+              {t("bulkAdd")}
+            </button>
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCreate} disabled={saving}>
+              <Plus className="mr-1 inline h-4 w-4" />
+              {t("add")}
+            </button>
+          </div>
         }
       />
       <div className="grid items-start gap-3 lg:grid-cols-[24rem_minmax(0,1fr)]">
@@ -363,7 +457,45 @@ export default function TablesAdminPanel() {
               }))
             }
           />
-          <ModalFooter onCancel={() => setModal(null)} onSubmit={() => void save()} submitLabel={t("save")} />
+          <ModalFooter
+            onCancel={() => setModal(null)}
+            onSubmit={() => void save()}
+            submitLabel={t("save")}
+            busy={saving}
+          />
+        </div>
+      </ModalShell>
+
+      <ModalShell open={bulkModal} title={t("bulkAdd")} onClose={() => setBulkModal(false)}>
+        <div className="flex flex-col gap-5">
+          <FieldRow cols={3}>
+            <Field
+              label={t("bulkCount")}
+              preset="shortText"
+              value={bulkForm.count}
+              onChange={(e) => setBulkForm((f) => ({ ...f, count: e.target.value }))}
+            />
+            <Field
+              label={t("bulkStart")}
+              preset="shortText"
+              value={bulkForm.start}
+              onChange={(e) => setBulkForm((f) => ({ ...f, start: e.target.value }))}
+            />
+            <Field
+              label={t("seats")}
+              preset="shortText"
+              value={bulkForm.seats}
+              onChange={(e) => setBulkForm((f) => ({ ...f, seats: e.target.value }))}
+            />
+          </FieldRow>
+          <p className="text-sm text-[#7F8C8D]">{t("bulkHint")}</p>
+          {bulkError ? <p className="text-sm text-[#C0392B]">{bulkError}</p> : null}
+          <ModalFooter
+            onCancel={() => setBulkModal(false)}
+            onSubmit={() => void saveBulk()}
+            submitLabel={t("save")}
+            busy={saving}
+          />
         </div>
       </ModalShell>
 
