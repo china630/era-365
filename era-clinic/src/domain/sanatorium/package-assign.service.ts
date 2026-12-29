@@ -859,6 +859,8 @@ export async function getPackageAssignSnapshot(
   courseStarted: boolean;
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
+  /** Present only on checkout civil day — slot window before departure for stay adds. */
+  checkoutMorningStayCap: import("@/domain/sanatorium/checkout-morning-stay-cap").CheckoutMorningStayCapCtx | null;
   seatingBudgetMs: number;
   dayStartHour: number;
   dayEndHour: number;
@@ -909,6 +911,7 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        checkoutMorningStayCap: null,
         seatingBudgetMs,
         ...snapshotSaxla,
       };
@@ -978,6 +981,7 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        checkoutMorningStayCap: null,
         seatingBudgetMs,
         ...snapshotSaxla,
       };
@@ -1427,6 +1431,13 @@ export async function getPackageAssignSnapshot(
   const daySeriesCodes = [...(await daySeriesProcedureCodes())];
   const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
   const staySeatMax = await countRemainingStayWorkingDays(episodeId);
+  const { loadCheckoutMorningStayCapCtx } = await import(
+    "@/domain/sanatorium/checkout-morning-stay-cap"
+  );
+  const checkoutMorningStayCap = await loadCheckoutMorningStayCapCtx(
+    instance.endsOn,
+    stayPlan.closedDays,
+  );
 
   return {
     balances: quotaBalances,
@@ -1452,6 +1463,7 @@ export async function getPackageAssignSnapshot(
     daySeriesCodes,
     courseStarted: orders.length > 0 || paidLive > 0,
     staySeatMax,
+    checkoutMorningStayCap,
     seatingBudgetMs,
     ...snapshotSaxla,
   };
