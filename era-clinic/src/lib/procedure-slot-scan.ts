@@ -790,7 +790,7 @@ export function evaluateCandidateSlot(
       ? Math.min(win.endHour, 12)
       : win.endHour;
   if (endHm.hour > endLimit || (endHm.hour === endLimit && endHm.minute > 0)) {
-    return fail("outside_hours");
+    return fail("no_slot");
   }
   if (startHm.hour >= order.typeHours.lunchStartHour && startHm.hour < order.typeHours.lunchEndHour) {
     return fail("lunch");
@@ -978,10 +978,7 @@ export function placementBlockReason(
   if (blocks.day_full > 0) return "day_full";
   if (blocks.same_day > 0) return "same_day";
   if (blocks.closed > 0) return "closed";
-  if (!sawStaffPool) {
-    if (blocks.outside_hours > 0) return "outside_hours";
-    return "no_staff";
-  }
+  if (!sawStaffPool) return "no_staff";
   if (blocks.rest_before_close > 0) return "rest_before_close";
   if (blocks.patient_rest > 0) return "patient_rest";
   if (blocks.lunch > 0) return "lunch";
@@ -1010,7 +1007,6 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "patient_rest") blocks.patient_rest += 1;
   else if (reason === "lunch") blocks.lunch += 1;
   else if (reason === "rest_before_close") blocks.rest_before_close += 1;
-  else if (reason === "outside_hours") blocks.outside_hours += 1;
 }
 
 function emptyBlockCounts(): PlacementBlockCounts {
@@ -1033,8 +1029,45 @@ type DayScanAcc = {
   blocks: PlacementBlockCounts;
   sawStaff: boolean;
   opened: boolean;
+  /** Saxla remembered clock was at/after civil close on this day (warning annotation only). */
+  afterHoursStart?: boolean;
   dayFull?: Pick<PlacementDayVerdict, "block" | "limit" | "used" | "codes">;
 };
+
+function staffPostedOnDay(
+  order: ScanOrder,
+  ymd: string,
+  staffByTypeAndYmd: Map<string, { id: string; fullName: string; code: string }[]>,
+): boolean {
+  const roster = staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`);
+  return (roster?.length ?? 0) > 0;
+}
+
+/** Display-only reason for `placedLaterWarnings`; scan placement stays on master rollup codes. */
+export function annotatePlacedLaterSkippedDay(
+  verdict: PlacementDayVerdict,
+  acc: DayScanAcc | undefined,
+  staffPosted: boolean,
+): PlacementDayVerdict {
+  if (acc?.afterHoursStart) {
+    return { ...verdict, reason: "outside_hours" };
+  }
+  if (verdict.reason === "no_staff" && staffPosted && !acc?.sawStaff) {
+    return { ...verdict, reason: "outside_hours" };
+  }
+  return verdict;
+}
+
+export function annotatePlacedLaterSkippedDays(
+  days: PlacementDayVerdict[],
+  dayAcc: Map<string, DayScanAcc>,
+  order: ScanOrder,
+  staffByTypeAndYmd: Map<string, { id: string; fullName: string; code: string }[]>,
+): PlacementDayVerdict[] {
+  return days.map((day) =>
+    annotatePlacedLaterSkippedDay(day, dayAcc.get(day.ymd), staffPostedOnDay(order, day.ymd, staffByTypeAndYmd)),
+  );
+}
 
 function snapshotDayFull(
   order: ScanOrder,
@@ -1662,7 +1695,12 @@ export function scanProcedureSlots(input: {
       bakuDateKey(slotStart) > searchYmd &&
       courseHmAtOrPastDayClose(courseHm, windowForDay(order, searchYmd))
     ) {
-      noteScanDay(dayAcc, searchYmd, "outside_hours", false);
+      let row = dayAcc.get(searchYmd);
+      if (!row) {
+        row = { blocks: emptyBlockCounts(), sawStaff: false, opened: true };
+        dayAcc.set(searchYmd, row);
+      }
+      row.afterHoursStart = true;
     }
     const opened = slotStart != null;
     const daySpanHours = Math.max(
@@ -1797,7 +1835,6 @@ export function scanProcedureSlots(input: {
           (verdict.reason === "day_full" ||
             verdict.reason === "same_day" ||
             verdict.reason === "no_staff" ||
-            verdict.reason === "outside_hours" ||
             verdict.reason === "closed");
         if (verdict.reason === "cabin_busy") {
           const cabinAt = nextCabinGridTime(
@@ -1924,7 +1961,12 @@ export function scanProcedureSlots(input: {
         if (searchYmd <= dayBefore) {
           fillClosedScanDays(dayAcc, searchYmd, dayBefore, input.closedYmds);
         }
-        const skipped = verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd);
+        const skipped = annotatePlacedLaterSkippedDays(
+          verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd),
+          dayAcc,
+          order,
+          input.staffByTypeAndYmd,
+        );
         if (skipped.length > 0) {
           placed = { ...placed, skippedDays: skipped };
         }
