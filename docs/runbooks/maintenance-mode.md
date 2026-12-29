@@ -5,7 +5,7 @@
 - Compose stack with `era-maintenance`, Traefik **directory** file provider (`traefik/dynamic/`), and host mounts:
   - `./data/maintenance` → orchestrator (rw) and era-maintenance (ro)
   - `./traefik/dynamic` → orchestrator (rw) and Traefik (ro)
-- Production **required**: `MAINTENANCE_BYPASS_SECRET` (dedicated; no `ERA_SSO_SHARED_SECRET` fallback when `NODE_ENV=production`).
+- **Before first maintenance use in production:** set `MAINTENANCE_BYPASS_SECRET` in `.env` (dedicated; no `ERA_SSO_SHARED_SECRET` fallback when `NODE_ENV=production`). Compose allows an empty value so unrelated `docker compose` deploys still work; orchestrator **rejects bypass mint** when the secret is missing in production.
 - **recommended**: `MAINTENANCE_BYPASS_COOKIE_DOMAIN=.era-365.online` so bypass works on all satellite hosts.
 - Orchestrator runs as **uid 1001**. Host dirs must be writable:
 
@@ -24,13 +24,20 @@ Single source of truth for Traefik routes: `traefik/dynamic/dynamic.yml` (parsed
 1. **Backup** `traefik/` on the droplet.
 2. **Build/push** GHCR image `era-maintenance` (CI matrix or `build-images.yml`).
 3. **Pull** images; ensure compose includes `era-maintenance`, orchestrator env/volumes from `docker-compose.prod.yml`.
-4. **Recreate Traefik** once so static config uses `providers.file.directory: /etc/traefik/dynamic` and mount `./traefik/dynamic` (not only a single `dynamic.yml` file).
+4. **Recreate Traefik** (not `docker restart`) so static config and volume mounts apply:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env \
+  up -d --force-recreate traefik
+```
+
+Use `providers.file.directory: /etc/traefik/dynamic` and mount `./traefik/dynamic`. Ship `maintenance-overlay.yml` with idle content `http: {}` (maintenance off).
 5. **Create dirs + chown** (see above).
 6. Set `MAINTENANCE_BYPASS_SECRET` in env / managed secrets; set `MAINTENANCE_BYPASS_COOKIE_DOMAIN=.era-365.online`.
 7. `docker compose … up -d era-maintenance` then **recreate orchestrator** (mounts + env).
 8. **Verify** checklist below with maintenance **off**, then enable `global` and re-verify.
 
-`deploy-droplet.sh` may still `docker restart era-traefik` after deploy for legacy inode remounts. **Overlay-only** updates do **not** need Traefik restart (`watch: true`).
+**Overlay-only** updates do **not** need Traefik recreate (`watch: true`). Do **not** rely on `docker restart era-traefik` for the directory provider cutover — use `--force-recreate` when static config or mounts change.
 
 ## UI (platform console)
 
@@ -45,7 +52,7 @@ Invalid or expired bypass on a maintenance host returns **503 maintenance** (not
 
 ## CLI
 
-From repo root on the droplet (`/opt/era-ecosystem`), after `packages/era-contracts` is built on the host **or** via orchestrator container:
+From repo root on the droplet (`/opt/era-ecosystem`):
 
 ```bash
 chmod +x docker/scripts/maintenance.sh
@@ -55,9 +62,9 @@ chmod +x docker/scripts/maintenance.sh
 ./docker/scripts/maintenance.sh render
 ```
 
-Uses `node scripts/maintenance/*.mjs` (no `npx tsx`). If `era-orchestrator` is running, the script `docker exec`s into it.
+Rendering runs **inside** the orchestrator image (`docker exec era-orchestrator`, or `docker compose run orchestrator` if the container is stopped). No host `yaml` / contracts build required.
 
-Env: `MAINTENANCE_STATE_PATH`, `MAINTENANCE_OVERLAY_PATH`, `MAINTENANCE_TRAEFIK_DYNAMIC_PATH`.
+Host env: `MAINTENANCE_STATE_PATH` (default `data/maintenance/state.json`).
 
 ## Verify (per host)
 
@@ -75,11 +82,30 @@ With **global** on (except platform console):
 
 ## Rollback
 
+1. Turn maintenance **off** (writes idle overlay `http: {}` — Traefik must not see an invalid empty router map):
+
 ```bash
 ./docker/scripts/maintenance.sh off global clinic hotel fnb finance crm hr warehouse procurement
 ```
 
-Or set all scopes `false` in UI and Save.
+Or set all scopes `false` in platform UI and **Save**.
+
+2. Confirm `traefik/dynamic/maintenance-overlay.yml` contains only `http: {}` and hosts route normally (watch reload; no Traefik restart).
+
+3. If Traefik still serves stale 503 or 404 on all hosts after fixing the overlay, **recreate** (not restart):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env \
+  up -d --force-recreate traefik
+```
+
+4. Restore from backup only if `traefik/dynamic/` or static `traefik/traefik.yml` was edited by hand:
+
+```bash
+# example — adjust backup path and timestamp
+cp -a /opt/backups/traefik-YYYYMMDD/dynamic/* traefik/dynamic/
+docker compose … up -d --force-recreate traefik
+```
 
 ## Deploy hook
 

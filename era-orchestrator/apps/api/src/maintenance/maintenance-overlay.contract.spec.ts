@@ -1,7 +1,9 @@
 import {
   buildMaintenanceOverlay,
   createDefaultMaintenanceState,
+  emitTraefikMaintenanceYaml,
   parseTraefikDynamicRouters,
+  TRAEFIK_IDLE_MAINTENANCE_OVERLAY_YAML,
 } from "@era/contracts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +18,14 @@ describe("maintenance overlay (contracts)", () => {
     "site-www": { rule: "Host(`www.era-365.online`)", service: "noop" },
     "orchestrator-app": { rule: "Host(`app.era-365.online`)", service: "orchestrator-web" },
   };
+
+  it("emits Traefik 2.10 idle overlay when all scopes are off", () => {
+    const state = createDefaultMaintenanceState();
+    const yaml = emitTraefikMaintenanceYaml(
+      buildMaintenanceOverlay(state, baseRouters),
+    );
+    expect(yaml).toBe(TRAEFIK_IDLE_MAINTENANCE_OVERLAY_YAML);
+  });
 
   it("parentheses bypass rule so || host rules do not leak to apex hosts", () => {
     const state = createDefaultMaintenanceState();
@@ -36,7 +46,9 @@ describe("maintenance overlay (contracts)", () => {
     expect(overlay.http.routers["site-apex-maint-bypass"]!.service).toBe(
       "orchestrator-web",
     );
-    expect(overlay.http.routers["site-www-maint-bypass"]!.service).toBe("noop");
+    expect(overlay.http.routers["site-www-maint-bypass"]!.service).toBe(
+      "orchestrator-web",
+    );
   });
 
   it("parseTraefikDynamicRouters reads repo dynamic.yml", () => {
