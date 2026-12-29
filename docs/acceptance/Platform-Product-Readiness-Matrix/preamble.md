@@ -9,7 +9,7 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
-**Closeout (2026-12-29 edge maintenance, PR #244 HEAD `1ebc4f88b`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Traefik overlay correctness (blocker pass) is BE/API only — does not lift UI/Demo/Pilot. AC-CP-MAINT 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+**Closeout (2026-12-29 edge maintenance, PR #244 HEAD `641cedf2b`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Sell unchanged. Re-review Traefik idle/www/compose fixes — no readiness lift. Rollup **🟡**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-28 desktop root rem scale, NAFTA → `master`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Global rem density is not a new screen; UI-COVERAGE-BOARD classes unchanged (no SHOW). Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
 **Closeout (2026-12-26 PR #226 audit, PR #5 support enforce + memory):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Tenant episodic isolation + name-heuristic hardening are HEADLESS/API — no UI/Demo lift. AC-CP-SUPPORT / AC-PLAT-AI-GUARD / AC-PLAT-AI-MEMORY stay 🟡 out of BE rollup. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.

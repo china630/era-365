@@ -4,7 +4,7 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
 
-**Closeout (2026-12-29 edge maintenance, PR #244 HEAD `1ebc4f88b`):** AC-CP-MAINT stays Scaffold **🟡** and **out of BE rollup**. CP-MAINT-01: overlay SSOT `traefik/dynamic/dynamic.yml`; contract tests for bypass parentheses + service map; forwardAuth forged bypass → 503; prod-only `MAINTENANCE_BYPASS_SECRET`; bypass cookie `Domain`; node overlay CLI. Still no PRD AC sentence and no droplet Traefik e2e signoff — not Scaffold ✅. AC-CP-SA unchanged ✅. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-29 edge maintenance, PR #244 HEAD `641cedf2b`):** AC-CP-MAINT **🟡**, out of BE rollup. Idle overlay `http: {}` + Traefik v2.10 CI load test; `maintenance.sh` container-only; optional compose bypass secret; www bypass backend fix. No PRD AC / no droplet UAT — not Scaffold ✅. Gate/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-28 desktop root rem scale, NAFTA → `master`):** Platform kit `era-desktop-root-scale.css` (`html { font-size: 12.8px }` from lg); ops shells `body { font-size: 1rem }`; `text-[Npx]` banned (`lint:no-text-px`). Merged with `master` marketing/terms/calc, support header launcher, retail promotion password, hotel slice coalesce — **master behaviour kept**, density → 12.8px/rem. No new PRD AC sentence and no negative path → **not Scaffold ✅**. CP-UI-SHELL-02 **API** in COVERAGE. Gate `qa:shell` `12.8/16` + `support` slot; edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
