@@ -12,6 +12,7 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { describeTableRouteError } from "@/lib/pos-table-route-error";
 import { enterFnbStaff, fnbNestSession, runWithFnbTenant, sendJson, sendRouteError } from "../../bridge";
 
 const bulkSchema = z.object({
@@ -62,6 +63,8 @@ export class TablesBulkController {
         });
       });
     } catch (err) {
+      const tableErr = describeTableRouteError(err);
+      if (tableErr) return sendJson(httpRes, tableErr.body, tableErr.status);
       await sendRouteError(httpRes, err);
     }
   }

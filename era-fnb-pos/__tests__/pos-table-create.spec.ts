@@ -25,6 +25,8 @@ jest.mock("@era/satellite-kit/billing/gate", () => ({
 }));
 
 import { describeRouteError } from "@/lib/api-utils";
+import { describeTableRouteError } from "@/lib/pos-table-route-error";
+import { outletPosTableCodesConflict } from "@/lib/hall.service";
 import {
   bulkCreatePosTables,
   resolvePosTableCreateFields,
@@ -110,27 +112,38 @@ describe("bulkCreatePosTables", () => {
   });
 });
 
+describe("outletPosTableCodesConflict (manual code)", () => {
+  it("treats 5 and 05 as distinct codes", () => {
+    expect(outletPosTableCodesConflict(["05"], "5")).toBe(false);
+    expect(outletPosTableCodesConflict(["5"], "05")).toBe(false);
+    expect(outletPosTableCodesConflict(["05"], "05")).toBe(true);
+  });
+});
+
 describe("TABLE_DUPLICATE route errors", () => {
-  it("maps Prisma P2002 on PosTable outlet_id+code to 409 TABLE_DUPLICATE", () => {
+  it("maps Prisma P2002 on PosTable only via describeTableRouteError", () => {
     const err = new Prisma.PrismaClientKnownRequestError("Unique constraint", {
       code: "P2002",
       clientVersion: "test",
       meta: { modelName: "PosTable", target: ["outlet_id", "code"] },
     });
-    const described = describeRouteError(err);
-    expect(described.status).toBe(409);
-    expect(described.body.code).toBe(TABLE_DUPLICATE_CODE);
+    const tableDescribed = describeTableRouteError(err);
+    expect(tableDescribed?.status).toBe(409);
+    expect(tableDescribed?.body.code).toBe(TABLE_DUPLICATE_CODE);
+
+    const globalDescribed = describeRouteError(err);
+    expect(globalDescribed.status).toBe(500);
   });
 
-  it("maps MenuCategory P2002 to generic UNIQUE_VIOLATION, not TABLE_DUPLICATE", () => {
+  it("leaves MenuCategory P2002 as 500 via describeRouteError (master behavior)", () => {
     const err = new Prisma.PrismaClientKnownRequestError("Unique constraint", {
       code: "P2002",
       clientVersion: "test",
       meta: { modelName: "MenuCategory", target: ["outlet_id", "code"] },
     });
     const described = describeRouteError(err);
-    expect(described.status).toBe(409);
-    expect(described.body.code).toBe("UNIQUE_VIOLATION");
+    expect(described.status).toBe(500);
+    expect(described.body.code).toBeUndefined();
   });
 });
 

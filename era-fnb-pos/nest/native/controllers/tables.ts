@@ -14,6 +14,7 @@ import {
 } from "@/lib/hall.service";
 import { allocateGridPositions, POS_TABLE_DEFAULT_SIZE } from "@/lib/pos-table-code";
 import { TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
+import { describeTableRouteError } from "@/lib/pos-table-route-error";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
 import { prisma } from "@/lib/prisma";
@@ -157,6 +158,8 @@ export class TablesController {
   
       });
     } catch (err) {
+      const tableErr = describeTableRouteError(err);
+      if (tableErr) return sendJson(httpRes, tableErr.body, tableErr.status);
       await sendRouteError(httpRes, err);
     }
   }

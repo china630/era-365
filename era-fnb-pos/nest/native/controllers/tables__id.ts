@@ -2,7 +2,16 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { deletePosTable, findPosHallInOutlet, findPosTableById, updatePosTable } from "@/lib/hall.service";
+import {
+  deletePosTable,
+  findPosHallInOutlet,
+  findPosTableById,
+  listPosTableCodesForOutlet,
+  outletPosTableCodesConflict,
+  updatePosTable,
+} from "@/lib/hall.service";
+import { TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
+import { describeTableRouteError } from "@/lib/pos-table-route-error";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
@@ -44,6 +53,17 @@ export class TablesIdController {
       // Allow metadata edits while occupied; block delete only.
     }
 
+    if (body.code !== undefined && body.code.trim() !== existing.code.trim()) {
+      const codes = (await listPosTableCodesForOutlet(existing.outletId)).map((row) => row.code);
+      if (outletPosTableCodesConflict(codes, body.code)) {
+        return sendJson(
+          httpRes,
+          { error: "Table code already exists", code: TABLE_DUPLICATE_CODE, tableCode: body.code },
+          409,
+        );
+      }
+    }
+
     const table = await updatePosTable(id, {
       ...(body.code !== undefined ? { code: body.code } : {}),
       ...(body.name !== undefined ? { name: body.name } : {}),
@@ -55,6 +75,8 @@ export class TablesIdController {
   
       });
     } catch (err) {
+      const tableErr = describeTableRouteError(err);
+      if (tableErr) return sendJson(httpRes, tableErr.body, tableErr.status);
       await sendRouteError(httpRes, err);
     }
   }

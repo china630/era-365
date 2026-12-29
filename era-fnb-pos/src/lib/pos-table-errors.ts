@@ -1,7 +1,6 @@
 import { Prisma } from "@prisma/client";
 
 export const TABLE_DUPLICATE_CODE = "TABLE_DUPLICATE" as const;
-export const UNIQUE_VIOLATION_CODE = "UNIQUE_VIOLATION" as const;
 
 function p2002Target(err: Prisma.PrismaClientKnownRequestError): string {
   const target = err.meta?.target;

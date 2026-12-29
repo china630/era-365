@@ -119,8 +119,10 @@ export function listPosTableLayoutsForHall(outletId: string, hallId: string | nu
   });
 }
 
+/** Typed/manual table code: duplicate only on exact string (after trim). */
 export function outletPosTableCodesConflict(existingCodes: string[], candidate: string): boolean {
-  return isTableCodeSlotTaken(existingCodes, candidate);
+  const want = candidate.trim();
+  return existingCodes.some((code) => code.trim() === want);
 }
 
 export async function findPosTableByOutletAndCode(outletId: string, code: string) {
