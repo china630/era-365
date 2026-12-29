@@ -12,7 +12,7 @@ import { seedMismatchedStaffUser } from "../unified-auth/migrate-test-seed.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const unifiedAuthDir = path.join(root, "scripts/unified-auth");
-const { Client } = createRequire(path.join(root, "era-crm/package.json"))("pg");
+const { Client } = createRequire(path.join(root, "packages/satellite-kit/package.json"))("pg");
 
 const adminUrl =
   process.env.UNIFIED_AUTH_MIGRATE_DATABASE_URL ||
@@ -93,11 +93,11 @@ describe(
               "npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script",
               { cwd: pkgDir, env, encoding: "utf8", timeout: 300_000 },
             );
-            await run.query(ddl);
 
             const run = new Client({ connectionString: dbUrl });
             await run.connect();
             await run.query(`SET search_path TO ${schema}`);
+            await run.query(ddl);
             const sql = fs.readFileSync(migrateSqlPath, "utf8");
             await run.query(sql);
 
