@@ -36,6 +36,9 @@ foreach ($cmd in @("node", "npm", "go", "wails3")) {
 }
 
 Write-Host "Building ERA F&B $Version"
+Write-Host "Generating Wails bindings (typed events + Call.ByID on Windows)..."
+wails3 generate bindings -ts -names ./...
+if ($LASTEXITCODE -ne 0) { throw "wails3 generate bindings failed" }
 Push-Location frontend
 try {
   if (-not (Test-Path node_modules)) { npm install; if ($LASTEXITCODE -ne 0) { throw "npm install failed" } }
