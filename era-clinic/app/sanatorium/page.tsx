@@ -44,6 +44,7 @@ import {
 import { composeFullName } from "@/domain/patient/patient-ref-code";
 import { ageYearsFromBirthDate } from "@/domain/patient/patient-demographics";
 import { PatientCardModal } from "@/components/patients/PatientCardModal";
+import { mergeCareTeamPresence } from "@/domain/sanatorium/care-team-presence";
 import { StaffBenefitCourseModal } from "@/components/sanatorium/StaffBenefitCourseModal";
 import { WalkInPartyWorkspace } from "@/components/sanatorium/WalkInPartyWorkspace";
 import { PaidDoctorVisitModal } from "@/components/sanatorium/PaidDoctorVisitModal";
@@ -227,6 +228,9 @@ export default function SanatoriumPage() {
   const [programCodes, setProgramCodes] = useState<string[]>([]);
   const [listSort, setListSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
   const [careTeamOn, setCareTeamOn] = useState<Record<string, boolean>>({});
+  const onCareTeamSize = useCallback((episodeId: string, count: number) => {
+    setCareTeamOn((prev) => mergeCareTeamPresence(prev, episodeId, count));
+  }, []);
 
   const listFilters = useMemo<EpisodeListFilters>(
     () => ({
@@ -1011,9 +1015,7 @@ export default function SanatoriumPage() {
           setCardPanel(null);
           setCardEpisodeId(null);
         }}
-        onCareTeamSize={(episodeId, count) => {
-          setCareTeamOn((prev) => ({ ...prev, [episodeId]: count > 0 }));
-        }}
+        onCareTeamSize={onCareTeamSize}
       />
     </div>
   );

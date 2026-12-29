@@ -2,7 +2,8 @@
  * Max seat qty = free working days in the stay tail (today … day before checkout),
  * minus days already holding this procedure code.
  * Checkout morning is outside the default horizon; pass includeCheckoutMorning to
- * count that civil day as one extra bucket (Saxla / checkout-ask preflight).
+ * include the checkout civil day. On that day, capacity is slot fits before departure
+ * (`checkout-morning-stay-cap`), not one day-bucket.
  */
 import { prisma } from "@/lib/prisma";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
@@ -44,6 +45,30 @@ export async function countRemainingOpenSeatDays(
   const horizonEndYmd = opts?.includeCheckoutMorning
     ? checkoutYmd
     : addBakuDays(checkoutYmd, -1);
+  if (
+    opts?.includeCheckoutMorning &&
+    procedureCode &&
+    today === checkoutYmd
+  ) {
+    const { listClinicDays } = await import("@/domain/planning/clinic-day");
+    const clinicDays = await listClinicDays(checkoutYmd, addBakuDays(checkoutYmd, 1));
+    const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
+    const { remainingCheckoutMorningSlotQty } = await import(
+      "@/domain/sanatorium/checkout-morning-stay-cap"
+    );
+    const remainingSeatDays = await remainingCheckoutMorningSlotQty(
+      episodeId,
+      procedureCode,
+      endsOn,
+      closedDays,
+    );
+    return {
+      remainingSeatDays,
+      horizonStartYmd: today,
+      horizonEndYmd: checkoutYmd,
+      checkoutYmd,
+    };
+  }
   if (horizonEndYmd < today) {
     return { ...empty, checkoutYmd, horizonEndYmd };
   }
