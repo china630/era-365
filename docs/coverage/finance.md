@@ -6,7 +6,7 @@ Update **this** file when a finance capability changes. Index: [`docs/COVERAGE_M
 
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
-| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch verify with **orgNo** → UUID; industry login form + BFF | Y `/login` **`auth.organizationIdLabel`** (RU/AZ i18n audit) + recent-login datalist + `loginId` **az/ru/en** | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. PR #231 `f2c7c3eec` CI i18n. **PR #243:** kit login invalid body → **400** `STAFF_LOGIN_INVALID_BODY` (shared industry login). AC-FIN-AUTH-UNIFIED 🟡 |
+| UNIFIED-AUTH-01 | `era_finance_session` httpOnly + Orchestrator verify; `/buyer` isolated | [ADR](../adr/unified-auth-and-sessions.md) | Y orch verify with **orgNo** → UUID; industry login form + BFF | Y `/login` **`auth.organizationIdLabel`** (RU/AZ i18n audit) + recent-login datalist + `loginId` **az/ru/en** | — | Y local login + launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin — · OrgOwner Y · SuperAdmin —. PR #231 `f2c7c3eec` CI i18n. **PR #243:** kit login invalid body → **400** `STAFF_LOGIN_INVALID_BODY` (shared industry login); finance User already UUID PK. AC-FIN-AUTH-UNIFIED 🟡 |
 
 ## Finance ↔ clinic (`CLI-*`)
 

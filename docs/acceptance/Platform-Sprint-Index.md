@@ -6,7 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-29: PR #243 — staff PK = orchestrator UUID on provision; session lookup by `User.id`; login invalid body **400** `STAFF_LOGIN_INVALID_BODY`; COVERAGE shared + industry UNIFIED-AUTH; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
+2026-12-29: PR #243 review — create `User.id` = orch UUID; transition session `id OR controlPlaneUserId`; legacy reprovision ACTIVE; login **400** `STAFF_LOGIN_INVALID_BODY`; migration checklist `scripts/unified-auth/README.md`; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-28: desktop root rem scale (CP-UI-SHELL-02) on `master` merge — `html` **12.8px** + rem + `lint:no-text-px`; shell-parity `support` slot kept. Not Scaffold ✅; gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.
 2026-12-27: PR #233 — orchestrator staff migrate production bundle + `migrate-all` cutover hook; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`.

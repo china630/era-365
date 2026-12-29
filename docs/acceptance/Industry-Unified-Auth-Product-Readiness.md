@@ -2,7 +2,9 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout (2026-12-29 PR #243 staff PK alignment):** COVERAGE `PLATFORM-AUTH-UNIFIED` + industry `UNIFIED-AUTH-01` actor/API deepen (orch UUID = `User.id`; session by PK; login **400** codes). IM AC-* **🟡** — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst layer **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-29 PR #243 review):** COVERAGE/API honesty: create PK = orch UUID; **transition** session OR-match until prod SQL per satellite; legacy reprovision not locked out. IM AC-* **🟡** — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 staff PK alignment, superseded on session path by review):** initial closeout noted PK-only session — **not** deploy-safe for unmigrated satellites; corrected in review commit on same PR.
 
 **Closeout (2026-12-28 PR #233 merge `master` `bdc5a1d9d`):** COVERAGE/Sprint doc merge with #234–#236 — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
