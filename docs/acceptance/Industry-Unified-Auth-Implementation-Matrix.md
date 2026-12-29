@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-29 PR #250 F&B SHARED tenant hotfix):** F&B-only code: Nest `auth/login` / `auth/terminal` / `auth/card` + `runFnbTerminalBindAfterAuth`; kit `runInSatelliteTenant`, desired-state/runtime-config `onSharedOrgSnapshot` ALS; ADR §1.1. Negatives: `fnb-terminal-bind-shared.spec.ts` (cleared process bind; needOutlet + outlet bind), kit `desired-state-pull` SHARED hook test. **No** hotel/retail/construction/clinic controller changes (follow-up PRs). **AC-FNB-AUTH-UNIFIED stays 🟡** (jest negatives only; no field UAT / no PRD Scaffold sentence). Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-28 PR #233 merge `master`):** Doc SSOT merge only — combined #231 + #233 ORCH-AUTH / hotel·fnb UNIFIED-AUTH rows + Platform-Sprint (#234–#236 + #233). **No** new negatives / AC promotion. AC-* **🟡**; gate/sell/`*.yaml` unchanged.
 
 **Closeout (2026-12-27 PR #233 idempotent redeploy):** Import label after full row; skip already-imported on later deploys; cross-satellite preflight all pending aliases. Negatives: `staff-migrate-cutover.integration` (deleted alias not recreated), `staff-migrate-cross-satellite-preflight`. AC-* **🟡**; gate/sell/`*.yaml` unchanged.
@@ -57,7 +59,7 @@
 |-------|---------|--------|----------|-------------|------------------|
 | AC-CLI-AUTH-UNIFIED | Clinic | `era_clinic_session` httpOnly BFF + Orchestrator UUID `sub` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Promotion **400**; `/admin/users` password **hint** (`f2c7c3eec`). Nurse/lab standalone token unchanged. |
 | AC-HOT-AUTH-UNIFIED | Hotel | `era_hotel_session` (+ agency contour isolated) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Weak promotion password → **400** (not 502). `era_agency_session` unchanged. |
-| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. Waiter PIN on `POST /api/auth/login` **after** terminal activation; rejects PIN before `TERMINAL_REQUIRED`; `/api/auth/pin` optional path. Deferred TD: non-F&B tablets (ADR §4.1.5). |
+| AC-FNB-AUTH-UNIFIED | F&B | `era_fnb_session` (+ PIN roster id path) | 🟡 | [ ] | UNIFIED-AUTH-01 API. **PR #250:** SHARED Nest explicit ALS on password login + manager terminal bind + card login; boot snapshot via kit hook ALS. Negatives: `fnb-terminal-bind-shared.spec.ts`, `fnb-roster-pin-auth.spec.ts`, `staff-provision.spec.ts` (PR #250 partial). Waiter PIN on `POST /api/auth/login` **after** terminal; `TERMINAL_REQUIRED` before PIN; `/api/auth/pin` optional. **No** field multi-org UAT → not Scaffold ✅. Deferred TD: non-F&B tablets (ADR §4.1.5). |
 | AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: CP-before-local; promotion → **400**; `nestExpressAuditWebRequest` audit; `retail-admin-audit-route-error.spec.ts`. **No** field UAT → not Scaffold ✅. |
 | AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Promotion weak/missing → **400** via kit route-error. |
 | AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same **400** mapping on `assignOrganizationUserRole`. |

@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-29 PR #250 F&B SHARED tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-CARD-01 actor/API honesty; IM AC-FNB **🟡** only — **no** Gate/Demo/Pilot/Edition/Sell change (F&B row rollups **🟡** unchanged). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-28 PR #233 merge `master` `bdc5a1d9d`):** COVERAGE/Sprint doc merge with #234–#236 — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #233 `f66664c2c` idempotent redeploy):** Orch migrate skips already-imported staff; label after row complete; cross-satellite preflight all pending aliases — **no** Gate/Demo/Pilot/Edition/Sell change (BE/UI/Demo/Pilot rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
