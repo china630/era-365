@@ -4,6 +4,8 @@
 **Readiness:** [`Clinic-Product-Readiness-Matrix.md`](../Clinic-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Clinic-Implementation-Matrix.md`](../Clinic-Implementation-Matrix.md)
 
+2026-12-29: CLI-57 PR #242 checkout civil day morning slot cap + real `durationMin` / tenant `dayStartHour` (UI+server pure). AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
+
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-CLI-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/`clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
