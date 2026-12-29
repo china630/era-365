@@ -86,6 +86,7 @@ jobs:
       - name: Install Prisma CLI (unified auth migrate SQL tests)
         working-directory: era-crm
         run: npm ci
+      # Applies generated migrate-industry_* SQL on empty Prisma DDL + seeded mismatch row per satellite.
       - name: Unified auth migrate SQL tests
         env:
           CI: "true"
