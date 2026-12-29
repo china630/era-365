@@ -12,7 +12,7 @@ export async function seedMismatchedStaffUser(packageDir, client) {
     const branchId = "cmigratebranch01";
     const roleId = "cmigraterole001";
     await client.query(
-      `INSERT INTO "OpsRole" (id, organization_id, code, name, limits_json, permissions_json)
+      `INSERT INTO "OpsRole" (id, organization_id, code, name, "limitsJson", permissions_json)
        VALUES ($1, $2, 'TEST', 'Test', '{}'::json, '[]')`,
       [roleId, orgId],
     );
@@ -21,7 +21,7 @@ export async function seedMismatchedStaffUser(packageDir, client) {
        VALUES ($1, $2, 'migrateuser', 'Migrate Test', $3, $4, $5::uuid, NOW())`,
       [oldId, orgId, branchId, roleId, ORCH_UUID],
     );
-    return { oldId, newId: ORCH_UUID, table: "OpsUser", pkCol: "id" };
+    return { oldId, newId: ORCH_UUID, table: '"OpsUser"', pkCol: "id" };
   }
 
   if (packageDir === "era-fnb-pos") {
@@ -49,8 +49,8 @@ export async function seedMismatchedStaffUser(packageDir, client) {
       [roleId, orgId],
     );
     await client.query(
-      `INSERT INTO "User" (id, "organizationId", login, "fullName", "passwordHash", "roleId", control_plane_user_id)
-       VALUES ($1, $2, 'migrateuser', 'Migrate Test', 'x', $3, $4::uuid)`,
+      `INSERT INTO "User" (id, "organizationId", login, "fullName", "passwordHash", "roleId", control_plane_user_id, updated_at)
+       VALUES ($1, $2, 'migrateuser', 'Migrate Test', 'x', $3, $4::uuid, NOW())`,
       [oldId, orgId, roleId, ORCH_UUID],
     );
     await client.query(
@@ -65,13 +65,13 @@ export async function seedMismatchedStaffUser(packageDir, client) {
     const roleId = "11111111-1111-4111-8111-111111111111";
     const oldId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     await client.query(
-      `INSERT INTO "Role" (id, "organizationId", code, name, "permissionsJson", "isSystem", "permissionCatalogVersion")
-       VALUES ($1::uuid, $2, 'ADMIN', 'Admin', '[]', false, 0)`,
+      `INSERT INTO "Role" (id, "organizationId", code, name, "permissionsJson", "isSystem", "permissionCatalogVersion", "createdAt", "updatedAt")
+       VALUES ($1::uuid, $2, 'ADMIN', 'Admin', '[]', false, 0, NOW(), NOW())`,
       [roleId, orgId],
     );
     await client.query(
-      `INSERT INTO "User" (id, "organizationId", login, "passwordHash", "fullName", "roleId", control_plane_user_id)
-       VALUES ($1::uuid, $2, 'migrateuser', 'x', 'Migrate Test', $3::uuid, $4::uuid)`,
+      `INSERT INTO "User" (id, "organizationId", login, "passwordHash", "fullName", "roleId", control_plane_user_id, "updatedAt")
+       VALUES ($1::uuid, $2, 'migrateuser', 'x', 'Migrate Test', $3::uuid, $4::uuid, NOW())`,
       [oldId, orgId, roleId, ORCH_UUID],
     );
     return { oldId, newId: ORCH_UUID, table: '"User"', pkCol: "id" };

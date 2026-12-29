@@ -83,8 +83,9 @@ jobs:
         run: npm run check:acceptance
       - name: Acceptance consistency unit tests
         run: npm run test:acceptance
-      - name: Install Prisma satellites (unified auth migrate SQL tests)
-        run: node scripts/unified-auth/ci-install-test-satellites.mjs
+      - name: Install Prisma CLI (unified auth migrate SQL tests)
+        working-directory: era-crm
+        run: npm ci
       - name: Unified auth migrate SQL tests
         env:
           CI: "true"

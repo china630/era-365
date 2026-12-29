@@ -43,7 +43,7 @@ Run matching `*-dryrun.sql` and archive counts.
 psql -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -v ON_ERROR_STOP=1 -f scripts/unified-auth/migrate-<name>.sql
 ```
 
-**Industry satellites:** map is built from `users.control_plane_user_id` where `id <> control_plane_user_id` (hotel: `"User"` table, uuid PK).
+**Industry satellites:** map is built from `"User".control_plane_user_id` (Prisma `User`, quoted in SQL) where `id::text` is distinct from `control_plane_user_id::text`.
 
 ### Verification (per DB)
 

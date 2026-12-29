@@ -12,6 +12,8 @@ import { seedMismatchedStaffUser } from "../unified-auth/migrate-test-seed.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const unifiedAuthDir = path.join(root, "scripts/unified-auth");
+/** Prisma CLI for migrate diff (era-crm is installed in CI; local snapshot usually has it). */
+const prismaCliDir = path.join(root, "era-crm");
 const { Client } = createRequire(path.join(root, "packages/satellite-kit/package.json"))("pg");
 
 const adminUrl =
@@ -89,9 +91,10 @@ describe(
           const env = { ...process.env, DATABASE_URL: dbUrl };
 
           try {
+            const schemaPath = path.join(root, cfg.schema);
             const ddl = execSync(
-              "npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script",
-              { cwd: pkgDir, env, encoding: "utf8", timeout: 300_000 },
+              `npx prisma migrate diff --from-empty --to-schema-datamodel ${schemaPath} --script`,
+              { cwd: prismaCliDir, env, encoding: "utf8", timeout: 300_000 },
             );
 
             const run = new Client({ connectionString: dbUrl });
