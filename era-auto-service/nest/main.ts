@@ -32,6 +32,20 @@ async function main() {
   );
   const http = app.getHttpAdapter().getInstance();
   http.use(express.json({ limit: "2mb" }));
+  try {
+    const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
+    const result = await onSatelliteBoot({ prisma });
+    if (result.organizationId) {
+      console.info(
+        `[auto-service] nest organization bind hydrated source=${result.source} org=${result.organizationId}`,
+      );
+    } else {
+      console.warn("[auto-service] nest organization bind not set at boot (Sync or env required in production)");
+    }
+  } catch (err) {
+    console.error("[auto-service] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
+  }
   const publicApi = [
     "/api/auth/login",
     "/api/auth/sso/exchange",
