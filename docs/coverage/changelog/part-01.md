@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-29 | PR #243 Acceptance closeout: staff `User.id` = orch UUID on provision; session by PK; login **400** `STAFF_LOGIN_INVALID_BODY`; COVERAGE shared/clinic + industry UNIFIED-AUTH-01; Industry IM/PRM/Platform-Sprint; AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-28 | PR #233 merge `master` (`bdc5a1d9d` / `0a5f8b1`): COVERAGE orch/hotel/fnb + Platform-Sprint — preserve #234–#236 and #233 actor notes; code from master merged. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #233 Acceptance closeout (`f66664c2c`): idempotent redeploy + alias preflight; COVERAGE orch/shared; Industry IM/PRM/Sprint; prod copy smoke (63 users) reported by ops; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #233 Acceptance closeout: prod staff migrate bundle + deploy cutover; COVERAGE orch/shared/hotel/clinic/fnb UNIFIED-AUTH actor notes; Industry IM/PRM/Sprint; AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
