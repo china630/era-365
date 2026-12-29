@@ -6,9 +6,11 @@ import {
 } from "@era/contracts";
 import {
   applyStaffProvisionOrchestratorCredentialSync,
+  resolveStaffProvisionUserKeys,
   resolveStaffSecret,
   splitFullNameToParts,
   StaffPinRequiredError,
+  StaffProvisionLegacyLocalUserIdError,
 } from "@era/satellite-kit";
 
 import { prisma } from "@/lib/prisma";
@@ -262,7 +264,32 @@ export async function handleStaffProvisionEvent(event: unknown) {
       throw new StaffPinRequiredError();
     }
 
-    let userId: string;
+    let userKeys: { userId: string; controlPlaneUserId: string };
+    try {
+      userKeys = resolveStaffProvisionUserKeys({
+        mode: resolved.mode,
+        existingUserId: resolved.existing?.id,
+        controlPlaneUserId,
+      });
+    } catch (err) {
+      if (
+        err instanceof StaffProvisionLegacyLocalUserIdError &&
+        resolved.mode === "update" &&
+        resolved.existing
+      ) {
+        await prisma.user.update({
+          where: { id: resolved.existing.id },
+          data: { status: "INACTIVE" },
+        });
+        await prisma.practitioner.updateMany({
+          where: { userId: resolved.existing.id },
+          data: { active: false },
+        });
+      }
+      throw err;
+    }
+    const { userId, controlPlaneUserId: orchUserId } = userKeys;
+
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
         where: { id: resolved.existing.id },
@@ -274,16 +301,16 @@ export async function handleStaffProvisionEvent(event: unknown) {
           passwordHash: SSO_NO_PASSWORD,
           globalPersonId,
           cpEmploymentId,
-          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
+          controlPlaneUserId: orchUserId,
           ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
-      userId = resolved.existing.id;
     } else {
-      const user = await prisma.user.create({
+      await prisma.user.create({
         data: {
-          ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
+          id: userId,
+          controlPlaneUserId: orchUserId,
           organizationId,
           login,
           fullName: p.fullName,
@@ -296,7 +323,6 @@ export async function handleStaffProvisionEvent(event: unknown) {
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
-      userId = user.id;
     }
 
     const staffKind = clinicalPractitionerKind(role.staffKind);

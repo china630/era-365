@@ -105,7 +105,7 @@ export async function getSatelliteSession(explicit?: {
       const user = await prisma.user.findFirst({
         where: {
           organizationId,
-          OR: [{ controlPlaneUserId: sub }, { id: sub }],
+          id: sub,
         },
         select: {
           organizationId: true,

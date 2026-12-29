@@ -28,7 +28,7 @@ export async function loadHotelSessionUser(session: {
   const user = await prisma.user.findFirst({
     where: {
       organizationId: session.organizationId,
-      OR: [{ controlPlaneUserId: session.sub }, { id: session.sub }],
+      id: session.sub,
     },
     select: {
       organizationId: true,

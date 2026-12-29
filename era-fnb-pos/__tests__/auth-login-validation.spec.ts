@@ -14,6 +14,11 @@ jest.mock("@era/satellite-kit", () => {
   ) as {
     authenticateUnifiedIndustryStaffLogin: (...args: unknown[]) => Promise<unknown>;
   };
+  const { staffLoginFailureJsonBody } = jest.requireActual(
+    "../../packages/satellite-kit/dist/auth/staff-login-validation.js",
+  ) as {
+    staffLoginFailureJsonBody: (input: { error: string; code?: string }) => Record<string, unknown>;
+  };
   class IndustryModuleInactiveError extends Error {
     readonly status = 403;
     readonly moduleKey: string;
@@ -32,6 +37,7 @@ jest.mock("@era/satellite-kit", () => {
   }
   return {
     authenticateUnifiedIndustryStaffLogin,
+    staffLoginFailureJsonBody,
     finishUnifiedStaffLoginCookies: jest.fn(
       async (input: { jsonBody: Record<string, unknown> }) => input.jsonBody,
     ),
@@ -125,6 +131,7 @@ describe("POST /api/auth/login validation", () => {
     expect(result.status).not.toBe(500);
     expect(typeof result.body.error).toBe("string");
     expect(result.body.error?.length).toBeGreaterThan(0);
+    expect((result.body as { code?: string }).code).toBe("STAFF_LOGIN_INVALID_BODY");
   });
 
   it("returns 400 when login or password is missing", async () => {

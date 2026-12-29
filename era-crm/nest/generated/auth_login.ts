@@ -3,6 +3,7 @@ import {
   finishUnifiedStaffLoginCookies,
   jsonLoginHostBinding,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { jsonOk } from "@/lib/api-utils";
@@ -38,7 +39,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       satelliteKey: SAT_STAFF_SERVICE,
     });
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      return sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status);
     }
     const found = auth.user;
     const organizationId = auth.organizationId;

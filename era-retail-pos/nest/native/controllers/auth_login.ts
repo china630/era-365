@@ -6,6 +6,7 @@ import {
   describeLoginHostBinding,
   finishUnifiedStaffLoginCookies,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
@@ -30,7 +31,7 @@ export class AuthLoginController {
           satelliteKey: SAT_STAFF_SERVICE,
         });
         if (!auth.ok) {
-          return sendJson(httpRes, { error: auth.error }, auth.status);
+          return sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status);
         }
         const organizationId = auth.organizationId;
         await ensureSystemRoles(prisma, organizationId);

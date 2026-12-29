@@ -125,6 +125,61 @@ export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
   };
 }
 
+const ORCH_USER_ID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export class StaffProvisionLegacyLocalUserIdError extends Error {
+  readonly code = "STAFF_PROVISION_LEGACY_LOCAL_USER_ID" as const;
+  readonly localUserId: string;
+  constructor(localUserId: string) {
+    super(`legacy ${localUserId}`);
+    this.name = "StaffProvisionLegacyLocalUserIdError";
+    this.localUserId = localUserId;
+  }
+}
+
+export function resolveStaffProvisionUserKeys(input: {
+  mode: "create" | "update";
+  existingUserId?: string | null;
+  controlPlaneUserId?: string | null;
+}): { userId: string; controlPlaneUserId: string } {
+  const cpId = input.controlPlaneUserId?.trim() ?? "";
+  if (!ORCH_USER_ID_RE.test(cpId)) throw new Error("missing orch id");
+  if (input.mode === "create") return { userId: cpId, controlPlaneUserId: cpId };
+  const existingId = input.existingUserId?.trim() ?? "";
+  if (existingId === cpId) return { userId: cpId, controlPlaneUserId: cpId };
+  if (ORCH_USER_ID_RE.test(existingId)) throw new Error("mismatch");
+  throw new StaffProvisionLegacyLocalUserIdError(existingId);
+}
+
+export async function applyStaffProvisionLocalUser(input: {
+  mode: "create" | "update";
+  existingUserId?: string | null;
+  controlPlaneUserId?: string | null;
+  onLegacyLocalUserId?: (localUserId: string) => Promise<void>;
+  updateExisting: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
+  createNew: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
+}): Promise<{ satelliteUserId: string }> {
+  try {
+    const keys = resolveStaffProvisionUserKeys(input);
+    if (input.mode === "update") {
+      await input.updateExisting(keys);
+      return { satelliteUserId: keys.userId };
+    }
+    await input.createNew(keys);
+    return { satelliteUserId: keys.userId };
+  } catch (err) {
+    if (
+      err instanceof StaffProvisionLegacyLocalUserIdError &&
+      input.mode === "update" &&
+      input.onLegacyLocalUserId
+    ) {
+      await input.onLegacyLocalUserId(err.localUserId);
+    }
+    throw err;
+  }
+}
+
 export function describeStaffCredentialRouteError(): null {
   return null;
 }

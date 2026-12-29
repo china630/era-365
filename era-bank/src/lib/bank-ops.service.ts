@@ -22,7 +22,7 @@ export function findOpsUserWithRole(id: string, organizationId?: string) {
   return prisma.opsUser.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: id }, { id }],
+      id,
     },
     include: { opsRole: true },
   });

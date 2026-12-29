@@ -28,7 +28,7 @@ export class AuthRefreshController {
             const row = await prisma.user.findFirst({
               where: {
                 organizationId,
-                OR: [{ controlPlaneUserId: sub }, { id: sub }],
+                id: sub,
               },
               include: { role: true },
             });

@@ -210,7 +210,10 @@ export {
   satelliteAccessExpiresAtMs,
   assertSafeStaffAuthRedirectPath,
 } from "./auth/satellite-staff-jwt-decode";
-export { prismaStaffUserSubOrControlPlane } from "./auth/prisma-staff-sub-where";
+export {
+  prismaStaffUserSubOrControlPlane,
+  staffUserWhereBySessionSub,
+} from "./auth/prisma-staff-sub-where";
 export {
   signSatelliteRefreshToken,
   verifySatelliteRefreshToken,
@@ -234,6 +237,19 @@ export {
   syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
+export {
+  resolveStaffProvisionUserKeys,
+  StaffProvisionLegacyLocalUserIdError,
+  StaffProvisionMissingOrchestratorIdError,
+  StaffProvisionOrchestratorUserIdMismatchError,
+  isOrchestratorStaffUserId,
+} from "./auth/staff-provision-user-keys";
+export { applyStaffProvisionLocalUser } from "./auth/staff-provision-apply-local-user";
+export {
+  STAFF_LOGIN_INVALID_BODY,
+  staffLoginFailureJsonBody,
+  staffLoginInvalidBodyError,
+} from "./auth/staff-login-validation";
 export {
   assignUserRoleWithStaffCredentialSync,
   rethrowStaffCredentialSyncError,

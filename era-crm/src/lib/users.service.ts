@@ -22,7 +22,7 @@ export async function findUserProfileById(id: string, organizationId?: string) {
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: id }, { id }],
+      id,
     },
     select: { id: true, login: true, email: true, fullName: true },
   });

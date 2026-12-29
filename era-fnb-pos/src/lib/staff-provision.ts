@@ -5,6 +5,7 @@ import {
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
 import {
+  applyStaffProvisionLocalUser,
   applyStaffProvisionOrchestratorCredentialSync,
   resolveStaffSecret,
   StaffPinRequiredError,
@@ -170,41 +171,57 @@ export async function handleStaffProvisionEvent(event: unknown) {
       });
     }
 
-    if (resolved.mode === "update" && resolved.existing) {
-      await prisma.user.update({
-        where: { id: resolved.existing.id },
-        data: {
-          login,
-          fullName: p.fullName,
-          globalPersonId,
-          cpEmploymentId,
-          passwordHash: SSO_NO_PASSWORD,
-          status: "ACTIVE",
-          roleId: role.id,
-          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
-          ...(sessionVersion != null ? { sessionVersion } : {}),
-        },
-      });
-      return { satelliteUserId: resolved.existing.id };
+    if (!passwordHash && !plainPin && resolved.mode === "create") {
+      throw new StaffPinRequiredError();
     }
 
-    if (!passwordHash && !plainPin) throw new StaffPinRequiredError();
-    const user = await prisma.user.create({
-      data: {
-        ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
-        organizationId,
-        login,
-        fullName: p.fullName,
-        passwordHash: SSO_NO_PASSWORD,
-        roleId: role.id,
-        globalPersonId,
-        cpEmploymentId,
-        isCrossSystem: true,
-        ...(sessionVersion != null ? { sessionVersion } : {}),
-        ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
+    const provisioned = await applyStaffProvisionLocalUser({
+      mode: resolved.mode,
+      existingUserId: resolved.existing?.id,
+      controlPlaneUserId,
+      onLegacyLocalUserId: async (localUserId) => {
+        await prisma.user.update({
+          where: { id: localUserId },
+          data: { status: "DISABLED" },
+        });
+      },
+      updateExisting: async ({ controlPlaneUserId: orchUserId }) => {
+        if (!resolved.existing) return;
+        await prisma.user.update({
+          where: { id: resolved.existing.id },
+          data: {
+            login,
+            fullName: p.fullName,
+            globalPersonId,
+            cpEmploymentId,
+            passwordHash: SSO_NO_PASSWORD,
+            status: "ACTIVE",
+            roleId: role.id,
+            controlPlaneUserId: orchUserId,
+            ...(sessionVersion != null ? { sessionVersion } : {}),
+          },
+        });
+      },
+      createNew: async ({ userId, controlPlaneUserId: orchUserId }) => {
+        await prisma.user.create({
+          data: {
+            id: userId,
+            controlPlaneUserId: orchUserId,
+            organizationId,
+            login,
+            fullName: p.fullName,
+            passwordHash: SSO_NO_PASSWORD,
+            roleId: role.id,
+            globalPersonId,
+            cpEmploymentId,
+            isCrossSystem: true,
+            ...(sessionVersion != null ? { sessionVersion } : {}),
+            ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
+          },
+        });
       },
     });
-    return { satelliteUserId: user.id };
+    return provisioned;
   }
 
   if (isSatelliteStaffDeactivated(event)) {

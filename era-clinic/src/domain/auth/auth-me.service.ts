@@ -5,7 +5,7 @@ export async function findSessionUserWithRole(userId: string, organizationId?: s
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+      id: userId,
     },
     include: { role: true },
   });

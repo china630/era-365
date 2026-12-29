@@ -19,7 +19,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
               const row = await prisma.opsUser.findFirst({
                 where: {
                   organizationId,
-                  OR: [{ controlPlaneUserId: sub }, { id: sub }],
+                  id: sub,
                 },
                 include: { opsRole: true },
               });

@@ -5,6 +5,11 @@ import {
   withClinicHttp,
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
+import {
+  StaffProvisionLegacyLocalUserIdError,
+  StaffProvisionMissingOrchestratorIdError,
+  StaffProvisionOrchestratorUserIdMismatchError,
+} from "@era/satellite-kit";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { describeStaffCredentialRouteError } from "@era/satellite-kit";
 import { satelliteBridgeHeaderOk, secretSource, getSecret } from "@era/satellite-kit/secrets";
@@ -58,10 +63,16 @@ export class IntegrationStaffProvisionController {
         ? "LOGIN_TAKEN"
         : err instanceof SatelliteTargetAmbiguousError
           ? "TARGET_AMBIGUOUS"
-          : undefined;
+          : err instanceof StaffProvisionLegacyLocalUserIdError
+            ? err.code
+            : err instanceof StaffProvisionMissingOrchestratorIdError
+              ? err.code
+              : err instanceof StaffProvisionOrchestratorUserIdMismatchError
+                ? err.code
+                : undefined;
     const status =
       code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" ? 409 : 400;
-    throw new HttpException({ error: message, ...(code ? { code } : {}) }, ( { status }).status ?? 200);
+    throw new HttpException({ error: message, ...(code ? { code } : {}) }, status);
   }
 
         });

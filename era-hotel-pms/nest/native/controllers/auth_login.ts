@@ -5,6 +5,7 @@ import {
   describeLoginHostBinding,
   finishUnifiedStaffLoginCookies,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
@@ -30,7 +31,7 @@ export class AuthLoginController {
         satelliteKey: SAT_STAFF_SERVICE,
       });
       if (!auth.ok) {
-        throw new HttpException({ error: auth.error }, auth.status);
+        throw new HttpException(staffLoginFailureJsonBody(auth), auth.status);
       }
       const organizationId = auth.organizationId;
 

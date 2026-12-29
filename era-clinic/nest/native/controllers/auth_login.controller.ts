@@ -10,6 +10,7 @@ import {
   finishUnifiedStaffLoginCookies,
   runWithSatelliteTenant,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { CLINIC_SATELLITE_KEY } from "@/lib/clinic-satellite-key";
 import { expressKitHeaders } from "../../express-kit-headers";
@@ -40,7 +41,7 @@ export class AuthLoginController {
       satelliteKey: CLINIC_SATELLITE_KEY,
     });
     if (!auth.ok) {
-      sendJson(httpRes, { error: auth.error }, auth.status); return;
+      sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status); return;
     }
     const user = auth.user;
     const organizationId = auth.organizationId;

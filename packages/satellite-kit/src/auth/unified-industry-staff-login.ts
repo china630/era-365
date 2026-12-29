@@ -4,16 +4,12 @@ import {
   resolveOrchestratorBaseUrl,
 } from "../tenancy/resolve-orchestrator-url";
 import { enterSatelliteTenant } from "../tenancy/satellite-tenant-context";
-import {
-  findUserByCredential,
-  type SatelliteUserRecord,
-} from "./login-user";
+import type { SatelliteUserRecord } from "./login-user";
 import { openStaffLogin, type OpenedStaffLogin } from "./industry-staff-login";
 import {
   verifyStaffCredentialsWithOrchestrator,
   type OrchestratorStaffAuthClientOptions,
 } from "./orchestrator-staff-auth";
-import { prismaStaffUserSubOrControlPlane } from "./prisma-staff-sub-where";
 import type { KitHeaderSource } from "../http/kit-call";
 
 export type UnifiedStaffUserRow = SatelliteUserRecord & {
@@ -26,7 +22,8 @@ type UserDb = {
     findFirst(args: {
       where: {
         organizationId: string;
-        OR: Array<
+        id?: string;
+        OR?: Array<
           | { controlPlaneUserId: string }
           | { id: string }
           | { email: string }
@@ -51,7 +48,7 @@ export type UnifiedIndustryStaffLoginResult =
       sessionVersion: number;
       verified: VerifyStaffCredentialsResponse;
     }
-  | { ok: false; status: 400 | 401 | 429 | 503; error: string };
+  | { ok: false; status: 400 | 401 | 429 | 503; error: string; code?: string };
 
 export function orchestratorStaffAuthClientFromEnv(): OrchestratorStaffAuthClientOptions {
   const controlPlaneBaseUrl = resolveOrchestratorBaseUrl();
@@ -63,16 +60,12 @@ async function loadStaffForOrchestratorUser(
   prisma: unknown,
   organizationId: string,
   orchestratorUserId: string,
-  email: string,
 ): Promise<UnifiedStaffUserRow | null> {
   const db = prisma as UserDb;
   const row = await db.user.findFirst({
     where: {
       organizationId,
-      OR: [
-        ...prismaStaffUserSubOrControlPlane(orchestratorUserId).OR,
-        { email: email.toLowerCase() },
-      ],
+      id: orchestratorUserId.trim(),
     },
     include: { role: true },
   });
@@ -120,46 +113,13 @@ export async function authenticateUnifiedIndustryStaffLogin(input: {
     input.prisma,
     opened.organizationId,
     verified.userId,
-    verified.email,
   );
 
-  if (!user) {
-    user = (await findUserByCredential(
-      input.prisma,
-      verified.email,
-      opened.organizationId,
-    )) as UnifiedStaffUserRow | null;
-  }
-
-  if (!user || user.status !== "ACTIVE") {
+  if (!user || user.status !== "ACTIVE" || user.id !== verified.userId) {
     return { ok: false, status: 401, error: "Invalid credentials" };
   }
 
-  if (
-    user.controlPlaneUserId &&
-    user.controlPlaneUserId !== verified.userId &&
-    user.id !== verified.userId
-  ) {
-    return { ok: false, status: 401, error: "Invalid credentials" };
-  }
-
-  if (user.id !== verified.userId) {
-    if (
-      user.controlPlaneUserId &&
-      user.controlPlaneUserId !== verified.userId
-    ) {
-      return { ok: false, status: 401, error: "Invalid credentials" };
-    }
-    const db = input.prisma as UserDb;
-    user = (await db.user.update({
-      where: { id: user.id },
-      data: {
-        controlPlaneUserId: verified.userId,
-        sessionVersion: verified.sessionVersion,
-      },
-      include: { role: true },
-    })) as UnifiedStaffUserRow;
-  } else if ((user.sessionVersion ?? 0) !== verified.sessionVersion) {
+  if ((user.sessionVersion ?? 0) !== verified.sessionVersion) {
     const db = input.prisma as UserDb;
     user = (await db.user.update({
       where: { id: user.id },

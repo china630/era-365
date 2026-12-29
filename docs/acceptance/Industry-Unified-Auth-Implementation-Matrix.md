@@ -13,6 +13,8 @@
 
 **Closeout (2026-12-27 PR #231 orch gate kit subpath):** `workforce-satellite-credential-gate` imports `staffCredentialClassForRoleCode` from `@era/satellite-kit/auth/staff-credential-class`; orchestrator `tsconfig` paths + jest `moduleNameMapper` (no duplicated tier logic). AC-*-AUTH-UNIFIED **🟡** unchanged. No gate / sell change.
 
+**Closeout (2026-12-29 staff PK alignment):** `STAFF_PROVISIONED` create sets satellite `User.id` to orchestrator UUID (`applyStaffProvisionLocalUser`); session lookups by `User.id` only; login body `safeParse` → **400** `STAFF_LOGIN_INVALID_BODY`; clinic prod PK migrated manually; other satellites: `scripts/unified-auth/`. AC-*-AUTH-UNIFIED **🟡**.
+
 **Closeout (2026-12-27 PR #231 provision promotion gate):** STAFF_PROVISIONED manager promotion requires CP sync before local role change; workforce manual grant/reprovision gate; satellite kit `applyStaffProvisionOrchestratorCredentialSync`. AC-*-AUTH-UNIFIED **🟡**.
 
 **Closeout (2026-12-27 PR #231 CI `0975aa217`):** Retail negative/RBAC jest mocks export `describeStaffCredentialRouteError`; bank ops test avoids secrets-scan false positive. **No** AC/gate/sell change. `check:acceptance:strict` PASS.

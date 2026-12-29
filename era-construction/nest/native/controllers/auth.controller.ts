@@ -25,6 +25,7 @@ import {
   resolveOrchestratorStaffUserIdByEmail,
   resolveVerifiedSsoFinanceRole,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -62,7 +63,7 @@ export class AuthController {
       satelliteKey: SAT_STAFF_SERVICE,
     });
     if (!auth.ok) {
-      res.status(auth.status).json({ error: auth.error });
+      res.status(auth.status).json(staffLoginFailureJsonBody(auth));
       return;
     }
     const organizationId = auth.organizationId;
@@ -120,7 +121,7 @@ export class AuthController {
         const row = await prisma.user.findFirst({
           where: {
             organizationId,
-            OR: [{ controlPlaneUserId: sub }, { id: sub }],
+            id: sub,
           },
           include: { role: true },
         });

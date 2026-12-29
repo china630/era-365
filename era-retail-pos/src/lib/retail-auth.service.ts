@@ -11,7 +11,7 @@ export async function getUserProfileById(userId: string, organizationId?: string
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+      id: userId,
     },
     select: { id: true, login: true, email: true, fullName: true },
   });
