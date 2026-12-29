@@ -782,14 +782,14 @@ export function evaluateCandidateSlot(
   if (order.pinYmd && ymd !== order.pinYmd) return fail("no_slot");
 
   const startHm = bakuHourMinute(slotStart);
-  const endHm = bakuHourMinute(slotEnd);
   const win = windowForDay(order, ymd);
   if (startHm.hour < win.startHour) return fail("no_slot");
   const endLimit =
     input.noonCheckoutYmd && ymd === input.noonCheckoutYmd
       ? Math.min(win.endHour, 12)
       : win.endHour;
-  if (endHm.hour > endLimit || (endHm.hour === endLimit && endHm.minute > 0)) {
+  const dayClose = bakuWallTime(bakuDayBounds(ymd).start, endLimit);
+  if (bakuDateKey(slotEnd) !== ymd || slotEnd.getTime() > dayClose.getTime()) {
     return fail("no_slot");
   }
   if (startHm.hour >= order.typeHours.lunchStartHour && startHm.hour < order.typeHours.lunchEndHour) {
