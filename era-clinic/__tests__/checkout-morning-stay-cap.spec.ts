@@ -2,7 +2,7 @@ import {
   isCheckoutCivilDay,
   maxCheckoutMorningProcedureAdds,
   resolveCheckoutMorningFinishAt,
-} from "@/domain/sanatorium/checkout-morning-stay-cap";
+} from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
   canAddOneStaySeat,

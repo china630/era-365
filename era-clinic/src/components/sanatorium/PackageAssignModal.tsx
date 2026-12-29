@@ -84,7 +84,7 @@ import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morn
 import {
   type CheckoutMorningStayCapCtx,
   maxCheckoutMorningProcedureAdds,
-} from "@/domain/sanatorium/checkout-morning-stay-cap";
+} from "@/domain/sanatorium/checkout-morning-stay-cap.pure";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
