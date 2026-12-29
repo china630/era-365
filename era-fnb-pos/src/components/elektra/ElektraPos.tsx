@@ -81,6 +81,7 @@ const TONE_CLASS: Record<string, string> = {
 
 export default function ElektraPos() {
   const t = useTranslations("elektra");
+  const tTables = useTranslations("admin.tables");
   const floor = useTranslations("floor");
   const tc = useTranslations("common");
   const [screen, setScreen] = useState<"hall" | "order">("hall");
@@ -109,6 +110,7 @@ export default function ElektraPos() {
   const [paying, setPaying] = useState(false);
   const [modifierDish, setModifierDish] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addingTable, setAddingTable] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -342,18 +344,30 @@ export default function ElektraPos() {
   }
 
   async function addTable() {
-    const code = String(tables.length + 1).padStart(2, "0");
-    const res = await fetch("/api/tables", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, name: code, seats: 4 }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      showApiError(data, tc("failed"));
-      return;
+    if (addingTable) return;
+    setAddingTable(true);
+    try {
+      const res = await fetch("/api/tables", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seats: 4 }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data?.code === "TABLE_DUPLICATE") {
+          showApiError(
+            { error: tTables("tableDuplicate", { code: String(data.tableCode ?? "") }) },
+            tc("failed"),
+          );
+        } else {
+          showApiError(data, tc("failed"));
+        }
+        return;
+      }
+      await load();
+    } finally {
+      setAddingTable(false);
     }
-    await load();
   }
 
   const liveLines = (ticket?.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
@@ -457,10 +471,11 @@ export default function ElektraPos() {
               {canManageTables ? (
                 <button
                   type="button"
-                  className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white"
+                  className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                  disabled={addingTable}
                   onClick={() => void addTable()}
                 >
-                  {t("newTable")}
+                  {addingTable ? t("addingTable") : t("newTable")}
                 </button>
               ) : (
                 <button type="button" disabled title={t("newTableDenied")} className="h-9 rounded-lg border px-3 text-xs opacity-50">

@@ -62,7 +62,7 @@ export default function HallGridPage() {
           setError(t("tableDuplicate", { code: String(data.tableCode ?? trimmed) }));
           return;
         }
-        showApiError(data, t("createFailed"));
+        showApiError(data, t("tableCreateFailed"));
         return;
       }
       if (data && typeof data === "object" && "id" in data) {

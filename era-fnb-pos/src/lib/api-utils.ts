@@ -14,7 +14,12 @@ import {
 import { FnbSoldOutError } from "@/lib/fnb-sold-out";
 import { FnbWaiterNoPayError } from "@/lib/fnb-roles";
 import { ShiftRequiredError, ShiftStaleError } from "@/lib/open-shift";
-import { isPosTableOutletCodeConflict, TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
+import {
+  isPosTableOutletCodeConflict,
+  isPrismaUniqueConstraint,
+  TABLE_DUPLICATE_CODE,
+  UNIQUE_VIOLATION_CODE,
+} from "@/lib/pos-table-errors";
 export function jsonOk<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
 }
@@ -82,6 +87,12 @@ export function describeRouteError(err: unknown): RouteErrorResult {
     return {
       status: 409,
       body: { error: "Table code already exists in this outlet", code: TABLE_DUPLICATE_CODE },
+    };
+  }
+  if (isPrismaUniqueConstraint(err)) {
+    return {
+      status: 409,
+      body: { error: "This value already exists", code: UNIQUE_VIOLATION_CODE },
     };
   }
   if (err instanceof Error) {

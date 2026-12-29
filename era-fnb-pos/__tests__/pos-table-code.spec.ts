@@ -1,10 +1,12 @@
 import {
   allocateGridPositions,
+  inferPrimaryAutonumberFamily,
   inferTableCodePadWidth,
-  inferTableCodePrefix,
-  maxNumericTableCode,
+  isTableCodeSlotTaken,
+  maxNumericInFamily,
   nextFreeTableCode,
   parseTableNumericSuffix,
+  tableCodeFamily,
 } from "@/lib/pos-table-code";
 
 describe("pos-table-code", () => {
@@ -23,23 +25,30 @@ describe("pos-table-code", () => {
     expect(nextFreeTableCode(["T-01", "T-02"])).toBe("T-03");
   });
 
-  it("max+1 skips occupied numeric gaps only when filling auto codes", () => {
-    expect(maxNumericTableCode(["01", "T-01", "9"])).toBe(9);
-    expect(nextFreeTableCode(["01", "03"], { startFrom: 2 })).toBe("02");
+  it("primary family prefers the dominant numeric prefix (T-01,T-02,VIP → T-03)", () => {
+    expect(inferPrimaryAutonumberFamily(["T-01", "T-02", "VIP"])).toBe("T-");
+    expect(nextFreeTableCode(["T-01", "T-02", "VIP"])).toBe("T-03");
   });
 
-  it("allocates grid slots 6 per row at 120px", () => {
-    const slots = allocateGridPositions([{ posX: 0, posY: 0 }], 2);
-    expect(slots).toEqual([
-      { posX: 120, posY: 0 },
-      { posX: 240, posY: 0 },
-    ]);
+  it("numeric-equivalent codes count as taken in the same family", () => {
+    expect(isTableCodeSlotTaken(["1"], "01")).toBe(true);
+    expect(isTableCodeSlotTaken(["01"], "1")).toBe(true);
+    expect(isTableCodeSlotTaken(["T-1"], "T-01")).toBe(true);
+    expect(isTableCodeSlotTaken(["T-01"], "1")).toBe(false);
   });
 
-  it("infer prefix and pad width consistently", () => {
-    const codes = ["T-01", "T-10"];
-    const prefix = inferTableCodePrefix(codes);
-    expect(prefix).toBe("T-");
-    expect(inferTableCodePadWidth(codes, prefix)).toBe(2);
+  it("allocates grid slots avoiding bounding-box overlap", () => {
+    const slots = allocateGridPositions(
+      [{ posX: 0, posY: 0, width: 96, height: 96 }],
+      1,
+    );
+    expect(slots[0]).toEqual({ posX: 120, posY: 0 });
+  });
+
+  it("family pad width is per-prefix", () => {
+    expect(inferTableCodePadWidth(["T-01", "T-10"], "T-")).toBe(2);
+    expect(tableCodeFamily("01")).toBe("");
+    expect(maxNumericInFamily(["01", "30"], "")).toBe(30);
+    expect(nextFreeTableCode(["01", "02", "30"])).toBe("31");
   });
 });

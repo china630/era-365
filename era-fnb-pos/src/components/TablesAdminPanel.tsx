@@ -55,6 +55,7 @@ export default function TablesAdminPanel() {
   const [hallDraft, setHallDraft] = useState({ id: "", name: "" });
   const [bulkModal, setBulkModal] = useState(false);
   const [bulkForm, setBulkForm] = useState({ count: "30", start: "", seats: "4" });
+  const [bulkError, setBulkError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -81,6 +82,7 @@ export default function TablesAdminPanel() {
   function openBulk() {
     const start = String(maxNumericTableCode(tables.map((row) => row.code)) + 1);
     setBulkForm({ count: "30", start, seats: "4" });
+    setBulkError("");
     setBulkModal(true);
   }
 
@@ -97,10 +99,14 @@ export default function TablesAdminPanel() {
 
   async function save() {
     if (saving) return;
-    setSaving(true);
     const trimmedCode = form.code.trim();
     const trimmedName = form.name.trim();
-    const payload = {
+    if (modal === "edit" && (!trimmedCode || !trimmedName)) {
+      showApiError({ error: t("codeNameRequired") }, t("saveFailed"));
+      return;
+    }
+    setSaving(true);
+    const createPayload = {
       ...(trimmedCode ? { code: trimmedCode } : {}),
       ...(trimmedName ? { name: trimmedName } : {}),
       seats: Number(form.seats) || 4,
@@ -112,14 +118,14 @@ export default function TablesAdminPanel() {
         ? await fetch("/api/tables", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(createPayload),
           })
         : await fetch(`/api/tables/${form.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              code: trimmedCode || undefined,
-              name: trimmedName || undefined,
+              code: trimmedCode,
+              name: trimmedName,
               seats: Number(form.seats) || 4,
               hallId: form.hallId || null,
             }),
@@ -147,7 +153,15 @@ export default function TablesAdminPanel() {
     if (saving) return;
     const count = Number(bulkForm.count);
     const startNumber = Number(bulkForm.start);
-    if (!Number.isFinite(count) || count < 1) return;
+    setBulkError("");
+    if (!Number.isFinite(count) || count < 1) {
+      setBulkError(t("bulkCountInvalid"));
+      return;
+    }
+    if (bulkForm.start.trim() !== "" && (!Number.isFinite(startNumber) || startNumber < 1)) {
+      setBulkError(t("bulkStartInvalid"));
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/tables/bulk", {
@@ -164,7 +178,14 @@ export default function TablesAdminPanel() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        showApiError(data, t("saveFailed"));
+        if (data?.code === "TABLE_DUPLICATE") {
+          showApiError(
+            { error: t("tableDuplicate", { code: String(data.tableCode ?? "") }) },
+            t("saveFailed"),
+          );
+        } else {
+          showApiError(data, t("saveFailed"));
+        }
         return;
       }
       showSuccess(
@@ -468,6 +489,7 @@ export default function TablesAdminPanel() {
             />
           </FieldRow>
           <p className="text-sm text-[#7F8C8D]">{t("bulkHint")}</p>
+          {bulkError ? <p className="text-sm text-[#C0392B]">{bulkError}</p> : null}
           <ModalFooter
             onCancel={() => setBulkModal(false)}
             onSubmit={() => void saveBulk()}

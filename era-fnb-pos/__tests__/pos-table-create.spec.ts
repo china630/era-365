@@ -61,11 +61,34 @@ describe("bulkCreatePosTables", () => {
     transaction.mockReset();
     findMany
       .mockResolvedValueOnce([{ code: "01" }])
-      .mockResolvedValueOnce([{ posX: 0, posY: 0 }]);
+      .mockResolvedValueOnce([{ posX: 0, posY: 0, width: 96, height: 96 }]);
     create.mockImplementation(({ data }: { data: { code: string } }) =>
       Promise.resolve({ id: `id-${data.code}`, code: data.code, name: data.code }),
     );
     transaction.mockImplementation((ops: Array<Promise<unknown>>) => Promise.all(ops));
+  });
+
+  it("skips numeric-equivalent code when 1 exists but bulk asks for 01", async () => {
+    findMany.mockReset();
+    transaction.mockReset();
+    create.mockReset();
+    findMany
+      .mockResolvedValueOnce([{ code: "1" }])
+      .mockResolvedValueOnce([]);
+    create.mockImplementation(({ data }: { data: { code: string } }) =>
+      Promise.resolve({ id: `id-${data.code}`, code: data.code, name: data.code }),
+    );
+    transaction.mockImplementation((ops: Array<Promise<unknown>>) => Promise.all(ops));
+    const result = await bulkCreatePosTables({
+      organizationId: "org-1",
+      outletId: "out-1",
+      count: 2,
+      startNumber: 1,
+      seats: 4,
+      hallId: null,
+    });
+    expect(result.skipped).toContain("1");
+    expect(result.created.map((r) => r.code)).toEqual(["2", "3"]);
   });
 
   it("skips existing codes and creates the rest with grid positions", async () => {
@@ -88,15 +111,26 @@ describe("bulkCreatePosTables", () => {
 });
 
 describe("TABLE_DUPLICATE route errors", () => {
-  it("maps Prisma P2002 on outlet_id+code to 409", () => {
+  it("maps Prisma P2002 on PosTable outlet_id+code to 409 TABLE_DUPLICATE", () => {
     const err = new Prisma.PrismaClientKnownRequestError("Unique constraint", {
       code: "P2002",
       clientVersion: "test",
-      meta: { target: ["outlet_id", "code"] },
+      meta: { modelName: "PosTable", target: ["outlet_id", "code"] },
     });
     const described = describeRouteError(err);
     expect(described.status).toBe(409);
     expect(described.body.code).toBe(TABLE_DUPLICATE_CODE);
+  });
+
+  it("maps MenuCategory P2002 to generic UNIQUE_VIOLATION, not TABLE_DUPLICATE", () => {
+    const err = new Prisma.PrismaClientKnownRequestError("Unique constraint", {
+      code: "P2002",
+      clientVersion: "test",
+      meta: { modelName: "MenuCategory", target: ["outlet_id", "code"] },
+    });
+    const described = describeRouteError(err);
+    expect(described.status).toBe(409);
+    expect(described.body.code).toBe("UNIQUE_VIOLATION");
   });
 });
 

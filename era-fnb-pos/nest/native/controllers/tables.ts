@@ -5,13 +5,14 @@ import { z } from "zod";
 import {
   createPosTable,
   findPosHallInOutlet,
-  findPosTableByOutletAndCode,
   listOpenHeldTicketsWithTables,
+  listPosTableCodesForOutlet,
   listPosTableLayoutsForHall,
   listPosTablesForFloor,
+  outletPosTableCodesConflict,
   resolvePosTableCreateFields,
 } from "@/lib/hall.service";
-import { allocateGridPositions } from "@/lib/pos-table-code";
+import { allocateGridPositions, POS_TABLE_DEFAULT_SIZE } from "@/lib/pos-table-code";
 import { TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
@@ -124,7 +125,9 @@ export class TablesController {
       code: body.code,
       name: body.name,
     });
-    if (await findPosTableByOutletAndCode(outlet.id, code)) {
+    const codeRows = await listPosTableCodesForOutlet(outlet.id);
+    const outletCodes = codeRows.map((row) => row.code);
+    if (outletPosTableCodesConflict(outletCodes, code)) {
       return sendJson(
         httpRes,
         { error: "Table code already exists", code: TABLE_DUPLICATE_CODE, tableCode: code },
@@ -132,7 +135,13 @@ export class TablesController {
       );
     }
     const layout = await listPosTableLayoutsForHall(outlet.id, hallId);
-    const [grid] = allocateGridPositions(layout, 1);
+    const layoutBoxes = layout.map((row) => ({
+      posX: row.posX,
+      posY: row.posY,
+      width: row.width ?? POS_TABLE_DEFAULT_SIZE.width,
+      height: row.height ?? POS_TABLE_DEFAULT_SIZE.height,
+    }));
+    const [grid] = allocateGridPositions(layoutBoxes, 1);
     const table = await createPosTable({
       organizationId,
       outletId: outlet.id,

@@ -2,10 +2,14 @@ import type { Prisma } from "@prisma/client";
 import {
   allocateGridPositions,
   formatTableCodeNumber,
+  inferPrimaryAutonumberFamily,
   inferTableCodePadWidth,
-  inferTableCodePrefix,
-  maxNumericTableCode,
+  isTableCodeSlotTaken,
+  maxNumericInFamily,
   nextFreeTableCode,
+  parseTableNumericSuffix,
+  POS_TABLE_DEFAULT_SIZE,
+  tableCodeFamily,
 } from "@/lib/pos-table-code";
 import { isPosTableOutletCodeConflict } from "@/lib/pos-table-errors";
 import { prisma } from "@/lib/prisma";
@@ -111,8 +115,12 @@ export function listPosTableCodesForOutlet(outletId: string) {
 export function listPosTableLayoutsForHall(outletId: string, hallId: string | null) {
   return prisma.posTable.findMany({
     where: { outletId, hallId },
-    select: { posX: true, posY: true },
+    select: { posX: true, posY: true, width: true, height: true },
   });
+}
+
+export function outletPosTableCodesConflict(existingCodes: string[], candidate: string): boolean {
+  return isTableCodeSlotTaken(existingCodes, candidate);
 }
 
 export async function findPosTableByOutletAndCode(outletId: string, code: string) {
@@ -190,12 +198,19 @@ export async function bulkCreatePosTables(params: {
 
   const codeRows = await listPosTableCodesForOutlet(outletId);
   const existingCodes = codeRows.map((r) => r.code);
-  const codeSet = new Set(existingCodes);
-  const prefix = inferTableCodePrefix(existingCodes);
-  const padWidth = inferTableCodePadWidth(existingCodes, prefix);
-
+  const family = inferPrimaryAutonumberFamily(existingCodes);
+  const padWidth = inferTableCodePadWidth(
+    existingCodes.filter((c) => tableCodeFamilyFilter(c, family)),
+    family,
+  );
   const layoutRows = await listPosTableLayoutsForHall(outletId, hallId);
-  const gridSlots = allocateGridPositions(layoutRows, count);
+  const layoutBoxes = layoutRows.map((row) => ({
+    posX: row.posX,
+    posY: row.posY,
+    width: row.width ?? POS_TABLE_DEFAULT_SIZE.width,
+    height: row.height ?? POS_TABLE_DEFAULT_SIZE.height,
+  }));
+  const gridSlots = allocateGridPositions(layoutBoxes, count);
 
   const toCreate: Array<{
     code: string;
@@ -205,12 +220,13 @@ export async function bulkCreatePosTables(params: {
   }> = [];
   const skipped: string[] = [];
 
+  const reservedCodes = [...existingCodes];
   let n = params.startNumber;
   const guardMax = params.startNumber + count + existingCodes.length + 500;
   while (toCreate.length < count && n < guardMax) {
-    const candidate = formatTableCodeNumber(n, prefix, padWidth);
+    const candidate = formatTableCodeNumber(n, family, padWidth);
     n += 1;
-    if (codeSet.has(candidate)) {
+    if (isTableCodeSlotTaken(reservedCodes, candidate)) {
       skipped.push(candidate);
       continue;
     }
@@ -221,7 +237,7 @@ export async function bulkCreatePosTables(params: {
       posX: slot?.posX ?? 0,
       posY: slot?.posY ?? 0,
     });
-    codeSet.add(candidate);
+    reservedCodes.push(candidate);
   }
 
   if (toCreate.length === 0) {
@@ -251,7 +267,12 @@ export async function bulkCreatePosTables(params: {
 }
 
 export function suggestBulkStartNumber(existingCodes: string[]): number {
-  return maxNumericTableCode(existingCodes) + 1;
+  const family = inferPrimaryAutonumberFamily(existingCodes);
+  return maxNumericInFamily(existingCodes, family) + 1;
+}
+
+function tableCodeFamilyFilter(code: string, family: string): boolean {
+  return tableCodeFamily(code) === family;
 }
 
 export function findPosTableById(id: string) {
