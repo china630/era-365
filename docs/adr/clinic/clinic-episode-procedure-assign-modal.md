@@ -634,6 +634,10 @@ After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **stick
 5. **V3.** `V3PlanInput.courseStartYmd`; `v3SearchFloorHm` floors with remembered hm only when `ymd === courseStartYmd`, else `windows[0]`.
 6. **Tests.** `procedure-slot-scan.spec.ts` (`courseDaySearchStart`, `courseStartYmd` scan), `package-assign-v3-plan.spec.ts` (`v3SearchFloorHm`). AC-CLI-ASSIGN stays 🟡.
 
+## Amendment 2026-12-29 — placed-later warning (successful seat after skipped days)
+
+When the scan seats on a civil day **after** `searchFrom`, commit returns `placedLaterWarnings[]` (`code`, `name`, `placedAt`, `skippedDays[]` with consecutive-day compression). Reasons reuse scan rollup codes where applicable; `outside_hours` on skipped days is a **display-only** annotation on top of master placement (duty posted but scan never reached staff, or Saxla after civil close). Scan loop placement matches master; skipped-day rows come from scan accrual only (no second `attachFreeWindows` pass on success). Regression: `placement-scan-parity.spec.ts` vs `placement-scan-parity.expected.json` (generated from master scan). `package_assign` audit stores the same array. `PackageAssignModal` and `PackageAssignV3Modal` show a non-blocking yellow `showWarning` after a successful Saxla (unseated ledger unchanged for full misses). `assignPackageMenuLines` propagates the same field. Placement choice is unchanged.
+
 ## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
 
 1. **Scan.** After seating, each `days[]` row may include `cabinFree` and `staffFree` string arrays (`HH:MM–HH:MM`, Asia/Baku on that `ymd`). They come from `dayFreeResourceWindows` on the same allocations/staff pool the scan used (not a wider search; seating budget unchanged).

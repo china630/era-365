@@ -40,6 +40,7 @@ export type PlacementFailureReason =
   | "patient_rest"
   | "rest_before_close"
   | "no_slot"
+  | "outside_hours"
   | "past"
   | "not_scheduled"
   | "anamnesis"
@@ -239,6 +240,8 @@ export type PlannedPlacement = {
   patientRestMinutes: number;
   inPackage: boolean;
   resourceGapMinutes: number;
+  /** Civil days skipped before this seat (search started earlier). */
+  skippedDays?: PlacementDayVerdict[];
 };
 
 export type PlacementBlockCounts = {
@@ -252,6 +255,7 @@ export type PlacementBlockCounts = {
   patient_rest: number;
   lunch: number;
   rest_before_close: number;
+  outside_hours: number;
 };
 
 /** One civil day's verdict. Cabin/staff free windows are Baku `HH:MM–HH:MM` ranges on that ymd. */
@@ -1017,6 +1021,7 @@ function emptyBlockCounts(): PlacementBlockCounts {
     patient_rest: 0,
     lunch: 0,
     rest_before_close: 0,
+    outside_hours: 0,
   };
 }
 
@@ -1024,8 +1029,45 @@ type DayScanAcc = {
   blocks: PlacementBlockCounts;
   sawStaff: boolean;
   opened: boolean;
+  /** Saxla remembered clock was at/after civil close on this day (warning annotation only). */
+  afterHoursStart?: boolean;
   dayFull?: Pick<PlacementDayVerdict, "block" | "limit" | "used" | "codes">;
 };
+
+function staffPostedOnDay(
+  order: ScanOrder,
+  ymd: string,
+  staffByTypeAndYmd: Map<string, { id: string; fullName: string; code: string }[]>,
+): boolean {
+  const roster = staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`);
+  return (roster?.length ?? 0) > 0;
+}
+
+/** Display-only reason for `placedLaterWarnings`; scan placement stays on master rollup codes. */
+export function annotatePlacedLaterSkippedDay(
+  verdict: PlacementDayVerdict,
+  acc: DayScanAcc | undefined,
+  staffPosted: boolean,
+): PlacementDayVerdict {
+  if (acc?.afterHoursStart) {
+    return { ...verdict, reason: "outside_hours" };
+  }
+  if (verdict.reason === "no_staff" && staffPosted && !acc?.sawStaff) {
+    return { ...verdict, reason: "outside_hours" };
+  }
+  return verdict;
+}
+
+export function annotatePlacedLaterSkippedDays(
+  days: PlacementDayVerdict[],
+  dayAcc: Map<string, DayScanAcc>,
+  order: ScanOrder,
+  staffByTypeAndYmd: Map<string, { id: string; fullName: string; code: string }[]>,
+): PlacementDayVerdict[] {
+  return days.map((day) =>
+    annotatePlacedLaterSkippedDay(day, dayAcc.get(day.ymd), staffPostedOnDay(order, day.ymd, staffByTypeAndYmd)),
+  );
+}
 
 function snapshotDayFull(
   order: ScanOrder,
@@ -1260,7 +1302,7 @@ export function dayFreeResourceWindows(
   };
 }
 
-function attachFreeWindows(
+export function attachFreeWindows(
   days: PlacementDayVerdict[],
   order: ScanOrder,
   ctx: DayFreeWindowsInput,
@@ -1272,6 +1314,7 @@ function attachFreeWindows(
       day.reason === "no_cabin" ||
       day.reason === "no_staff" ||
       day.reason === "no_slot" ||
+      day.reason === "outside_hours" ||
       day.reason === "group_hold";
     if (!showWindows) return day;
     const needCabin = showWindows;
@@ -1598,6 +1641,7 @@ export function scanProcedureSlots(input: {
       undefined,
       startYmd,
     );
+    const searchYmd = bakuDateKey(searchFrom);
     let slotStart = nextOpenSlot(
       searchFrom,
       order,
@@ -1644,6 +1688,20 @@ export function scanProcedureSlots(input: {
     let lastYmd = "";
     const blocks = emptyBlockCounts();
     const dayAcc = new Map<string, DayScanAcc>();
+    if (
+      !order.pinYmd &&
+      startYmd === searchYmd &&
+      slotStart &&
+      bakuDateKey(slotStart) > searchYmd &&
+      courseHmAtOrPastDayClose(courseHm, windowForDay(order, searchYmd))
+    ) {
+      let row = dayAcc.get(searchYmd);
+      if (!row) {
+        row = { blocks: emptyBlockCounts(), sawStaff: false, opened: true };
+        dayAcc.set(searchYmd, row);
+      }
+      row.afterHoursStart = true;
+    }
     const opened = slotStart != null;
     const daySpanHours = Math.max(
       1,
@@ -1896,11 +1954,28 @@ export function scanProcedureSlots(input: {
       occupancy.add(staffRow);
     }
 
-    if (placed) planned.push(placed);
+    if (placed) {
+      const placedYmd = bakuDateKey(placed.slotStart);
+      if (placedYmd > searchYmd) {
+        const dayBefore = addBakuDays(placedYmd, -1);
+        if (searchYmd <= dayBefore) {
+          fillClosedScanDays(dayAcc, searchYmd, dayBefore, input.closedYmds);
+        }
+        const skipped = annotatePlacedLaterSkippedDays(
+          verdictsFromScanDays(dayAcc).filter((day) => day.ymd < placedYmd),
+          dayAcc,
+          order,
+          input.staffByTypeAndYmd,
+        );
+        if (skipped.length > 0) {
+          placed = { ...placed, skippedDays: skipped };
+        }
+      }
+      planned.push(placed);
+    }
     else {
       if (attempt >= attemptCap && !placed) hitAttemptCap = true;
       const searchHm = bakuHourMinute(searchFrom);
-      const searchYmd = bakuDateKey(searchFrom);
       fillClosedScanDays(dayAcc, searchYmd, lastYmd || order.pinYmd || searchYmd, input.closedYmds);
       const days = attachFreeWindows(verdictsFromScanDays(dayAcc), order, {
         slotMinutes: input.slotMinutes,

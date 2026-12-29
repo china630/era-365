@@ -32,6 +32,7 @@ import {
   prescribeExtras,
   type ExtraRemoval,
 } from "@/domain/sanatorium/extras-assign.service";
+import { mergePlacedLaterWarnings, type PlacedLaterWarning } from "@/lib/placed-later-warnings";
 
 export type PackageAssignAdjustInput = {
   procedureCode: string;
@@ -206,6 +207,10 @@ export async function commitPackageAssign(
         }
       }
     }
+    const placedLaterWarnings = mergePlacedLaterWarnings([
+      ...(assigned?.placedLaterWarnings ?? []),
+      ...(extras?.placedLaterWarnings ?? []),
+    ]);
     return {
       cancelled: cancelled.reduce((sum, n) => sum + n, 0),
       placed: assigned?.placed ?? 0,
@@ -222,6 +227,7 @@ export async function commitPackageAssign(
       extras,
       ...(assigned?.seatingContinued ? { seatingContinued: true as const } : {}),
       ...(assigned?.seatingBudgetMs != null ? { seatingBudgetMs: assigned.seatingBudgetMs } : {}),
+      ...(placedLaterWarnings.length > 0 ? { placedLaterWarnings } : {}),
     };
   });
 }

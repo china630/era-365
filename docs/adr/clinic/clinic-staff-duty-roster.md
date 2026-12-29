@@ -9,7 +9,8 @@ Accepted — 2026-08-17
 **Amended — 2026-11-30** (optional **home cabin** on `StaffDutyLine`: person×procedure → LOCATION; Saxla seats the pair; Approve reseats future SCHEDULED staff **and** cabin when home is set)  
 **Amended — 2026-12-01** (Approve in-pass cabin+staff simulation; miss report; no silent orphan cabin; roster dual-post / mixed-home warnings; PENDING_PAY blocks HARD; check-in warns when STAFF empty)  
 **Amended — 2026-12-03** (Approve/Saxla also **creates** STAFF on orphan OPEN day-buckets that have no STAFF allocation; cabin stays null)  
-**Amended — 2026-12-03** (SOFT reseat/seat: least procedure-type load then overlap — not first posted; shared bath pool e.g. 4-chamber)
+**Amended — 2026-12-03** (SOFT reseat/seat: least procedure-type load then overlap — not first posted; shared bath pool e.g. 4-chamber)  
+**Amended — 2026-12-29** (assign save: when Saxla seats on a day **after** the search start, skipped civil days keep scan reasons — e.g. approved roster row with **no posted staff** → `no_staff` on 29–31.12 before a 01.01 seat; or staff on duty but procedure/Saxla clock past civil close → `outside_hours` — and return `placedLaterWarnings` on commit + yellow `showWarning` in classic and V3 assign modals; full misses still use `misses[].days` / unseated ledger.)
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-practitioner-shifts.md](./clinic-practitioner-shifts.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · capability **CLI-38** / **CLI-38b** in [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 

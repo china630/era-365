@@ -38,6 +38,7 @@ jest.mock("@/domain/sanatorium/package-assign-seating-budget", () => ({
 }));
 
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 import {
   adjustPackageAssign,
   assignPackageMenuLines,
@@ -147,5 +148,43 @@ describe("commitPackageAssign order", () => {
     });
     expect(assign).toHaveBeenCalled();
     expect(extras).toHaveBeenCalled();
+  });
+
+  it("returns placedLaterWarnings from package lines for commit response and audit payload", async () => {
+    const warnings = [
+      {
+        code: "SVC-PARA",
+        name: "Parafin",
+        placedAt: "2027-01-01T09:00:00.000Z",
+        skippedDays: [{ date: "2026-12-29", reason: "outside_hours" }],
+      },
+    ];
+    assign.mockResolvedValue({
+      placed: 1,
+      orderIds: ["ord-1"],
+      misses: [],
+      unplaced: [],
+      rememberedHour: 15,
+      searchHour: 15,
+      softWarn: null,
+      placedLaterWarnings: warnings,
+    });
+    const result = await commitPackageAssign("ep-1", {
+      lines: [{ procedureCode: "SVC-PARA", qty: 1 }],
+    });
+    expect(result.placedLaterWarnings).toEqual(warnings);
+    const audit = packageAssignAuditPayload({
+      lineCount: 1,
+      placed: result.placed,
+      placedLaterWarnings: result.placedLaterWarnings,
+    });
+    expect(audit.placedLaterWarnings).toEqual([
+      {
+        code: "SVC-PARA",
+        name: "Parafin",
+        placedAt: "2027-01-01T09:00:00.000Z",
+        skippedDays: [{ date: "2026-12-29", reason: "outside_hours" }],
+      },
+    ]);
   });
 });
