@@ -1,5 +1,8 @@
 | Date | Change |
 |------|--------|
+| 2026-12-29 | PR #250 Postgres **SHARED auth integration** (`fnb-integration.yml`, `fnb-shared-auth-tenant.integration.spec.ts`): real Prisma tenant extension + ALS + Nest auth controllers; unit `fnb-shared-auth-tenant-flow` stays mock. Orch reprovision spec `user.findUnique` mock. UNIFIED-AUTH-01 / FNB-AUD-01 COVERAGE deepen. Gate, Pilot, and edition unchanged. |
+| 2026-12-29 | PR #250 F&B SHARED **reference** tenant: PIN `sub` = roster id; kit refresh + mutation audit ALS; `check:fnb-nest-request-tenant`; reprovision `platformUserId`. Hotel/retail/construction login out of scope; staff-provision CP link kept. Gate, Pilot, and edition unchanged. |
+| 2026-12-29 | Unified auth hotfix: `STAFF_PROVISIONED.payload.platformUserId`; F&B PIN/card sessions use linked `users.login` + `control_plane_user_id` (not `staffCode`). UNIFIED-AUTH-01 / HR fan-out. Gate, Pilot, and edition unchanged. |
 | 2026-12-28 | Hotel FO stay slices: adjacent same-door segments merge on `alignStaySlices` (early check-in path aligns slices); room plan / overdue paint uses reservation checkout; ops `coalesce-adjacent-stay-slices.ts`. HOT-FO-04 stays API. Gate, Pilot, and edition unchanged. |
 | 2026-10-27 | Hotel HK playbook/i18n wave: missing en/az/ru keys; laundry money coerce; discrepancy/closed/forecast/roster/rotation/minibar/consumption/stock one-PRIMARY + filter+grid(+modal). HOT-HK-02…06 stay API / SCREEN. Gate, Pilot, and edition unchanged. |
 | 2026-10-27 | Hotel HK second-pass: void IN_PLANT on `/hk/laundry` + `/fo/laundry`; laundry amount includes express %; stay linen override edit-only. HOT-HK-03/05 stay API. Gate, Pilot, and edition unchanged. |

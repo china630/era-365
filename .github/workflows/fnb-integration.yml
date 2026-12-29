@@ -1,0 +1,46 @@
+name: fnb-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  fnb-shared-auth-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: fnb
+          POSTGRES_PASSWORD: fnb
+          POSTGRES_DB: erafnb_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fnb -d erafnb_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://fnb:fnb@127.0.0.1:5432/erafnb_ci?schema=public
+      NODE_ENV: test
+      TZ: UTC
+      AUTH_JWT_SECRET: test-secret-at-least-16-chars
+      ERA_DEV_UNLOCK_ALL_MODULES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: F&B shared-auth integration
+        working-directory: era-fnb-pos
+        run: |
+          npm ci
+          npx prisma generate
+          npm run test:integration

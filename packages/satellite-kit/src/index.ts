@@ -114,6 +114,7 @@ export {
 } from "./tenancy/resolve-peer-satellite-url";
 export {
   runWithSatelliteTenant,
+  runInSatelliteTenant,
   enterSatelliteTenant,
   getSatelliteTenantContext,
   resolveSatelliteTenantOrgId,
@@ -234,6 +235,12 @@ export {
   syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
+export {
+  resolveLinkedStaffUserByCpEmployment,
+  rosterPinSessionPrincipal,
+  verifyRosterPinWithOrchestrator,
+  type LinkedStaffUserRow,
+} from "./auth/roster-orchestrator-staff-link";
 export {
   assignUserRoleWithStaffCredentialSync,
   rethrowStaffCredentialSyncError,

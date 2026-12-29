@@ -127,6 +127,44 @@ describe("fnb staff-provision", () => {
     prisma.staffRoster.create.mockResolvedValue({ id: "roster-1" });
   });
 
+  it("links control_plane_user_id on create when only pinHash and platformUserId are sent", async () => {
+    const platformUserId = "00000000-0000-4000-8000-000000000088";
+  const pinHash =
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock("@era/satellite-kit");
+    applyStaffProvisionOrchestratorCredentialSync.mockResolvedValueOnce({
+      controlPlaneUserId: platformUserId,
+      sessionVersion: 1,
+    });
+    const prismaMock = jest.requireMock("@/lib/prisma").prisma;
+    prismaMock.user.create.mockResolvedValueOnce({ id: platformUserId });
+    const result = await handleStaffProvisionEvent({
+      ...provisionEvent,
+      payload: {
+        ...provisionEvent.payload,
+        pin: undefined,
+        pinHash,
+        platformUserId,
+      },
+    });
+    expect(result).toEqual({ satelliteUserId: platformUserId });
+    expect(applyStaffProvisionOrchestratorCredentialSync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "create",
+        platformUserId,
+        plainPin: undefined,
+      }),
+    );
+    expect(prismaMock.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          id: platformUserId,
+          controlPlaneUserId: platformUserId,
+        }),
+      }),
+    );
+  });
+
   it("stamps organizationId, pinRole WAITER, SSO User + roster pinHash", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });

@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import { Module } from "@nestjs/common";
 import { NestFactory, type NestApplication } from "@nestjs/core";
 import { authCookieName, signSatelliteSession } from "../auth/session";
+import { clearProcessOrganizationBind } from "../tenancy/organization-bind-runtime";
 import {
   createSatelliteApiController,
   SatelliteMutationAuditInterceptor,
@@ -94,5 +95,25 @@ describe("satellite mutation audit interceptor", () => {
     assert.equal(failed.status, 500);
     await new Promise((resolve) => setTimeout(resolve, 30));
     assert.equal(rows.length, 1);
+  });
+
+  it("persists audit inside tenant ALS when process bind is cleared (SHARED)", async () => {
+    clearProcessOrganizationBind();
+    const token = await signSatelliteSession({
+      sub: "user-2",
+      login: "waiter",
+      role: "WAITER",
+      fullName: "Waiter",
+      organizationId: ORG,
+    });
+    rows.length = 0;
+    const post = await fetch(`${base}/api/notes`, {
+      method: "POST",
+      headers: { cookie: `${authCookieName()}=${token}` },
+    });
+    assert.equal(post.status, 200);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.organizationId, ORG);
   });
 });

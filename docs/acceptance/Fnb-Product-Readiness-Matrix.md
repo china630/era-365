@@ -10,6 +10,10 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-29 PR #250 `d4452a2bf` Postgres integration + reprovision test):** `fnb-integration.yml` + real-Prisma SHARED auth harness; orch reprovision jest mock — **no** UI/Scaffold ✅ / Sell change. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED / AC-FNB-AUD 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #250 `943d1b027` SHARED reference tenant):** PIN `sub` fix, refresh/audit ALS, static guard, COVERAGE/API deepen — **no** UI/Scaffold ✅. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 table create re-review `43a0e8c60`):** NO-GO fixes: no global P2002; `TABLE_DUPLICATE` on table routes only; typed code exact match; az **Masa**; admin save `busy`; owner-kept single-create grid auto-place (module map + coverage). COVERAGE actors FNB-03/FNB-HALL-01; IM/ Sprint/UI board synced. **No Scaffold ✅** (no PRD AC). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 table autonumber / bulk / TABLE_DUPLICATE):** Prod bugfix on `POST /api/tables`, `POST /api/tables/bulk`, Elektra **+ New table**, `/floor/hall`, `/admin/tables` — autonumber, localized duplicate, numeric-equivalent skip (bulk). Superseded for P2002 scope by re-review row above. UAT-SMOKE §7.
