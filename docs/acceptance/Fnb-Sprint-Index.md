@@ -47,6 +47,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-29 (PR #246 SSO tenant hotfix closeout):** checklist 1–6 — COVERAGE FNB-09 API actor (`enterRequestTenant` + Nest boot); IM/PRM 🟡 out of BE rollup; no Scaffold ✅ / not SHOW / Gate·Sell / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **2026-12-28 (PR1 CP→F&B outlet sync closeout):** checklist 1–6 — COVERAGE FNB-09 + orch CP-STRUCTURE/CP-OUTLET; IM/PRM/UI board/Sprint aligned; no Scaffold ✅ / not SHOW / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-20 (staff access cards closeout):** checklist 1–6 — COVERAGE FNB-CARD-01 API/SCREEN (OpsUI `/pin` + switch, SatAdmin `/admin/roster`, desktop till); IM AC-FNB-CARD 🟡 out of BE rollup (no PRD AC); PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-CARD [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
