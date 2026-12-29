@@ -1,5 +1,6 @@
 /**
- * SHARED reference flow (process bind cleared, two orgs): terminal roster, PIN sub, refresh ALS.
+ * Fast unit harness (mocked Prisma). Canonical SHARED proof with real DB:
+ * `__tests__/integration/fnb-shared-auth-tenant.integration.spec.ts` (workflow fnb-integration.yml).
  */
 const ORG_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const ORG_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

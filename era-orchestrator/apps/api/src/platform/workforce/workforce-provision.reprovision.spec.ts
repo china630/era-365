@@ -25,6 +25,9 @@ describe("WorkforceProvisionService.reprovision", () => {
   };
 
   const prisma = {
+    user: {
+      findUnique: jest.fn().mockResolvedValue({ staffCredentialClass: "MANAGER" }),
+    },
     workforceEmployment: {
       findFirst: jest.fn(),
       update: jest.fn(),
