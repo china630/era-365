@@ -1,20 +1,29 @@
 # Unified auth — satellite `User.id` ↔ orchestrator UUID
 
-Primary-key alignment for industry satellites and Finance (ADR `docs/adr/unified-auth-and-sessions.md` §4.1).
+Primary-key alignment for **industry** satellites (ADR `docs/adr/unified-auth-and-sessions.md` §4.1).
 
 - **Production clinic (`industry_clinic`):** PK migration applied manually **2026-12-29** (35 users). Script kept for staging/DR; idempotent when map is empty.
 - **New hires:** `User.id = controlPlaneUserId = orchestrator User.id` on every `STAFF_PROVISIONED` create (`applyStaffProvisionLocalUser`).
 - **Legacy rows (transition):** session code uses `id OR controlPlaneUserId` until prod SQL is verified; reprovision sets `controlPlaneUserId` from orchestrator (no deactivation for PK drift).
 
+## Finance: separate procedure, see audit chain
+
+**Do not use** any removed `migrate-finance-user-ids.sql` from this PR — it was unsafe (wrong FK/`users.id` order, permanent `_auth_user_id_map`, ignored JSON `audit_logs.new_values` and `dual_approval_requests.approver_ids`). Finance `audit_logs.user_id` participates in the **HMAC audit hash chain**; bulk `UPDATE` without a chain-aware reseal breaks verify → `audit-chain-cron` (06:00) → **`HARD_BLOCK_PLATFORM`**.
+
+User PK alignment for **erafinance** is **out of scope** for this folder; owner will run a **separate procedure** (pending decision). Session transition still uses orch `sub` + app-side lookup until that lands.
+
+## Orchestrator control-plane DB
+
+This folder has **no** script to rewrite orchestrator `users.id`. Orchestrator `audit_logs` (and related chained audit) hash payloads that include **`user_id`** (`createChainedAuditLog` in `era-orchestrator/apps/api/src/audit/audit-chain.ts`) — same class of risk as Finance: **do not** bulk-update `users.id` or `audit_logs.user_id` on the control-plane database without an audit-chain reseal playbook.
+
 ## Execution order (prod maintenance window)
 
-Run **one satellite at a time** in this order (quietest load first; **F&B last**):
+Run **one industry database at a time** in this order (quietest load first; **F&B last**):
 
 1. **CRM** — `industry_crm` — `migrate-industry_crm-user-ids.sql`
 2. **Retail** — `industry_retail` — `migrate-industry_retail-user-ids.sql`
 3. **Hotel** — `industry_hotel` — `migrate-industry_hotel-user-ids.sql`
-4. **Finance** — `erafinance` — `migrate-finance-user-ids.sql` (**refresh tokens invalid** — all users re-login)
-5. **F&B POS** — `industry_fnb_pos` — `migrate-industry_fnb_pos-user-ids.sql`
+4. **F&B POS** — `industry_fnb_pos` — `migrate-industry_fnb_pos-user-ids.sql`
 
 **Also scripted (same playbook, schedule with ops):** wholesale, logistics, construction, auto-service, bank ops, clinic (re-run only on non-prod).
 
@@ -32,8 +41,6 @@ Run matching `*-dryrun.sql` and archive counts.
 psql -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -v ON_ERROR_STOP=1 -f scripts/unified-auth/migrate-<name>.sql
 ```
 
-**Finance:** edit `migrate-finance-user-ids.sql` — fill `_finance_email_orch_map` `VALUES` from orchestrator user export (email → `User.id`).
-
 **Industry satellites:** map is built from `users.control_plane_user_id` where `id <> control_plane_user_id` (hotel: `"User"` table, uuid PK).
 
 ### Verification (per DB)
@@ -49,6 +56,8 @@ Regenerate column lists from Prisma after schema changes:
 node scripts/unified-auth/generate-migrate-sql.mjs
 ```
 
+(Does not emit Finance SQL.)
+
 ## Migration checklist
 
 | Satellite | DB | Apply script | Dry-run |
@@ -56,7 +65,6 @@ node scripts/unified-auth/generate-migrate-sql.mjs
 | CRM | `industry_crm` | `migrate-industry_crm-user-ids.sql` | `migrate-industry_crm-user-ids-dryrun.sql` |
 | Retail | `industry_retail` | `migrate-industry_retail-user-ids.sql` | `migrate-industry_retail-user-ids-dryrun.sql` |
 | Hotel | `industry_hotel` | `migrate-industry_hotel-user-ids.sql` | `migrate-industry_hotel-user-ids-dryrun.sql` |
-| Finance | `erafinance` | `migrate-finance-user-ids.sql` | `migrate-finance-user-ids-dryrun.sql` |
 | F&B | `industry_fnb_pos` | `migrate-industry_fnb_pos-user-ids.sql` | `migrate-industry_fnb_pos-user-ids-dryrun.sql` |
 | Wholesale | `industry_wholesale` | `migrate-industry_wholesale-user-ids.sql` | `…-dryrun.sql` |
 | Logistics | `industry_logistics` | `migrate-industry_logistics-user-ids.sql` | `…-dryrun.sql` |
@@ -64,6 +72,7 @@ node scripts/unified-auth/generate-migrate-sql.mjs
 | Auto service | `industry_auto_service` | `migrate-industry_auto_service-user-ids.sql` | `…-dryrun.sql` |
 | Bank ops | `industry_banking` | `migrate-industry_banking-ops-user-ids.sql` | `…-dryrun.sql` |
 | Clinic | `industry_clinic` | `migrate-industry_clinic-user-ids.sql` | `…-dryrun.sql` (prod done 2026-12-29) |
+| Finance | `erafinance` | _separate procedure — not in this repo_ | — |
 
 | Satellite | Prod SQL | Verified |
 |-----------|----------|----------|
@@ -71,8 +80,8 @@ node scripts/unified-auth/generate-migrate-sql.mjs
 | CRM | | |
 | Retail | | |
 | Hotel | | |
-| Finance | | |
 | F&B | | |
+| Finance | _pending owner procedure_ | |
 | _others_ | | |
 
 Remove `controlPlaneUserId` OR fallback in app code **only after** Verified — separate PR per satellite.
@@ -90,7 +99,7 @@ WHERE u.control_plane_user_id IS NOT NULL
   AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text;
 ```
 
-Hotel: use `"User"` instead of `users`. Bank: `ops_users`. Finance: compare `users.id` to orchestrator map (no `control_plane_user_id`).
+Hotel: use `"User"` instead of `users`. Bank: `ops_users`.
 
 Credential hash migration: `era-orchestrator/scripts/migrate-staff-credentials-from-satellites.ts` — `docs/runbooks/unified-auth-staff-credential-migration.md`.
 

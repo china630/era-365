@@ -223,76 +223,8 @@ ${counts.join("\nUNION ALL\n")};
 `;
 }
 
-function buildFinanceSql() {
-  const text = fs.readFileSync(
-    path.join(ROOT, "era-finance-core/packages/database/prisma/schema.prisma"),
-    "utf8",
-  );
-  const { fks, scalars } = extractTargets(text, ["User"]);
-  const nonFk = scalars.map((s) => updateStmt(s, "users", true));
-  const fkUpdates = fks.map((s) => updateStmt(s, "users", true));
-
-  const columnList = [...scalars, ...fks]
-    .map((c) => `${c.table}.${c.column}`)
-    .sort()
-    .join("\n-- ");
-
-  return `-- erafinance: align users.id to orchestrator User.id (email join)
--- Database: erafinance (Finance core)
--- Fill _finance_email_orch_map from orchestrator export before running.
--- After apply: all refresh tokens invalid — users must sign in again.
--- Columns covered (~${scalars.length + fks.length}):
--- ${columnList}
-
-BEGIN;
-
-CREATE TABLE IF NOT EXISTS _auth_user_id_map (
-  old_id text PRIMARY KEY,
-  new_id uuid NOT NULL,
-  orch_user_id uuid NOT NULL,
-  migrated_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE TEMP TABLE _finance_email_orch_map (
-  email text PRIMARY KEY,
-  orch_user_id uuid NOT NULL
-);
-
--- PLACEHOLDER: replace with orchestrator CSV (lowercase email, orch User.id uuid)
-INSERT INTO _finance_email_orch_map (email, orch_user_id) VALUES
-  ('CHANGE_ME@example.com', '00000000-0000-4000-8000-000000000001'::uuid);
-
-INSERT INTO _auth_user_id_map (old_id, new_id, orch_user_id)
-SELECT u.id::text, m.orch_user_id, m.orch_user_id
-FROM users u
-JOIN _finance_email_orch_map m ON lower(trim(u.email)) = lower(trim(m.email))
-WHERE u.id IS DISTINCT FROM m.orch_user_id
-ON CONFLICT (old_id) DO NOTHING;
-
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM _auth_user_id_map map
-    JOIN users u ON u.id = map.new_id AND u.id::text <> map.old_id
-  ) THEN
-    RAISE EXCEPTION 'finance_auth_user_id_migration_conflict';
-  END IF;
-END $$;
-
-${nonFk.join("\n")}
-
-${fkUpdates.join("\n")}
-
-UPDATE users u SET id = m.new_id FROM _auth_user_id_map m WHERE u.id::text = m.old_id;
-
-SELECT COUNT(*) AS remaining_id_email_mismatch
-FROM users u
-JOIN _finance_email_orch_map m ON lower(trim(u.email)) = lower(trim(m.email))
-WHERE u.id IS DISTINCT FROM m.orch_user_id;
-
-COMMIT;
-`;
-}
+// Finance (erafinance): do not generate SQL here — audit_logs HMAC chain, JSON user refs,
+// dual_approval_requests.approver_ids, FK ordering. See README "Finance: separate procedure".
 
 const satellites = [
   {
@@ -400,18 +332,4 @@ for (const cfg of satellites) {
   console.log("wrote", cfg.file, targets.fks.length + targets.scalars.length, "columns");
 }
 
-fs.writeFileSync(path.join(OUT, "migrate-finance-user-ids.sql"), buildFinanceSql());
-const finText = fs.readFileSync(
-  path.join(ROOT, "era-finance-core/packages/database/prisma/schema.prisma"),
-  "utf8",
-);
-const finTargets = extractTargets(finText, ["User"]);
-fs.writeFileSync(
-  path.join(OUT, "migrate-finance-user-ids-dryrun.sql"),
-  buildDryrun(
-    { slug: "erafinance", dbName: "erafinance", userTable: "users" },
-    finTargets.fks,
-    finTargets.scalars,
-  ),
-);
-console.log("wrote migrate-finance-user-ids.sql", finTargets.fks.length + finTargets.scalars.length);
+console.log("skipped finance SQL generation (see scripts/unified-auth/README.md)");
