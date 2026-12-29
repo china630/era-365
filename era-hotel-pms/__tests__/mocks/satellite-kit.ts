@@ -128,6 +128,13 @@ export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
 const ORCH_USER_ID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export function existingControlPlaneUserIdForProvision(
+  existing: { controlPlaneUserId?: string | null } | null | undefined,
+): string | undefined {
+  const cp = existing?.controlPlaneUserId?.trim() ?? "";
+  return ORCH_USER_ID_RE.test(cp) ? cp : undefined;
+}
+
 export function resolveStaffProvisionUserKeys(input: {
   mode: "create" | "update";
   existingUserId?: string | null;
