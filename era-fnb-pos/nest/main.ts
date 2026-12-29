@@ -26,6 +26,29 @@ async function main() {
   );
   const http = app.getHttpAdapter().getInstance();
   http.use(express.json({ limit: "2mb" }));
+  try {
+    const { upsertFnbOrgSnapshot } = await import("@/lib/fnb-org-snapshot");
+    const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
+    const result = await onSatelliteBoot({
+      prisma,
+      onSharedOrgSnapshot: async (organizationId, snap) => {
+        await upsertFnbOrgSnapshot(organizationId, {
+          edition: snap.edition,
+          activeModules: snap.activeModules,
+        });
+      },
+    });
+    if (result.organizationId) {
+      console.info(
+        `[fnb-pos] nest organization bind hydrated source=${result.source} org=${result.organizationId}`,
+      );
+    } else {
+      console.warn("[fnb-pos] nest organization bind not set at boot (Sync or env required in production)");
+    }
+  } catch (err) {
+    console.error("[fnb-pos] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
+  }
   const publicApi = [
     "/api/auth/login",
     "/api/auth/sso/exchange",
