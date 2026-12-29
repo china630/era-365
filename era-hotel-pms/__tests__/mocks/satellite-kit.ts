@@ -369,6 +369,16 @@ export function resolveHotelModuleForPathname(pathname: string): string | null {
   return null;
 }
 
+export function staffLoginFailureJsonBody(input: {
+  error: string;
+  code?: string;
+}): Record<string, unknown> {
+  if (input.code) {
+    return { error: input.error, code: input.code };
+  }
+  return { error: input.error };
+}
+
 export async function authenticateIndustryStaffLogin(): Promise<{
   ok: false;
   status: 401;
