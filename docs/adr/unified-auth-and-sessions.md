@@ -46,6 +46,8 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
 **Not staff eleven (customer / device contours):** `era-bank-core` (headless engine), `era-bank-dbo` (customer channel), `era-data-hub`. **`apps/era-lab-connector`** and **`apps/clinic-nurse-app`** are **staff clients** of `era-clinic` `POST /api/auth/login` (they still receive a **token in JSON** while browsers use httpOnly `era_clinic_session`; legacy `era_session` cookie name remains accepted on Bearer/cookie reads). See §3.3.
 
 4. **Provisioning:** Workforce hire / SSO / local login all resolve to the same Orchestrator `User.id`. Satellite `STAFF_PROVISIONED` and local rows link via `controlPlaneUserId` (new column name in PR 4; until then `cpEmploymentId` + email matching are bridge-only).
+   - **`STAFF_PROVISIONED.payload.platformUserId`** is the Orchestrator `User.id` (emitted on every fan-out once CP credentials exist). Satellites must persist `users.control_plane_user_id` on create/update **even when the event carries only `pinHash`** (no deprecated plaintext `pin`). Without that link, `POST /api/auth/login` / terminal bind cannot resolve the local ops row after Orchestrator verify.
+   - **PIN / tablet flows:** Orchestrator `verify-credentials` accepts **staff login** (`satellite_staff_login` / F&B `users.login`), never workforce **staffCode** (roster display id). F&B roster rows join CP via `users.cp_employment_id` = `payload.cpEmploymentId`; kit helpers `resolveLinkedStaffUserByCpEmployment` + `verifyRosterPinWithOrchestrator` enforce login-based verify.
 
 ### 2. Unified login forms (2B)
 

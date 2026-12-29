@@ -16,6 +16,8 @@ export async function applyStaffProvisionOrchestratorCredentialSync(input: {
   login: string;
   nextRoleCode: string;
   mode: "create" | "update";
+  /** Orchestrator `User.id` from STAFF_PROVISIONED payload (workforce employment). */
+  platformUserId?: string | null;
   existingControlPlaneUserId?: string | null;
   previousRoleCode?: string | null;
   plainPin?: string | null;
@@ -25,7 +27,10 @@ export async function applyStaffProvisionOrchestratorCredentialSync(input: {
   const login = input.login.trim();
   const nextRoleCode = input.nextRoleCode.trim();
   const plainPin = input.plainPin?.trim() ?? "";
-  const platformUserId = input.existingControlPlaneUserId?.trim() ?? "";
+  const platformUserId =
+    input.platformUserId?.trim() ||
+    input.existingControlPlaneUserId?.trim() ||
+    "";
 
   if (input.mode === "update") {
     if (platformUserId) {
@@ -57,6 +62,23 @@ export async function applyStaffProvisionOrchestratorCredentialSync(input: {
       assertManagerPromotionPlainPassword(null);
     }
     return {};
+  }
+
+  if (platformUserId) {
+    if (plainPin) {
+      const cp = await upsertOrchestratorStaffAccount({
+        organizationId,
+        login,
+        plainPassword: plainPin,
+        staffCredentialClass: staffCredentialClassForRoleCode(nextRoleCode),
+        client: input.client,
+      });
+      return {
+        controlPlaneUserId: cp.userId || platformUserId,
+        sessionVersion: cp.sessionVersion,
+      };
+    }
+    return { controlPlaneUserId: platformUserId };
   }
 
   if (!plainPin) {

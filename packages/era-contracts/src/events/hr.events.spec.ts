@@ -21,6 +21,21 @@ describe("staff provision events v2", () => {
     expect(staffProvisionedPayloadSchema.parse(payload)).toEqual(payload);
   });
 
+  it("parses provision payload with platformUserId and pinHash (no plaintext pin)", () => {
+    const payload = {
+      cpEmploymentId,
+      satelliteKey: "industry_fnb_pos",
+      satelliteRole: "FB_WAITER",
+      staffCode: "ABCD1234",
+      fullName: "Ivan Test",
+      login: "alim-2005",
+      platformUserId: "660e8400-e29b-41d4-a716-446655440099",
+      pinHash:
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    };
+    expect(staffProvisionedPayloadSchema.parse(payload)).toEqual(payload);
+  });
+
   it("round-trips STAFF_PROVISIONED envelope", () => {
     const event = {
       type: SATELLITE_STAFF_PROVISIONED,

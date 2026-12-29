@@ -1070,6 +1070,9 @@ export class WorkforceProvisionService {
         fullName: args.fullName,
         pinHash,
         login,
+        ...(args.employment.platformUserId
+          ? { platformUserId: args.employment.platformUserId }
+          : {}),
         positionTitle: args.position.name,
         orgUnitName: args.employment.orgUnit.name,
         roleBindingId: args.binding.id,

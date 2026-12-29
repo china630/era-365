@@ -16,7 +16,7 @@
 | `/reports/day-close` | `GET/POST /api/shifts/:id/day-close`, `POST …/card-settlement` | Gün sonu sheet + card settlement entry (`screen:sales` / executive) |
 | `/print/adisyon/[ticketId]` | `GET /api/tickets/:id` | Browser 80mm adisyon (Stage1 HTML print) |
 | `/select-outlet` | `GET /api/outlets`, `POST /api/outlets/select` | Outlet gate after password/SSO. Elektra mode shows large outlet cards (shift, open tables, open total). Classic keeps the compact list. Cookie `era_fb_outlet_id`. SHARED staff session must carry JWT `organizationId` (bridge throws without tenant). API/network errors surface on the page. ADR fnb-outlet-capabilities-and-gate |
-| `/pin` | `POST /api/auth/terminal` (`outletId` / `needOutlet`), `POST /api/auth/pin`, `POST /api/auth/card` | Tablet pair: password → outlet tiles → swipe card or name + PIN. Card stores HMAC + last4 only. ADR [fnb-staff-access-card](../adr/fnb-staff-access-card.md) |
+| `/pin` | `POST /api/auth/terminal` (`outletId` / `needOutlet`), `POST /api/auth/pin`, `POST /api/auth/card` | Tablet pair: password → outlet tiles → swipe card or name + PIN. PIN verify uses linked F&B `users.login` + Orchestrator credentials (not roster `staffCode`). Card stores HMAC + last4 only. ADR [fnb-staff-access-card](../adr/fnb-staff-access-card.md) |
 | `/m/[slug]` | `GET /api/public/menu/[slug]` | Public QR read-only (no guest order). Outlet by `publicSlug` per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
 | `/orders` | tickets, pay, offline replay | Cashier / manager |
 | `/kds` | kds fire | `fnb_kitchen_kds` |

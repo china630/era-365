@@ -1,4 +1,9 @@
-import { signSatelliteSession } from "@era/satellite-kit";
+import {
+  resolveLinkedStaffUserByCpEmployment,
+  rosterPinSessionPrincipal,
+  signSatelliteSession,
+} from "@era/satellite-kit";
+import { prisma } from "@/lib/prisma";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
 import { findPinRoleByCode } from "@/lib/fnb-roles";
@@ -13,6 +18,7 @@ export async function mintStaffPinSession(input: {
     fullName: string;
     pinRole: string;
     outletId: string | null;
+    cpEmploymentId?: string | null;
   };
   organizationId: string;
 }) {
@@ -25,9 +31,19 @@ export async function mintStaffPinSession(input: {
   const permissions = role
     ? effectiveRolePermissions(role.code, role.permissionsJson, edition)
     : [];
+  const linkedUser = await resolveLinkedStaffUserByCpEmployment(
+    prisma,
+    input.organizationId,
+    input.staff.cpEmploymentId,
+  );
+  const { sessionSub, sessionLogin } = rosterPinSessionPrincipal({
+    rosterStaffId: input.staff.id,
+    rosterStaffCode: input.staff.staffCode,
+    linkedUser,
+  });
   const token = await signSatelliteSession({
-    sub: input.staff.id,
-    login: input.staff.staffCode,
+    sub: sessionSub,
+    login: sessionLogin,
     role: roleCode,
     fullName: input.staff.fullName,
     organizationId: input.organizationId,
@@ -41,7 +57,7 @@ export async function mintStaffPinSession(input: {
     permissions,
     user: {
       id: input.staff.id,
-      login: input.staff.staffCode,
+      login: sessionLogin,
       fullName: input.staff.fullName,
       role: roleCode,
       organizationId: input.organizationId,

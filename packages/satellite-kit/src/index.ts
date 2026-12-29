@@ -235,6 +235,12 @@ export {
 } from "./auth/provision-orchestrator-staff";
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
 export {
+  resolveLinkedStaffUserByCpEmployment,
+  rosterPinSessionPrincipal,
+  verifyRosterPinWithOrchestrator,
+  type LinkedStaffUserRow,
+} from "./auth/roster-orchestrator-staff-link";
+export {
   assignUserRoleWithStaffCredentialSync,
   rethrowStaffCredentialSyncError,
   type StaffUserForRoleCredentialSync,
