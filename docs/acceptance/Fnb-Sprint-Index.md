@@ -10,6 +10,7 @@ Header honesty = **Product Readiness** rollup (not «all ✅»).
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
 **Staff access cards (2026-12-20):** FNB-CARD-01 API/SCREEN. MSR/RFID + PIN fallback. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
 **Elektra till modes (2026-12-20):** FNB-HALL-01 and FNB-DESKTOP-01 API/SCREEN. Default Elektra, Classic switchable. Shelled web pages keep the mode toggle in the left header slot. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
+**Desktop 0.1.5 (2026-12-29):** FNB-DESKTOP-01 API/SCREEN — standalone auth hotfix + Wails bindings in release CI. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.4 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after shift, X/Z, gün sonu, and update check. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.3 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after kitchen routing and network print. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.2 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after payments and fiscal. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
@@ -42,13 +43,15 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-CARD | Staff access cards (MSR/RFID) + PIN fallback | [~] | FNB-CARD-01 / AC-FNB-CARD 🟡; `/pin` + `/admin/roster` + desktop; HMAC + last4; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.1.4 (device, hall, payments/fiscal, kitchen print, shift/X/Z) | [~] | FNB-DESKTOP-01 API/SCREEN; Elektra default + Classic switchable; no PRD AC — no Scaffold ✅; UAT unsigned; Windows exe not built; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.1.5 (device, hall, payments/fiscal, kitchen print, shift/X/Z; auth + release CI) | [~] | FNB-DESKTOP-01 API/SCREEN; standalone login + `wails3 generate bindings` in release; no PRD AC — no Scaffold ✅; UAT unsigned; exe via `fnb-desktop-release`; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-28 (PR1 CP→F&B outlet sync closeout):** checklist 1–6 — COVERAGE FNB-09 + orch CP-STRUCTURE/CP-OUTLET; IM/PRM/UI board/Sprint aligned; no Scaffold ✅ / not SHOW / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-20 (staff access cards closeout):** checklist 1–6 — COVERAGE FNB-CARD-01 API/SCREEN (OpsUI `/pin` + switch, SatAdmin `/admin/roster`, desktop till); IM AC-FNB-CARD 🟡 out of BE rollup (no PRD AC); PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-CARD [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
+
+**2026-12-29 (desktop 0.1.5 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 + UNIFIED-AUTH-01 desktop actor; IM/PRM 🟡 out of BE rollup; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `check:acceptance` + `:strict` PASS; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 
 **2026-12-20 (Elektra till modes closeout):** checklist 1–6 — COVERAGE FNB-HALL-01 / FNB-09 / FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-HALL / S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A. Re-verified after the shelled-page toggle moved to the left header slot; statuses unchanged.
 
