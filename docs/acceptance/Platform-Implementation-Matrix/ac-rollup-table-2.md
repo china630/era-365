@@ -1,7 +1,7 @@
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
 | AC-CP-SECRETS | No PRD AC sentence; no HTTP 403 suite; production cutover is field-intent; UAT-SMOKE for `/settings/secrets` unsigned | Code | Out of BE rollup (🟡) |
-| AC-CP-MAINT | No PRD AC sentence; live Traefik overlay + forwardAuth unsigned; UAT-SMOKE for `/maintenance` unsigned | Code | Out of BE rollup (🟡) |
+| AC-CP-MAINT | No PRD AC sentence; contract jest for overlay/bypass/forwardAuth only; droplet Traefik + tenant-host bypass unsigned; UAT-SMOKE for `/maintenance` unsigned | Code | Out of BE rollup (🟡) |
 | AC-CP-SUPPORT | No PRD AC sentence; live WhatsApp/Telegram send still mock; UAT-SMOKE for `/support` and the launcher unsigned | Code | Out of BE rollup (🟡) |
 | AC-PLAT-AI-GUARD | CRM PR #7 landed (`enforce` + `draft_only`); CRM `auto_send` still owner decision; Presidio/classifier/judge infra open; no PRD AC sentence | Code | Out of BE rollup (🟡); `crm-guardrails*.spec.ts` + library jest + support specs |
 | AC-PLAT-AI-MEMORY | Support/CRM memory read wiring open; prod Postgres pgvector image with DevOps; no PRD AC sentence | Code | Out of BE rollup (🟡); `packages/ai-agent-memory` jest + migration `20261226153000_agent_memory_pgvector` |
