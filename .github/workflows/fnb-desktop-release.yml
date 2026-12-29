@@ -90,6 +90,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "go install wails3 failed" }
           wails3 version
 
+      - name: Generate Wails bindings
+        working-directory: apps/era-fnb-desktop
+        run: |
+          $ErrorActionPreference = "Stop"
+          wails3 generate bindings -ts -names ./...
+          if ($LASTEXITCODE -ne 0) { throw "wails3 generate bindings failed" }
+
       - name: Build portable exe
         working-directory: apps/era-fnb-desktop
         env:

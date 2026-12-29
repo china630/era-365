@@ -2,7 +2,7 @@ version: '3'
 
 # Shared tasks for ERA F&B desktop (Wails v3).
 # Hand-written API surface: frontend/src/bindings/fnb.ts (+ @wailsio/runtime).
-# Optional on Windows CI: `wails3 generate bindings` → frontend/bindings for Call.ByID.
+# `wails3 generate bindings` (build.ps1 / release CI) → frontend/bindings for vite + Call.ByID.
 
 tasks:
   go:mod:tidy:
@@ -24,12 +24,19 @@ tasks:
     cmds:
       - npm ci
 
+  generate:bindings:
+    summary: Generate Wails TS bindings into frontend/bindings
+    run: once
+    cmds:
+      - wails3 generate bindings -ts -names ./...
+
   build:frontend:
     summary: Build the frontend project (tsc --noEmit && vite build)
     run: once
     dir: frontend
     deps:
       - task: install:frontend:deps
+      - task: generate:bindings
     cmds:
       - npm run build
     env:
