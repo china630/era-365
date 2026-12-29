@@ -72,6 +72,22 @@ export function runWithSatelliteTenant<T>(
   return als.run(ctx, fn);
 }
 
+/** Async-friendly alias: run Prisma / tenant-scoped work after unified staff login. */
+export function runInSatelliteTenant<T>(
+  organizationId: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const id = organizationId.trim();
+  if (!id) {
+    throw new SatelliteOrganizationUnboundError(
+      "organizationId is required for runInSatelliteTenant",
+    );
+  }
+  return Promise.resolve(
+    runWithSatelliteTenant({ organizationId: id }, fn),
+  );
+}
+
 /**
  * Bind tenant for the remainder of the current async call chain (Node ALS).
  * Use in route handlers after resolving org from JWT / session / S2S body —

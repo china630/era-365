@@ -4,6 +4,7 @@ import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
   finishUnifiedStaffLoginCookies,
+  runWithSatelliteTenant,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -32,46 +33,48 @@ export class AuthLoginController {
       if (!auth.ok) {
         throw new HttpException({ error: auth.error }, auth.status);
       }
-      const organizationId = auth.organizationId;
+      await runWithSatelliteTenant({ organizationId: auth.organizationId }, async () => {
+        const organizationId = auth.organizationId;
 
-      const refreshed = await completeStaffLoginAfterAuth(auth.user.id, organizationId);
-      if (!refreshed || refreshed.status !== "ACTIVE") {
-        throw new HttpException({ error: "Invalid credentials" }, 401);
-      }
-      await recordUserLogin(
-        { id: refreshed.id, organizationId, login: refreshed.login },
-        { headers: { get: (name: string) => nestHeader(httpReq, name) } },
-      );
+        const refreshed = await completeStaffLoginAfterAuth(auth.user.id, organizationId);
+        if (!refreshed || refreshed.status !== "ACTIVE") {
+          throw new HttpException({ error: "Invalid credentials" }, 401);
+        }
+        await recordUserLogin(
+          { id: refreshed.id, organizationId, login: refreshed.login },
+          { headers: { get: (name: string) => nestHeader(httpReq, name) } },
+        );
 
-      const permissions = await getUserPermissions(refreshed);
-      const permList = permissions.length ? remapPermissionList(permissions) : undefined;
-      const publicBody = await finishUnifiedStaffLoginCookies({
-            headers: { get: (name: string) => nestHeader(httpReq, name) },
-            loginBody: httpReq.body,
-        res: httpRes,
-        service: SAT_STAFF_SERVICE,
-        orchestratorUserId: auth.orchestratorUserId,
-        sessionVersion: auth.sessionVersion,
-        session: {
-          login: refreshed.login,
-          email: refreshed.email ?? undefined,
-          role: refreshed.role.code,
-          fullName: refreshed.fullName,
-          organizationId,
-          permissions: permList,
-        },
-        jsonBody: {
-          user: {
-            id: auth.orchestratorUserId,
+        const permissions = await getUserPermissions(refreshed);
+        const permList = permissions.length ? remapPermissionList(permissions) : undefined;
+        const publicBody = await finishUnifiedStaffLoginCookies({
+          headers: { get: (name: string) => nestHeader(httpReq, name) },
+          loginBody: httpReq.body,
+          res: httpRes,
+          service: SAT_STAFF_SERVICE,
+          orchestratorUserId: auth.orchestratorUserId,
+          sessionVersion: auth.sessionVersion,
+          session: {
             login: refreshed.login,
-            fullName: refreshed.fullName,
+            email: refreshed.email ?? undefined,
             role: refreshed.role.code,
+            fullName: refreshed.fullName,
             organizationId,
-            permissions,
+            permissions: permList,
           },
-        },
+          jsonBody: {
+            user: {
+              id: auth.orchestratorUserId,
+              login: refreshed.login,
+              fullName: refreshed.fullName,
+              role: refreshed.role.code,
+              organizationId,
+              permissions,
+            },
+          },
+        });
+        sendJson(httpRes, publicBody, 200);
       });
-      sendJson(httpRes, publicBody, 200);
     });
   }
 

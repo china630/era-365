@@ -3,7 +3,7 @@ import {
   resolveControlPlaneBearerToken,
   resolveOrchestratorBaseUrl,
 } from "../tenancy/resolve-orchestrator-url";
-import { enterSatelliteTenant } from "../tenancy/satellite-tenant-context";
+import { runWithSatelliteTenant } from "../tenancy/satellite-tenant-context";
 import {
   findUserByCredential,
   type SatelliteUserRecord,
@@ -82,6 +82,10 @@ async function loadStaffForOrchestratorUser(
 /**
  * Industry staff login: Orchestrator password SoR + local ops profile row.
  * Does not check local passwordHash (unified-auth ADR §1).
+ *
+ * Returns `organizationId` on success. Every caller must run follow-up Prisma
+ * (roles, outlets, cookies) inside `runWithSatelliteTenant` / `runInSatelliteTenant`
+ * with that id — `enterWith` does not survive this function's return (`openStaffLogin` note).
  */
 export async function authenticateUnifiedIndustryStaffLogin(input: {
   request?: Request;
@@ -115,65 +119,66 @@ export async function authenticateUnifiedIndustryStaffLogin(input: {
     return { ok: false, status: 401, error: "Invalid credentials" };
   }
 
-  enterSatelliteTenant({ organizationId: opened.organizationId });
-  let user = await loadStaffForOrchestratorUser(
-    input.prisma,
-    opened.organizationId,
-    verified.userId,
-    verified.email,
-  );
-
-  if (!user) {
-    user = (await findUserByCredential(
+  return runWithSatelliteTenant({ organizationId: opened.organizationId }, async () => {
+    let user = await loadStaffForOrchestratorUser(
       input.prisma,
-      verified.email,
       opened.organizationId,
-    )) as UnifiedStaffUserRow | null;
-  }
+      verified.userId,
+      verified.email,
+    );
 
-  if (!user || user.status !== "ACTIVE") {
-    return { ok: false, status: 401, error: "Invalid credentials" };
-  }
+    if (!user) {
+      user = (await findUserByCredential(
+        input.prisma,
+        verified.email,
+        opened.organizationId,
+      )) as UnifiedStaffUserRow | null;
+    }
 
-  if (
-    user.controlPlaneUserId &&
-    user.controlPlaneUserId !== verified.userId &&
-    user.id !== verified.userId
-  ) {
-    return { ok: false, status: 401, error: "Invalid credentials" };
-  }
+    if (!user || user.status !== "ACTIVE") {
+      return { ok: false, status: 401, error: "Invalid credentials" } as const;
+    }
 
-  if (user.id !== verified.userId) {
     if (
       user.controlPlaneUserId &&
-      user.controlPlaneUserId !== verified.userId
+      user.controlPlaneUserId !== verified.userId &&
+      user.id !== verified.userId
     ) {
-      return { ok: false, status: 401, error: "Invalid credentials" };
+      return { ok: false, status: 401, error: "Invalid credentials" } as const;
     }
-    const db = input.prisma as UserDb;
-    user = (await db.user.update({
-      where: { id: user.id },
-      data: {
-        controlPlaneUserId: verified.userId,
-        sessionVersion: verified.sessionVersion,
-      },
-      include: { role: true },
-    })) as UnifiedStaffUserRow;
-  } else if ((user.sessionVersion ?? 0) !== verified.sessionVersion) {
-    const db = input.prisma as UserDb;
-    user = (await db.user.update({
-      where: { id: user.id },
-      data: { sessionVersion: verified.sessionVersion },
-      include: { role: true },
-    })) as UnifiedStaffUserRow;
-  }
 
-  return {
-    ok: true,
-    user,
-    organizationId: opened.organizationId,
-    orchestratorUserId: verified.userId,
-    sessionVersion: verified.sessionVersion,
-    verified,
-  };
+    if (user.id !== verified.userId) {
+      if (
+        user.controlPlaneUserId &&
+        user.controlPlaneUserId !== verified.userId
+      ) {
+        return { ok: false, status: 401, error: "Invalid credentials" } as const;
+      }
+      const db = input.prisma as UserDb;
+      user = (await db.user.update({
+        where: { id: user.id },
+        data: {
+          controlPlaneUserId: verified.userId,
+          sessionVersion: verified.sessionVersion,
+        },
+        include: { role: true },
+      })) as UnifiedStaffUserRow;
+    } else if ((user.sessionVersion ?? 0) !== verified.sessionVersion) {
+      const db = input.prisma as UserDb;
+      user = (await db.user.update({
+        where: { id: user.id },
+        data: { sessionVersion: verified.sessionVersion },
+        include: { role: true },
+      })) as UnifiedStaffUserRow;
+    }
+
+    return {
+      ok: true as const,
+      user,
+      organizationId: opened.organizationId,
+      orchestratorUserId: verified.userId,
+      sessionVersion: verified.sessionVersion,
+      verified,
+    };
+  });
 }

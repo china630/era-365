@@ -13,6 +13,7 @@ import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
   enterSatelliteTenant,
+  runWithSatelliteTenant,
   executeSatelliteSsoExchange,
   expressKitHeaders,
   consumeSsoSignatureOnce,
@@ -65,7 +66,8 @@ export class AuthController {
       res.status(auth.status).json({ error: auth.error });
       return;
     }
-    const organizationId = auth.organizationId;
+    await runWithSatelliteTenant({ organizationId: auth.organizationId }, async () => {
+      const organizationId = auth.organizationId;
       await ensureSystemRoles(prisma, organizationId);
       const user = await findUserWithRoleById(auth.user.id);
       if (!user) {
@@ -107,6 +109,7 @@ export class AuthController {
         },
       });
       res.status(200).json(publicBody);
+    });
   }
 
   @Post("refresh")

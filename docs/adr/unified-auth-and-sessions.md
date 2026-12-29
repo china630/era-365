@@ -49,6 +49,13 @@ Owner-approved target: **one password registry**, **unified login UX**, **one se
    - **`STAFF_PROVISIONED.payload.platformUserId`** is the Orchestrator `User.id` (emitted on every fan-out once CP credentials exist). Satellites must persist `users.control_plane_user_id` on create/update **even when the event carries only `pinHash`** (no deprecated plaintext `pin`). Without that link, `POST /api/auth/login` / terminal bind cannot resolve the local ops row after Orchestrator verify.
    - **PIN / tablet flows:** Orchestrator `verify-credentials` accepts **staff login** (`satellite_staff_login` / F&B `users.login`), never workforce **staffCode** (roster display id). F&B roster rows join CP via `users.cp_employment_id` = `payload.cpEmploymentId`; kit helpers `resolveLinkedStaffUserByCpEmployment` + `verifyRosterPinWithOrchestrator` enforce login-based verify.
 
+#### 1.1 Request-scoped tenant after staff auth
+
+- Satellites may hydrate a **process-wide** organization bind at boot (`onSatelliteBoot`). In **`deploymentTopology=SHARED`**, kit clears that bind after desired-state / runtime-config apply (`clearProcessOrganizationBind`) so one Nest process can serve multiple orgs.
+- **`enterSatelliteTenant` / ALS `enterWith` do not survive** return from `authenticateUnifiedIndustryStaffLogin` or `authenticateIndustryStaffLogin` (`openStaffLogin` documents this). Nest has no Next `work-unit` fallback — Prisma tenant extension throws **`Satellite organizationId is not bound`** unless the handler entered the org.
+- **Contract:** Successful unified/industry staff login returns `organizationId`. Every caller must run follow-up work (roles, outlets, cookies, `onSharedOrgSnapshot` hooks) inside **`runWithSatelliteTenant` / `runInSatelliteTenant`** with that id. **Never rely on the process bind inside a request.**
+- Kit wraps in-lookup Prisma only; desired-state `onSharedOrgSnapshot` runs the hook inside `runWithSatelliteTenant` after SHARED clears the process bind.
+
 ### 2. Unified login forms (2B)
 
 #### 2.1 Orchestrator `/login`

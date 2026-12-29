@@ -114,6 +114,7 @@ export {
 } from "./tenancy/resolve-peer-satellite-url";
 export {
   runWithSatelliteTenant,
+  runInSatelliteTenant,
   enterSatelliteTenant,
   getSatelliteTenantContext,
   resolveSatelliteTenantOrgId,

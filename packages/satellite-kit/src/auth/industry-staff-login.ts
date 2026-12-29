@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enterSatelliteTenant } from "../tenancy/satellite-tenant-context";
+import { runWithSatelliteTenant } from "../tenancy/satellite-tenant-context";
 import {
   findUserByCredential,
   verifySatelliteUserPassword,
@@ -65,9 +65,9 @@ export async function openStaffLogin(input: {
 }
 
 /**
- * Industry `User` login. Enters the tenant in this function, then finds the
- * credential inside that org and checks the password. The satellite route
- * keeps session, roles, and cookies.
+ * Industry `User` login (local password). Prisma runs inside `runWithSatelliteTenant`
+ * for the lookup only. Callers must wrap any follow-up Prisma in
+ * `runWithSatelliteTenant` / `runInSatelliteTenant` with the returned `organizationId`.
  */
 export async function authenticateIndustryStaffLogin(input: {
   request?: Request;
@@ -79,10 +79,15 @@ export async function authenticateIndustryStaffLogin(input: {
 }): Promise<IndustryStaffLoginResult> {
   const opened = await openStaffLogin(input);
   if (!opened.ok) return opened;
-  enterSatelliteTenant({ organizationId: opened.organizationId });
-  const user = await findUserByCredential(input.prisma, opened.login, opened.organizationId);
-  if (!(await verifySatelliteUserPassword(opened.password, user)) || !user) {
-    return { ok: false, status: 401, error: "Invalid credentials" };
-  }
-  return { ok: true, user, organizationId: user.organizationId };
+  return runWithSatelliteTenant({ organizationId: opened.organizationId }, async () => {
+    const user = await findUserByCredential(
+      input.prisma,
+      opened.login,
+      opened.organizationId,
+    );
+    if (!(await verifySatelliteUserPassword(opened.password, user)) || !user) {
+      return { ok: false as const, status: 401 as const, error: "Invalid credentials" };
+    }
+    return { ok: true as const, user, organizationId: user.organizationId };
+  });
 }

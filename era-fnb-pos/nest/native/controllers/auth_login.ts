@@ -4,8 +4,8 @@ import type { Request, Response } from "express";
 import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
-  enterSatelliteTenant,
   finishUnifiedStaffLoginCookies,
+  runInSatelliteTenant,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -47,94 +47,95 @@ export class AuthLoginController {
     if (!auth.ok) {
       return sendJson(httpRes, { error: auth.error }, auth.status);
     }
-    const organizationId = auth.organizationId;
+    return runInSatelliteTenant(auth.organizationId, async () => {
+      const organizationId = auth.organizationId;
 
-    const profile = await getFnbOrgProfile(organizationId);
-    const edition = resolveFnbEdition(profile.edition);
-    await ensureFnbSystemRoles(organizationId, edition);
+      const profile = await getFnbOrgProfile(organizationId);
+      const edition = resolveFnbEdition(profile.edition);
+      await ensureFnbSystemRoles(organizationId, edition);
 
-    const refreshed = await findUserWithRoleById(auth.user.id);
-    if (!refreshed || refreshed.status !== "ACTIVE") {
-      return sendJson(httpRes, { error: "Invalid credentials" }, 401);
-    }
-
-    const passwordField =
-      typeof (httpReq.body as { password?: unknown })?.password === "string"
-        ? String((httpReq.body as { password: string }).password).trim()
-        : "";
-    const pinLike = /^\d{4,8}$/.test(passwordField);
-    const bypassPre = hasFnbPermissionBypass({
-      login: refreshed.login,
-      email: refreshed.email ?? undefined,
-      role: refreshed.role.code,
-      isOwner: false,
-    });
-    const managerRole = refreshed.role.code === ROLE_CODES.MANAGER;
-    if (pinLike && !bypassPre && !managerRole) {
-      const raw = terminalCookieHeader({
-        headers: { get: (name: string) => nestHeader(httpReq, name) },
-      });
-      const terminal = readTerminalCookie(raw);
-      if (!terminal) {
-        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+      const refreshed = await findUserWithRoleById(auth.user.id);
+      if (!refreshed || refreshed.status !== "ACTIVE") {
+        return sendJson(httpRes, { error: "Invalid credentials" }, 401);
       }
-      enterSatelliteTenant({ organizationId: terminal.organizationId });
-      const outlet = await findOutletForPinLogin(
-        terminal.outletId,
-        terminal.organizationId,
-      );
-      if (
-        !outlet ||
-        (outlet.terminalRevokedAt &&
-          outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
-      ) {
-        return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
-      }
-    }
 
-    await touchUserLastLogin(refreshed.id);
-
-    const bypass = hasFnbPermissionBypass({
-      login: refreshed.login,
-      email: refreshed.email ?? undefined,
-      role: refreshed.role.code,
-      isOwner: false,
-    });
-    const permissions = bypass
-      ? [...ALL_PERMISSIONS]
-      : effectiveRolePermissions(
-          refreshed.role.code,
-          refreshed.role.permissionsJson,
-          edition,
-        );
-
-    const publicBody = await finishUnifiedStaffLoginCookies({
-            headers: { get: (name: string) => nestHeader(httpReq, name) },
-            loginBody: httpReq.body,
-      res: httpRes,
-      service: SAT_STAFF_SERVICE,
-      orchestratorUserId: auth.orchestratorUserId,
-      sessionVersion: auth.sessionVersion,
-      session: {
+      const passwordField =
+        typeof (httpReq.body as { password?: unknown })?.password === "string"
+          ? String((httpReq.body as { password: string }).password).trim()
+          : "";
+      const pinLike = /^\d{4,8}$/.test(passwordField);
+      const bypassPre = hasFnbPermissionBypass({
         login: refreshed.login,
         email: refreshed.email ?? undefined,
         role: refreshed.role.code,
-        fullName: refreshed.fullName,
-        organizationId,
-        permissions,
-      },
-      jsonBody: {
-        user: {
-          id: auth.orchestratorUserId,
+        isOwner: false,
+      });
+      const managerRole = refreshed.role.code === ROLE_CODES.MANAGER;
+      if (pinLike && !bypassPre && !managerRole) {
+        const raw = terminalCookieHeader({
+          headers: { get: (name: string) => nestHeader(httpReq, name) },
+        });
+        const terminal = readTerminalCookie(raw);
+        if (!terminal) {
+          return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+        }
+        const outlet = await findOutletForPinLogin(
+          terminal.outletId,
+          terminal.organizationId,
+        );
+        if (
+          !outlet ||
+          (outlet.terminalRevokedAt &&
+            outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
+        ) {
+          return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+        }
+      }
+
+      await touchUserLastLogin(refreshed.id);
+
+      const bypass = hasFnbPermissionBypass({
+        login: refreshed.login,
+        email: refreshed.email ?? undefined,
+        role: refreshed.role.code,
+        isOwner: false,
+      });
+      const permissions = bypass
+        ? [...ALL_PERMISSIONS]
+        : effectiveRolePermissions(
+            refreshed.role.code,
+            refreshed.role.permissionsJson,
+            edition,
+          );
+
+      const publicBody = await finishUnifiedStaffLoginCookies({
+        headers: { get: (name: string) => nestHeader(httpReq, name) },
+        loginBody: httpReq.body,
+        res: httpRes,
+        service: SAT_STAFF_SERVICE,
+        orchestratorUserId: auth.orchestratorUserId,
+        sessionVersion: auth.sessionVersion,
+        session: {
           login: refreshed.login,
-          fullName: refreshed.fullName,
+          email: refreshed.email ?? undefined,
           role: refreshed.role.code,
+          fullName: refreshed.fullName,
           organizationId,
           permissions,
         },
-      },
+        jsonBody: {
+          user: {
+            id: auth.orchestratorUserId,
+            login: refreshed.login,
+            fullName: refreshed.fullName,
+            role: refreshed.role.code,
+            organizationId,
+            permissions,
+          },
+        },
+      });
+      return sendJson(httpRes, publicBody, 200);
     });
-    return sendJson(httpRes, publicBody, 200);
   
         });
       })();

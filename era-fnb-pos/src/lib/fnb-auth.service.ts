@@ -10,6 +10,12 @@ import { prisma } from "@/lib/prisma";
 import { ensureSystemFnbRoles, resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import type { FnbEdition } from "@/lib/auth/permissions";
 
+export type {
+  FnbTerminalBindAuth,
+  FnbTerminalBindFlowResult,
+} from "@/lib/fnb-terminal-bind.flow";
+export { runFnbTerminalBindAfterAuth } from "@/lib/fnb-terminal-bind.flow";
+
 export async function authenticateFnbStaffLogin(input: {
   headers: { get(name: string): string | null };
   body: unknown;
