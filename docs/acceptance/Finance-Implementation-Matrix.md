@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` uses `auth.organizationIdLabel` only — **`npm run i18n:audit`** PASS (fixes CI monorepo build). **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-29 PR #243 r2 — Finance PK SQL doc):** `scripts/unified-auth/migrate-finance-user-ids.sql` + dry-run (email→orch `User.id` VALUES map; ~83 user-id columns); SSO alignment note — **prod script not run**; refresh tokens invalidate on apply. **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `auth.loginId` **az/ru/en** (`@erafinance/i18n` generated); orch alternate credential verify path unchanged on Finance BE. **AC-FIN-AUTH-UNIFIED** **🟡**. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 staff login/PIN restore):** Web BFF **`identifier`** + `StaffLoginForm` `loginId`; orch identifier/aliases on verify path. **AC-FIN-AUTH-UNIFIED** stays **🟡** (no field UAT). Orch CI **`183544801`**: scrypt verify packaging only — Finance AC row unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.

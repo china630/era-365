@@ -11,7 +11,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 **Related:** [READINESS_MATRIX.md](../READINESS_MATRIX.md) · [NAFTA_DOC_API_UI_AUDIT.md](../NAFTA_DOC_API_UI_AUDIT.md) · [UI_PLAYBOOK_SATELLITES.md](../UI_PLAYBOOK_SATELLITES.md) · [LOCAL_UAT_GAP_CHECKLIST.md](../LOCAL_UAT_GAP_CHECKLIST.md)
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 
 ---
 
@@ -19,7 +19,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 | ID | Capability | Doc | Notes |
 |----|------------|-----|-------|
-| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs complex password on every role-assign path (admin PATCH, **`STAFF_PROVISIONED`**, workforce manual grant/reprovision); kit `applyStaffProvisionOrchestratorCredentialSync` + `applyStaffProvisionLocalUser` ( **`User.id` = orch UUID** on create); `STAFF_LOGIN_INVALID_BODY` on login safeParse; session lookup by **`User.id` OR `controlPlaneUserId`** until per-satellite PK migration (then follow-up PR drops OR); promotion gate + workforce `assertPlatformStaffReadyForSatelliteRole`; validation → HTTP **400** + `STAFF_CREDENTIAL_ERROR_*` / login codes; UI `parseApiError` **az/ru/en**; Nest audit `nestExpressAuditWebRequest`; Finance `auth.organizationIdLabel`; F&B PIN after terminal (ADR); **PR #233** cutover bundle + **idempotent redeploy**; PK SQL `scripts/unified-auth/`; **PR #243** negatives `staff-provision-user-keys.test` · `staff-session-lookup.test` · `industry-staff-login.test`; legacy reprovision log `staff_provision_legacy_pk_pending_migration` | [ADR](../adr/unified-auth-and-sessions.md) · [credential runbook](../runbooks/unified-auth-staff-credential-migration.md) | AC-* **🟡**; gate/sell/`*.yaml` unchanged |
+| PLATFORM-AUTH-UNIFIED | SoR orchestrator `users.password_hash`; **`staff_credential_class`**; promotion STAFF→MANAGER needs complex password on every role-assign path (admin PATCH, **`STAFF_PROVISIONED`**, workforce manual grant/reprovision); kit `applyStaffProvisionOrchestratorCredentialSync` + `applyStaffProvisionLocalUser` ( **`User.id` = orch UUID** on create); `STAFF_LOGIN_INVALID_BODY` on login safeParse; session lookup by **`User.id` OR `controlPlaneUserId`** until per-satellite PK migration (then follow-up PR drops OR); `existingControlPlaneUserIdForProvision` + CP upsert on legacy reprovision (no cuid as orch id); jest-safe `@era/satellite-kit/auth/prisma-staff-sub-where`; **PR #243 r2** runnable prod PK SQL + dry-run all industry DBs + finance (`generate-migrate-sql.mjs`); README order CRM→retail→hotel→finance→F&B; promotion gate + workforce `assertPlatformStaffReadyForSatelliteRole`; validation → HTTP **400** + `STAFF_CREDENTIAL_ERROR_*` / login codes; UI `parseApiError` **az/ru/en**; Nest audit `nestExpressAuditWebRequest`; Finance `auth.organizationIdLabel`; F&B PIN after terminal (ADR); **PR #233** cutover bundle + **idempotent redeploy**; PK SQL `scripts/unified-auth/`; **PR #243** negatives `staff-provision-user-keys.test` · `staff-session-lookup.test` · `industry-staff-login.test` · `users-service-session` · `auth-user-session`; legacy reprovision log `staff_provision_legacy_pk_pending_migration` | [ADR](../adr/unified-auth-and-sessions.md) · [credential runbook](../runbooks/unified-auth-staff-credential-migration.md) | AC-* **🟡**; gate/sell/`*.yaml` unchanged |
 
 ---
 
