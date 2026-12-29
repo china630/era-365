@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-29 PR #250 `d4452a2bf` Postgres integration + reprovision test):** `fnb-integration.yml` + real-Prisma SHARED auth harness; orch reprovision jest mock — **no** UI/Scaffold ✅ / Sell change. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED / AC-FNB-AUD 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 PR #250 `943d1b027` SHARED reference tenant):** PIN `sub` fix, refresh/audit ALS, static guard, COVERAGE/API deepen — **no** UI/Scaffold ✅. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 desktop 0.1.5 auth + release build):** Desktop standalone login aligned with unified auth + SHARED `orgNo`; release pipeline generates Wails bindings before Vite. UI class stays SCREEN, not SHOW (UAT unsigned; exe artifact = `fnb-desktop-release` only). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
