@@ -1,6 +1,6 @@
 import {
+  isOrchestratorStaffUserId,
   resolveStaffProvisionUserKeys,
-  StaffProvisionLegacyLocalUserIdError,
 } from "./staff-provision-user-keys";
 
 /** Run STAFF_PROVISIONED local `User` row create/update with orchestrator-aligned primary key. */
@@ -8,6 +8,7 @@ export async function applyStaffProvisionLocalUser(input: {
   mode: "create" | "update";
   existingUserId?: string | null;
   controlPlaneUserId: string | undefined | null;
+  /** Optional: log/flag legacy local PK still pending SQL migration (must not deactivate user). */
   onLegacyLocalUserId?: (localUserId: string) => Promise<void>;
   updateExisting: (keys: {
     userId: string;
@@ -15,22 +16,22 @@ export async function applyStaffProvisionLocalUser(input: {
   }) => Promise<void>;
   createNew: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
 }): Promise<{ satelliteUserId: string }> {
-  let keys: { userId: string; controlPlaneUserId: string };
-  try {
-    keys = resolveStaffProvisionUserKeys({
-      mode: input.mode,
-      existingUserId: input.existingUserId,
-      controlPlaneUserId: input.controlPlaneUserId,
-    });
-  } catch (err) {
-    if (
-      err instanceof StaffProvisionLegacyLocalUserIdError &&
-      input.mode === "update" &&
-      input.onLegacyLocalUserId
-    ) {
-      await input.onLegacyLocalUserId(err.localUserId);
+  const keys = resolveStaffProvisionUserKeys({
+    mode: input.mode,
+    existingUserId: input.existingUserId,
+    controlPlaneUserId: input.controlPlaneUserId,
+  });
+  if (input.mode === "update" && !isOrchestratorStaffUserId(keys.userId)) {
+    console.warn(
+      JSON.stringify({
+        msg: "staff_provision_legacy_pk_pending_migration",
+        localUserId: keys.userId,
+        controlPlaneUserId: keys.controlPlaneUserId,
+      }),
+    );
+    if (input.onLegacyLocalUserId) {
+      await input.onLegacyLocalUserId(keys.userId);
     }
-    throw err;
   }
   if (input.mode === "update") {
     await input.updateExisting(keys);

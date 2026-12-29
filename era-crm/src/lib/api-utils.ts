@@ -5,6 +5,7 @@ import {
   describeStaffCredentialRouteError,
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
 import { requireCrmSatellite, IndustryModuleInactiveError } from "@/lib/crm-module-gate";
@@ -83,7 +84,7 @@ export async function getSatelliteSession(): Promise<StaffSession | null> {
       const user = await prisma.user.findFirst({
         where: {
           organizationId,
-          id: sub,
+          ...prismaStaffUserSubOrControlPlane(sub),
         },
         select: {
           organizationId: true,

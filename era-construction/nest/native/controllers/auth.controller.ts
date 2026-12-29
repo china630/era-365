@@ -27,6 +27,7 @@ import {
   satelliteRuntimeConfig,
   staffLoginFailureJsonBody,
   ssoExchangeBodySchema,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
@@ -121,7 +122,7 @@ export class AuthController {
         const row = await prisma.user.findFirst({
           where: {
             organizationId,
-            id: sub,
+            ...prismaStaffUserSubOrControlPlane(sub),
           },
           include: { role: true },
         });

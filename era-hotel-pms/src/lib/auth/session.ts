@@ -3,6 +3,7 @@ import {
   readSatelliteStaffSession,
   type SatelliteStaffSession,
   type SatelliteStaffSessionPayload,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { assertHotelApiEntitled } from "@/lib/hotel-module-gate";
@@ -28,7 +29,7 @@ export async function loadHotelSessionUser(session: {
   const user = await prisma.user.findFirst({
     where: {
       organizationId: session.organizationId,
-      id: session.sub,
+      ...prismaStaffUserSubOrControlPlane(session.sub),
     },
     select: {
       organizationId: true,

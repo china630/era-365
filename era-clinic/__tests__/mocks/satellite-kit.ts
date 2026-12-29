@@ -174,16 +174,6 @@ export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
 const ORCH_USER_ID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export class StaffProvisionLegacyLocalUserIdError extends Error {
-  readonly code = "STAFF_PROVISION_LEGACY_LOCAL_USER_ID" as const;
-  readonly localUserId: string;
-  constructor(localUserId: string) {
-    super(`legacy ${localUserId}`);
-    this.name = "StaffProvisionLegacyLocalUserIdError";
-    this.localUserId = localUserId;
-  }
-}
-
 export function resolveStaffProvisionUserKeys(input: {
   mode: "create" | "update";
   existingUserId?: string | null;
@@ -195,7 +185,7 @@ export function resolveStaffProvisionUserKeys(input: {
   const existingId = input.existingUserId?.trim() ?? "";
   if (existingId === cpId) return { userId: cpId, controlPlaneUserId: cpId };
   if (ORCH_USER_ID_RE.test(existingId)) throw new Error("mismatch");
-  throw new StaffProvisionLegacyLocalUserIdError(existingId);
+  return { userId: existingId, controlPlaneUserId: cpId };
 }
 
 export async function applyStaffProvisionLocalUser(input: {
@@ -206,24 +196,13 @@ export async function applyStaffProvisionLocalUser(input: {
   updateExisting: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
   createNew: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
 }): Promise<{ satelliteUserId: string }> {
-  try {
-    const keys = resolveStaffProvisionUserKeys(input);
-    if (input.mode === "update") {
-      await input.updateExisting(keys);
-      return { satelliteUserId: keys.userId };
-    }
-    await input.createNew(keys);
+  const keys = resolveStaffProvisionUserKeys(input);
+  if (input.mode === "update") {
+    await input.updateExisting(keys);
     return { satelliteUserId: keys.userId };
-  } catch (err) {
-    if (
-      err instanceof StaffProvisionLegacyLocalUserIdError &&
-      input.mode === "update" &&
-      input.onLegacyLocalUserId
-    ) {
-      await input.onLegacyLocalUserId(err.localUserId);
-    }
-    throw err;
   }
+  await input.createNew(keys);
+  return { satelliteUserId: keys.userId };
 }
 
 export function describeStaffCredentialRouteError(): null {

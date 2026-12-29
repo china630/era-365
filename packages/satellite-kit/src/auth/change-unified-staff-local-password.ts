@@ -1,4 +1,4 @@
-import { staffUserWhereBySessionSub } from "./prisma-staff-sub-where";
+import { prismaStaffUserSubOrControlPlane } from "./prisma-staff-sub-where";
 import { verifyStaffCredentialsWithOrchestrator } from "./orchestrator-staff-auth";
 import { orchestratorStaffAuthClientFromEnv } from "./unified-industry-staff-login";
 import { setOrchestratorStaffPlainPassword } from "./provision-orchestrator-staff";
@@ -58,7 +58,7 @@ export async function changeUnifiedStaffLocalPassword(input: {
   const db = input.prisma as UserDb;
   const user = await db.user.findFirst({
     where: {
-      AND: [staffUserWhereBySessionSub(input.sessionSub)],
+      AND: [prismaStaffUserSubOrControlPlane(input.sessionSub)],
     },
   });
   if (!user || user.status !== "ACTIVE") {

@@ -10,7 +10,6 @@ import {
   resolveStaffSecret,
   splitFullNameToParts,
   StaffPinRequiredError,
-  StaffProvisionLegacyLocalUserIdError,
 } from "@era/satellite-kit";
 
 import { prisma } from "@/lib/prisma";
@@ -264,31 +263,11 @@ export async function handleStaffProvisionEvent(event: unknown) {
       throw new StaffPinRequiredError();
     }
 
-    let userKeys: { userId: string; controlPlaneUserId: string };
-    try {
-      userKeys = resolveStaffProvisionUserKeys({
-        mode: resolved.mode,
-        existingUserId: resolved.existing?.id,
-        controlPlaneUserId,
-      });
-    } catch (err) {
-      if (
-        err instanceof StaffProvisionLegacyLocalUserIdError &&
-        resolved.mode === "update" &&
-        resolved.existing
-      ) {
-        await prisma.user.update({
-          where: { id: resolved.existing.id },
-          data: { status: "INACTIVE" },
-        });
-        await prisma.practitioner.updateMany({
-          where: { userId: resolved.existing.id },
-          data: { active: false },
-        });
-      }
-      throw err;
-    }
-    const { userId, controlPlaneUserId: orchUserId } = userKeys;
+    const { userId, controlPlaneUserId: orchUserId } = resolveStaffProvisionUserKeys({
+      mode: resolved.mode,
+      existingUserId: resolved.existing?.id,
+      controlPlaneUserId,
+    });
 
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({

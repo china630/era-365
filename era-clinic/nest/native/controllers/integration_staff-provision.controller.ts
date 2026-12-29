@@ -6,7 +6,6 @@ import {
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import {
-  StaffProvisionLegacyLocalUserIdError,
   StaffProvisionMissingOrchestratorIdError,
   StaffProvisionOrchestratorUserIdMismatchError,
 } from "@era/satellite-kit";
@@ -63,9 +62,7 @@ export class IntegrationStaffProvisionController {
         ? "LOGIN_TAKEN"
         : err instanceof SatelliteTargetAmbiguousError
           ? "TARGET_AMBIGUOUS"
-          : err instanceof StaffProvisionLegacyLocalUserIdError
-            ? err.code
-            : err instanceof StaffProvisionMissingOrchestratorIdError
+          : err instanceof StaffProvisionMissingOrchestratorIdError
               ? err.code
               : err instanceof StaffProvisionOrchestratorUserIdMismatchError
                 ? err.code

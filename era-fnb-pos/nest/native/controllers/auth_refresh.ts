@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
+import { handleSatelliteStaffRefreshRequest , prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -28,7 +28,7 @@ export class AuthRefreshController {
             const row = await prisma.user.findFirst({
               where: {
                 organizationId,
-                id: sub,
+                ...prismaStaffUserSubOrControlPlane(sub),
               },
               include: { role: true },
             });

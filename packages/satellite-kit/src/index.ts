@@ -239,7 +239,6 @@ export {
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
 export {
   resolveStaffProvisionUserKeys,
-  StaffProvisionLegacyLocalUserIdError,
   StaffProvisionMissingOrchestratorIdError,
   StaffProvisionOrchestratorUserIdMismatchError,
   isOrchestratorStaffUserId,

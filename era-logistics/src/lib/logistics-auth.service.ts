@@ -2,6 +2,7 @@ import {
   authenticateUnifiedIndustryStaffLogin,
   executeSatelliteSsoExchange,
   satelliteRuntimeConfig,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -27,7 +28,7 @@ export function findUserProfileById(userId: string, organizationId?: string) {
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      id: userId,
+      ...prismaStaffUserSubOrControlPlane(userId),
     },
     select: { id: true, login: true, email: true, fullName: true },
   });

@@ -10,19 +10,6 @@ export class StaffProvisionMissingOrchestratorIdError extends Error {
   }
 }
 
-/** Local cuid primary key not yet migrated to orchestrator UUID (ADR §4.1). */
-export class StaffProvisionLegacyLocalUserIdError extends Error {
-  readonly code = "STAFF_PROVISION_LEGACY_LOCAL_USER_ID" as const;
-  readonly localUserId: string;
-  constructor(localUserId: string) {
-    super(
-      `Satellite user ${localUserId} still has a local primary key; run unified-auth user id migration before reprovisioning`,
-    );
-    this.name = "StaffProvisionLegacyLocalUserIdError";
-    this.localUserId = localUserId;
-  }
-}
-
 export class StaffProvisionOrchestratorUserIdMismatchError extends Error {
   readonly code = "STAFF_PROVISION_ORCH_ID_MISMATCH" as const;
   constructor(existingId: string, orchestratorUserId: string) {
@@ -39,7 +26,7 @@ export function isOrchestratorStaffUserId(id: string): boolean {
 
 /**
  * Resolve satellite `User.id` for STAFF_PROVISIONED (must equal orchestrator user id).
- * @throws StaffProvisionMissingOrchestratorIdError | StaffProvisionLegacyLocalUserIdError | StaffProvisionOrchestratorUserIdMismatchError
+ * @throws StaffProvisionMissingOrchestratorIdError | StaffProvisionOrchestratorUserIdMismatchError
  */
 export function resolveStaffProvisionUserKeys(input: {
   mode: "create" | "update";
@@ -63,5 +50,6 @@ export function resolveStaffProvisionUserKeys(input: {
   if (isOrchestratorStaffUserId(existingId)) {
     throw new StaffProvisionOrchestratorUserIdMismatchError(existingId, cpId);
   }
-  throw new StaffProvisionLegacyLocalUserIdError(existingId);
+  // Legacy cuid PK: keep local id until SQL migration; sync controlPlaneUserId for session OR-match.
+  return { userId: existingId, controlPlaneUserId: cpId };
 }

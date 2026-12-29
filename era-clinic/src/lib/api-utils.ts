@@ -8,6 +8,7 @@ import {
   SATELLITE_ROLE,
   sessionHasRole,
   type SatelliteSessionPayload,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
@@ -201,7 +202,7 @@ export async function loadClinicSessionUser(session: {
   const user = await prisma.user.findFirst({
     where: {
       organizationId: session.organizationId,
-      id: session.sub,
+      ...prismaStaffUserSubOrControlPlane(session.sub),
     },
     select: {
       organizationId: true,

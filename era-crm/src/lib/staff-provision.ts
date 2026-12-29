@@ -170,12 +170,6 @@ export async function handleStaffProvisionEvent(event: unknown) {
       mode: resolved.mode,
       existingUserId: resolved.existing?.id,
       controlPlaneUserId,
-      onLegacyLocalUserId: async (localUserId) => {
-        await prisma.user.updateMany({
-          where: { id: localUserId, organizationId },
-          data: { status: "DISABLED" },
-        });
-      },
       updateExisting: async ({ controlPlaneUserId: orchUserId }) => {
         if (!resolved.existing) return;
         await prisma.user.update({

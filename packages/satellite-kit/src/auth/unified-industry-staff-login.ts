@@ -11,6 +11,7 @@ import {
   type OrchestratorStaffAuthClientOptions,
 } from "./orchestrator-staff-auth";
 import type { KitHeaderSource } from "../http/kit-call";
+import { prismaStaffUserSubOrControlPlane } from "./prisma-staff-sub-where";
 
 export type UnifiedStaffUserRow = SatelliteUserRecord & {
   sessionVersion?: number | null;
@@ -56,6 +57,16 @@ export function orchestratorStaffAuthClientFromEnv(): OrchestratorStaffAuthClien
   return { controlPlaneBaseUrl, serviceToken };
 }
 
+/** True when local row is active and linked to orchestrator JWT `sub` (PK or transitional `controlPlaneUserId`). */
+export function staffUserMatchesOrchestratorSessionSub(
+  user: UnifiedStaffUserRow | null | undefined,
+  orchestratorUserId: string,
+): boolean {
+  if (!user || user.status !== "ACTIVE") return false;
+  const orchId = orchestratorUserId.trim();
+  return user.id === orchId || user.controlPlaneUserId === orchId;
+}
+
 async function loadStaffForOrchestratorUser(
   prisma: unknown,
   organizationId: string,
@@ -65,7 +76,7 @@ async function loadStaffForOrchestratorUser(
   const row = await db.user.findFirst({
     where: {
       organizationId,
-      id: orchestratorUserId.trim(),
+      ...prismaStaffUserSubOrControlPlane(orchestratorUserId),
     },
     include: { role: true },
   });
@@ -115,14 +126,15 @@ export async function authenticateUnifiedIndustryStaffLogin(input: {
     verified.userId,
   );
 
-  if (!user || user.status !== "ACTIVE" || user.id !== verified.userId) {
+  if (!staffUserMatchesOrchestratorSessionSub(user, verified.userId) || !user) {
     return { ok: false, status: 401, error: "Invalid credentials" };
   }
 
-  if ((user.sessionVersion ?? 0) !== verified.sessionVersion) {
+  let activeUser = user;
+  if ((activeUser.sessionVersion ?? 0) !== verified.sessionVersion) {
     const db = input.prisma as UserDb;
-    user = (await db.user.update({
-      where: { id: user.id },
+    activeUser = (await db.user.update({
+      where: { id: activeUser.id },
       data: { sessionVersion: verified.sessionVersion },
       include: { role: true },
     })) as UnifiedStaffUserRow;
@@ -130,7 +142,7 @@ export async function authenticateUnifiedIndustryStaffLogin(input: {
 
   return {
     ok: true,
-    user,
+    user: activeUser,
     organizationId: opened.organizationId,
     orchestratorUserId: verified.userId,
     sessionVersion: verified.sessionVersion,

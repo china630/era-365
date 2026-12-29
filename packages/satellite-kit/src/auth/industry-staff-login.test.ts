@@ -116,11 +116,15 @@ describe("industry staff login prefix", () => {
 });
 
 describe("prismaStaffUserSubOrControlPlane", () => {
-  it("matches session sub by User.id only", async () => {
+  it("matches session sub by User.id or controlPlaneUserId (transition)", async () => {
     const { prismaStaffUserSubOrControlPlane } = await import(
       "./prisma-staff-sub-where"
     );
     const orchId = "00000000-0000-4000-8000-000000000099";
-    assert.deepEqual(prismaStaffUserSubOrControlPlane(orchId).OR, [{ id: orchId }]);
+    assert.deepEqual(prismaStaffUserSubOrControlPlane(orchId).OR, [
+      { id: orchId },
+      { controlPlaneUserId: orchId },
+    ]);
   });
 });
+

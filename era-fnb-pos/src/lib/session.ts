@@ -4,6 +4,7 @@ import {
   type SatelliteStaffSessionPayload,
   sessionHasRole,
   type SatelliteSessionPayload,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import {
   editionForOrg,
@@ -41,7 +42,7 @@ async function loadFnbStaff(session: SatelliteSessionPayload): Promise<FnbStaffR
   const user = await prisma.user.findFirst({
     where: {
       organizationId,
-      id: session.sub,
+      ...prismaStaffUserSubOrControlPlane(session.sub),
     },
     select: {
       organizationId: true,
