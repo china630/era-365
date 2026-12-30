@@ -3,11 +3,19 @@
  * Nest controllers with real session cookies (no mocked getSatelliteSession).
  */
 import "reflect-metadata";
+import { randomUUID } from "node:crypto";
 import "@/lib/sat-bff-config";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
-import { satelliteStaffAccessCookieName } from "@era/satellite-kit/auth/satellite-staff-cookie-names";
-import { clearStaffSessionRevocationsForTests } from "@era/satellite-kit/auth/staff-session-revocation";
+import {
+  satelliteStaffAccessCookieName,
+  satelliteStaffRefreshCookieName,
+} from "@era/satellite-kit/auth/satellite-staff-cookie-names";
+import {
+  clearStaffSessionRevocationsForTests,
+  resolveStaffSessionRevocationRedisUrl,
+} from "@era/satellite-kit/auth/staff-session-revocation";
 import { signSatelliteSession } from "@era/satellite-kit/auth/session";
+import { signSatelliteRefreshToken } from "@era/satellite-kit/auth/satellite-staff-refresh";
 import { clearProcessOrganizationBind } from "@era/satellite-kit/tenancy/organization-bind-runtime";
 import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-tenant-context";
 import {
@@ -24,6 +32,7 @@ import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { ALL_PERMISSIONS } from "@/lib/auth/permissions";
 import { AuthLoginController } from "../../nest/native/controllers/auth_login";
 import { AuthLogoutController } from "../../nest/native/controllers/auth_logout";
+import { AuthRefreshController } from "../../nest/native/controllers/auth_refresh";
 import { AuthSsoExchangeController } from "../../nest/native/controllers/auth_sso_exchange";
 import { LocaleController } from "../../nest/native/controllers/locale";
 import { EventsDispatchController } from "../../nest/native/controllers/events_dispatch";
@@ -475,5 +484,73 @@ describe("retail SHARED auth tenant (integration)", () => {
     const body = wrap.json() as { error?: string };
     expect(body.error).toMatch(/organizationId is not bound/);
     setRuntimeConfigMemory({ deploymentTopology: "SHARED" });
+  });
+
+  it("Redis logout revokes refresh replay; second session refresh still works", async () => {
+    if (!resolveStaffSessionRevocationRedisUrl()) {
+      return;
+    }
+    process.env.STAFF_SESSION_REVOCATION_REDIS = "1";
+    const accessName = accessCookieName();
+    const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+    const sidA = randomUUID();
+    const sidB = randomUUID();
+    const accessA = await signSatelliteSession({
+      sub: CP_A,
+      sid: sidA,
+      login: seedA.login,
+      role: OWNER_ROLE_CODE,
+      fullName: "Owner A",
+      organizationId: ORG_A,
+      isOwner: true,
+      permissions: [...ALL_PERMISSIONS],
+      sessionVersion: 0,
+    });
+    const refreshA = await signSatelliteRefreshToken({
+      sub: CP_A,
+      organizationId: ORG_A,
+      sessionVersion: 0,
+      sid: sidA,
+    });
+    const logoutCtl = new AuthLogoutController();
+    const logoutWrap = nestRes();
+    await logoutCtl.post_0(
+      nestReq({
+        method: "POST",
+        path: "/api/auth/logout",
+        cookies: { [accessName]: accessA, [refreshName]: refreshA },
+      }) as never,
+      logoutWrap.res as never,
+    );
+    expect(logoutWrap.statusCode()).toBe(200);
+
+    const refreshCtl = new AuthRefreshController();
+    const replayWrap = nestRes();
+    await refreshCtl.post(
+      nestReq({
+        method: "POST",
+        path: "/api/auth/refresh",
+        cookies: { [refreshName]: refreshA },
+      }) as never,
+      replayWrap.res as never,
+    );
+    expect(replayWrap.statusCode()).toBe(401);
+
+    const refreshB = await signSatelliteRefreshToken({
+      sub: CP_B,
+      organizationId: ORG_B,
+      sessionVersion: 0,
+      sid: sidB,
+    });
+    const okWrap = nestRes();
+    await refreshCtl.post(
+      nestReq({
+        method: "POST",
+        path: "/api/auth/refresh",
+        cookies: { [refreshName]: refreshB },
+      }) as never,
+      okWrap.res as never,
+    );
+    expect(okWrap.statusCode()).toBe(200);
   });
 });

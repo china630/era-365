@@ -428,6 +428,28 @@ function CheckCardBody({
       }>).filter((l) => l.kitchenStatus !== "VOID")
     : [];
   const confirmationLines = lines.filter((l) => (l.lineOp ?? "NONE") !== "NONE");
+  const managerRequestHistory = Array.isArray(detail.managerRequestHistory)
+    ? (detail.managerRequestHistory as Array<{
+        id: string;
+        operationType: string;
+        status: string;
+        createdAt: string;
+        decidedAt?: string | null;
+        decisionComment?: string | null;
+        authorLabel?: string;
+        decidedByLabel?: string | null;
+      }>)
+    : [];
+  const managerRequestStatusLabel = (status: string) => {
+    const map: Record<string, string> = {
+      APPROVED: t("managerRequestStatus_APPROVED"),
+      REJECTED: t("managerRequestStatus_REJECTED"),
+      WITHDRAWN: t("managerRequestStatus_WITHDRAWN"),
+      STALE: t("managerRequestStatus_STALE"),
+      EXPIRED: t("managerRequestStatus_EXPIRED"),
+    };
+    return map[status] ?? status;
+  };
   const movedLines = Array.isArray(detail.movedLines)
     ? (detail.movedLines as Array<{ id: string; description: string; qty: number }>)
     : [];
@@ -462,6 +484,33 @@ function CheckCardBody({
           </li>
         ))}
       </ul>
+      {managerRequestHistory.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-semibold">{t("managerRequestHistoryTitle")}</h3>
+          <ul className="list-none space-y-2 p-0 text-sm text-[#5D6D7E]">
+            {managerRequestHistory.map((row) => (
+              <li key={row.id}>
+                <span className="font-medium text-[#2C3E50]">
+                  {t("managerRequestEntry", {
+                    operation: row.operationType,
+                    status: managerRequestStatusLabel(row.status),
+                  })}
+                </span>
+                <p className="m-0 text-xs text-[#7F8C8D]">
+                  {t("managerRequestMeta", {
+                    author: row.authorLabel ?? "—",
+                    decider: row.decidedByLabel ?? "—",
+                    at: row.decidedAt ? bakuDateTimeDisplay(row.decidedAt) : bakuDateTimeDisplay(row.createdAt),
+                  })}
+                </p>
+                {row.decisionComment ? (
+                  <p className="m-0 text-xs">{t("confirmationReason", { reason: row.decisionComment })}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {confirmationLines.length > 0 ? (
         <div>
           <h3 className="text-sm font-semibold">{t("confirmationHistoryTitle")}</h3>

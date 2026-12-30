@@ -24,7 +24,7 @@ export type RefreshUpstreamResult =
       cpAccessToken?: string;
       cpRefreshToken?: string;
     }
-  | { ok: false };
+  | { ok: false; status?: number };
 
 /** Server-only: rotate Finance staff tokens using the httpOnly refresh cookie. */
 export async function refreshFinanceTokensFromCookies(): Promise<RefreshUpstreamResult> {
@@ -37,7 +37,7 @@ export async function refreshFinanceTokensFromCookies(): Promise<RefreshUpstream
       Cookie: `${FIN_REFRESH_COOKIE}=${refreshToken}`,
     },
   });
-  if (!upstream.ok) return { ok: false };
+  if (!upstream.ok) return { ok: false, status: upstream.status };
   const fromCookies = parseFinStaffCookiesFromUpstreamHeaders(upstream.headers);
   const accessToken = fromCookies.accessToken;
   if (!accessToken) return { ok: false };
@@ -55,7 +55,7 @@ export async function refreshFinanceCpTokensFromCookies(): Promise<{
   ok: true;
   accessToken: string;
   refreshToken?: string;
-} | { ok: false }> {
+} | { ok: false; status?: number }> {
   const { cpRefreshToken } = await readFinBffTokens();
   if (!cpRefreshToken) return { ok: false };
   const upstream = await fetch(controlPlaneApiUrl("/auth/token/refresh"), {
@@ -63,7 +63,7 @@ export async function refreshFinanceCpTokensFromCookies(): Promise<{
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken: cpRefreshToken }),
   });
-  if (!upstream.ok) return { ok: false };
+  if (!upstream.ok) return { ok: false, status: upstream.status };
   const data = (await upstream.json()) as {
     accessToken?: string;
     refreshToken?: string;

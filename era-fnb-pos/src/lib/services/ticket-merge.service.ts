@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { PrismaTx } from "@/lib/prisma-tx";
 import {
   closeEmptySourceTicketInTx,
   recalculateTicketTotals,
@@ -12,11 +13,12 @@ export async function mergeTicketsIntoTarget(
   organizationId: string,
   targetTicketId: string,
   sourceTicketId: string,
+  existingTx?: PrismaTx,
 ) {
   if (targetTicketId === sourceTicketId) {
     throw new TicketMoveError("Cannot merge ticket into itself", 400, "SAME_TICKET");
   }
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: PrismaTx) => {
     const [target, source] = await Promise.all([
       tx.ticket.findFirst({
         where: { id: targetTicketId, organizationId },
@@ -48,7 +50,9 @@ export async function mergeTicketsIntoTarget(
     });
     await recalculateTicketTotals(targetTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
     return { targetTicketId, sourceTicketId, linesMoved: source.lines.length };
-  });
+  };
+  if (existingTx) return run(existingTx);
+  return prisma.$transaction(run);
 }
 
 export async function ensureOpenTicketOnFreeTable(

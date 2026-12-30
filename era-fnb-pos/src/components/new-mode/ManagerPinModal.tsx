@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   ModalShell,
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -23,23 +24,35 @@ function PinMask({ pin, label }: { pin: string; label: string }) {
   );
 }
 
+export type ManagerPinSubmit = string | { login: string; pin: string };
+
 type Props = {
   open: boolean;
   title?: string;
   busy?: boolean;
+  requireLogin?: boolean;
   onClose: () => void;
-  onSubmit: (pin: string) => void | Promise<void>;
+  onSubmit: (value: ManagerPinSubmit) => void | Promise<void>;
 };
 
-export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }: Props) {
+export default function ManagerPinModal({
+  open,
+  title,
+  busy,
+  requireLogin = true,
+  onClose,
+  onSubmit,
+}: Props) {
   const t = useTranslations("newMode.managerPin");
   const tc = useTranslations("common");
+  const [login, setLogin] = useState("");
   const [pin, setPin] = useState("");
   const [failCount, setFailCount] = useState(0);
   const [showInvalid, setShowInvalid] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    setLogin("");
     setPin("");
     setFailCount(0);
     setShowInvalid(false);
@@ -47,9 +60,14 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
 
   async function submit() {
     if (pin.trim().length < 4 || busy) return;
+    if (requireLogin && login.trim().length < 1) return;
     setShowInvalid(false);
     try {
-      await onSubmit(pin.trim());
+      if (requireLogin) {
+        await onSubmit({ login: login.trim(), pin: pin.trim() });
+      } else {
+        await onSubmit(pin.trim());
+      }
       setPin("");
       setFailCount(0);
     } catch (err) {
@@ -75,6 +93,7 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
     <ModalShell
       open={open}
       onClose={() => {
+        setLogin("");
         setPin("");
         setFailCount(0);
         setShowInvalid(false);
@@ -83,7 +102,21 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
       title={title ?? t("title")}
       maxWidthClass="max-w-sm"
     >
-      <p className="text-sm text-[#34495E]">{t("prompt")}</p>
+      {requireLogin ? (
+        <label className="block text-sm text-[#34495E]">
+          {t("loginLabel")}
+          <input
+            className={`${MODAL_INPUT_CLASS} mt-1`}
+            value={login}
+            disabled={busy}
+            autoComplete="username"
+            onChange={(e) => setLogin(e.target.value)}
+          />
+        </label>
+      ) : (
+        <p className="text-sm text-[#34495E]">{t("prompt")}</p>
+      )}
+      {requireLogin ? <p className="mt-2 text-sm text-[#34495E]">{t("prompt")}</p> : null}
       <PinMask pin={pin} label={t("masked")} />
       {showInvalid ? (
         <p className="mt-2 text-sm text-[#C0392B]" role="alert">
@@ -113,7 +146,7 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
         <button
           type="button"
           className={PRIMARY_BUTTON_CLASS}
-          disabled={busy || pin.trim().length < 4}
+          disabled={busy || pin.trim().length < 4 || (requireLogin && login.trim().length < 1)}
           onClick={() => void submit()}
         >
           {tc("confirm")}

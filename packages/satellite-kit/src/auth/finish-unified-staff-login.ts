@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import type { StaffSessionServiceKey } from "@era/contracts";
 import type { ExpressCookieResponse } from "./express-cookie-response";
 import { signSatelliteSession, type SatelliteSessionPayload } from "./session";
@@ -19,15 +20,18 @@ export async function finishUnifiedStaffLoginCookies<T extends Record<string, un
   headers?: KitHeaderSource | Headers;
   loginBody?: unknown;
 }): Promise<Record<string, unknown>> {
+  const sessionSid = randomUUID();
   const accessToken = await signSatelliteSession({
     ...input.session,
     sub: input.orchestratorUserId,
     sessionVersion: input.sessionVersion,
+    sid: sessionSid,
   });
   const refreshToken = await signSatelliteRefreshToken({
     sub: input.orchestratorUserId,
     organizationId: input.session.organizationId ?? null,
     sessionVersion: input.sessionVersion,
+    sid: sessionSid,
   });
   setSatelliteStaffSessionCookiesForClient(
     input.res,

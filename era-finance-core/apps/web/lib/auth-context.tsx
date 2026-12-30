@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -23,6 +24,7 @@ import {
 import { apiFetch } from "./api-client";
 import { FALLBACK_CURRENCY_CODES } from "./currencies";
 import { isPublicWebPath } from "./public-routes";
+import { fetchFinanceBffSession } from "./fetch-finance-bff-session";
 import { dispatchOpsOrganizationChanged } from "@era/satellite-kit/ui";
 
 export type OrgSummary = {
@@ -60,6 +62,9 @@ const DEFAULT_ACCESS_FLAGS: SessionAccessFlags = {
   canViewHoldingReports: false,
   permissions: [],
 };
+
+const SESSION_UNAVAILABLE_RETRY_MS = 5_000;
+const SESSION_UNAVAILABLE_MAX_RETRIES = 12;
 
 type SessionUserPayload = {
   id: string;
@@ -111,71 +116,6 @@ function mergeSessionUser(base: SessionUserPayload, full?: AuthUser | null): Aut
   };
 }
 
-async function fetchSession(): Promise<{
-  authenticated: boolean;
-  user: SessionUserPayload | null;
-  expiresAt: number | null;
-}> {
-  const sessionRes = await fetch("/api/auth/session", {
-    credentials: "include",
-    cache: "no-store",
-  });
-  if (!sessionRes.ok) {
-    const refreshed = await fetch("/api/auth/refresh", {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!refreshed.ok) {
-      return { authenticated: false, user: null, expiresAt: null };
-    }
-    const retry = await fetch("/api/auth/session", {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
-    const body = (await retry.json()) as {
-      authenticated?: boolean;
-      user?: SessionUserPayload | null;
-      expiresAt?: number | null;
-    };
-    return {
-      authenticated: Boolean(body.authenticated && body.user),
-      user: body.user ?? null,
-      expiresAt: body.expiresAt ?? null,
-    };
-  }
-  const body = (await sessionRes.json()) as {
-    authenticated?: boolean;
-    user?: SessionUserPayload | null;
-    expiresAt?: number | null;
-  };
-  if (!body.authenticated || !body.user) {
-    const rotated = await fetch("/api/auth/refresh", {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!rotated.ok) {
-      return { authenticated: false, user: null, expiresAt: null };
-    }
-    const retry = await fetch("/api/auth/session", {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
-    const next = (await retry.json()) as typeof body;
-    return {
-      authenticated: Boolean(next.authenticated && next.user),
-      user: next.user ?? null,
-      expiresAt: next.expiresAt ?? null,
-    };
-  }
-  return {
-    authenticated: true,
-    user: body.user ?? null,
-    expiresAt: body.expiresAt ?? null,
-  };
-}
-
 async function fetchCurrencyCodesFromApi(): Promise<string[]> {
   try {
     const res = await apiFetch("/api/system/currencies");
@@ -221,6 +161,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ...FALLBACK_CURRENCY_CODES,
   ]);
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const sessionRetryCountRef = useRef(0);
+
+  function restoreUserFromSessionStorage(): AuthUser | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = sessionStorage.getItem(USER_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthUser;
+      return parsed?.id ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
 
   const applyProfileCache = useCallback(
     (profile: {
@@ -240,7 +194,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const hydrateFromSession = useCallback(async () => {
-    const session = await fetchSession();
+    const session = await fetchFinanceBffSession();
+    if (session.sessionStoreUnavailable) {
+      setSessionUnavailable(true);
+      setToken(FIN_SESSION_MARKER);
+      setUser((prev) => prev ?? restoreUserFromSessionStorage() ?? (session.user ? mergeSessionUser(session.user) : null));
+      try {
+        const orgs = sessionStorage.getItem(ORGS_KEY);
+        if (orgs) setOrganizations(JSON.parse(orgs) as OrgSummary[]);
+        const a = sessionStorage.getItem(ACCESS_FLAGS_KEY);
+        if (a) setAccess({ ...DEFAULT_ACCESS_FLAGS, ...JSON.parse(a) });
+      } catch {
+        /* keep existing React state */
+      }
+      return true;
+    }
+    setSessionUnavailable(false);
+    sessionRetryCountRef.current = 0;
     if (!session.authenticated || !session.user) {
       setToken(null);
       setUser(null);
@@ -295,6 +265,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [hydrateFromSession]);
 
+  useEffect(() => {
+    if (!sessionUnavailable) return;
+    const id = window.setInterval(() => {
+      if (sessionRetryCountRef.current >= SESSION_UNAVAILABLE_MAX_RETRIES) {
+        window.clearInterval(id);
+        return;
+      }
+      sessionRetryCountRef.current += 1;
+      void hydrateFromSession();
+    }, SESSION_UNAVAILABLE_RETRY_MS);
+    return () => window.clearInterval(id);
+  }, [sessionUnavailable, hydrateFromSession]);
+
   const login = useCallback(
     (nextUser: AuthUser, orgs: OrgSummary[], flags?: SessionAccessFlags) => {
       const nextFlags = flags ?? DEFAULT_ACCESS_FLAGS;
@@ -321,6 +304,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccess(DEFAULT_ACCESS_FLAGS);
     setCurrencyCodes([...FALLBACK_CURRENCY_CODES]);
     setSessionExpiresAt(null);
+    setSessionUnavailable(false);
+    sessionRetryCountRef.current = 0;
     try {
       window.location.replace("/login");
     } catch {

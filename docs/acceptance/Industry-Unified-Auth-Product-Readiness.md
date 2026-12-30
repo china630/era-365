@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 merged `5f2cd88d0`):** (1) COVERAGE `UNIFIED-AUTH-01` / `PLATFORM-AUTH-UNIFIED` actors on shared, wholesale, bank, construction, logistics, auto, clinic, hotel, retail, crm, fnb, finance tenant rows; index `docs/COVERAGE_MATRIX.md`. (2) Industry IM AC-*-AUTH-UNIFIED **🟡** — not Scaffold ✅ (field multi-org UAT; Finance logout replay open). (3) Rollups **unchanged** (worst **🟡**); per-line Gate/BE/UI/Demo/Pilot tables below. (4) `Platform-Sprint-Index` preamble; **no** gate/sell/`docs/editions/*.yaml`. (5) `check:acceptance` + `:strict` PASS (41 legacy WARN). (6) `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 6 `2262414b7`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 5 `657d55707`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched; Finance logout replay still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -100,7 +102,7 @@
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
 | CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (@`05d91bd04` build + Postgres **7**) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
-| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 (PR **#268** PR11 integration; refresh `sub` open kit **#243**) | unchanged | unchanged | `wholesale.yaml` untouched |
+| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 (PR **#268** tenant + **#243** CUID refresh/`staffLoginFailureJsonBody`; integration **16**) | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |
 
 `era-readiness-matrix` **N/A** (product acceptance track, not DELIVERY %).

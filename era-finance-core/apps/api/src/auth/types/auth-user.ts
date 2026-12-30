@@ -11,4 +11,6 @@ export type AuthUser = {
   isOwner?: boolean;
   /** Загружается из БД при валидации JWT. */
   isSuperAdmin?: boolean;
+  /** Per-device ERP session id (`sid` / `jti`) for org switch and logout. */
+  sessionSid?: string;
 };

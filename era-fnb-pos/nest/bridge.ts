@@ -67,6 +67,7 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
 }
 
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { assertPinSessionCurrentOutlet } from "@/lib/manager-queue-session";
 import { assertPinSessionOutletAccess, sessionResolvedOutletId } from "@/lib/outlet-session-scope";
 
 /** PIN sessions: resolve outlet and enforce assignment. Password sessions: optional outlet cookie only (no 400). */
@@ -113,6 +114,22 @@ export async function denyPinOutletAccess(
   const denied = await assertPinSessionOutletAccess(session, outletId.trim());
   if (denied) {
     sendJson(httpRes, { error: denied.error }, denied.status);
+    return true;
+  }
+  return false;
+}
+
+/** PIN sessions must match the session's current outlet, not only staff assignment. */
+export function denyPinSessionCurrentOutlet(
+  session: SatelliteStaffSessionPayload | null | undefined,
+  outletId: string | null | undefined,
+  httpRes: { status: (n: number) => unknown },
+  sendJson: (res: unknown, body: unknown, status?: number) => unknown,
+): boolean {
+  if (!session || session.pin !== true || !outletId?.trim()) return false;
+  const denied = assertPinSessionCurrentOutlet(session, outletId.trim());
+  if (denied) {
+    sendJson(httpRes, { error: denied.error, code: "OUTLET_MISMATCH" }, denied.status);
     return true;
   }
   return false;

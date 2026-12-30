@@ -55,6 +55,10 @@ export class ShiftsCloseController {
 
     const blockers = await countShiftCloseBlockers(shift.outletId);
     if (blockers.blocked > 0) {
+      const { listPendingManagerRequestsForOpenTickets } = await import(
+        "@/lib/services/execute-manager-request.service"
+      );
+      const pendingRequests = await listPendingManagerRequestsForOpenTickets(shift.outletId);
       return sendJson(httpRes,
         {
           error: blockers.pendingHub > 0 && blockers.openTickets === 0
@@ -62,6 +66,13 @@ export class ShiftsCloseController {
             : "Cannot Z-close with open tickets",
           openTickets: blockers.openTickets,
           pendingHub: blockers.pendingHub,
+          pendingManagerRequests: pendingRequests.map((row) => ({
+            id: row.id,
+            ticketId: row.ticketId,
+            operationType: row.operationType,
+            status: row.status,
+            createdAt: row.createdAt,
+          })),
         }, 409);
     }
 

@@ -293,7 +293,16 @@ export {
 export { nestExpressAuditWebRequest } from "./auth/nest-express-audit-request";
 export {
   revokeStaffSessionSid,
+  revokeStaffSessionTokens,
   isStaffSessionSidRevoked,
+  isStaffBearerTokenRevoked,
+  isStaffSessionRawTokenRevoked,
+  assertStaffSessionRevocationRedisForRefresh,
+  ensureStaffSessionRevocationRedisReadyForRefresh,
+  isStaffSessionRevocationRedisUnavailableForRefresh,
+  resolveStaffSessionRevocationRedisUrl,
+  staffSessionTokenFingerprint,
+  StaffSessionRevocationRedisUnavailableError,
   clearStaffSessionRevocationsForTests,
 } from "./auth/staff-session-revocation";
 export { parseStaffLogoutTokenPinFlag } from "./auth/satellite-staff-logout-request";

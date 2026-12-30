@@ -6,6 +6,8 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { TILL_READ_TICKETS } from "@/lib/auth/read-permission-sets";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { findTicketById, getTicketDetailById, patchTicketRoomGuest } from "@/lib/ticket.service";
+import { listManagerRequestHistoryForTicket } from "@/lib/services/manager-request-ticket-history.service";
+import { requestOrganizationId } from "@/lib/request-organization";
 import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, denyPinTicketOutlet } from "../../bridge";
 
@@ -35,8 +37,11 @@ export class TicketsIdController {
     const ticket = await getTicketDetailById(id);
     if (!ticket) return sendJson(httpRes, { error: "Ticket not found" }, 404);
     if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
+    const organizationId = requestOrganizationId();
+    const managerRequestHistory = await listManagerRequestHistoryForTicket(organizationId, id);
     const [withDay] = await attachDayNos([ticket]);
-    return sendJson(httpRes, withDay ?? ticket);
+    const payload = withDay ?? ticket;
+    return sendJson(httpRes, { ...payload, managerRequestHistory });
   
       });
     } catch (err) {

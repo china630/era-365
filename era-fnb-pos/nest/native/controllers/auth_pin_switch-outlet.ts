@@ -130,6 +130,7 @@ export class AuthPinSwitchOutletController {
 
         const token = await signSatelliteSession({
           sub: sessionSub,
+          sid: session.sid,
           login: sessionLogin,
           role: roleCode,
           fullName: staff.fullName,

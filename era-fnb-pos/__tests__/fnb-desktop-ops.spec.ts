@@ -1,4 +1,13 @@
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { applyDesktopOp } from "@/lib/services/fnb-desktop-ops.service";
+
+jest.mock("@/lib/services/manager-request-guards.service", () => ({
+  assertNoBlockingManagerRequests: jest.fn(async () => undefined),
+  ManagerRequestGuardError: class ManagerRequestGuardError extends Error {
+    httpStatus = 409;
+    code = "MANAGER_REQUEST_PENDING";
+  },
+}));
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -64,6 +73,36 @@ describe("desktop ops permissions", () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.status).toBe(403);
+  });
+
+  it("returns 409 when a pending manager request blocks void line", async () => {
+    const guards = jest.requireMock("@/lib/services/manager-request-guards.service") as {
+      assertNoBlockingManagerRequests: jest.Mock;
+      ManagerRequestGuardError: new (message: string, httpStatus?: number, code?: string) => Error;
+    };
+    guards.assertNoBlockingManagerRequests.mockRejectedValueOnce(
+      new guards.ManagerRequestGuardError("pending"),
+    );
+    const result = await applyDesktopOp({
+      organizationId: "org-1",
+      outletId: "out-1",
+      deviceId: "dev-1",
+      session: {
+        sub: "u1",
+        login: "waiter",
+        role: "FB_MANAGER",
+        organizationId: "org-1",
+        permissions: [PERMISSIONS.TICKETS_VOID],
+      },
+      kind: "ticket.voidLine",
+      payload: { clientTicketId: "t1", reason: "guest left" },
+      clientOpId: "op-pending",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.status).toBe(409);
+      expect(result.body).toMatchObject({ code: "MANAGER_REQUEST_PENDING" });
+    }
   });
 
   it("rejects an unknown kind", async () => {

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CARD_CLASS, INPUT_CLASS } from "@/lib/design-system";
 import { MODAL_INPUT_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
+import { MANAGER_OPERATION_TYPES } from "@/lib/manager-operation-types";
 import { SaleTable, type SaleRowView, type SaleTotalsView } from "@/components/SaleTable";
 import { CashDrawerBlock } from "@/components/CashDrawerBlock";
 import type { CashDrawerView } from "@/lib/cash-drawer";
@@ -60,6 +61,10 @@ export default function PosShiftPanel() {
   const [raiseCash, setRaiseCash] = useState("");
   const [canClose, setCanClose] = useState(false);
   const [canSales, setCanSales] = useState(false);
+  const [shiftClosePending, setShiftClosePending] = useState<
+    Array<{ id: string; ticketId: string; operationType: string }>
+  >([]);
+  const tm = useTranslations("newMode.managerRequests");
   const ts = useTranslations("sales");
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -195,8 +200,17 @@ export default function PosShiftPanel() {
       if (res.status === 403) {
         showApiError({ error: t("managerRequired") });
       } else if (res.status === 409) {
+        const pending = Array.isArray(data.pendingManagerRequests)
+          ? (data.pendingManagerRequests as Array<{
+              id: string;
+              ticketId: string;
+              operationType: string;
+            }>)
+          : [];
+        setShiftClosePending(pending);
         showApiError({ error: t("openTicketsBlock", { count: data.openTickets ?? "?" }) });
       } else {
+        setShiftClosePending([]);
         showApiError(data, t("closeFailed"));
       }
       return;
@@ -538,6 +552,26 @@ export default function PosShiftPanel() {
               <p className="mb-3 text-sm text-[#34495E]">
                 {t("variance")} {(Number(countedCash) - shift.drawer.expected).toFixed(2)} {tc("azn")}
               </p>
+            ) : null}
+            {shiftClosePending.length > 0 ? (
+              <div className="mb-3 rounded border border-[#F5B041] bg-[#FEF9E7] p-2 text-xs">
+                <p className="mb-1 font-semibold text-[#7D6608]">{t("pendingManagerRequestsTitle")}</p>
+                <ul className="m-0 list-disc space-y-0.5 pl-4">
+                  {shiftClosePending.map((row) => (
+                    <li key={row.id}>
+                      {t("pendingManagerRequestRow", {
+                        operation:
+                          (MANAGER_OPERATION_TYPES as readonly string[]).includes(row.operationType)
+                            ? tm(
+                                `operations.${row.operationType as (typeof MANAGER_OPERATION_TYPES)[number]}`,
+                              )
+                            : row.operationType,
+                        check: row.ticketId.slice(0, 6),
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
             <div className="flex justify-end gap-2">
               <button type="button" className="rounded border px-3 py-1.5 text-sm" onClick={() => setCloseModal(false)}>
