@@ -56,7 +56,7 @@ Do **not** flip any of these to Scaffold ✅ without PRD wording + negative path
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
 | AC-CRM-WA | WhatsApp Business API live hook | External ⏸ | **Excluded from Scaffold BE rollup** (Wave 8; Hotel INT) |
-| AC-CRM-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | PR7 review Postgres CI (**6** + worker idle **5**); no field pool proof |
+| AC-CRM-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | @`05d91bd04` Postgres **7** + idle **5** + `npm run build`; no field pool proof |
 | AC-CRM-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 
 ### Negative-path proof index
