@@ -111,7 +111,9 @@ describe("clinic staff-provision", () => {
     });
     prisma.user.findFirst.mockResolvedValue(null);
     prisma.user.findUnique.mockResolvedValue(null);
-    prisma.user.create.mockResolvedValue({ id: "user-1" });
+    prisma.user.create.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000099",
+    });
     prisma.practitioner.findFirst.mockResolvedValue(null);
     prisma.practitioner.findMany.mockResolvedValue([]);
     prisma.practitioner.create.mockResolvedValue({ id: "pr-1" });
@@ -120,7 +122,9 @@ describe("clinic staff-provision", () => {
 
   it("creates practitioner when none exists and returns satelliteUserId", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     const { prisma } = jest.requireMock("@/lib/prisma");
     const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
       "@era/satellite-kit",
@@ -136,6 +140,7 @@ describe("clinic staff-provision", () => {
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          id: "00000000-0000-4000-8000-000000000099",
           organizationId: ORG_ID,
           login: "dr-test",
           passwordHash: "sso:no-password",
@@ -155,7 +160,7 @@ describe("clinic staff-provision", () => {
           code: "FINEMP1",
           cpEmploymentId: CP_EMPLOYMENT_ID,
           financeEmployeeId: FIN_EMPLOYEE_ID,
-          userId: "user-1",
+          userId: "00000000-0000-4000-8000-000000000099",
         }),
       }),
     );
@@ -173,14 +178,16 @@ describe("clinic staff-provision", () => {
       },
     ]);
     const result = await handleStaffProvisionEvent(provisionEvent);
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     expect(prisma.practitioner.create).not.toHaveBeenCalled();
     expect(prisma.practitioner.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "imported-1" },
         data: expect.objectContaining({
           cpEmploymentId: CP_EMPLOYMENT_ID,
-          userId: "user-1",
+          userId: "00000000-0000-4000-8000-000000000099",
           globalPersonId: GLOBAL_PERSON_ID,
         }),
       }),
@@ -205,14 +212,16 @@ describe("clinic staff-provision", () => {
         fullName: "Kangarli Rana Kamil qizi",
       },
     });
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     expect(prisma.practitioner.create).not.toHaveBeenCalled();
     expect(prisma.practitioner.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "imported-rena" },
         data: expect.objectContaining({
           cpEmploymentId: CP_EMPLOYMENT_ID,
-          userId: "user-1",
+          userId: "00000000-0000-4000-8000-000000000099",
         }),
       }),
     );

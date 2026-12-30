@@ -33,6 +33,15 @@ jest.mock("@/lib/request-organization", () => ({
 }));
 
 jest.mock("@era/satellite-kit", () => {
+  const provision = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-apply-local-user.ts",
+  ) as Record<string, unknown>;
+  const provisionKeys = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-user-keys.ts",
+  ) as Record<string, unknown>;
+  const deactivateTarget = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-deactivate-target.ts",
+  ) as Record<string, unknown>;
   const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
   function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
     const code = roleCode?.trim() ?? "";
@@ -52,6 +61,9 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    ...provision,
+    ...provisionKeys,
+    ...deactivateTarget,
     STAFF_CREDENTIAL_CLASS,
     staffCredentialClassForRoleCode,
     StaffPinRequiredError,
@@ -97,10 +109,14 @@ describe("CRM staff-provision", () => {
     const { prisma } = jest.requireMock("@/lib/prisma");
     prisma.role.findFirst.mockResolvedValue({ id: "role-1", code: "SALES_AGENT" });
     prisma.user.findFirst.mockResolvedValue(null);
-    prisma.user.create.mockResolvedValue({ id: "u-new" });
+    prisma.user.create.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000099",
+    });
 
     const result = await handleStaffProvisionEvent(provisionBase);
-    expect(result).toEqual({ satelliteUserId: "u-new" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     expect(prisma.user.create).toHaveBeenCalled();
   });
 

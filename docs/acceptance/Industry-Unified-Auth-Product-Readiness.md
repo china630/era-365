@@ -2,7 +2,17 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 6 `2262414b7`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 5 `657d55707`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched; Finance logout replay still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR8 construction [#265](https://github.com/china630/era-365/pull/265) r1 acceptance):** COVERAGE `construction.md` UNIFIED-AUTH-01 actors; Construction PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); Industry IM AC-CON-AUTH-UNIFIED **🟡**. `construction.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #243 round 4 `d072462b9` Acceptance checklist 1–6):** Steps 1–5 per ERA Standard on HEAD `d072462b9`; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `hotel.yaml` / `crm.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #243 round 4 + #261 CRM tenant):** Merge #260 hotel SHARED + #243 canonical login/refresh; merge #261 CRM `runInSatelliteTenant` + #243 `staffLoginFailureJsonBody` / SSO orch resolve. PRM rollups **unchanged** (**🟡**); `hotel.yaml` / `crm.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #243 round 4 merge #260):** Hotel SHARED tenant (#260) + canonical id/login body (#243); PRM rollups **unchanged** (**🟡**); `hotel.yaml` untouched; `check:acceptance` + `:strict` PASS.
 
 **Closeout (2026-12-30 PR7 CRM @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** CRM rollup **🟡** unchanged; build/worker proofs only. `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -22,13 +32,23 @@
 
 **Closeout (2026-12-30 PR #254 `c67044184` NO-GO + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor rows (pre-deploy `docker cp` backfill + managed secrets; PR #233 transfer evidence on hotel UNIFIED-AUTH); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #254 `3b15c970d` review):** superseded for backfill by `c67044184` (pre-deploy vs image bundle).
-
 **Closeout (2026-12-30 PR #252 `cee883b44` acceptance):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/route-inventory actors; IM **🟡** — BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #252 shared Nest tenant CI guard):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/guard actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (repo CI tooling only). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #252 shared Nest tenant CI guard):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/guard actors (`check:nest-request-tenant` enforce F&B); IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (repo CI tooling only). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #243 resume + master merge):** Merged `master` (#246/#250); transitional OR-match; migrate CI; hotel internal subscription snapshot — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #250 `943d1b027` F&B reference tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-AUD-01 / FNB-CARD-01; IM AC-FNB **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 r4):** COVERAGE actor/API notes — Prisma-accurate industry migrate SQL + CI Postgres apply tests; finance prod PK dated in README; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). Field prod SQL + dry-run still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 review):** COVERAGE/API honesty: create PK = orch UUID; **transition** session OR-match until prod SQL per satellite; legacy reprovision not locked out. IM AC-* **🟡** — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 r3):** Finance PK SQL removed from PR (audit HMAC chain); README industry-only playbook + finance separate procedure; COVERAGE finance/orch/shared; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 review round 2):** COVERAGE actor notes for industry prod PK SQL + CRM/auto session/reprovision fixes; **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). Prod migration not applied in field. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-29 PR #243 staff PK alignment, superseded on session path by review):** initial closeout noted PK-only session — **not** deploy-safe for unmigrated satellites; corrected in review commit on same PR.
 
 **Closeout (2026-12-28 PR #233 merge `master` `bdc5a1d9d`):** COVERAGE/Sprint doc merge with #234–#236 — **no** Gate/Demo/Pilot/Edition/Sell change (rollups **🟡**). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

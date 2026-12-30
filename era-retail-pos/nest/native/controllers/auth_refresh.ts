@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
+import { handleSatelliteStaffRefreshRequest, prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/retail-permission.service";
@@ -25,7 +25,7 @@ export class AuthRefreshController {
           const row = await prisma.user.findFirst({
             where: {
               organizationId,
-              OR: [{ controlPlaneUserId: sub }, { id: sub }],
+              ...prismaStaffUserSubOrControlPlane(sub),
             },
             include: { role: true },
           });
@@ -37,11 +37,13 @@ export class AuthRefreshController {
             role: row.role,
             isOwner,
           });
+          const canonicalId = row.controlPlaneUserId ?? row.id;
           return {
-            id: row.id,
+            id: canonicalId,
             sessionVersion: row.sessionVersion,
             active: true,
             sessionPayload: {
+              sub: canonicalId,
               login: row.login,
               email: row.email ?? undefined,
               role: row.role.code,

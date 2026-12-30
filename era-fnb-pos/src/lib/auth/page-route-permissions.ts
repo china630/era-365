@@ -76,6 +76,12 @@ export function routePermissions(pathname: string): Permission[] | null {
   if (pathname === "/sales" || pathname.startsWith("/sales/")) {
     return [PERMISSIONS.SCREEN_SALES];
   }
+  if (pathname === "/checks/period" || pathname.startsWith("/checks/")) {
+    return [PERMISSIONS.SCREEN_SALES];
+  }
+  if (pathname === "/dashboard/period" || pathname.startsWith("/dashboard/")) {
+    return [PERMISSIONS.SCREEN_SALES];
+  }
   if (pathname === "/reports" || pathname.startsWith("/reports/")) {
     return [PERMISSIONS.SCREEN_SALES, PERMISSIONS.SCREEN_EXECUTIVE];
   }

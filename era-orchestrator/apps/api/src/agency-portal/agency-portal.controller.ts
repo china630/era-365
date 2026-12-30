@@ -8,7 +8,7 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { AuthRateLimited } from "../auth/decorators/auth-rate-limited.decorator";
 import { Public } from "../auth/decorators/public.decorator";
-import { assertInternalServiceToken } from "../common/utils/internal-service-token.util";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { AgencyPortalService } from "./agency-portal.service";
 import {
   AgencyPortalInviteDto,
@@ -65,25 +65,15 @@ export class AgencyPortalController {
   }
 
   /** Hotel SatAdmin invite — service token (same family as satellite events / internal). */
-  @Public()
+  @ServiceAuth("satelliteEventOnly")
   @Post("invite")
-  invite(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
-    @Body() body: AgencyPortalInviteDto,
-  ) {
-    assertInternalServiceToken(authorization, "SATELLITE_EVENT_SERVICE_TOKEN", xServiceToken);
+  invite(@Body() body: AgencyPortalInviteDto) {
     return this.service.invite(body);
   }
 
-  @Public()
+  @ServiceAuth("satelliteEventOnly")
   @Post("grants/revoke")
-  revoke(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
-    @Body() body: AgencyPortalRevokeGrantDto,
-  ) {
-    assertInternalServiceToken(authorization, "SATELLITE_EVENT_SERVICE_TOKEN", xServiceToken);
+  revoke(@Body() body: AgencyPortalRevokeGrantDto) {
     return this.service.revokeGrant(body);
   }
 

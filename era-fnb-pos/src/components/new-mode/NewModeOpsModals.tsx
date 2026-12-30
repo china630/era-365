@@ -566,8 +566,11 @@ export function DiscountModal({
   );
 }
 
-export async function fetchOpenTickets(): Promise<OpenTicketRow[]> {
-  const res = await fetch("/api/tickets");
+export async function fetchOpenTickets(outletId?: string): Promise<OpenTicketRow[]> {
+  const suffix = outletId?.trim()
+    ? `?outletId=${encodeURIComponent(outletId.trim())}`
+    : "";
+  const res = await fetch(`/api/tickets${suffix}`);
   const data = await res.json().catch(() => []);
   return Array.isArray(data) ? data : [];
 }

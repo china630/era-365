@@ -166,6 +166,7 @@ export async function decideManagerRequest(input: {
 
   const op = request.operationType as ManagerOperationType;
   let managerStaffRosterId = input.deciderStaffRosterId;
+  let executorStaffCode = input.deciderStaffCode;
 
   if (input.managerConfirmation?.login && input.managerConfirmation?.pin) {
     const verified = await verifyManagerForOperation({
@@ -176,6 +177,7 @@ export async function decideManagerRequest(input: {
       managerPin: input.managerConfirmation.pin,
     });
     managerStaffRosterId = verified.staffRosterId;
+    executorStaffCode = verified.staffCode;
   }
 
   if (!input.approve) {
@@ -241,7 +243,7 @@ export async function decideManagerRequest(input: {
           operationType: op,
           paramsJson: request.paramsJson,
           ticketId: request.ticketId,
-          actorStaffCode: input.deciderStaffCode,
+          actorStaffCode: executorStaffCode,
           approvedRequestId: request.id,
           tx,
         });
@@ -409,7 +411,7 @@ export async function confirmPendingRequestWithManagerPin(input: {
     organizationId: input.organizationId,
     requestId: input.requestId,
     deciderStaffRosterId: verified.staffRosterId,
-    deciderStaffCode: input.deciderStaffCode,
+    deciderStaffCode: verified.staffCode,
     approve: true,
     managerConfirmation: { login: input.managerLogin, pin: input.managerPin },
     auditUserId: input.auditUserId,

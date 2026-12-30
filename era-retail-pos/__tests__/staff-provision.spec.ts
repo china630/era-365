@@ -31,6 +31,15 @@ jest.mock("@/lib/auth/ensure-system-retail-roles", () => ({
 }));
 
 jest.mock("@era/satellite-kit", () => {
+  const provision = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-apply-local-user.ts",
+  ) as Record<string, unknown>;
+  const provisionKeys = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-user-keys.ts",
+  ) as Record<string, unknown>;
+  const deactivateTarget = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-deactivate-target.ts",
+  ) as Record<string, unknown>;
   const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
   function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
     const code = roleCode?.trim() ?? "";
@@ -50,6 +59,9 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    ...provision,
+    ...provisionKeys,
+    ...deactivateTarget,
     STAFF_CREDENTIAL_CLASS,
     staffCredentialClassForRoleCode,
     StaffPinRequiredError,
@@ -99,12 +111,16 @@ describe("retail staff-provision", () => {
     const { prisma } = jest.requireMock("@/lib/prisma");
     prisma.role.findFirst.mockResolvedValue({ id: "role-1", code: "CASHIER" });
     prisma.user.findFirst.mockResolvedValue(null);
-    prisma.user.create.mockResolvedValue({ id: "user-1" });
+    prisma.user.create.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000099",
+    });
   });
 
   it("creates a cashier bound to the control-plane employment", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     const { prisma } = jest.requireMock("@/lib/prisma");
     const { applyStaffProvisionOrchestratorCredentialSync } = jest.requireMock(
       "@era/satellite-kit",
@@ -120,6 +136,7 @@ describe("retail staff-provision", () => {
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          id: "00000000-0000-4000-8000-000000000099",
           organizationId: ORG_ID,
           login: "emp-cash",
           passwordHash: "sso:no-password",
@@ -166,10 +183,11 @@ describe("retail staff-provision", () => {
       "@era/satellite-kit",
     );
     prisma.role.findFirst.mockResolvedValue({ id: "role-mgr", code: "RETAIL_MANAGER" });
+    const orchId = "00000000-0000-4000-8000-000000000099";
     prisma.user.findFirst.mockResolvedValue({
-      id: "user-1",
+      id: orchId,
       roleId: "role-cash",
-      controlPlaneUserId: "cp-user-1",
+      controlPlaneUserId: orchId,
     });
     prisma.role.findUnique.mockResolvedValue({ code: "CASHIER" });
     applyStaffProvisionOrchestratorCredentialSync.mockRejectedValueOnce(

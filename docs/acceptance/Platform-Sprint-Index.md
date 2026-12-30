@@ -6,10 +6,20 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-30: orchestrator PR #271 HEAD `f803dac4e` — boot cycle + internal structure/FNB service-token HTTP guards; merge `master` #257; checklist 1–6; **🟡** rollup; gate/sell/`platform.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.  
+2026-12-30: orchestrator PR #276 HEAD `b260bb7a8` — unified `@ServiceAuth` internal S2S (ORCH-SERVICE-AUTH-01); discovery + licensing + quota preflight; **no Scaffold ✅**; **🟡** rollup unchanged; gate/sell/`platform.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+2026-12-30: orchestrator PR #271 HEAD `f803dac4e` — boot cycle + internal structure/FNB service-token HTTP guards; merge `master` #257; checklist 1–6; **🟡** rollup; gate/sell/`platform.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 round 7 `2a7947a4c` — merge master through #275/#271 after tenant wave; docs union only; AC-* **🟡**; gate/sell/`*.yaml` untouched.
+2026-12-30: PR #243 round 6 `2262414b7` — CI `test:bff-logout`; F&B+retail legacy-CUID IT; clinic refresh #263; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 round 5 `657d55707` — merge master #263/#264/#266 + CUID-safe lookup + kit BFF logout refresh revoke; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 round 4 `d072462b9` — merge #260 hotel + #261 CRM; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 round 3 `d05873900` — merge #259 retail SHARED; F&B IT PK-aligned seeds; `STAFF_MIGRATE_*` export; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 `2931ab98d` Acceptance checklist 1–6 — COVERAGE/Industry IM/PRM closeout; `check:acceptance` + `:strict` PASS; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 merge `master` #254 + export/remap hardening (no rebuild fallback; hotel `tsc` exclude `scripts/ops`); migrate CI **24/24**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 `bf2f12c47` — orch workforce remap CLI, refresh `sub`, CRM SSO, rehearsal closeout; migrate CI **23/23**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-30: PR #254 merge `6caf248a9` — master #255 FNB-WEB-PR1 + merged fnb UNIFIED-AUTH; Industry closeout; **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-30: PR #254 merge `43e0efa8e` — master #253 clinic tenant + kit rows; Industry/clinic closeout; **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-30: PR #254 `c40ba65c4` — backfill kit-path `pg` + `test:mdm-grant-backfill-bundles`; Industry IM/PRM **🟡**; `check:acceptance` + `:strict` PASS.  
+2026-12-29: PR #243 r4 — `migrate-sql-lib.mjs` industry PK SQL regen; CI `unified-auth-migrate-sql.spec.mjs`; README finance prod **2026-12-29**; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-29: edge maintenance — PR #244 HEAD `19c2d90d7` (GO; CI 22/22 @ `4160ed215`; runbook pre-PR rollback paths). AC 🟡; `check:acceptance` + `:strict` PASS. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-28: desktop root rem scale (CP-UI-SHELL-02) on `master` merge — `html` **12.8px** + rem + `lint:no-text-px`; shell-parity `support` slot kept. Not Scaffold ✅; gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.

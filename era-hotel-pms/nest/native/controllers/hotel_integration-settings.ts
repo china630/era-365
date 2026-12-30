@@ -12,7 +12,10 @@ import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getOutboundSettings, saveIntegrationSettings, DEFAULT_OUTBOUND_SETTINGS, type OutboundSettings } from '@/lib/integration/integration-settings';
 import { getMrzScanSettings, grantDefaultMrzScanRoles, saveMrzScanSettings } from '@/lib/integration/mrz-settings';
 import { isPassportScanModuleActive } from '@/lib/mrz/module-active';
-import { getSubscriptionMe, createCustomDomain } from '@/integration/control-plane-platform.client';
+import {
+  createCustomDomain,
+  getSubscriptionSnapshotInternal,
+} from '@/integration/control-plane-platform.client';
 const patchSchema = z.object({
   enabled: z.boolean().optional(),
   realtime: z
@@ -55,7 +58,7 @@ export class HotelIntegrationSettingsController {
     let platformSubscription: unknown = null;
     if (organizationId) {
       try {
-        platformSubscription = await getSubscriptionMe({ organizationId });
+        platformSubscription = await getSubscriptionSnapshotInternal({ organizationId });
       } catch {
         platformSubscription = null;
       }

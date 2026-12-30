@@ -4,6 +4,7 @@ import {
   jsonLoginHostBinding,
   runInSatelliteTenant,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { bankUnifiedStaffPrisma } from "@/lib/auth/bank-unified-staff-prisma";
@@ -18,7 +19,6 @@ import {
   sendRouteError,
   sendWebResponse,
   withBankOptionalStaffHttp,
-  withBankPublicHttp,
 } from "../bridge";
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
@@ -33,7 +33,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
           satelliteKey: SAT_STAFF_SERVICE,
         });
         if (!auth.ok) {
-          sendJson(httpRes, { error: auth.error }, auth.status);
+          sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status);
           return;
         }
         await runInSatelliteTenant(auth.organizationId, async () => {

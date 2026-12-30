@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #243 round 5 + #266):** AC-LOG-AUTH-UNIFIED proof deepen (CUID-safe lookup, BFF logout refresh revoke, Postgres IT); rollup **unchanged** (worst **🟡**); `logistics.yaml` untouched.
+
 **Closeout (2026-12-06 GHCR vs deploy):** Gate / BE / UI / Demo / Pilot / Sell unchanged. The logistics image is built and pushed; droplet recreate stays paused. Not SHOW/SHIPPED. `logistics.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 az/ru nav keys):** Gate / BE / UI / Demo / Pilot / Sell unchanged. Filled `nav.home/trips/fleet/customs/fuelReport/settings/logout` (+ siblings) — MISSING_MESSAGE fix only; not SHOW/SHIPPED. `logistics.yaml` untouched. CI/CD pause cleared 2026-12-01 — next шип + пуш rebuilds/deploys logistics. `era-readiness-matrix` N/A.

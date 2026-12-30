@@ -1,4 +1,5 @@
 import { configureSupportBff } from "@era/satellite-kit/support/bff-bindings";
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 
 configureSupportBff({
@@ -7,7 +8,7 @@ configureSupportBff({
     const user = await prisma.user.findFirst({
       where: {
         organizationId,
-        OR: [{ controlPlaneUserId: sub }, { id: sub }],
+        ...prismaStaffUserSubOrControlPlane(sub),
       },
       select: { organizationId: true, status: true, sessionVersion: true },
     });

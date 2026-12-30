@@ -10,8 +10,10 @@ import {
   decideManagerRequest,
   getManagerRequest,
   createManagerRequest,
+  ManagerRequestServiceError,
 } from "@/lib/services/manager-request.service";
 import { assertTicketHasNoPendingManagerRequests } from "@/lib/services/manager-request-guards.service";
+import { listManagerRequestHistoryForTicket } from "@/lib/services/manager-request-ticket-history.service";
 
 const ORG_A = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const ORG_B = "ffffffff-ffff-4fff-8fff-ffffffffffff";
@@ -377,6 +379,67 @@ describe("manager requests integration", () => {
       expect(row?.status).toBe(FnbManagerRequestStatus.APPROVED);
       const voided = await prisma.ticketLine.findUnique({ where: { id: line.id } });
       expect(voided?.kitchenStatus).toBe("VOID");
+    });
+  });
+
+  it("exposes decided queue rows for period check card history", async () => {
+    await ensureOrgProfile(ORG_A);
+
+    await withOrg(ORG_A, async () => {
+      const outlet = await prisma.outlet.create({
+        data: { organizationId: ORG_A, code: `H-${randomUUID().slice(0, 6)}`, name: "H", active: true },
+      });
+      const author = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `wa-${randomUUID().slice(0, 6)}`,
+          fullName: "Waiter H",
+          active: true,
+          pinHash: await hashStaffPin("123456"),
+        },
+      });
+      const manager = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `mh-${randomUUID().slice(0, 6)}`,
+          fullName: "Manager H",
+          active: true,
+          pinHash: await hashStaffPin("654321"),
+        },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId: ORG_A,
+          outletId: outlet.id,
+          status: "OPEN",
+          subtotalAzn: 5,
+          totalAzn: 5,
+        },
+      });
+
+      const { request } = await createManagerRequest({
+        organizationId: ORG_A,
+        authorStaffRosterId: author.id,
+        ticketId: ticket.id,
+        operationType: "DISCOUNT",
+        paramsJson: { discountPercent: 10 },
+      });
+
+      await decideManagerRequest({
+        organizationId: ORG_A,
+        requestId: request.id,
+        deciderStaffRosterId: manager.id,
+        deciderStaffCode: manager.staffCode,
+        approve: false,
+        comment: "Not today",
+      });
+
+      const history = await listManagerRequestHistoryForTicket(ORG_A, ticket.id);
+      expect(history).toHaveLength(1);
+      expect(history[0]?.status).toBe(FnbManagerRequestStatus.REJECTED);
+      expect(history[0]?.authorLabel).toBe("Waiter H");
+      expect(history[0]?.decidedByLabel).toBe("Manager H");
+      expect(history[0]?.decisionComment).toBe("Not today");
     });
   });
 });

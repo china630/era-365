@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  Headers,
   Put,
   UseGuards,
 } from "@nestjs/common";
@@ -17,12 +16,11 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
-import { Public } from "../../auth/decorators/public.decorator";
+import { ServiceAuth } from "../../common/auth/service-auth.decorator";
 import { RequirePermissions } from "../../common/decorators/permissions.decorator";
 import { OrganizationId } from "../../common/org-id.decorator";
 import { PermissionsGuard } from "../../common/guards/permissions.guard";
 import { CP_PERMISSION } from "../../auth/cp-permissions";
-import { assertMatchingServiceToken } from "../../common/utils/internal-service-token.util";
 import { WorkforceSatelliteRoleCatalogService } from "./workforce-satellite-role-catalog.service";
 
 class SatelliteRoleRowDto {
@@ -70,18 +68,13 @@ class PutSatelliteRolesDto {
   snapshot?: boolean;
 }
 
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("internal/v1/workforce/satellite-roles")
 export class WorkforceSatelliteRoleIngestController {
   constructor(private readonly catalog: WorkforceSatelliteRoleCatalogService) {}
 
   @Put()
-  put(
-    @Body() dto: PutSatelliteRolesDto,
-    @Headers("authorization") auth?: string,
-    @Headers("x-service-token") xToken?: string,
-  ) {
-    assertMatchingServiceToken(auth, xToken);
+  put(@Body() dto: PutSatelliteRolesDto) {
     if (dto.roles?.length) {
       return this.catalog.replaceSnapshot(
         dto.organizationId,

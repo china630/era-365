@@ -4,13 +4,13 @@ import {
   jsonLoginHostBinding,
   runInSatelliteTenant,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-logistics-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/logistics-permission.service";
-import { findUserWithRoleById } from "@/lib/logistics-auth.service";
 import {
   nestHeader,
   sendJson,
@@ -31,15 +31,15 @@ export function register(http: { get: Function; post: Function; put: Function; p
           satelliteKey: SAT_STAFF_SERVICE,
         });
         if (!auth.ok) {
-          sendJson(httpRes, { error: auth.error }, auth.status);
+          sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status);
           return;
         }
-        return runInSatelliteTenant(auth.organizationId, async () => {
+        await runInSatelliteTenant(auth.organizationId, async () => {
           const organizationId = auth.organizationId;
           await ensureSystemRoles(prisma, organizationId);
 
-          const user = await findUserWithRoleById(auth.user.id);
-          if (!user) {
+          const user = auth.user;
+          if (!user || user.status !== "ACTIVE") {
             sendJson(httpRes, { error: "Invalid credentials" }, 401);
             return;
           }

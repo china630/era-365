@@ -4,6 +4,8 @@
 **Readiness:** [`Logistics-Product-Readiness-Matrix.md`](./Logistics-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Logistics-Implementation-Matrix.md`](./Logistics-Implementation-Matrix.md)
 
+**Closeout (2026-12-30 PR #243 round 5 + #266 logistics tenant):** CUID-safe sub lookup; kit BFF logout refresh revoke; logistics auth login/refresh tenant bind; Industry IM AC-LOG 🟡; Logistics PRM rollup unchanged. `logistics.yaml` untouched.
+
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  

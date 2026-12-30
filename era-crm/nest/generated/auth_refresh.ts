@@ -1,4 +1,4 @@
-import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
+import { handleSatelliteStaffRefreshRequest , prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
@@ -18,7 +18,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
               const row = await prisma.user.findFirst({
                 where: {
                   organizationId,
-                  OR: [{ controlPlaneUserId: sub }, { id: sub }],
+                  ...prismaStaffUserSubOrControlPlane(sub),
                 },
                 include: { role: true },
               });

@@ -175,6 +175,47 @@ export async function applyStaffProvisionOrchestratorCredentialSync(): Promise<{
   };
 }
 
+const ORCH_USER_ID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function existingControlPlaneUserIdForProvision(
+  existing: { controlPlaneUserId?: string | null } | null | undefined,
+): string | undefined {
+  const cp = existing?.controlPlaneUserId?.trim() ?? "";
+  return ORCH_USER_ID_RE.test(cp) ? cp : undefined;
+}
+
+export function resolveStaffProvisionUserKeys(input: {
+  mode: "create" | "update";
+  existingUserId?: string | null;
+  controlPlaneUserId?: string | null;
+}): { userId: string; controlPlaneUserId: string } {
+  const cpId = input.controlPlaneUserId?.trim() ?? "";
+  if (!ORCH_USER_ID_RE.test(cpId)) throw new Error("missing orch id");
+  if (input.mode === "create") return { userId: cpId, controlPlaneUserId: cpId };
+  const existingId = input.existingUserId?.trim() ?? "";
+  if (existingId === cpId) return { userId: cpId, controlPlaneUserId: cpId };
+  if (ORCH_USER_ID_RE.test(existingId)) throw new Error("mismatch");
+  return { userId: existingId, controlPlaneUserId: cpId };
+}
+
+export async function applyStaffProvisionLocalUser(input: {
+  mode: "create" | "update";
+  existingUserId?: string | null;
+  controlPlaneUserId?: string | null;
+  onLegacyLocalUserId?: (localUserId: string) => Promise<void>;
+  updateExisting: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
+  createNew: (keys: { userId: string; controlPlaneUserId: string }) => Promise<void>;
+}): Promise<{ satelliteUserId: string }> {
+  const keys = resolveStaffProvisionUserKeys(input);
+  if (input.mode === "update") {
+    await input.updateExisting(keys);
+    return { satelliteUserId: keys.userId };
+  }
+  await input.createNew(keys);
+  return { satelliteUserId: keys.userId };
+}
+
 export function describeStaffCredentialRouteError(): null {
   return null;
 }
@@ -357,6 +398,11 @@ export async function changeUnifiedStaffLocalPassword(input: {
     data: { passwordHash: `salt:${newPassword}` },
   });
 }
+
+export {
+  resolveStaffUserForWorkforceDeactivate,
+  StaffProvisionDeactivateAmbiguousError,
+} from "../../../packages/satellite-kit/src/auth/staff-provision-deactivate-target";
 
 /** Full-org OrgFullSliceV2 (product path). */
 export {

@@ -11,6 +11,10 @@
 | `era-orchestrator/apps/api/src/platform/workforce/workforce-fnb-staff-outlet-internal.http-guard.spec.ts` | CP-WF-FNB-OUTLET-01 / FNB-WEB-PR1A orch internal (global JwtAuthGuard + service token; not Scaffold ✅) |
 | `era-orchestrator/scripts/check-api-app-module-graph.mjs` | CP-STRUCTURE-01 / orch CI (compiled AppModule boot; cycle guard; not Scaffold ✅) |
 | `era-orchestrator/apps/api/src/structure/structure-internal.http-guard.spec.ts` | CP-STRUCTURE-01 internal structure service-token routing (sync-fnb + upsert; not Scaffold ✅) |
+| `era-orchestrator/apps/api/src/common/auth/service-auth.discovery.spec.ts` | ORCH-SERVICE-AUTH-01 / internal S2S route matrix (`@ServiceAuth`; missing/wrong token; user JWT on quota; not Scaffold ✅) |
+| `era-orchestrator/apps/api/src/platform/workforce/licensing-seats.http-guard.spec.ts` | ORCH-SERVICE-AUTH-01 `licensingSeatCheck` + hotel licensing client path (not Scaffold ✅) |
+| `era-orchestrator/apps/api/src/quota/quota-billing.integration.spec.ts` | ORCH-SERVICE-AUTH-01 / quota billing writer (HARD_BLOCK + usage row count; not Scaffold ✅) |
+| `era-orchestrator/scripts/quota-assert-preflight.ts` | ORCH-SERVICE-AUTH-01 read-only org billing risk scan before quota go-live (not Scaffold ✅) |
 | `era-orchestrator/apps/api/src/comms/comms-negative.spec.ts` | AC-CP-HOME / Comms (empty recipients 400; cross-org recipient 403; non-participant 403) |
 | `era-orchestrator/apps/api/src/admin/cp-cfg-negative.spec.ts` | AC-CP-CFG (folklore omit; self `publicBaseUrl` ≠ orch public) |
 | `era-orchestrator/apps/api/src/billing/billing-toggle-tier.spec.ts` | AC-CP-BILL (TIER_3 toggle allowed; fnb_* pass-through) |

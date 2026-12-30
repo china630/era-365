@@ -14,6 +14,8 @@
 
 **Closeout (2026-12-30 FIN-TENANT-O1 lazy Prisma ALS):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot `[ ]` / Edition `mvp` / Sell **unchanged**. Internal tenant-context bugfix; does not lift Demo/Pilot/sell.
 
+**Closeout (2026-12-29 PR #243 r3):** Finance user-id migrate SQL **removed** from unified-auth playbook (audit HMAC chain); owner separate procedure pending — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` **`auth.organizationIdLabel`** i18n audit (CI monorepo build) — **no** Gate/Demo/Pilot/Edition/Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `loginId` i18n (az/ru/en) on `/login`; orch alternate credential verify — **no** Gate/Demo/Pilot/Edition/Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.

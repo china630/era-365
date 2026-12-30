@@ -1,3 +1,4 @@
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { requireRequestTenant } from "@/lib/request-tenant";
 
@@ -5,7 +6,7 @@ export async function findSessionUserWithRole(userId: string, organizationId?: s
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+      ...prismaStaffUserSubOrControlPlane(userId),
     },
     include: { role: true },
   });

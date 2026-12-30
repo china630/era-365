@@ -13,7 +13,6 @@ import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/crm-permission.service";
-import { findUserWithRoleById } from "@/lib/users.service";
 import { ensureCrmTenant } from "@/lib/ensure-crm-tenant";
 import { nestHeader, sendJson, sendRouteError, withCrmPublicHttp } from "../bridge";
 
@@ -54,7 +53,10 @@ export function register(http: { get: Function; post: Function; put: Function; p
 
           const { user } = await executeSatelliteSsoExchange({ ...body, financeRole }, prisma);
 
-          const dbUser = await findUserWithRoleById(user.id);
+          const dbUser = await prisma.user.findFirst({
+            where: { id: user.id, organizationId: body.organizationId },
+            include: { role: true },
+          });
           if (!dbUser) {
             sendJson(httpRes, { error: "SSO user missing" }, 500);
             return;

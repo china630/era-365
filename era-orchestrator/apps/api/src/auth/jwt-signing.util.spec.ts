@@ -13,6 +13,9 @@ function cfg(map: Record<string, string | undefined>): ConfigService {
 }
 
 describe("jwt-signing.util", () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = "test";
+  });
   it("defaults signing mode to hs256", () => {
     expect(resolveJwtSigningMode(cfg({}))).toBe("hs256");
     expect(resolveJwtSigningMode(cfg({ ERA_JWT_SIGNING_MODE: "dual" }))).toBe(

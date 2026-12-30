@@ -1,4 +1,4 @@
-import { assignUserRoleWithStaffCredentialSync } from "@era/satellite-kit";
+import { assignUserRoleWithStaffCredentialSync , prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemBankRoles } from "@/lib/auth/ensure-system-bank-roles";
@@ -22,7 +22,7 @@ export function findOpsUserWithRole(id: string, organizationId?: string) {
   return prisma.opsUser.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: id }, { id }],
+      ...prismaStaffUserSubOrControlPlane(id),
     },
     include: { opsRole: true },
   });
@@ -77,7 +77,7 @@ export async function assignOpsOrganizationUserRole(
   plainPassword?: string | null,
 ) {
   const user = await prisma.opsUser.findFirst({
-    where: { id: userId, organizationId },
+    where: { ...prismaStaffUserSubOrControlPlane(userId), organizationId },
     include: { opsRole: { select: { id: true, code: true } } },
   });
   if (!user) {

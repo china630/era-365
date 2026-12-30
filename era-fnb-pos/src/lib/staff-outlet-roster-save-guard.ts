@@ -1,4 +1,4 @@
-import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { prismaStaffUserSubOrControlPlane, type SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
@@ -114,7 +114,7 @@ export async function assertRosterSaveMayMutateStaffOutlets(
     const user = await prisma.user.findFirst({
       where: {
         organizationId,
-        OR: [{ id: session.sub }, { controlPlaneUserId: session.sub }],
+        ...prismaStaffUserSubOrControlPlane(session.sub),
       },
       select: { cpEmploymentId: true },
     });

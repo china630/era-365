@@ -107,6 +107,34 @@ export async function freeTablesStuckOnDeadTickets(organizationId: string): Prom
   return freed;
 }
 
+/** Sequential check numbers per business day for every day in [fromYmd, toYmd]. */
+export async function daySeqMapForReportRange(
+  organizationId: string,
+  fromYmd: string,
+  toYmd: string,
+  businessDayStart: string,
+): Promise<Map<string, number>> {
+  const { start } = businessDayBounds(fromYmd, businessDayStart);
+  const { end } = businessDayBounds(toYmd, businessDayStart);
+  const rows = await prisma.ticket.findMany({
+    where: { organizationId, openedAt: { gte: start, lte: end } },
+    orderBy: { openedAt: "asc" },
+    select: { id: true, openedAt: true },
+  });
+  const byDay = new Map<string, string[]>();
+  for (const row of rows) {
+    const dayKey = currentBusinessDayKey(row.openedAt, businessDayStart);
+    const list = byDay.get(dayKey) ?? [];
+    list.push(row.id);
+    byDay.set(dayKey, list);
+  }
+  const result = new Map<string, number>();
+  for (const ids of byDay.values()) {
+    ids.forEach((id, index) => result.set(id, index + 1));
+  }
+  return result;
+}
+
 export async function daySeqMap(organizationId: string): Promise<Map<string, number>> {
   const profile = await getFnbOrgProfile();
   const { start, end } = businessDayBounds(

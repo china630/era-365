@@ -58,9 +58,9 @@ export class TicketsIdFireCourseController {
       return sendJson(httpRes, { error: fire.code, printWarnings: fire.printWarnings }, 400);
     }
 
-    const ticket = await getTicketLinesOnly(id);
+    const ticketLines = await getTicketLinesOnly(id);
     return sendJson(httpRes, {
-      ticket,
+      ticket: ticketLines,
       firedCount: fire.firedCount,
       fireAt,
       printWarnings: fire.printWarnings,

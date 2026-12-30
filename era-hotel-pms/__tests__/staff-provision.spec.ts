@@ -58,20 +58,24 @@ describe("hotel staff-provision", () => {
     prisma.role.findUnique.mockResolvedValue({ code: "Receptionist" });
     prisma.role.create.mockResolvedValue({ id: "role-new", code: "Receptionist" });
     prisma.user.findFirst.mockResolvedValue(null);
-    prisma.user.create.mockResolvedValue({ id: "user-1" });
+    prisma.user.create.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000099",
+    });
   });
 
   it("creates user with organizationId and orchestrator SSO local password marker", async () => {
+    const orchId = "00000000-0000-4000-8000-000000000099";
     const result = await handleStaffProvisionEvent(provisionEvent);
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({ satelliteUserId: orchId });
     const { prisma } = jest.requireMock("@/lib/prisma");
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          id: orchId,
           organizationId: ORG_ID,
           login: "emp-front",
           passwordHash: "sso:no-password",
-          controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+          controlPlaneUserId: orchId,
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),
@@ -113,22 +117,23 @@ describe("hotel staff-provision", () => {
 
   it("updates existing cp user when login is renamed", async () => {
     const { prisma } = jest.requireMock("@/lib/prisma");
+    const orchId = "00000000-0000-4000-8000-000000000099";
     prisma.user.findFirst.mockResolvedValueOnce({
-      id: "user-1",
+      id: orchId,
       cpEmploymentId: CP_EMPLOYMENT_ID,
       login: "old-login",
       roleId: "role-1",
-      controlPlaneUserId: "00000000-0000-4000-8000-000000000099",
+      controlPlaneUserId: orchId,
     });
-    prisma.user.update.mockResolvedValue({ id: "user-1" });
+    prisma.user.update.mockResolvedValue({ id: orchId });
     const result = await handleStaffProvisionEvent({
       ...provisionEvent,
       payload: { ...provisionEvent.payload, login: "emp-front-new" },
     });
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({ satelliteUserId: orchId });
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "user-1" },
+        where: { id: orchId },
         data: expect.objectContaining({ login: "emp-front-new" }),
       }),
     );

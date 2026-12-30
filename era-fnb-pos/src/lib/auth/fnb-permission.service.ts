@@ -1,3 +1,4 @@
+import { prismaStaffUserSubOrControlPlane } from "@era/satellite-kit/auth/prisma-staff-sub-where";
 import { prisma } from "@/lib/prisma";
 import {
   effectiveRolePermissions,
@@ -26,7 +27,7 @@ export async function permissionsForUserId(
   userId: string,
 ): Promise<Permission[] | null> {
   const user = await prisma.user.findFirst({
-    where: { id: userId },
+    where: prismaStaffUserSubOrControlPlane(userId),
     include: { role: true },
   });
   if (!user) return null;

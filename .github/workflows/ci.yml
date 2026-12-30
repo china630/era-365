@@ -42,7 +42,18 @@ jobs:
 
   packages:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: build
+          POSTGRES_PASSWORD: build
+          POSTGRES_DB: build
+        ports:
+          - 5432:5432
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +65,8 @@ jobs:
         run: npm run check:nest-request-tenant
       - name: Nest request-scoped tenant guard unit tests
         run: node --test scripts/__tests__/check-nest-request-tenant.spec.mjs
+      - name: Industry BFF logout refresh forward guard
+        run: npm run test:bff-logout
       - name: Build shared packages
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
       - name: Maintenance idle overlay Traefik v2.10 load test
@@ -80,6 +93,14 @@ jobs:
         run: npm run check:acceptance
       - name: Acceptance consistency unit tests
         run: npm run test:acceptance
+      - name: Install Prisma CLI (unified auth migrate SQL tests)
+        working-directory: era-crm
+        run: npm ci
+      # Applies generated migrate-industry_* SQL on empty Prisma DDL + seeded mismatch row per satellite.
+      - name: Unified auth migrate SQL tests
+        env:
+          CI: "true"
+        run: node --test --test-concurrency=1 scripts/__tests__/unified-auth-migrate-sql.spec.mjs
       - name: Cursor rules lint
         run: npm run lint:cursor-rules
       - name: Cursor rules unit tests
