@@ -31,6 +31,7 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - Not paused in `scripts/ci-cd-pause.mjs`.
 - `tsconfig.json` excludes `nest` from the Next program.
 - `app/api` route modules are gone; tests call `nest/generated`.
+- **Do not run `npm run nest:generate` in `era-crm`:** it only sees the five Next BFF auth proxies and overwrites hand-maintained `nest/generated/*` + shrinks `register.ts`. Nest controllers are curated in-repo for the full CRM surface.
 ## Long map
 `docs/module-maps/crm.md`: Platform billing status.
 Coverage rows: `docs/coverage/crm.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

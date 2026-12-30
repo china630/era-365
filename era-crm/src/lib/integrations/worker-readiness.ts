@@ -2,11 +2,14 @@ import {
   resolveSatelliteOrganizationId,
   SatelliteOrganizationUnboundError,
 } from "@era/satellite-kit/tenancy/boot";
+import { satelliteRuntimeConfig } from "@era/satellite-kit";
 import { peekCrmIntegrationsKek } from "@/lib/integrations/crm-kek";
+import { resolveCrmIntegrationWorkerOrganizations } from "@/lib/integrations/worker-tenant";
 
 export type IntegrationWorkerBlocker = "organization_unbound" | "kek_unconfigured";
 
 const warned = new Set<IntegrationWorkerBlocker>();
+let warnedSharedPool = false;
 
 /**
  * Inbound, outbox, IMAP, and OAuth workers share one process.
@@ -17,6 +20,10 @@ const warned = new Set<IntegrationWorkerBlocker>();
  * A missing KEK does not generate a key and does not call `encrypt` / `decrypt`.
  */
 export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
+  if (!peekCrmIntegrationsKek()) return "kek_unconfigured";
+  if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
+    return null;
+  }
   try {
     const organizationId = resolveSatelliteOrganizationId().organizationId.trim();
     if (!organizationId) return "organization_unbound";
@@ -24,8 +31,21 @@ export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
     if (err instanceof SatelliteOrganizationUnboundError) return "organization_unbound";
     throw err;
   }
-  if (!peekCrmIntegrationsKek()) return "kek_unconfigured";
   return null;
+}
+
+export function warnSharedPoolRegistryIdle(poolRegistryFailed: boolean): void {
+  if (warnedSharedPool) return;
+  warnedSharedPool = true;
+  if (poolRegistryFailed) {
+    console.warn(
+      "[crm-workers] SHARED: orchestrator pool registry failed or is unreachable; inbound, outbox, email-poller, and oauth-renew idle until registry responds.",
+    );
+    return;
+  }
+  console.warn(
+    "[crm-workers] SHARED: orchestrator pool registry returned no enabled organizations for industry_crm; workers idle until orgs are entitled.",
+  );
 }
 
 export function warnIntegrationWorkersIdle(blocker: IntegrationWorkerBlocker): void {
@@ -43,17 +63,36 @@ export function warnIntegrationWorkersIdle(blocker: IntegrationWorkerBlocker): v
 }
 
 export async function runIntegrationWorkerTick(
-  work: () => Promise<unknown>,
+  work: (orgIds: string[]) => Promise<unknown>,
 ): Promise<"idle" | "ran"> {
   const blocker = integrationWorkerBlocker();
   if (blocker) {
     warnIntegrationWorkersIdle(blocker);
     return "idle";
   }
-  await work();
+  let snapshot: Awaited<ReturnType<typeof resolveCrmIntegrationWorkerOrganizations>>;
+  try {
+    snapshot = await resolveCrmIntegrationWorkerOrganizations();
+  } catch (err) {
+    if (err instanceof SatelliteOrganizationUnboundError) {
+      warnIntegrationWorkersIdle("organization_unbound");
+      return "idle";
+    }
+    throw err;
+  }
+  if (!snapshot.orgIds.length) {
+    if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
+      warnSharedPoolRegistryIdle(snapshot.poolRegistryFailed);
+    } else {
+      warnIntegrationWorkersIdle("organization_unbound");
+    }
+    return "idle";
+  }
+  await work(snapshot.orgIds);
   return "ran";
 }
 
 export function resetIntegrationWorkerReadinessForTests(): void {
   warned.clear();
+  warnedSharedPool = false;
 }

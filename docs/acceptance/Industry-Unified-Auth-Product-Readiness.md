@@ -2,17 +2,13 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 round 4 + #261 CRM tenant):** Merge #260 hotel SHARED + #243 canonical login/refresh; merge #261 CRM `runInSatelliteTenant` + #243 `staffLoginFailureJsonBody` / SSO orch resolve. PRM rollups **unchanged** (**🟡**); `hotel.yaml` / `crm.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #243 round 4 merge #260):** Hotel SHARED tenant (#260) + canonical id/login body (#243); PRM rollups **unchanged** (**🟡**); `hotel.yaml` untouched; `check:acceptance` + `:strict` PASS.
 
-**Closeout (2026-12-30 PR #243 round 3 `d05873900` Acceptance checklist 1–6):** (1) COVERAGE retail/fnb/orch/shared actor rows (#259 SHARED retail refresh; F&B IT manager `id=CP`; export `STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_*`). (2) IM AC-* **🟡** — not Scaffold ✅. (3) Industry + retail PRM rollups **unchanged** (worst **🟡**). (4) Platform-Sprint-Index sync; **no** `docs/editions/*.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR7 CRM @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** CRM rollup **🟡** unchanged; build/worker proofs only. `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #243 round 3 `08ef5de9a` merge #259 + F&B IT fix):** COVERAGE retail (#259 SHARED) + orch `STAFF_MIGRATE_*` export env; F&B integration fixtures PK-aligned (10/10 `test:integration` @ `--maxWorkers=2`). AC-* **🟡**; rollups unchanged; `*.yaml` untouched. `check:acceptance` + `:strict` PASS.
-
-**Closeout (2026-12-30 PR #243 `2931ab98d` Acceptance Standard checklist 1–6):** COVERAGE actor/API notes orch/shared/clinic/fnb/hotel; IM AC-*-AUTH-UNIFIED **🟡** (ops playbooks + negatives — not Scaffold ✅); **Gate / BE / UI / Demo / Pilot rollups unchanged** (worst **🟡**); Platform-Sprint-Index sync; **no** `docs/editions/*.yaml` change. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
-
-**Closeout (2026-12-30 PR #243 post-merge — orch export/remap hardening):** Prisma-accurate export tables; remove `--rebuild-from-satellite`; dry-run `wouldUpdate` counts; `HOTEL_PMS_DATABASE_URL` slug lookup; hotel Docker excludes `scripts/ops` from `tsc`; secrets-scan on post-migrate IT. COVERAGE/IM merge with #254; AC-* **🟡**; gate/sell/`*.yaml` untouched.
-
-**Closeout (2026-12-30 PR #243 `bf2f12c47` — checklist 1–6):** Orch workforce remap CLI; refresh `sub`; hotel `/me`; CRM SSO; F&B post-migrate proof. COVERAGE/IM synced; AC-* **🟡**. Gate/BE/UI/Demo/Pilot **unchanged** (worst **🟡**); `docs/editions/*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR7 CRM review @`752cce28a` / [#261](https://github.com/china630/era-365/pull/261)):** CRM line rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); AC-CRM-AUTH-UNIFIED proof deepen only. `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -94,7 +90,7 @@
 | Retail | unchanged | unchanged | 🟡 SCREEN; AC-RTL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `retail.yaml` untouched |
 | Logistics | unchanged | unchanged | 🟡 SCREEN; AC-LOG-AUTH-UNIFIED 🟡 | unchanged | unchanged | `logistics.yaml` untouched |
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
-| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 | unchanged | unchanged | `crm.yaml` untouched |
+| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (@`05d91bd04` build + Postgres **7**) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
 | Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |

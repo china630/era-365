@@ -4,6 +4,18 @@
 **Readiness:** [`Crm-Product-Readiness-Matrix.md`](./Crm-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Crm-Implementation-Matrix.md`](./Crm-Implementation-Matrix.md)
 
+**CRM tenant PR7 r5 closeout (2026-12-30 @`a371fe5e5` / [#261](https://github.com/china630/era-365/pull/261)):** Calendar sync preserves `ERROR` on task/partial failure; no-task tick skips connection update; `calendar-sync.service.spec.ts` **4**; jest **306**; acceptance refresh. AC-CRM-TENANT 🟡. Gate/Pilot/`crm.yaml` unchanged. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
+**CRM tenant PR7 r4 closeout (2026-12-30 @`5f679a750` / [#261](https://github.com/china630/era-365/pull/261)):** Remove worker org-list cache; pool once per tick; DEDICATED rebind test **2**; sanitized `lastError`; jest **302**; `tsc`/`build`; acceptance docs refresh. Isolation retained. AC-CRM-TENANT stays 🟡. Gate/Pilot/`crm.yaml` unchanged. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
+**CRM tenant PR7 worker isolation (2026-12-30 @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** SHARED per-org try/catch (inbound/outbox/email/oauth); connection secret errors; isolation spec **6** + idle **5**; acceptance closeout. AC-CRM-TENANT stays 🟡. No Gate/Pilot/`crm.yaml` sell change. `era-readiness-matrix` N/A.
+
+**CRM tenant PR7 NO-GO fix (2026-12-30 @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** Build + orch-pool workers + nest worker scan + challenge restore; Postgres **7**; COVERAGE/IM/PRM closeout. AC-* stay 🟡. Gate/Pilot/`crm.yaml` unchanged. `era-readiness-matrix` N/A.
+
+**CRM tenant PR7 review (2026-12-30 @`752cce28a` / [#261](https://github.com/china630/era-365/pull/261)):** Review fixes (auth cookie catalog, ICS/hook routing, SHARED per-org workers, `crm-integration.yml`, Postgres **6** + idle **5**); merged master; acceptance docs refresh. AC-CRM-TENANT / AC-CRM-AUTH-UNIFIED stay 🟡. No Scaffold ✅ / Gate / Pilot / `crm.yaml` sell change. `era-readiness-matrix` N/A.
+
+**CRM tenant PR7 (2026-12-30 / [#261](https://github.com/china630/era-365/pull/261)):** Nest per-request `organizationId` bind (auth, generated, integrations, workers); Postgres two-org integration; `CRM-TENANT-01` + `UNIFIED-AUTH-01` COVERAGE. AC-CRM-TENANT / AC-CRM-AUTH-UNIFIED stay 🟡. No Scaffold ✅ / Gate / Pilot / `crm.yaml` sell change. `era-readiness-matrix` N/A.
+
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
