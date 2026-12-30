@@ -4,7 +4,7 @@
 **Readiness:** [`Crm-Product-Readiness-Matrix.md`](./Crm-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Crm-Implementation-Matrix.md`](./Crm-Implementation-Matrix.md)
 
-**CRM tenant PR7 r4 (2026-12-30 / [#261](https://github.com/china630/era-365/pull/261)):** Remove worker org-list cache; pool once per tick; DEDICATED rebind test; sanitized connection `lastError`; `tsc`/`build` green. Isolation behavior retained. AC-CRM-TENANT stays 🟡.
+**CRM tenant PR7 r4 closeout (2026-12-30 @`5f679a750` / [#261](https://github.com/china630/era-365/pull/261)):** Remove worker org-list cache; pool once per tick; DEDICATED rebind test **2**; sanitized `lastError`; jest **302**; `tsc`/`build`; acceptance docs refresh. Isolation retained. AC-CRM-TENANT stays 🟡. Gate/Pilot/`crm.yaml` unchanged. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 
 **CRM tenant PR7 worker isolation (2026-12-30 @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** SHARED per-org try/catch (inbound/outbox/email/oauth); connection secret errors; isolation spec **6** + idle **5**; acceptance closeout. AC-CRM-TENANT stays 🟡. No Gate/Pilot/`crm.yaml` sell change. `era-readiness-matrix` N/A.
 
