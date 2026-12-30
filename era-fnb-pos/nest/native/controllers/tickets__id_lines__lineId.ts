@@ -13,8 +13,9 @@ import { sessionActorName } from "@/lib/session";
 import { findTicketById, findTicketLineOnTicket, getTicketWithLinesAndTable, updateTicketLineQuantity, voidTicketLineTillCorrection } from "@/lib/ticket.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
-const qtySchema = z.object({
-  qty: z.number().int().min(0),
+const patchLineSchema = z.object({
+  qty: z.number().int().min(0).optional(),
+  notes: z.string().max(500).optional(),
 });
 
 
@@ -34,7 +35,10 @@ export class TicketsIdLinesLineIdController {
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
     const { id, lineId } = httpReq.params;
-    const body = qtySchema.parse(httpReq.body);
+    const body = patchLineSchema.parse(httpReq.body);
+    if (body.qty === undefined && body.notes === undefined) {
+      return sendJson(httpRes, { error: "Nothing to update" }, 400);
+    }
 
     const ticket = await findTicketById(id);
     if (!ticket) {
@@ -48,6 +52,23 @@ export class TicketsIdLinesLineIdController {
     const line = await findTicketLineOnTicket(id, lineId);
     if (!line || line.kitchenStatus === "VOID") {
       return sendJson(httpRes, { error: "Line not found" }, 404);
+    }
+
+    if (body.notes !== undefined) {
+      const { prisma } = await import("@/lib/prisma");
+      await prisma.ticketLine.update({
+        where: { id: lineId },
+        data: { notes: body.notes.trim() || null },
+      });
+      if (body.qty === undefined) {
+        const updated = await getTicketWithLinesAndTable(id);
+        return sendJson(httpRes, updated);
+      }
+    }
+
+    if (body.qty === undefined) {
+      const updated = await getTicketWithLinesAndTable(id);
+      return sendJson(httpRes, updated);
     }
 
     if (body.qty > line.qty && line.menuItemId) {

@@ -61,6 +61,10 @@ func TestFlowAndQuit(t *testing.T) {
 			_, _ = w.Write([]byte(`{"ok":true}`))
 		case r.URL.Path == "/api/fnb/desktop/v1/heartbeat":
 			_, _ = w.Write([]byte(`{"ok":true}`))
+		case r.URL.Path == "/api/fnb/desktop/v1/pin":
+			_, _ = w.Write([]byte(`{"token":"pin-staff-token","user":{"fullName":"Cashier","role":"FB_CASHIER","permissions":["api:tickets.open"]}}`))
+		case r.URL.Path == "/api/fnb/desktop/v1/staff/session":
+			_, _ = w.Write([]byte(`{"user":{"fullName":"Cashier","role":"FB_CASHIER","permissions":["api:tickets.open"]}}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -74,7 +78,7 @@ func TestFlowAndQuit(t *testing.T) {
 	if err := config.Save(settingsPath, cfg); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client()})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client(), NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,9 +111,6 @@ func TestFlowAndQuit(t *testing.T) {
 	if loginStandalone != "1" {
 		t.Fatalf("standalone header %q", loginStandalone)
 	}
-	if snap := svc.Snapshot(); len(snap.Permissions) == 0 {
-		t.Fatalf("permissions not loaded %+v", snap)
-	}
 	if err := svc.Register(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -124,6 +125,15 @@ func TestFlowAndQuit(t *testing.T) {
 	}
 	approved = true
 	if err := svc.PollApproval(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if svc.Snapshot().Phase != "staff" {
+		t.Fatalf("expected staff phase before PIN login, got %s", svc.Snapshot().Phase)
+	}
+	if err := svc.StaffPinLogin(context.Background(), "cashier", "1234"); err != nil {
 		t.Fatal(err)
 	}
 	if err := svc.Refresh(context.Background()); err != nil {
@@ -171,7 +181,7 @@ func TestCachedCatalogOffline(t *testing.T) {
 	if err := config.Save(settingsPath, config.Default()); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: &http.Client{}})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: &http.Client{}, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}

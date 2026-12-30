@@ -63,14 +63,11 @@ export type StaffSession = SatelliteStaffSessionPayload & { permissions: string[
  * Pass cookie and header readers from the Express request.
  * With neither readers nor a test frame, there is no session.
  */
-export async function getSatelliteSession(explicit?: {
-  cookies: { get(name: string): { value: string } | undefined };
-  headers: { get(name: string): string | null };
-}): Promise<StaffSession | null> {
-  const frame = nestHttpFrame();
-  const cookieStore = explicit?.cookies ?? frame?.cookies;
-  const headerStore = explicit?.headers ?? frame?.headers;
-  if (!cookieStore || !headerStore) return null;
+async function loadSatelliteSessionFromStores(
+  cookieStore: { get(name: string): { value: string } | undefined },
+  headerStore: { get(name: string): string | null },
+  assertRouteGrant: boolean,
+): Promise<StaffSession | null> {
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
@@ -115,6 +112,34 @@ export async function getSatelliteSession(explicit?: {
       pin: staff.session.pin === true,
     }),
   };
-  assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  if (assertRouteGrant) {
+    assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  }
   return session;
+}
+
+export async function getSatelliteSession(explicit?: {
+  cookies: { get(name: string): { value: string } | undefined };
+  headers: { get(name: string): string | null };
+}): Promise<StaffSession | null> {
+  const frame = nestHttpFrame();
+  const cookieStore = explicit?.cookies ?? frame?.cookies;
+  const headerStore = explicit?.headers ?? frame?.headers;
+  if (!cookieStore || !headerStore) return null;
+  return loadSatelliteSessionFromStores(cookieStore, headerStore, true);
+}
+
+/**
+ * Session for optional tenant bind on public/auth/S2S routes — skips the
+ * permission-catalog assertion so an existing cookie does not turn login into 403.
+ */
+export async function getSatelliteSessionForOptionalTenantBind(explicit?: {
+  cookies: { get(name: string): { value: string } | undefined };
+  headers: { get(name: string): string | null };
+}): Promise<StaffSession | null> {
+  const frame = nestHttpFrame();
+  const cookieStore = explicit?.cookies ?? frame?.cookies;
+  const headerStore = explicit?.headers ?? frame?.headers;
+  if (!cookieStore || !headerStore) return null;
+  return loadSatelliteSessionFromStores(cookieStore, headerStore, false);
 }

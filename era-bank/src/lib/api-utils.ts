@@ -78,23 +78,26 @@ export function handleRouteError(err: unknown) {
   return jsonError("Internal error", 500);
 }
 
-/**
- * Staff session: org from the signed token, active OpsUser row, banking gate,
- * grants from the DB. No session → null (401); module off →
- * IndustryModuleInactiveError (403). Call once per handler, inside try.
- */
-export async function getSatelliteSession(): Promise<SatelliteStaffSessionPayload | null> {
-  let cookieStore: Awaited<ReturnType<typeof cookies>>;
-  let headerStore: Awaited<ReturnType<typeof headers>>;
+async function sessionStores(): Promise<{
+  cookieStore: Awaited<ReturnType<typeof cookies>>;
+  headerStore: Awaited<ReturnType<typeof headers>>;
+}> {
   try {
-    cookieStore = await cookies();
-    headerStore = await headers();
+    return { cookieStore: await cookies(), headerStore: await headers() };
   } catch {
     const frame = nestHttpFrame();
-    if (!frame) return null;
-    cookieStore = frame.cookies as Awaited<ReturnType<typeof cookies>>;
-    headerStore = frame.headers as Awaited<ReturnType<typeof headers>>;
+    if (!frame) throw new Error("No request context");
+    return {
+      cookieStore: frame.cookies as Awaited<ReturnType<typeof cookies>>,
+      headerStore: frame.headers as Awaited<ReturnType<typeof headers>>,
+    };
   }
+}
+
+async function loadBankStaffSession(
+  enforceModuleGate: boolean,
+): Promise<SatelliteStaffSessionPayload | null> {
+  const { cookieStore, headerStore } = await sessionStores();
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
@@ -123,6 +126,39 @@ export async function getSatelliteSession(): Promise<SatelliteStaffSessionPayloa
   });
   if (!staff) return null;
   const { session, user } = staff;
-  await requireBankSatellite(session.organizationId);
+  if (enforceModuleGate) {
+    await requireBankSatellite(session.organizationId);
+  }
   return { ...session, permissions: permissionsForSession(session, user.opsRole) };
+}
+
+/**
+ * Staff session: org from the signed token, active OpsUser row, banking gate,
+ * grants from the DB. No session → null (401); module off →
+ * IndustryModuleInactiveError (403). Call once per handler, inside try.
+ */
+export async function getSatelliteSession(): Promise<SatelliteStaffSessionPayload | null> {
+  try {
+    return await loadBankStaffSession(true);
+  } catch (err) {
+    if (isSatelliteBillingBlockedError(err) || err instanceof IndustryModuleInactiveError) {
+      throw err;
+    }
+    return null;
+  }
+}
+
+/**
+ * Session for optional tenant bind on public/auth/S2S routes — skips the banking
+ * module gate so a stale cookie does not turn login into 403.
+ */
+export async function getSatelliteSessionForOptionalTenantBind(): Promise<SatelliteStaffSessionPayload | null> {
+  try {
+    return await loadBankStaffSession(false);
+  } catch (err) {
+    if (isSatelliteBillingBlockedError(err) || err instanceof IndustryModuleInactiveError) {
+      throw err;
+    }
+    return null;
+  }
 }

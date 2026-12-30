@@ -5,6 +5,8 @@
 
 **Acceptance SSOT:** [Finance-Acceptance-System](../acceptance/Finance-Acceptance-System.md) · [Product-Readiness](../acceptance/Finance-Product-Readiness-Matrix.md) · [Implementation-Matrix](../acceptance/Finance-Implementation-Matrix.md)
 
+**Request tenant (wave 3 PR13):** [finance-core-tenant.md](./finance-core-tenant.md) — ALS, interceptor, Prisma extension, entry-point inventory, CI contract test. Finance is not in `check:nest-request-tenant`.
+
 ## Accounting / GL
 
 | Route | API |

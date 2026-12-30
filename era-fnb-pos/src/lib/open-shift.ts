@@ -201,6 +201,86 @@ export async function manualOpenPosShiftForOutlet(input: {
   );
 }
 
+async function autoShiftZeroFloatEligible(
+  tx: Tx,
+  shift: { id: string; openingCash: Prisma.Decimal | number },
+): Promise<boolean> {
+  if (Number(shift.openingCash) > 0) return false;
+  const openAudit = await tx.satelliteAuditLog.findFirst({
+    where: {
+      entityType: "PosShift",
+      entityId: shift.id,
+      action: "OPEN",
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!openAudit?.changesJson) return false;
+  try {
+    const meta = JSON.parse(openAudit.changesJson) as { automatic?: boolean };
+    return meta.automatic === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether UI may POST opening cash on an already-open auto shift (13.1.7 carry-over). */
+export async function shiftCanRaiseAutoOpeningCash(
+  shiftId: string,
+  outletId: string,
+): Promise<boolean> {
+  return withOutletShiftTransaction(outletId, async (tx) => {
+    const shift = await tx.posShift.findFirst({
+      where: { id: shiftId, outletId, status: "OPEN" },
+    });
+    if (!shift) return false;
+    return autoShiftZeroFloatEligible(tx, shift);
+  });
+}
+
+/** Raise opening float on an existing auto-opened shift (openingCash 0, audit OPEN automatic). */
+export async function applyOpeningCashToAutoShift(input: {
+  shiftId: string;
+  outletId: string;
+  organizationId: string;
+  openingCash: number;
+  actorId: string | null;
+}) {
+  if (!(input.openingCash > 0)) return { updated: false as const, shift: null };
+
+  return withOutletShiftTransaction(input.outletId, async (tx) => {
+    const shift = await tx.posShift.findFirst({
+      where: { id: input.shiftId, outletId: input.outletId, status: "OPEN" },
+      include: { outlet: true },
+    });
+    if (!shift) return { updated: false as const, shift: null };
+    if (!(await autoShiftZeroFloatEligible(tx, shift))) {
+      return { updated: false as const, shift };
+    }
+
+    const updated = await tx.posShift.update({
+      where: { id: shift.id },
+      data: { openingCash: input.openingCash },
+      include: { outlet: true },
+    });
+    return { updated: true as const, shift: updated };
+  }).then(async (result) => {
+    if (result.updated && result.shift) {
+      await recordFbAudit(
+        { userId: input.actorId ?? undefined },
+        "PosShift",
+        result.shift.id,
+        "OPENING_CASH_SET",
+        {
+          openingCash: input.openingCash,
+          previousOpeningCash: 0,
+          automaticShift: true,
+        },
+      );
+    }
+    return result;
+  });
+}
+
 export async function requireOpenShift(outletId: string, opts: EnsureOpenOpts = {}) {
   let shift = await findOpenPosShiftForOutlet(outletId);
   if (!shift) {

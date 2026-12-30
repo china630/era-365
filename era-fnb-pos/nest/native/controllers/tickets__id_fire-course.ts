@@ -31,11 +31,11 @@ export class TicketsIdFireCourseController {
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
     const { id } = httpReq.params;
-    const ticket = await findTicketById(id);
-    if (!ticket) {
+    const initialTicket = await findTicketById(id);
+    if (!initialTicket) {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
-    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
+    if (await denyPinTicketOutlet(session, initialTicket, httpRes, sendJson)) return;
     const body = bodySchema.parse(httpReq.body);
     const fireAt = body.delayMinutes
       ? new Date(Date.now() + body.delayMinutes * 60_000)

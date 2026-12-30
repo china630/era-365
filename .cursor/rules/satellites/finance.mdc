@@ -9,6 +9,7 @@ globs: ["era-finance-core/**"]
 - Port: **4100** (`docs/ECOSYSTEM_URLS.md`).
 - Env names: `DATABASE_URL`, `REDIS_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`.
 - Before editing matched paths, read `docs/module-maps/finance-core.md`.
+- Before editing Finance tenant ALS, interceptor, or Prisma tenant-extension paths, read `docs/module-maps/finance-core-tenant.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
 - Coverage rows: `docs/coverage/finance.md` only. Do not read the whole matrix or `docs/archive/`.

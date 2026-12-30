@@ -2,8 +2,9 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordMenuItemPrice } from "@/lib/menu-price-history";
 
-export function listMenuCategoriesWithItems(includeInactive: boolean) {
+export function listMenuCategoriesWithItems(includeInactive: boolean, outletId?: string) {
   return prisma.menuCategory.findMany({
+    where: outletId ? { outletId } : undefined,
     include: {
       items: {
         where: includeInactive ? undefined : { active: true },
@@ -200,26 +201,44 @@ export function listDailyMenuEntries(outletId: string, boardDate: Date) {
   });
 }
 
-export function replaceDailyMenuBoard(input: {
+export async function replaceDailyMenuBoard(input: {
   outletId: string;
   boardDate: Date;
   organizationId: string;
   menuItemIds: string[];
 }) {
-  return prisma.$transaction([
-    prisma.dailyMenuEntry.deleteMany({
+  return prisma.$transaction(async (tx) => {
+    const uniqueIds = [...new Set(input.menuItemIds)];
+    if (uniqueIds.length > 0) {
+      const allowed = await tx.menuItem.count({
+        where: {
+          id: { in: uniqueIds },
+          organizationId: input.organizationId,
+          category: { outletId: input.outletId },
+        },
+      });
+      if (allowed !== uniqueIds.length) {
+        throw Object.assign(new Error("One or more menu items are not in this outlet"), {
+          status: 400,
+          code: "DAILY_MENU_ITEM_OUTLET",
+        });
+      }
+    }
+    await tx.dailyMenuEntry.deleteMany({
       where: { outletId: input.outletId, boardDate: input.boardDate },
-    }),
-    prisma.dailyMenuEntry.createMany({
-      data: input.menuItemIds.map((menuItemId, idx) => ({
-        organizationId: input.organizationId,
-        outletId: input.outletId,
-        menuItemId,
-        boardDate: input.boardDate,
-        sortOrder: idx,
-      })),
-    }),
-  ]);
+    });
+    if (uniqueIds.length > 0) {
+      await tx.dailyMenuEntry.createMany({
+        data: uniqueIds.map((menuItemId, idx) => ({
+          organizationId: input.organizationId,
+          outletId: input.outletId,
+          menuItemId,
+          boardDate: input.boardDate,
+          sortOrder: idx,
+        })),
+      });
+    }
+  });
 }
 
 export function findDailyMenuEntriesOnDate(outletId: string, boardDate: Date) {

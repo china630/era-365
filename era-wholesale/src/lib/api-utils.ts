@@ -10,7 +10,7 @@ import {
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
 import { requireWholesaleSatellite, IndustryModuleInactiveError } from "@/lib/wholesale-module-gate";
 import { prisma } from "@/lib/prisma";
-import { assertApiRouteGrant } from "@/lib/auth/require";
+import { assertApiRouteGrant, PermissionDeniedError } from "@/lib/auth/require";
 import type { RoleGrantRow } from "@/lib/auth/permission-catalog";
 import { grantsForUser, ROLE_GRANT_SELECT } from "@/lib/auth/wholesale-permission.service";
 
@@ -58,25 +58,11 @@ export function handleRouteError(err: unknown) {
 
 export type StaffSession = SatelliteStaffSessionPayload & { permissions: string[] };
 
-/**
- * Staff session: org from the signed token, active user row, module gate, then
- * the grant for this API path from the role row (WS-RBAC-01).
- * No session → null (401); module off → IndustryModuleInactiveError (403);
- * missing grant → PermissionDeniedError (403).
- * Call once per handler, inside try, and pass the session on.
- */
-export async function getSatelliteSession(): Promise<StaffSession | null> {
-  let cookieStore: Awaited<ReturnType<typeof cookies>>;
-  let headerStore: Awaited<ReturnType<typeof headers>>;
-  try {
-    cookieStore = await cookies();
-    headerStore = await headers();
-  } catch {
-    const frame = nestHttpFrame();
-    if (!frame) return null;
-    cookieStore = frame.cookies as Awaited<ReturnType<typeof cookies>>;
-    headerStore = frame.headers as Awaited<ReturnType<typeof headers>>;
-  }
+async function loadSatelliteSessionFromStores(
+  cookieStore: Awaited<ReturnType<typeof cookies>>,
+  headerStore: Awaited<ReturnType<typeof headers>>,
+  assertRouteGrant: boolean,
+): Promise<StaffSession | null> {
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
@@ -121,6 +107,49 @@ export async function getSatelliteSession(): Promise<StaffSession | null> {
       pin: staff.session.pin === true,
     }),
   };
-  assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  if (assertRouteGrant) {
+    assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  }
   return session;
+}
+
+async function sessionStores(): Promise<{
+  cookieStore: Awaited<ReturnType<typeof cookies>>;
+  headerStore: Awaited<ReturnType<typeof headers>>;
+}> {
+  try {
+    return { cookieStore: await cookies(), headerStore: await headers() };
+  } catch {
+    const frame = nestHttpFrame();
+    if (!frame) throw new Error("No request context");
+    return {
+      cookieStore: frame.cookies as Awaited<ReturnType<typeof cookies>>,
+      headerStore: frame.headers as Awaited<ReturnType<typeof headers>>,
+    };
+  }
+}
+
+/** Staff session with API route-grant door (WS-RBAC-01). */
+export async function getSatelliteSession(): Promise<StaffSession | null> {
+  try {
+    const { cookieStore, headerStore } = await sessionStores();
+    return loadSatelliteSessionFromStores(cookieStore, headerStore, true);
+  } catch (err) {
+    if (err instanceof PermissionDeniedError || err instanceof IndustryModuleInactiveError) {
+      throw err;
+    }
+    if (isSatelliteBillingBlockedError(err)) {
+      throw err;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Session for optional tenant bind on public/auth/S2S routes — skips the
+ * permission-catalog assertion so an existing cookie does not turn login into 403.
+ */
+export async function getSatelliteSessionForOptionalTenantBind(): Promise<StaffSession | null> {
+  const { cookieStore, headerStore } = await sessionStores();
+  return loadSatelliteSessionFromStores(cookieStore, headerStore, false);
 }

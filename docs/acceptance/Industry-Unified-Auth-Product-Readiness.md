@@ -6,6 +6,8 @@
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 5 `657d55707`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched; Finance logout replay still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-30 PR8 construction [#265](https://github.com/china630/era-365/pull/265) r1 acceptance):** COVERAGE `construction.md` UNIFIED-AUTH-01 actors; Construction PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); Industry IM AC-CON-AUTH-UNIFIED **🟡**. `construction.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #243 round 4 `d072462b9` Acceptance checklist 1–6):** Steps 1–5 per ERA Standard on HEAD `d072462b9`; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `hotel.yaml` / `crm.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #243 round 4 + #261 CRM tenant):** Merge #260 hotel SHARED + #243 canonical login/refresh; merge #261 CRM `runInSatelliteTenant` + #243 `staffLoginFailureJsonBody` / SSO orch resolve. PRM rollups **unchanged** (**🟡**); `hotel.yaml` / `crm.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -98,7 +100,7 @@
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
 | CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (@`05d91bd04` build + Postgres **7**) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
-| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
+| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 (PR **#268** PR11 integration; refresh `sub` open kit **#243**) | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |
 
 `era-readiness-matrix` **N/A** (product acceptance track, not DELIVERY %).

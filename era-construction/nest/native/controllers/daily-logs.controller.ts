@@ -43,7 +43,7 @@ export class DailyLogsController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => listDailyLogs(id));
+    return withStaffTenant(req, session, async () => await listDailyLogs(id));
   }
 
   @Post()

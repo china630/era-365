@@ -1,0 +1,53 @@
+name: wholesale-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  wholesale-shared-auth-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: wholesale
+          POSTGRES_PASSWORD: wholesale
+          POSTGRES_DB: era_wholesale_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wholesale -d era_wholesale_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://wholesale:wholesale@127.0.0.1:5432/era_wholesale_ci?schema=public
+      WHOLESALE_INTEGRATION_DATABASE_URL: postgresql://wholesale:wholesale@127.0.0.1:5432/era_wholesale_isolated_ci?schema=public
+      NODE_ENV: test
+      TZ: UTC
+      AUTH_JWT_SECRET: test-secret-at-least-16-chars
+      ERA_DEV_UNLOCK_ALL_MODULES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated integration database
+        run: |
+          PGPASSWORD=wholesale psql -h 127.0.0.1 -U wholesale -d era_wholesale_ci -c \
+            "SELECT 1 FROM pg_database WHERE datname = 'era_wholesale_isolated_ci'" | grep -q 1 || \
+          PGPASSWORD=wholesale psql -h 127.0.0.1 -U wholesale -d era_wholesale_ci -c \
+            "CREATE DATABASE era_wholesale_isolated_ci OWNER wholesale;"
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Wholesale SHARED tenant integration (Postgres)
+        working-directory: era-wholesale
+        run: |
+          npm ci
+          npx prisma generate
+          npm run test:integration
