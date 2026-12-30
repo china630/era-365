@@ -22,9 +22,15 @@ cd "$ROOT"
 
 ORG_A="${E2E_ORG_A:-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa}"
 export NODE_ENV=test
-export BANK_DBO_JWT_SECRET="${BANK_DBO_JWT_SECRET:-test-secret-at-least-16-chars}"
+if [ -z "${BANK_DBO_JWT_SECRET:-}" ]; then
+  BANK_DBO_JWT_SECRET="$(openssl rand -hex 24)"
+fi
+export BANK_DBO_JWT_SECRET
 export ERA_DEV_UNLOCK_ALL_MODULES=1
-export BANK_CORE_SERVICE_TOKEN="${BANK_CORE_SERVICE_TOKEN:-integration-bank-core-token-16ch}"
+if [ -z "${BANK_CORE_SERVICE_TOKEN:-}" ]; then
+  BANK_CORE_SERVICE_TOKEN="$(openssl rand -hex 16)"
+fi
+export BANK_CORE_SERVICE_TOKEN
 export MOCK_BANK_CORE_PORT=4309
 export ERA_BANK_CORE_URL="http://127.0.0.1:${MOCK_BANK_CORE_PORT}"
 export NEST_PORT=13211

@@ -4,7 +4,7 @@
 import http from "node:http";
 
 const port = Number(process.env.MOCK_BANK_CORE_PORT ?? 4309);
-const token = process.env.BANK_CORE_SERVICE_TOKEN?.trim();
+const token = process.env.BANK_CORE_SERVICE_TOKEN?.trim(); // managed-secrets-env:allow local e2e mock only
 
 const server = http.createServer((req, res) => {
   if (token) {
