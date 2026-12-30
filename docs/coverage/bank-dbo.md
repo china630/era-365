@@ -2,6 +2,12 @@
 
 Update **this** file when a bank-dbo capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
 
+## Request-scoped tenant (follow-up, not PR14)
+
+| ID | Capability | Doc | API | Status | Blocker |
+|----|------------|-----|-----|--------|---------|
+| BANK-DBO-TENANT-REQ-01 | Nest bridge strict tenant + Postgres two-org CI | [ADR](../adr/saas-request-tenant-and-vendor-bridges.md) | Partial — kit Prisma extension + channel tenant resolver; `check:nest-request-tenant` **report-only** (**43** `handlerMissingStrict`: public auth uses `enterDboTenant` not `runWithDboTenant`; enable `scripts/nest-request-tenant/era-bank-dbo.json` in follow-up PR) | API | Separate PR after bank-core PR14 |
+
 ## era-clinic (`CLI-*`)
 ### MDM natural-person identity
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
