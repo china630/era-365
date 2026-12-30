@@ -1470,3 +1470,40 @@ model FiscalSaleQueue {
   @@index([organizationId])
   @@map("fiscal_sale_queue")
 }
+
+enum FnbStockWriteOffStatus {
+  PENDING
+  NEEDS_SKU_MAPPING
+  POSTED
+  POSTED_LOCAL
+  POST_FAILED
+  CANCELLED
+  LEGACY_PAY_MARKED
+}
+
+/// Queued stock write-off per ticket line (ADR 25.7). Dedupe: organization + ticketLineId.
+model FnbStockWriteOffRecord {
+  id               String                  @id @default(cuid())
+  organizationId   String                  @map("organization_id")
+  ticketLineId     String                  @map("ticket_line_id")
+  ticketId         String                  @map("ticket_id")
+  kitchenOutletId  String                  @map("kitchen_outlet_id")
+  warehouseCode    String?                 @map("warehouse_code")
+  sku              String?                 @db.VarChar(128)
+  resolvedSku      String?                 @map("resolved_sku") @db.VarChar(128)
+  qty              Decimal                 @db.Decimal(12, 3)
+  description      String                  @db.VarChar(500)
+  purpose          String                  @default("sale") @db.VarChar(32)
+  businessDate     DateTime                @map("business_date") @db.Date
+  status           FnbStockWriteOffStatus  @default(PENDING)
+  postedAt         DateTime?               @map("posted_at")
+  lastError        String?                 @map("last_error") @db.Text
+  nightAuditRunId  String?                 @map("night_audit_run_id") @db.VarChar(64)
+  createdAt        DateTime                @default(now()) @map("created_at")
+  updatedAt        DateTime                @updatedAt @map("updated_at")
+
+  @@unique([organizationId, ticketLineId])
+  @@index([organizationId, businessDate, status])
+  @@index([organizationId, ticketId])
+  @@map("fnb_stock_write_off_records")
+}

@@ -38,6 +38,9 @@ const staffGate = createSatelliteStaffMiddleware<NextRequest>({
     "/api/integration/settlement-confirmed",
     // Hotel night audit polls this with X-Pos-Bridge-Secret; the route checks the secret.
     "/api/internal/v1/shifts/open",
+    "/api/internal/v1/night-audit/open-tickets",
+    "/api/internal/v1/night-audit/stock-lines",
+    "/api/internal/v1/night-audit/stock-post",
     "/api/public/menu",
     "/api/auth/pin",
     "/api/auth/card",

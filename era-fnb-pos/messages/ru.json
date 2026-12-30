@@ -1086,6 +1086,23 @@
       "enabled": "включено",
       "disabledSetting": "выключено (FnbSetting)",
       "platformSubscription": "Подписка платформы (только чтение)"
+    },
+    "stockWriteOff": {
+      "title": "Момент списания склада",
+      "loadFailed": "Не удалось загрузить настройку",
+      "effectiveTiming": "Текущий режим",
+      "timingMode": "Настройка (оркестратор)",
+      "timingDefault": "По умолчанию",
+      "timingNightAudit": "При ночном аудите",
+      "timingImmediate": "Сразу при закрытии чека",
+      "timingDisabled": "Отключено",
+      "timingLegacyPay": "Как сейчас (при оплате)",
+      "externalWarehouseUrl": "URL собственного склада (webhook)",
+      "needsMappingTitle": "Требует сопоставления SKU",
+      "needsMappingEmpty": "Нет проблемных строк",
+      "qty": "Кол-во",
+      "skuPlaceholder": "SKU Finance",
+      "remap": "Провести"
     }
   },
   "sso": {

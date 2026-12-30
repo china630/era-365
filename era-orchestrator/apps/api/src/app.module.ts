@@ -39,6 +39,7 @@ import { CommsModule } from "./comms/comms.module";
 import { DocumentsModule } from "./documents/documents.module";
 import { SupportModule } from "./support/support.module";
 import { MaintenanceModule } from "./maintenance/maintenance.module";
+import { StockWriteOffModule } from "./stock-write-off/stock-write-off.module";
 import { LocaleController } from "./locale/locale.controller";
 
 @Module({
@@ -87,6 +88,7 @@ import { LocaleController } from "./locale/locale.controller";
     DocumentsModule,
     SupportModule,
     MaintenanceModule,
+    StockWriteOffModule,
   ],
   controllers: [AppController, LocaleController],
   providers: [

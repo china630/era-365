@@ -305,6 +305,7 @@ export async function getTicketWithLinesAndTable(id: string) {
 }
 
 export async function voidTicketLineWithReason(lineId: string, reason: string) {
+  const line = await prisma.ticketLine.findUnique({ where: { id: lineId } });
   await prisma.ticketLine.update({
     where: { id: lineId },
     data: {
@@ -312,6 +313,12 @@ export async function voidTicketLineWithReason(lineId: string, reason: string) {
       notes: reason,
     },
   });
+  if (line) {
+    const { cancelStockWriteOffForLine } = await import(
+      "@/lib/stock-write-off/stock-write-off-queue.service"
+    );
+    await cancelStockWriteOffForLine(line.organizationId, lineId);
+  }
 }
 
 export async function findTicketWithLines(id: string) {

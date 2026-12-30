@@ -2377,6 +2377,7 @@ model Organization {
   elektrawebBridgePolicy ElektrawebBridgePolicy?
   clinicCutoverPolicy    ClinicCutoverPolicy?
   clinicCutoverAsHotel   ClinicCutoverPolicy[] @relation("ClinicCutoverHotelOrg")
+  stockWriteOffPolicies  OrganizationSatelliteStockWriteOffPolicy[]
   fiscalHardwareDevices  FiscalHardwareDevice[]
   paymentMethods         OrgPaymentMethod[]
   accessCredentials  OrganizationAccessCredential[]
@@ -2552,6 +2553,22 @@ model ClinicCutoverPolicy {
 
   @@index([hotelOrganizationId])
   @@map("clinic_cutover_policies")
+}
+
+/// When each satellite posts inventory write-offs (ADR 25.7). SSOT for PR 6a F&B timing.
+model OrganizationSatelliteStockWriteOffPolicy {
+  organizationId       String       @map("organization_id") @db.Uuid
+  satelliteKey         String       @map("satellite_key") @db.VarChar(64)
+  timingMode           String       @default("DEFAULT") @map("timing_mode") @db.VarChar(24)
+  pendingTimingMode    String?      @map("pending_timing_mode") @db.VarChar(24)
+  pendingEffectiveOn   DateTime?    @map("pending_effective_on") @db.Date
+  updatedByUserId      String?      @map("updated_by_user_id") @db.Uuid
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, satelliteKey])
+  @@map("organization_satellite_stock_write_off_policies")
 }
 
 /// N KKM + bank POS devices per org (SoR for @era/fiscal). Secrets encrypted at rest.

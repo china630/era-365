@@ -89,6 +89,17 @@ interface NightAuditStatus {
     confirmed?: boolean;
     outlets: Array<{ outletCode: string }>;
   };
+  fnbOpenTickets?: {
+    ok: boolean;
+    open: Array<{
+      ticketId: string;
+      outletCode: string;
+      ticketNo: string | null;
+      status: string;
+      totalAzn: number;
+      deepLink?: string;
+    }>;
+  };
 }
 
 interface NightAuditRunRow {
@@ -314,6 +325,18 @@ export default function OperationsPage() {
               </span>
             ) : (
               t('posShiftOk')
+            )}
+          </li>
+          <li>
+            {t('fnbOpenChecks')}{' '}
+            {!status?.fnbOpenTickets?.ok ? (
+              <span className="text-rose-600">{t('fnbOpenChecksUnreachable')}</span>
+            ) : status.fnbOpenTickets.open.length > 0 ? (
+              <span className="text-rose-600">
+                {t('fnbOpenChecksBlocked', { count: status.fnbOpenTickets.open.length })}
+              </span>
+            ) : (
+              t('fnbOpenChecksOk')
             )}
           </li>
           <li>
