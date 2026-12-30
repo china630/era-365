@@ -47,11 +47,13 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; **2026-12-29** table re-review `43a0e8c60` (exact codes, route P2002, grid auto-place, saving busy); UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1 | New web POS spec PR 1 (foundation) | [~] | FNB-WEB-PR1 API/SCREEN; spec §26 + §19 partial; `fnb-web-pr1` + clock-in tests; UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `a2b6783ee` r6 merge `efe7c0358` + review pass; r5 monotonic seq + integration 8 cases; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `42d69643e` merge `master` #258 + PR3/#258 outlet guards + catalog v10; prior `a2b6783ee`/`f0f26b0de` relay proof; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1A | Multi-outlet staff (spec PR 1а) | [~] | FNB-WEB-PR1A r7: roster pre-write outlet guard + CP rollback; backfill `cp_revision` write-back; pending actor (no elevated on 403); r6 actor-gated orch + §27.5 scan — not SHIPPED/SHOW; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; auth + release CI) | [~] | FNB-DESKTOP-01 API/SCREEN; structured relay render; `f0f26b0de` r5 `relayPrintOutcome` + `service_relay_pull_test.go`; no PRD AC — no Scaffold ✅; UAT unsigned; exe via `fnb-desktop-release`; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-30 (PR #256 merge master closeout `42d69643e`):** checklist 1–6 — merge PR #258; COVERAGE/IM/PRM; catalog v10; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #256 r6 closeout `a2b6783ee`):** checklist 1–6 — merge master; ADR Accepted; COVERAGE/IM/PRM/Sprint/UI board; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
