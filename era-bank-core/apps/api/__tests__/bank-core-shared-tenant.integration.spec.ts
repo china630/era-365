@@ -13,21 +13,10 @@ import { runInSatelliteTenant } from "../../../../packages/satellite-kit/src/ten
 const ORG_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const ORG_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
-function resolveIntegrationDatabaseUrl(): string | null {
-  const direct = process.env.BANK_CORE_INTEGRATION_DATABASE_URL?.trim();
-  if (direct) return direct;
-  const base = process.env.DATABASE_URL?.trim();
-  if (!base) return null;
-  try {
-    const url = new URL(base);
-    url.pathname = "/era_bank_core_isolated_ci";
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
-
-const integrationDbUrl = resolveIntegrationDatabaseUrl();
+// Runs only when BANK_CORE_INTEGRATION_DATABASE_URL is set (see bank-core-tenant-integration.yml).
+// Main CI bank-core job has no Postgres — do not fall back to DATABASE_URL.
+const integrationDbUrl =
+  process.env.BANK_CORE_INTEGRATION_DATABASE_URL?.trim() || null;
 const describePg = integrationDbUrl ? describe : describe.skip;
 
 describePg("era-bank-core SHARED tenant (Postgres)", () => {
