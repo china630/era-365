@@ -303,6 +303,7 @@ export {
 export {
   authenticateUnifiedIndustryStaffLogin,
   orchestratorStaffAuthClientFromEnv,
+  staffUserMatchesOrchestratorSessionSub,
   type UnifiedIndustryStaffLoginResult,
   type UnifiedStaffUserRow,
 } from "./auth/unified-industry-staff-login";

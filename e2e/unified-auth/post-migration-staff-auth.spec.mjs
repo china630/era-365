@@ -32,9 +32,12 @@ assert.equal(
   true,
 );
 
-assert.deepEqual(prismaStaffUserSubOrControlPlane(orchId).OR, [
-  { controlPlaneUserId: orchId },
-  { id: orchId },
-]);
+assert.deepEqual(
+  new Set(prismaStaffUserSubOrControlPlane(orchId).OR.map((c) => JSON.stringify(c))),
+  new Set([
+    JSON.stringify({ controlPlaneUserId: orchId }),
+    JSON.stringify({ id: orchId }),
+  ]),
+);
 
 console.log("post-migration-staff-auth.spec.mjs: ok");

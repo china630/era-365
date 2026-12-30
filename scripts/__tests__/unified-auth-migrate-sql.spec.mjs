@@ -99,13 +99,13 @@ describe(
         const orgId = "org-clinic-already-aligned";
         const roleId = "cmigraterole001";
         await run.query(
-          `INSERT INTO "Role" (id, "organizationId", code, name, "permissionsJson", "updatedAt")
-           VALUES ($1, $2, 'ADMIN', 'Admin', '[]', NOW())`,
+          `INSERT INTO "Role" (id, "organizationId", code, name, "permissionsJson")
+           VALUES ($1, $2, 'ADMIN', 'Admin', '[]')`,
           [roleId, orgId],
         );
         await run.query(
-          `INSERT INTO "User" (id, "organizationId", login, "fullName", "passwordHash", "roleId", control_plane_user_id, "updatedAt")
-           VALUES ($1::uuid, $2, 'aligned', 'Aligned', 'x', $3, $1::uuid, NOW())`,
+          `INSERT INTO "User" (id, "organizationId", login, "fullName", "passwordHash", "roleId", control_plane_user_id)
+           VALUES ($1::uuid, $2, 'aligned', 'Aligned', 'x', $3, $1::uuid)`,
           [orchId, orgId, roleId],
         );
         const sql = fs.readFileSync(migrateSqlPath, "utf8");
