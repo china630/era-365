@@ -42,7 +42,6 @@ async function bindWrite(req: ExpressRequest): Promise<KitHttpResult> {
     }
   } catch (err) {
     console.error("[clinic] post-bind catalog ensure failed", err);
-    throw err;
   }
   return result;
 }

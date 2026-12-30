@@ -1,9 +1,8 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { HttpException } from "@nestjs/common";
 import {
   SatelliteStaffSessionGuard,
   SATELLITE_STAFF_SESSION,
-  type SatelliteNestRequest,
 } from "@era/satellite-kit/nest";
 import { handleRouteError } from "@/lib/api-utils";
 import {
@@ -16,10 +15,8 @@ import { runWithBoundClinicSession } from "@/lib/api-utils";
 import { runWithNestHttp } from "@/lib/nest-http-context";
 import { ClinicJson } from "@/lib/clinic-json";
 
-type StaffRequest = SatelliteNestRequest & {
-  originalUrl?: string;
-  params?: Record<string, string>;
-  body?: unknown;
+/** Express Request plus the session the staff guard writes. */
+type StaffRequest = Request & {
   [SATELLITE_STAFF_SESSION]?: {
     session: { organizationId: string };
     user: ClinicSessionUser;
@@ -68,12 +65,8 @@ export async function runWithClinicTenant<T>(
 }
 
 function isStaffGuardUnauthorized(err: unknown): boolean {
-  return (
-    err &&
-    typeof err === "object" &&
-    "getStatus" in err &&
-    (err as HttpException).getStatus() === 401
-  );
+  if (err == null || typeof err !== "object" || !("getStatus" in err)) return false;
+  return (err as HttpException).getStatus() === 401;
 }
 
 /** Optional staff ALS (refresh cookie only, no access session). */
@@ -235,7 +228,12 @@ export function withClinicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Prom
 
 /** Turn a ClinicJson into a Nest return or HttpException. Status 200 yields the body. */
 export function clinicBody(value: ClinicJson): unknown {
-  if (value.status !== 200) throw new HttpException(value.body, value.status);
+  if (value.status !== 200) {
+    throw new HttpException(
+      value.body as string | Record<string, unknown>,
+      value.status,
+    );
+  }
   return value.body;
 }
 

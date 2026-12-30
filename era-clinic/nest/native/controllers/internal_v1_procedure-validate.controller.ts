@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import { nestHeader, withClinicPublicHttp } from "../../bridge";
 import { expressKitHeaders } from "../../express-kit-headers";
-import { z } from "zod";
+import { z, ZodError } from "zod";
 import { getSecret } from "@era/satellite-kit/secrets";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { validateProcedureCompatibility } from "@/lib/procedure-compatibility.service";
@@ -40,7 +40,15 @@ export class InternalV1ProcedureValidateController {
       if (!verifyInternalToken(httpReq)) {
         throw new HttpException({ error: "Unauthorized" }, 401);
       }
-      const body = schema.parse(httpReq.body);
+      let body: z.infer<typeof schema>;
+      try {
+        body = schema.parse(httpReq.body);
+      } catch (err) {
+        if (err instanceof ZodError) {
+          throw new HttpException({ error: "Invalid request body", issues: err.issues }, 400);
+        }
+        throw err;
+      }
       const organizationId = await resolveProcedureValidateOrganizationId(
         body.organizationId,
         nestHeader(httpReq, "x-era-organization-id"),

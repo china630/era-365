@@ -14,7 +14,7 @@ Staff handlers use `withClinicHttp` (= `withClinicStaffHttp`): **401** when `era
 | Capacity bridge | `withClinicPublicHttp` + `x-clinic-bridge-secret` | `GET/POST /api/capacity/summary` (`x-era-organization-id` on GET) |
 | Satellite events ingress | `withClinicPublicHttp` | `POST /api/events/dispatch` |
 | Locale cookie | `withClinicPublicHttp` | `POST /api/locale` |
-| Catalog / lab import jobs | `withClinicPublicHttp` + cron/import secret | `POST /api/catalog/sync`, `POST /api/lab/import`, `POST /api/import*` |
+| Catalog / import / lab import | `withClinicPublicHttp` wrapper + **staff session** inside (`assertClinicAdminRoute`, `assertClinicImportAccess`, `assertOpsApiPermission`) | `POST /api/catalog/sync`, `GET/POST /api/import*`, `POST /api/lab/import` |
 | LIS connector edge | *(no staff wrapper — connector HMAC)* | `POST /api/lis/v1/*` (pairing, heartbeat, results) |
 | Kit platform routes | `runWithStaffTenantIfPresent` in `nest/kit-routes.ts` | billing-status, runtime-config, organization/bind, support BFF |
 

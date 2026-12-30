@@ -21,7 +21,7 @@ import {
   type ExtraListBucket,
   type ExtraListScope,
 } from "@/domain/procedure/extra-ticket";
-import { runInRequestTenant } from "@/lib/request-organization";
+import { enterRequestTenant } from "@/lib/request-organization";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import {
   plansExtraBeforePay,
@@ -596,7 +596,7 @@ const printInclude = {
 export async function loadExtraTicketPrint(ticketId: string, organizationId: string) {
   const orgId = organizationId.trim();
   if (!orgId) return [];
-  return runInRequestTenant(orgId, async () => {
+  enterRequestTenant(orgId);
   const seed = await prisma.procedureOrder.findMany({
     where: { extraTicketId: ticketId },
     include: printInclude,
@@ -613,5 +613,4 @@ export async function loadExtraTicketPrint(ticketId: string, organizationId: str
     orderBy: { createdAt: "asc" },
   });
   return rows.filter((row) => row.status !== "CANCELLED" && row.status !== "UNPAID_MISSED");
-  });
 }
