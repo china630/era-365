@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-30: PR #243 merged `5f2cd88d0` — unified industry `User.id` ↔ orchestrator UUID; Acceptance checklist 1–6 on Industry IM/PRM/COVERAGE; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 2026-12-30: orchestrator PR #276 HEAD `b260bb7a8` — unified `@ServiceAuth` internal S2S (ORCH-SERVICE-AUTH-01); discovery + licensing + quota preflight; **no Scaffold ✅**; **🟡** rollup unchanged; gate/sell/`platform.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 2026-12-30: orchestrator PR #271 HEAD `f803dac4e` — boot cycle + internal structure/FNB service-token HTTP guards; merge `master` #257; checklist 1–6; **🟡** rollup; gate/sell/`platform.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 round 7 `2a7947a4c` — merge master through #275/#271 after tenant wave; docs union only; AC-* **🟡**; gate/sell/`*.yaml` untouched.
