@@ -10,7 +10,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runBridgeTenantBindCheck } from "../check-bridge-tenant-bind.mjs";
 import {
+  analyzeRouteHandlers,
   buildStrictTenantCalleeRe,
+  countRouteDeclarations,
   extractHandlers,
   handlerHasStrictTenancy,
   handlerPostLoginGap,
@@ -83,6 +85,122 @@ describe("extractHandlers", () => {
     assert.equal(
       handlerHasStrictTenancy(handlers[0].body, buildStrictTenantCalleeRe(["withHotelTenant"])),
       true,
+    );
+  });
+
+  it("parses pathless @Get() / @Post() on controller roots", () => {
+    const text = `
+@Controller("api/projects")
+export class ProjectsController {
+  @Get()
+  list() { return withStaffTenant(); }
+  @Post()
+  create() { return withStaffTenant(); }
+}`;
+    const { handlers, unparsed, declaredCount } = analyzeRouteHandlers(text);
+    assert.equal(declaredCount, 2);
+    assert.equal(unparsed.length, 0);
+    assert.equal(handlers.length, 2);
+  });
+});
+
+describe("route inventory (repo fixtures)", () => {
+  it("CRM integrations-routes: declared equals scanned (sync callbacks)", () => {
+    const text = fs.readFileSync(path.join(repoRoot, "era-crm/nest/integrations-routes.ts"), "utf8");
+    const { handlers, unparsed, declaredCount } = analyzeRouteHandlers(text);
+    assert.equal(declaredCount, 68);
+    assert.equal(unparsed.length, 0);
+    assert.equal(handlers.length, declaredCount);
+  });
+
+  it("construction: 29 pathless root method decorators", () => {
+    const nestRoot = path.join(repoRoot, "era-construction/nest");
+    let pathless = 0;
+    for (const rel of fs.readdirSync(path.join(nestRoot, "native/controllers"))) {
+      const text = fs.readFileSync(path.join(nestRoot, "native/controllers", rel), "utf8");
+      pathless += (text.match(/@(Get|Post|Put|Patch|Delete)\(\s*\)/g) ?? []).length;
+    }
+    assert.equal(pathless, 29);
+  });
+
+  it("bank engine-proxies: dynamic http.all routes inventoried", () => {
+    const text = fs.readFileSync(path.join(repoRoot, "era-bank/nest/engine-proxies.ts"), "utf8");
+    const { handlers, unparsed, declaredCount } = analyzeRouteHandlers(text);
+    assert.equal(declaredCount, 56);
+    assert.equal(unparsed.length, 0);
+    assert.equal(handlers.length, 56);
+  });
+});
+
+describe("strict tenancy rules (F&B config)", () => {
+  it("does not treat requestOrganizationId or send() as global strict proof", () => {
+    const strictRe = buildStrictTenantCalleeRe([]);
+    assert.equal(handlerHasStrictTenancy("const x = requestOrganizationId();", strictRe), false);
+    assert.equal(handlerHasStrictTenancy("return send(req, res, async () => {});", strictRe), false);
+  });
+
+  it("recognizes desktop mutate helper via config", () => {
+    const text = fs.readFileSync(
+      path.join(repoRoot, "era-fnb-pos/nest/native/controllers/desktop_v1.ts"),
+      "utf8",
+    );
+    const cfg = loadSatelliteConfig("era-fnb-pos");
+    const approve = extractHandlers(text).find((h) => h.id === "approve");
+    assert.ok(approve);
+    assert.equal(
+      handlerHasStrictTenancy(approve.body, buildStrictTenantCalleeRe(), {
+        rel: "era-fnb-pos/nest/native/controllers/desktop_v1.ts",
+        handlerId: approve.id,
+        fileText: text,
+        config: cfg,
+      }),
+      true,
+    );
+  });
+
+  it("allowlists authenticated events dispatch handler only", () => {
+    const cfg = loadSatelliteConfig("era-fnb-pos");
+    const body = "organizationIdOnIncomingRequest(); publishToOrchestratorGateway();";
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(), {
+        rel: "era-fnb-pos/nest/native/controllers/events_dispatch.ts",
+        handlerId: "post_0",
+        fileText: "",
+        config: cfg,
+      }),
+      true,
+    );
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(), {
+        rel: "era-fnb-pos/nest/native/controllers/other.ts",
+        handlerId: "post_0",
+        fileText: "",
+        config: cfg,
+      }),
+      false,
+    );
+  });
+
+  it("trusted kit handlers scoped by id", () => {
+    const cfg = loadSatelliteConfig("era-fnb-pos");
+    const body = "return send(req, res, () => readPlatformLinks());";
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(), {
+        rel: "era-fnb-pos/nest/kit-api.controller.ts",
+        handlerId: "platformLinks",
+        fileText: "",
+        config: cfg,
+      }),
+      true,
+    );
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(), {
+        rel: "era-fnb-pos/nest/kit-api.controller.ts",
+        handlerId: "unknownKitHandler",
+        fileText: "",
+        config: cfg,
+      }),
+      false,
     );
   });
 });

@@ -49,11 +49,9 @@ export const DEFAULT_STRICT_TENANT_CALLEES = [
   "withHotelTenant",
   "runWithBoundClinicSession",
   "enterRequestTenant",
-  "requestOrganizationId",
-  "handleSatelliteStaffRefreshRequest",
+  "enterSatelliteTenant",
   "handleSatelliteStaffLogoutRequest",
   "runFnbTerminalBindAfterAuth",
-  "organizationIdOnIncomingRequest",
   "assertFnbImportAccess",
   "bootstrapKafeOwner",
   "syncCommercialOutletsBatch",
@@ -131,7 +129,23 @@ export function loadSatelliteConfig(satelliteDir) {
     Array.isArray(raw.backgroundJobExclude) ? raw.backgroundJobExclude : [],
   );
   const backgroundJobs = Array.isArray(raw.backgroundJobs) ? raw.backgroundJobs : [];
-  return { enforce, allowlistPath, strictTenantWrappers, backgroundJobExclude, backgroundJobs, configPath };
+  const trustedKitSendHandlers = new Set(
+    Array.isArray(raw.trustedKitSendHandlers) ? raw.trustedKitSendHandlers : [],
+  );
+  const trustedHandlers = new Set(Array.isArray(raw.trustedHandlers) ? raw.trustedHandlers : []);
+  const desktopMutateHelper =
+    raw.desktopMutateHelper && typeof raw.desktopMutateHelper === "object" ? raw.desktopMutateHelper : null;
+  return {
+    enforce,
+    allowlistPath,
+    strictTenantWrappers,
+    backgroundJobExclude,
+    backgroundJobs,
+    trustedKitSendHandlers,
+    trustedHandlers,
+    desktopMutateHelper,
+    configPath,
+  };
 }
 
 /** @returns {boolean} */
@@ -141,7 +155,7 @@ export function isNestScanFile(relFromRepo, text) {
   if (slash.endsWith("/nest/bridge.ts")) return false;
   if (/\.(spec|test)\.ts$/.test(slash)) return false;
   if (/@Controller\s*\(/.test(text)) return true;
-  if (/\bexport\s+function\s+register\s*\(/.test(text)) return true;
+  if (/\bexport\s+function\s+register\w*\s*\(/.test(text)) return true;
   return false;
 }
 
@@ -199,56 +213,293 @@ function matchCloseParen(src, open) {
   return -1;
 }
 
+const NEST_ROUTE_DECO_RE =
+  /@(?:Get|Post|Put|Patch|Delete)\(\s*(?:(['"`])([^'"`]*)\1)?\s*\)/g;
+const HTTP_ROUTE_RE =
+  /http\.(?:get|post|put|patch|delete|all)\(\s*(['"`])((?:\\.|[^'"`])*)\1\s*,/gi;
+const HTTP_ROUTE_TPL_RE = /http\.all\(\s*`([^`]*(?:\$\{[^}]+\}[^`]*)*)`\s*,/gi;
+const MOUNT_ROUTE_RE =
+  /mount\s*\(\s*http\s*,\s*['"](get|post)['"]\s*,\s*(['"`])([^'"`]+)\2\s*,/gi;
+
+function skipWs(src, i) {
+  while (i < src.length && /\s/.test(src[i])) i++;
+  return i;
+}
+
+function extractArrowOrBlockBodyAfterComma(text, commaIdx) {
+  let i = skipWs(text, commaIdx + 1);
+  if (text.slice(i, i + 5) === "async") i = skipWs(text, i + 5);
+  if (text[i] === "(") {
+    const closeParen = matchCloseParen(text, i);
+    if (closeParen < 0) return null;
+    i = skipWs(text, closeParen + 1);
+    if (text.slice(i, i + 2) !== "=>") return null;
+    i = skipWs(text, i + 2);
+    if (text[i] === "{") {
+      const close = matchCloseBrace(text, i);
+      if (close < 0) return null;
+      return { body: text.slice(i + 1, close), openBrace: i };
+    }
+    let end = i;
+    let depth = 0;
+    while (end < text.length) {
+      const ch = text[end];
+      if (ch === "(") depth++;
+      else if (ch === ")") {
+        if (depth === 0) break;
+        depth--;
+      }
+      end++;
+    }
+    const exprBody = text.slice(i, end).trim();
+    const callee = /^void\s+([A-Za-z_$][\w$]*)\s*\(/.exec(exprBody);
+    if (callee) {
+      const innerFn = extractIdentifierFunctionBody(text, callee[1], end);
+      if (innerFn) return { body: innerFn };
+    }
+    return { body: exprBody };
+  }
+  const identM = /^([A-Za-z_$][\w$]*)/.exec(text.slice(i));
+  if (!identM) return null;
+  const refBody = extractIdentifierFunctionBody(text, identM[1], commaIdx);
+  if (!refBody) return { body: "", unresolvedRef: identM[1] };
+  return { body: refBody };
+}
+
+function extractIdentifierFunctionBody(text, name, beforeIdx) {
+  const slice = text.slice(0, beforeIdx);
+  const constRe = new RegExp(
+    `\\bconst\\s+${name}\\s*=\\s*async\\s*\\([^)]*\\)\\s*=>\\s*\\{`,
+    "g",
+  );
+  let m;
+  let last = null;
+  while ((m = constRe.exec(slice)) !== null) last = m;
+  if (last) {
+    const open = last.index + last[0].length - 1;
+    const close = matchCloseBrace(text, open);
+    if (close >= 0) return text.slice(open + 1, close);
+  }
+  const fnRe = new RegExp(`\\basync\\s+function\\s+${name}\\s*\\([^)]*\\)\\s*\\{`, "g");
+  while ((m = fnRe.exec(slice)) !== null) last = m;
+  if (last) {
+    const open = last.index + last[0].length - 1;
+    const close = matchCloseBrace(text, open);
+    if (close >= 0) return text.slice(open + 1, close);
+  }
+  return null;
+}
+
+export function extractMountWrapperBody(text) {
+  const m = /function\s+mount\s*\(/.exec(text);
+  if (!m) return null;
+  const paramOpen = m.index + m[0].length - 1;
+  const paramClose = matchCloseParen(text, paramOpen);
+  if (paramClose < 0) return null;
+  let i = skipWs(text, paramClose + 1);
+  if (text[i] !== "{") return null;
+  const open = i;
+  const close = matchCloseBrace(text, open);
+  if (close < 0) return null;
+  const mountBody = text.slice(open + 1, close);
+  const mountBodyStart = open + 1;
+  const inline = /http\[method\]\([^,]+,\s*async\s*\(/.exec(mountBody);
+  if (!inline) return null;
+  const arrowParamOpen = mountBodyStart + inline.index + inline[0].length - 1;
+  const arrowParamClose = matchCloseParen(text, arrowParamOpen);
+  if (arrowParamClose < 0) return null;
+  let tail = skipWs(text, arrowParamClose + 1);
+  if (text.slice(tail, tail + 2) !== "=>") return null;
+  tail = skipWs(text, tail + 2);
+  if (text[tail] !== "{") return null;
+  const braceOpen = tail;
+  const braceClose = matchCloseBrace(text, braceOpen);
+  if (braceClose < 0) return null;
+  return text.slice(braceOpen + 1, braceClose);
+}
+
+export function countDynamicEngineProxyRoutes(text) {
+  if (!/\bregisterBankEngineProxies\b/.test(text)) return 0;
+  const prefixCount = (text.match(/\benginePrefix\s*:/g) || []).length;
+  const regIdx = text.indexOf("export function registerBankEngineProxies");
+  if (regIdx < 0) return 0;
+  const tail = text.slice(regIdx);
+  const allPerLoop = (tail.match(/http\.all\(/g) || []).length;
+  return prefixCount * allPerLoop;
+}
+
+/**
+ * @returns {{ route: string, index: number, style: string }[]}
+ */
+export function findRouteDeclarations(text) {
+  /** @type {{ route: string, index: number, style: string }[]} */
+  const decls = [];
+
+  let m;
+  NEST_ROUTE_DECO_RE.lastIndex = 0;
+  while ((m = NEST_ROUTE_DECO_RE.exec(text)) !== null) {
+    decls.push({ route: m[2] ?? "", index: m.index, style: "nest" });
+  }
+
+  const dynProxyRoutes = countDynamicEngineProxyRoutes(text);
+
+  HTTP_ROUTE_RE.lastIndex = 0;
+  while ((m = HTTP_ROUTE_RE.exec(text)) !== null) {
+    if (dynProxyRoutes > 0 && /^http\.all\(/i.test(m[0])) continue;
+    decls.push({ route: m[2].replace(/\\\//g, "/"), index: m.index, style: "http" });
+  }
+
+  if (dynProxyRoutes === 0) {
+    HTTP_ROUTE_TPL_RE.lastIndex = 0;
+    while ((m = HTTP_ROUTE_TPL_RE.exec(text)) !== null) {
+      decls.push({ route: m[1], index: m.index, style: "http-tpl" });
+    }
+  }
+
+  MOUNT_ROUTE_RE.lastIndex = 0;
+  while ((m = MOUNT_ROUTE_RE.exec(text)) !== null) {
+    const method = m[1].toUpperCase();
+    decls.push({ route: `${method} ${m[3]}`, index: m.index, style: "mount" });
+  }
+
+  if (dynProxyRoutes > 0) {
+    const regIdx = text.indexOf("export function registerBankEngineProxies");
+    for (let i = 0; i < dynProxyRoutes; i++) {
+      decls.push({ route: `proxy_${i}`, index: regIdx, style: "proxy-loop" });
+    }
+  }
+
+  decls.sort((a, b) => a.index - b.index);
+  return decls;
+}
+
+export function countRouteDeclarations(text) {
+  return findRouteDeclarations(text).length;
+}
+
+function nestHandlerFromDecoration(text, decoIndex) {
+  const afterRoute = text.indexOf(")", decoIndex) + 1;
+  const tail = text.slice(afterRoute);
+  const lineMethodRe = /(?:^|\n)(\s*)(?:async\s+)?([a-zA-Z_][A-Za-z0-9_]*)\s*\(/gm;
+  let methodM = null;
+  let id = null;
+  let scan;
+  while ((scan = lineMethodRe.exec(tail)) !== null) {
+    const lineStart = scan.index + (scan[0].startsWith("\n") ? 1 : 0);
+    const lineEnd = tail.indexOf("\n", lineStart);
+    const line = tail.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+    if (line.trimStart().startsWith("@")) continue;
+    methodM = scan;
+    id = scan[2];
+    break;
+  }
+  if (!methodM || !id) return null;
+  const paramOpen = afterRoute + methodM.index + methodM[0].length - 1;
+  const paramClose = matchCloseParen(text, paramOpen);
+  if (paramClose < 0) return null;
+  let i = paramClose + 1;
+  while (i < text.length && text[i] !== "{") i++;
+  if (text[i] !== "{") return null;
+  const close = matchCloseBrace(text, i);
+  if (close < 0) return null;
+  return { id, body: text.slice(i + 1, close) };
+}
+
+/**
+ * @returns {{ handlers: { id: string, body: string, route?: string }[], unparsed: { route: string, style: string, reason: string }[] }}
+ */
+export function analyzeRouteHandlers(text) {
+  const decls = findRouteDeclarations(text);
+  /** @type {{ id: string, body: string, route?: string }[]} */
+  const handlers = [];
+  /** @type {{ route: string, style: string, reason: string }[]} */
+  const unparsed = [];
+  const mountBody = extractMountWrapperBody(text);
+  let registerIdx = 0;
+  let proxyIdx = 0;
+  const proxyHandlerBody = extractIdentifierFunctionBody(text, "handler", text.length);
+
+  for (const decl of decls) {
+    if (decl.style === "nest") {
+      const h = nestHandlerFromDecoration(text, decl.index);
+      if (!h) {
+        unparsed.push({ route: decl.route || "(root)", style: decl.style, reason: "nest method body" });
+        continue;
+      }
+      handlers.push({ id: h.id, route: decl.route, body: h.body });
+      continue;
+    }
+
+    if (decl.style === "mount") {
+      if (!mountBody) {
+        unparsed.push({ route: decl.route, style: decl.style, reason: "mount() wrapper" });
+        continue;
+      }
+      handlers.push({ id: `mount_${registerIdx++}`, route: decl.route, body: mountBody });
+      continue;
+    }
+
+    if (decl.style === "proxy-loop") {
+      if (!proxyHandlerBody) {
+        unparsed.push({ route: decl.route, style: decl.style, reason: "proxy handler ref" });
+        continue;
+      }
+      handlers.push({ id: `proxy_${proxyIdx++}`, route: decl.route, body: proxyHandlerBody });
+      continue;
+    }
+
+    const callEnd = text.indexOf(",", decl.index);
+    if (callEnd < 0) {
+      unparsed.push({ route: decl.route, style: decl.style, reason: "comma" });
+      continue;
+    }
+    const extracted = extractArrowOrBlockBodyAfterComma(text, callEnd);
+    if (!extracted) {
+      unparsed.push({ route: decl.route, style: decl.style, reason: "http callback" });
+      continue;
+    }
+    if (extracted.unresolvedRef) {
+      unparsed.push({
+        route: decl.route,
+        style: decl.style,
+        reason: `unresolved handler ref: ${extracted.unresolvedRef}`,
+      });
+      continue;
+    }
+    handlers.push({ id: `http_${registerIdx++}`, route: decl.route, body: extracted.body });
+  }
+
+  return { handlers, unparsed, declaredCount: decls.length };
+}
+
 /**
  * @returns {{ id: string, body: string, route?: string }[]}
  */
 export function extractHandlers(text) {
-  /** @type {{ id: string, body: string, route?: string }[]} */
-  const out = [];
+  return analyzeRouteHandlers(text).handlers;
+}
 
-  const routeRe = /@(?:Get|Post|Put|Patch|Delete)\(\s*(['"`])([^'"`]*)\1\s*\)/g;
-  let m;
-  while ((m = routeRe.exec(text)) !== null) {
-    const route = m[2];
-    const afterRoute = m.index + m[0].length;
-    const tail = text.slice(afterRoute);
-    const lineMethodRe = /(?:^|\n)(\s*)(?:async\s+)?([a-z][A-Za-z0-9_]*)\s*\(/gm;
-    let methodM = null;
-    let id = null;
-    let scan;
-    while ((scan = lineMethodRe.exec(tail)) !== null) {
-      const lineStart = scan.index + (scan[0].startsWith("\n") ? 1 : 0);
-      const lineEnd = tail.indexOf("\n", lineStart);
-      const line = tail.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-      if (line.trimStart().startsWith("@")) continue;
-      methodM = scan;
-      id = scan[2];
-      break;
+export function extractClassMethodBody(text, methodName) {
+  const re = new RegExp(
+    `(?:^|\\n)\\s*(?:private\\s+|public\\s+|protected\\s+)\\s*(?:async\\s+)?${methodName}\\s*\\(`,
+    "gm",
+  );
+  const m = re.exec(text);
+  if (!m) return null;
+  const paramOpen = m.index + m[0].length - 1;
+  const paramClose = matchCloseParen(text, paramOpen);
+  if (paramClose < 0) return null;
+  let i = skipWs(text, paramClose + 1);
+  if (text[i] === ":") {
+    while (i < text.length && text[i] !== "{") {
+      if (text[i] === "(") i = matchCloseParen(text, i) + 1;
+      else i++;
     }
-    if (!methodM || !id) continue;
-    const paramOpen = afterRoute + methodM.index + methodM[0].length - 1;
-    const paramClose = matchCloseParen(text, paramOpen);
-    if (paramClose < 0) continue;
-    let i = paramClose + 1;
-    while (i < text.length && text[i] !== "{") i++;
-    if (text[i] !== "{") continue;
-    const close = matchCloseBrace(text, i);
-    if (close < 0) continue;
-    out.push({ id, route, body: text.slice(i + 1, close) });
   }
-
-  const regRe =
-    /http\.(?:get|post|put|patch|delete)\(\s*(['"`])([^'"`]*)\1\s*,\s*async\s*\([^)]*\)\s*=>\s*\{/gi;
-  let i = 0;
-  while ((m = regRe.exec(text)) !== null) {
-    const route = m[2];
-    const id = `register_${i++}`;
-    const open = m.index + m[0].length - 1;
-    const close = matchCloseBrace(text, open);
-    if (close < 0) continue;
-    out.push({ id, route, body: text.slice(open + 1, close) });
-  }
-  return out;
+  if (text[i] !== "{") return null;
+  const close = matchCloseBrace(text, i);
+  if (close < 0) return null;
+  return text.slice(i + 1, close);
 }
 
 export function isPublicHostBindingHandler(body) {
@@ -272,10 +523,28 @@ export function isReadOnlyPublicAck(route = "", body = "") {
   return /QR_READ_ONLY|405/.test(body);
 }
 
-export function handlerHasStrictTenancy(body, strictCalleeRe) {
+export function handlerHasStrictTenancy(body, strictCalleeRe, ctx = {}) {
+  const { rel, handlerId, fileText, config } = ctx;
+  const handlerKey = rel && handlerId ? `${rel}#${handlerId}` : "";
+  if (config?.trustedHandlers?.has(handlerKey)) return true;
+  if (config?.trustedKitSendHandlers?.has(handlerKey)) return true;
   if (strictCalleeRe.test(body)) return true;
-  if (/\bsend\s*\(\s*(?:httpReq|req)\s*,/.test(body)) return true;
-  if (/\bsupportBffSend\s*\(\s*(?:httpReq|req)\s*,/.test(body)) return true;
+  const helper = config?.desktopMutateHelper;
+  if (
+    helper?.methodName &&
+    fileText &&
+    (/\bthis\.mutate\s*\(/.test(body) || /\bawait\s+this\.mutate\s*\(/.test(body)) &&
+    rel &&
+    (helper.fileSuffix ? rel.includes(helper.fileSuffix) : true)
+  ) {
+    const methodBody = extractClassMethodBody(fileText, helper.methodName);
+    if (methodBody) {
+      const calleeRe = buildStrictTenantCalleeRe(
+        helper.strictCallee ? [helper.strictCallee] : [],
+      );
+      if (calleeRe.test(methodBody)) return true;
+    }
+  }
   return false;
 }
 
@@ -341,6 +610,10 @@ export function scanSatellite(satelliteDir, opts = {}) {
     postLoginGap: 0,
     lazyTenantCallback: 0,
     backgroundJob: 0,
+    unparsedRoute: 0,
+    routeCountMismatch: 0,
+    routesDeclared: 0,
+    routesScanned: 0,
   };
 
   const bridgePath = path.join(satRoot, "nest", "bridge.ts");
@@ -368,8 +641,22 @@ export function scanSatellite(satelliteDir, opts = {}) {
       errors.push(`${rel}: must not read process organization bind inside request handlers`);
     }
 
-    const handlers = extractHandlers(text);
-    if (handlers.length === 0) continue;
+    const { handlers, unparsed, declaredCount } = analyzeRouteHandlers(text);
+  counts.routesDeclared += declaredCount;
+    counts.routesScanned += handlers.length;
+    if (declaredCount === 0 && !/@Controller|register\w*\(http/.test(text)) continue;
+    if (declaredCount > 0 && handlers.length + unparsed.length !== declaredCount) {
+      counts.routeCountMismatch += 1;
+      errors.push(
+        `${rel}: route inventory mismatch declared=${declaredCount} scanned=${handlers.length} unparsed=${unparsed.length}`,
+      );
+    }
+    for (const u of unparsed) {
+      counts.unparsedRoute += 1;
+      errors.push(
+        `${rel} (${u.route}): unparsed route handler (${u.style}: ${u.reason})`,
+      );
+    }
 
     for (const h of handlers) {
       const key = `${rel}#${h.id}`;
@@ -386,7 +673,16 @@ export function scanSatellite(satelliteDir, opts = {}) {
       if (isExemptStaffStandardRoute(h.route)) continue;
       if (isNoTenantWebhookAck(h.route, h.body)) continue;
       if (isReadOnlyPublicAck(h.route, h.body)) continue;
-      if (handlerHasStrictTenancy(h.body, strictCalleeRe)) continue;
+      if (
+        handlerHasStrictTenancy(h.body, strictCalleeRe, {
+          rel,
+          handlerId: h.id,
+          fileText: text,
+          config,
+        })
+      ) {
+        continue;
+      }
 
       counts.handlerMissingStrict += 1;
       errors.push(
@@ -425,7 +721,9 @@ export function scanSatellite(satelliteDir, opts = {}) {
     counts.handlerMissingStrict +
     counts.postLoginGap +
     counts.lazyTenantCallback +
-    counts.backgroundJob;
+    counts.backgroundJob +
+    counts.unparsedRoute +
+    counts.routeCountMismatch;
 
   return { satelliteDir, enforce: config.enforce, errors, counts, total };
 }
@@ -451,7 +749,7 @@ function printHumanReport({ results, enforcedFailures }) {
     const mode = r.enforce ? "enforce" : "report-only";
     const c = r.counts;
     console.log(
-      `  ${r.satelliteDir} [${mode}]: total=${r.total} (bridgeSwallow=${c.bridgeSwallow}, processBind=${c.processBindInHandler}, postLoginGap=${c.postLoginGap}, handlerMissingStrict=${c.handlerMissingStrict}, lazyCallback=${c.lazyTenantCallback}, workers=${c.backgroundJob})`,
+      `  ${r.satelliteDir} [${mode}]: total=${r.total} routes declared=${c.routesDeclared} scanned=${c.routesScanned} (bridgeSwallow=${c.bridgeSwallow}, processBind=${c.processBindInHandler}, postLoginGap=${c.postLoginGap}, handlerMissingStrict=${c.handlerMissingStrict}, unparsed=${c.unparsedRoute}, mismatch=${c.routeCountMismatch}, lazyCallback=${c.lazyTenantCallback}, workers=${c.backgroundJob})`,
     );
   }
   if (enforcedFailures.length > 0) {
