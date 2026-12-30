@@ -101,7 +101,14 @@ export async function occupyTableForTicket(tableId: string, ticketId: string) {
 }
 
 const ticketDetailInclude = {
-  lines: { include: { modifiers: true } },
+  lines: {
+    include: {
+      modifiers: true,
+      lineOpReason: {
+        select: { code: true, labelAz: true, labelRu: true, labelEn: true, requiresManager: true },
+      },
+    },
+  },
   movedLines: {
     select: {
       id: true,

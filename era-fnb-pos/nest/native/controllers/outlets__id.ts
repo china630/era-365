@@ -4,7 +4,11 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { countOpenPosShiftsForOutlet, deleteOutletById, findOutletById, outletXReportHiddenValue, updateOutlet } from "@/lib/outlet.service";
-import { normalizeOutletPublicSlug, validateOutletPublicSlug } from "@/lib/outlet-public-slug";
+import {
+  isOutletPublicSlugUniqueViolation,
+  normalizeOutletPublicSlug,
+  validateOutletPublicSlug,
+} from "@/lib/outlet-public-slug";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
@@ -189,7 +193,7 @@ export class OutletsIdController {
       ...(nextPublicSlug !== undefined ? { publicSlug: nextPublicSlug } : {}),
     });
     } catch (err) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      if (isOutletPublicSlugUniqueViolation(err)) {
         return sendJson(httpRes, { error: "PUBLIC_SLUG_TAKEN", code: "PUBLIC_SLUG_TAKEN" }, 409);
       }
       throw err;

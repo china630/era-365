@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/in-house.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { listInHouseGuestsWithStatus } from "@/lib/pms-bridge-client";
+import { listInHouseGuests, listInHouseGuestsWithStatus } from "@/lib/pms-bridge-client";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { HOTEL_READ_IN_HOUSE } from "@/lib/auth/read-permission-sets";
@@ -25,12 +25,20 @@ export class InHouseController {
     const denied = denyUnlessAnyPermission(session, HOTEL_READ_IN_HOUSE);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     await assertHotelFnbFeature("in-house");
-    const query = new URL(new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString()).searchParams.get("query") ?? undefined;
-    const outcome = await listInHouseGuestsWithStatus(query);
-    if (outcome.status === "unavailable") {
-      return sendJson(httpRes, { unavailable: true, guests: [] }, 503);
+    const url = new URL(
+      new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString(),
+    );
+    const query = url.searchParams.get("query") ?? undefined;
+    const includeUnavailable = url.searchParams.get("includeUnavailable") === "1";
+    if (includeUnavailable) {
+      const outcome = await listInHouseGuestsWithStatus(query);
+      if (outcome.status === "unavailable") {
+        return sendJson(httpRes, { unavailable: true, guests: [] }, 503);
+      }
+      return sendJson(httpRes, outcome.guests);
     }
-    return sendJson(httpRes, outcome.guests);
+    const guests = await listInHouseGuests(query);
+    return sendJson(httpRes, guests);
   
       });
     } catch (err) {

@@ -256,6 +256,7 @@ export type InHouseGuestsOutcome =
   | { status: "ok"; guests: InHouseGuest[] }
   | { status: "unavailable" };
 
+/** Opt-in for new-mode guest search — surfaces PMS outage vs empty list. */
 export async function listInHouseGuestsWithStatus(
   query?: string,
 ): Promise<InHouseGuestsOutcome> {
@@ -294,10 +295,33 @@ export async function listInHouseGuestsWithStatus(
   return { status: "ok", guests: Array.isArray(guests) ? guests : [] };
 }
 
-/** Legacy array API for classic callers — empty list on PMS outage (unchanged behavior). */
+/** Classic callers: always a JSON array; empty list when PMS URL missing or HTTP not OK. */
 export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]> {
-  const outcome = await listInHouseGuestsWithStatus(query);
-  return outcome.status === "ok" ? outcome.guests : [];
+  if (await isPmsStubMode()) {
+    if (!query) return [];
+    return [
+      {
+        reservationId: "00000000-0000-4000-8000-000000000201",
+        roomNumber: query.replace(/\D/g, "") || query,
+        guestName: "Stub Guest",
+        allowRoomCharge: true,
+        creditLimit: 500,
+        denyReason: null,
+      },
+    ];
+  }
+
+  const hotelOrg = await resolveHotelOrganizationId();
+  const base = await pmsBaseUrl(hotelOrg);
+  if (!base) return [];
+  const params = query ? `?query=${encodeURIComponent(query)}` : "";
+  const res = await fetch(`${base}/api/pms/in-house${params}`, {
+    headers: bridgeHeaders(hotelOrg),
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  const guests = (await res.json()) as InHouseGuest[];
+  return Array.isArray(guests) ? guests : [];
 }
 
 const PMS_SHIFT_REPORT_TIMEOUT_MS = 5_000;

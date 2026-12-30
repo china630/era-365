@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
+import { bakuDateKey, bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import {
   CatalogField,
   type CatalogFieldKind,
@@ -253,7 +253,7 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
             type="button"
             className={SECONDARY_BUTTON_CLASS}
             onClick={() => {
-              void fetchOpenTickets().then((rows) => {
+              void fetchOpenTickets(report?.outletId || outletId || undefined).then((rows) => {
                 setOpenTicketRows(rows);
                 setOpenTicketsOpen(true);
               });
@@ -299,6 +299,7 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
             <thead className="bg-[#F4F6F7] text-xs uppercase text-[#7F8C8D]">
               <tr>
                 <th className="px-2 py-2">#</th>
+                <th className="px-2 py-2">{t("colDate")}</th>
                 <th className="px-2 py-2">{t("colOutlet")}</th>
                 <th className="px-2 py-2">{t("colOpened")}</th>
                 <th className="px-2 py-2">{t("colClosed")}</th>
@@ -320,6 +321,9 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
                   onClick={() => void openCheck(row.id)}
                 >
                   <td className="px-2 py-2">{row.dayNo ?? "—"}</td>
+                  <td className="px-2 py-2 whitespace-nowrap">
+                    {bakuDateKey(new Date(row.closedAt ?? row.openedAt))}
+                  </td>
                   <td className="px-2 py-2">{row.outletCode}</td>
                   <td className="px-2 py-2 whitespace-nowrap">{bakuDateTimeDisplay(row.openedAt)}</td>
                   <td className="px-2 py-2 whitespace-nowrap">
@@ -410,9 +414,20 @@ function CheckCardBody({
         unitPriceAzn: number;
         kitchenStatus?: string;
         movedFromTicketId?: string | null;
+        lineOp?: string;
+        lineOpBy?: string | null;
+        lineOpAt?: string | null;
+        lineOpReason?: {
+          code?: string;
+          labelAz?: string;
+          labelRu?: string;
+          labelEn?: string;
+          requiresManager?: boolean;
+        } | null;
         modifiers?: Array<{ id: string; name: string; priceDeltaAzn?: number | string }>;
       }>).filter((l) => l.kitchenStatus !== "VOID")
     : [];
+  const confirmationLines = lines.filter((l) => (l.lineOp ?? "NONE") !== "NONE");
   const movedLines = Array.isArray(detail.movedLines)
     ? (detail.movedLines as Array<{ id: string; description: string; qty: number }>)
     : [];
@@ -447,6 +462,39 @@ function CheckCardBody({
           </li>
         ))}
       </ul>
+      {confirmationLines.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-semibold">{t("confirmationHistoryTitle")}</h3>
+          <ul className="list-none space-y-2 p-0 text-sm text-[#5D6D7E]">
+            {confirmationLines.map((line) => {
+              const reasonLabel =
+                line.lineOpReason?.labelRu ??
+                line.lineOpReason?.labelAz ??
+                line.lineOpReason?.code ??
+                "";
+              return (
+                <li key={`conf-${line.id}`}>
+                  <span className="font-medium text-[#2C3E50]">
+                    {t("confirmationEntry", {
+                      op: line.lineOp ?? "—",
+                      item: line.description,
+                    })}
+                  </span>
+                  {reasonLabel ? (
+                    <p className="m-0 text-xs">{t("confirmationReason", { reason: reasonLabel })}</p>
+                  ) : null}
+                  {line.lineOpBy || line.lineOpAt ? (
+                    <p className="m-0 text-xs text-[#7F8C8D]">
+                      {line.lineOpBy ?? "—"}
+                      {line.lineOpAt ? ` · ${bakuDateTimeDisplay(line.lineOpAt)}` : ""}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
       {movedLines.length > 0 ? (
         <div>
           <h3 className="text-sm font-semibold">{t("movedLinesTitle")}</h3>

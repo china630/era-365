@@ -45,7 +45,7 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
     setLoading(true);
     setHotelError(false);
     try {
-      const res = await fetch("/api/in-house");
+      const res = await fetch("/api/in-house?includeUnavailable=1");
       const data = await res.json().catch(() => null);
       if (!res.ok || (data && typeof data === "object" && (data as { unavailable?: boolean }).unavailable)) {
         setHotelError(true);
@@ -67,7 +67,9 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
     setLoading(true);
     setHotelError(false);
     try {
-      const res = await fetch(`/api/in-house?query=${encodeURIComponent(q)}`);
+      const res = await fetch(
+        `/api/in-house?includeUnavailable=1&query=${encodeURIComponent(q)}`,
+      );
       const data = await res.json().catch(() => null);
       if (!res.ok || (data && typeof data === "object" && (data as { unavailable?: boolean }).unavailable)) {
         setHotelError(true);

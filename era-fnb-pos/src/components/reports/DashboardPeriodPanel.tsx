@@ -43,7 +43,10 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
   const [preset, setPreset] = useState<Preset>("today");
   const [fromYmd, setFromYmd] = useState("");
   const [toYmd, setToYmd] = useState("");
-  const [outletId, setOutletId] = useState("");
+  /** User-selected outlet; omit on first fetch so API default does not retrigger load. */
+  const [pickerOutletId, setPickerOutletId] = useState("");
+  /** Last outlet id returned by the API (display only until user picks another). */
+  const [resolvedOutletId, setResolvedOutletId] = useState("");
   const [outlets, setOutlets] = useState<OutletOpt[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,7 +60,7 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
       if (fromYmd) p.set("from", fromYmd);
       if (toYmd) p.set("to", toYmd);
     }
-    if (outletId) p.set("outletId", outletId);
+    if (pickerOutletId) p.set("outletId", pickerOutletId);
     const res = await fetch(`/api/dashboard/period?${p.toString()}`);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data) {
@@ -72,11 +75,11 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
       if (data.range?.fromYmd && data.range.fromYmd !== fromYmd) setFromYmd(data.range.fromYmd);
       if (data.range?.toYmd && data.range.toYmd !== toYmd) setToYmd(data.range.toYmd);
     }
-    if (data.canPickOutlet && data.outletId) {
-      setOutletId((prev) => prev || String(data.outletId));
+    if (data.outletId) {
+      setResolvedOutletId(String(data.outletId));
     }
     setLoading(false);
-  }, [fromYmd, outletId, preset, t, toYmd]);
+  }, [fromYmd, pickerOutletId, preset, t, toYmd]);
 
   useEffect(() => {
     void fetch("/api/outlets")
@@ -103,7 +106,8 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
       if (fromYmd) p.set("from", fromYmd);
       if (toYmd) p.set("to", toYmd);
     }
-    if (outletId) p.set("outletId", outletId);
+    const outletForExport = pickerOutletId || resolvedOutletId;
+    if (outletForExport) p.set("outletId", outletForExport);
     window.location.href = `/api/dashboard/period?${p.toString()}`;
   }
 
@@ -148,9 +152,9 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
             <CatalogField
               kind="ENTITY_REF"
               label={t("outlet")}
-              value={outletId}
+              value={pickerOutletId || resolvedOutletId}
               options={outlets}
-              onChange={(v) => setOutletId(String(v ?? ""))}
+              onChange={(v) => setPickerOutletId(String(v ?? ""))}
             />
           </div>
         ) : null}
