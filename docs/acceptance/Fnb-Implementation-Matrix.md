@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-30 PR #258 gitleaks hygiene `8895135a2`):** Rename `PENDING_ORCH_SYNC_SETTING` fnSetting registry id (SAST gitleaks false positive on `*_SETTING_KEY`). No Scaffold/Gate/Sell change.
 
+**Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r8 acceptance `62c99799c`):** Checklist 1–6 — COVERAGE proof note on `FNB-WEB-PR1A`; IM negative index unchanged scope; **no Scaffold ✅** / Gate/Pilot/edition/`fnb.yaml` unchanged. CI hygiene only: `labor-roster-outlet.integration.spec.ts` avoids gitleaks generic-api-key + `secrets:scan` PIN literals (no app change). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r7 acceptance `2e465e181`):** Checklist 1–6 — COVERAGE `fnb.md` FNB-WEB-PR1A API/OpsUI actors + proof index; IM/PRM 🟡 (no Scaffold ✅); UI board r7 changelog; Gate/Pilot/edition/`fnb.yaml` unchanged. Roster POST **pre-write** `staff.outlets.manage` + actor; CP 403 rolls back projection, never elevated pending; backfill `cp_revision` write-back. Negatives: roster 403 leaves DB, outage pending + flush preserves actor, `ORCH_REVISION_NEWER` retry. Proof: `labor-roster-outlet.integration.spec.ts`. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r6 `e14bdc7af`):** ERA acceptance closeout — COVERAGE/IM/PRM/Sprint/UI board + ADR synced; negatives listed on tracker row. **No Scaffold ✅**. Gate/Pilot/Sell / `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -133,7 +135,7 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `scripts/__tests__/check-pin-outlet-central-guard.spec.mjs` | FNB-WEB-PR1A central guard + **all enterFnbStaff routes** guarded or documented exempt (r6) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pin-outlet-data-guard.spec.ts` | FNB-WEB-PR1A query `outletId` deny + catalog `OUTLET_REQUIRED` — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/staff-outlet-orch-notify.spec.ts` | FNB-WEB-PR1A orch sync actor/revision + pending `fnbRevisionAtQueue` / ORCH_REVISION_NEWER; CP 403 not queued (r7) — not Scaffold ✅ |
-| `era-fnb-pos/__tests__/integration/labor-roster-outlet.integration.spec.ts` | FNB-WEB-PR1A r7 `POST /api/labor/roster` pre-write guard, CP rollback, outage pending actor, revision newer — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/integration/labor-roster-outlet.integration.spec.ts` | FNB-WEB-PR1A r7 roster guard/sync negatives + r8 secrets CI hygiene (runtime PIN) — not Scaffold ✅ |
 | `era-orchestrator/.../structure-internal.controller.spec.ts` | FNB-09 managed-secret token on structure internal — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-outlet-commercial-resolve.spec.ts` | FNB-WEB-PR1A unmapped ops/commercial resolve (no silent alias) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |
