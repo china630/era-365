@@ -65,9 +65,21 @@ describe("kitchenRenderV1 encoding path", () => {
     expect(bytes.toString("utf8")).not.toContain("əğıöüşç");
   });
 
-  it("does not auto-retry unknown print outcomes", () => {
-    expect(shouldAutoRetryPrintJob(0, "print_outcome_unknown")).toBe(false);
-    expect(shouldAutoRetryPrintJob(1, "printer timeout")).toBe(false);
-    expect(shouldAutoRetryPrintJob(0, "Printer relay not configured")).toBe(true);
+  it("does not auto-retry unknown or configuration failures", () => {
+    const past = new Date(0);
+    expect(
+      shouldAutoRetryPrintJob({
+        autoRetryCount: 0,
+        lastError: "print_outcome_unknown",
+        nextAutoRetryAt: past,
+      }),
+    ).toBe(false);
+    expect(
+      shouldAutoRetryPrintJob({
+        autoRetryCount: 0,
+        lastError: "Printer relay not configured",
+        nextAutoRetryAt: past,
+      }),
+    ).toBe(false);
   });
 });

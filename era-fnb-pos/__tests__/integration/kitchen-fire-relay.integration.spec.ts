@@ -6,8 +6,12 @@ import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-ten
 import { prisma } from "@/lib/prisma";
 import { executeKitchenFire } from "@/lib/kitchen-fire.service";
 import {
+  applyRelayPrintAck,
   claimQueuedRelayPrintJobs,
   expireStaleRelayPrintJobs,
+  MAX_RELAY_AUTO_RETRY,
+  PRINT_ERROR_OUTCOME_UNKNOWN,
+  PRINT_ERROR_PRINTER_UNREACHABLE,
   requeuePrintJobForRelay,
   runScheduledAutoRetries,
 } from "@/lib/print-job-relay.service";
@@ -447,10 +451,10 @@ describe("kitchen fire relay integration", () => {
     });
   });
 
-  it("auto-retries printer-not-responding failures up to three attempts", async () => {
+  it("§23.3.8 auto-retry: only scheduled printer_unreachable, capped, no dup claim", async () => {
     const organizationId = randomUUID();
     await runWithSatelliteTenant({ organizationId }, async () => {
-      const { outlet, relayDevice, printer, table } = await seedOutletPrinter(organizationId);
+      const { relayDevice, printer, table, outlet } = await seedOutletPrinter(organizationId);
       const ticket = await prisma.ticket.create({
         data: {
           organizationId,
@@ -461,47 +465,102 @@ describe("kitchen fire relay integration", () => {
           totalAzn: 1,
         },
       });
-      const failed = await prisma.printJob.create({
+      const payload = {
+        printerId: printer.id,
+        kitchenRenderV1: {
+          tableCode: "01",
+          waiter: "Ali",
+          guests: 1,
+          station: "MAIN",
+          widthMm: 80,
+          codePage: "CP857",
+          locale: "az",
+          lines: [{ qty: 1, description: "Soup" }],
+        },
+      };
+      const configFailed = await prisma.printJob.create({
         data: {
           organizationId,
           ticketId: ticket.id,
           type: "KITCHEN_TICKET",
           status: "FAILED",
-          attempts: 1,
           lastError: "Printer relay not configured",
           fnbPrinterId: printer.id,
           relayDeviceId: relayDevice.id,
-          relayStatus: null,
-          payload: {
-            printerId: printer.id,
-            kitchenRenderV1: {
-              tableCode: "01",
-              waiter: "Ali",
-              guests: 1,
-              station: "MAIN",
-              widthMm: 80,
-              codePage: "CP857",
-              locale: "az",
-              lines: [{ qty: 1, description: "Soup" }],
-            },
-          },
+          payload,
+        },
+      });
+      const oldFailed = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: ticket.id,
+          type: "KITCHEN_TICKET",
+          status: "FAILED",
+          lastError: PRINT_ERROR_PRINTER_UNREACHABLE,
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          nextAutoRetryAt: null,
+          payload,
+        },
+      });
+      const retryable = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: ticket.id,
+          type: "KITCHEN_TICKET",
+          status: "FAILED",
+          lastError: PRINT_ERROR_PRINTER_UNREACHABLE,
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          autoRetryCount: 0,
+          nextAutoRetryAt: new Date(Date.now() - 60_000),
+          clientPrintJobId: `retry-${randomUUID()}`,
+          payload,
         },
       });
       await runScheduledAutoRetries(organizationId, relayDevice.id);
-      const requeued = await prisma.printJob.findUnique({ where: { id: failed.id } });
+      expect((await prisma.printJob.findUnique({ where: { id: configFailed.id } }))?.status).toBe(
+        "FAILED",
+      );
+      expect((await prisma.printJob.findUnique({ where: { id: oldFailed.id } }))?.status).toBe(
+        "FAILED",
+      );
+      const requeued = await prisma.printJob.findUnique({ where: { id: retryable.id } });
       expect(requeued?.status).toBe("QUEUED");
       expect(requeued?.relayStatus).toBe("PENDING");
-      expect(requeued?.attempts).toBe(2);
-      expect(payloadIsRelayPrintable(requeued?.payload as Record<string, unknown>)).toBe(true);
+      expect(requeued?.autoRetryCount).toBe(1);
 
-      await prisma.printJob.update({
-        where: { id: failed.id },
-        data: { status: "FAILED", lastError: "print_outcome_unknown", attempts: 2 },
+      const claimed = await claimQueuedRelayPrintJobs(organizationId, relayDevice.id);
+      expect(claimed.some((j) => j.id === retryable.id)).toBe(true);
+      const claimedAgain = await claimQueuedRelayPrintJobs(organizationId, relayDevice.id);
+      expect(claimedAgain.some((j) => j.id === retryable.id)).toBe(false);
+
+      const printing = await prisma.printJob.findUnique({ where: { id: retryable.id } });
+      await applyRelayPrintAck({
+        organizationId,
+        clientPrintJobId: retryable.clientPrintJobId!,
+        deliverySeq: printing!.relayDeliverySeq,
+        outcome: PRINT_ERROR_OUTCOME_UNKNOWN,
       });
       await runScheduledAutoRetries(organizationId, relayDevice.id);
-      const stillFailed = await prisma.printJob.findUnique({ where: { id: failed.id } });
-      expect(stillFailed?.status).toBe("FAILED");
-      expect(stillFailed?.lastError).toBe("print_outcome_unknown");
+      const unknown = await prisma.printJob.findUnique({ where: { id: retryable.id } });
+      expect(unknown?.status).toBe("FAILED");
+      expect(unknown?.lastError).toBe(PRINT_ERROR_OUTCOME_UNKNOWN);
+
+      await prisma.printJob.update({
+        where: { id: retryable.id },
+        data: {
+          status: "FAILED",
+          lastError: PRINT_ERROR_PRINTER_UNREACHABLE,
+          autoRetryCount: MAX_RELAY_AUTO_RETRY,
+          nextAutoRetryAt: new Date(Date.now() - 1000),
+          relayStatus: null,
+        },
+      });
+      await runScheduledAutoRetries(organizationId, relayDevice.id);
+      expect((await prisma.printJob.findUnique({ where: { id: retryable.id } }))?.status).toBe(
+        "FAILED",
+      );
     });
   });
 });

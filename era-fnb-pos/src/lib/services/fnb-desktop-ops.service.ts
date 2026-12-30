@@ -23,6 +23,12 @@ import {
 import { updateTicketLineKitchenStatus } from "@/lib/kds-line-update.service";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
+import {
+  applyRelayPrintAck,
+  type RelayPrintAckOutcome,
+  PRINT_ERROR_OUTCOME_UNKNOWN,
+  PRINT_ERROR_PRINTER_UNREACHABLE,
+} from "@/lib/print-job-relay.service";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -361,18 +367,31 @@ export async function applyDesktopOp(input: {
 
   if (kind === "print.relayAck") {
     const clientPrintJobId = str(input.payload.clientPrintJobId);
-    const existing = await prisma.printJob.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        OR: [{ clientPrintJobId }, { id: clientPrintJobId }],
-      },
+    const deliverySeq = Number(input.payload.deliverySeq);
+    const outcomeRaw = str(input.payload.outcome);
+    let outcome: RelayPrintAckOutcome = "printed";
+    if (outcomeRaw === PRINT_ERROR_PRINTER_UNREACHABLE) outcome = PRINT_ERROR_PRINTER_UNREACHABLE;
+    else if (outcomeRaw === PRINT_ERROR_OUTCOME_UNKNOWN) outcome = PRINT_ERROR_OUTCOME_UNKNOWN;
+    const seq =
+      Number.isFinite(deliverySeq) && deliverySeq > 0
+        ? deliverySeq
+        : (
+            await prisma.printJob.findFirst({
+              where: {
+                organizationId: input.organizationId,
+                OR: [{ clientPrintJobId }, { id: clientPrintJobId }],
+              },
+              select: { relayDeliverySeq: true },
+            })
+          )?.relayDeliverySeq ?? 0;
+    const result = await applyRelayPrintAck({
+      organizationId: input.organizationId,
+      clientPrintJobId,
+      deliverySeq: seq,
+      outcome,
     });
-    if (!existing) return { ok: false, status: 404, body: { error: "Print job not found" } };
-    await prisma.printJob.update({
-      where: { id: existing.id },
-      data: { relayStatus: "PRINTED", status: "PRINTED" },
-    });
-    return { ok: true, status: 200, body: { printJobId: existing.id } };
+    if (!result.ok) return { ok: false, status: result.status, body: { error: result.error } };
+    return { ok: true, status: 200, body: { printJobId: result.printJobId } };
   }
 
   if (kind === "kds.bump") {

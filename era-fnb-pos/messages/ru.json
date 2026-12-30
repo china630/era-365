@@ -416,6 +416,7 @@
     "errorPrinterNotConfigured": "Принтер не настроен",
     "errorMissingRelayPayload": "Нет данных для печати",
     "errorPrintOutcomeUnknown": "Результат печати неизвестен",
+    "errorPrinterUnreachable": "Принтер не отвечает",
     "errorUnknown": "Ошибка печати",
     "colTime": "Время",
     "colOutlet": "Точка",

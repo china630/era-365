@@ -416,6 +416,7 @@
     "errorPrinterNotConfigured": "Printer quraşdırılmayıb",
     "errorMissingRelayPayload": "Çap məlumatı çatışmır",
     "errorPrintOutcomeUnknown": "Çap nəticəsi məlum deyil",
+    "errorPrinterUnreachable": "Printer cavab vermir",
     "errorUnknown": "Çap xətası",
     "colTime": "Vaxt",
     "colOutlet": "Nöqtə",

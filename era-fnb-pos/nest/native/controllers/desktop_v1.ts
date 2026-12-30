@@ -589,6 +589,7 @@ export class DesktopV1Controller {
         jobs: printable.map((job) => ({
           printJobId: job.id,
           clientPrintJobId: job.clientPrintJobId ?? job.id,
+          deliverySeq: job.relayDeliverySeq,
           type: job.type,
           payload: job.payload,
         })),

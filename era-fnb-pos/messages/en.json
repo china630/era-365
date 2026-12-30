@@ -408,6 +408,7 @@
     "errorPrinterNotConfigured": "Printer not configured",
     "errorMissingRelayPayload": "Missing print payload",
     "errorPrintOutcomeUnknown": "Print outcome unknown",
+    "errorPrinterUnreachable": "Printer not responding",
     "errorUnknown": "Print error",
     "colTime": "Time",
     "colOutlet": "Outlet",

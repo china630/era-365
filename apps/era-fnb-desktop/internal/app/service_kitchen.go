@@ -553,6 +553,7 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 		Jobs []struct {
 			PrintJobID       string         `json:"printJobId"`
 			ClientPrintJobID string         `json:"clientPrintJobId"`
+			DeliverySeq      int            `json:"deliverySeq"`
 			Type             string         `json:"type"`
 			Payload          map[string]any `json:"payload"`
 		} `json:"jobs"`
@@ -572,18 +573,37 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 		if ackID == "" {
 			continue
 		}
-		if err := s.AcceptRelay(ctx, RelayJob{
+		outcome := s.relayPrintOutcome(ctx, RelayJob{
 			ClientPrintJobID: ackID, PrinterID: printerID,
 			PayloadB64:   stringFromPayload(job.Payload, "payloadB64"),
 			DocumentType: job.Type, Payload: job.Payload,
-		}); err != nil {
-			continue
+		})
+		seq := job.DeliverySeq
+		if seq < 1 {
+			seq = 1
 		}
-		body, _ := json.Marshal(map[string]any{"clientPrintJobId": ackID})
-		if _, err := s.out.Enqueue(job.ClientPrintJobID+"-ack", "print.relayAck", string(body), s.now()); err == nil {
+		body, _ := json.Marshal(map[string]any{
+			"clientPrintJobId": ackID,
+			"deliverySeq":      seq,
+			"outcome":          outcome,
+		})
+		ackOp := fmt.Sprintf("%s-ack-%d", ackID, seq)
+		if _, err := s.out.Enqueue(ackOp, "print.relayAck", string(body), s.now()); err == nil {
 			s.flushOutbox(ctx)
 		}
 	}
+}
+
+func (s *Service) relayPrintOutcome(ctx context.Context, job RelayJob) string {
+	err := s.acceptRelayPrint(ctx, job)
+	if err == nil {
+		return relayOutcomePrinted
+	}
+	submitted, ok := s.printHub.Queue(job.PrinterID).Get(job.ClientPrintJobID)
+	if !ok {
+		return ClassifyRelayPrintFailure(err, print.Job{Status: print.StatusError})
+	}
+	return ClassifyRelayPrintFailure(err, submitted)
 }
 
 // BumpKds moves a line to IN_PREP, DONE, or served.
@@ -651,6 +671,10 @@ func stringFromPayload(payload map[string]any, key string) string {
 // AcceptRelay prints a job that the sending terminal could not reach.
 // Desktop ≥0.2 renders kitchenRenderV1 / precheckRenderV1 locally; otherwise payloadB64.
 func (s *Service) AcceptRelay(ctx context.Context, job RelayJob) error {
+	return s.acceptRelayPrint(ctx, job)
+}
+
+func (s *Service) acceptRelayPrint(ctx context.Context, job RelayJob) error {
 	s.mu.Lock()
 	printer, ok := s.printerByIDLocked(job.PrinterID)
 	s.mu.Unlock()

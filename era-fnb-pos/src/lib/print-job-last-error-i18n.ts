@@ -5,6 +5,7 @@ const ERROR_KEY_BY_LAST_ERROR: Record<string, string> = {
   "Printer not configured": "errorPrinterNotConfigured",
   "Missing relay payload": "errorMissingRelayPayload",
   print_outcome_unknown: "errorPrintOutcomeUnknown",
+  printer_unreachable: "errorPrinterUnreachable",
 };
 
 export function printJobLastErrorMessageKey(lastError: string | null | undefined): string | null {
