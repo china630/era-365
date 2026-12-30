@@ -49,13 +49,13 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-WEB-PR1 | New web POS spec PR 1 (foundation) | [~] | FNB-WEB-PR1 API/SCREEN; spec §26 + §19 partial; `fnb-web-pr1` + clock-in tests; UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `42d69643e` merge `master` #258 + PR3/#258 outlet guards + catalog v10; prior `a2b6783ee`/`f0f26b0de` relay proof; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1A | Multi-outlet staff (spec PR 1а) | [~] | FNB-WEB-PR1A r7: roster pre-write outlet guard + CP rollback; backfill `cp_revision` write-back; pending actor (no elevated on 403); r6 actor-gated orch + §27.5 scan — not SHIPPED/SHOW; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: master #256 relay + PR #267 r3 restore gate/bootstrap/postStaff revalidation/server-owned LAN tests; vitest `shellRestore`/`staffSession` + Go race; UAT unsigned; exe via `fnb-desktop-release`; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: PR #267 r4 B1 restore poll/Retry/EndShift + connect-without-URL; r3 session/bootstrap/postStaff; vitest `shellRestoreRetry` + Go `service_restore_round4_test`; UAT unsigned; exe via `fnb-desktop-release`; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-30 (PR #267 merge master):** trunk #256 merged; conflicts resolved (desktop_v1 imports, COVERAGE FNB-WEB-PR3 row retained); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
-**2026-12-30 (PR #267 desktop PR 1б review r4 B1 + checklist 1–6):** restore polling/Retry/EndShift, connect-without-URL; IM/PRM/Coverage/spec/ADR; `fnb.yaml` untouched.
+**2026-12-30 (PR #267 desktop PR 1б review r4 B1 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01 r4; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #267 desktop PR 1б review r3 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
