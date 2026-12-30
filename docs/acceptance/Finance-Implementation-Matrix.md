@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout (2026-12-30 Finance PR13 review [#270](https://github.com/china630/era-365/pull/270) `a655474a9`):** Tenant map + `finance.mdc` canon lint; `tenant-context.contract.spec.ts` **27** (bidirectional Postgres isolation, stamp-create, non–super-admin `/api/admin`). Documented FIN-TENANT-O1 production lazy-Prisma callbacks — **no** runtime fix. **AC-FIN-AUTH-UNIFIED stays 🟡** (HEADLESS contract only, no field multi-org UAT → not Scaffold ✅). Gate/Pilot/`finance.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 Finance PR13 [#270](https://github.com/china630/era-365/pull/270) `6a92daa2a` post-merge master):** Same tenant contract scope as review closeout (map, `finance.mdc`, contract **27**, FIN-TENANT-O1 doc). Merged `origin/master` @`c9f1b9d79` — changelog union only; no finance capability/sell delta. **AC-FIN-AUTH-UNIFIED stays 🟡** → not Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` uses `auth.organizationIdLabel` only — **`npm run i18n:audit`** PASS (fixes CI monorepo build). **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
