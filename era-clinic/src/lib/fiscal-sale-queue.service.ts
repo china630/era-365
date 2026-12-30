@@ -3,7 +3,7 @@ import {
   setFiscalSaleQueueCompletionHandler,
   startFiscalSaleQueueBackgroundDrain,
 } from "@era/fiscal";
-import { createFiscalSaleQueueDrainContext } from "@era/satellite-kit";
+import { createFiscalSaleQueueDrainContext, runWithSatelliteTenant } from "@era/satellite-kit";
 import { createPrismaFiscalSaleQueueStore } from "@era/satellite-kit/integration/prisma-fiscal-sale-queue";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { prisma } from "@/lib/prisma";
@@ -23,9 +23,13 @@ export function startClinicFiscalSaleQueueBackgroundDrain(): void {
   ensureClinicFiscalSaleQueueStore();
   if (drainStarted) return;
   startFiscalSaleQueueBackgroundDrain({
-    drainContext: createFiscalSaleQueueDrainContext({
-      fetchPoolOrganizationIds: fetchClinicPoolOrganizationIds,
-    }),
+    drainContext: {
+      ...createFiscalSaleQueueDrainContext({
+        fetchPoolOrganizationIds: fetchClinicPoolOrganizationIds,
+      }),
+      runInOrganization: (organizationId, fn) =>
+        runWithSatelliteTenant({ organizationId }, async () => await fn()),
+    },
   });
   drainStarted = true;
 }

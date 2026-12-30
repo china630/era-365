@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/fiscal-queue-client"
+  output   = "./generated/fiscal-queue-client"
 }
 
 datasource db {
