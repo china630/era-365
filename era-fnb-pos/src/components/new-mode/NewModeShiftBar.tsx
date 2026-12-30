@@ -102,11 +102,11 @@ export default function NewModeShiftBar({
   return (
     <>
       <div className="flex items-center gap-1">
-        {maySales && open ? (
+        {maySales ? (
           <button
             type="button"
             className="h-9 rounded-lg border border-[#D5DADF] bg-white px-2 text-xs font-bold"
-            onClick={() => window.open("/reports/x", "_blank", "noopener")}
+            onClick={() => window.open("/reports/x", "_blank", "noopener,noreferrer")}
           >
             {t("xReport")}
           </button>

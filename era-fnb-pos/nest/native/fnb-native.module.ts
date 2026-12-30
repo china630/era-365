@@ -140,6 +140,8 @@ import { TicketsIdLinesController } from "./controllers/tickets__id_lines";
 import { TicketsIdLinesLineIdController } from "./controllers/tickets__id_lines__lineId";
 import { TicketsIdLinesLineIdMoveController } from "./controllers/tickets__id_lines__lineId_move";
 import { TicketsIdLinesLineIdOpController } from "./controllers/tickets__id_lines__lineId_op";
+import { TicketsIdLinesBatchOpController } from "./controllers/tickets__id_lines_batch_op";
+import { TicketsIdLinesBatchMoveController } from "./controllers/tickets__id_lines_batch_move";
 import { TicketsIdLinesLineIdVoidController } from "./controllers/tickets__id_lines__lineId_void";
 import { TicketsIdMergeController } from "./controllers/tickets__id_merge";
 import { TicketsIdMoveController } from "./controllers/tickets__id_move";
@@ -299,6 +301,8 @@ import { KitApiController } from "../kit-api.controller";
     TicketsIdLinesLineIdController,
     TicketsIdLinesLineIdMoveController,
     TicketsIdLinesLineIdOpController,
+    TicketsIdLinesBatchOpController,
+    TicketsIdLinesBatchMoveController,
     TicketsIdLinesLineIdVoidController,
     TicketsIdMergeController,
     TicketsIdMoveController,

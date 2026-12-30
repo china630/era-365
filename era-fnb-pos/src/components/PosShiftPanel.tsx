@@ -34,6 +34,7 @@ type FiscalDevice = {
 
 export default function PosShiftPanel() {
   const t = useTranslations("shift");
+  const tNewShift = useTranslations("newMode.shift");
   const tf = useTranslations("floor");
   const tc = useTranslations("common");
   const [shift, setShift] = useState<OpenShift | null>(null);
@@ -325,7 +326,7 @@ export default function PosShiftPanel() {
                     disabled={busy}
                     onClick={() => void raiseOpeningFloat()}
                   >
-                    {t("openShift")}
+                    {tNewShift("saveFloat")}
                   </button>
                 </div>
               ) : null}

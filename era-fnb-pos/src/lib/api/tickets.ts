@@ -187,3 +187,26 @@ export async function lineOp(
     body,
   });
 }
+
+export async function batchLineOp(
+  ticketId: string,
+  body: {
+    managerPin?: string;
+    items: Array<{ lineId: string; op: "VOID" | "IKRAM" | "ZAY"; reasonId?: string }>;
+  },
+) {
+  return apiFetch(`/api/tickets/${ticketId}/lines/batch-op`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function batchMoveLines(
+  ticketId: string,
+  body: { lineIds: string[]; targetTicketId?: string; targetTableId?: string },
+) {
+  return apiFetch(`/api/tickets/${ticketId}/lines/batch-move`, {
+    method: "POST",
+    body,
+  });
+}

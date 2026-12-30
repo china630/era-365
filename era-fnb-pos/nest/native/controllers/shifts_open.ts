@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
-import { closedTicketsForShiftDrawer, countOpenHeldTickets, findLatestOpenPosShift, reportFnbPosStationCapacityFireAndForget } from "@/lib/shift.service";
+import { closedTicketsForShiftDrawer, countOpenHeldTickets, findOpenPosShiftForOutlet, reportFnbPosStationCapacityFireAndForget } from "@/lib/shift.service";
 import { manualOpenPosShiftForOutlet } from "@/lib/open-shift";
 import { reportPosShiftStatus } from "@/lib/pms-bridge-client";
 import { sessionActorName } from "@/lib/session";
@@ -14,7 +14,7 @@ import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { isShiftStale } from "@/lib/business-day";
 import { cashDrawerForShift } from "@/lib/cash-drawer";
 import { recordFbAudit } from "@/lib/satellite-audit";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const openSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -38,7 +38,8 @@ export class ShiftsOpenController {
   
     const denied = denyUnlessPermission(session, PERMISSIONS.SHIFTS_OPEN);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
-    const shift = await findLatestOpenPosShift();
+    const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+    const shift = outletId ? await findOpenPosShiftForOutlet(outletId) : null;
     const profile = await getFnbOrgProfile();
     const mayClose = session
       ? sessionHasFnbPermission(session, PERMISSIONS.SHIFTS_CLOSE)

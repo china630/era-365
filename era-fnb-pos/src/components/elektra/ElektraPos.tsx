@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { showApiError, showSuccess } from "@era/satellite-kit/ui";
+import { ModalShell, SECONDARY_BUTTON_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import NewModeHeader from "@/components/new-mode/NewModeHeader";
@@ -19,8 +19,12 @@ import {
 } from "@/components/new-mode/NewModeOpsModals";
 import NewModeLineRow from "@/components/new-mode/NewModeLineRow";
 import { openPrecheckBrowserPrint } from "@/lib/new-mode/precheck-print";
-import { confirmProceedWithUnsent } from "@/lib/new-mode/unsent-prompt";
-import type { DishSearchRow } from "@/lib/new-mode/dish-search";
+import { parsePayFiscalUi, type PayFiscalUiState } from "@/lib/new-mode/pay-fiscal-ui";
+import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
+import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
+import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
+import { retryTicketFiscal } from "@/lib/api/tickets";
 import ModifierPickerModal, {
   type PickedModifier,
   type PickedPortion,
@@ -102,6 +106,8 @@ export default function ElektraPos() {
   const t = useTranslations("elektra");
   const tOps = useTranslations("newMode.ops");
   const tPay = useTranslations("newMode.pay");
+  const tUnsent = useTranslations("newMode.unsent");
+  const tHall = useTranslations("newMode.hall");
   const tTables = useTranslations("admin.tables");
   const floor = useTranslations("floor");
   const tc = useTranslations("common");
@@ -130,6 +136,8 @@ export default function ElektraPos() {
   } | null>(null);
   const [hotelMode, setHotelMode] = useState(false);
   const [scope, setScope] = useState<"all" | "mine" | "open">("all");
+  const [hallTicketScope, setHallTicketScope] = useState<"all" | "mine">("mine");
+  const [online, setOnline] = useState(true);
   const [hallId, setHallId] = useState("");
   const [query, setQuery] = useState("");
   const [dense, setDense] = useState(true);
@@ -174,11 +182,19 @@ export default function ElektraPos() {
   const [cashPayOpen, setCashPayOpen] = useState(false);
   const [cashReceived, setCashReceived] = useState("");
   const [payResult, setPayResult] = useState<{
+    ticketId: string;
     dayNo?: number | null;
     amount: number;
     change: number | null;
-    fiscalStatus?: string;
+    fiscal: PayFiscalUiState;
   } | null>(null);
+  const [fiscalRetryPinOpen, setFiscalRetryPinOpen] = useState(false);
+  const [cardConfirmOpen, setCardConfirmOpen] = useState(false);
+  const [moveLinesPreselect, setMoveLinesPreselect] = useState<string[] | undefined>(undefined);
+  const [tableCtx, setTableCtx] = useState<Table | null>(null);
+  const [unsentUi, setUnsentUi] = useState<{ variant: UnsentFlowVariant; count: number } | null>(null);
+  const unsentResolver = useRef<((choice: UnsentChoice) => void) | null>(null);
+  const pr2Blocked = !online;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -253,6 +269,43 @@ export default function ElektraPos() {
   }, [load]);
 
   useEffect(() => {
+    const sync = () => setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+
+  function promptUnsent(variant: UnsentFlowVariant, count: number): Promise<UnsentChoice> {
+    if (count <= 0) return Promise.resolve("skip");
+    return new Promise((resolve) => {
+      unsentResolver.current = resolve;
+      setUnsentUi({ variant, count });
+    });
+  }
+
+  function resolveUnsent(choice: UnsentChoice) {
+    setUnsentUi(null);
+    unsentResolver.current?.(choice);
+    unsentResolver.current = null;
+  }
+
+  async function fireUnsentKitchen() {
+    if (!ticket?.id) return;
+    try {
+      await fireTicketCourse(ticket.id, course);
+      const res = await fetch(`/api/tickets/${ticket.id}`);
+      const data = await res.json().catch(() => null);
+      if (data) setTicket(data);
+    } catch {
+      showApiError({}, tc("failed"));
+    }
+  }
+
+  useEffect(() => {
     if (!moveLinesOpen && !ikramOpen && !mergeOpen) return;
     void fetchOpenTickets().then(setOpenTickets);
   }, [moveLinesOpen, ikramOpen, mergeOpen]);
@@ -276,6 +329,9 @@ export default function ElektraPos() {
     const occupied = Boolean(table.currentTicketId) || table.status === "OCCUPIED";
     if (scope === "open" && !occupied) return false;
     if (scope === "mine" && occupied && table.waiterLabel && staffName && table.waiterLabel !== staffName) {
+      return false;
+    }
+    if (scope === "open" && hallTicketScope === "mine" && occupied && table.waiterLabel && staffName && table.waiterLabel !== staffName) {
       return false;
     }
     const needle = query.trim().toLowerCase();
@@ -352,23 +408,30 @@ export default function ElektraPos() {
   }
 
   async function printPrecheck() {
-    if (!ticket?.id) return;
+    if (!ticket?.id || pr2Blocked) return;
     const preLive = (ticket.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
     const preNew = preLive.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
     if (preLive.length === 0) {
       showApiError({ error: tPay("precheckEmpty") });
       return;
     }
-    if (!confirmProceedWithUnsent(preNew.length, tPay("unsent"))) return;
-    const res = await fetch(`/api/tickets/${ticket.id}/precheck`, { method: "POST" });
-    const data = await res.json().catch(() => null);
-    if (!res.ok) {
-      apiFailed(data);
-      return;
+    const choice = await promptUnsent("precheck", preNew.length);
+    if (choice === "cancel") return;
+    if (choice === "send") await fireUnsentKitchen();
+    setOpsBusy(true);
+    try {
+      const res = await fetch(`/api/tickets/${ticket.id}/precheck`, { method: "POST" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        apiFailed(data);
+        return;
+      }
+      showSuccess(t("precheckDone"));
+      openPrecheckBrowserPrint(ticket.id, data);
+      if (screen === "hall") await load();
+    } finally {
+      setOpsBusy(false);
     }
-    showSuccess(t("precheckDone"));
-    openPrecheckBrowserPrint(ticket.id, data);
-    if (screen === "hall") await load();
   }
 
   async function startTable(table: Table, covers: number) {
@@ -475,13 +538,15 @@ export default function ElektraPos() {
   }
 
   async function pay(method: string, cashTendered?: number) {
-    if (!ticket?.id || !canPay) return;
+    if (!ticket?.id || !canPay || pr2Blocked) return;
     const lines = (ticket.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
     const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
     const subtotal = lines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
     const discountPct = Number(ticket.discountPercent) || 0;
     const totalDue = Number(ticket.totalAzn) || Math.max(0, subtotal - Math.round(subtotal * discountPct) / 100);
-    if (!confirmProceedWithUnsent(unsent.length, tPay("unsent"))) return;
+    const choice = await promptUnsent("pay", unsent.length);
+    if (choice === "cancel") return;
+    if (choice === "send") await fireUnsentKitchen();
     setOpsBusy(true);
     try {
       const res = await fetch(`/api/tickets/${ticket.id}/pay`, {
@@ -501,10 +566,11 @@ export default function ElektraPos() {
       }
       const tendered = method === "CASH" ? (cashTendered ?? totalDue) : totalDue;
       setPayResult({
+        ticketId: ticket.id,
         dayNo: ticket.dayNo,
         amount: totalDue,
         change: method === "CASH" ? Math.max(0, tendered - totalDue) : null,
-        fiscalStatus: typeof data.fiscalStatus === "string" ? data.fiscalStatus : undefined,
+        fiscal: parsePayFiscalUi(data),
       });
       window.dispatchEvent(new Event("era-fnb-shift-refresh"));
     } finally {
@@ -548,10 +614,6 @@ export default function ElektraPos() {
 
   async function saveTableRename(tableId: string) {
     const name = renameValue.trim();
-    if (!name) {
-      showApiError({ error: t("tableNameRequired") });
-      return;
-    }
     const res = await fetch(`/api/tables/${tableId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -582,7 +644,9 @@ export default function ElektraPos() {
   async function leaveOrderScreen() {
     const lines = (ticket?.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
     const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
-    if (!confirmProceedWithUnsent(unsent.length, tPay("unsent"))) return;
+    const choice = await promptUnsent("leave", unsent.length);
+    if (choice === "cancel") return;
+    if (choice === "send") await fireUnsentKitchen();
     if (lines.length === 0) {
       await fetch("/api/tickets/void-empty", { method: "POST" }).catch(() => null);
     }
@@ -672,18 +736,23 @@ export default function ElektraPos() {
         window.location.href = "/admin/settings";
         break;
       case "ikramZayi": {
-        const id = (await pickTicketForHallOp("ikramZayi")) ?? ticket?.id;
-        if (id && ticket?.id !== id) {
+        if (pr2Blocked) return;
+        const id = await pickTicketForHallOp("ikramZayi");
+        if (!id) break;
+        if (ticket?.id !== id) {
           await focusTicket(id, "—", "");
         }
         setIkramOpen(true);
         break;
       }
       case "moveLines": {
-        const id = (await pickTicketForHallOp("moveLines")) ?? ticket?.id;
-        if (id && ticket?.id !== id) {
+        if (pr2Blocked) return;
+        const id = await pickTicketForHallOp("moveLines");
+        if (!id) break;
+        if (ticket?.id !== id) {
           await focusTicket(id, "—", "");
         }
+        setMoveLinesPreselect(undefined);
         setMoveLinesOpen(true);
         break;
       }
@@ -713,11 +782,17 @@ export default function ElektraPos() {
           if (categoryId !== "all" && cat.id !== categoryId) return [];
           return cat.items.map((item) => ({ ...item, categoryName: cat.name }));
         })
-  ).filter((item) => {
-    const needle = menuQuery.trim().toLowerCase();
-    if (!needle) return true;
-    return item.name.toLowerCase().includes(needle) || item.plu.toLowerCase().includes(needle);
-  });
+  );
+  const dishRowsForFilter = dishes.map((item) => ({
+    id: item.id,
+    plu: item.plu,
+    name: item.name,
+    priceAzn: item.priceAzn,
+    categoryName: item.categoryName ?? "",
+  }));
+  const filteredDishes = filterDishesForQuery(dishRowsForFilter, menuQuery);
+  const dishIdSet = new Set(filteredDishes.map((d) => d.id));
+  const visibleDishes = dishes.filter((item) => dishIdSet.has(item.id));
 
   const dishSearchCatalog: DishSearchRow[] = categories.flatMap((cat) =>
     cat.items.map((item) => ({
@@ -735,9 +810,24 @@ export default function ElektraPos() {
   const discountAzn = Math.round(subtotal * discountPct) / 100;
   const serviceAzn = Number(ticket?.serviceAzn) || 0;
   const grand = Number(ticket?.totalAzn) || Math.max(0, subtotal - discountAzn + serviceAzn);
+  const freeTables = tables
+    .filter((tbl) => !tbl.currentTicketId && tbl.status !== "OCCUPIED")
+    .map((tbl) => ({ id: tbl.id, code: tbl.code, name: tbl.name }));
+
+  const unsentLabels =
+    unsentUi?.variant === "precheck"
+      ? { send: tUnsent("precheckSend"), skip: tUnsent("precheckSkip"), cancel: tUnsent("cancel") }
+      : unsentUi?.variant === "leave"
+        ? { send: tUnsent("leaveSend"), skip: tUnsent("leaveSkip"), cancel: tUnsent("stay") }
+        : { send: tUnsent("paySend"), skip: tUnsent("paySkip"), cancel: tUnsent("cancel") };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#EBEDF0]">
+      {pr2Blocked ? (
+        <div className="shrink-0 bg-[#F9E79F] px-3 py-1.5 text-center text-xs font-semibold text-[#7D6608]">
+          {tHall("offlineBar")}
+        </div>
+      ) : null}
       <NewModeHeader
         staffName={staffName}
         outletName={outletName}
@@ -838,6 +928,28 @@ export default function ElektraPos() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchTable")}
               />
+              {scope === "open" ? (
+                <>
+                  <button
+                    type="button"
+                    className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                      hallTicketScope === "mine" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                    }`}
+                    onClick={() => setHallTicketScope("mine")}
+                  >
+                    {tHall("scopeMyOpen")}
+                  </button>
+                  <button
+                    type="button"
+                    className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                      hallTicketScope === "all" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                    }`}
+                    onClick={() => setHallTicketScope("all")}
+                  >
+                    {tHall("scopeAllOpen")}
+                  </button>
+                </>
+              ) : null}
               {canManageTables ? (
                 <>
                   <button
@@ -939,6 +1051,10 @@ export default function ElektraPos() {
                     key={table.id}
                     type="button"
                     aria-label={table.code}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setTableCtx(table);
+                    }}
                     onClick={() => {
                       if (editTables && canManageTables) {
                         setRenameTableId(table.id);
@@ -1035,11 +1151,7 @@ export default function ElektraPos() {
             <button
               type="button"
               className="h-9 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-              onClick={() => {
-                setScreen("hall");
-                setTicket(null);
-                void load();
-              }}
+              onClick={() => void leaveOrderScreen()}
             >
               {t("backHall")}
             </button>
@@ -1110,7 +1222,7 @@ export default function ElektraPos() {
             </aside>
             <section className="min-h-0 overflow-y-auto p-2">
               <div className={`grid gap-2 ${photosOn ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-3 md:grid-cols-4 xl:grid-cols-6"}`}>
-                {dishes.map((item) => {
+                {visibleDishes.map((item) => {
                   const qty = qtyByItem.get(item.id) ?? qtyByItem.get(item.name) ?? 0;
                   const stopped = soldOut.has(item.id);
                   return (
@@ -1212,13 +1324,11 @@ export default function ElektraPos() {
                     showCashQuickButtons
                     onPaid={(result) => {
                       setPayResult({
+                        ticketId: ticket.id,
                         dayNo: ticket.dayNo,
                         amount: Number(result?.amount ?? grand),
                         change: null,
-                        fiscalStatus:
-                          typeof (result?.slip as { fiscalStatus?: string })?.fiscalStatus === "string"
-                            ? (result!.slip as { fiscalStatus: string }).fiscalStatus
-                            : undefined,
+                        fiscal: parsePayFiscalUi(result),
                       });
                       setPaying(false);
                       window.dispatchEvent(new Event("era-fnb-shift-refresh"));
@@ -1245,6 +1355,11 @@ export default function ElektraPos() {
                         reasons={lineReasons}
                         openTickets={openTickets}
                         ticketId={ticket!.id}
+                        onMenuOpen={() => void fetchOpenTickets().then(setOpenTickets)}
+                        onMoveLine={(lineId) => {
+                          setMoveLinesPreselect([lineId]);
+                          setMoveLinesOpen(true);
+                        }}
                         onReload={async () => {
                           const res = await fetch(`/api/tickets/${ticket!.id}`);
                           const data = await res.json().catch(() => null);
@@ -1266,6 +1381,11 @@ export default function ElektraPos() {
                         openTickets={openTickets}
                         ticketId={ticket!.id}
                         onQty={changeQty}
+                        onMenuOpen={() => void fetchOpenTickets().then(setOpenTickets)}
+                        onMoveLine={(lineId) => {
+                          setMoveLinesPreselect([lineId]);
+                          setMoveLinesOpen(true);
+                        }}
                         onReload={async () => {
                           const res = await fetch(`/api/tickets/${ticket!.id}`);
                           const data = await res.json().catch(() => null);
@@ -1309,7 +1429,7 @@ export default function ElektraPos() {
                     type="button"
                     className="h-10 rounded-lg border border-[#D5DADF] text-sm font-semibold disabled:opacity-40"
                     onClick={() => void printPrecheck()}
-                    disabled={liveLines.length === 0}
+                    disabled={liveLines.length === 0 || pr2Blocked || opsBusy}
                   >
                     {t("precheck")}
                   </button>
@@ -1317,7 +1437,7 @@ export default function ElektraPos() {
                     type="button"
                     className="h-10 rounded-lg bg-[#27AE60] text-sm font-semibold text-white"
                     onClick={() => setPaying(true)}
-                    disabled={!canPay}
+                    disabled={!canPay || pr2Blocked}
                     title={!canPay ? floor("discountDenied") : t("pay")}
                   >
                     {t("pay")}
@@ -1339,12 +1459,8 @@ export default function ElektraPos() {
                     <button
                       type="button"
                       className="h-10 rounded-lg border text-xs font-semibold"
-                      disabled={opsBusy}
-                      onClick={() => {
-                        if (window.confirm(tPay("cardConfirm", { amount: grand.toFixed(2) }))) {
-                          void pay("CARD");
-                        }
-                      }}
+                      disabled={opsBusy || pr2Blocked}
+                      onClick={() => setCardConfirmOpen(true)}
                     >
                       {floor("payCard")}
                     </button>
@@ -1492,6 +1608,7 @@ export default function ElektraPos() {
         busy={opsBusy}
         onClose={() => setMoveOpen(false)}
         onMoved={() => void load()}
+        onBusyChange={setOpsBusy}
       />
       <MergeTablesModal
         open={mergeOpen}
@@ -1502,6 +1619,7 @@ export default function ElektraPos() {
         onSourceId={setMergeSourceId}
         onClose={() => setMergeOpen(false)}
         onMerged={() => void load()}
+        onBusyChange={setOpsBusy}
       />
       <VoidTicketModal
         open={voidOpen}
@@ -1513,6 +1631,7 @@ export default function ElektraPos() {
           setTicket(null);
           void load();
         }}
+        onBusyChange={setOpsBusy}
       />
       <DiscountModal
         open={discountOpen}
@@ -1528,15 +1647,22 @@ export default function ElektraPos() {
             if (data) setTicket(data);
           }
         }}
+        onBusyChange={setOpsBusy}
       />
 
       <MoveLinesModal
         open={moveLinesOpen}
         ticketId={ticket?.id ?? null}
+        fromLabel={caption}
         lines={ticket?.lines ?? []}
         targets={openTickets}
+        freeTables={freeTables}
+        initialSelected={moveLinesPreselect}
         busy={opsBusy}
-        onClose={() => setMoveLinesOpen(false)}
+        onClose={() => {
+          setMoveLinesOpen(false);
+          setMoveLinesPreselect(undefined);
+        }}
         onMoved={async () => {
           if (ticket?.id) {
             const res = await fetch(`/api/tickets/${ticket.id}`);
@@ -1545,6 +1671,7 @@ export default function ElektraPos() {
           }
           await load();
         }}
+        onBusyChange={setOpsBusy}
       />
       <IkramZayiModal
         open={ikramOpen}
@@ -1552,6 +1679,7 @@ export default function ElektraPos() {
         lines={ticket?.lines ?? []}
         busy={opsBusy}
         onClose={() => setIkramOpen(false)}
+        onBusyChange={setOpsBusy}
         onDone={async () => {
           if (ticket?.id) {
             const res = await fetch(`/api/tickets/${ticket.id}`);
@@ -1611,11 +1739,38 @@ export default function ElektraPos() {
                 {floor("changeDue", { amount: payResult.change.toFixed(2) })}
               </p>
             ) : null}
-            <p className="mt-2 text-xs text-[#7F8C8D]">
-              {payResult.fiscalStatus === "ISSUED" || payResult.fiscalStatus === "OK"
-                ? tPay("fiscalOk")
-                : tPay("fiscalPending")}
-            </p>
+            <div className="mt-3 space-y-1 text-xs text-[#34495E]">
+              {payResult.fiscal.kind === "done" ? (
+                <>
+                  <p className="font-semibold text-[#1E8449]">{tPay("fiscalDone")}</p>
+                  {payResult.fiscal.receiptId ? (
+                    <p>{tPay("fiscalReceiptId", { id: payResult.fiscal.receiptId })}</p>
+                  ) : null}
+                  {payResult.fiscal.qrPayload ? (
+                    <p className="break-all">
+                      {tPay("fiscalQr")}: {payResult.fiscal.qrPayload}
+                    </p>
+                  ) : null}
+                </>
+              ) : payResult.fiscal.kind === "not_configured" ? (
+                <p>{tPay("fiscalNotConfigured")}</p>
+              ) : payResult.fiscal.kind === "delegated_hotel" ? (
+                <p>{tPay("fiscalDelegated")}</p>
+              ) : payResult.fiscal.kind === "skipped" ? (
+                <p>{tPay("fiscalSkipped", { reason: payResult.fiscal.reason })}</p>
+              ) : (
+                <p className="text-[#7F8C8D]">{tPay("fiscalPending")}</p>
+              )}
+            </div>
+            {payResult.fiscal.kind === "pending" || payResult.fiscal.kind === "skipped" ? (
+              <button
+                type="button"
+                className="mt-3 rounded-lg border border-[#2980B9] px-3 py-2 text-xs font-semibold text-[#2980B9]"
+                onClick={() => setFiscalRetryPinOpen(true)}
+              >
+                {tPay("fiscalRetry")}
+              </button>
+            ) : null}
             <button
               type="button"
               className="mt-4 rounded-lg bg-[#2980B9] px-4 py-2 text-sm font-semibold text-white"
@@ -1631,6 +1786,119 @@ export default function ElektraPos() {
           </div>
         </div>
       ) : null}
+
+      <UnsentChoiceModal
+        open={unsentUi != null}
+        title={tUnsent("title")}
+        message={tUnsent("message", { count: unsentUi?.count ?? 0 })}
+        sendLabel={unsentLabels.send}
+        skipLabel={unsentLabels.skip}
+        cancelLabel={unsentLabels.cancel}
+        onChoose={resolveUnsent}
+      />
+
+      <ModalShell
+        open={cardConfirmOpen}
+        onClose={() => setCardConfirmOpen(false)}
+        title={tPay("cardConfirmTitle")}
+        maxWidthClass="max-w-sm"
+      >
+        <p className="text-sm">{tPay("cardConfirm", { amount: grand.toFixed(2) })}</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setCardConfirmOpen(false)}>
+            {tc("cancel")}
+          </button>
+          <button
+            type="button"
+            className="rounded-lg bg-[#27AE60] px-4 py-2 text-sm font-semibold text-white"
+            onClick={() => {
+              setCardConfirmOpen(false);
+              void pay("CARD");
+            }}
+          >
+            {floor("payCard")}
+          </button>
+        </div>
+      </ModalShell>
+
+      {tableCtx ? (
+        <ModalShell open onClose={() => setTableCtx(null)} title={tableCtx.code} maxWidthClass="max-w-xs">
+          <ul className="m-0 list-none space-y-1 p-0">
+            {tableCtx.currentTicketId ? (
+              <li>
+                <button
+                  type="button"
+                  className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#F4F6F7]"
+                  onClick={() => {
+                    void focusTicket(tableCtx.currentTicketId!, tableCtx.code, tableCtx.hall?.name ?? "");
+                    setTableCtx(null);
+                  }}
+                >
+                  {tHall("ctxOpen")}
+                </button>
+              </li>
+            ) : null}
+            {canManageTables ? (
+              <li>
+                <button
+                  type="button"
+                  className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#F4F6F7]"
+                  onClick={() => {
+                    setRenameTableId(tableCtx.id);
+                    setRenameValue(tableCtx.name || tableCtx.code);
+                    setTableCtx(null);
+                  }}
+                >
+                  {tHall("ctxRename")}
+                </button>
+              </li>
+            ) : null}
+            {tableCtx.currentTicketId ? (
+              <li>
+                <button
+                  type="button"
+                  className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#F4F6F7]"
+                  disabled={pr2Blocked}
+                  onClick={() => {
+                    void (async () => {
+                      const id = tableCtx.currentTicketId!;
+                      setMoveTicketId(id);
+                      setMoveOpen(true);
+                      setTableCtx(null);
+                      const row = tables.find((tbl) => tbl.currentTicketId === id);
+                      if (row) setCaption(row.code);
+                    })();
+                  }}
+                >
+                  {tHall("ctxMove")}
+                </button>
+              </li>
+            ) : null}
+          </ul>
+        </ModalShell>
+      ) : null}
+
+      <ManagerPinModal
+        open={fiscalRetryPinOpen}
+        busy={opsBusy}
+        onClose={() => setFiscalRetryPinOpen(false)}
+        onSubmit={async (pin) => {
+          if (!payResult?.ticketId) return;
+          setOpsBusy(true);
+          try {
+            const data = await retryTicketFiscal(payResult.ticketId, pin);
+            setPayResult((prev) =>
+              prev ? { ...prev, fiscal: parsePayFiscalUi(data) } : prev,
+            );
+            setFiscalRetryPinOpen(false);
+            showSuccess(tPay("fiscalOk"));
+          } catch (err) {
+            showApiError(err as { error?: string }, tc("failed"));
+          } finally {
+            setOpsBusy(false);
+          }
+        }}
+      />
 
       <ModifierPickerModal
         open={modifierDish != null}

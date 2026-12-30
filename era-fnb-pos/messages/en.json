@@ -1594,7 +1594,28 @@
       "xReport": "X",
       "zReport": "Z",
       "zStaleTitle": "Previous day shift",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "saveFloat": "Save opening float"
+    },
+    "unsent": {
+      "title": "Unsent kitchen items",
+      "message": "{count} item(s) were not sent to the kitchen.",
+      "cancel": "Cancel",
+      "stay": "Stay on check",
+      "precheckSend": "Send & print precheck",
+      "precheckSkip": "Print without sending",
+      "leaveSend": "Send & return to floor",
+      "leaveSkip": "Leave without sending",
+      "paySend": "Send & pay",
+      "paySkip": "Pay without sending"
+    },
+    "hall": {
+      "scopeMyOpen": "My open tables",
+      "scopeAllOpen": "All open tables",
+      "offlineBar": "Offline — sales operations are paused until the network returns.",
+      "ctxOpen": "Open check",
+      "ctxRename": "Rename table",
+      "ctxMove": "Move table"
     },
     "menu": {
       "aria": "Menu",
@@ -1649,7 +1670,12 @@
       "mergePreviewTotal": "Combined total: {amount} AZN",
       "mergeFreeTable": "Table {table} will be freed",
       "voidReason": "Reason",
+      "voidTotal": "Check total: {amount} AZN",
       "moveLinesTitle": "Move items",
+      "moveLinesTargetCheck": "Target open check",
+      "moveLinesTargetTable": "Or free table",
+      "moveLinesAllWarning": "All live lines are selected — source check may become empty.",
+      "ikramReason": "Reason",
       "moveLinesTarget": "Target check",
       "moveLinesConfirm": "Move selected",
       "moveLinesOk": "Items moved",
@@ -1678,17 +1704,30 @@
       "opOk": "Line updated",
       "reasonMissing": "Reason not configured",
       "repeatOk": "Line added",
-      "moveOk": "Line moved"
+      "moveOk": "Line moved",
+      "lineNote": "Line note",
+      "lineNoteHint": "Kitchen / service note",
+      "noteOk": "Note saved",
+      "opQty": "Quantity",
+      "opReason": "Reason"
     },
     "pay": {
       "cashTitle": "Cash payment",
-      "cardConfirm": "Pay {amount} AZN by card. Confirm?",
+      "cardConfirmTitle": "Card payment",
+      "cardConfirm": "Pay {amount} AZN by card?",
       "received": "Received",
       "unsent": "Some items were not sent to the kitchen. Continue?",
       "precheckEmpty": "Add items before precheck",
       "payResult": "Check closed",
-      "fiscalOk": "Fiscal receipt: issued",
-      "fiscalPending": "Fiscal receipt: pending"
+      "fiscalOk": "Fiscal receipt issued",
+      "fiscalPending": "Fiscal receipt pending",
+      "fiscalDone": "Fiscal receipt: success",
+      "fiscalNotConfigured": "Fiscal device is not configured for this outlet",
+      "fiscalDelegated": "Fiscal receipt is handled by hotel PMS",
+      "fiscalSkipped": "Fiscal skipped: {reason}",
+      "fiscalReceiptId": "Receipt ID: {id}",
+      "fiscalQr": "QR payload",
+      "fiscalRetry": "Retry fiscal receipt"
     }
   },
   "roster": {

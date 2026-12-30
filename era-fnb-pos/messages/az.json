@@ -1594,7 +1594,28 @@
       "xReport": "X",
       "zReport": "Z",
       "zStaleTitle": "Keçmiş gün növbəsi",
-      "cancel": "Ləğv et"
+      "cancel": "Ləğv et",
+      "saveFloat": "Açılış məbləğini saxla"
+    },
+    "unsent": {
+      "title": "Göndərilməmiş məhsullar",
+      "message": "{count} məhsul mətbəyə göndərilməyib.",
+      "cancel": "Ləğv et",
+      "stay": "Çekdə qal",
+      "precheckSend": "Göndər və çap et",
+      "precheckSkip": "Göndərmədən çap et",
+      "leaveSend": "Göndər və zala qayıt",
+      "leaveSkip": "Göndərmədən çıx",
+      "paySend": "Göndər və ödə",
+      "paySkip": "Göndərmədən ödə"
+    },
+    "hall": {
+      "scopeMyOpen": "Mənim açıq masalarım",
+      "scopeAllOpen": "Bütün açıq masalar",
+      "offlineBar": "Oflayn — şəbəkə bərpa olunana qədər satış əməliyyatları dayandırılıb.",
+      "ctxOpen": "Çeki aç",
+      "ctxRename": "Masını adlandır",
+      "ctxMove": "Masını köçür"
     },
     "menu": {
       "aria": "Menyu",
@@ -1649,7 +1670,12 @@
       "mergePreviewTotal": "Cəmi: {amount} AZN",
       "mergeFreeTable": "{table} masası boşalacaq",
       "voidReason": "Səbəb",
+      "voidTotal": "Çek cəmi: {amount} AZN",
       "moveLinesTitle": "Mövqeləri köçür",
+      "moveLinesTargetCheck": "Hədəf açıq çek",
+      "moveLinesTargetTable": "Və ya boş masa",
+      "moveLinesAllWarning": "Bütün sətirlər seçilib — mənbə çek boşala bilər.",
+      "ikramReason": "Səbəb",
       "moveLinesTarget": "Hədəf çek",
       "moveLinesConfirm": "Seçilənləri köçür",
       "moveLinesOk": "Mövqelər köçürüldü",
@@ -1678,17 +1704,30 @@
       "opOk": "Sətir yeniləndi",
       "reasonMissing": "Səbəb tapılmadı",
       "repeatOk": "Sətir əlavə olundu",
-      "moveOk": "Sətir köçürüldü"
+      "moveOk": "Sətir köçürüldü",
+      "lineNote": "Sətir qeydi",
+      "lineNoteHint": "Mətbəx / xidmət qeydi",
+      "noteOk": "Qeyd saxlanıldı",
+      "opQty": "Miqdar",
+      "opReason": "Səbəb"
     },
     "pay": {
       "cashTitle": "Nağd ödəniş",
+      "cardConfirmTitle": "Kart ödənişi",
       "cardConfirm": "Kartla {amount} AZN ödənilsin?",
       "received": "Alınıb",
       "unsent": "Göndərilməmiş məhsul var. Davam?",
       "precheckEmpty": "Əvvəlcə məhsul əlavə edin",
       "payResult": "Çek bağlandı",
-      "fiscalOk": "Fiskal çek: verildi",
-      "fiscalPending": "Fiskal çek: gözləmədə"
+      "fiscalOk": "Fiskal çek verildi",
+      "fiscalPending": "Fiskal çek gözləmədə",
+      "fiscalDone": "Fiskal çek: uğurlu",
+      "fiscalNotConfigured": "Bu outlet üçün fiskal cihaz konfiqurasiya olunmayıb",
+      "fiscalDelegated": "Fiskal çek otel PMS tərəfindən verilir",
+      "fiscalSkipped": "Fiskal keçildi: {reason}",
+      "fiscalReceiptId": "Çek ID: {id}",
+      "fiscalQr": "QR məzmunu",
+      "fiscalRetry": "Fiskal çeki təkrarla"
     }
   },
   "roster": {

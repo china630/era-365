@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { createPrintJob } from "@/lib/print-job";
+import { outletPrecheckPrinterConfigured } from "@/lib/precheck-printer";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getTicketDetailById } from "@/lib/ticket.service";
 import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
@@ -57,7 +58,12 @@ export class TicketsIdPrecheckController {
             lines,
           },
         });
-        return sendJson(httpRes, { ticketId: ticket.id, printJobId: existing.id });
+        const printerConfigured = await outletPrecheckPrinterConfigured(organizationId, ticket.outletId);
+        return sendJson(httpRes, {
+          ticketId: ticket.id,
+          printJobId: existing.id,
+          printerConfigured,
+        });
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

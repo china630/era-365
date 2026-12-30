@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ModalShell,
+  MODAL_CHECKBOX_CLASS,
   MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -10,7 +11,8 @@ import {
   showSuccess,
 } from "@era/satellite-kit/ui";
 import { useTranslations } from "next-intl";
-import { mergeTickets, moveTicketLine } from "@/lib/api/tickets";
+import { batchLineOp, batchMoveLines, mergeTickets } from "@/lib/api/tickets";
+import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
 import { useModalEscape } from "@/components/new-mode/use-modal-escape";
 
 export type OpenTicketRow = {
@@ -63,6 +65,7 @@ type MoveTableModalProps = {
   busy: boolean;
   onClose: () => void;
   onMoved: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function MoveTableModal({
@@ -73,6 +76,7 @@ export function MoveTableModal({
   busy,
   onClose,
   onMoved,
+  onBusyChange,
 }: MoveTableModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
@@ -145,20 +149,23 @@ export function MoveTableModal({
             disabled={busy || !ticketId || !targetTableId}
             onClick={() => {
               if (!ticketId || !targetTableId) return;
+              onBusyChange?.(true);
               void fetch(`/api/tickets/${ticketId}/move`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ tableId: targetTableId }),
-              }).then(async (res) => {
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                  showApiError(data, tc("failed"));
-                  return;
-                }
-                showSuccess(t("moveOk"));
-                closeAll();
-                onMoved();
-              });
+              })
+                .then(async (res) => {
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    showApiError(data, tc("failed"));
+                    return;
+                  }
+                  showSuccess(t("moveOk"));
+                  closeAll();
+                  onMoved();
+                })
+                .finally(() => onBusyChange?.(false));
             }}
           >
             {t("moveConfirmBtn")}
@@ -178,6 +185,7 @@ type MergeModalProps = {
   onSourceId: (id: string) => void;
   onClose: () => void;
   onMerged: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function MergeTablesModal({
@@ -189,6 +197,7 @@ export function MergeTablesModal({
   onSourceId,
   onClose,
   onMerged,
+  onBusyChange,
 }: MergeModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
@@ -263,13 +272,15 @@ export function MergeTablesModal({
             disabled={busy || !targetId || !sourceId}
             onClick={() => {
               if (!targetId || !sourceId) return;
+              onBusyChange?.(true);
               void mergeTickets(targetId, sourceId)
                 .then(() => {
                   showSuccess(t("mergeOk"));
                   closeAll();
                   onMerged();
                 })
-                .catch((err) => showApiError(err, tc("failed")));
+                .catch((err) => showApiError(err, tc("failed")))
+                .finally(() => onBusyChange?.(false));
             }}
           >
             {t("mergeConfirm")}
@@ -286,16 +297,45 @@ type VoidModalProps = {
   busy: boolean;
   onClose: () => void;
   onVoided: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
-export function VoidTicketModal({ open, ticketId, busy, onClose, onVoided }: VoidModalProps) {
+export function VoidTicketModal({
+  open,
+  ticketId,
+  busy,
+  onClose,
+  onVoided,
+  onBusyChange,
+}: VoidModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const [reason, setReason] = useState("");
+  const [totalAzn, setTotalAzn] = useState<number | null>(null);
   useModalEscape(open, onClose);
+
+  useEffect(() => {
+    if (!open || !ticketId) {
+      setTotalAzn(null);
+      return;
+    }
+    void fetch(`/api/tickets/${ticketId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.totalAzn != null) setTotalAzn(Number(d.totalAzn));
+        else setTotalAzn(null);
+      })
+      .catch(() => setTotalAzn(null));
+  }, [open, ticketId]);
+
   return (
     <ModalShell open={open} onClose={onClose} title={t("voidTitle")}>
       <p className="text-sm">{t("voidConfirm")}</p>
+      {totalAzn != null ? (
+        <p className="mt-1 text-sm font-semibold tabular-nums">
+          {t("voidTotal", { amount: totalAzn.toFixed(2) })}
+        </p>
+      ) : null}
       <label className="mt-2 block text-sm">
         {t("voidReason")}
         <input
@@ -314,21 +354,25 @@ export function VoidTicketModal({ open, ticketId, busy, onClose, onVoided }: Voi
           className="rounded-lg bg-[#C0392B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           onClick={() => {
             if (!ticketId || !reason.trim()) return;
+            const payload = reason.trim() ? { reason: reason.trim() } : {};
+            onBusyChange?.(true);
             void fetch(`/api/tickets/${ticketId}/void`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ reason: reason.trim() }),
-            }).then(async (res) => {
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                showApiError(data, tc("failed"));
-                return;
-              }
-              showSuccess(t("voidOk"));
-              setReason("");
-              onClose();
-              onVoided();
-            });
+              body: JSON.stringify(payload),
+            })
+              .then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  showApiError(data, tc("failed"));
+                  return;
+                }
+                showSuccess(t("voidOk"));
+                setReason("");
+                onClose();
+                onVoided();
+              })
+              .finally(() => onBusyChange?.(false));
           }}
         >
           {t("voidConfirmBtn")}
@@ -346,6 +390,7 @@ type DiscountModalProps = {
   onValue: (v: string) => void;
   onClose: () => void;
   onSaved: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function DiscountModal({
@@ -356,9 +401,11 @@ export function DiscountModal({
   onValue,
   onClose,
   onSaved,
+  onBusyChange,
 }: DiscountModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  useModalEscape(open, onClose);
   return (
     <ModalShell open={open} onClose={onClose} title={t("discountTitle")}>
       <label className="text-sm">
@@ -387,20 +434,23 @@ export function DiscountModal({
               showApiError({ error: t("discountInvalid") });
               return;
             }
+            onBusyChange?.(true);
             void fetch(`/api/tickets/${ticketId}/discount`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ discountPercent: raw }),
-            }).then(async (res) => {
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                showApiError(data, tc("failed"));
-                return;
-              }
-              showSuccess(t("discountOk"));
-              onClose();
-              onSaved();
-            });
+            })
+              .then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  showApiError(data, tc("failed"));
+                  return;
+                }
+                showSuccess(t("discountOk"));
+                onClose();
+                onSaved();
+              })
+              .finally(() => onBusyChange?.(false));
           }}
         >
           {tc("save")}
@@ -424,37 +474,78 @@ type TicketLinePick = {
   kitchenStatus?: string;
 };
 
+type FreeTablePick = { id: string; code: string; name?: string | null };
+
 type MoveLinesModalProps = {
   open: boolean;
   ticketId: string | null;
+  fromLabel?: string | null;
   lines: TicketLinePick[];
   targets: OpenTicketRow[];
+  freeTables?: FreeTablePick[];
+  initialSelected?: string[];
   busy: boolean;
   onClose: () => void;
   onMoved: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function MoveLinesModal({
   open,
   ticketId,
+  fromLabel,
   lines,
   targets,
+  freeTables = [],
+  initialSelected,
   busy,
   onClose,
   onMoved,
+  onBusyChange,
 }: MoveLinesModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const [selected, setSelected] = useState<string[]>([]);
-  const [targetId, setTargetId] = useState("");
+  const [targetTicketId, setTargetTicketId] = useState("");
+  const [targetTableId, setTargetTableId] = useState("");
   useModalEscape(open, onClose);
   const live = lines.filter((l) => l.kitchenStatus !== "VOID");
 
+  useEffect(() => {
+    if (!open) return;
+    setSelected(initialSelected?.length ? [...initialSelected] : []);
+    setTargetTicketId("");
+    setTargetTableId("");
+  }, [open, initialSelected]);
+
+  const allSelected = live.length > 0 && selected.length === live.length;
+  const toLabel =
+    targetTableId
+      ? freeTables.find((tbl) => tbl.id === targetTableId)?.code ?? "—"
+      : targets.find((r) => r.id === targetTicketId)?.table?.code ?? t("movePickTarget");
+
   return (
     <ModalShell open={open} onClose={onClose} title={t("moveLinesTitle")} maxWidthClass="max-w-lg">
-      <label className="text-sm">
-        {t("moveLinesTarget")}
-        <select className={`${MODAL_INPUT_CLASS} mt-1`} value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+      <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded border border-[#EBEDF0] p-2">
+          <p className="text-xs font-semibold uppercase text-[#7F8C8D]">{t("moveFrom")}</p>
+          <p className="font-bold">{fromLabel ?? "—"}</p>
+        </div>
+        <div className="rounded border border-[#EBEDF0] p-2">
+          <p className="text-xs font-semibold uppercase text-[#7F8C8D]">{t("moveTo")}</p>
+          <p className="font-bold">{toLabel}</p>
+        </div>
+      </div>
+      <label className="mt-3 block text-sm">
+        {t("moveLinesTargetCheck")}
+        <select
+          className={`${MODAL_INPUT_CLASS} mt-1`}
+          value={targetTicketId}
+          onChange={(e) => {
+            setTargetTicketId(e.target.value);
+            if (e.target.value) setTargetTableId("");
+          }}
+        >
           <option value="">{t("mergePick")}</option>
           {targets.filter((r) => r.id !== ticketId).map((row) => (
             <option key={row.id} value={row.id}>
@@ -463,12 +554,34 @@ export function MoveLinesModal({
           ))}
         </select>
       </label>
+      {freeTables.length > 0 ? (
+        <label className="mt-2 block text-sm">
+          {t("moveLinesTargetTable")}
+          <select
+            className={`${MODAL_INPUT_CLASS} mt-1`}
+            value={targetTableId}
+            onChange={(e) => {
+              setTargetTableId(e.target.value);
+              if (e.target.value) setTargetTicketId("");
+            }}
+          >
+            <option value="">{t("movePickTarget")}</option>
+            {freeTables.map((tbl) => (
+              <option key={tbl.id} value={tbl.id}>
+                {tbl.code}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {allSelected ? <p className="mt-2 text-xs text-[#C0392B]">{t("moveLinesAllWarning")}</p> : null}
       <ul className="mt-3 max-h-48 list-none space-y-1 overflow-y-auto p-0">
         {live.map((line) => (
           <li key={line.id}>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
                 checked={selected.includes(line.id)}
                 onChange={() =>
                   setSelected((prev) =>
@@ -490,18 +603,27 @@ export function MoveLinesModal({
         <button
           type="button"
           className={PRIMARY_BUTTON_CLASS}
-          disabled={busy || !ticketId || !targetId || selected.length === 0}
+          disabled={
+            busy ||
+            !ticketId ||
+            selected.length === 0 ||
+            (!targetTicketId && !targetTableId)
+          }
           onClick={() => {
-            if (!ticketId || !targetId) return;
-            void (async () => {
-              for (const lineId of selected) {
-                await moveTicketLine(ticketId, lineId, targetId);
-              }
-              showSuccess(t("moveLinesOk"));
-              setSelected([]);
-              onClose();
-              onMoved();
-            })().catch((err) => showApiError(err, tc("failed")));
+            if (!ticketId || selected.length === 0) return;
+            onBusyChange?.(true);
+            void batchMoveLines(ticketId, {
+              lineIds: selected,
+              ...(targetTicketId ? { targetTicketId } : { targetTableId }),
+            })
+              .then(() => {
+                showSuccess(t("moveLinesOk"));
+                setSelected([]);
+                onClose();
+                onMoved();
+              })
+              .catch((err) => showApiError(err, tc("failed")))
+              .finally(() => onBusyChange?.(false));
           }}
         >
           {t("moveLinesConfirm")}
@@ -518,15 +640,25 @@ type IkramModalProps = {
   busy: boolean;
   onClose: () => void;
   onDone: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
-export function IkramZayiModal({ open, ticketId, lines, busy, onClose, onDone }: IkramModalProps) {
+export function IkramZayiModal({
+  open,
+  ticketId,
+  lines,
+  busy,
+  onClose,
+  onDone,
+  onBusyChange,
+}: IkramModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const [op, setOp] = useState<"IKRAM" | "ZAY">("IKRAM");
   const [selected, setSelected] = useState<string[]>([]);
   const [reasons, setReasons] = useState<Array<{ id: string; kind: string }>>([]);
   const [reasonId, setReasonId] = useState("");
+  const [pinOpen, setPinOpen] = useState(false);
   useModalEscape(open, onClose);
 
   useEffect(() => {
@@ -543,77 +675,109 @@ export function IkramZayiModal({ open, ticketId, lines, busy, onClose, onDone }:
   }, [open]);
 
   const live = lines.filter((l) => l.kitchenStatus !== "VOID");
+  const opReasons = reasons.filter((r) => r.kind === op);
+
+  async function applyBatch(managerPin?: string) {
+    if (!ticketId || selected.length === 0 || !reasonId) return;
+    onBusyChange?.(true);
+    try {
+      await batchLineOp(ticketId, {
+        ...(managerPin ? { managerPin } : {}),
+        items: selected.map((lineId) => ({ lineId, op, reasonId })),
+      });
+      showSuccess(t("ikramZayiOk"));
+      setSelected([]);
+      setPinOpen(false);
+      onClose();
+      onDone();
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code === "MANAGER_PIN_REQUIRED") {
+        setPinOpen(true);
+        return;
+      }
+      showApiError(err as { error?: string }, tc("failed"));
+    } finally {
+      onBusyChange?.(false);
+    }
+  }
 
   return (
-    <ModalShell open={open} onClose={onClose} title={t("ikramZayiTitle")} maxWidthClass="max-w-lg">
-      <div className="flex gap-2">
-        {(["IKRAM", "ZAY"] as const).map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              op === kind ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
-            }`}
-            onClick={() => {
-              setOp(kind);
-              const pick = reasons.find((r) => r.kind === kind);
-              if (pick) setReasonId(pick.id);
-            }}
+    <>
+      <ModalShell open={open} onClose={onClose} title={t("ikramZayiTitle")} maxWidthClass="max-w-lg">
+        <div className="flex gap-2">
+          {(["IKRAM", "ZAY"] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                op === kind ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
+              }`}
+              onClick={() => {
+                setOp(kind);
+                const pick = reasons.find((r) => r.kind === kind);
+                if (pick) setReasonId(pick.id);
+              }}
+            >
+              {kind === "IKRAM" ? t("ikramLabel") : t("zayiLabel")}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 block text-sm">
+          {t("ikramReason")}
+          <select
+            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+            value={reasonId}
+            onChange={(e) => setReasonId(e.target.value)}
           >
-            {kind === "IKRAM" ? t("ikramLabel") : t("zayiLabel")}
+            {opReasons.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.kind}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ul className="mt-3 max-h-40 list-none space-y-1 overflow-y-auto p-0">
+          {live.map((line) => (
+            <li key={line.id}>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className={MODAL_CHECKBOX_CLASS}
+                  checked={selected.includes(line.id)}
+                  onChange={() =>
+                    setSelected((prev) =>
+                      prev.includes(line.id) ? prev.filter((id) => id !== line.id) : [...prev, line.id],
+                    )
+                  }
+                />
+                <span>
+                  {line.qty}× {line.description}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={onClose}>
+            {tc("cancel")}
           </button>
-        ))}
-      </div>
-      <ul className="mt-3 max-h-40 list-none space-y-1 overflow-y-auto p-0">
-        {live.map((line) => (
-          <li key={line.id}>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={selected.includes(line.id)}
-                onChange={() =>
-                  setSelected((prev) =>
-                    prev.includes(line.id) ? prev.filter((id) => id !== line.id) : [...prev, line.id],
-                  )
-                }
-              />
-              <span>
-                {line.qty}× {line.description}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={onClose}>
-          {tc("cancel")}
-        </button>
-        <button
-          type="button"
-          className={PRIMARY_BUTTON_CLASS}
-          disabled={busy || !ticketId || selected.length === 0 || !reasonId}
-          onClick={() => {
-            if (!ticketId) return;
-            void (async () => {
-              for (const lineId of selected) {
-                const res = await fetch(`/api/tickets/${ticketId}/lines/${lineId}/op`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ op, reasonId }),
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw data;
-              }
-              showSuccess(t("ikramZayiOk"));
-              setSelected([]);
-              onClose();
-              onDone();
-            })().catch((err) => showApiError(err, tc("failed")));
-          }}
-        >
-          {t("ikramZayiConfirm")}
-        </button>
-      </div>
-    </ModalShell>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={busy || !ticketId || selected.length === 0 || !reasonId}
+            onClick={() => void applyBatch()}
+          >
+            {t("ikramZayiConfirm")}
+          </button>
+        </div>
+      </ModalShell>
+      <ManagerPinModal
+        open={pinOpen}
+        busy={busy}
+        onClose={() => setPinOpen(false)}
+        onSubmit={(pin) => void applyBatch(pin)}
+      />
+    </>
   );
 }

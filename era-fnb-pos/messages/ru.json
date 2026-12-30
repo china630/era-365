@@ -1594,7 +1594,28 @@
       "xReport": "X",
       "zReport": "Z",
       "zStaleTitle": "Смена прошлого дня",
-      "cancel": "Отмена"
+      "cancel": "Отмена",
+      "saveFloat": "Сохранить размен"
+    },
+    "unsent": {
+      "title": "Неотправленные позиции",
+      "message": "{count} поз. не отправлены на кухню.",
+      "cancel": "Отмена",
+      "stay": "Остаться в чеке",
+      "precheckSend": "Отправить и печать",
+      "precheckSkip": "Печать без отправки",
+      "leaveSend": "Отправить и на зал",
+      "leaveSkip": "Выйти без отправки",
+      "paySend": "Отправить и оплатить",
+      "paySkip": "Оплатить без отправки"
+    },
+    "hall": {
+      "scopeMyOpen": "Мои открытые столы",
+      "scopeAllOpen": "Все открытые столы",
+      "offlineBar": "Офлайн — операции продаж приостановлены до восстановления сети.",
+      "ctxOpen": "Открыть чек",
+      "ctxRename": "Переименовать стол",
+      "ctxMove": "Пересадить стол"
     },
     "menu": {
       "aria": "Меню",
@@ -1649,7 +1670,12 @@
       "mergePreviewTotal": "Итого после объединения: {amount} AZN",
       "mergeFreeTable": "Стол {table} освободится",
       "voidReason": "Причина",
+      "voidTotal": "Сумма чека: {amount} AZN",
       "moveLinesTitle": "Перенести позиции",
+      "moveLinesTargetCheck": "Целевой открытый чек",
+      "moveLinesTargetTable": "Или свободный стол",
+      "moveLinesAllWarning": "Выбраны все позиции — исходный чек может опустеть.",
+      "ikramReason": "Причина",
       "moveLinesTarget": "Целевой чек",
       "moveLinesConfirm": "Перенести выбранные",
       "moveLinesOk": "Позиции перенесены",
@@ -1678,17 +1704,30 @@
       "opOk": "Строка обновлена",
       "reasonMissing": "Причина не настроена",
       "repeatOk": "Строка добавлена",
-      "moveOk": "Строка перенесена"
+      "moveOk": "Строка перенесена",
+      "lineNote": "Примечание к строке",
+      "lineNoteHint": "Заметка для кухни / сервиса",
+      "noteOk": "Заметка сохранена",
+      "opQty": "Количество",
+      "opReason": "Причина"
     },
     "pay": {
       "cashTitle": "Оплата наличными",
-      "cardConfirm": "Оплатить картой {amount} AZN. Подтвердить?",
+      "cardConfirmTitle": "Оплата картой",
+      "cardConfirm": "Оплатить картой {amount} AZN?",
       "received": "Получено",
       "unsent": "Есть неотправленные позиции. Продолжить?",
       "precheckEmpty": "Добавьте позиции перед пречеком",
       "payResult": "Чек закрыт",
-      "fiscalOk": "Фискальный чек: выдан",
-      "fiscalPending": "Фискальный чек: ожидание"
+      "fiscalOk": "Фискальный чек выдан",
+      "fiscalPending": "Фискальный чек ожидание",
+      "fiscalDone": "Фискальный чек: успешно",
+      "fiscalNotConfigured": "Фискальное устройство не настроено для этой точки",
+      "fiscalDelegated": "Фискальный чек обрабатывает отельная PMS",
+      "fiscalSkipped": "Фискализация пропущена: {reason}",
+      "fiscalReceiptId": "ID чека: {id}",
+      "fiscalQr": "QR-данные",
+      "fiscalRetry": "Повторить фискализацию"
     }
   },
   "roster": {

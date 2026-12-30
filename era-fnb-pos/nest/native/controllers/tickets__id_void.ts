@@ -10,7 +10,7 @@ import { z } from "zod";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const voidBodySchema = z.object({
-  reason: z.string().trim().min(1).max(500),
+  reason: z.string().trim().max(500).optional(),
 });
 
 /** Cancel an unpaid check. Cashier (pay) or manager (void). Does not refund a closed check. */
@@ -52,7 +52,7 @@ export class TicketsIdVoidController {
       "Ticket",
       id,
       "VOID",
-      { reason: body.reason },
+      { reason: body.reason?.trim() || "till correction" },
     );
 
     return sendJson(httpRes, { id, status: "VOID", released: true });
