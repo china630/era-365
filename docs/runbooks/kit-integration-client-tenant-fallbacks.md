@@ -12,7 +12,7 @@
 
 ## Pre-deploy: MDM grants
 
-See [mdm-person-access-grant-backfill.md](./mdm-person-access-grant-backfill.md). Required on SHARED hotel/clinic before kit PR #254 so ops-profile is not `accessDenied` for existing `globalPersonId` rows.
+See [mdm-person-access-grant-backfill.md](./mdm-person-access-grant-backfill.md). Required on SHARED hotel/clinic **after** image with bundle is live, **before** relying on request-scoped MDM for legacy `globalPersonId` rows.
 
 ## Root cause: missing PersonAccessGrant
 

@@ -1,6 +1,6 @@
 | Date | Change |
 |------|--------|
-| 2026-12-30 | PR #254 kit integration tenant (explicit→ALS→bind), MDM PersonAccessGrant backfill runbook + hotel/clinic scripts, calendar `ERA_PRODUCTION_CALENDAR_VIA_ORCH` default off. COVERAGE hotel/clinic/fnb/shared/platform. AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
+| 2026-12-30 | PR #254 `3b15c970d` review: kit tenant (explicit→ALS→bind), MDM grant **CJS** backfill in hotel/clinic images, registry∪local org discover, `financeFxPreview` peek-only, calendar ALS-only gate. COVERAGE + Industry IM/PRM. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-29 | PR #250 Postgres **SHARED auth integration** (`fnb-integration.yml`, `fnb-shared-auth-tenant.integration.spec.ts`): real Prisma tenant extension + ALS + Nest auth controllers; unit `fnb-shared-auth-tenant-flow` stays mock. Orch reprovision spec `user.findUnique` mock. UNIFIED-AUTH-01 / FNB-AUD-01 COVERAGE deepen. Gate, Pilot, and edition unchanged. |
 | 2026-12-29 | PR #250 F&B SHARED **reference** tenant: PIN `sub` = roster id; kit refresh + mutation audit ALS; `check:fnb-nest-request-tenant`; reprovision `platformUserId`. Hotel/retail/construction login out of scope; staff-provision CP link kept. Gate, Pilot, and edition unchanged. |
 | 2026-12-29 | Unified auth hotfix: `STAFF_PROVISIONED.payload.platformUserId`; F&B PIN/card sessions use linked `users.login` + `control_plane_user_id` (not `staffCode`). UNIFIED-AUTH-01 / HR fan-out. Gate, Pilot, and edition unchanged. |
