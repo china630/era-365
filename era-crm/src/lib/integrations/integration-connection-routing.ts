@@ -7,6 +7,7 @@ export type RoutedIntegrationConnection = {
   enabled: boolean;
   configJson: string;
   secretsEnc: string | null;
+  webhookSecret: string | null;
 };
 
 /** Resolve hook target by globally unique `publicId` (no tenant bind yet). */
@@ -22,6 +23,7 @@ export async function findIntegrationConnectionByPublicId(
       enabled: true,
       configJson: true,
       secretsEnc: true,
+      webhookSecret: true,
     },
   });
 }
@@ -39,30 +41,8 @@ export async function listIcsFeedConnectionsForTokenRouting(): Promise<
       enabled: true,
       configJson: true,
       secretsEnc: true,
+      webhookSecret: true,
     },
     take: 200,
   });
-}
-
-/** Orgs with integration worker work (SHARED fallback when pool registry is empty). */
-export async function discoverIntegrationWorkerOrganizationIds(): Promise<string[]> {
-  const [connections, outbox, inbound] = await Promise.all([
-    prismaRouting.integrationConnection.findMany({
-      where: { enabled: true },
-      distinct: ["organizationId"],
-      select: { organizationId: true },
-    }),
-    prismaRouting.integrationOutbox.findMany({
-      where: { status: { in: ["PENDING", "SENDING"] } },
-      distinct: ["organizationId"],
-      select: { organizationId: true },
-    }),
-    prismaRouting.inboundEvent.findMany({
-      where: { processedAt: null },
-      distinct: ["organizationId"],
-      select: { organizationId: true },
-    }),
-  ]);
-  const ids = [...connections, ...outbox, ...inbound].map((r) => r.organizationId?.trim()).filter(Boolean);
-  return [...new Set(ids as string[])];
 }

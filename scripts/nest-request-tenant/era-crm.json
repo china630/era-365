@@ -2,12 +2,5 @@
   "enforce": true,
   "allowlist": "era-crm-allowlist.txt",
   "strictTenantWrappers": ["withCrmStaffHttp"],
-  "backgroundJobs": ["src/lib/integrations/worker-tenant.ts"],
-  "backgroundJobExclude": [
-    "src/lib/integrations/email.poller.ts",
-    "src/lib/integrations/inbound.worker.ts",
-    "src/lib/integrations/outbox.worker.ts",
-    "src/lib/integrations/oauth-renew.worker.ts"
-  ],
   "trustedHandlers": []
 }

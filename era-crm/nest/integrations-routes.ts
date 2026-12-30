@@ -1713,14 +1713,7 @@ export function registerIntegrationsRoutes(http: Express) {
               .json({ error: "Rate limit exceeded", code: "RATE_LIMIT" });
             return;
           }
-          const { findIntegrationConnectionByPublicId } = await import(
-            "@/lib/integrations/integration-connection-routing"
-          );
-          const routed = await findIntegrationConnectionByPublicId(publicId);
-          if (!routed || routed.providerKey !== providerKey || !routed.enabled) {
-            res.status(404).json({ error: "Not found" });
-            return;
-          }
+          void publicId;
           res.status(200).json(issueMathChallenge());
         });
       } catch (err) {

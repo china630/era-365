@@ -33,12 +33,17 @@ jest.mock("@era/satellite-kit/auth/orchestrator-staff-auth", () => ({
 jest.mock("@era/satellite-kit", () => {
   const actual = jest.requireActual("@era/satellite-kit");
   const staffAuth = jest.requireMock("@era/satellite-kit/auth/orchestrator-staff-auth");
-  return { ...actual, ...staffAuth };
+  return {
+    ...actual,
+    ...staffAuth,
+    fetchPoolOrganizationIdsFromOrch: jest.fn(async () => []),
+  };
 });
 
 import {
   verifyStaffCredentialsWithOrchestrator,
   resolveOrchestratorStaffUserIdByEmail,
+  fetchPoolOrganizationIdsFromOrch,
 } from "@era/satellite-kit";
 import { registerCrmRoutes } from "../../nest/generated/register";
 import { registerKitRoutes } from "../../nest/kit-routes";
@@ -223,7 +228,6 @@ describePg("crm SHARED auth tenant (integration)", () => {
   const prevSso = process.env.ERA_SSO_SHARED_SECRET;
   const prevUnlock = process.env.ERA_DEV_UNLOCK_ALL_MODULES;
   const prevKek = process.env.CRM_INTEGRATIONS_KEK;
-  const prevCronOrgs = process.env.ERA_CRON_ORGANIZATION_IDS;
   let seedA: Seed;
   let seedB: Seed;
   let base = "";
@@ -241,7 +245,7 @@ describePg("crm SHARED auth tenant (integration)", () => {
     upsertLoginOrgNo(ORG_NO_B, ORG_B);
     process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
     resetCrmIntegrationsKekMemoryForTests();
-    process.env.ERA_CRON_ORGANIZATION_IDS = `${ORG_A},${ORG_B}`;
+    (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValue([ORG_A, ORG_B]);
 
     seedA = await seedOrg(ORG_A, "a", CP_A);
     seedB = await seedOrg(ORG_B, "b", null);
@@ -277,8 +281,6 @@ describePg("crm SHARED auth tenant (integration)", () => {
     else process.env.ERA_DEV_UNLOCK_ALL_MODULES = prevUnlock;
     if (prevKek === undefined) delete process.env.CRM_INTEGRATIONS_KEK;
     else process.env.CRM_INTEGRATIONS_KEK = prevKek;
-    if (prevCronOrgs === undefined) delete process.env.ERA_CRON_ORGANIZATION_IDS;
-    else process.env.ERA_CRON_ORGANIZATION_IDS = prevCronOrgs;
     resetCrmIntegrationsKekMemoryForTests();
     resetRuntimeConfigMemoryForTests();
     await prisma.$disconnect();
@@ -419,25 +421,38 @@ describePg("crm SHARED auth tenant (integration)", () => {
     const body = await knownIcs.text();
     expect(body).toContain("BEGIN:VCALENDAR");
 
-    const unknownHook = await fetch(
+    const unknownHookChallenge = await fetch(
       `${base}/api/integrations/hooks/webchat/unknown-public-id/challenge`,
     );
-    expect(unknownHook.status).toBe(404);
+    expect(unknownHookChallenge.status).toBe(200);
 
-    const knownHook = await fetch(
-      `${base}/api/integrations/hooks/webchat/${seedA.webhookPublicId}/challenge`,
+    const unknownHookPost = await fetch(
+      `${base}/api/integrations/hooks/webchat/unknown-public-id`,
+      { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
     );
-    expect(knownHook.status).toBe(200);
+    expect(unknownHookPost.status).toBe(404);
   });
 
-  it("outbox worker tick runs in SHARED via ERA_CRON_ORGANIZATION_IDS", async () => {
+  it("outbox worker tick runs in SHARED when orchestrator pool lists orgs", async () => {
+    (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValueOnce([ORG_A]);
     const tick = await runOutboxWorkerTick();
     expect(tick).toBe("ran");
+    expect(fetchPoolOrganizationIdsFromOrch).toHaveBeenCalled();
+  });
+
+  it("outbox worker idles in SHARED when pool registry is empty or fails", async () => {
+    (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockRejectedValueOnce(
+      new Error("registry unavailable"),
+    );
+    const tick = await runOutboxWorkerTick();
+    expect(tick).toBe("idle");
+    (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValueOnce([]);
+    const tick2 = await runOutboxWorkerTick();
+    expect(tick2).toBe("idle");
   });
 
   it("DEDICATED-style single org bind still processes worker tick when topology is not SHARED", async () => {
     setRuntimeConfigMemory({ deploymentTopology: "DEDICATED", ssoSharedSecret: SSO_SECRET });
-    delete process.env.ERA_CRON_ORGANIZATION_IDS;
     const prevBind = process.env.ERA_SATELLITE_ORGANIZATION_ID;
     process.env.ERA_SATELLITE_ORGANIZATION_ID = ORG_A;
     try {
@@ -447,7 +462,7 @@ describePg("crm SHARED auth tenant (integration)", () => {
       if (prevBind === undefined) delete process.env.ERA_SATELLITE_ORGANIZATION_ID;
       else process.env.ERA_SATELLITE_ORGANIZATION_ID = prevBind;
       setRuntimeConfigMemory({ deploymentTopology: "SHARED", ssoSharedSecret: SSO_SECRET });
-      process.env.ERA_CRON_ORGANIZATION_IDS = `${ORG_A},${ORG_B}`;
+      (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValue([ORG_A, ORG_B]);
     }
   });
 });

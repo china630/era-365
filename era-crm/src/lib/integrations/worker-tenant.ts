@@ -5,8 +5,8 @@ import {
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { resolveSatelliteOrganizationId } from "@era/satellite-kit/tenancy/boot";
-import { discoverIntegrationWorkerOrganizationIds } from "@/lib/integrations/integration-connection-routing";
 
+/** Kit SHARED cron org list (orchestrator pool only — no env override, no DB scan). */
 export async function listCrmIntegrationWorkerOrganizationIds(): Promise<string[]> {
   const topo = satelliteRuntimeConfig().deploymentTopology;
   if (topo !== "SHARED") {
@@ -14,17 +14,12 @@ export async function listCrmIntegrationWorkerOrganizationIds(): Promise<string[
     const id = organizationId?.trim();
     return id ? [id] : [];
   }
-  const fromEnv = (process.env.ERA_CRON_ORGANIZATION_IDS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (fromEnv.length) return [...new Set(fromEnv)];
   try {
     return await listCronOrganizationIds(() =>
       fetchPoolOrganizationIdsFromOrch({ satelliteKey: "industry_crm" }),
     );
   } catch {
-    return discoverIntegrationWorkerOrganizationIds();
+    return [];
   }
 }
 

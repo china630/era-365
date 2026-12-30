@@ -3,20 +3,26 @@
  */
 import { renewExpiringOAuthTokens } from "@/lib/integrations/oauth-google-ms.service";
 import { syncOpenTasksToCalendars } from "@/lib/integrations/calendar-sync.service";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
-import { runCrmIntegrationWorkerAcrossOrganizations } from "@/lib/integrations/worker-tenant";
+import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
 
 let started = false;
 
-export function runOauthRenewTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(async () =>
-    runCrmIntegrationWorkerAcrossOrganizations(async () => {
+async function renewOAuthForEachOrganization(): Promise<void> {
+  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  for (const organizationId of orgIds) {
+    await runWithSatelliteTenant({ organizationId }, async () => {
       const n = await renewExpiringOAuthTokens();
       if (n) console.log("[oauth-renew] refreshed", n);
       const c = await syncOpenTasksToCalendars();
       if (c) console.log("[calendar-sync] upserted", c);
-    }),
-  );
+    });
+  }
+}
+
+export function runOauthRenewTick(): Promise<"idle" | "ran"> {
+  return runIntegrationWorkerTick(() => renewOAuthForEachOrganization());
 }
 
 export function startOauthRenewLoop(intervalMs = 15 * 60_000): void {

@@ -8,7 +8,7 @@ import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
 import type { NormalizedEvent } from "@era/integrations-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
-import { runCrmIntegrationWorkerAcrossOrganizations } from "@/lib/integrations/worker-tenant";
+import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
 
 const SEEN_KEY = "imapUidCursor";
 const UID_VALIDITY_KEY = "imapUidValidity";
@@ -167,10 +167,15 @@ export async function pollEmailConnections(): Promise<number> {
 
 let loopStarted = false;
 
+async function pollEmailForEachOrganization(): Promise<void> {
+  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  for (const organizationId of orgIds) {
+    await runWithSatelliteTenant({ organizationId }, () => pollEmailConnections());
+  }
+}
+
 export function runEmailPollerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() =>
-    runCrmIntegrationWorkerAcrossOrganizations(() => pollEmailConnections()),
-  );
+  return runIntegrationWorkerTick(() => pollEmailForEachOrganization());
 }
 
 export function startEmailPollerLoop(intervalMs = 60_000): void {

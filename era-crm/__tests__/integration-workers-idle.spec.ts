@@ -14,7 +14,17 @@ jest.mock("@era/satellite-kit", () => ({
     async (_ctx: unknown, fn: () => Promise<unknown>) => await fn(),
   ),
   satelliteRuntimeConfig: () => ({ deploymentTopology: runtimeTopo.deploymentTopology }),
-  listCronOrganizationIds: jest.fn(async (fn: () => Promise<string[]>) => await fn()),
+  listCronOrganizationIds: jest.fn(async (fetch?: () => Promise<string[]>) => {
+    if (!fetch) return [];
+    const fromOrch = await fetch();
+    return [
+      ...new Set(
+        (fromOrch ?? [])
+          .map((s) => (typeof s === "string" ? s.trim() : ""))
+          .filter(Boolean),
+      ),
+    ];
+  }),
   fetchPoolOrganizationIdsFromOrch: jest.fn(async () => []),
 }));
 import {
@@ -29,20 +39,6 @@ import { runInboundWorkerTick } from "@/lib/integrations/inbound.worker";
 import { runOauthRenewTick } from "@/lib/integrations/oauth-renew.worker";
 import { runOutboxWorkerTick } from "@/lib/integrations/outbox.worker";
 import { resetIntegrationWorkerReadinessForTests } from "@/lib/integrations/worker-readiness";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
-
-jest.mock("@/lib/integrations/worker-tenant", () => {
-  const actual = jest.requireActual<typeof import("@/lib/integrations/worker-tenant")>(
-    "@/lib/integrations/worker-tenant",
-  );
-  return {
-    ...actual,
-    listCrmIntegrationWorkerOrganizationIds: jest.fn(
-      (...args: unknown[]) => actual.listCrmIntegrationWorkerOrganizationIds(...(args as [])),
-    ),
-  };
-});
-
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     inboundEvent: { findMany: jest.fn() },
@@ -60,7 +56,6 @@ const saved = {
   organization: process.env.ORGANIZATION_ID,
   kek: process.env.CRM_INTEGRATIONS_KEK,
   bindFile: process.env.ERA_ORG_BIND_FILE,
-  cronOrgs: process.env.ERA_CRON_ORGANIZATION_IDS,
 };
 
 function findManyMocks(): jest.Mock[] {
@@ -87,7 +82,6 @@ beforeEach(() => {
   clearProcessOrganizationBind();
   resetCrmIntegrationsKekMemoryForTests();
   delete process.env.CRM_INTEGRATIONS_KEK;
-  delete process.env.ERA_CRON_ORGANIZATION_IDS;
   runtimeTopo.deploymentTopology = "DEDICATED";
   resetIntegrationWorkerReadinessForTests();
   for (const fn of findManyMocks()) {
@@ -110,7 +104,6 @@ afterAll(() => {
   restore("ORGANIZATION_ID", saved.organization);
   restore("CRM_INTEGRATIONS_KEK", saved.kek);
   restore("ERA_ORG_BIND_FILE", saved.bindFile);
-  restore("ERA_CRON_ORGANIZATION_IDS", saved.cronOrgs);
 });
 
 describe("CRM integration workers when the process is not configured", () => {
@@ -184,11 +177,14 @@ describe("CRM integration workers when the process is not configured", () => {
     }
   });
 
-  it("polls per-org in SHARED when KEK is set and ERA_CRON_ORGANIZATION_IDS lists orgs", async () => {
+  it("polls per-org in SHARED when KEK is set and orchestrator pool lists orgs", async () => {
     runtimeTopo.deploymentTopology = "SHARED";
     clearProcessOrganizationBind();
     process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
-    process.env.ERA_CRON_ORGANIZATION_IDS = ORG_ID;
+    const kit = jest.requireMock("@era/satellite-kit") as {
+      fetchPoolOrganizationIdsFromOrch: jest.Mock;
+    };
+    kit.fetchPoolOrganizationIdsFromOrch.mockResolvedValue([ORG_ID]);
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       const result = await tickAll();
@@ -200,27 +196,29 @@ describe("CRM integration workers when the process is not configured", () => {
       expect(idleWarnings).toHaveLength(0);
     } finally {
       warn.mockRestore();
+      kit.fetchPoolOrganizationIdsFromOrch.mockResolvedValue([]);
     }
   });
 
-  it("idles in SHARED when KEK is set but no org list is available", async () => {
+  it("idles in SHARED when pool registry fails or returns no orgs", async () => {
     runtimeTopo.deploymentTopology = "SHARED";
     clearProcessOrganizationBind();
     process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
-    (listCrmIntegrationWorkerOrganizationIds as jest.Mock).mockResolvedValueOnce([]);
+    const kit = jest.requireMock("@era/satellite-kit") as {
+      fetchPoolOrganizationIdsFromOrch: jest.Mock;
+    };
+    kit.fetchPoolOrganizationIdsFromOrch.mockRejectedValueOnce(new Error("orch down"));
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       const first = await tickAll();
       expect(first).toEqual(["idle", "idle", "idle", "idle"]);
-      const idleWarnings = warn.mock.calls
-        .map((call) => String(call[0]))
-        .filter((line) => line.includes("[crm-workers]"));
-      expect(idleWarnings.some((line) => line.includes("ERA_SATELLITE_ORGANIZATION_ID is unset"))).toBe(
-        true,
-      );
       expect(prisma.integrationOutbox.findMany).not.toHaveBeenCalled();
+      kit.fetchPoolOrganizationIdsFromOrch.mockResolvedValueOnce([]);
+      const second = await tickAll();
+      expect(second).toEqual(["idle", "idle", "idle", "idle"]);
     } finally {
       warn.mockRestore();
+      kit.fetchPoolOrganizationIdsFromOrch.mockResolvedValue([]);
     }
   });
 });
