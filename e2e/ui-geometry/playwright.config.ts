@@ -60,7 +60,7 @@ export default defineConfig({
           cwd: path.join(repoRoot, 'era-hotel-pms'),
           url: `${HOTEL_URL}/login`,
           reuseExistingServer: !process.env.CI,
-          timeout: 180_000,
+          timeout: process.env.CI ? 300_000 : 180_000,
           env: serverEnv,
         },
         {
@@ -68,7 +68,7 @@ export default defineConfig({
           cwd: path.join(repoRoot, 'era-clinic'),
           url: `${CLINIC_URL}/login`,
           reuseExistingServer: !process.env.CI,
-          timeout: 180_000,
+          timeout: process.env.CI ? 300_000 : 180_000,
           env: serverEnv,
         },
       ],
