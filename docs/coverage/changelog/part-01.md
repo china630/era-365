@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #272 Acceptance closeout round 2 (`1a52e5036`): COVERAGE finance/shared/retail/fnb + ten industry `UNIFIED-AUTH-01` (client + BFF session **503**, extension logout ADR); Industry + Finance IM/PRM; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #272 Acceptance closeout round 1 (`783b2b79b`): COVERAGE shared PLATFORM-AUTH-UNIFIED + finance + ten industry UNIFIED-AUTH-01 (Redis revocation, BFF 503, sid preserve); Industry + Finance IM/PRM; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout round 6 (`2262414b7`): COVERAGE shared/clinic/fnb/retail UNIFIED-AUTH; Industry IM/PRM/Platform-Sprint; CI `test:bff-logout`; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout round 5 (`657d55707`): COVERAGE industry UNIFIED-AUTH-01 BFF logout + CUID actors; Industry IM/PRM/Platform-Sprint; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
