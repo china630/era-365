@@ -25,6 +25,17 @@ function resolveActivePolicyTimingMode(
 }
 import { PrismaService } from "../prisma/prisma.service";
 
+type StockWriteOffPolicyRow = {
+  organizationId: string;
+  satelliteKey: string;
+  timingMode: string;
+  pendingTimingMode: string | null;
+  pendingEffectiveOn: Date | null;
+  updatedByUserId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 @Injectable()
 export class StockWriteOffPolicyService {
   constructor(private readonly prisma: PrismaService) {}
@@ -49,14 +60,9 @@ export class StockWriteOffPolicyService {
     });
   }
 
-  private async promotePendingIfDue(row: {
-    organizationId: string;
-    satelliteKey: string;
-    timingMode: string;
-    pendingTimingMode: string | null;
-    pendingEffectiveOn: Date | null;
-    updatedByUserId: string | null;
-  }) {
+  private async promotePendingIfDue(
+    row: StockWriteOffPolicyRow,
+  ): Promise<StockWriteOffPolicyRow> {
     const today = bakuDateKey(new Date());
     if (
       !row.pendingTimingMode ||
