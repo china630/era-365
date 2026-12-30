@@ -94,7 +94,7 @@ Update **this** file when a clinic capability changes. Index: [`docs/COVERAGE_MA
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
 | CLI-MDM-01 | Practitioner MDM link | ADR | Y | — | Y `/admin/master-data` | — | — | SHIPPED | — |
-| CLI-MDM-02 | Patient intake resolve | PRD M1 | Y | Y `/patients` | Y | — | — | SHIPPED | Cutover `#21` reuses hotel guest person; walk-in surrogate if no stay. **PR #254:** pre-deploy MDM grant backfill (`docker cp`) — [runbook](../runbooks/mdm-person-access-grant-backfill.md) |
+| CLI-MDM-02 | Patient intake resolve | PRD M1 | Y | Y `/patients` | Y | — | — | SHIPPED | Cutover `#21` reuses hotel guest person; walk-in surrogate if no stay. **PR #254:** pre-deploy MDM grant backfill (`docker cp`; `--verify-complete`; kit-path `pg`) — [runbook](../runbooks/mdm-person-access-grant-backfill.md) |
 
 ### Presets (product lines)
 

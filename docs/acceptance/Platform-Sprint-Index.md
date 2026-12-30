@@ -6,7 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-30: PR #254 `c67044184` Acceptance closeout — kit tenant; MDM backfill **pre-deploy** (`docker cp` + managed secrets); crons restored; Industry IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
+2026-12-30: PR #254 `c40ba65c4` Acceptance closeout — merge master; backfill kit-path `pg` + exit semantics + `test:mdm-grant-backfill-bundles`; Industry IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-29: edge maintenance — PR #244 HEAD `19c2d90d7` (GO; CI 22/22 @ `4160ed215`; runbook pre-PR rollback paths). AC 🟡; `check:acceptance` + `:strict` PASS. Gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-28: desktop root rem scale (CP-UI-SHELL-02) on `master` merge — `html` **12.8px** + rem + `lint:no-text-px`; shell-parity `support` slot kept. Not Scaffold ✅; gate/sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-27: PR #233 `f66664c2c` — staff migrate idempotent redeploy + pending cross-satellite alias preflight; COVERAGE orch/shared; IM/PRM **🟡**; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`.

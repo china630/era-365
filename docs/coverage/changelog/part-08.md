@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #254 `c40ba65c4`: merge master; backfill pg split-layout + boot exitCode; `test:mdm-grant-backfill-bundles`; runbook `--verify-complete`. COVERAGE + Industry IM/PRM. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #254 `c67044184` NO-GO: pre-deploy MDM backfill (`docker cp` + managed secrets); crons = master; kit tenant + FX/calendar fixes; secrets-scan test allows. COVERAGE + Industry IM/PRM. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #254 `3b15c970d` (superseded for backfill): image-baked CJS + registry∪local — reverted in `c67044184`. |
 | 2026-12-29 | PR #250 Postgres **SHARED auth integration** (`fnb-integration.yml`, `fnb-shared-auth-tenant.integration.spec.ts`): real Prisma tenant extension + ALS + Nest auth controllers; unit `fnb-shared-auth-tenant-flow` stays mock. Orch reprovision spec `user.findUnique` mock. UNIFIED-AUTH-01 / FNB-AUD-01 COVERAGE deepen. Gate, Pilot, and edition unchanged. |
