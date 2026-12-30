@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 acceptance `8ed04e79f`, checklist 1–6):** COVERAGE actors `FNB-WEB-PR5` (three-button approval UI + integration); IM/PRM/Sprint/UI board; manager queue + bell + protected ops **SCREEN** (not SHOW). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #273 FNB-WEB-PR5 acceptance `54bd916b2`, checklist 1–6):** COVERAGE actors `FNB-WEB-PR5`; IM/PRM/Sprint/UI board; manager queue + bell **SCREEN** (not SHOW). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #262 review R4 `1106f5fa5` + `8f3172b90`, checklist 1–6):** CI hygiene — design-token outlet select + restore orch/finance artifacts from `master`; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -131,7 +133,7 @@
 | New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR2 (FNB-WEB-PR2) | `/floor` new-mode + classic · `/garson` `/kds` `/print-queue` via ⋮ · `PinOutletSwitch` · `/print/adisyon` · line/batch ops | 🟡 SCREEN (spec §26/§11.2; r8 `4a9315996`; browser UAT NOT RUN; not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR3 kitchen/print (FNB-WEB-PR3) | `/garson` · `/kds` · `/print-queue` · `/admin/settings` kitchen delivery | 🟡 SCREEN (spec §23; ADR Accepted 2026-12-30; `a2b6783ee` r6 merge/review pass; r5 monotonic seq + desktop outcomes; Postgres/Go proof; signed browser UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
-| New web POS PR5 approvals (FNB-WEB-PR5) | **«новый»** `/floor` bell panel · `/manager-requests` · overflow «Запросы менеджеру» · classic void button gated | 🟡 SCREEN (spec §21 ADR 25.1 Proposed; PR #273; browser UAT / 19.13 **NOT RUN** — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR5 approvals (FNB-WEB-PR5) | **«новый»** `/floor` bell + pending badge · `ManagerApprovalChoiceModal` · `/manager-requests` · overflow «Запросы менеджеру» · classic void gated | 🟡 SCREEN (spec §21 ADR 25.1 Proposed; PR #273 `8ed04e79f`; jest **335** + integration; browser UAT / 19.13 **NOT RUN** — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | Multi-outlet staff PR 1а (FNB-WEB-PR1A) | `/select-outlet` PIN · `PinOutletSwitch` · `/admin/roster` staff-by-outlet tab + outlets modal + bulk summary · orch workforce F&B panel | 🟡 SCREEN (spec §25.6/§27; r7 roster POST pre-write + CP rollback + backfill `cp_revision` (API); r6 orch AuthZ/revision + §27.5 exempts + reports JWT; r5/r4 UI/API; UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
