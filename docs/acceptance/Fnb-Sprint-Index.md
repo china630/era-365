@@ -61,11 +61,11 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-WEB-PR2 | New web POS spec PR 2 (header, menu, hall, pay/cash) | [~] | FNB-WEB-PR2 API/SCREEN; r9 unsent-fire nav guard + `nest:load-check`; r8 PIN/overflow; merge `27c89be2a`; jest **310** + integration **17**; browser UAT NOT RUN — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `42d69643e` merge `master` #258 + PR3/#258 outlet guards + catalog v10; prior `a2b6783ee`/`f0f26b0de` relay proof; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1A | Multi-outlet staff (spec PR 1а) | [~] | FNB-WEB-PR1A r7: roster pre-write outlet guard + CP rollback; backfill `cp_revision` write-back; pending actor (no elevated on 403); r6 actor-gated orch + §27.5 scan — not SHIPPED/SHOW; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: PR #267 r5 B1 stable restore poll/backoff; r4 Retry/EndShift/connect; vitest `useStaffRestorePolling` + Go `service_restore_round4_test`; UAT unsigned; exe via `fnb-desktop-release`; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: PR #267 r5 staff restore + trunk #257/#262 on branch; catalog #262 + new-mode web on merged API; jest **336** + integration **17**; vitest restore + Go race; UAT unsigned; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
-**2026-12-30 (PR #267 merge master):** trunk #256 merged; conflicts resolved (desktop_v1 imports, COVERAGE FNB-WEB-PR3 row retained); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+**2026-12-30 (PR #267 merge master `f92806a2b`):** absorbed trunk #257 FNB-WEB-PR2 + #262 outlet PLU + prior #256/#258; COVERAGE union; doc conflicts merged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A; `fnb.yaml` untouched.
 
 **2026-12-30 (PR #267 desktop PR 1б review r5 B1 + checklist 1–6):** COVERAGE/IM/PRM/Sprint/UI board; stable restore poll; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A; `fnb.yaml` untouched.
 
