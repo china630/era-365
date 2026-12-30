@@ -2,7 +2,9 @@ import {
   resolveSatelliteOrganizationId,
   SatelliteOrganizationUnboundError,
 } from "@era/satellite-kit/tenancy/boot";
+import { satelliteRuntimeConfig } from "@era/satellite-kit";
 import { peekCrmIntegrationsKek } from "@/lib/integrations/crm-kek";
+import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
 
 export type IntegrationWorkerBlocker = "organization_unbound" | "kek_unconfigured";
 
@@ -17,6 +19,10 @@ const warned = new Set<IntegrationWorkerBlocker>();
  * A missing KEK does not generate a key and does not call `encrypt` / `decrypt`.
  */
 export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
+  if (!peekCrmIntegrationsKek()) return "kek_unconfigured";
+  if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
+    return null;
+  }
   try {
     const organizationId = resolveSatelliteOrganizationId().organizationId.trim();
     if (!organizationId) return "organization_unbound";
@@ -24,7 +30,6 @@ export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
     if (err instanceof SatelliteOrganizationUnboundError) return "organization_unbound";
     throw err;
   }
-  if (!peekCrmIntegrationsKek()) return "kek_unconfigured";
   return null;
 }
 
@@ -48,6 +53,11 @@ export async function runIntegrationWorkerTick(
   const blocker = integrationWorkerBlocker();
   if (blocker) {
     warnIntegrationWorkersIdle(blocker);
+    return "idle";
+  }
+  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  if (!orgIds.length) {
+    warnIntegrationWorkersIdle("organization_unbound");
     return "idle";
   }
   await work();

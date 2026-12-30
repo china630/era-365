@@ -8,6 +8,7 @@ import {
   createHttpClient,
   decryptSecretsJson,
 } from "@era/integrations-kit";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import type { MessagingAdapter, TelephonyAdapter } from "@era/integrations-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
@@ -17,12 +18,15 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
-import { runWithCrmWorkerTenant } from "@/lib/integrations/worker-tenant";
+import { runCrmIntegrationWorkerAcrossOrganizations } from "@/lib/integrations/worker-tenant";
 
 const MAX_ATTEMPTS = 6;
 
 export async function processOutboxBatch(limit = 20): Promise<number> {
-  return runWithCrmWorkerTenant(async () => processOutboxBatchInTenant(limit));
+  const parts = await runCrmIntegrationWorkerAcrossOrganizations(async () =>
+    processOutboxBatchInTenant(limit),
+  );
+  return parts.reduce((sum, n) => sum + n, 0);
 }
 
 async function processOutboxBatchInTenant(limit = 20): Promise<number> {

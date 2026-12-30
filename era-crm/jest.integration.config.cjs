@@ -15,6 +15,8 @@ module.exports = {
     "^jose$": "<rootDir>/__tests__/integration/jose-stub.cjs",
     "^@era/satellite-kit$": "<rootDir>/../packages/satellite-kit/src/index.ts",
     "^@era/satellite-kit/auth/(.*)$": "<rootDir>/../packages/satellite-kit/src/auth/$1.ts",
+    "^@era/satellite-kit/tenancy/boot$":
+      "<rootDir>/../packages/satellite-kit/src/tenancy/organization-bind-core.ts",
     "^@era/satellite-kit/tenancy/(.*)$": "<rootDir>/../packages/satellite-kit/src/tenancy/$1.ts",
   },
   transform: {

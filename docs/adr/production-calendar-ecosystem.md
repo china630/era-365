@@ -41,6 +41,12 @@ AZ production calendar was duplicated in `era-finance-core/hr/calendar/az-2026.t
 
 Legacy: `calendar.client.ts` calling `ERA_DATA_HUB_URL` from industry — **deprecated** (Wave 2).
 
+### Production opt-in (2026-12-30 owner decision)
+
+Satellite reads of hub/orchestrator production calendar via `calendar.client.ts` are **disabled by default**. Set `ERA_PRODUCTION_CALENDAR_VIA_ORCH=1` only after UAT.
+
+Until then, `getCalendarDay` / `getCalendarDaysRange` use **weekend-only fallback** (no labour holidays). Rationale: hotel **housekeeping ƏG holiday accrual**, **auto-BAR demand premiums**, and **laundry intake on labour holidays** must not change behavior in prod until calendar data and org-scoped catalog calls are signed off (SHARED tenant + opt-in).
+
 ### Anti-patterns
 
 - Per-app `az-2026.ts` hardcode

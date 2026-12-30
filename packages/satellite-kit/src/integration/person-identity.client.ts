@@ -2,7 +2,9 @@
  * MDM person identity — resolve / lookup with multi-identifier support.
  */
 
-import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import {
+  resolveIntegrationClientOrganizationId,
+} from "./integration-client-organization";
 import {
   resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
@@ -121,7 +123,7 @@ function resolveBody(input: PersonIdentityInput, opts?: MdmClientOptions) {
     input.organizationId?.trim() ||
     input.requesterOrgId?.trim() ||
     opts?.organizationId?.trim() ||
-    deploymentOrgId();
+    deploymentOrgId(input, opts);
   return {
     fin: input.fin,
     passport: input.passport,
@@ -156,7 +158,8 @@ export async function resolvePersonIdentity(
   });
   if (!res.ok) return { globalPersonId: null };
   const data = (await res.json()) as { id?: string; globalPersonId?: string };
-  return { globalPersonId: data.globalPersonId ?? data.id ?? null };
+  const globalPersonId = data.globalPersonId ?? data.id ?? null;
+  return { globalPersonId };
 }
 
 /** AZ FIN: 7 chars, no I/O. */
@@ -249,11 +252,16 @@ export type ComplianceIdentityResult = {
   accessDenied: boolean;
 };
 
-function deploymentOrgId(): string | undefined {
-  const { organizationId: id, source } = resolveSatelliteOrganizationId({
-    allowFallback: true,
+function deploymentOrgId(
+  input?: Pick<PersonIdentityInput, "organizationId" | "requesterOrgId">,
+  opts?: MdmClientOptions,
+): string | undefined {
+  return resolveIntegrationClientOrganizationId({
+    organizationId:
+      input?.organizationId?.trim() ||
+      input?.requesterOrgId?.trim() ||
+      opts?.organizationId,
   });
-  return source === "fallback" ? undefined : id;
 }
 
 export async function getPersonOpsProfile(
@@ -262,7 +270,7 @@ export async function getPersonOpsProfile(
 ): Promise<PersonOpsProfile | null> {
   const token = serviceToken(opts);
   if (!token || !globalPersonId.trim()) return null;
-  const orgId = opts?.organizationId ?? deploymentOrgId();
+  const orgId = opts?.organizationId ?? deploymentOrgId(undefined, opts);
   const q = orgId ? `?organizationId=${encodeURIComponent(orgId)}` : "";
   const res = await fetch(
     `${baseUrl(opts)}/internal/v1/mdm/persons/${encodeURIComponent(globalPersonId.trim())}/ops-profile${q}`,
@@ -360,7 +368,7 @@ export async function resolveIdentifierForCompliance(
   opts?: MdmClientOptions & { organizationId?: string },
 ): Promise<ComplianceIdentityResult | null> {
   const token = serviceToken(opts);
-  const orgId = opts?.organizationId ?? deploymentOrgId();
+  const orgId = opts?.organizationId ?? deploymentOrgId(undefined, opts);
   if (!token || !globalPersonId.trim() || !orgId) return null;
   const q = `?organizationId=${encodeURIComponent(orgId)}`;
   const res = await fetch(

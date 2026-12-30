@@ -2,10 +2,8 @@ import { randomBytes } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { encryptSecretsJson } from "@era/integrations-kit";
-import {
-  clearProcessOrganizationBind,
-  resetOrganizationBindForTests,
-} from "@era/satellite-kit/tenancy/boot";
+
+const runtimeTopo = { deploymentTopology: "DEDICATED" as "DEDICATED" | "SHARED" | "ONPREM" };
 
 jest.mock("@era/satellite-kit", () => ({
   auditMutation: jest.fn(),
@@ -15,7 +13,15 @@ jest.mock("@era/satellite-kit", () => ({
   runWithSatelliteTenant: jest.fn(
     async (_ctx: unknown, fn: () => Promise<unknown>) => await fn(),
   ),
+  satelliteRuntimeConfig: () => ({ deploymentTopology: runtimeTopo.deploymentTopology }),
+  listCronOrganizationIds: jest.fn(async (fn: () => Promise<string[]>) => await fn()),
+  fetchPoolOrganizationIdsFromOrch: jest.fn(async () => []),
 }));
+import {
+  clearProcessOrganizationBind,
+  resetOrganizationBindForTests,
+} from "@era/satellite-kit/tenancy/boot";
+
 import { prisma } from "@/lib/prisma";
 import { resetCrmIntegrationsKekMemoryForTests } from "@/lib/integrations/crm-kek";
 import { runEmailPollerTick } from "@/lib/integrations/email.poller";
@@ -23,6 +29,19 @@ import { runInboundWorkerTick } from "@/lib/integrations/inbound.worker";
 import { runOauthRenewTick } from "@/lib/integrations/oauth-renew.worker";
 import { runOutboxWorkerTick } from "@/lib/integrations/outbox.worker";
 import { resetIntegrationWorkerReadinessForTests } from "@/lib/integrations/worker-readiness";
+import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+
+jest.mock("@/lib/integrations/worker-tenant", () => {
+  const actual = jest.requireActual<typeof import("@/lib/integrations/worker-tenant")>(
+    "@/lib/integrations/worker-tenant",
+  );
+  return {
+    ...actual,
+    listCrmIntegrationWorkerOrganizationIds: jest.fn(
+      (...args: unknown[]) => actual.listCrmIntegrationWorkerOrganizationIds(...(args as [])),
+    ),
+  };
+});
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -41,6 +60,7 @@ const saved = {
   organization: process.env.ORGANIZATION_ID,
   kek: process.env.CRM_INTEGRATIONS_KEK,
   bindFile: process.env.ERA_ORG_BIND_FILE,
+  cronOrgs: process.env.ERA_CRON_ORGANIZATION_IDS,
 };
 
 function findManyMocks(): jest.Mock[] {
@@ -67,6 +87,8 @@ beforeEach(() => {
   clearProcessOrganizationBind();
   resetCrmIntegrationsKekMemoryForTests();
   delete process.env.CRM_INTEGRATIONS_KEK;
+  delete process.env.ERA_CRON_ORGANIZATION_IDS;
+  runtimeTopo.deploymentTopology = "DEDICATED";
   resetIntegrationWorkerReadinessForTests();
   for (const fn of findManyMocks()) {
     fn.mockReset();
@@ -77,6 +99,7 @@ beforeEach(() => {
 afterAll(() => {
   resetOrganizationBindForTests();
   resetCrmIntegrationsKekMemoryForTests();
+  runtimeTopo.deploymentTopology = "DEDICATED";
   resetIntegrationWorkerReadinessForTests();
   const restore = (key: string, value: string | undefined) => {
     if (value === undefined) delete process.env[key];
@@ -87,10 +110,13 @@ afterAll(() => {
   restore("ORGANIZATION_ID", saved.organization);
   restore("CRM_INTEGRATIONS_KEK", saved.kek);
   restore("ERA_ORG_BIND_FILE", saved.bindFile);
+  restore("ERA_CRON_ORGANIZATION_IDS", saved.cronOrgs);
 });
 
 describe("CRM integration workers when the process is not configured", () => {
-  it("idles every tick with one warning when the organization is unbound", async () => {
+  it("idles every tick with one warning when DEDICATED org is unbound", async () => {
+    runtimeTopo.deploymentTopology = "DEDICATED";
+    process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
     try {
@@ -111,6 +137,7 @@ describe("CRM integration workers when the process is not configured", () => {
   });
 
   it("idles with one warning when the KEK is missing and keeps crypto fail-closed", async () => {
+    runtimeTopo.deploymentTopology = "DEDICATED";
     process.env.ERA_SATELLITE_ORGANIZATION_ID = ORG_ID;
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
@@ -137,7 +164,8 @@ describe("CRM integration workers when the process is not configured", () => {
     }
   });
 
-  it("polls when the organization is bound and the KEK is configured", async () => {
+  it("polls when DEDICATED org is bound and the KEK is configured", async () => {
+    runtimeTopo.deploymentTopology = "DEDICATED";
     process.env.ERA_SATELLITE_ORGANIZATION_ID = ORG_ID;
     process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -151,6 +179,46 @@ describe("CRM integration workers when the process is not configured", () => {
         .map((call) => String(call[0]))
         .filter((line) => line.includes("[crm-workers]"));
       expect(idleWarnings).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("polls per-org in SHARED when KEK is set and ERA_CRON_ORGANIZATION_IDS lists orgs", async () => {
+    runtimeTopo.deploymentTopology = "SHARED";
+    clearProcessOrganizationBind();
+    process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
+    process.env.ERA_CRON_ORGANIZATION_IDS = ORG_ID;
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const result = await tickAll();
+      expect(result).toEqual(["ran", "ran", "ran", "ran"]);
+      expect(prisma.integrationOutbox.findMany).toHaveBeenCalled();
+      const idleWarnings = warn.mock.calls
+        .map((call) => String(call[0]))
+        .filter((line) => line.includes("[crm-workers]"));
+      expect(idleWarnings).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("idles in SHARED when KEK is set but no org list is available", async () => {
+    runtimeTopo.deploymentTopology = "SHARED";
+    clearProcessOrganizationBind();
+    process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
+    (listCrmIntegrationWorkerOrganizationIds as jest.Mock).mockResolvedValueOnce([]);
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const first = await tickAll();
+      expect(first).toEqual(["idle", "idle", "idle", "idle"]);
+      const idleWarnings = warn.mock.calls
+        .map((call) => String(call[0]))
+        .filter((line) => line.includes("[crm-workers]"));
+      expect(idleWarnings.some((line) => line.includes("ERA_SATELLITE_ORGANIZATION_ID is unset"))).toBe(
+        true,
+      );
+      expect(prisma.integrationOutbox.findMany).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
     }

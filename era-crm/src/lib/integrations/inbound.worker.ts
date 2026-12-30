@@ -6,6 +6,7 @@ import {
   getAdapter,
   createHttpClient,
 } from "@era/integrations-kit";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
@@ -14,10 +15,13 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
-import { runWithCrmWorkerTenant } from "@/lib/integrations/worker-tenant";
+import { runCrmIntegrationWorkerAcrossOrganizations } from "@/lib/integrations/worker-tenant";
 
 export async function processInboundBatch(limit = 25): Promise<number> {
-  return runWithCrmWorkerTenant(async () => processInboundBatchInTenant(limit));
+  const parts = await runCrmIntegrationWorkerAcrossOrganizations(async () =>
+    processInboundBatchInTenant(limit),
+  );
+  return parts.reduce((sum, n) => sum + n, 0);
 }
 
 async function processInboundBatchInTenant(limit = 25): Promise<number> {

@@ -97,6 +97,7 @@
     "test:design-tokens": "node --test scripts/__tests__/design-tokens.spec.mjs scripts/__tests__/token-layers.spec.mjs",
     "test:baku-clock": "node --test scripts/__tests__/baku-clock.spec.mjs",
     "test:acceptance": "node --test scripts/__tests__/acceptance-consistency.spec.mjs",
+    "test:mdm-grant-backfill-bundles": "node scripts/ops/build-mdm-grant-backfill-bundles.mjs && node --test scripts/ops/mdm-grant-backfill-bundle.test.mjs",
     "test:security-sso": "node --test scripts/__tests__/sso-hmac-v2.spec.mjs",
     "security:authz-smoke": "node scripts/security/authz-smoke.mjs"
   },

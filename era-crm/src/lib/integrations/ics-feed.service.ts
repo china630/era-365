@@ -4,6 +4,7 @@
 import { runInSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
+import { listIcsFeedConnectionsForTokenRouting } from "@/lib/integrations/integration-connection-routing";
 
 function icsEscape(text: string): string {
   return text
@@ -18,10 +19,7 @@ function toIcsUtc(d: Date): string {
 }
 
 export async function buildTasksIcsByToken(token: string): Promise<string | null> {
-  const connections = await prisma.integrationConnection.findMany({
-    where: { providerKey: "ics_feed", enabled: true },
-    take: 50,
-  });
+  const connections = await listIcsFeedConnectionsForTokenRouting();
   let matched: (typeof connections)[number] | null = null;
   for (const c of connections) {
     const secrets = resolveSecrets(c);
@@ -32,13 +30,14 @@ export async function buildTasksIcsByToken(token: string): Promise<string | null
   }
   if (!matched) return null;
 
-  return runInSatelliteTenant(matched.organizationId, async () => {
+  const organizationId = matched.organizationId;
+  return runInSatelliteTenant(organizationId, async () => {
   const config = JSON.parse(matched.configJson || "{}") as { horizonDays?: string };
   const horizon = Math.min(90, Math.max(1, Number(config.horizonDays ?? 30)));
   const until = new Date(Date.now() + horizon * 86400_000);
   const tasks = await prisma.task.findMany({
     where: {
-      organizationId: matched.organizationId,
+      organizationId,
       doneAt: null,
       OR: [{ dueAt: null }, { dueAt: { lte: until } }],
     },

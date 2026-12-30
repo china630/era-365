@@ -1,14 +1,13 @@
 {
   "enforce": true,
   "allowlist": "era-crm-allowlist.txt",
-  "strictTenantWrappers": [
-    "withCrmStaffHttp",
-    "withCrmPublicHttp",
-    "withCrmOptionalStaffHttp"
-  ],
-  "backgroundJobs": [
+  "strictTenantWrappers": ["withCrmStaffHttp"],
+  "backgroundJobs": ["src/lib/integrations/worker-tenant.ts"],
+  "backgroundJobExclude": [
     "src/lib/integrations/email.poller.ts",
+    "src/lib/integrations/inbound.worker.ts",
+    "src/lib/integrations/outbox.worker.ts",
     "src/lib/integrations/oauth-renew.worker.ts"
   ],
-  "trustedHandlers": ["era-crm/nest/generated/events_dispatch.ts#http_0"]
+  "trustedHandlers": []
 }

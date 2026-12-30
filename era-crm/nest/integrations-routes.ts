@@ -1713,7 +1713,14 @@ export function registerIntegrationsRoutes(http: Express) {
               .json({ error: "Rate limit exceeded", code: "RATE_LIMIT" });
             return;
           }
-          void publicId;
+          const { findIntegrationConnectionByPublicId } = await import(
+            "@/lib/integrations/integration-connection-routing"
+          );
+          const routed = await findIntegrationConnectionByPublicId(publicId);
+          if (!routed || routed.providerKey !== providerKey || !routed.enabled) {
+            res.status(404).json({ error: "Not found" });
+            return;
+          }
           res.status(200).json(issueMathChallenge());
         });
       } catch (err) {
@@ -1740,14 +1747,22 @@ export function registerIntegrationsRoutes(http: Express) {
         subPath = String(wildcard).replace(/^\/+/, "");
       }
 
-      const connection = await prisma.integrationConnection.findUnique({
-        where: { publicId },
-      });
-      if (!connection || connection.providerKey !== providerKey || !connection.enabled) {
+      const { findIntegrationConnectionByPublicId } = await import(
+        "@/lib/integrations/integration-connection-routing"
+      );
+      const routed = await findIntegrationConnectionByPublicId(publicId);
+      if (!routed || routed.providerKey !== providerKey || !routed.enabled) {
         res.status(404).json({ error: "Not found" });
         return;
       }
-      await runInSatelliteTenant(connection.organizationId, async () => {
+      const connection = await runInSatelliteTenant(routed.organizationId, async () =>
+        prisma.integrationConnection.findUnique({ where: { publicId } }),
+      );
+      if (!connection) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      await runInSatelliteTenant(routed.organizationId, async () => {
       const adapter = getAdapter(providerKey);
       if (!adapter) {
         res.status(404).json({ error: "Not found" });

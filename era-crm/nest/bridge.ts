@@ -1,6 +1,10 @@
 import type { Response } from "express";
 import { handleRouteError } from "@/lib/api-utils";
-import { getSatelliteSession } from "@/lib/api-utils";
+import {
+  getSatelliteSession,
+  getSatelliteSessionForOptionalTenantBind,
+} from "@/lib/api-utils";
+import { PermissionDeniedError } from "@/lib/auth/require";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runWithNestHttp } from "@/lib/nest-http-context";
 
@@ -56,11 +60,16 @@ export async function runWithStaffTenantIfPresent<T>(
   req: StaffRequest,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const session = await runWithNestHttp(req, () => getSatelliteSession());
-  if (session?.organizationId?.trim()) {
-    return runWithCrmTenant(session, fn);
+  try {
+    const session = await runWithNestHttp(req, () => getSatelliteSessionForOptionalTenantBind());
+    if (session?.organizationId?.trim()) {
+      return runWithCrmTenant(session, fn);
+    }
+    return fn();
+  } catch (err) {
+    if (err instanceof PermissionDeniedError) return fn();
+    throw err;
   }
-  return fn();
 }
 
 export function withCrmPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
@@ -97,9 +106,6 @@ export async function withCrmStaffHttp<T>(
 export function nestHeader(req: StaffRequest, name: string): string | null {
   const incoming = req.get?.(name);
   if (incoming) return incoming;
-  if (name.toLowerCase() === "x-era-organization-id") {
-    return req.__crmSession?.organizationId?.trim() ?? null;
-  }
   const value = req.headers?.[name.toLowerCase()] ?? req.headers?.[name];
   if (Array.isArray(value)) return value[0] == null ? null : String(value[0]);
   return value == null ? null : String(value);
