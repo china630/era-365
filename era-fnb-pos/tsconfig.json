@@ -17,5 +17,12 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "prisma", "__tests__", ".next", "nest"]
+  "exclude": [
+    "node_modules",
+    "prisma",
+    "__tests__",
+    ".next",
+    "nest",
+    "scripts/fnb-nest-load-check.ts"
+  ]
 }
