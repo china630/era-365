@@ -182,6 +182,10 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | PATCH | `api/tickets/:id/lines/:lineId` | TICKETS_LINES | zod body | unknown | `tickets__id_lines__lineId.ts` |
 | POST | `api/tickets/:id/lines/:lineId/void` | TICKETS_VOID | zod body | unknown | `tickets__id_lines__lineId_void.ts` |
 | POST | `api/tickets/:id/move` | TICKETS_MOVE | zod body | unknown | `tickets__id_move.ts` |
+| POST | `api/tickets/:id/transfer` | TICKETS_TRANSFER_OUTLETS | zod body | new-mode cross-outlet move/merge/lines | ADR 25.2; manager PIN or queue |
+| POST | `api/tickets/:id/transfer/preview` | TICKETS_TRANSFER_OUTLETS | zod body | new-mode cross-outlet preview | `tickets__id_transfer.ts` |
+| GET | `api/outlets/transfer-targets` | TICKETS_TRANSFER_OUTLETS | — | `CrossOutletTransferFields` | active org outlets |
+| GET | `api/outlets/:id/transfer-tables` | TICKETS_TRANSFER_OUTLETS | — | `CrossOutletTransferFields` | foreign tables + open checks |
 | POST | `api/tickets/:id/pay` | TICKETS_PAY | zod body | unknown | `tickets__id_pay.ts` |
 | POST | `api/tickets/:id/room-charge` | ROOM_CHARGE | — | unknown | `tickets__id_room-charge.ts` |
 | POST | `api/tickets/:id/split` | TICKETS_SPLIT | zod body | unknown | `tickets__id_split.ts` |

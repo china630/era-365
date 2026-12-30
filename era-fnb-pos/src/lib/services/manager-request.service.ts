@@ -81,12 +81,18 @@ export async function createManagerRequest(input: {
 
   const snapshot = await buildManagerRequestSnapshot(ticket);
   const expiresAt = await computeRequestExpiresAt(input.organizationId, ticket.outletId);
+  const paramsObj =
+    input.paramsJson && typeof input.paramsJson === "object" && !Array.isArray(input.paramsJson)
+      ? (input.paramsJson as Record<string, unknown>)
+      : {};
+  const targetOutletFromParams =
+    typeof paramsObj.targetOutletId === "string" ? paramsObj.targetOutletId.trim() : "";
 
   const row = await prisma.fnbManagerRequest.create({
     data: {
       organizationId: input.organizationId,
       sourceOutletId: ticket.outletId,
-      targetOutletId: ticket.outletId,
+      targetOutletId: targetOutletFromParams || ticket.outletId,
       ticketId: ticket.id,
       operationType: input.operationType,
       paramsJson: input.paramsJson,
@@ -318,8 +324,8 @@ export async function countPendingManagerRequestsForOutlet(
   return prisma.fnbManagerRequest.count({
     where: {
       organizationId,
-      sourceOutletId: outletId,
       status: FnbManagerRequestStatus.PENDING,
+      OR: [{ sourceOutletId: outletId }, { targetOutletId: outletId }],
       ...(scope && !scope.managerView && scope.authorStaffRosterId
         ? { authorStaffRosterId: scope.authorStaffRosterId }
         : {}),
@@ -367,7 +373,11 @@ export async function listManagerRequests(input: {
     where: {
       organizationId: input.organizationId,
       status: { in: statusFilter },
-      ...(input.outletId ? { sourceOutletId: input.outletId } : {}),
+      ...(input.outletId
+        ? {
+            OR: [{ sourceOutletId: input.outletId }, { targetOutletId: input.outletId }],
+          }
+        : {}),
       ...(createdAt ? { createdAt } : {}),
       ...(input.operationType ? { operationType: input.operationType } : {}),
       ...(!input.managerView && input.authorStaffRosterId

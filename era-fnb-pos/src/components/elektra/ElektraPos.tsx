@@ -146,6 +146,7 @@ export default function ElektraPos() {
   const [canPay, setCanPay] = useState(true);
   const [canVoid, setCanVoid] = useState(false);
   const [canMove, setCanMove] = useState(false);
+  const [canTransferOutlets, setCanTransferOutlets] = useState(false);
   const [canDiscount, setCanDiscount] = useState(false);
   const [canIkram, setCanIkram] = useState(false);
   const [fiscalRoute, setFiscalRoute] = useState<string | null>(null);
@@ -283,6 +284,7 @@ export default function ElektraPos() {
       setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
       setCanVoid(fnbCan(me, PERMISSIONS.TICKETS_VOID));
       setCanMove(fnbCan(me, PERMISSIONS.TICKETS_MOVE));
+      setCanTransferOutlets(fnbCan(me, PERMISSIONS.TICKETS_TRANSFER_OUTLETS));
       setCanDiscount(fnbCan(me, PERMISSIONS.TICKETS_DISCOUNT));
       setCanIkram(fnbCan(me, PERMISSIONS.TICKETS_IKRAM));
       const fiscalCtx = fiscalRes.ok ? await fiscalRes.json().catch(() => null) : null;
@@ -1774,8 +1776,11 @@ export default function ElektraPos() {
         tables={tables}
         ticketId={moveTicketId ?? ticket?.id ?? null}
         fromTableCode={caption}
+        currentOutletId={outletId}
+        canTransferOutlets={canTransferOutlets}
         busy={opsBusy}
         hasPermission={canMove}
+        hasTransferPermission={canTransferOutlets}
         onClose={() => setMoveOpen(false)}
         onMoved={() => void load()}
         onBusyChange={setOpsBusy}
@@ -1787,6 +1792,9 @@ export default function ElektraPos() {
         sourceId={mergeSourceId}
         busy={opsBusy}
         hasPermission={canMove}
+        hasTransferPermission={canTransferOutlets}
+        currentOutletId={outletId}
+        canTransferOutlets={canTransferOutlets}
         onSourceId={setMergeSourceId}
         onClose={() => setMergeOpen(false)}
         onMerged={() => void load()}
@@ -1832,6 +1840,9 @@ export default function ElektraPos() {
         freeTables={freeTables}
         initialSelected={moveLinesPreselect}
         busy={opsBusy}
+        canTransferOutlets={canTransferOutlets}
+        hasTransferPermission={canTransferOutlets}
+        currentOutletId={outletId}
         onClose={() => {
           setMoveLinesOpen(false);
           setMoveLinesPreselect(undefined);

@@ -136,6 +136,7 @@ import { ShiftsCloseController } from "./controllers/shifts_close";
 import { ShiftsDropController } from "./controllers/shifts_drop";
 import { ShiftsOpenController } from "./controllers/shifts_open";
 import { StreamOutletIdController } from "./controllers/stream_outlet__id";
+import { OutletsTransferController } from "./controllers/outlets_transfer";
 import { ManagerRequestsController } from "./controllers/manager_requests";
 import { ManagerVerifyController } from "./controllers/manager_verify";
 import { TablesBulkController } from "./controllers/tables_bulk";
@@ -159,6 +160,7 @@ import { TicketsIdLinesBatchMoveController } from "./controllers/tickets__id_lin
 import { TicketsIdLinesLineIdVoidController } from "./controllers/tickets__id_lines__lineId_void";
 import { TicketsIdMergeController } from "./controllers/tickets__id_merge";
 import { TicketsIdMoveController } from "./controllers/tickets__id_move";
+import { TicketsIdTransferController } from "./controllers/tickets__id_transfer";
 import { TicketsIdCloseController } from "./controllers/tickets__id_close";
 import { TicketsIdFiscalRetryController } from "./controllers/tickets__id_fiscal_retry";
 import { TicketsIdFiscalManualMarkController } from "./controllers/tickets__id_fiscal_manual-mark";
@@ -290,6 +292,7 @@ import { KitApiController } from "../kit-api.controller";
     OfflineReplayController,
     OutletsController,
     OutletsSelectController,
+    OutletsTransferController,
     OutletsIdController,
     PaymentMethodsController,
     PlatformBillingSnapshotController,
@@ -334,6 +337,7 @@ import { KitApiController } from "../kit-api.controller";
     TicketsIdLinesLineIdVoidController,
     TicketsIdMergeController,
     TicketsIdMoveController,
+    TicketsIdTransferController,
     TicketsIdCloseController,
     TicketsIdFiscalRetryController,
     TicketsIdFiscalManualMarkController,

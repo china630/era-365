@@ -17,6 +17,8 @@ import { batchLineOp, batchMoveLines, mergeTickets } from "@/lib/api/tickets";
 import { useManagerApproval } from "@/components/new-mode/ManagerApprovalProvider";
 import { useModalEscape } from "@/components/new-mode/use-modal-escape";
 import type { ManagerConfirmation } from "@/lib/api/manager-requests";
+import { CrossOutletTransferFields } from "@/components/new-mode/CrossOutletTransferFields";
+import { executeOutletTransferApi } from "@/lib/api/outlet-transfer";
 
 export type OpenTicketRow = {
   id: string;
@@ -65,8 +67,11 @@ type MoveTableModalProps = {
   tables: TablePick[];
   ticketId: string | null;
   fromTableCode?: string | null;
+  currentOutletId?: string | null;
+  canTransferOutlets?: boolean;
   busy: boolean;
   hasPermission: boolean;
+  hasTransferPermission?: boolean;
   onClose: () => void;
   onMoved: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -82,17 +87,28 @@ export function MoveTableModal({
   onMoved,
   onBusyChange,
   hasPermission,
+  hasTransferPermission = false,
+  currentOutletId,
+  canTransferOutlets = false,
 }: MoveTableModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const approval = useManagerApproval();
   const [targetTableId, setTargetTableId] = useState<string | null>(null);
+  const [targetOutletId, setTargetOutletId] = useState(currentOutletId ?? "");
+  const [foreignTables, setForeignTables] = useState<TablePick[]>([]);
   const [confirm, setConfirm] = useState(false);
+  const crossOutlet =
+    canTransferOutlets &&
+    Boolean(targetOutletId) &&
+    Boolean(currentOutletId) &&
+    targetOutletId !== currentOutletId;
+  const tableChoices = crossOutlet ? foreignTables : tables.filter((tbl) => !tbl.currentTicketId);
   const fromCode =
     fromTableCode ??
     tables.find((tbl) => tbl.currentTicketId === ticketId)?.code ??
     "—";
-  const toCode = tables.find((tbl) => tbl.id === targetTableId)?.code;
+  const toCode = (crossOutlet ? foreignTables : tables).find((tbl) => tbl.id === targetTableId)?.code;
 
   const closeAll = useCallback(() => {
     setTargetTableId(null);
@@ -114,11 +130,27 @@ export function MoveTableModal({
           <p className="text-base font-bold">{toCode ?? t("movePickTarget")}</p>
         </div>
       </div>
+      <CrossOutletTransferFields
+        enabled={canTransferOutlets}
+        currentOutletId={currentOutletId}
+        targetOutletId={targetOutletId}
+        onTargetOutletId={(id) => {
+          setTargetOutletId(id);
+          setTargetTableId(null);
+        }}
+        onForeignTablesLoaded={(rows) =>
+          setForeignTables(
+            rows.map((r) => ({
+              id: r.id,
+              code: r.code,
+              currentTicketId: r.openTicketId,
+            })),
+          )
+        }
+      />
       {!confirm ? (
         <div className="mt-3 grid max-h-64 grid-cols-3 gap-2 overflow-y-auto">
-          {tables
-            .filter((tbl) => !tbl.currentTicketId)
-            .map((tbl) => (
+          {tableChoices.map((tbl) => (
               <button
                 key={tbl.id}
                 type="button"
@@ -158,23 +190,34 @@ export function MoveTableModal({
               onBusyChange?.(true);
               void approval
                 .runProtected({
-                  operationType: "MOVE_TABLE",
+                  operationType: crossOutlet ? "TRANSFER_OUTLET_TABLE" : "MOVE_TABLE",
                   operationLabel: t("moveTableTitle"),
                   ticketId,
-                  hasPermission,
-                  queueParams: { tableId: targetTableId },
+                  hasPermission: crossOutlet ? hasTransferPermission : hasPermission,
+                  queueParams: crossOutlet
+                    ? { targetOutletId, targetTableId }
+                    : { tableId: targetTableId },
                   execute: async (confirmation?: ManagerConfirmation) => {
-                    const res = await fetch(`/api/tickets/${ticketId}/move`, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        tableId: targetTableId,
-                        ...(confirmation ? { managerConfirmation: confirmation } : {}),
-                      }),
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) {
-                      throw new FnbApiError(res.status, data);
+                    if (crossOutlet) {
+                      await executeOutletTransferApi(ticketId, {
+                        mode: "FULL_TABLE",
+                        targetOutletId,
+                        targetTableId: targetTableId ?? undefined,
+                        managerConfirmation: confirmation,
+                      });
+                    } else {
+                      const res = await fetch(`/api/tickets/${ticketId}/move`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          tableId: targetTableId,
+                          ...(confirmation ? { managerConfirmation: confirmation } : {}),
+                        }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        throw new FnbApiError(res.status, data);
+                      }
                     }
                     showSuccess(t("moveOk"));
                     closeAll();
@@ -203,6 +246,9 @@ type MergeModalProps = {
   sourceId: string;
   busy: boolean;
   hasPermission: boolean;
+  currentOutletId?: string | null;
+  canTransferOutlets?: boolean;
+  hasTransferPermission?: boolean;
   onSourceId: (id: string) => void;
   onClose: () => void;
   onMerged: () => void;
@@ -220,13 +266,26 @@ export function MergeTablesModal({
   onMerged,
   onBusyChange,
   hasPermission,
+  currentOutletId,
+  canTransferOutlets = false,
+  hasTransferPermission = false,
 }: MergeModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const approval = useManagerApproval();
   const [confirm, setConfirm] = useState(false);
+  const [targetOutletId, setTargetOutletId] = useState(currentOutletId ?? "");
+  const [foreignTickets, setForeignTickets] = useState<OpenTicketRow[]>([]);
+  const [foreignTargetId, setForeignTargetId] = useState("");
+  const crossOutlet =
+    canTransferOutlets &&
+    Boolean(targetOutletId) &&
+    Boolean(currentOutletId) &&
+    targetOutletId !== currentOutletId;
+  const mergeIntoForeign = crossOutlet && Boolean(foreignTargetId);
+  const sourceChoices = crossOutlet && !mergeIntoForeign ? foreignTickets : sources;
   const target = sources.find((r) => r.id === targetId);
-  const source = sources.find((r) => r.id === sourceId);
+  const source = sourceChoices.find((r) => r.id === sourceId);
   const combined =
     Number(target?.totalAzn ?? 0) + Number(source?.totalAzn ?? 0);
 
@@ -239,32 +298,81 @@ export function MergeTablesModal({
 
   return (
     <ModalShell open={open} onClose={closeAll} title={t("mergeTitle")} maxWidthClass="max-w-xl">
-      <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded border p-2">
-          <p className="text-xs uppercase text-[#7F8C8D]">{t("mergeTarget")}</p>
-          <p className="font-semibold">
-            {target?.table?.code ?? "—"} · {Number(target?.totalAzn ?? 0).toFixed(2)}
-          </p>
-        </div>
-        <div className="rounded border p-2">
-          <p className="text-xs uppercase text-[#7F8C8D]">{t("mergeSource")}</p>
+      <CrossOutletTransferFields
+        enabled={canTransferOutlets}
+        currentOutletId={currentOutletId}
+        targetOutletId={targetOutletId}
+        onTargetOutletId={(id) => {
+          setTargetOutletId(id);
+          onSourceId("");
+          setForeignTargetId("");
+          setConfirm(false);
+        }}
+        onForeignOpenTicketsLoaded={(rows) =>
+          setForeignTickets(
+            rows.map((r) => ({
+              id: r.id,
+              table: r.table ?? null,
+              totalAzn: 0,
+            })),
+          )
+        }
+      />
+      {crossOutlet ? (
+        <label className="mt-2 block text-sm">
+          {t("mergeForeignTarget")}
           <select
-            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
-            value={sourceId}
+            className={`${MODAL_INPUT_CLASS} mt-1`}
+            value={foreignTargetId}
             onChange={(e) => {
-              onSourceId(e.target.value);
+              setForeignTargetId(e.target.value);
+              onSourceId(targetId ?? "");
               setConfirm(false);
             }}
           >
             <option value="">{t("mergePick")}</option>
-            {sources
-              .filter((row) => row.id !== targetId)
-              .map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.table?.code} #{row.dayNo} · {Number(row.totalAzn ?? 0).toFixed(2)}
-                </option>
-              ))}
+            {foreignTickets.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.table?.code ?? "—"} #{row.dayNo ?? row.id.slice(0, 6)}
+              </option>
+            ))}
           </select>
+        </label>
+      ) : null}
+      <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded border p-2">
+          <p className="text-xs uppercase text-[#7F8C8D]">{t("mergeTarget")}</p>
+          <p className="font-semibold">
+            {mergeIntoForeign
+              ? (foreignTickets.find((r) => r.id === foreignTargetId)?.table?.code ?? "—")
+              : `${target?.table?.code ?? "—"} · ${Number(target?.totalAzn ?? 0).toFixed(2)}`}
+          </p>
+        </div>
+        <div className="rounded border p-2">
+          <p className="text-xs uppercase text-[#7F8C8D]">{t("mergeSource")}</p>
+          {mergeIntoForeign ? (
+            <p className="mt-1 font-semibold">
+              {target?.table?.code ?? "—"} · {Number(target?.totalAzn ?? 0).toFixed(2)}
+            </p>
+          ) : (
+            <select
+              className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+              value={sourceId}
+              onChange={(e) => {
+                onSourceId(e.target.value);
+                setConfirm(false);
+              }}
+            >
+              <option value="">{t("mergePick")}</option>
+              {sourceChoices
+                .filter((row) => row.id !== targetId)
+                .map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.table?.code} #{row.dayNo} · {Number(row.totalAzn ?? 0).toFixed(2)}
+                  </option>
+                ))}
+            </select>
+          )}
         </div>
       </div>
       {sourceId ? (
@@ -283,7 +391,11 @@ export function MergeTablesModal({
           <button
             type="button"
             className={PRIMARY_BUTTON_CLASS}
-            disabled={busy || !targetId || !sourceId}
+            disabled={
+              busy ||
+              !targetId ||
+              (mergeIntoForeign ? !foreignTargetId : !sourceId)
+            }
             onClick={() => setConfirm(true)}
           >
             {t("stepNext")}
@@ -292,19 +404,42 @@ export function MergeTablesModal({
           <button
             type="button"
             className={PRIMARY_BUTTON_CLASS}
-            disabled={busy || !targetId || !sourceId}
+            disabled={
+              busy ||
+              !targetId ||
+              (mergeIntoForeign ? !foreignTargetId : !sourceId)
+            }
             onClick={() => {
-              if (!targetId || !sourceId) return;
+              if (!targetId || (mergeIntoForeign ? !foreignTargetId : !sourceId)) return;
+              const effectiveSourceId = mergeIntoForeign ? targetId : sourceId;
+              const effectiveTargetId = mergeIntoForeign ? foreignTargetId : targetId;
               onBusyChange?.(true);
               void approval
                 .runProtected({
-                  operationType: "MERGE_TABLES",
+                  operationType: crossOutlet ? "TRANSFER_OUTLET_MERGE" : "MERGE_TABLES",
                   operationLabel: t("mergeTitle"),
-                  ticketId: targetId,
-                  hasPermission,
-                  queueParams: { sourceTicketId: sourceId },
+                  ticketId: crossOutlet && !mergeIntoForeign ? effectiveTargetId : effectiveSourceId,
+                  hasPermission: crossOutlet ? hasTransferPermission : hasPermission,
+                  queueParams: crossOutlet
+                    ? mergeIntoForeign
+                      ? { targetOutletId, targetTicketId: foreignTargetId }
+                      : {
+                          sourceTicketId: effectiveSourceId,
+                          targetOutletId: currentOutletId,
+                          targetTicketId: effectiveTargetId,
+                        }
+                    : { sourceTicketId: sourceId },
                   execute: async (confirmation?: ManagerConfirmation) => {
-                    await mergeTickets(targetId, sourceId, confirmation);
+                    if (crossOutlet) {
+                      await executeOutletTransferApi(effectiveSourceId, {
+                        mode: "MERGE",
+                        targetOutletId: mergeIntoForeign ? targetOutletId : currentOutletId!,
+                        targetTicketId: effectiveTargetId,
+                        managerConfirmation: confirmation,
+                      });
+                    } else {
+                      await mergeTickets(targetId, sourceId, confirmation);
+                    }
                     showSuccess(t("mergeOk"));
                     closeAll();
                     onMerged();
@@ -594,6 +729,10 @@ type MoveLinesModalProps = {
   freeTables?: FreeTablePick[];
   initialSelected?: string[];
   busy: boolean;
+  hasPermission?: boolean;
+  hasTransferPermission?: boolean;
+  currentOutletId?: string | null;
+  canTransferOutlets?: boolean;
   onClose: () => void;
   onMoved: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -611,27 +750,43 @@ export function MoveLinesModal({
   onClose,
   onMoved,
   onBusyChange,
+  hasPermission = true,
+  hasTransferPermission = false,
+  currentOutletId,
+  canTransferOutlets = false,
 }: MoveLinesModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [selected, setSelected] = useState<string[]>([]);
   const [targetTicketId, setTargetTicketId] = useState("");
   const [targetTableId, setTargetTableId] = useState("");
+  const [targetOutletId, setTargetOutletId] = useState(currentOutletId ?? "");
+  const [foreignTickets, setForeignTickets] = useState<OpenTicketRow[]>([]);
+  const [foreignTables, setForeignTables] = useState<FreeTablePick[]>([]);
   useModalEscape(open, onClose);
   const live = lines.filter((l) => l.kitchenStatus !== "VOID");
+  const crossOutlet =
+    canTransferOutlets &&
+    Boolean(targetOutletId) &&
+    Boolean(currentOutletId) &&
+    targetOutletId !== currentOutletId;
+  const ticketTargets = crossOutlet ? foreignTickets : targets;
+  const tableChoices = crossOutlet ? foreignTables : freeTables;
 
   useEffect(() => {
     if (!open) return;
     setSelected(initialSelected?.length ? [...initialSelected] : []);
     setTargetTicketId("");
     setTargetTableId("");
-  }, [open, initialSelected]);
+    setTargetOutletId(currentOutletId ?? "");
+  }, [open, initialSelected, currentOutletId]);
 
   const allSelected = live.length > 0 && selected.length === live.length;
   const toLabel =
     targetTableId
-      ? freeTables.find((tbl) => tbl.id === targetTableId)?.code ?? "—"
-      : targets.find((r) => r.id === targetTicketId)?.table?.code ?? t("movePickTarget");
+      ? tableChoices.find((tbl) => tbl.id === targetTableId)?.code ?? "—"
+      : ticketTargets.find((r) => r.id === targetTicketId)?.table?.code ?? t("movePickTarget");
 
   return (
     <ModalShell open={open} onClose={onClose} title={t("moveLinesTitle")} maxWidthClass="max-w-lg">
@@ -645,6 +800,31 @@ export function MoveLinesModal({
           <p className="font-bold">{toLabel}</p>
         </div>
       </div>
+      <CrossOutletTransferFields
+        enabled={canTransferOutlets}
+        currentOutletId={currentOutletId}
+        targetOutletId={targetOutletId}
+        onTargetOutletId={(id) => {
+          setTargetOutletId(id);
+          setTargetTicketId("");
+          setTargetTableId("");
+        }}
+        onForeignOpenTicketsLoaded={(rows) =>
+          setForeignTickets(
+            rows.map((r) => ({
+              id: r.id,
+              table: r.table ?? null,
+            })),
+          )
+        }
+        onForeignTablesLoaded={(rows) =>
+          setForeignTables(
+            rows
+              .filter((r) => !r.openTicketId)
+              .map((r) => ({ id: r.id, code: r.code, name: r.name })),
+          )
+        }
+      />
       <label className="mt-3 block text-sm">
         {t("moveLinesTargetCheck")}
         <select
@@ -656,14 +836,14 @@ export function MoveLinesModal({
           }}
         >
           <option value="">{t("mergePick")}</option>
-          {targets.filter((r) => r.id !== ticketId).map((row) => (
+          {ticketTargets.filter((r) => r.id !== ticketId).map((row) => (
             <option key={row.id} value={row.id}>
               {row.table?.code} #{row.dayNo}
             </option>
           ))}
         </select>
       </label>
-      {freeTables.length > 0 ? (
+      {tableChoices.length > 0 ? (
         <label className="mt-2 block text-sm">
           {t("moveLinesTargetTable")}
           <select
@@ -675,7 +855,7 @@ export function MoveLinesModal({
             }}
           >
             <option value="">{t("movePickTarget")}</option>
-            {freeTables.map((tbl) => (
+            {tableChoices.map((tbl) => (
               <option key={tbl.id} value={tbl.id}>
                 {tbl.code}
               </option>
@@ -721,17 +901,52 @@ export function MoveLinesModal({
           onClick={() => {
             if (!ticketId || selected.length === 0) return;
             onBusyChange?.(true);
-            void batchMoveLines(ticketId, {
-              lineIds: selected,
-              ...(targetTicketId ? { targetTicketId } : { targetTableId }),
-            })
-              .then(() => {
-                showSuccess(t("moveLinesOk"));
-                setSelected([]);
-                onClose();
-                onMoved();
+            const done = () => {
+              showSuccess(t("moveLinesOk"));
+              setSelected([]);
+              onClose();
+              onMoved();
+            };
+            if (!crossOutlet) {
+              void batchMoveLines(ticketId, {
+                lineIds: selected,
+                ...(targetTicketId ? { targetTicketId } : { targetTableId }),
               })
-              .catch((err) => showApiError(err, tc("failed")))
+                .then(done)
+                .catch((err) => showApiError(err, tc("failed")))
+                .finally(() => onBusyChange?.(false));
+              return;
+            }
+            void approval
+              .runProtected({
+                operationType: "TRANSFER_OUTLET_LINES",
+                operationLabel: t("moveLinesTitle"),
+                ticketId,
+                hasPermission: hasTransferPermission,
+                queueParams: {
+                  targetOutletId,
+                  lineIds: selected,
+                  ...(targetTicketId ? { targetTicketId } : { targetTableId }),
+                },
+                execute: async (confirmation?: ManagerConfirmation) => {
+                  await executeOutletTransferApi(ticketId, {
+                    mode: "LINES",
+                    targetOutletId,
+                    lineIds: selected,
+                    targetTicketId: targetTicketId || undefined,
+                    targetTableId: targetTableId || undefined,
+                    managerConfirmation: confirmation,
+                  });
+                  done();
+                },
+                onQueued: () => {
+                  onClose();
+                  onMoved();
+                },
+              })
+              .catch((err) => {
+                if (!(err instanceof FnbApiError)) showApiError(err, tc("failed"));
+              })
               .finally(() => onBusyChange?.(false));
           }}
         >

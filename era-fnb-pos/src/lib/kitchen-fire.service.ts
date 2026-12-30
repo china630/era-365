@@ -272,6 +272,7 @@ export async function executeKitchenFire(input: {
         kitchenStatus: "FIRED",
         firedAt: at,
         kitchenFireBatchId: batch.id,
+        kitchenOriginOutletId: locked.outletId,
       },
     });
 

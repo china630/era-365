@@ -54,6 +54,10 @@ const decideSchema = z.object({
     .optional(),
 });
 
+function isCrossOutletTransferOp(operationType: string): boolean {
+  return operationType.startsWith("TRANSFER_OUTLET_");
+}
+
 function managerCanDecide(
   permissions: string[],
   operationType: ManagerOperationType,
@@ -260,8 +264,27 @@ export class ManagerRequestsController {
         if (!deciderStaffRosterId) return sendJson(httpRes, { error: "Forbidden" }, 403);
         const existing = await getManagerRequest(organizationId, httpReq.params.id);
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
-        if (await denyPinOutletAccess(session, existing.sourceOutletId, httpRes, sendJson)) return;
-        if (denyPinSessionCurrentOutlet(session, existing.sourceOutletId, httpRes, sendJson)) return;
+        const sessionOutlet =
+          session?.outletId?.trim() ?? nestOutletId(httpReq) ?? "";
+        const outletAllowed =
+          existing.sourceOutletId === sessionOutlet ||
+          (isCrossOutletTransferOp(existing.operationType) &&
+            existing.targetOutletId === sessionOutlet);
+        if (!outletAllowed) {
+          if (denyPinSessionCurrentOutlet(session, existing.sourceOutletId, httpRes, sendJson)) {
+            return;
+          }
+        }
+        if (
+          await denyPinOutletAccess(
+            session,
+            outletAllowed ? sessionOutlet : existing.sourceOutletId,
+            httpRes,
+            sendJson,
+          )
+        ) {
+          return;
+        }
         if (!isManagerOperationType(existing.operationType)) {
           return sendJson(httpRes, { error: "Invalid operation" }, 400);
         }

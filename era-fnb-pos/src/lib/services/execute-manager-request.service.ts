@@ -12,6 +12,7 @@ import {
 } from "@/lib/ticket.service";
 import { applyTicketLineOp } from "@/lib/services/ticket-line-op.service";
 import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
+import { executeOutletTransfer } from "@/lib/services/ticket-outlet-transfer.service";
 import { isBillableTicketLine } from "@/lib/ticket-line-billing";
 import type { ManagerOperationType } from "@/lib/manager-operation-types";
 import type { Prisma } from "@prisma/client";
@@ -118,6 +119,38 @@ export async function executeManagerRequestOperation(input: {
         sourceTicketId,
         input.tx,
       );
+    }
+    case "TRANSFER_OUTLET_TABLE": {
+      return executeOutletTransfer({
+        organizationId: input.organizationId,
+        sourceTicketId: input.ticketId,
+        mode: "FULL_TABLE",
+        targetOutletId: String(params.targetOutletId ?? ""),
+        targetTableId: String(params.targetTableId ?? ""),
+        actorStaffCode: input.actorStaffCode,
+      });
+    }
+    case "TRANSFER_OUTLET_MERGE": {
+      return executeOutletTransfer({
+        organizationId: input.organizationId,
+        sourceTicketId: String(params.sourceTicketId ?? input.ticketId),
+        mode: "MERGE",
+        targetOutletId: String(params.targetOutletId ?? ""),
+        targetTicketId: input.ticketId,
+        actorStaffCode: input.actorStaffCode,
+      });
+    }
+    case "TRANSFER_OUTLET_LINES": {
+      return executeOutletTransfer({
+        organizationId: input.organizationId,
+        sourceTicketId: input.ticketId,
+        mode: "LINES",
+        targetOutletId: String(params.targetOutletId ?? ""),
+        targetTableId: params.targetTableId ? String(params.targetTableId) : null,
+        targetTicketId: params.targetTicketId ? String(params.targetTicketId) : null,
+        lineIds: Array.isArray(params.lineIds) ? params.lineIds.map(String) : [],
+        actorStaffCode: input.actorStaffCode,
+      });
     }
     case "DISCOUNT": {
       const ticket = await findOpenTicketInOrg(input.ticketId, input.organizationId);
