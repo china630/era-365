@@ -9,7 +9,7 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
-**Closeout (2026-12-30 orchestrator PR #271 HEAD `e586f17a4`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Orch boot + internal F&B service-token routing is API/CI only — no new screen, no Pilot/sell lift. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 orchestrator PR #271 HEAD `f803dac4e`, checklist 1–6):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Orch boot cycle + `@Public()` on `v1/internal/workforce/fnb/*` and `v1/internal/structure/*` (sync-fnb + F&B/retail upsert) — API/CI only; no new screen, no Pilot/sell lift. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 edge maintenance, PR #244 HEAD `19c2d90d7`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Sell unchanged. Re-review GO; runbook-only rollback fix — no readiness lift. Rollup **🟡**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 

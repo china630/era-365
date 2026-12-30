@@ -176,6 +176,7 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-fnb-pos/__tests__/staff-outlet-orch-notify.spec.ts` | FNB-WEB-PR1A orch sync actor/revision + pending `fnbRevisionAtQueue` / ORCH_REVISION_NEWER; CP 403 not queued (r7) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/integration/labor-roster-outlet.integration.spec.ts` | FNB-WEB-PR1A r7 roster guard/sync negatives + r8 secrets CI hygiene (runtime PIN) — not Scaffold ✅ |
 | `era-orchestrator/.../structure-internal.controller.spec.ts` | FNB-09 managed-secret token on structure internal — not Scaffold ✅ |
+| `era-orchestrator/.../structure-internal.http-guard.spec.ts` | PR #271 global JwtAuthGuard + service bearer on sync-fnb + outlets/upsert (F&B/retail paths) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-outlet-commercial-resolve.spec.ts` | FNB-WEB-PR1A unmapped ops/commercial resolve (no silent alias) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-code.spec.ts` | (no AC) FNB-03 / FNB-HALL-01 table code families + grid bbox — not Scaffold ✅ |
