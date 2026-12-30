@@ -4,6 +4,8 @@
 **Readiness:** [`Hotel-Product-Readiness-Matrix.md`](../Hotel-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Hotel-Implementation-Matrix.md`](../Hotel-Implementation-Matrix.md)
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `156ab6a9a` hotel SHARED tenant R2):** COVERAGE `UNIFIED-AUTH-01` API actors (`runInSatelliteTenant` after org-resolving helpers; Postgres integration **13**); Industry AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅); PRM rollup unchanged (Pilot open); `hotel.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 hotel SHARED tenant PR5):** COVERAGE `UNIFIED-AUTH-01` API actors; Industry AC-HOT-AUTH-UNIFIED **🟡** (Nest explicit tenant + Postgres **4**; not Scaffold ✅); PRM rollup unchanged (Pilot open); `hotel.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
