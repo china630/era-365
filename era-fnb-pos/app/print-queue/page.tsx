@@ -15,6 +15,7 @@ import {
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { shortTicketRef } from "@/lib/kitchen-ui.pure";
+import { printJobLastErrorMessageKey } from "@/lib/print-job-last-error-i18n";
 
 type PrintJobRow = {
   id: string;
@@ -114,6 +115,15 @@ export default function PrintQueuePage() {
       })
       .catch(() => undefined);
   }, []);
+
+  const errorLabel = useCallback(
+    (lastError: string | null | undefined) => {
+      const key = printJobLastErrorMessageKey(lastError);
+      if (!key) return "";
+      return t(key as "errorUnknown");
+    },
+    [t],
+  );
 
   const printerLabel = useCallback(
     (job: PrintJobRow) => {
@@ -296,7 +306,7 @@ export default function PrintQueuePage() {
                   <td className="p-2 text-xs">{printerLabel(job)}</td>
                   <td className="p-2">{statusLabel(job.status)}</td>
                   <td className="p-2 tabular-nums">{job.attempts}</td>
-                  <td className="p-2 text-xs text-[#C0392B]">{job.lastError ?? ""}</td>
+                  <td className="p-2 text-xs text-[#C0392B]">{errorLabel(job.lastError)}</td>
                   <td className="p-2 space-x-2 whitespace-nowrap">
                     {job.status === "FAILED" || job.status === "QUEUED" ? (
                       <button

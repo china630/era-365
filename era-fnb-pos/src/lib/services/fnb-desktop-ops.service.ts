@@ -324,13 +324,23 @@ export async function applyDesktopOp(input: {
       where: { organizationId: input.organizationId, clientPrintJobId },
     });
     if (existing) {
-      await prisma.printJob.update({
-        where: { id: existing.id },
-        data: {
-          relayDeviceId: str(input.payload.relayDeviceId) || existing.relayDeviceId,
-          relayStatus: "PENDING",
-        },
-      });
+      const terminal =
+        existing.status === "PRINTED" ||
+        existing.relayStatus === "DELIVERED" ||
+        existing.status === "PRINTING";
+      if (!terminal) {
+        await prisma.printJob.updateMany({
+          where: {
+            id: existing.id,
+            organizationId: input.organizationId,
+            status: "QUEUED",
+            relayStatus: "PENDING",
+          },
+          data: {
+            relayDeviceId: str(input.payload.relayDeviceId) || existing.relayDeviceId,
+          },
+        });
+      }
       return { ok: true, status: 200, body: { printJobId: existing.id, replayed: true } };
     }
     const created = await prisma.printJob.create({

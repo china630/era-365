@@ -48,30 +48,4 @@ CREATE INDEX "fnb_waiter_notifications_organization_id_outlet_id_created_at_idx"
   ON "fnb_waiter_notifications"("organization_id", "outlet_id", "created_at");
 CREATE INDEX "fnb_waiter_notifications_line_id_idx" ON "fnb_waiter_notifications"("line_id");
 
--- Preserve current behaviour: outlets with kitchen printers → BOTH; till outlets without → SCREEN.
-UPDATE "outlets" AS o
-SET "kitchen_delivery_mode" = 'BOTH'
-WHERE EXISTS (
-  SELECT 1 FROM "fnb_printers" AS p
-  WHERE p."outlet_id" = o."id" AND p."active" = true
-)
-AND o."cap_till" = true;
-
-UPDATE "outlets" AS o
-SET "kitchen_delivery_mode" = 'PRINT'
-WHERE o."kitchen_delivery_mode" = 'UNSET'
-  AND EXISTS (
-    SELECT 1 FROM "fnb_printers" AS p
-    WHERE p."outlet_id" = o."id" AND p."active" = true
-  )
-  AND o."cap_till" = false;
-
-UPDATE "outlets" AS o
-SET "kitchen_delivery_mode" = 'SCREEN'
-WHERE o."kitchen_delivery_mode" = 'UNSET'
-  AND o."cap_till" = true;
-
--- PRODUCTION_DEVIATION_PR3 (owner confirmation pending, isolated here — do not replicate elsewhere):
--- Spec §23.3.1a would leave outlets with neither kitchen module nor active fnb_printers as UNSET until fire.
--- For existing till outlets with zero printers at migrate time, SCREEN preserves today’s behaviour (fire marks lines only).
--- New outlets after deploy still start UNSET and resolve at fire via inferDefaultKitchenDeliveryMode().
+-- Delivery defaults for existing outlets: follow-up migrations 20261230220000 and 20261230240000 apply §23.3.1a.

@@ -134,7 +134,8 @@ export class TicketsIdPrecheckController {
           return {
             ticketId: ticket.id,
             printJobId: created.id,
-            printerConfigured: Boolean(route.fnbPrinterId),
+            /** True only when precheck is queued for relay delivery (#257 opens browser when false). */
+            printerConfigured: hasRelay,
             replayed: false,
           };
         });

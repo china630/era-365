@@ -1,7 +1,7 @@
 import type { KitchenDeliveryMode, Prisma } from "@prisma/client";
 import { assertTenantRawOrganizationId } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
-import { completeClientOp, beginClientOp } from "@/lib/client-op";
+import { abandonClientOp, completeClientOp, beginClientOp } from "@/lib/client-op";
 import { deliveryModeUsesPrint, deliveryModeUsesScreen } from "@/lib/kitchen-delivery-mode.pure";
 import { resolveOutletKitchenDeliveryMode } from "@/lib/kitchen-delivery-mode";
 import { routeKitchenPrintJobs } from "@/lib/kitchen-print-routing";
@@ -77,6 +77,24 @@ async function fireResultFromBatch(
   };
 }
 
+function isBlockedFireResult(result: KitchenFireResult): boolean {
+  return result.blocked === true;
+}
+
+async function finishFireClientOp(
+  organizationId: string,
+  clientOpId: string | undefined,
+  endpoint: string,
+  result: KitchenFireResult,
+): Promise<void> {
+  if (!clientOpId?.trim()) return;
+  if (isBlockedFireResult(result)) {
+    await abandonClientOp(organizationId, clientOpId);
+  } else {
+    await completeClientOp(organizationId, clientOpId, endpoint, result);
+  }
+}
+
 async function findFireBatch(organizationId: string, idem: string, lineIds: string[]) {
   const derived = lineIds.length > 0 ? derivedFireKey(idem, lineIds) : null;
   return prisma.kitchenFireBatch.findFirst({
@@ -122,7 +140,7 @@ export async function executeKitchenFire(input: {
       blocked: true,
       code: "TICKET_NOT_OPEN",
     };
-    if (idem) await completeClientOp(input.organizationId, idem, endpoint, fail);
+    if (idem) await finishFireClientOp(input.organizationId, idem, endpoint, fail);
     return fail;
   }
 
@@ -158,7 +176,14 @@ export async function executeKitchenFire(input: {
       effectiveIdem ?? idem,
       endpoint,
     );
-    if (begun.duplicate) return begun.response;
+    if (begun.duplicate) {
+      const cached = begun.response;
+      if (isBlockedFireResult(cached)) {
+        await abandonClientOp(input.organizationId, effectiveIdem ?? idem);
+      } else {
+        return cached;
+      }
+    }
   }
 
   const deliveryMode = await resolveOutletKitchenDeliveryMode({
@@ -177,7 +202,7 @@ export async function executeKitchenFire(input: {
       blocked: true,
       code: "KITCHEN_DELIVERY_UNSET",
     };
-    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, fail);
+    if (effectiveIdem) await finishFireClientOp(input.organizationId, effectiveIdem, endpoint, fail);
     return fail;
   }
 
@@ -363,7 +388,7 @@ export async function executeKitchenFire(input: {
       blocked: true,
       code: txResult.code,
     };
-    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, fail);
+    if (effectiveIdem) await finishFireClientOp(input.organizationId, effectiveIdem, endpoint, fail);
     return fail;
   }
 
@@ -375,7 +400,7 @@ export async function executeKitchenFire(input: {
       printWarnings: [],
       blocked: false,
     };
-    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, empty);
+    if (effectiveIdem) await finishFireClientOp(input.organizationId, effectiveIdem, endpoint, empty);
     return empty;
   }
 
@@ -391,7 +416,7 @@ export async function executeKitchenFire(input: {
     printWarnings,
     blocked: false,
   };
-  if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, ok);
+  if (effectiveIdem) await finishFireClientOp(input.organizationId, effectiveIdem, endpoint, ok);
   return ok;
 }
 

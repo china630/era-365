@@ -3,8 +3,7 @@
 --   kitchen is on when the org is unmetered full F&B (edition <> 'kafe' AND active_modules empty)
 --   OR active_modules contains 'fnb_kitchen_kds'. Missing profile → kitchen on (same as the TS catch).
 -- cap_till is recorded in comments as the till capability; delivery uses kitchen module + active printers
--- per spec §23.3.1a (SCREEN / PRINT / BOTH / UNSET). Does not keep PRODUCTION_DEVIATION_PR3 SCREEN
--- for till outlets that have neither kitchen module nor printers.
+-- per spec §23.3.1a (SCREEN / PRINT / BOTH / UNSET). See 20261230240000 for outlets still UNSET.
 
 WITH resolved AS (
   SELECT

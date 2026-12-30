@@ -33,6 +33,9 @@ func TestRenderRelayPayloadKitchenStructured(t *testing.T) {
 	if bytes.Contains(docs[0], []byte("əğıöüşç")) {
 		t.Fatal("probe line must not print")
 	}
+	if bytes.Contains(docs[0], []byte("?")) {
+		t.Fatal("CP857 kitchen render must not replace ə/Cyrillic with '?'")
+	}
 	utf, utfOK := RenderRelayPayload(map[string]any{
 		"kitchenRenderV1": map[string]any{
 			"tableCode": "01", "waiter": "Ali", "guests": 1, "station": "MAIN",

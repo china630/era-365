@@ -60,7 +60,7 @@ const MAX_AUTO_RETRY = 3;
 /**
  * Spec §23.3.8: retry up to 3 times for printer-not-responding.
  * Unknown outcome (`print_outcome_unknown`, timeout) must not auto-retry.
- * PR3 does not schedule this helper; callers must not enqueue unknown jobs.
+ * Used by {@link runScheduledAutoRetries} on relay poll (§23.3.8).
  */
 export function shouldAutoRetryPrintJob(attempts: number, lastError: string | null): boolean {
   if (attempts >= MAX_AUTO_RETRY) return false;
@@ -76,15 +76,58 @@ export type ClaimedRelayPrintJob = {
   payload: Prisma.JsonValue;
 };
 
+/** Re-queue eligible FAILED jobs (up to 3 attempts). Skips `print_outcome_unknown`. */
+export async function runScheduledAutoRetries(organizationId: string, relayDeviceId: string) {
+  const failed = await prisma.printJob.findMany({
+    where: {
+      organizationId,
+      relayDeviceId,
+      status: "FAILED",
+      fnbPrinterId: { not: null },
+    },
+    orderBy: { updatedAt: "asc" },
+    take: 30,
+  });
+  for (const job of failed) {
+    if (!shouldAutoRetryPrintJob(job.attempts, job.lastError)) continue;
+    let payload = job.payload as Record<string, unknown> | null;
+    if (!payloadIsRelayPrintable(payload)) {
+      const rebuilt = await rebuildRelayPayloadForJob(organizationId, job);
+      if (!rebuilt) continue;
+      payload = rebuilt;
+    }
+    const printer = job.fnbPrinterId
+      ? await prisma.fnbPrinter.findFirst({
+          where: { id: job.fnbPrinterId, organizationId },
+        })
+      : null;
+    const relay = job.relayDeviceId ?? printer?.printRelayDeviceId ?? null;
+    if (!relay || !payloadIsRelayPrintable(payload)) continue;
+    const updated = await prisma.printJob.updateMany({
+      where: { id: job.id, organizationId, status: "FAILED" },
+      data: {
+        status: "QUEUED",
+        relayStatus: "PENDING",
+        relayDeviceId: relay,
+        lastError: null,
+        attempts: job.attempts + 1,
+        payload: payload as Prisma.InputJsonValue,
+      },
+    });
+    if (updated.count !== 1) continue;
+  }
+}
+
 /**
  * Hand off QUEUED+PENDING jobs once. Concurrent polls claim with a conditional update
- * so a DELIVERED/PRINTING job is never returned again.
+ * so a DELIVERED/PRINTING job is never returned again. Runs §23.3.8 auto-retry first.
  */
 export async function claimQueuedRelayPrintJobs(
   organizationId: string,
   relayDeviceId: string,
 ): Promise<ClaimedRelayPrintJob[]> {
   await expireStaleRelayPrintJobs(organizationId, relayDeviceId);
+  await runScheduledAutoRetries(organizationId, relayDeviceId);
   const jobs = await prisma.printJob.findMany({
     where: {
       organizationId,

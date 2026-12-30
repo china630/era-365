@@ -9,7 +9,9 @@ import {
   claimQueuedRelayPrintJobs,
   expireStaleRelayPrintJobs,
   requeuePrintJobForRelay,
+  runScheduledAutoRetries,
 } from "@/lib/print-job-relay.service";
+import { payloadIsRelayPrintable } from "@/lib/kitchen-render-v1";
 import {
   createTicketWithLines,
   splitLinesToNewTicket,
@@ -376,6 +378,130 @@ describe("kitchen fire relay integration", () => {
         ?.kitchenRenderV1;
       expect(render?.copies).toBe(2);
       expect(render?.locale).toBe("ru");
+    });
+  });
+
+  it("does not replay a blocked stable fire key after outlet is configured", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { outlet, relayDevice, printer, table } = await seedOutletPrinter(organizationId);
+      await prisma.outlet.update({
+        where: { id: outlet.id },
+        data: { kitchenDeliveryMode: "PRINT" },
+      });
+      await prisma.fnbPrinter.update({
+        where: { id: printer.id },
+        data: { active: false },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 1,
+          subtotalAzn: 5,
+          totalAzn: 5,
+          lines: {
+            create: {
+              organizationId,
+              description: "Soup",
+              qty: 1,
+              unitPriceAzn: 5,
+              kitchenStatus: "NEW",
+            },
+          },
+        },
+        include: { lines: true },
+      });
+      const idem = `fire:${ticket.id}:all`;
+      const blocked = await executeKitchenFire({
+        organizationId,
+        ticketId: ticket.id,
+        idempotencyKey: idem,
+        source: "web",
+      });
+      expect(blocked.blocked).toBe(true);
+      expect(blocked.code).toBe("KITCHEN_PRINTER_REQUIRED");
+      const lineBefore = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id } });
+      expect(lineBefore?.kitchenStatus).toBe("NEW");
+
+      await prisma.fnbPrinter.update({
+        where: { id: printer.id },
+        data: { active: true },
+      });
+      const retry = await executeKitchenFire({
+        organizationId,
+        ticketId: ticket.id,
+        idempotencyKey: idem,
+        source: "web",
+      });
+      expect(retry.blocked).toBe(false);
+      expect(retry.firedCount).toBe(1);
+      const lineAfter = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id } });
+      expect(lineAfter?.kitchenStatus).toBe("FIRED");
+      const jobs = await prisma.printJob.count({
+        where: { organizationId, ticketId: ticket.id, fnbPrinterId: printer.id },
+      });
+      expect(jobs).toBeGreaterThanOrEqual(1);
+      expect(printer.printRelayDeviceId).toBe(relayDevice.id);
+    });
+  });
+
+  it("auto-retries printer-not-responding failures up to three attempts", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { outlet, relayDevice, printer, table } = await seedOutletPrinter(organizationId);
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 1,
+          subtotalAzn: 1,
+          totalAzn: 1,
+        },
+      });
+      const failed = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: ticket.id,
+          type: "KITCHEN_TICKET",
+          status: "FAILED",
+          attempts: 1,
+          lastError: "Printer relay not configured",
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          relayStatus: null,
+          payload: {
+            printerId: printer.id,
+            kitchenRenderV1: {
+              tableCode: "01",
+              waiter: "Ali",
+              guests: 1,
+              station: "MAIN",
+              widthMm: 80,
+              codePage: "CP857",
+              locale: "az",
+              lines: [{ qty: 1, description: "Soup" }],
+            },
+          },
+        },
+      });
+      await runScheduledAutoRetries(organizationId, relayDevice.id);
+      const requeued = await prisma.printJob.findUnique({ where: { id: failed.id } });
+      expect(requeued?.status).toBe("QUEUED");
+      expect(requeued?.relayStatus).toBe("PENDING");
+      expect(requeued?.attempts).toBe(2);
+      expect(payloadIsRelayPrintable(requeued?.payload as Record<string, unknown>)).toBe(true);
+
+      await prisma.printJob.update({
+        where: { id: failed.id },
+        data: { status: "FAILED", lastError: "print_outcome_unknown", attempts: 2 },
+      });
+      await runScheduledAutoRetries(organizationId, relayDevice.id);
+      const stillFailed = await prisma.printJob.findUnique({ where: { id: failed.id } });
+      expect(stillFailed?.status).toBe("FAILED");
+      expect(stillFailed?.lastError).toBe("print_outcome_unknown");
     });
   });
 });

@@ -95,6 +95,15 @@ export async function beginClientOp<T = unknown>(
   return { duplicate: false };
 }
 
+/** Drop a client-op row so a later attempt is not treated as a duplicate (e.g. blocked fire). */
+export async function abandonClientOp(organizationId: string, clientOpId: string): Promise<void> {
+  const trimmedId = clientOpId.trim();
+  if (!trimmedId) return;
+  await prisma.fnbClientOp.deleteMany({
+    where: { organizationId, clientOpId: trimmedId },
+  });
+}
+
 export async function completeClientOp(
   organizationId: string,
   clientOpId: string,
