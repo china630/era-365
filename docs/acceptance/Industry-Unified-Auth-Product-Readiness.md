@@ -2,6 +2,16 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 `c67044184` NO-GO + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor rows (pre-deploy `docker cp` backfill + managed secrets; PR #233 transfer evidence on hotel UNIFIED-AUTH); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 `3b15c970d` review):** superseded for backfill by `c67044184` (pre-deploy vs image bundle).
+
 **Closeout (2026-12-30 PR #252 `cee883b44` acceptance):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/route-inventory actors; IM **🟡** — BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #252 shared Nest tenant CI guard):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/guard actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (repo CI tooling only). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

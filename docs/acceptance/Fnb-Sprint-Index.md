@@ -11,6 +11,7 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 **Staff access cards (2026-12-20):** FNB-CARD-01 API/SCREEN. MSR/RFID + PIN fallback. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
 **Elektra till modes (2026-12-20):** FNB-HALL-01 and FNB-DESKTOP-01 API/SCREEN. Default Elektra, Classic switchable. Shelled web pages keep the mode toggle in the left header slot. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
 **FNB-WEB-PR3 (2026-12-30):** Spec PR 3 §23 kitchen fire + print — API/SCREEN (`025eb3e51`). Relay payloads, garson/KDS/print-queue UI. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+**2026-12-30 (PR #254 merge `6caf248a9` + master #255):** Kit PR branch absorbed FNB-WEB-PR1; COVERAGE UNIFIED-AUTH **#254 + #255**; IM/PRM already on master. **🟡**; Gate/Pilot/`fnb.yaml` unchanged. No Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 **FNB-WEB-PR1 (2026-12-30):** Spec PR 1 new web POS foundation + NO-GO remediation — API/SCREEN. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.5 (2026-12-29):** FNB-DESKTOP-01 API/SCREEN — standalone auth hotfix + Wails bindings in release CI. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.4 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after shift, X/Z, gün sonu, and update check. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.

@@ -2,7 +2,7 @@
  * Orchestrator workforce policy — hire mode for industry satellites (v3 Plan C).
  */
 
-import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import { resolveIntegrationClientOrganizationId } from "./integration-client-organization";
 import {
   readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
@@ -54,12 +54,9 @@ function serviceToken(opts?: WorkforcePolicyClientOptions): string | undefined {
 }
 
 function organizationId(opts?: WorkforcePolicyClientOptions): string | undefined {
-  const explicit = opts?.organizationId?.trim();
-  if (explicit) return explicit;
-  const { organizationId: id, source } = resolveSatelliteOrganizationId({
-    allowFallback: true,
+  return resolveIntegrationClientOrganizationId({
+    organizationId: opts?.organizationId,
   });
-  return source === "fallback" ? undefined : id;
 }
 
 function defaultDisabled(): WorkforcePolicyResult {
