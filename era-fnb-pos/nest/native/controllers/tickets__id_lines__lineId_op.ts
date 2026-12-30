@@ -27,6 +27,7 @@ const opSchema = z.object({
   op: z.enum(["VOID", "IKRAM", "ZAY"]),
   reasonId: z.string().min(1).max(64).optional(),
   managerPin: z.string().min(4).max(8).optional(),
+  qty: z.number().int().positive().optional(),
 });
 
 @Controller()
@@ -80,7 +81,8 @@ export class TicketsIdLinesLineIdOpController {
       });
     } catch (err) {
       if (err instanceof ManagerPinError) {
-        return sendJson(httpRes, { error: err.message, code: err.code }, 401);
+        const status = err.code === "PIN_LOCKED" ? 429 : 401;
+        return sendJson(httpRes, { error: err.message, code: err.code }, status);
       }
       if (err instanceof TicketLineOpError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);

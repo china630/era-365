@@ -55,6 +55,8 @@ jest.mock("@/lib/labor-pin", () => ({
   pinMatches: async (_hash: string, pin: string) => ({
     ok: pin === "1234",
   }),
+  clearStaffPinFailures: jest.fn().mockResolvedValue(undefined),
+  recordStaffPinFailure: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock("@/lib/fnb-settings", () => ({
