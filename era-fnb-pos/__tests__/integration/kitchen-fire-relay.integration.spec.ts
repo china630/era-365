@@ -563,4 +563,94 @@ describe("kitchen fire relay integration", () => {
       );
     });
   });
+
+  it("relayDeliverySeq increases on every claim (initial, auto, manual, auto after manual)", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { relayDevice, printer, table, outlet } = await seedOutletPrinter(organizationId);
+      const clientPrintJobId = `seq-${randomUUID()}`;
+      const payload = {
+        printerId: printer.id,
+        kitchenRenderV1: {
+          tableCode: "01",
+          waiter: "Ali",
+          guests: 1,
+          station: "MAIN",
+          widthMm: 80,
+          codePage: "CP857",
+          locale: "az",
+          lines: [{ qty: 1, description: "Soup" }],
+        },
+      };
+      const job = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: (
+            await prisma.ticket.create({
+              data: {
+                organizationId,
+                outletId: outlet.id,
+                tableId: table.id,
+                covers: 1,
+                subtotalAzn: 1,
+                totalAzn: 1,
+              },
+            })
+          ).id,
+          type: "KITCHEN_TICKET",
+          status: "QUEUED",
+          relayStatus: "PENDING",
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          clientPrintJobId,
+          payload,
+        },
+      });
+
+      const seqs: number[] = [];
+      const claimThisJob = async () => {
+        const claimed = await claimQueuedRelayPrintJobs(organizationId, relayDevice.id);
+        const row = claimed.find((c) => c.id === job.id);
+        if (!row) throw new Error("expected claimed job");
+        seqs.push(row.relayDeliverySeq);
+        return row;
+      };
+      const failUnreachable = async (deliverySeq: number) => {
+        await applyRelayPrintAck({
+          organizationId,
+          clientPrintJobId,
+          deliverySeq,
+          outcome: PRINT_ERROR_PRINTER_UNREACHABLE,
+        });
+        await prisma.printJob.update({
+          where: { id: job.id },
+          data: { nextAutoRetryAt: new Date(Date.now() - 60_000) },
+        });
+        await runScheduledAutoRetries(organizationId, relayDevice.id);
+      };
+
+      const first = await claimThisJob();
+      await failUnreachable(first.relayDeliverySeq);
+      for (let i = 0; i < 3; i++) {
+        const row = await claimThisJob();
+        await failUnreachable(row.relayDeliverySeq);
+      }
+      expect(seqs).toEqual([1, 2, 3, 4]);
+
+      const manual = await requeuePrintJobForRelay(organizationId, job.id);
+      expect(manual && "job" in manual).toBe(true);
+      const afterManual = await claimThisJob();
+      expect(afterManual.relayDeliverySeq).toBe(5);
+
+      await failUnreachable(afterManual.relayDeliverySeq);
+      await prisma.printJob.update({
+        where: { id: job.id },
+        data: { autoRetryCount: 0, nextAutoRetryAt: new Date(Date.now() - 60_000) },
+      });
+      await runScheduledAutoRetries(organizationId, relayDevice.id);
+      const afterManualAuto = await claimThisJob();
+      expect(afterManualAuto.relayDeliverySeq).toBe(6);
+      expect(new Set(seqs).size).toBe(seqs.length);
+    });
+  });
 });

@@ -192,7 +192,6 @@ export async function runScheduledAutoRetries(organizationId: string, relayDevic
         relayStatus: "PENDING",
         lastError: null,
         nextAutoRetryAt: null,
-        relayDeliverySeq: 0,
         autoRetryCount: job.autoRetryCount + 1,
       },
     });

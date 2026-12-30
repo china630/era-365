@@ -599,11 +599,10 @@ func (s *Service) relayPrintOutcome(ctx context.Context, job RelayJob) string {
 	if err == nil {
 		return relayOutcomePrinted
 	}
-	submitted, ok := s.printHub.Queue(job.PrinterID).Get(job.ClientPrintJobID)
-	if !ok {
-		return ClassifyRelayPrintFailure(err, print.Job{Status: print.StatusError})
+	if errors.Is(err, ErrRelayPrinterUnreachable) {
+		return relayOutcomePrinterUnreachable
 	}
-	return ClassifyRelayPrintFailure(err, submitted)
+	return relayOutcomeUnknown
 }
 
 // BumpKds moves a line to IN_PREP, DONE, or served.
@@ -679,7 +678,7 @@ func (s *Service) acceptRelayPrint(ctx context.Context, job RelayJob) error {
 	printer, ok := s.printerByIDLocked(job.PrinterID)
 	s.mu.Unlock()
 	if !ok {
-		return errors.New("printer_not_found")
+		return errors.Join(ErrRelayOutcomeUnknown, errors.New("printer_not_found"))
 	}
 	width := printer.WidthMm
 	if width == 0 {
@@ -695,24 +694,40 @@ func (s *Service) acceptRelayPrint(ctx context.Context, job RelayJob) error {
 	} else {
 		raw, err := base64.StdEncoding.DecodeString(job.PayloadB64)
 		if err != nil {
-			return err
+			return errors.Join(ErrRelayOutcomeUnknown, err)
 		}
 		if len(raw) == 0 {
-			return errors.New("empty_relay_payload")
+			return errors.Join(ErrRelayOutcomeUnknown, errors.New("empty_relay_payload"))
 		}
 		docs = [][]byte{raw}
 	}
 	drv := s.driverFor(printer, printer.Name)
-	var err error
+	_, spoolerDrv := drv.(*print.SpoolerDriver)
+	sentAny := false
 	for i, raw := range docs {
 		jobID := job.ClientPrintJobID
 		if i > 0 {
 			jobID = fmt.Sprintf("%s-c%d", job.ClientPrintJobID, i)
 		}
-		_, err = s.printHub.Queue(job.PrinterID).Submit(ctx, jobID, raw, drv)
-		if err != nil {
-			return err
+		_, err := s.printHub.Queue(job.PrinterID).Submit(ctx, jobID, raw, drv)
+		if err == nil {
+			sentAny = true
+			continue
 		}
+		submitted, _ := s.printHub.Queue(job.PrinterID).Get(jobID)
+		if sentAny || spoolerDrv {
+			return ErrRelayOutcomeUnknown
+		}
+		if errors.Is(err, print.ErrUnknown) || submitted.Status == print.StatusUnknown {
+			return ErrRelayOutcomeUnknown
+		}
+		if errors.Is(err, print.ErrNotImplemented) || submitted.Status == print.StatusError && i > 0 {
+			return ErrRelayOutcomeUnknown
+		}
+		if i == 0 && submitted.Status == print.StatusError {
+			return errors.Join(ErrRelayPrinterUnreachable, err)
+		}
+		return ErrRelayOutcomeUnknown
 	}
 	s.note("info", "print.relay.done", job.ClientPrintJobID)
 	return nil
