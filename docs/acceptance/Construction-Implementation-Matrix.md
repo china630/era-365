@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR8 [#265](https://github.com/china630/era-365/pull/265) r1 `d36ddaf9f` construction per-request tenant):** Explicit Nest ALS (`withStaffTenant` / `runInSatelliteTenant`); optional staff bind without route-grant 403; refresh `sessionPayload.sub`; `signSatelliteSession` from `@era/satellite-kit` root (Nest boot). Negatives: **Postgres** `construction-shared-auth-tenant.integration.spec.ts` (**8**, refresh→`/api/auth/me`); `check-nest-request-tenant` construction **enforce** total=0 (**105** routes); `construction-integration.yml`; `npm run nest` + `/api/health` unconfigured. **AC-CON-TENANT stays 🟡** — no field multi-org UAT → not Scaffold ✅. Pilot-ready `[ ]`. `construction.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 typecheck):** No new Scaffold ✅. `npx tsc --noEmit -p era-construction` clean after `Field` presets, estimate rollup types, rate-engine `"ok" in gate`, and audit `HeaderBag`. Negative-path suites unchanged. AC-CON-* stay as they were; Pilot-ready stays `[ ]`. `construction.yaml` untouched. `era-readiness-matrix` N/A.
 
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/con-prj-negative.spec.ts`, `con-mat-negative.spec.ts`, `con-plat-negative.spec.ts`.
@@ -76,7 +78,7 @@
 | AC-CON-W4-PRODUCT | Wave 4 product hub (structure/schedule/equipment/claims + status machines) | 🟡 | [ ] | `__tests__/con-w4-product.spec.ts` | **Out of BE rollup.** CN-W4-PRODUCT-01 API+SCREEN; claim/req/gantt negatives; UAT open — not Scaffold ✅ |
 | AC-CON-EST | Five-level estimate pack + dual mode + approve→BOQ + Finance SOV seed (PRD M20) | 🟡 | [ ] | `__tests__/con-est-negative.spec.ts` + `estimate-csv-and-sov-hint.spec.ts`; Finance `estimate-sov-seed.spec.ts` | **Out of BE rollup.** CN-EST-01 API+SCREEN; CSV; HTTP `sovSeedEligible` on APPROVED; Wave-1 banners; UAT-SMOKE Wave-1 unsigned — not Scaffold ✅ |
 | AC-CON-SMETA-RATE | Smeta rate-engine MVP (org rates → estimate lines; Construction SKU) | 🟡 | [ ] | `__tests__/con-smeta-rate-negative.spec.ts`; COVERAGE CN-SMETA-RATE-01 | **Out of BE rollup.** API+SCREEN (`/admin/rate-bases` + ops nav + Estimate apply); unitAmount>0; Wave-1 UX; UAT-SMOKE Wave-1 unsigned — not Scaffold ✅ |
-| AC-CON-TENANT | SHARED default: `organizationId` on ops rows + kit tenant extension | 🟡 | [ ] | CP-TENANT-01; kit tenant extension; UAT-SMOKE §tenancy | **Excluded from Scaffold BE rollup.** SHARED is the product default; schema+filter landed; lab two-org steps in UAT — not Scaffold ✅ until field proof |
+| AC-CON-TENANT | SHARED default: `organizationId` on ops rows + kit tenant extension + per-request Nest bind (PR8) | 🟡 | [ ] | CP-TENANT-01; `con-tenant-shared.spec.ts`; **PR8:** `nest-request-tenant` enforce; Postgres integration (**8**); CI `construction-integration.yml`; production topology **not** enabled | **Excluded from Scaffold BE rollup.** Lab two-org + auth entrypoints covered in Postgres; **field** UAT-SMOKE §tenancy still open — not Scaffold ✅ |
 | AC-CON-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `construction-rbac` + `construction-rbac-doors` + page/API inventory + role-name grep; ADR construction-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v3, clone + assign | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-CON-TENANT, AC-CON-RBAC, AC-CON-ACT-LINES, AC-CON-W1-SCAFFOLD, AC-CON-W3-DEPTH, AC-CON-W4-PRODUCT, AC-CON-EST, AC-CON-SMETA-RATE) → **✅**.  
@@ -93,7 +95,7 @@ Do not call this table «product readiness».
 | AC-CON-W4-PRODUCT | HTTP negative suite + UAT / Demo signoff | Out of BE rollup | API / SCREEN |
 | AC-CON-ACT-LINES | HTTP negative suite + UAT (OpsUI SCREEN landed Wave 2) | Out of BE rollup | API / SCREEN |
 | AC-CON-EST | Field UAT + richer Excel (xlsx) if needed | Out of BE rollup | CSV import + SOV seed landed; API / SCREEN |
-| AC-CON-TENANT | Field two-org isolation UAT (SHARED default) | Out of BE rollup | Schema+filter + UAT-SMOKE §tenancy |
+| AC-CON-TENANT | Field two-org isolation UAT (SHARED default) | Out of BE rollup | PR8 Postgres lab landed; UAT-SMOKE §tenancy field proof still open |
 | AC-CON-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 
@@ -111,6 +113,7 @@ Do not call this table «product readiness».
 | `era-construction/__tests__/con-smeta-rate-negative.spec.ts` | AC-CON-SMETA-RATE |
 | `era-construction/__tests__/estimate-csv-and-sov-hint.spec.ts` | AC-CON-EST |
 | `era-construction/__tests__/con-tenant-shared.spec.ts` | AC-CON-TENANT |
+| `era-construction/__tests__/integration/construction-shared-auth-tenant.integration.spec.ts` | AC-CON-TENANT (explicit per-request tenant bind; CI `construction-integration.yml`) |
 | `era-finance-core/apps/api/test/contracts/estimate-sov-seed.spec.ts` | AC-CON-EST / AC-FIN-CON |
 | `era-construction/__tests__/construction-rbac.spec.ts` | AC-CON-RBAC |
 | `era-construction/__tests__/construction-rbac-doors.spec.ts` | AC-CON-RBAC |

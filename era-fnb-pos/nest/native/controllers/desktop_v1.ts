@@ -19,14 +19,18 @@ import {
   desktopPaymentMethods,
 } from "@/lib/services/fnb-desktop-pay.service";
 import { ensureClientOp } from "@/lib/client-op";
+import { getFnbSetting } from "@/lib/fnb-settings";
 import {
-  findActiveStaffByIdForOrg,
-  pinMatches,
-  recordStaffPinFailure,
-  clearStaffPinFailures,
-  upgradeStaffPinHash,
-} from "@/lib/labor-pin";
-import { authenticateStaffAccessCard, bindAccessCardToStaff, publicCardStatus, revokeAccessCardFromStaff } from "@/lib/access-card/service";
+  authenticateDesktopStaffPin,
+  listDesktopStaffForManager,
+  verifyDesktopManagerPin,
+} from "@/lib/desktop-staff-auth.service";
+import { assertDesktopPinStaffSession } from "@/lib/desktop-staff-session-guard";
+import { hasStaffOutletAccess } from "@/lib/staff-outlet-access.service";
+import { ensurePinClockInForStaff } from "@/lib/pin-clock-in";
+import { assertPinLoginQuota } from "@/lib/fnb-quota";
+import { pinStaffRosterIdFromSession } from "@/lib/outlet-session-scope";
+import { authenticateStaffAccessCard, bindAccessCardToStaff, revokeAccessCardFromStaff } from "@/lib/access-card/service";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
@@ -320,31 +324,63 @@ export class DesktopV1Controller {
     });
   }
 
+  @Get("api/fnb/desktop/v1/staff/session")
+  @HttpCode(200)
+  async staffSessionInfo(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      const denied = await assertDesktopPinStaffSession(row, session);
+      if (denied) return sendJson(res, { error: denied.error, code: denied.code }, denied.status);
+      const rosterId = session ? await pinStaffRosterIdFromSession(session) : null;
+      return sendJson(res, {
+        user: {
+          id: rosterId ?? session!.sub,
+          login: session!.login,
+          fullName: session!.fullName,
+          role: session!.role,
+          permissions: session!.permissions ?? [],
+        },
+      });
+    });
+  }
+
   @Get("api/fnb/desktop/v1/staff")
   @HttpCode(200)
   async staff(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
-      const staff = await prisma.staffRoster.findMany({
-        where: { organizationId: row.organizationId, active: true, ...(row.outletId ? { outletId: row.outletId } : {}) },
-        select: {
-          id: true,
-          staffCode: true,
-          fullName: true,
-          pinRole: true,
-          accessCardHash: true,
-          accessCardLast4: true,
+      const session = await staffSession(req);
+      const legacyEnabled = await getFnbSetting("desktop.legacyStaffApiEnabled", {
+        org: row.organizationId,
+        outlet: row.outletId,
+      });
+      if (!session) {
+        if (!legacyEnabled) {
+          return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+        }
+        if (!row.outletId) {
+          return sendJson(res, { error: "Outlet is required", code: "TERMINAL_NO_OUTLET" }, 400);
+        }
+        const staff = await listDesktopStaffForManager(row.organizationId, row.outletId);
+        return sendJson(res, { staff });
+      }
+      const denied = await assertDesktopPinStaffSession(row, session);
+      if (denied) return sendJson(res, { error: denied.error, code: denied.code }, denied.status);
+      const rosterDenied = denyUnlessAnyPermission(
+        {
+          login: session!.login ?? "",
+          role: session!.role ?? "",
+          permissions: session!.permissions,
+          isOwner: session!.isOwner,
+          pin: session!.pin,
         },
-        orderBy: { fullName: "asc" },
-      });
-      return sendJson(res, {
-        staff: staff.map((row) => ({
-          id: row.id,
-          staffCode: row.staffCode,
-          fullName: row.fullName,
-          pinRole: row.pinRole,
-          ...publicCardStatus(row),
-        })),
-      });
+        ROSTER_WRITE,
+      );
+      if (rosterDenied) return sendJson(res, rosterDenied.body, rosterDenied.status);
+      if (!row.outletId) {
+        return sendJson(res, { error: "Outlet is required", code: "TERMINAL_NO_OUTLET" }, 400);
+      }
+      const staff = await listDesktopStaffForManager(row.organizationId, row.outletId);
+      return sendJson(res, { staff });
     });
   }
 
@@ -352,54 +388,49 @@ export class DesktopV1Controller {
   @HttpCode(200)
   async pin(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
-      const body = bodyOf(req);
-      const staffId = str(body.staffId);
-      const pinValue = str(body.pin);
-      if (!staffId || pinValue.length < 4) return sendJson(res, { error: "Invalid PIN" }, 401);
-      const staff = await findActiveStaffByIdForOrg(staffId, row.organizationId);
-      if (!staff) {
-        await pinMatches(null, pinValue);
-        return sendJson(res, { error: "Invalid PIN" }, 401);
-      }
-      if (row.outletId) {
-        const { hasStaffOutletAccess } = await import("@/lib/staff-outlet-access.service");
-        const allowed = await hasStaffOutletAccess(row.organizationId, staff.id, row.outletId);
-        if (!allowed) {
-          await pinMatches(null, pinValue);
-          return sendJson(res, { error: "Invalid PIN" }, 401);
-        }
-      }
-      if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
-        return sendJson(res, { error: "PIN_LOCKED" }, 429);
-      }
-      const match = await pinMatches(staff.pinHash, pinValue);
-      if (!match.ok) {
-        const fails = staff.pinFailCount + 1;
-        await recordStaffPinFailure(staff.id, fails, fails >= 5 ? new Date(Date.now() + 5 * 60 * 1000) : null);
-        return sendJson(res, { error: fails >= 5 ? "PIN_LOCKED" : "Invalid PIN" }, fails >= 5 ? 429 : 401);
-      }
-      if (match.upgradedHash) await upgradeStaffPinHash(staff.id, match.upgradedHash);
-      await clearStaffPinFailures(staff.id);
-      const profile = await getFnbOrgProfile(row.organizationId);
-      const edition = resolveFnbEdition(profile.edition);
-      await ensureFnbSystemRoles(row.organizationId, edition);
-      const roleCode = pinRoleToCode(staff.pinRole);
-      const role = await findPinRoleByCode(row.organizationId, roleCode);
-      const permissions = role ? effectiveRolePermissions(role.code, role.permissionsJson, edition) : [];
-      const token = await signSatelliteSession({
-        sub: staff.id,
-        login: staff.staffCode,
-        role: roleCode,
-        fullName: staff.fullName,
+      const legacyEnabled = await getFnbSetting("desktop.legacyStaffApiEnabled", {
+        org: row.organizationId,
+        outlet: row.outletId,
+      });
+      const ip =
+        nestHeader(req, "x-forwarded-for")?.split(",")[0]?.trim() ||
+        nestHeader(req, "x-real-ip") ||
+        "unknown";
+      const result = await authenticateDesktopStaffPin({
         organizationId: row.organizationId,
-        permissions,
-        pin: true,
-        outletId: row.outletId ?? staff.outletId ?? undefined,
+        deviceOutletId: row.outletId,
+        body: bodyOf(req),
+        clientIp: ip,
+        legacyStaffIdPinEnabled: legacyEnabled,
+        auditRequest: { headers: { get: (name) => nestHeader(req, name) } },
       });
-      return sendJson(res, {
-        token,
-        user: { id: staff.id, login: staff.staffCode, fullName: staff.fullName, role: roleCode, permissions },
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, { token: result.token, user: result.user });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/pin/verify-manager")
+  @HttpCode(200)
+  async verifyManagerPin(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const legacyEnabled = await getFnbSetting("desktop.legacyStaffApiEnabled", {
+        org: row.organizationId,
+        outlet: row.outletId,
       });
+      const ip =
+        nestHeader(req, "x-forwarded-for")?.split(",")[0]?.trim() ||
+        nestHeader(req, "x-real-ip") ||
+        "unknown";
+      const result = await verifyDesktopManagerPin({
+        organizationId: row.organizationId,
+        deviceOutletId: row.outletId,
+        body: bodyOf(req),
+        clientIp: ip,
+        legacyStaffIdPinEnabled: legacyEnabled,
+        auditRequest: { headers: { get: (name) => nestHeader(req, name) } },
+      });
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, { ok: true });
     });
   }
 
@@ -410,15 +441,30 @@ export class DesktopV1Controller {
       const body = bodyOf(req);
       const payload = str(body.card);
       if (payload.length < 4) return sendJson(res, { error: "CARD_UNKNOWN" }, 401);
+      if (!row.outletId) {
+        return sendJson(res, { error: "TERMINAL_NO_OUTLET" }, 400);
+      }
+      const ip =
+        nestHeader(req, "x-forwarded-for")?.split(",")[0]?.trim() ||
+        nestHeader(req, "x-real-ip") ||
+        "unknown";
+      assertPinLoginQuota(ip);
       const auth = await authenticateStaffAccessCard({
         organizationId: row.organizationId,
         outletId: row.outletId,
         payload,
       });
       if (!auth.ok) return sendJson(res, { error: auth.error }, auth.status);
+      await ensurePinClockInForStaff({
+        organizationId: row.organizationId,
+        staffRosterId: auth.staff.id,
+        staffCode: auth.staff.staffCode,
+        outletId: row.outletId,
+      });
       const minted = await mintStaffPinSession({
         staff: auth.staff,
         organizationId: row.organizationId,
+        sessionOutletId: row.outletId,
       });
       await recordFbAudit(
         { userId: auth.staff.id, request: { headers: { get: (name) => nestHeader(req, name) } } },
@@ -431,7 +477,7 @@ export class DesktopV1Controller {
         token: minted.token,
         user: {
           id: auth.staff.id,
-          login: auth.staff.staffCode,
+          login: minted.user.login,
           fullName: auth.staff.fullName,
           role: minted.roleCode,
           permissions: minted.permissions,
@@ -445,9 +491,13 @@ export class DesktopV1Controller {
   async bindStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const session = await staffSession(req);
-      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
-      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      const scopeDenied = await assertDesktopPinStaffSession(row, session);
+      if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
+      const denied = denyUnlessAnyPermission(session!, ROSTER_WRITE);
       if (denied) return sendJson(res, denied.body, denied.status);
+      if (!row.outletId) return sendJson(res, { error: "Outlet is required", code: "TERMINAL_NO_OUTLET" }, 400);
+      const targetOk = await hasStaffOutletAccess(row.organizationId, id, row.outletId);
+      if (!targetOk) return sendJson(res, { error: "Staff not found" }, 404);
       const payload = str(bodyOf(req).card);
       const result = await bindAccessCardToStaff({
         organizationId: row.organizationId,
@@ -470,9 +520,13 @@ export class DesktopV1Controller {
   async revokeStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const session = await staffSession(req);
-      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
-      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      const scopeDenied = await assertDesktopPinStaffSession(row, session);
+      if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
+      const denied = denyUnlessAnyPermission(session!, ROSTER_WRITE);
       if (denied) return sendJson(res, denied.body, denied.status);
+      if (!row.outletId) return sendJson(res, { error: "Outlet is required", code: "TERMINAL_NO_OUTLET" }, 400);
+      const targetOk = await hasStaffOutletAccess(row.organizationId, id, row.outletId);
+      if (!targetOk) return sendJson(res, { error: "Staff not found" }, 404);
       const result = await revokeAccessCardFromStaff({
         organizationId: row.organizationId,
         staffId: id,
@@ -570,6 +624,10 @@ export class DesktopV1Controller {
       if (kind !== "ping" && kind !== "print.job" && !session) {
         return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
       }
+      if (session && kind !== "ping" && kind !== "print.job") {
+        const scopeDenied = await assertDesktopPinStaffSession(row, session);
+        if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
+      }
       const applied = await ensureClientOp(row.organizationId, clientOpId, `desktop.ops.${kind}`, async () => {
         const result = await applyDesktopOp({
           organizationId: row.organizationId,
@@ -610,14 +668,15 @@ export class DesktopV1Controller {
   async shift(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const session = await staffSession(req);
-      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const scopeDenied = await assertDesktopPinStaffSession(row, session);
+      if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
       const staff = {
-        login: session.login ?? "",
-        email: session.email,
-        role: session.role ?? "",
-        permissions: session.permissions,
-        isOwner: session.isOwner,
-        pin: session.pin,
+        login: session!.login ?? "",
+        email: session!.email,
+        role: session!.role ?? "",
+        permissions: session!.permissions,
+        isOwner: session!.isOwner,
+        pin: session!.pin,
       };
       if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES) && !sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_OPEN)) {
         return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
@@ -631,14 +690,15 @@ export class DesktopV1Controller {
   async shiftXReport(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const session = await staffSession(req);
-      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const scopeDenied = await assertDesktopPinStaffSession(row, session);
+      if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
       const staff = {
-        login: session.login ?? "",
-        email: session.email,
-        role: session.role ?? "",
-        permissions: session.permissions,
-        isOwner: session.isOwner,
-        pin: session.pin,
+        login: session!.login ?? "",
+        email: session!.email,
+        role: session!.role ?? "",
+        permissions: session!.permissions,
+        isOwner: session!.isOwner,
+        pin: session!.pin,
       };
       if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES)) {
         return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
@@ -657,14 +717,15 @@ export class DesktopV1Controller {
   async shiftDayClose(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const session = await staffSession(req);
-      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const scopeDenied = await assertDesktopPinStaffSession(row, session);
+      if (scopeDenied) return sendJson(res, { error: scopeDenied.error, code: scopeDenied.code }, scopeDenied.status);
       const staff = {
-        login: session.login ?? "",
-        email: session.email,
-        role: session.role ?? "",
-        permissions: session.permissions,
-        isOwner: session.isOwner,
-        pin: session.pin,
+        login: session!.login ?? "",
+        email: session!.email,
+        role: session!.role ?? "",
+        permissions: session!.permissions,
+        isOwner: session!.isOwner,
+        pin: session!.pin,
       };
       if (!sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_CLOSE)) {
         return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
@@ -672,7 +733,7 @@ export class DesktopV1Controller {
       const snap = await desktopShiftSnapshot(row.organizationId, row.outletId);
       const shiftId = typeof snap.shift?.id === "string" ? snap.shift.id : "";
       if (!shiftId) return sendJson(res, { error: "Open shift not found" }, 404);
-      const packed = await desktopDayClose(row.organizationId, shiftId, session.fullName || session.login || "Cashier");
+      const packed = await desktopDayClose(row.organizationId, shiftId, session!.fullName || session!.login || "Cashier");
       if (!packed) return sendJson(res, { error: "Shift not found" }, 404);
       return sendJson(res, packed);
     });

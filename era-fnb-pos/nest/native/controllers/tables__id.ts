@@ -18,7 +18,7 @@ import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rej
 
 const patchSchema = z.object({
   code: z.string().min(1).optional(),
-  name: z.string().min(1).optional(),
+  name: z.string().max(120).optional(),
   seats: z.number().int().positive().optional(),
   zone: z.string().nullable().optional(),
   hallId: z.string().nullable().optional(),
@@ -64,9 +64,11 @@ export class TablesIdController {
       }
     }
 
+    const normalizedName =
+      body.name !== undefined ? (body.name.trim() === "" ? null : body.name.trim()) : undefined;
     const table = await updatePosTable(id, {
       ...(body.code !== undefined ? { code: body.code } : {}),
-      ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(normalizedName !== undefined ? { name: normalizedName } : {}),
       ...(body.seats !== undefined ? { seats: body.seats } : {}),
       ...(body.zone !== undefined ? { zone: body.zone } : {}),
       ...(body.hallId !== undefined ? { hallId: body.hallId } : {}),

@@ -108,6 +108,15 @@ func GetJSON(ctx context.Context, client *http.Client, endpoint, bearer, claim s
 	return doJSON(ctx, client, http.MethodGet, endpoint, bearer, claim, nil, nil, dest)
 }
 
+// GetJSONWithStaff sends a bearer GET with optional X-Fnb-Staff (desktop PIN session).
+func GetJSONWithStaff(ctx context.Context, client *http.Client, endpoint, bearer, staffToken string, dest any) (int, error) {
+	extra := map[string]string{}
+	if staffToken != "" {
+		extra["X-Fnb-Staff"] = staffToken
+	}
+	return doJSON(ctx, client, http.MethodGet, endpoint, bearer, "", extra, nil, dest)
+}
+
 func doJSON(ctx context.Context, client *http.Client, method, endpoint, bearer, claim string, extra map[string]string, payload any, dest any) (int, error) {
 	if client == nil {
 		client = http.DefaultClient

@@ -8,7 +8,13 @@ import { GET as billingStatusGet } from "@era/satellite-kit/billing/status-route
 import "./support-bff-config";
 import { registerExpressSupportBff } from "@era/satellite-kit/support/register-express-support-bff";
 import { prisma } from "@/lib/prisma";
-import { runWithNestHttp, runWithStaffTenantIfPresent, sendRouteError, sendWebResponse } from "./bridge";
+import {
+  runWithNestHttp,
+  runWithStaffTenantIfPresent,
+  sendRouteError,
+  sendWebResponse,
+  withBankPublicHttp,
+} from "./bridge";
 
 const runtimeConfig = createRuntimeConfigHandlers({
   getPrisma: () => prisma,
@@ -42,7 +48,7 @@ function mount(
 ) {
   http[method](path, async (httpReq: ExpressRequest, httpRes: ExpressResponse) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () =>
+      const web = await withBankPublicHttp(httpReq, async () =>
         runWithStaffTenantIfPresent(httpReq, async () => handler(webRequest(httpReq))),
       );
       if (web instanceof Response) await sendWebResponse(httpRes, web);
