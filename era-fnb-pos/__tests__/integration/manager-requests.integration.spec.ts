@@ -6,7 +6,11 @@ import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-ten
 import { prisma } from "@/lib/prisma";
 import { FnbManagerConfirmationMethod, FnbManagerRequestStatus } from "@prisma/client";
 import { hashStaffPin } from "@/lib/labor-pin";
-import { getManagerRequest, createManagerRequest } from "@/lib/services/manager-request.service";
+import {
+  decideManagerRequest,
+  getManagerRequest,
+  createManagerRequest,
+} from "@/lib/services/manager-request.service";
 import { assertTicketHasNoPendingManagerRequests } from "@/lib/services/manager-request-guards.service";
 
 const ORG_A = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
@@ -127,6 +131,252 @@ describe("manager requests integration", () => {
       await expect(assertTicketHasNoPendingManagerRequests(ORG_A, ticket.id)).rejects.toMatchObject({
         code: "MANAGER_REQUEST_PENDING",
       });
+    });
+  });
+
+  it("rolls back approval when execute fails inside the decide transaction", async () => {
+    await ensureOrgProfile(ORG_A);
+
+    await withOrg(ORG_A, async () => {
+      const outlet = await prisma.outlet.create({
+        data: { organizationId: ORG_A, code: `RB-${randomUUID().slice(0, 6)}`, name: "RB", active: true },
+      });
+      const author = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `w-${randomUUID().slice(0, 8)}`,
+          fullName: "Waiter",
+          active: true,
+          pinHash: await hashStaffPin("123456"),
+        },
+      });
+      const manager = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `m-${randomUUID().slice(0, 8)}`,
+          fullName: "Manager",
+          active: true,
+          pinHash: await hashStaffPin("654321"),
+        },
+      });
+      const table = await prisma.posTable.create({
+        data: { organizationId: ORG_A, outletId: outlet.id, code: "T1", name: "T1" },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId: ORG_A,
+          outletId: outlet.id,
+          tableId: table.id,
+          status: "OPEN",
+          subtotalAzn: 10,
+          totalAzn: 10,
+        },
+      });
+      const line = await prisma.ticketLine.create({
+        data: {
+          organizationId: ORG_A,
+          ticketId: ticket.id,
+          description: "Tea",
+          qty: 1,
+          unitPriceAzn: 10,
+          kitchenStatus: "NEW",
+        },
+      });
+
+      const { request } = await createManagerRequest({
+        organizationId: ORG_A,
+        authorStaffRosterId: author.id,
+        ticketId: ticket.id,
+        operationType: "IKRAM",
+        paramsJson: { lineId: line.id, qty: 99 },
+      });
+
+      await expect(
+        decideManagerRequest({
+          organizationId: ORG_A,
+          requestId: request.id,
+          deciderStaffRosterId: manager.id,
+          deciderStaffCode: manager.staffCode,
+          approve: true,
+        }),
+      ).rejects.toThrow();
+
+      const row = await prisma.fnbManagerRequest.findUnique({ where: { id: request.id } });
+      expect(row?.status).toBe(FnbManagerRequestStatus.PENDING);
+      expect(row?.decidedAt).toBeNull();
+
+      const refreshed = await prisma.ticketLine.findUnique({ where: { id: line.id } });
+      expect(refreshed?.lineOp).toBe("NONE");
+      expect(refreshed?.qty).toBe(1);
+    });
+  });
+
+  it("approves IKRAM via decide transaction", async () => {
+    await ensureOrgProfile(ORG_A);
+
+    await withOrg(ORG_A, async () => {
+      const outlet = await prisma.outlet.create({
+        data: { organizationId: ORG_A, code: `IK-${randomUUID().slice(0, 6)}`, name: "IK", active: true },
+      });
+      const author = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `w-${randomUUID().slice(0, 8)}`,
+          fullName: "Waiter",
+          active: true,
+          pinHash: await hashStaffPin("123456"),
+        },
+      });
+      const manager = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `m-${randomUUID().slice(0, 8)}`,
+          fullName: "Manager",
+          active: true,
+          pinHash: await hashStaffPin("654321"),
+        },
+      });
+      const table = await prisma.posTable.create({
+        data: { organizationId: ORG_A, outletId: outlet.id, code: "T1", name: "T1" },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId: ORG_A,
+          outletId: outlet.id,
+          tableId: table.id,
+          status: "OPEN",
+          subtotalAzn: 10,
+          totalAzn: 10,
+        },
+      });
+      const line = await prisma.ticketLine.create({
+        data: {
+          organizationId: ORG_A,
+          ticketId: ticket.id,
+          description: "Tea",
+          qty: 1,
+          unitPriceAzn: 10,
+          kitchenStatus: "NEW",
+        },
+      });
+
+      const { request } = await createManagerRequest({
+        organizationId: ORG_A,
+        authorStaffRosterId: author.id,
+        ticketId: ticket.id,
+        operationType: "IKRAM",
+        paramsJson: { lineId: line.id, qty: 1 },
+      });
+
+      await decideManagerRequest({
+        organizationId: ORG_A,
+        requestId: request.id,
+        deciderStaffRosterId: manager.id,
+        deciderStaffCode: manager.staffCode,
+        approve: true,
+      });
+
+      const row = await prisma.fnbManagerRequest.findUnique({ where: { id: request.id } });
+      expect(row?.status).toBe(FnbManagerRequestStatus.APPROVED);
+      const refreshed = await prisma.ticketLine.findUnique({ where: { id: line.id } });
+      expect(refreshed?.lineOp).toBe("IKRAM");
+    });
+  });
+
+  it("concurrent approve: exactly one decision wins", async () => {
+    await ensureOrgProfile(ORG_A);
+
+    await withOrg(ORG_A, async () => {
+      const outlet = await prisma.outlet.create({
+        data: { organizationId: ORG_A, code: `CC-${randomUUID().slice(0, 6)}`, name: "CC", active: true },
+      });
+      const author = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `w-${randomUUID().slice(0, 8)}`,
+          fullName: "Waiter",
+          active: true,
+          pinHash: await hashStaffPin("123456"),
+        },
+      });
+      const mgr1 = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `m1-${randomUUID().slice(0, 6)}`,
+          fullName: "Mgr1",
+          active: true,
+          pinHash: await hashStaffPin("111111"),
+        },
+      });
+      const mgr2 = await prisma.staffRoster.create({
+        data: {
+          organizationId: ORG_A,
+          staffCode: `m2-${randomUUID().slice(0, 6)}`,
+          fullName: "Mgr2",
+          active: true,
+          pinHash: await hashStaffPin("222222"),
+        },
+      });
+      const table = await prisma.posTable.create({
+        data: { organizationId: ORG_A, outletId: outlet.id, code: "T1", name: "T1" },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId: ORG_A,
+          outletId: outlet.id,
+          tableId: table.id,
+          status: "OPEN",
+          subtotalAzn: 10,
+          totalAzn: 10,
+        },
+      });
+      const line = await prisma.ticketLine.create({
+        data: {
+          organizationId: ORG_A,
+          ticketId: ticket.id,
+          description: "Tea",
+          qty: 1,
+          unitPriceAzn: 10,
+          kitchenStatus: "NEW",
+        },
+      });
+
+      const { request } = await createManagerRequest({
+        organizationId: ORG_A,
+        authorStaffRosterId: author.id,
+        ticketId: ticket.id,
+        operationType: "VOID_LINE",
+        paramsJson: { lineId: line.id },
+      });
+
+      const results = await Promise.allSettled([
+        decideManagerRequest({
+          organizationId: ORG_A,
+          requestId: request.id,
+          deciderStaffRosterId: mgr1.id,
+          deciderStaffCode: mgr1.staffCode,
+          approve: true,
+        }),
+        decideManagerRequest({
+          organizationId: ORG_A,
+          requestId: request.id,
+          deciderStaffRosterId: mgr2.id,
+          deciderStaffCode: mgr2.staffCode,
+          approve: true,
+        }),
+      ]);
+
+      const fulfilled = results.filter((r) => r.status === "fulfilled");
+      const rejected = results.filter((r) => r.status === "rejected");
+      expect(fulfilled).toHaveLength(1);
+      expect(rejected).toHaveLength(1);
+      const fail = rejected[0] as PromiseRejectedResult;
+      expect((fail.reason as ManagerRequestServiceError).code).toBe("REQUEST_ALREADY_DECIDED");
+
+      const row = await prisma.fnbManagerRequest.findUnique({ where: { id: request.id } });
+      expect(row?.status).toBe(FnbManagerRequestStatus.APPROVED);
+      const voided = await prisma.ticketLine.findUnique({ where: { id: line.id } });
+      expect(voided?.kitchenStatus).toBe("VOID");
     });
   });
 });

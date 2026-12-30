@@ -21,6 +21,7 @@ import {
   executeManagerRequestOperation,
   ExecuteManagerRequestError,
 } from "@/lib/services/execute-manager-request.service";
+import { TicketLineOpError } from "@/lib/services/ticket-line-op.service";
 import {
   notifyManagerRequestCreated,
   notifyManagerRequestDecision,
@@ -242,6 +243,7 @@ export async function decideManagerRequest(input: {
           ticketId: request.ticketId,
           actorStaffCode: input.deciderStaffCode,
           approvedRequestId: request.id,
+          tx,
         });
 
         const claimed = await tx.fnbManagerRequest.updateMany({
@@ -265,6 +267,9 @@ export async function decideManagerRequest(input: {
   } catch (err) {
     if (err instanceof ManagerRequestServiceError) throw err;
     if (err instanceof ExecuteManagerRequestError) {
+      throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
+    }
+    if (err instanceof TicketLineOpError) {
       throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
     }
     throw err;

@@ -7,11 +7,13 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 gaps, merge `origin/master` #271):** Atomic approve+execute; integration rollback/concurrent + HTTP cross-outlet PIN; desktop manager guards; real orchestrator E2E PIN+bell (PR report). **No Scaffold ✅** / tracker **🟡**. Gate/Pilot/`fnb.yaml` untouched.
+
 **Closeout (2026-12-30 PR #273 FNB-WEB-PR5 `eadbd766a`, checklist 1–6):** Merge `origin/master` (#267 desktop + trunk). Spec PR5 — queue + **`ManagerApprovalProvider`** + i18n guard toasts (`7ef3fcf46`); browser lab E2E az/ru on Nest+Postgres (artifacts, not signed UAT). **No Scaffold ✅** / tracker **🟡**. Proof: jest **341**, integration **19**, CI **30/30**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `7ef3fcf46`, checklist 1–6):** Merge `origin/master` @`4523a5351` (#267 desktop). Spec PR5 — queue + guards + **`ManagerApprovalProvider`** three-button flow; i18n guard toasts; browser E2E az/ru on real Nest+Postgres. **No Scaffold ✅** / tracker **🟡**. Proof: jest **335**, integration **19**, CI **29/29** on prior head. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS.
+**Closeout (2026-12-30 orchestrator PR #271 follow-up, merge `master` #257 + `StructureInternalController`):** Orchestrator only: `v1/internal/structure/*` `@Public()` + HTTP guard (sync-fnb deploy checklist + F&B/retail `outlets/upsert` callers). Prior boot cycle + workforce FNB internal fix unchanged. Tracker **🟡**; **no Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 acceptance `8ed04e79f`, checklist 1–6):** Spec PR5 ADR 25.1 — queue + login+PIN + execute-on-approve; server guards; new-mode three-button + manager-requests UI; Postgres integration. **No Scaffold ✅** / tracker **🟡**. Proof: `manager-request-guards.spec.ts` + `integration/manager-requests.integration.spec.ts` + jest **335**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 orchestrator PR #271 `e586f17a4`, orch side of FNB-WEB-PR1A):** No F&B app diff — orchestrator only: compiled boot cycle fix + `v1/internal/workforce/fnb/*` `@Public()` service-token routing. Tracker row (no AC) unchanged 🟡; **no Scaffold ✅**; does not reopen AC-FNB-LABOR ✅. Gate/Pilot/`fnb.yaml` untouched. COVERAGE `fnb.md` + `orchestrator.md` CP-WF-FNB-OUTLET-01. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r5 B1 + checklist 1–6):** **1)** `docs/coverage/fnb.md` `FNB-DESKTOP-01` r5 actors/proof. **2)** IM 🟡 **no Scaffold ✅** (engineering B1, UAT unsigned). **3)** PRM Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A. Stable restore poll `reload` ref + backoff; vitest `useStaffRestorePolling.spec.ts`, `shellRestoreBackoff.spec.tsx`.
 
@@ -198,6 +200,7 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-fnb-pos/__tests__/staff-outlet-orch-notify.spec.ts` | FNB-WEB-PR1A orch sync actor/revision + pending `fnbRevisionAtQueue` / ORCH_REVISION_NEWER; CP 403 not queued (r7) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/integration/labor-roster-outlet.integration.spec.ts` | FNB-WEB-PR1A r7 roster guard/sync negatives + r8 secrets CI hygiene (runtime PIN) — not Scaffold ✅ |
 | `era-orchestrator/.../structure-internal.controller.spec.ts` | FNB-09 managed-secret token on structure internal — not Scaffold ✅ |
+| `era-orchestrator/.../structure-internal.http-guard.spec.ts` | PR #271 global JwtAuthGuard + service bearer on sync-fnb + outlets/upsert (F&B/retail paths) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-outlet-commercial-resolve.spec.ts` | FNB-WEB-PR1A unmapped ops/commercial resolve (no silent alias) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-code.spec.ts` | (no AC) FNB-03 / FNB-HALL-01 table code families + grid bbox — not Scaffold ✅ |

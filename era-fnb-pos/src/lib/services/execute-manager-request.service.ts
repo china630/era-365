@@ -16,6 +16,7 @@ import { isBillableTicketLine } from "@/lib/ticket-line-billing";
 import type { ManagerOperationType } from "@/lib/manager-operation-types";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { PrismaTx } from "@/lib/prisma-tx";
 import { ManagerRequestGuardError } from "@/lib/services/manager-request-guards.service";
 
 export class ExecuteManagerRequestError extends Error {
@@ -37,10 +38,12 @@ export async function executeManagerRequestOperation(input: {
   ticketId: string;
   actorStaffCode: string;
   approvedRequestId?: string;
+  tx?: PrismaTx;
 }): Promise<unknown> {
   const lineOpOpts = {
     skipManagerPinVerification: true,
     exceptRequestId: input.approvedRequestId,
+    tx: input.tx,
   };
   const params =
     input.paramsJson && typeof input.paramsJson === "object" && !Array.isArray(input.paramsJson)
@@ -79,9 +82,20 @@ export async function executeManagerRequestOperation(input: {
     case "VOID_CHECK": {
       const ticket = await findOpenTicketInOrg(input.ticketId, input.organizationId);
       if (!ticket) throw new ExecuteManagerRequestError("Ticket not found", 404, "NOT_FOUND");
-      await voidAllLiveTicketLines(input.ticketId);
-      await markTicketVoided(input.ticketId);
-      await releaseTableForTicket(input.ticketId, ticket.tableId);
+      const db = input.tx ?? prisma;
+      await db.ticketLine.updateMany({
+        where: { ticketId: input.ticketId, kitchenStatus: { not: "VOID" } },
+        data: { kitchenStatus: "VOID", notes: "till correction" },
+      });
+      await db.ticket.update({
+        where: { id: input.ticketId },
+        data: { status: "VOID", subtotalAzn: 0, totalAzn: 0, closedAt: new Date() },
+      });
+      await releaseTableForTicket(
+        input.ticketId,
+        ticket.tableId,
+        db as import("@/lib/prisma-tx").TicketCloseTx,
+      );
       return { id: input.ticketId, status: "VOID", released: true };
     }
     case "MOVE_TABLE": {
@@ -98,7 +112,12 @@ export async function executeManagerRequestOperation(input: {
     }
     case "MERGE_TABLES": {
       const sourceTicketId = String(params.sourceTicketId ?? "");
-      return mergeTicketsIntoTarget(input.organizationId, input.ticketId, sourceTicketId);
+      return mergeTicketsIntoTarget(
+        input.organizationId,
+        input.ticketId,
+        sourceTicketId,
+        input.tx,
+      );
     }
     case "DISCOUNT": {
       const ticket = await findOpenTicketInOrg(input.ticketId, input.organizationId);

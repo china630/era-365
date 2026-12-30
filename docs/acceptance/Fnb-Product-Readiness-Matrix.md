@@ -10,11 +10,11 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 gaps, merge `origin/master` #271):** BE proof extended (atomic tx + integration + desktop guards); real orch E2E in PR report; manager queue **SCREEN** — not signed SHOW/UAT **19.13**. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched.
+
 **Closeout (2026-12-30 PR #273 FNB-WEB-PR5 `eadbd766a`, checklist 1–6):** COVERAGE `FNB-WEB-PR5`; merge master + i18n guards; manager queue **SCREEN** (browser lab E2E az/ru — not signed SHOW/UAT). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `7ef3fcf46`, checklist 1–6):** COVERAGE `FNB-WEB-PR5`; manager queue + three-button **SCREEN** (browser E2E az/ru on real stack). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS.
-
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 acceptance `8ed04e79f`, checklist 1–6):** COVERAGE actors `FNB-WEB-PR5` (three-button approval UI + integration); manager queue + bell **SCREEN** (not SHOW). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 orchestrator PR #271 HEAD `f803dac4e`, checklist 1–6):** Merge `master` #257 + orch `@Public()` on `v1/internal/structure/*` (deploy sync-fnb + sat upsert callers); no F&B app diff in closeout commit. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #267 desktop PR 1б review r5 B1, checklist 1–6):** **1)** COVERAGE `FNB-DESKTOP-01` r5 (`docs/coverage/fnb.md`). **2)** IM **no Scaffold ✅**. **3)** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A.
 

@@ -12,6 +12,10 @@ import {
   voidTicketLineWithReason,
 } from "@/lib/ticket.service";
 import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
+import {
+  assertNoBlockingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
 import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
@@ -223,6 +227,18 @@ export async function applyDesktopOp(input: {
     if (!ticket) return { ok: false, status: 404, body: { error: "Ticket not found" } };
     const line = await findLine(ticket.id, str(input.payload.clientLineId) || str(input.payload.lineId));
     if (!line) return { ok: false, status: 404, body: { error: "Line not found" } };
+    try {
+      await assertNoBlockingManagerRequests({
+        organizationId: input.organizationId,
+        ticketId: ticket.id,
+        lineIds: [line.id],
+      });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return { ok: false, status: err.httpStatus, body: { code: err.code } };
+      }
+      throw err;
+    }
     const block = denied(input.session, line.kitchenStatus === "NEW" ? PERMISSIONS.TICKETS_LINES : PERMISSIONS.TICKETS_VOID);
     if (block) return block;
     if (line.kitchenStatus !== "NEW" && line.kitchenStatus !== "VOID" && !reason) {
@@ -239,6 +255,14 @@ export async function applyDesktopOp(input: {
     if (block) return block;
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
+    try {
+      await assertNoBlockingManagerRequests({ organizationId: input.organizationId, ticketId: ticket.id });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return { ok: false, status: err.httpStatus, body: { code: err.code } };
+      }
+      throw err;
+    }
     const discountPercent = num(input.payload.discountPercent);
     await setTicketDiscountPercent(ticket.id, discountPercent);
     const updated = await recalculateTicketTotals(ticket.id);
@@ -251,6 +275,14 @@ export async function applyDesktopOp(input: {
     if (block) return block;
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
+    try {
+      await assertNoBlockingManagerRequests({ organizationId: input.organizationId, ticketId: ticket.id });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return { ok: false, status: err.httpStatus, body: { code: err.code } };
+      }
+      throw err;
+    }
     const tableId = str(input.payload.tableId);
     const table = await prisma.posTable.findFirst({ where: { id: tableId, outletId: ticket.outletId } });
     if (!table) return { ok: false, status: 404, body: { error: "Table not found" } };
@@ -281,6 +313,15 @@ export async function applyDesktopOp(input: {
     const target = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     const source = await findTicket(input.organizationId, str(input.payload.sourceClientTicketId) || str(input.payload.sourceTicketId));
     if (!target || !source) return { ok: false, status: 404, body: { error: "Ticket not found" } };
+    try {
+      await assertNoBlockingManagerRequests({ organizationId: input.organizationId, ticketId: target.id });
+      await assertNoBlockingManagerRequests({ organizationId: input.organizationId, ticketId: source.id });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return { ok: false, status: err.httpStatus, body: { code: err.code } };
+      }
+      throw err;
+    }
     const result = await mergeTicketsIntoTarget(input.organizationId, target.id, source.id);
     await recordFbAudit({ userId: input.session?.sub }, "Ticket", target.id, "MERGE", { sourceTicketId: source.id, source: "desktop" });
     return { ok: true, status: 200, body: result as unknown as Record<string, unknown> };
