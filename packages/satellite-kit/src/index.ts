@@ -212,9 +212,14 @@ export {
   assertSafeStaffAuthRedirectPath,
 } from "./auth/satellite-staff-jwt-decode";
 export {
+  isPostgresUuidString,
   prismaStaffUserSubOrControlPlane,
   staffUserWhereBySessionSub,
 } from "./auth/prisma-staff-sub-where";
+export {
+  buildSatelliteStaffLogoutForwardHeaders,
+  forwardSatelliteStaffLogoutToNest,
+} from "./auth/satellite-staff-bff-logout";
 export {
   signSatelliteRefreshToken,
   verifySatelliteRefreshToken,

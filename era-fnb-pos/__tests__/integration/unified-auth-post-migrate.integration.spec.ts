@@ -214,6 +214,23 @@ describe("unified auth post-migrate (integration)", () => {
         },
       });
       staffRosterId = staff.id;
+      await prisma.staffOutletAccess.upsert({
+        where: {
+          organizationId_staffId_outletId: {
+            organizationId,
+            staffId: staff.id,
+            outletId: outlet.id,
+          },
+        },
+        create: {
+          organizationId,
+          staffId: staff.id,
+          outletId: outlet.id,
+          isPrimary: true,
+          cpRevision: 1,
+        },
+        update: { isPrimary: true },
+      });
     });
 
     const root = path.resolve(__dirname, "../../..");

@@ -88,7 +88,15 @@ export function routePermissions(pathname: string): Permission[] | null {
     pathname === "/garson" ||
     pathname.startsWith("/garson/")
   ) {
-    return [PERMISSIONS.SCREEN_KDS];
+    return [PERMISSIONS.SCREEN_KDS, PERMISSIONS.SCREEN_WAITER_KITCHEN];
+  }
+  if (pathname === "/print-queue" || pathname.startsWith("/print-queue/")) {
+    return [
+      PERMISSIONS.TICKETS_LINES,
+      PERMISSIONS.SCREEN_SALES,
+      PERMISSIONS.SCREEN_KDS,
+      PERMISSIONS.SCREEN_WAITER_KITCHEN,
+    ];
   }
   if (pathname === "/calendar" || pathname.startsWith("/calendar/")) {
     return [PERMISSIONS.SCREEN_CALENDAR];

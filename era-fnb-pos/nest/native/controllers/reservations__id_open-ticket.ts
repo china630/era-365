@@ -7,6 +7,7 @@ import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 
@@ -43,13 +44,16 @@ export class ReservationsIdOpenTicketController {
       }
     }
 
+    const organizationId = requestOrganizationId();
+    const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
     const ticket = await createTicketForReservation({
-      organizationId: requestOrganizationId(),
+      organizationId,
       outletId: reservation.table.outletId,
       tableId: reservation.tableId,
       covers: reservation.partySize,
       guestName: reservation.guestName,
       openedByName: sessionActorName(session),
+      waiterStaffRosterId,
     });
 
     await occupyTableForTicket(reservation.tableId, ticket.id);

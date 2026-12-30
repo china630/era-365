@@ -2927,5 +2927,12 @@
       "env": "Mühit",
       "missing": "Yoxdur"
     }
+  },
+  "workforce": {
+    "busy": "…",
+    "fnbOutletsLegend": "F&B nöqtələri",
+    "fnbOutletsEmpty": "Aktiv F&B nöqtəsi yoxdur",
+    "fnbOutletsPrimary": "Əsas",
+    "fnbOutletsRegistrationHint": "İşçi yalnız F&B ops nöqtəsindədirsə, giriş saxlanılır. Workspace → Structure (F&B POS) altında ayrıca kommersial nöqtə qeydiyyatdan keçirin; StructureService FnbOutletMaterializeService ilə materializə edir. Bir kommersial kodu başqa ops nöqtəsinə uyğunlaşdırmayın."
   }
 }

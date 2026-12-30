@@ -1,0 +1,17 @@
+# Kit refresh enters tenant inside handleSatelliteStaffRefreshRequest.
+era-auto-service/nest/generated/auth_refresh.ts#http_0
+# Public / optional-staff: tenant from body, token, publicId, or optional session bind (no route-grant door).
+era-auto-service/nest/generated/auth_login.ts#http_0
+era-auto-service/nest/generated/auth_login.ts#http_1
+era-auto-service/nest/generated/auth_logout.ts#http_0
+era-auto-service/nest/generated/auth_sso_exchange.ts#http_0
+era-auto-service/nest/generated/internal_v1_workforce_roles.ts#http_0
+era-auto-service/nest/generated/events_dispatch.ts#http_0
+era-auto-service/nest/generated/health.ts#http_0
+era-auto-service/nest/generated/locale.ts#http_0
+era-auto-service/nest/kit-routes.ts#mount_0
+era-auto-service/nest/kit-routes.ts#mount_1
+era-auto-service/nest/kit-routes.ts#mount_2
+era-auto-service/nest/kit-routes.ts#mount_3
+era-auto-service/nest/kit-routes.ts#mount_4
+era-auto-service/nest/kit-routes.ts#mount_5

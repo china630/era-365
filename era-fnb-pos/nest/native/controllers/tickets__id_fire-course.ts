@@ -4,8 +4,10 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { fireCourseLinesOnTicket, getTicketLinesOnly } from "@/lib/ticket.service";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { findTicketById, getTicketLinesOnly } from "@/lib/ticket.service";
+import { executeKitchenFire } from "@/lib/kitchen-fire.service";
+import { requestOrganizationId } from "@/lib/request-organization";
+import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, denyPinTicketOutlet } from "../../bridge";
 
 const bodySchema = z.object({
   courseNumber: z.number().int().positive(),
@@ -29,15 +31,40 @@ export class TicketsIdFireCourseController {
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
     const { id } = httpReq.params;
+    const ticket = await findTicketById(id);
+    if (!ticket) {
+      return sendJson(httpRes, { error: "Ticket not found" }, 404);
+    }
+    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
     const body = bodySchema.parse(httpReq.body);
     const fireAt = body.delayMinutes
       ? new Date(Date.now() + body.delayMinutes * 60_000)
       : new Date();
 
-    const result = await fireCourseLinesOnTicket(id, body.courseNumber, fireAt);
+    const organizationId = requestOrganizationId();
+    const idempotencyKey =
+      typeof httpReq.headers["idempotency-key"] === "string"
+        ? httpReq.headers["idempotency-key"]
+        : undefined;
+    const fire = await executeKitchenFire({
+      organizationId,
+      ticketId: id,
+      courseNumber: body.courseNumber,
+      fireAt,
+      idempotencyKey,
+      source: "web",
+    });
+    if (fire.blocked) {
+      return sendJson(httpRes, { error: fire.code, printWarnings: fire.printWarnings }, 400);
+    }
 
-    const ticket = await getTicketLinesOnly(id);
-    return sendJson(httpRes, { ticket, firedCount: result.count, fireAt });
+    const ticketLines = await getTicketLinesOnly(id);
+    return sendJson(httpRes, {
+      ticket: ticketLines,
+      firedCount: fire.firedCount,
+      fireAt,
+      printWarnings: fire.printWarnings,
+    });
   
       });
     } catch (err) {

@@ -170,5 +170,21 @@ describe("prismaStaffUserSubOrControlPlane", () => {
       { controlPlaneUserId: orchId },
     ]);
   });
+
+  it("does not filter controlPlaneUserId when sub is a legacy CUID", async () => {
+    const { prismaStaffUserSubOrControlPlane } = await import(
+      "./prisma-staff-sub-where"
+    );
+    const cuid = "cmummvsed0005sf6oyrn6kslk";
+    assert.deepEqual(prismaStaffUserSubOrControlPlane(cuid), { id: cuid });
+  });
+
+  it("accepts non-RFC Postgres UUID hex for controlPlaneUserId branch", async () => {
+    const { prismaStaffUserSubOrControlPlane } = await import(
+      "./prisma-staff-sub-where"
+    );
+    const prodLike = "7414397c-21e3-43ad-bb9f-74cc7b0faa6d";
+    assert.equal(prismaStaffUserSubOrControlPlane(prodLike).OR?.length, 2);
+  });
 });
 

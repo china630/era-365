@@ -62,6 +62,7 @@ import {
   type CatalogRole,
 } from "../../../../lib/workforce-satellites";
 import { WorkforceConfirmDialog } from "../../../../components/workspace/workforce-confirm-dialog";
+import { FnbStaffOutletsPanel } from "../../../../components/workforce/FnbStaffOutletsPanel";
 
 /** Cryptographically random 6-digit PIN (browser). Avoids sequential/repeated digits. */
 function generateBrowserStaffPin(length = 6): string {
@@ -3601,6 +3602,10 @@ export default function WorkforceEmploymentsPage() {
             onSubmit={(e) => void saveLoginAccess(e)}
             className="space-y-4 text-[0.8125rem] text-[#34495E]"
           >
+            <FnbStaffOutletsPanel
+              employmentId={loginEmp.id}
+              enabled={loginEditSatelliteKeys.includes("industry_fnb_pos")}
+            />
             <fieldset className="rounded-lg border border-[#D5DADF] p-3">
               <legend className="px-1 text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
                 {t("satellitesAccess")}

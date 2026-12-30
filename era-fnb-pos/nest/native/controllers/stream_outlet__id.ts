@@ -3,9 +3,11 @@ import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { prisma } from "@/lib/prisma";
 import {
+  denyPinOutletAccess,
   enterFnbStaff,
   fnbNestSession,
   runWithFnbTenant,
+  sendJson,
   sendRouteError,
 } from "../../bridge";
 
@@ -27,6 +29,9 @@ export class StreamOutletIdController {
         });
         if (!outlet) {
           httpRes.status(404).json({ error: "Outlet not found" });
+          return;
+        }
+        if (await denyPinOutletAccess(session, outletId, httpRes, sendJson)) {
           return;
         }
 

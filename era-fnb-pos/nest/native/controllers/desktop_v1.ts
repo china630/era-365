@@ -33,6 +33,7 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
 import { signSatelliteSession } from "@era/satellite-kit";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { claimQueuedRelayPrintJobs } from "@/lib/print-job-relay.service";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
 import { findPinRoleByCode } from "@/lib/fnb-roles";
@@ -356,9 +357,17 @@ export class DesktopV1Controller {
       const pinValue = str(body.pin);
       if (!staffId || pinValue.length < 4) return sendJson(res, { error: "Invalid PIN" }, 401);
       const staff = await findActiveStaffByIdForOrg(staffId, row.organizationId);
-      if (!staff || (row.outletId && staff.outletId !== row.outletId)) {
+      if (!staff) {
         await pinMatches(null, pinValue);
         return sendJson(res, { error: "Invalid PIN" }, 401);
+      }
+      if (row.outletId) {
+        const { hasStaffOutletAccess } = await import("@/lib/staff-outlet-access.service");
+        const allowed = await hasStaffOutletAccess(row.organizationId, staff.id, row.outletId);
+        if (!allowed) {
+          await pinMatches(null, pinValue);
+          return sendJson(res, { error: "Invalid PIN" }, 401);
+        }
       }
       if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
         return sendJson(res, { error: "PIN_LOCKED" }, 429);
@@ -385,7 +394,7 @@ export class DesktopV1Controller {
         organizationId: row.organizationId,
         permissions,
         pin: true,
-        outletId: staff.outletId ?? undefined,
+        outletId: row.outletId ?? staff.outletId ?? undefined,
       });
       return sendJson(res, {
         token,
@@ -583,15 +592,12 @@ export class DesktopV1Controller {
   @HttpCode(200)
   async printRelay(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
-      const jobs = await prisma.printJob.findMany({
-        where: { organizationId: row.organizationId, relayDeviceId: row.id, relayStatus: "PENDING" },
-        orderBy: { createdAt: "asc" },
-        take: 50,
-      });
+      const printable = await claimQueuedRelayPrintJobs(row.organizationId, row.id);
       return sendJson(res, {
-        jobs: jobs.map((job) => ({
+        jobs: printable.map((job) => ({
           printJobId: job.id,
-          clientPrintJobId: job.clientPrintJobId,
+          clientPrintJobId: job.clientPrintJobId ?? job.id,
+          deliverySeq: job.relayDeliverySeq,
           type: job.type,
           payload: job.payload,
         })),
