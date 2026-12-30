@@ -99,6 +99,7 @@ export default function OrdersPanel() {
   const [hallMode, setHallMode] = useState(false);
   const [mayLimit, setMayLimit] = useState(false);
   const [mayIkram, setMayIkram] = useState(false);
+  const [mayCloseShift, setMayCloseShift] = useState(false);
   const [bankTerminalId, setBankTerminalId] = useState<string | null>(null);
   const [holders, setHolders] = useState<Array<{ id: string; displayName: string; availableAzn: number }>>([]);
   const [holderId, setHolderId] = useState("");
@@ -185,6 +186,7 @@ export default function OrdersPanel() {
         }
         setCanPay(data.mayPay === false ? false : true);
         setCanDiscount(data.mayDiscount === false ? false : true);
+        setMayCloseShift(data.mayClose === true);
       } catch {
         setCanPay(true);
         setCanDiscount(true);
@@ -489,7 +491,10 @@ export default function OrdersPanel() {
     const data = await res.json();
     if (!res.ok) {
       if (data.code === "SHIFT_STALE" || data.code === "SHIFT_REQUIRED") {
-        showApiError({ error: tf(data.code === "SHIFT_STALE" ? "shiftStale" : "shiftRequired") });
+        const staleMsg = mayCloseShift ? tf("shiftStaleCashier") : tf("shiftStaleWaiter");
+        showApiError({
+          error: data.code === "SHIFT_STALE" ? staleMsg : tf("shiftRequired"),
+        });
         return;
       }
       showApiError(data, t("splitSelected"));

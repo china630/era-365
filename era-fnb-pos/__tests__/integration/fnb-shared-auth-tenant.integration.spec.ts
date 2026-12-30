@@ -314,20 +314,12 @@ describe("fnb SHARED auth tenant (integration)", () => {
     const rosterWrap = nestRes();
     await terminalCtl.get_0(rosterReq as never, rosterWrap.res as never);
     expect(rosterWrap.statusCode()).toBe(200);
-    const rosterBody = rosterWrap.json() as { bound: boolean; staff?: { id: string }[] };
+    const rosterBody = rosterWrap.json() as { bound: boolean; staff?: unknown };
     expect(rosterBody.bound).toBe(true);
-    expect(rosterBody.staff?.some((s) => s.id === seedA.staffId)).toBe(true);
-
-    const rosterB = await runWithSatelliteTenant({ organizationId: ORG_B }, async () =>
-      prisma.staffRoster.findMany({
-        where: { organizationId: ORG_B, outletId: seedB.outletId, active: true },
-      }),
-    );
-    expect(rosterB.some((s) => s.id === seedB.staffId)).toBe(true);
-    expect(rosterBody.staff?.some((s) => s.id === seedB.staffId)).toBe(false);
+    expect(rosterBody.staff).toBeUndefined();
 
     const pinReq = nestReq({
-      body: { staffId: seedA.staffId, pin: "482917" }, // secrets-scan:allow integration staff PIN fixture
+      body: { login: seedA.waiterLogin, pin: "482917" }, // secrets-scan:allow integration staff PIN fixture
       cookies: { [TERMINAL_COOKIE]: terminalToken },
       headers: { "x-forwarded-for": "203.0.113.11" },
     });

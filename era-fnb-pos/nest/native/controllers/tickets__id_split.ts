@@ -42,7 +42,7 @@ export class TicketsIdSplitController {
       return sendJson(httpRes, { error: "Ticket is not open" }, 400);
     }
     try {
-      await requireCurrentShift(source.outletId);
+      await requireCurrentShift(source.outletId, { openedBy: sessionActorName(session) });
     } catch (err) {
       return sendRouteError(httpRes, err);
     }
