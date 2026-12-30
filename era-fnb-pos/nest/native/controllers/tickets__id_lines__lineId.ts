@@ -11,6 +11,11 @@ import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { requireOpenShift } from "@/lib/open-shift";
 import { sessionActorName } from "@/lib/session";
 import { findTicketById, findTicketLineOnTicket, getTicketWithLinesAndTable, updateTicketLineQuantity, voidTicketLineTillCorrection } from "@/lib/ticket.service";
+import { requestOrganizationId } from "@/lib/request-organization";
+import {
+  assertNoBlockingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const patchLineSchema = z.object({
@@ -69,6 +74,19 @@ export class TicketsIdLinesLineIdController {
     if (body.qty === undefined) {
       const updated = await getTicketWithLinesAndTable(id);
       return sendJson(httpRes, updated);
+    }
+
+    try {
+      await assertNoBlockingManagerRequests({
+        organizationId: requestOrganizationId(),
+        ticketId: id,
+        lineIds: [lineId],
+      });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+      }
+      throw err;
     }
 
     if (body.qty > line.qty && line.menuItemId) {

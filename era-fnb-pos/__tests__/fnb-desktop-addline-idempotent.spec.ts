@@ -40,6 +40,10 @@ jest.mock("@/lib/services/fnb-desktop-pay.service", () => ({
 jest.mock("@/lib/services/fnb-desktop-shift.service", () => ({
   applyDesktopShiftOp: async () => null,
 }));
+jest.mock("@/lib/services/manager-request-guards.service", () => ({
+  assertNoBlockingManagerRequests: jest.fn(async () => undefined),
+  ManagerRequestGuardError: class extends Error {},
+}));
 
 import { applyDesktopOp } from "@/lib/services/fnb-desktop-ops.service";
 import { prisma } from "@/lib/prisma";

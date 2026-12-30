@@ -41,21 +41,31 @@ export type NewModeMenuAction =
   | "directoriesRoster"
   | "directoriesAccess"
   | "settings"
-  | "printers";
+  | "printers"
+  | "managerRequests";
 
 type Props = {
   me: { role?: string; permissions?: string[]; pin?: boolean } | null;
   hotelMode: boolean;
   screen: "hall" | "order";
+  pendingManagerCount?: number;
   onAction: (action: NewModeMenuAction) => void;
 };
 
-type Item = { id: NewModeMenuAction; label: string };
+type Item = { id: NewModeMenuAction; label: string; badge?: number };
 
 type Group = { title: string; items: Item[] };
 
-export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }: Props) {
+export default function NewModeOverflowMenu({
+  me,
+  hotelMode,
+  screen,
+  pendingManagerCount = 0,
+  onAction,
+}: Props) {
   const t = useTranslations("newMode.menu");
+  const tm = useTranslations("newMode.managerRequests");
+  const ta = useTranslations("newMode.approval");
   const { profile, status: navStatus } = useOpsNavProfile();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -76,12 +86,22 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     const canAdmin = fnbCan(me, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
 
     if (screen === "hall" || screen === "order") {
-      if (canMove) sales.push({ id: "moveTable", label: t("moveTable") });
-      if (canMove) sales.push({ id: "mergeTables", label: t("mergeTables") });
+      const needs = ta("needsConfirmation");
+      const withNeed = (label: string, allowed: boolean) =>
+        allowed ? label : `${label} · ${needs}`;
+      if (canMove || !canMove) sales.push({ id: "moveTable", label: withNeed(t("moveTable"), canMove) });
+      if (canMove || !canMove) sales.push({ id: "mergeTables", label: withNeed(t("mergeTables"), canMove) });
       if (canLines) sales.push({ id: "moveLines", label: t("moveLines") });
-      if (canVoid) sales.push({ id: "voidTicket", label: t("voidTicket") });
-      sales.push({ id: "ikramZayi", label: t("ikramZayi") });
-      if (canDiscount) sales.push({ id: "discount", label: t("discount") });
+      sales.push({ id: "voidTicket", label: withNeed(t("voidTicket"), canVoid) });
+      sales.push({ id: "ikramZayi", label: withNeed(t("ikramZayi"), fnbCan(me, PERMISSIONS.TICKETS_IKRAM)) });
+      sales.push({ id: "discount", label: withNeed(t("discount"), canDiscount) });
+    }
+    if (screen === "hall" || screen === "order") {
+      sales.push({
+        id: "managerRequests",
+        label: tm("menu"),
+        badge: pendingManagerCount > 0 ? pendingManagerCount : undefined,
+      });
     }
     if (screen === "order") {
       sales.push({ id: "precheck", label: t("precheck") });
@@ -138,7 +158,7 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     if (settings.length) out.push({ title: t("groupSettings"), items: settings });
     if (system.length) out.push({ title: t("groupSystem"), items: system });
     return out;
-  }, [hotelMode, me, navProfile, screen, t]);
+  }, [hotelMode, me, navProfile, pendingManagerCount, screen, t, tm]);
 
   useEffect(() => {
     if (!open) return;
@@ -179,13 +199,18 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="flex h-11 w-full items-center px-3 text-left text-sm font-medium hover:bg-[#F4F6F7]"
+                      className="flex h-11 w-full items-center justify-between gap-2 px-3 text-left text-sm font-medium hover:bg-[#F4F6F7]"
                       onClick={() => {
                         setOpen(false);
                         onAction(item.id);
                       }}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {item.badge ? (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C0392B] px-1 text-xs font-bold text-white">
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      ) : null}
                     </button>
                   </li>
                 ))}

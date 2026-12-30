@@ -8,6 +8,7 @@ import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
 import PinOutletSwitch from "@/components/PinOutletSwitch";
 import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
+import NewModeNotificationBell from "@/components/new-mode/NewModeNotificationBell";
 import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
 import NewModePrinterStatus from "@/components/new-mode/NewModePrinterStatus";
 
@@ -16,6 +17,7 @@ export type { DishSearchRow };
 type Props = {
   staffName: string;
   outletName: string;
+  outletId?: string;
   pinSession: boolean;
   screen: "hall" | "order";
   me: { role?: string; permissions?: string[]; pin?: boolean } | null;
@@ -33,11 +35,14 @@ type Props = {
   onShiftRefresh?: () => void;
   /** Order screen: unsent-kitchen prompt before PIN outlet switch; return false to cancel. */
   onBeforePinOutletSwitch?: () => Promise<boolean>;
+  pendingManagerCount?: number;
+  onNotificationNavigate?: (href: string) => void;
 };
 
 export default function NewModeHeader({
   staffName,
   outletName,
+  outletId,
   pinSession,
   screen,
   me,
@@ -54,6 +59,8 @@ export default function NewModeHeader({
   onMenuAction,
   onShiftRefresh,
   onBeforePinOutletSwitch,
+  pendingManagerCount,
+  onNotificationNavigate,
 }: Props) {
   const t = useTranslations("newMode.header");
   const canOpenShiftPanel = mayCloseShift || maySales;
@@ -121,9 +128,16 @@ export default function NewModeHeader({
         />
         <OfflineStatusChip />
         <NewModeClock />
+        <NewModeNotificationBell outletId={outletId} onNavigate={onNotificationNavigate} />
         <NewModePrinterStatus me={me} onOpenQueue={() => onMenuAction("printQueue")} />
         <NewModeLocaleButton ariaLabel={t("language")} />
-        <NewModeOverflowMenu me={me} hotelMode={hotelMode} screen={screen} onAction={onMenuAction} />
+        <NewModeOverflowMenu
+          me={me}
+          hotelMode={hotelMode}
+          screen={screen}
+          pendingManagerCount={pendingManagerCount}
+          onAction={onMenuAction}
+        />
       </div>
     </header>
   );

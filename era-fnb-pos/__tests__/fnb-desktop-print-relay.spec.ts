@@ -1,3 +1,8 @@
+jest.mock("@/lib/services/manager-request-guards.service", () => ({
+  assertNoBlockingManagerRequests: jest.fn(async () => undefined),
+  ManagerRequestGuardError: class extends Error {},
+}));
+
 import { applyDesktopOp } from "@/lib/services/fnb-desktop-ops.service";
 
 const updateMany = jest.fn(async () => ({ count: 0 }));
