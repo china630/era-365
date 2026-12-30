@@ -201,6 +201,42 @@ export async function manualOpenPosShiftForOutlet(input: {
   );
 }
 
+async function autoShiftZeroFloatEligible(
+  tx: Tx,
+  shift: { id: string; openingCash: Prisma.Decimal | number },
+): Promise<boolean> {
+  if (Number(shift.openingCash) > 0) return false;
+  const openAudit = await tx.satelliteAuditLog.findFirst({
+    where: {
+      entityType: "PosShift",
+      entityId: shift.id,
+      action: "OPEN",
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!openAudit?.changesJson) return false;
+  try {
+    const meta = JSON.parse(openAudit.changesJson) as { automatic?: boolean };
+    return meta.automatic === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether UI may POST opening cash on an already-open auto shift (13.1.7 carry-over). */
+export async function shiftCanRaiseAutoOpeningCash(
+  shiftId: string,
+  outletId: string,
+): Promise<boolean> {
+  return withOutletShiftTransaction(outletId, async (tx) => {
+    const shift = await tx.posShift.findFirst({
+      where: { id: shiftId, outletId, status: "OPEN" },
+    });
+    if (!shift) return false;
+    return autoShiftZeroFloatEligible(tx, shift);
+  });
+}
+
 /** Raise opening float on an existing auto-opened shift (openingCash 0, audit OPEN automatic). */
 export async function applyOpeningCashToAutoShift(input: {
   shiftId: string;
@@ -217,26 +253,9 @@ export async function applyOpeningCashToAutoShift(input: {
       include: { outlet: true },
     });
     if (!shift) return { updated: false as const, shift: null };
-    if (Number(shift.openingCash) > 0) return { updated: false as const, shift };
-
-    const openAudit = await tx.satelliteAuditLog.findFirst({
-      where: {
-        entityType: "PosShift",
-        entityId: shift.id,
-        action: "OPEN",
-      },
-      orderBy: { createdAt: "asc" },
-    });
-    let automatic = false;
-    if (openAudit?.changesJson) {
-      try {
-        const meta = JSON.parse(openAudit.changesJson) as { automatic?: boolean };
-        automatic = meta.automatic === true;
-      } catch {
-        automatic = false;
-      }
+    if (!(await autoShiftZeroFloatEligible(tx, shift))) {
+      return { updated: false as const, shift };
     }
-    if (!automatic) return { updated: false as const, shift };
 
     const updated = await tx.posShift.update({
       where: { id: shift.id },

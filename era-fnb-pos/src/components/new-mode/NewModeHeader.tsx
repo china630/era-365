@@ -72,7 +72,10 @@ export default function NewModeHeader({
           </span>
         ) : null}
         {pinSession ? (
-          <span className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
+          <span
+            id="era-fnb-header-outlet-slot"
+            className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
+          >
             {outletName || t("pickOutlet")}
           </span>
         ) : (

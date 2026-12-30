@@ -80,6 +80,8 @@ export class ShiftsOpenController {
     till.card = Math.round(till.card * 100) / 100;
     till.transfer = Math.round(till.transfer * 100) / 100;
     till.openChecks = await countOpenHeldTickets(shift.outletId);
+    const { shiftCanRaiseAutoOpeningCash } = await import("@/lib/open-shift");
+    const canRaiseAutoOpeningCash = await shiftCanRaiseAutoOpeningCash(shift.id, shift.outletId);
     return sendJson(httpRes, {
       ...shift,
       stale: isShiftStale(shift.openedAt, new Date(), profile.businessDayStart),
@@ -90,6 +92,7 @@ export class ShiftsOpenController {
       mayPay,
       mayDiscount,
       maySales,
+      canRaiseAutoOpeningCash,
     });
   
       });
@@ -135,13 +138,13 @@ export class ShiftsOpenController {
       body.bankTerminalId ?? defaults.bankTerminalId ?? undefined;
 
     {
-      const { assertLiveFiscalReady, isEraFiscalLive, resolveOperatingMode } =
-        await import("@era/satellite-kit");
+      const { assertLiveFiscalReady, resolveOperatingMode } = await import("@era/satellite-kit");
+      const { eraFiscalLiveEnabled } = await import("@/lib/fiscal-live");
       const { fiscalizeOnParent } = await import("@/lib/fiscal-route");
       const mode = await resolveOperatingMode(organizationId);
       const parentFiscalRoute = fiscalizeOnParent(mode);
       // Live rubik lives in the fiscal kit (not F&B .env). Via-hotel / PARENT: no local KKM.
-      if (!parentFiscalRoute && isEraFiscalLive()) {
+      if (!parentFiscalRoute && eraFiscalLiveEnabled()) {
         assertLiveFiscalReady({ organizationId, outletCode: outlet.code });
         if (!fiscalDeviceId) {
           return sendJson(httpRes,

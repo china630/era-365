@@ -57,22 +57,24 @@ export default function NewModeShiftBar({
     const openPanel = () => {
       if (canOpenShiftPanel) setPanelOpen(true);
     };
+    const openZ = () => setZPrompt(true);
     window.addEventListener("era-fnb-shift-refresh", refresh);
     window.addEventListener("era-fnb-open-cash-panel", openPanel);
+    window.addEventListener("era-fnb-open-z-report", openZ);
     return () => {
       window.removeEventListener("era-fnb-shift-refresh", refresh);
       window.removeEventListener("era-fnb-open-cash-panel", openPanel);
+      window.removeEventListener("era-fnb-open-z-report", openZ);
     };
   }, [canOpenShiftPanel, load]);
 
   const stale = snap?.stale === true;
   const open = Boolean(snap?.id && snap.status !== "NONE");
-  const openedLabel =
-    open && snap?.openedAt
+  const openedLabel = stale
+    ? tf("shiftStaleCashier")
+    : open && snap?.openedAt
       ? t("openSince", { time: bakuTimeLabel(snap.openedAt) })
-      : stale
-        ? tf("shiftStaleCashier")
-        : t("closed");
+      : t("closed");
 
   const dotClass = stale
     ? "bg-[#C0392B]"

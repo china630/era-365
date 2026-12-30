@@ -7,8 +7,27 @@ export type DishSearchRow = {
   soldOut?: boolean;
 };
 
+/** Case- and diacritic-insensitive match (8.1.4: «cay» matches «Çay»). */
+export function normalizeDishSearchText(input: string): string {
+  let folded = input
+    .trim()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+  const azMap: Array<[RegExp, string]> = [
+    [/ə/gi, "e"],
+    [/ö/gi, "o"],
+    [/ü/gi, "u"],
+    [/ş/gi, "s"],
+    [/ğ/gi, "g"],
+    [/ı/gi, "i"],
+    [/ç/gi, "c"],
+  ];
+  for (const [re, rep] of azMap) folded = folded.replace(re, rep);
+  return folded.toLocaleLowerCase("az-AZ");
+}
+
 function norm(input: string): string {
-  return input.trim().toLocaleLowerCase("az-AZ");
+  return normalizeDishSearchText(input);
 }
 
 export function filterDishesForQuery(

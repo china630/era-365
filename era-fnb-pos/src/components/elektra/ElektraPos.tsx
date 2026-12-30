@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
@@ -9,12 +9,17 @@ import NewModeHeader from "@/components/new-mode/NewModeHeader";
 import {
   DiscountModal,
   fetchOpenTickets,
+  IkramZayiModal,
   MergeTablesModal,
+  MoveLinesModal,
   MoveTableModal,
   OpenTicketsModal,
   VoidTicketModal,
   type OpenTicketRow,
 } from "@/components/new-mode/NewModeOpsModals";
+import NewModeLineRow from "@/components/new-mode/NewModeLineRow";
+import { openPrecheckBrowserPrint } from "@/lib/new-mode/precheck-print";
+import { confirmProceedWithUnsent } from "@/lib/new-mode/unsent-prompt";
 import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import ModifierPickerModal, {
   type PickedModifier,
@@ -65,6 +70,7 @@ type TicketLine = {
   unitPriceAzn: string | number;
   menuItemId?: string | null;
   kitchenStatus?: string;
+  lineOp?: string;
   notes?: string | null;
   seatNo?: number | null;
   courseNumber?: number | null;
@@ -94,9 +100,12 @@ const TONE_CLASS: Record<string, string> = {
 
 export default function ElektraPos() {
   const t = useTranslations("elektra");
+  const tOps = useTranslations("newMode.ops");
+  const tPay = useTranslations("newMode.pay");
   const tTables = useTranslations("admin.tables");
   const floor = useTranslations("floor");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const [screen, setScreen] = useState<"hall" | "order">("hall");
   const [tables, setTables] = useState<Table[]>([]);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
@@ -106,6 +115,12 @@ export default function ElektraPos() {
   const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
   const [canPay, setCanPay] = useState(true);
+  const [canVoid, setCanVoid] = useState(false);
+  const [canIkram, setCanIkram] = useState(false);
+  const [fiscalRoute, setFiscalRoute] = useState<string | null>(null);
+  const [lineReasons, setLineReasons] = useState<
+    Array<{ id: string; kind: string; labelAz: string; labelRu: string; labelEn: string }>
+  >([]);
   const [mayCloseShift, setMayCloseShift] = useState(false);
   const [maySales, setMaySales] = useState(false);
   const [me, setMe] = useState<{
@@ -150,11 +165,26 @@ export default function ElektraPos() {
   const [discountOpen, setDiscountOpen] = useState(false);
   const [discountPctInput, setDiscountPctInput] = useState("0");
   const [opsBusy, setOpsBusy] = useState(false);
+  const [pendingAfterPick, setPendingAfterPick] = useState<{
+    type: string;
+    dish?: DishSearchRow;
+  } | null>(null);
+  const [moveLinesOpen, setMoveLinesOpen] = useState(false);
+  const [ikramOpen, setIkramOpen] = useState(false);
+  const [cashPayOpen, setCashPayOpen] = useState(false);
+  const [cashReceived, setCashReceived] = useState("");
+  const [payResult, setPayResult] = useState<{
+    dayNo?: number | null;
+    amount: number;
+    change: number | null;
+    fiscalStatus?: string;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, soldRes, meRes, editionRes, grantsRes] = await Promise.all([
+      const [tablesRes, menuRes, outletsRes, soldRes, meRes, editionRes, grantsRes, fiscalRes, catalogRes] =
+        await Promise.all([
         fetch("/api/tables"),
         fetch("/api/menu"),
         fetch("/api/outlets"),
@@ -162,6 +192,8 @@ export default function ElektraPos() {
         fetch("/api/auth/me"),
         fetch("/api/edition"),
         fetch("/api/shifts/open"),
+        fetch("/api/admin/fiscal-context"),
+        fetch("/api/catalog/snapshot"),
       ]);
       const tablesData = await tablesRes.json().catch(() => []);
       const menuData = await menuRes.json().catch(() => []);
@@ -186,6 +218,12 @@ export default function ElektraPos() {
       setCategories(cats);
       setMe(me);
       setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
+      setCanVoid(fnbCan(me, PERMISSIONS.TICKETS_VOID));
+      setCanIkram(fnbCan(me, PERMISSIONS.TICKETS_IKRAM));
+      const fiscalCtx = fiscalRes.ok ? await fiscalRes.json().catch(() => null) : null;
+      if (typeof fiscalCtx?.fiscalRoute === "string") setFiscalRoute(fiscalCtx.fiscalRoute);
+      const catalog = catalogRes.ok ? await catalogRes.json().catch(() => null) : null;
+      if (Array.isArray(catalog?.reasons)) setLineReasons(catalog.reasons);
       setMayCloseShift(grantsRes.ok && grants?.mayClose === true);
       setMaySales(grantsRes.ok && grants?.maySales === true);
       setSoldOut(
@@ -213,6 +251,11 @@ export default function ElektraPos() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!moveLinesOpen && !ikramOpen && !mergeOpen) return;
+    void fetchOpenTickets().then(setOpenTickets);
+  }, [moveLinesOpen, ikramOpen, mergeOpen]);
 
   useEffect(() => {
     if (screen !== "hall") return;
@@ -247,6 +290,9 @@ export default function ElektraPos() {
     const shiftMsg = shiftGateErrorMessage(data, mayCloseShift, floor);
     if (shiftMsg) {
       showApiError({ error: shiftMsg });
+      if (data?.code === "SHIFT_STALE" && mayCloseShift) {
+        window.dispatchEvent(new Event("era-fnb-open-z-report"));
+      }
       return;
     }
     showApiError(data ?? {}, tc("failed"));
@@ -269,22 +315,25 @@ export default function ElektraPos() {
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
+    window.dispatchEvent(new Event("era-fnb-shift-refresh"));
     await load();
   }
 
-  async function focusTicket(id: string, nextCaption: string, nextHall: string) {
+  async function focusTicket(id: string, nextCaption: string, nextHall: string): Promise<TicketView | null> {
     const res = await fetch(`/api/tickets/${id}`);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data) {
       apiFailed(data);
-      return;
+      return null;
     }
-    setTicket(data);
+    const view = data as TicketView;
+    setTicket(view);
     setCaption(nextCaption);
     setHallName(nextHall);
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
+    return view;
   }
 
   async function persistCovers(next: number) {
@@ -304,6 +353,13 @@ export default function ElektraPos() {
 
   async function printPrecheck() {
     if (!ticket?.id) return;
+    const preLive = (ticket.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
+    const preNew = preLive.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
+    if (preLive.length === 0) {
+      showApiError({ error: tPay("precheckEmpty") });
+      return;
+    }
+    if (!confirmProceedWithUnsent(preNew.length, tPay("unsent"))) return;
     const res = await fetch(`/api/tickets/${ticket.id}/precheck`, { method: "POST" });
     const data = await res.json().catch(() => null);
     if (!res.ok) {
@@ -311,7 +367,7 @@ export default function ElektraPos() {
       return;
     }
     showSuccess(t("precheckDone"));
-    window.open(`/print/adisyon/${ticket.id}`, "_blank", "noopener,noreferrer");
+    openPrecheckBrowserPrint(ticket.id, data);
     if (screen === "hall") await load();
   }
 
@@ -328,8 +384,14 @@ export default function ElektraPos() {
     );
   }
 
-  async function addDish(item: MenuItem, modifiers?: PickedModifier[], portion?: PickedPortion | null) {
-    if (!ticket?.id) return;
+  async function addDish(
+    item: MenuItem,
+    modifiers?: PickedModifier[],
+    portion?: PickedPortion | null,
+    ticketOverride?: TicketView | null,
+  ) {
+    const active = ticketOverride ?? ticket;
+    if (!active?.id) return;
     if (soldOut.has(item.id)) {
       showApiError({ error: floor("soldOut") });
       return;
@@ -350,7 +412,7 @@ export default function ElektraPos() {
         /* add without modifiers */
       }
     }
-    const existing = (ticket.lines ?? []).find(
+    const existing = (active.lines ?? []).find(
       (line) =>
         line.kitchenStatus !== "VOID" &&
         (line.menuItemId === item.id || line.description === item.name) &&
@@ -360,7 +422,7 @@ export default function ElektraPos() {
       await changeQty(existing, existing.qty + 1);
       return;
     }
-    const res = await fetch(`/api/tickets/${ticket.id}/lines`, {
+    const res = await fetch(`/api/tickets/${active.id}/lines`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -378,7 +440,7 @@ export default function ElektraPos() {
       apiFailed(data);
       return;
     }
-    setTicket({ ...data, id: ticket.id });
+    setTicket({ ...data, id: active.id });
   }
 
   async function changeQty(line: TicketLine, qty: number) {
@@ -404,29 +466,50 @@ export default function ElektraPos() {
       const res = await fetch(`/api/tickets/${ticket.id}`);
       const data = await res.json().catch(() => null);
       if (data) setTicket(data);
+      setScreen("hall");
+      setTicket(null);
+      await load();
     } catch {
       showApiError({}, tc("failed"));
     }
   }
 
-  async function pay(method: string) {
+  async function pay(method: string, cashTendered?: number) {
     if (!ticket?.id || !canPay) return;
-    const res = await fetch(`/api/tickets/${ticket.id}/pay`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        method,
-        ...(method === "CASH" ? { cashTendered: Number(ticket.totalAzn) || 0 } : {}),
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      apiFailed(data);
-      return;
+    const lines = (ticket.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
+    const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
+    const subtotal = lines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
+    const discountPct = Number(ticket.discountPercent) || 0;
+    const totalDue = Number(ticket.totalAzn) || Math.max(0, subtotal - Math.round(subtotal * discountPct) / 100);
+    if (!confirmProceedWithUnsent(unsent.length, tPay("unsent"))) return;
+    setOpsBusy(true);
+    try {
+      const res = await fetch(`/api/tickets/${ticket.id}/pay`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method,
+          ...(method === "CASH"
+            ? { cashTendered: cashTendered ?? totalDue }
+            : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        apiFailed(data);
+        return;
+      }
+      const tendered = method === "CASH" ? (cashTendered ?? totalDue) : totalDue;
+      setPayResult({
+        dayNo: ticket.dayNo,
+        amount: totalDue,
+        change: method === "CASH" ? Math.max(0, tendered - totalDue) : null,
+        fiscalStatus: typeof data.fiscalStatus === "string" ? data.fiscalStatus : undefined,
+      });
+      window.dispatchEvent(new Event("era-fnb-shift-refresh"));
+    } finally {
+      setOpsBusy(false);
     }
-    setTicket(null);
-    setScreen("hall");
-    await load();
   }
 
   async function addTable() {
@@ -465,10 +548,14 @@ export default function ElektraPos() {
 
   async function saveTableRename(tableId: string) {
     const name = renameValue.trim();
+    if (!name) {
+      showApiError({ error: t("tableNameRequired") });
+      return;
+    }
     const res = await fetch(`/api/tables/${tableId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name || null }),
+      body: JSON.stringify({ name }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -479,13 +566,30 @@ export default function ElektraPos() {
     await load();
   }
 
-  async function resolveTicketIdForOps(): Promise<string | null> {
-    if (ticket?.id) return ticket.id;
+  async function pickTicketForHallOp(type: string, dish?: DishSearchRow): Promise<string | null> {
+    if (ticket?.id && screen === "order") return ticket.id;
     const rows = await fetchOpenTickets();
-    if (rows.length === 1) return rows[0].id;
+    if (rows.length === 0) {
+      showApiError({ error: tOps("noOpenTickets") });
+      return null;
+    }
+    setPendingAfterPick({ type, dish });
     setOpenTickets(rows);
     setOpenTicketsOpen(true);
     return null;
+  }
+
+  async function leaveOrderScreen() {
+    const lines = (ticket?.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
+    const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
+    if (!confirmProceedWithUnsent(unsent.length, tPay("unsent"))) return;
+    if (lines.length === 0) {
+      await fetch("/api/tickets/void-empty", { method: "POST" }).catch(() => null);
+    }
+    setPaying(false);
+    setScreen("hall");
+    setTicket(null);
+    await load();
   }
 
   async function handleMenuAction(action: import("@/components/new-mode/NewModeOverflowMenu").NewModeMenuAction) {
@@ -500,7 +604,7 @@ export default function ElektraPos() {
         window.location.href = "/sales?closed=1";
         break;
       case "moveTable": {
-        const id = await resolveTicketIdForOps();
+        const id = (await pickTicketForHallOp("moveTable")) ?? (screen === "order" ? ticket?.id : null);
         if (id) {
           setMoveTicketId(id);
           setMoveOpen(true);
@@ -508,7 +612,7 @@ export default function ElektraPos() {
         break;
       }
       case "mergeTables": {
-        const id = ticket?.id ?? (await resolveTicketIdForOps());
+        const id = ticket?.id ?? (await pickTicketForHallOp("mergeTables"));
         if (!id) break;
         setMergeOpen(true);
         setOpenTickets(await fetchOpenTickets());
@@ -516,7 +620,7 @@ export default function ElektraPos() {
         break;
       }
       case "voidTicket": {
-        const id = await resolveTicketIdForOps();
+        const id = (await pickTicketForHallOp("voidTicket")) ?? (screen === "order" ? ticket?.id : null);
         if (id) {
           setVoidTicketId(id);
           setVoidOpen(true);
@@ -524,7 +628,7 @@ export default function ElektraPos() {
         break;
       }
       case "discount": {
-        const id = await resolveTicketIdForOps();
+        const id = (await pickTicketForHallOp("discount")) ?? (screen === "order" ? ticket?.id : null);
         if (id) {
           setDiscountTicketId(id);
           setDiscountOpen(true);
@@ -539,6 +643,7 @@ export default function ElektraPos() {
         break;
       case "refresh":
         await load();
+        window.dispatchEvent(new Event("era-fnb-shift-refresh"));
         break;
       case "switchStaff":
         window.location.href = "/pin";
@@ -561,15 +666,27 @@ export default function ElektraPos() {
         window.location.href = "/admin/access";
         break;
       case "printers":
-        window.location.href = "/admin/printers";
+        window.location.href = "/admin/desktop-devices";
         break;
       case "settings":
         window.location.href = "/admin/settings";
         break;
-      case "ikramZayi":
-      case "moveLines":
-        showApiError({ error: t("comingSoon") });
+      case "ikramZayi": {
+        const id = (await pickTicketForHallOp("ikramZayi")) ?? ticket?.id;
+        if (id && ticket?.id !== id) {
+          await focusTicket(id, "—", "");
+        }
+        setIkramOpen(true);
         break;
+      }
+      case "moveLines": {
+        const id = (await pickTicketForHallOp("moveLines")) ?? ticket?.id;
+        if (id && ticket?.id !== id) {
+          await focusTicket(id, "—", "");
+        }
+        setMoveLinesOpen(true);
+        break;
+      }
       default:
         break;
     }
@@ -633,15 +750,7 @@ export default function ElektraPos() {
         dishes={dishSearchCatalog}
         orderSearchQuery={menuQuery}
         newLinesCount={newLines.length}
-        onBackHall={
-          screen === "order"
-            ? () => {
-                setScreen("hall");
-                setTicket(null);
-                void load();
-              }
-            : undefined
-        }
+        onBackHall={screen === "order" ? () => void leaveOrderScreen() : undefined}
         onOrderSearch={setMenuQuery}
         onDishPick={(dish) => {
           if (dish.soldOut) {
@@ -653,20 +762,22 @@ export default function ElektraPos() {
             if (menuItem) void addDish(menuItem);
             return;
           }
-          void fetchOpenTickets().then(async (rows) => {
+          void (async () => {
+            const rows = await fetchOpenTickets();
             if (rows.length === 0) {
-              showApiError({ error: t("dishNoOpenTables") });
+              showApiError({ error: tOps("dishNoOpen") });
               return;
             }
             if (rows.length === 1) {
-              await focusTicket(rows[0].id, rows[0].table?.code ?? "—", "");
+              const view = await focusTicket(rows[0].id, rows[0].table?.code ?? "—", "");
               const menuItem = categories.flatMap((c) => c.items).find((i) => i.id === dish.id);
-              if (menuItem) void addDish(menuItem);
+              if (menuItem && view) void addDish(menuItem, undefined, undefined, view);
               return;
             }
+            setPendingAfterPick({ type: "addDish", dish });
             setOpenTickets(rows);
             setOpenTicketsOpen(true);
-          });
+          })();
         }}
         onSiparis={() => {
           if (screen === "hall") {
@@ -1096,25 +1207,71 @@ export default function ElektraPos() {
                     ticketId={ticket.id}
                     dueAzn={grand}
                     canPay={canPay}
-                    fiscalRoute={null}
+                    fiscalRoute={fiscalRoute}
                     guestCount={covers}
-                    onPaid={() => {
-                      setTicket(null);
+                    showCashQuickButtons
+                    onPaid={(result) => {
+                      setPayResult({
+                        dayNo: ticket.dayNo,
+                        amount: Number(result?.amount ?? grand),
+                        change: null,
+                        fiscalStatus:
+                          typeof (result?.slip as { fiscalStatus?: string })?.fiscalStatus === "string"
+                            ? (result!.slip as { fiscalStatus: string }).fiscalStatus
+                            : undefined,
+                      });
                       setPaying(false);
-                      setScreen("hall");
-                      void load();
+                      window.dispatchEvent(new Event("era-fnb-shift-refresh"));
+                    }}
+                    onRefresh={async () => {
+                      if (!ticket?.id) return;
+                      const res = await fetch(`/api/tickets/${ticket.id}`);
+                      const data = await res.json().catch(() => null);
+                      if (data) setTicket(data);
                     }}
                   />
                 ) : (
                   <>
                     <p className="mb-1 text-xs font-semibold uppercase text-[#7F8C8D]">{t("sentKitchen")}</p>
                     {sentLines.map((line) => (
-                      <LineRow key={line.id} line={line} azn={tc("azn")} onQty={changeQty} />
+                      <NewModeLineRow
+                        key={line.id}
+                        line={line}
+                        azn={tc("azn")}
+                        locale={locale}
+                        readOnly
+                        canVoid={canVoid}
+                        canIkram={canIkram}
+                        reasons={lineReasons}
+                        openTickets={openTickets}
+                        ticketId={ticket!.id}
+                        onReload={async () => {
+                          const res = await fetch(`/api/tickets/${ticket!.id}`);
+                          const data = await res.json().catch(() => null);
+                          if (data) setTicket(data);
+                        }}
+                      />
                     ))}
                     <p className="mb-1 mt-3 text-xs font-semibold uppercase text-[#7F8C8D]">{t("newLines")}</p>
                     {newLines.length === 0 ? <p className="text-xs text-[#7F8C8D]">{floor("ticketEmpty")}</p> : null}
                     {newLines.map((line) => (
-                      <LineRow key={line.id} line={line} azn={tc("azn")} onQty={changeQty} />
+                      <NewModeLineRow
+                        key={line.id}
+                        line={line}
+                        azn={tc("azn")}
+                        locale={locale}
+                        canVoid={canVoid}
+                        canIkram={canIkram}
+                        reasons={lineReasons}
+                        openTickets={openTickets}
+                        ticketId={ticket!.id}
+                        onQty={changeQty}
+                        onReload={async () => {
+                          const res = await fetch(`/api/tickets/${ticket!.id}`);
+                          const data = await res.json().catch(() => null);
+                          if (data) setTicket(data);
+                        }}
+                      />
                     ))}
                   </>
                 )}
@@ -1150,8 +1307,9 @@ export default function ElektraPos() {
                   </button>
                   <button
                     type="button"
-                    className="h-10 rounded-lg border border-[#D5DADF] text-sm font-semibold"
+                    className="h-10 rounded-lg border border-[#D5DADF] text-sm font-semibold disabled:opacity-40"
                     onClick={() => void printPrecheck()}
+                    disabled={liveLines.length === 0}
                   >
                     {t("precheck")}
                   </button>
@@ -1164,12 +1322,33 @@ export default function ElektraPos() {
                   >
                     {t("pay")}
                   </button>
-                  <button type="button" className="h-10 rounded-lg border text-xs font-semibold" onClick={() => void pay("CASH")}>
-                    {floor("payCash")}
-                  </button>
-                  <button type="button" className="h-10 rounded-lg border text-xs font-semibold" onClick={() => void pay("CARD")}>
-                    {floor("payCard")}
-                  </button>
+                  {canPay ? (
+                    <button
+                      type="button"
+                      className="h-10 rounded-lg border text-xs font-semibold"
+                      disabled={opsBusy}
+                      onClick={() => {
+                        setCashReceived(grand.toFixed(2));
+                        setCashPayOpen(true);
+                      }}
+                    >
+                      {floor("payCash")}
+                    </button>
+                  ) : null}
+                  {canPay ? (
+                    <button
+                      type="button"
+                      className="h-10 rounded-lg border text-xs font-semibold"
+                      disabled={opsBusy}
+                      onClick={() => {
+                        if (window.confirm(tPay("cardConfirm", { amount: grand.toFixed(2) }))) {
+                          void pay("CARD");
+                        }
+                      }}
+                    >
+                      {floor("payCard")}
+                    </button>
+                  ) : null}
                   {hotelMode ? (
                     <button
                       type="button"
@@ -1178,11 +1357,7 @@ export default function ElektraPos() {
                     >
                       {t("toRoom")}
                     </button>
-                  ) : (
-                    <button type="button" disabled title={t("roomOff")} className="col-span-2 h-10 rounded-lg border text-xs opacity-50">
-                      {t("toRoom")}
-                    </button>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </aside>
@@ -1261,16 +1436,59 @@ export default function ElektraPos() {
       <OpenTicketsModal
         open={openTicketsOpen}
         rows={openTickets}
-        onClose={() => setOpenTicketsOpen(false)}
+        onClose={() => {
+          setOpenTicketsOpen(false);
+          setPendingAfterPick(null);
+        }}
         onSelect={(row) => {
           setOpenTicketsOpen(false);
-          void focusTicket(row.id, row.table?.code ?? "—", "");
+          const pending = pendingAfterPick;
+          setPendingAfterPick(null);
+          void (async () => {
+            if (pending?.type === "moveTable") {
+              setMoveTicketId(row.id);
+              setMoveOpen(true);
+              return;
+            }
+            if (pending?.type === "voidTicket") {
+              setVoidTicketId(row.id);
+              setVoidOpen(true);
+              return;
+            }
+            if (pending?.type === "discount") {
+              setDiscountTicketId(row.id);
+              setDiscountOpen(true);
+              return;
+            }
+            if (pending?.type === "mergeTables") {
+              await focusTicket(row.id, row.table?.code ?? "—", "");
+              setMergeOpen(true);
+              setOpenTickets(await fetchOpenTickets());
+              return;
+            }
+            if (pending?.type === "ikramZayi") {
+              await focusTicket(row.id, row.table?.code ?? "—", "");
+              setIkramOpen(true);
+              return;
+            }
+            if (pending?.type === "moveLines") {
+              await focusTicket(row.id, row.table?.code ?? "—", "");
+              setMoveLinesOpen(true);
+              return;
+            }
+            const view = await focusTicket(row.id, row.table?.code ?? "—", "");
+            if (pending?.type === "addDish" && pending.dish && view) {
+              const menuItem = categories.flatMap((c) => c.items).find((i) => i.id === pending.dish!.id);
+              if (menuItem) await addDish(menuItem, undefined, undefined, view);
+            }
+          })();
         }}
       />
       <MoveTableModal
         open={moveOpen}
         tables={tables}
         ticketId={moveTicketId ?? ticket?.id ?? null}
+        fromTableCode={caption}
         busy={opsBusy}
         onClose={() => setMoveOpen(false)}
         onMoved={() => void load()}
@@ -1312,6 +1530,108 @@ export default function ElektraPos() {
         }}
       />
 
+      <MoveLinesModal
+        open={moveLinesOpen}
+        ticketId={ticket?.id ?? null}
+        lines={ticket?.lines ?? []}
+        targets={openTickets}
+        busy={opsBusy}
+        onClose={() => setMoveLinesOpen(false)}
+        onMoved={async () => {
+          if (ticket?.id) {
+            const res = await fetch(`/api/tickets/${ticket.id}`);
+            const data = await res.json().catch(() => null);
+            if (data) setTicket(data);
+          }
+          await load();
+        }}
+      />
+      <IkramZayiModal
+        open={ikramOpen}
+        ticketId={ticket?.id ?? null}
+        lines={ticket?.lines ?? []}
+        busy={opsBusy}
+        onClose={() => setIkramOpen(false)}
+        onDone={async () => {
+          if (ticket?.id) {
+            const res = await fetch(`/api/tickets/${ticket.id}`);
+            const data = await res.json().catch(() => null);
+            if (data) setTicket(data);
+          }
+        }}
+      />
+
+      {cashPayOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+            <h2 className="mb-3 text-base font-semibold">{tPay("cashTitle")}</h2>
+            <label className="text-sm">
+              {tPay("received")}
+              <input
+                className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                value={cashReceived}
+                onChange={(e) => setCashReceived(e.target.value)}
+                inputMode="decimal"
+              />
+            </label>
+            {Number(cashReceived) > grand ? (
+              <p className="mt-2 text-sm text-[#1E8449]">
+                {floor("changeDue", { amount: (Number(cashReceived) - grand).toFixed(2) })}
+              </p>
+            ) : null}
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setCashPayOpen(false)}>
+                {tc("cancel")}
+              </button>
+              <button
+                type="button"
+                className="rounded bg-[#27AE60] px-3 py-2 text-sm font-semibold text-white"
+                disabled={opsBusy}
+                onClick={() => {
+                  setCashPayOpen(false);
+                  void pay("CASH", Number(cashReceived) || grand);
+                }}
+              >
+                {floor("payCash")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {payResult ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-lg">
+            <h2 className="text-lg font-semibold">{tPay("payResult")}</h2>
+            <p className="mt-2 text-sm">
+              #{payResult.dayNo ?? "—"} · {payResult.amount.toFixed(2)} {tc("azn")}
+            </p>
+            {payResult.change != null && payResult.change > 0 ? (
+              <p className="text-sm text-[#1E8449]">
+                {floor("changeDue", { amount: payResult.change.toFixed(2) })}
+              </p>
+            ) : null}
+            <p className="mt-2 text-xs text-[#7F8C8D]">
+              {payResult.fiscalStatus === "ISSUED" || payResult.fiscalStatus === "OK"
+                ? tPay("fiscalOk")
+                : tPay("fiscalPending")}
+            </p>
+            <button
+              type="button"
+              className="mt-4 rounded-lg bg-[#2980B9] px-4 py-2 text-sm font-semibold text-white"
+              onClick={() => {
+                setPayResult(null);
+                setTicket(null);
+                setScreen("hall");
+                void load();
+              }}
+            >
+              {tc("ok", { defaultValue: "OK" })}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <ModifierPickerModal
         open={modifierDish != null}
         menuItemId={modifierDish?.id ?? ""}
@@ -1324,35 +1644,6 @@ export default function ElektraPos() {
           if (dish) void addDish(dish, picked, portion);
         }}
       />
-    </div>
-  );
-}
-
-function LineRow({
-  line,
-  azn,
-  onQty,
-}: {
-  line: TicketLine;
-  azn: string;
-  onQty: (line: TicketLine, qty: number) => Promise<void>;
-}) {
-  return (
-    <div className="mb-1 flex items-center gap-1 text-sm">
-      <span className="min-w-0 flex-1 truncate">{line.description}</span>
-      <button type="button" className="h-7 w-7 rounded border" onClick={() => void onQty(line, Math.max(0, line.qty - 1))}>
-        −
-      </button>
-      <span className="w-5 text-center tabular-nums">{line.qty}</span>
-      <button type="button" className="h-7 w-7 rounded border" onClick={() => void onQty(line, line.qty + 1)}>
-        +
-      </button>
-      <span className="w-14 text-right text-xs tabular-nums">
-        {(line.qty * Number(line.unitPriceAzn)).toFixed(2)} {azn}
-      </span>
-      <button type="button" className="h-7 w-7 text-[#C0392B]" onClick={() => void onQty(line, 0)}>
-        ✕
-      </button>
     </div>
   );
 }
