@@ -13,7 +13,7 @@ Staff handlers use `HotelStaffGuard` + `withHotelTenant` on the session payload.
 | Finance / placement S2S | `withHotelPublicHttp` + explicit tenant in handler (`runInSatelliteTenant`, pool scan, optional header) | `POST /api/internal/v1/*`, `POST /api/integration/*` |
 | POS bridge (F&B) | `withHotelPublicHttp` + `assertPosBridgeOrPermission` returns org; handler `runInSatelliteTenant` (staff cookie or bridge secret + header) | `GET/POST /api/pms/*`, `GET/POST /api/settlement/pending`, `POST /api/pos/room-charge` |
 | Cron | `withHotelPublicHttp` + `runCronForEachTenant` | `POST /api/cron/*` |
-| Elektraweb bridge | `withHotelPublicHttp` + `authenticateBridgeRequest` (policy in `runWithSatelliteTenant`) then handler `runInSatelliteTenant` | `POST /api/integrations/elektraweb-bridge*` |
+| Elektraweb bridge | `withHotelPublicHttp` + `authenticateBridgeRequest` / staff `login` then handler `runInSatelliteTenant` | `POST /api/integrations/elektraweb-bridge*` |
 | Kit platform routes | `withHotelOptionalStaffHttp` in `nest/kit-api.controller.ts` | billing-status, runtime-config, organization/bind, support BFF |
 
 Nurse / staff tablets use `POST /api/auth/login` (staff session), not a separate anonymous PIN route at the hotel edge.
@@ -30,5 +30,5 @@ Nurse / staff tablets use `POST /api/auth/login` (staff session), not a separate
 | `POST /api/integration/erp/inbound` | Pool scan by `invoiceRef` → fiscal document | Resolved in handler after auth |
 | `POST /api/integration/gl-status` | Pool scan by document id / invoice number | Resolved in handler after auth |
 | `POST /api/integrations/minibar-sensor` | Pool scan by `roomNumber` (409 if ambiguous) | Resolved in handler after auth |
-| `POST /api/service/guest-request` | Pool scan by `roomNumber` or explicit `x-era-organization-id` when org is known | Resolved in handler via `runInSatelliteTenant` |
+| `POST /api/service/guest-request` | Pool scan by **`roomNumber`** (required on SHARED; 409 if ambiguous) | Resolved in handler via `runInSatelliteTenant` — no org header |
 | `POST /api/internal/v1/city-ledger/payment-applied` | Pool scan by `folioId` after Finance token check (header optional) | Resolved in handler |

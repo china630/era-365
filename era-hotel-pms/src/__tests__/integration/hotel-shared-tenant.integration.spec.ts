@@ -26,18 +26,30 @@ jest.mock("@era/satellite-kit", () => {
   };
 });
 
-import { clearProcessOrganizationBind } from "../../../../packages/satellite-kit/src/tenancy/organization-bind-runtime";
-import { runWithSatelliteTenant } from "../../../../packages/satellite-kit/src/tenancy/satellite-tenant-context";
 import {
-  resetRuntimeConfigMemoryForTests,
-  setRuntimeConfigMemory,
-} from "../../../../packages/satellite-kit/src/tenancy/runtime-config-memory";
+  clearLoginOrgNoCacheForTests,
+  clearProcessOrganizationBind,
+  getRuntimeConfigMemory,
+  resetRuntimeConfigForTests,
+  runWithSatelliteTenant,
+  upsertLoginOrgNo,
+} from "@era/satellite-kit";
+
+function setSharedRuntimeConfig(extra?: { vendorBridgesEnabled?: boolean }): void {
+  const mem = getRuntimeConfigMemory();
+  mem.deploymentTopology = "SHARED";
+  if (extra?.vendorBridgesEnabled !== undefined) {
+    mem.vendorBridgesEnabled = extra.vendorBridgesEnabled;
+  }
+}
 import { prisma } from "@/lib/prisma";
 import { InternalV1CityLedgerPaymentAppliedController } from "../../../nest/native/controllers/internal_v1_city-ledger_payment-applied";
 import { ServiceGuestRequestController } from "../../../nest/native/controllers/service_guest-request";
 import { ImportController } from "../../../nest/native/controllers/import";
 import { getSatelliteSession } from "@/lib/auth/session";
 import { verifyAgencySession } from "@era/satellite-kit";
+import { hashPassword } from "@/lib/auth/password";
+import { IntegrationsElektrawebBridgeLoginController } from "../../../nest/native/controllers/integrations_elektraweb-bridge_login";
 import { getChannelManagerBindingByIbeKey, getChannelManagerBindingByPropertyId } from "@/lib/channel/channel-manager-binding.service";
 import { findOrgIdByWebsiteSlug } from "@/lib/services/hotel-website.service";
 import {
@@ -126,17 +138,20 @@ async function seedRoom(organizationId: string, roomNumber: string) {
 
 describe("hotel SHARED tenant integration", () => {
   beforeAll(async () => {
-    resetRuntimeConfigMemoryForTests();
-    setRuntimeConfigMemory({ deploymentTopology: "SHARED" });
+    resetRuntimeConfigForTests();
+    setSharedRuntimeConfig();
     clearProcessOrganizationBind();
   });
 
   afterAll(() => {
-    resetRuntimeConfigMemoryForTests();
+    resetRuntimeConfigForTests();
   });
 
   beforeEach(() => {
     clearProcessOrganizationBind();
+    setSharedRuntimeConfig();
+    clearLoginOrgNoCacheForTests();
+    upsertLoginOrgNo("104221", ORG_A);
     const { fetchHotelPoolOrganizationIds } = jest.requireMock("@/lib/cron-organization-ids");
     fetchHotelPoolOrganizationIds.mockReset();
     fetchHotelPoolOrganizationIds.mockResolvedValue([...POOL_BOTH]);
@@ -445,7 +460,7 @@ describe("hotel SHARED tenant integration", () => {
     const priorJwt = process.env.AUTH_JWT_SECRET;
     process.env.ELEKTRAWEB_BRIDGE_ENABLED = "1";
     process.env.AUTH_JWT_SECRET = randomBytes(32).toString("hex");
-    setRuntimeConfigMemory({ deploymentTopology: "SHARED", vendorBridgesEnabled: true });
+    setSharedRuntimeConfig({ vendorBridgesEnabled: true });
     await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
       await prisma.elektrawebBridgePolicy.upsert({
         where: { organizationId: ORG_A },
@@ -526,5 +541,82 @@ describe("hotel SHARED tenant integration", () => {
     await expect(resolveOrganizationIdForFiscalDocument({ invoiceNumber: inv })).rejects.toMatchObject({
       status: 409,
     });
+  });
+
+  it("guest-request rejects unauthenticated org header without roomNumber", async () => {
+    const ctrl = new ServiceGuestRequestController();
+    await expect(
+      ctrl.post_0(
+        mockReq("/api/service/guest-request", {
+          method: "POST",
+          headers: { "x-era-organization-id": ORG_B },
+          body: { title: "Spoofed org header" },
+        }) as never,
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    const count = await runWithSatelliteTenant({ organizationId: ORG_B }, async () =>
+      prisma.maintenanceWorkOrder.count({ where: { title: "Spoofed org header" } }),
+    );
+    expect(count).toBe(0);
+  });
+
+  it("Elektraweb bridge login runs user and policy load inside login org", async () => {
+    const tag = `ew-login-${Date.now()}`;
+    const password = `pw-${tag}-x`;
+    const login = `ewuser-${tag}`;
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      const role = await prisma.role.upsert({
+        where: { organizationId_code: { organizationId: ORG_A, code: "BUSINESS_OWNER" } },
+        create: {
+          organizationId: ORG_A,
+          code: "BUSINESS_OWNER",
+          name: "Owner",
+          permissionsJson: "[]",
+        },
+        update: {},
+      });
+      await prisma.user.create({
+        data: {
+          organizationId: ORG_A,
+          login,
+          passwordHash: await hashPassword(password),
+          fullName: "EW Login",
+          roleId: role.id,
+          status: "ACTIVE",
+        },
+      });
+      await prisma.elektrawebBridgePolicy.upsert({
+        where: { organizationId: ORG_A },
+        create: {
+          organizationId: ORG_A,
+          inboundEnabled: true,
+          writeEnabled: false,
+          elektrawebHotelId: 77,
+        },
+        update: { inboundEnabled: true, elektrawebHotelId: 77 },
+      });
+    });
+
+    const priorFlag = process.env.ELEKTRAWEB_BRIDGE_ENABLED;
+    const priorJwt = process.env.AUTH_JWT_SECRET;
+    process.env.ELEKTRAWEB_BRIDGE_ENABLED = "1";
+    process.env.AUTH_JWT_SECRET = randomBytes(32).toString("hex");
+    setSharedRuntimeConfig({ vendorBridgesEnabled: true });
+
+    const ctrl = new IntegrationsElektrawebBridgeLoginController();
+    const body = await ctrl.post_0(
+      mockReq("/api/integrations/elektraweb-bridge/login", {
+        method: "POST",
+        body: { login, password, orgNo: "104221" },
+      }) as never,
+    );
+    expect((body as { organizationId: string }).organizationId).toBe(ORG_A);
+    expect((body as { elektrawebHotelId: number }).elektrawebHotelId).toBe(77);
+    expect((body as { token?: string }).token).toBeTruthy();
+
+    if (priorFlag === undefined) delete process.env.ELEKTRAWEB_BRIDGE_ENABLED;
+    else process.env.ELEKTRAWEB_BRIDGE_ENABLED = priorFlag;
+    if (priorJwt === undefined) delete process.env.AUTH_JWT_SECRET;
+    else process.env.AUTH_JWT_SECRET = priorJwt;
   });
 });

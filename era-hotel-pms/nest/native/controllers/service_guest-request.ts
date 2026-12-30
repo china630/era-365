@@ -1,10 +1,10 @@
 import { Controller, HttpCode, HttpException, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
-import { runInSatelliteTenant } from "@era/satellite-kit";
-import { createServiceRequest } from "@/lib/services/service-work-order.service";
+import { runInSatelliteTenant, satelliteRuntimeConfig, resolveSatelliteOrganizationId } from "@era/satellite-kit";
+import { createServiceRequest, findRoomIdByNumber } from "@/lib/services/service-work-order.service";
 import { resolveUniqueRoomAcrossPool } from "@/lib/pool-tenant-resolve";
-import { nestHeader, withHotelPublicHttp } from "../../bridge";
+import { withHotelPublicHttp } from "../../bridge";
 
 const bodySchema = z.object({
   title: z.string().min(1).max(200),
@@ -27,33 +27,45 @@ export class ServiceGuestRequestController {
         throw new HttpException({ error: "Invalid token" }, 401);
       }
 
-      const orgFromHeader = nestHeader(httpReq, "x-era-organization-id")?.trim();
-      let organizationId = orgFromHeader || "";
-      let roomId: string | undefined;
-      let location = "guest-portal";
-
-      if (body.roomNumber?.trim()) {
-        const roomHit = await resolveUniqueRoomAcrossPool(body.roomNumber);
-        if (!roomHit) {
-          throw new HttpException({ error: "Room not found" }, 404);
-        }
-        organizationId = roomHit.organizationId;
-        roomId = roomHit.roomId;
-        location = `Room ${body.roomNumber}`;
-      } else if (!organizationId) {
+      if (!body.roomNumber?.trim()) {
         throw new HttpException(
-          { error: "roomNumber or x-era-organization-id required on SHARED pool" },
+          { error: "roomNumber required to resolve hotel organization on SHARED pool" },
           400,
         );
       }
 
+      if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
+        const roomHit = await resolveUniqueRoomAcrossPool(body.roomNumber);
+        if (!roomHit) {
+          throw new HttpException({ error: "Room not found" }, 404);
+        }
+        const row = await runInSatelliteTenant(roomHit.organizationId, async () => {
+          return createServiceRequest({
+            title: body.title,
+            description: body.description,
+            source: "GUEST",
+            roomId: roomHit.roomId,
+            location: `Room ${body.roomNumber}`,
+            reportedBy: "guest-portal",
+            category: "guest_request",
+            priority: "NORMAL",
+          });
+        });
+        return { ok: true, id: row.id };
+      }
+
+      const organizationId = resolveSatelliteOrganizationId({ allowFallback: true }).organizationId;
       const row = await runInSatelliteTenant(organizationId, async () => {
+        const roomId = await findRoomIdByNumber(body.roomNumber!.trim());
+        if (!roomId) {
+          throw new HttpException({ error: "Room not found" }, 404);
+        }
         return createServiceRequest({
           title: body.title,
           description: body.description,
           source: "GUEST",
           roomId,
-          location,
+          location: `Room ${body.roomNumber}`,
           reportedBy: "guest-portal",
           category: "guest_request",
           priority: "NORMAL",
