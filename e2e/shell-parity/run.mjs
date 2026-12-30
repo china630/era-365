@@ -97,9 +97,23 @@ function ensureInstall(app) {
   }
 }
 
-async function signSession(secret, cwd, permissions = []) {
-  const require = createRequire(path.join(root, cwd, "package.json"));
-  const josePath = require.resolve("jose");
+function resolveJosePath(appCwd) {
+  const candidates = [
+    path.join(root, appCwd, "package.json"),
+    path.join(root, "packages/satellite-kit/package.json"),
+  ];
+  for (const pkgJson of candidates) {
+    try {
+      return createRequire(pkgJson).resolve("jose");
+    } catch {
+      // try next (e.g. era-fnb-pos has no direct jose; satellite-kit does after ci-build-packages)
+    }
+  }
+  throw new Error("Cannot find module 'jose' for shell-parity session signing");
+}
+
+async function signSession(secret, appCwd, permissions = []) {
+  const josePath = resolveJosePath(appCwd);
   const { SignJWT } = await import(pathToFileURL(josePath).href);
   return new SignJWT({
     login: "owner",
