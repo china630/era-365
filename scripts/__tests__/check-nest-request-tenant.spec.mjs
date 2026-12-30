@@ -8,94 +8,129 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runBridgeTenantBindCheck } from "../check-bridge-tenant-bind.mjs";
 import {
-  isNestHandlerPath,
-  readAllowlistLines,
+  buildStrictTenantCalleeRe,
+  extractHandlers,
+  handlerHasStrictTenancy,
+  handlerPostLoginGap,
+  isNestScanFile,
+  loadSatelliteConfig,
   runCheck,
   scanSatellite,
 } from "../check-nest-request-tenant.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-describe("isNestHandlerPath", () => {
-  it("accepts native and generated controllers", () => {
-    assert.equal(isNestHandlerPath("era-crm/nest/native/controllers/auth_me.ts"), true);
-    assert.equal(isNestHandlerPath("era-crm/nest/generated/auth_login.ts"), true);
-    assert.equal(isNestHandlerPath("era-fnb-pos/nest/kit-api.controller.ts"), true);
+const HOTEL_AUTH_LOGIN_GAP = `
+@Controller()
+export class AuthLoginController {
+  @Post("api/auth/login")
+  @HttpCode(200)
+  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+      const auth = await authenticateUnifiedIndustryStaffLogin({ prisma });
+      if (!auth.ok) throw new Error("bad");
+      await completeStaffLoginAfterAuth(auth.user.id, auth.organizationId);
+    });
+  }
+}
+`;
+
+const FNB_AUTH_LOGIN_OK = `
+@Controller()
+export class AuthLoginController {
+  @Post("api/auth/login")
+  @HttpCode(200)
+  async post_0(@Req() httpReq: Request) {
+    const auth = await authenticateUnifiedIndustryStaffLogin({ prisma });
+    if (!auth.ok) return;
+    return runInSatelliteTenant(auth.organizationId, async () => {
+      await findUserWithRoleById(auth.user.id);
+    });
+  }
+}
+`;
+
+const HOTEL_WITH_TENANT = `
+@Controller()
+@UseGuards(HotelStaffGuard)
+export class RoomsController {
+  @Get("api/rooms")
+  @HttpCode(200)
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      return listRoomsMaster();
+    });
+  }
+}
+`;
+
+describe("extractHandlers", () => {
+  it("detects post-login gap on hotel auth_login pattern", () => {
+    const handlers = extractHandlers(HOTEL_AUTH_LOGIN_GAP);
+    assert.equal(handlers.length, 1);
+    assert.equal(handlerPostLoginGap(handlers[0].body), true);
   });
 
-  it("rejects bridge and tests", () => {
-    assert.equal(isNestHandlerPath("era-clinic/nest/bridge.ts"), false);
-    assert.equal(isNestHandlerPath("era-clinic/nest/native/controllers/foo.spec.ts"), false);
-    assert.equal(isNestHandlerPath("era-clinic/src/lib/session.ts"), false);
+  it("accepts F&B explicit runInSatelliteTenant after auth", () => {
+    const handlers = extractHandlers(FNB_AUTH_LOGIN_OK);
+    assert.equal(handlerPostLoginGap(handlers[0].body), false);
+  });
+
+  it("accepts withHotelTenant in handler body", () => {
+    const handlers = extractHandlers(HOTEL_WITH_TENANT);
+    assert.equal(
+      handlerHasStrictTenancy(handlers[0].body, buildStrictTenantCalleeRe(["withHotelTenant"])),
+      true,
+    );
   });
 });
 
-describe("scanSatellite", () => {
-  it("flags bridge session swallow and prisma without tenant wrapper", () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "era-nest-tenant-"));
+describe("isNestScanFile", () => {
+  it("includes @Controller files outside controllers/", () => {
+    const rel = "era-clinic/nest/guest-care-routes.ts";
+    const text = `@Controller()\nexport class GuestCareController {}`;
+    assert.equal(isNestScanFile(rel, text), true);
+  });
+
+  it("includes generated register(http) modules", () => {
+    const rel = "era-crm/nest/generated/auth_login.ts";
+    const text = `export function register(http) { http.post("/api/auth/login", async () => {}); }`;
+    assert.equal(isNestScanFile(rel, text), true);
+  });
+});
+
+describe("scanSatellite enforce", () => {
+  it("fails enforced satellite when post-login gap is present", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "era-nest-enforce-"));
     const sat = "era-sample";
     const satRoot = path.join(tmp, sat);
     fs.mkdirSync(path.join(satRoot, "nest", "native", "controllers"), { recursive: true });
-    fs.writeFileSync(
-      path.join(satRoot, "nest", "bridge.ts"),
-      `export async function runWithStaffTenantIfPresent(_req, fn) {
-  try {
-    await guard();
-  } catch {
-    return fn();
-  }
-}
-`,
-    );
-    fs.writeFileSync(
-      path.join(satRoot, "nest", "native", "controllers", "bad.ts"),
-      `export async function handler() {
-  return prisma.user.findMany();
-}
-`,
-    );
+    fs.writeFileSync(path.join(satRoot, "nest", "native", "controllers", "auth_login.ts"), HOTEL_AUTH_LOGIN_GAP);
     const cfgDir = path.join(tmp, "cfg");
     fs.mkdirSync(cfgDir);
-    fs.writeFileSync(
-      path.join(cfgDir, `${sat}.json`),
-      JSON.stringify({ enforce: true, allowlist: "empty.txt", backgroundJobs: [] }),
-    );
-    fs.writeFileSync(path.join(cfgDir, "empty.txt"), "# none\n");
+    fs.writeFileSync(path.join(cfgDir, `${sat}.json`), JSON.stringify({ enforce: true, backgroundJobs: [] }));
+    fs.writeFileSync(path.join(cfgDir, "allow.txt"), "# none\n");
 
-    const config = {
-      enforce: true,
-      allowlistPath: path.join(cfgDir, "empty.txt"),
-      backgroundJobs: [],
-    };
-    const result = scanSatellite(sat, { root: tmp, config });
-    assert.equal(result.enforce, true);
-    assert.ok(result.counts.bridgeSwallow >= 1);
-    assert.ok(result.counts.prismaWithoutWrapper >= 1);
-    assert.ok(result.errors.length >= 2);
-    fs.rmSync(tmp, { recursive: true, force: true });
-  });
-
-  it("honors allowlist for prisma controllers", () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "era-nest-tenant-"));
-    const sat = "era-sample";
-    const satRoot = path.join(tmp, sat);
-    fs.mkdirSync(path.join(satRoot, "nest", "generated"), { recursive: true });
-    const rel = `${sat}/nest/generated/auth_refresh.ts`;
-    fs.writeFileSync(path.join(satRoot, "nest", "generated", "auth_refresh.ts"), `await prisma.user.findFirst();\n`);
-    const allowlistPath = path.join(tmp, "allow.txt");
-    fs.writeFileSync(allowlistPath, `${rel}\n`);
     const result = scanSatellite(sat, {
       root: tmp,
-      config: { enforce: true, allowlistPath, backgroundJobs: [] },
+      config: {
+        enforce: true,
+        allowlistPath: path.join(cfgDir, "allow.txt"),
+        strictTenantWrappers: [],
+        backgroundJobExclude: new Set(),
+        backgroundJobs: [],
+      },
     });
-    assert.equal(result.counts.prismaWithoutWrapper, 0);
+    assert.ok(result.counts.postLoginGap >= 1);
+    assert.ok(result.errors.length >= 1);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
 
-describe("runCheck on repo", () => {
-  it("passes with F&B enforced and zero enforced failures", () => {
+describe("repo integration", () => {
+  it("F&B enrolled satellite passes", () => {
     const outcome = runCheck({ root: repoRoot });
     const fnb = outcome.results.find((r) => r.satelliteDir === "era-fnb-pos");
     assert.ok(fnb);
@@ -104,11 +139,24 @@ describe("runCheck on repo", () => {
     assert.equal(outcome.ok, true);
   });
 
-  it("readAllowlistLines skips comments and blanks", () => {
-    const tmp = path.join(os.tmpdir(), `era-allow-${Date.now()}.txt`);
-    fs.writeFileSync(tmp, "# note\n\nera-x/y.ts\n");
-    const set = readAllowlistLines(tmp);
-    assert.deepEqual(set, new Set(["era-x/y.ts"]));
-    fs.unlinkSync(tmp);
+  it("real hotel auth_login fixture is post-login gap", () => {
+    const text = fs.readFileSync(
+      path.join(repoRoot, "era-hotel-pms/nest/native/controllers/auth_login.ts"),
+      "utf8",
+    );
+    const post = extractHandlers(text).find((h) => h.route === "api/auth/login");
+    assert.ok(post);
+    assert.equal(handlerPostLoginGap(post.body), true);
+  });
+
+  it("bridge tenant bind gate passes on repo", () => {
+    const { ok } = runBridgeTenantBindCheck({ root: repoRoot });
+    assert.equal(ok, true);
+  });
+
+  it("loads F&B enroll config", () => {
+    const cfg = loadSatelliteConfig("era-fnb-pos");
+    assert.equal(cfg.enforce, true);
+    assert.ok(cfg.allowlistPath);
   });
 });

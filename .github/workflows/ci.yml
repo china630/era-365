@@ -48,6 +48,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Next bridge route tenant bind
+        run: npm run check:bridge-tenant-bind
+      - name: Nest request-scoped tenant guard
+        run: npm run check:nest-request-tenant
+      - name: Nest request-scoped tenant guard unit tests
+        run: node --test scripts/__tests__/check-nest-request-tenant.spec.mjs
       - name: Build shared packages
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
       - name: Maintenance idle overlay Traefik v2.10 load test
@@ -78,10 +84,6 @@ jobs:
         run: npm run lint:cursor-rules
       - name: Cursor rules unit tests
         run: node --test scripts/__tests__/lint-cursor-rules.spec.mjs
-      - name: Nest request-scoped tenant guard
-        run: npm run check:nest-request-tenant
-      - name: Nest request-scoped tenant guard unit tests
-        run: node --test scripts/__tests__/check-nest-request-tenant.spec.mjs
 
   orchestrator:
     runs-on: ubuntu-latest

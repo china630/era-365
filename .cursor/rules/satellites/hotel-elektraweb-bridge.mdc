@@ -7,6 +7,6 @@ globs: ["era-hotel-pms/extensions/elektraweb-bridge/**"]
 
 - Read `docs/agent-cards/hotel.md` first; open the long module map only for the sections it lists.
 - Before editing matched paths, read `docs/module-maps/hotel-pms.md` (index), then only the one section file you need.
-- Keep Nest request-tenant discipline (`npm run check:nest-request-tenant`; enroll hotel in `scripts/nest-request-tenant/era-hotel-pms.json` when SHARED port is ready).
+- Keep Nest request-tenant discipline (`npm run check:nest-request-tenant`; add an enforce config under scripts/nest-request-tenant/ when the hotel SHARED port is ready).
 - Do not bypass organizationId filters.
 - Coverage rows: `docs/coverage/hotel.md` only. Do not read the whole matrix or `docs/archive/`.
