@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #255 final `f755eede5` + merge `master`):** Merged `master` (`check:nest-request-tenant` enforce). `GET /api/auth/terminal` → `runWithSatelliteTenant` from terminal cookie. Manual shift open **awaits** `reportPosShiftStatus`; auto-open stays best-effort + log. Manual float applied when auto OPEN had `openingCash` 0. Desktop `shift.open` lock; `clock-session` roster/outlet; precheck excludes VOID; Elektra/new-mode SHIFT_STALE role copy (`shift-gate-errors.ts`). Full fnb jest 249 tests. **No Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #255 FNB-WEB-PR1 — foundation + NO-GO `71abbf4bf`):** FNB-WEB-PR1 API/SCREEN (spec `docs/products/era-fnb-pos-web-ui-spec.md` §26 PR 1). Auto-open: advisory lock, **commit shift in tx**, PMS status report **after** commit (`reportPosShiftStatusBestEffort`, timeout); manual `POST /api/shifts/open` shares lock + **P2002** → existing OPEN (no 500). Web PIN **`login` + `pin` only** (no terminal staff list / no web `staffId`; desktop v1 pin untouched); `StaffCardSwitch` login+PIN+card; ambiguous login → `INVALID_LOGIN_OR_PIN`; lockout copy §6.3.4. Clock-in §16.2.1: `PinClockEvent.staffRosterId` + `outletId`; PIN session `/api/labor/clock` restricted to own roster. SHIFT_STALE §13.1.3 (+ Z when `mayClose`). Ticket outlet guard on covers/precheck. `GET /api/auth/login` BFF; `GET /api/dashboard/today` + UI require `screen:sales`. ADR [era-pos-auto-open-cash-shift](../adr/era-pos-auto-open-cash-shift.md) §18.4. **No Scaffold ✅** (engineering wave — UAT unsigned). Proof: `__tests__/fnb-web-pr1.spec.ts`, `pin-clock-in.spec.ts`, `staff-roster-login.spec.ts`, `integration/fnb-shared-auth-tenant.integration.spec.ts` (two-org Postgres), COVERAGE `FNB-WEB-PR1` + `ROW_IDS.txt`. Spec §19 partial — see tracker below. BE rollup unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Spec §19 (PR 1 scope) — manual / UAT tracker**
@@ -16,7 +18,7 @@
 | 19.1 | Login + PIN, no staff list; no 405/404 clock/403 fiscal badge | Partial API/SCREEN | Web `auth/pin` login+pin; `StaffCardSwitch` same; negatives in `fnb-web-pr1.spec.ts`; fiscal badge gated |
 | 19.4 | Auto-open shift on first table action | API | `ensureOpenPosShiftForOutlet`; PMS after commit; race/P2002 in `fnb-web-pr1.spec.ts` |
 | 19.6 | Precheck persists + print job | API | Outlet guard; `tickets__id_precheck` + `covers` PATCH |
-| 13.1.3 / 16.2.1 | SHIFT_STALE copy + clock-in roster/outlet | Partial API/SCREEN | i18n + Floor/Orders/PosShift panels; `pin-clock-in.spec.ts` |
+| 13.1.3 / 16.2.1 | SHIFT_STALE copy + clock-in roster/outlet | Partial API/SCREEN | `shift-gate-errors.ts` + Floor/Orders/PosShift/**Elektra**; `clock-session` roster/outlet; `pin-clock-in.spec.ts` |
 | 19.17 | Dashboard 403 without `screen:sales` | API | `dashboard_today.ts` + `HomeDashboard` guard |
 | 19.2–19.3, 19.5, 19.7–19.16, 19.18–19.19 | Later PRs | — | Not claimed in PR 1 |
 
