@@ -40,8 +40,10 @@ jobs:
             "CREATE DATABASE era_bank_core_isolated_ci OWNER bankcore;"
       - name: Build shared packages
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
-      - name: Install and migrate bank-core
+      - name: Install and migrate bank-core (isolated DB)
         working-directory: era-bank-core
+        env:
+          DATABASE_URL: ${{ env.BANK_CORE_INTEGRATION_DATABASE_URL }}
         run: |
           npm ci
           npm run db:migrate:deploy
