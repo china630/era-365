@@ -15,6 +15,7 @@ import {
   withdrawManagerRequest,
 } from "@/lib/api/manager-requests";
 import { FnbApiError } from "@/lib/api/client";
+import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 
 type RequestRow = {
   id: string;
@@ -148,7 +149,7 @@ export default function ManagerRequestsScreen() {
               >
                 <span className="font-semibold">{row.operationType}</span>
                 <span className="text-xs text-[#7F8C8D]">
-                  {new Date(row.createdAt).toLocaleString()} · {row.status}
+                  {bakuDateTimeDisplay(row.createdAt)} · {row.status}
                 </span>
               </button>
             </li>

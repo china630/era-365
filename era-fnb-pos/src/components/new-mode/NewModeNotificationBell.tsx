@@ -8,6 +8,7 @@ import {
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 
 type NotificationRow = {
   id: string;
@@ -123,10 +124,7 @@ export default function NewModeNotificationBell({ outletId }: Props) {
                     className="rounded border border-[#EBEDF0] px-3 py-2 text-sm"
                   >
                     <p className="text-xs text-[#7F8C8D]">
-                      {new Date(row.createdAt).toLocaleTimeString(undefined, {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {bakuTimeLabel(row.createdAt)}
                     </p>
                     <p>{labelFor(row)}</p>
                   </li>
