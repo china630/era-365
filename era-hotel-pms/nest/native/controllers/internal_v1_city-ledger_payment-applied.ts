@@ -35,9 +35,12 @@ export class InternalV1CityLedgerPaymentAppliedController {
     }
 
     const body = bodySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
-    const organizationId = nestHeader(httpReq, "x-era-organization-id")?.trim() ?? "";
+    const { resolveOrganizationIdForFolioId } = await import("@/lib/pool-tenant-resolve");
+    const organizationId =
+      nestHeader(httpReq, "x-era-organization-id")?.trim() ||
+      (await resolveOrganizationIdForFolioId(body.folioId));
     if (!organizationId) {
-      throw new HttpException({ error: "organizationId required" }, 400);
+      throw new HttpException({ error: "Folio not found" }, 404);
     }
 
     const result = await runInSatelliteTenant(organizationId, async () =>

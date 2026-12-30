@@ -6,6 +6,8 @@
 
 **Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-30 PR #260 hotel SHARED request tenant PR5):** COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors (explicit Nest tenant on public/S2S handlers; Finance `payment-applied` pool folio resolve; POS staff cookie tenant; import `withHotelStaffHttp`; generic OTA webhook **open** on SHARED — see [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md)); IM **unchanged** AC-HOT-AUTH-UNIFIED **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `hotel.yaml` untouched. `check:acceptance` NOT RUN this commit (hotel-scoped gates in PR). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #254 `c67044184` NO-GO + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor rows (pre-deploy `docker cp` backfill + managed secrets; PR #233 transfer evidence on hotel UNIFIED-AUTH); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.

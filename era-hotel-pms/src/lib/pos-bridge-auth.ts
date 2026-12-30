@@ -50,4 +50,9 @@ export async function assertPosBridgeOrPermission(
     },
   });
   assertPermission(session, permission);
+  const organizationId = session.organizationId?.trim();
+  if (!organizationId) {
+    throw new HttpException({ error: "organizationId required" }, 400);
+  }
+  enterRequestTenant(organizationId);
 }

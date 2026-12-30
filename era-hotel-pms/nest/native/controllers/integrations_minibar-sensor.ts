@@ -1,6 +1,8 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { withHotelPublicHttp, nestHeader } from "../../bridge";
+import { resolveUniqueRoomAcrossPool } from "@/lib/pool-tenant-resolve";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { ingestMinibarSensorEvent } from '@/lib/services/minibar-iot.service';
@@ -31,7 +33,13 @@ export class IntegrationsMinibarSensorController {
       throw new HttpException({ error: 'Unauthorized' }, 401);
     }
     const body = schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
-    return serialize(await ingestMinibarSensorEvent(body));
+    const roomHit = await resolveUniqueRoomAcrossPool(body.roomNumber);
+    if (!roomHit) {
+      throw new HttpException({ error: "Room not found" }, 404);
+    }
+    return serialize(
+      await runInSatelliteTenant(roomHit.organizationId, async () => ingestMinibarSensorEvent(body)),
+    );
     });
   }
 }

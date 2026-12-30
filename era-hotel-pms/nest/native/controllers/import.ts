@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { hotelNestSession, withHotelPublicHttp } from "../../bridge";
+import { hotelNestSession, withHotelStaffHttp } from "../../bridge";
 import { listImportEntities } from '@/lib/import/adapters';
 import { assertHotelImportAccess } from '@/lib/import/auth';
 
@@ -10,7 +10,7 @@ export class ImportController {
   @Get("api/import")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return withHotelPublicHttp(httpReq, async () => {
+    return withHotelStaffHttp(httpReq, async () => {
 
 
   

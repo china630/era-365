@@ -1,5 +1,6 @@
 /**
  * SHARED request-tenant entrypoints (source contracts + bridge guard).
+ * Runtime two-org Postgres: `src/__tests__/integration/hotel-shared-tenant.integration.spec.ts` (`npm run test:integration`).
  */
 import fs from "node:fs";
 import path from "node:path";

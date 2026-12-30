@@ -1,7 +1,9 @@
 import { Controller, HttpCode, HttpException, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
-import { createServiceRequest, findRoomIdByNumber } from "@/lib/services/service-work-order.service";
+import { runInSatelliteTenant } from "@era/satellite-kit";
+import { createServiceRequest } from "@/lib/services/service-work-order.service";
+import { resolveUniqueRoomAcrossPool } from "@/lib/pool-tenant-resolve";
 import { withHotelPublicHttp } from "../../bridge";
 
 const bodySchema = z.object({
@@ -25,17 +27,28 @@ export class ServiceGuestRequestController {
         throw new HttpException({ error: "Invalid token" }, 401);
       }
 
-      const roomId = body.roomNumber ? await findRoomIdByNumber(body.roomNumber) : undefined;
+      if (!body.roomNumber?.trim()) {
+        throw new HttpException(
+          { error: "roomNumber required to resolve hotel organization on SHARED pool" },
+          400,
+        );
+      }
+      const roomHit = await resolveUniqueRoomAcrossPool(body.roomNumber);
+      if (!roomHit) {
+        throw new HttpException({ error: "Room not found" }, 404);
+      }
 
-      const row = await createServiceRequest({
-        title: body.title,
-        description: body.description,
-        source: "GUEST",
-        roomId,
-        location: body.roomNumber ? `Room ${body.roomNumber}` : undefined,
-        reportedBy: "guest-portal",
-        category: "guest_request",
-        priority: "NORMAL",
+      const row = await runInSatelliteTenant(roomHit.organizationId, async () => {
+        return createServiceRequest({
+          title: body.title,
+          description: body.description,
+          source: "GUEST",
+          roomId: roomHit.roomId,
+          location: `Room ${body.roomNumber}`,
+          reportedBy: "guest-portal",
+          category: "guest_request",
+          priority: "NORMAL",
+        });
       });
       return { ok: true, id: row.id };
     });

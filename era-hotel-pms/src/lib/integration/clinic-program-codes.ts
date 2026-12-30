@@ -3,16 +3,17 @@ import { resolveClinicProgramCode } from "@/lib/services/medical-package-resolve
 import { getSecret } from "@era/satellite-kit/secrets";
 
 const TTL_MS = 60_000;
-let cache: { at: number; codes: Set<string> } | null = null;
+const cacheByOrg = new Map<string, { at: number; codes: Set<string> }>();
 
 /** Current clinic template codes. Null when the clinic did not answer. */
 export async function loadClinicProgramCodes(): Promise<Set<string> | null> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.codes;
+  const org = requestOrganizationId();
+  const hit = cacheByOrg.get(org);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.codes;
   const base = (process.env.CLINIC_INTERNAL_URL ?? process.env.CLINIC_URL ?? process.env.ERA_CLINIC_URL ?? "")
     .replace(/\/$/, "");
   const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
-  if (!base || !token) return cache?.codes ?? null;
-  const org = requestOrganizationId();
+  if (!base || !token) return hit?.codes ?? null;
   const res = await fetch(
     `${base}/api/internal/v1/program-template-codes?organizationId=${encodeURIComponent(org)}`,
     {
@@ -20,14 +21,14 @@ export async function loadClinicProgramCodes(): Promise<Set<string> | null> {
       signal: AbortSignal.timeout(8000),
     },
   ).catch(() => null);
-  if (!res?.ok) return cache?.codes ?? null;
+  if (!res?.ok) return hit?.codes ?? null;
   const body = (await res.json().catch(() => null)) as { codes?: unknown } | null;
   const codes = new Set(
     (Array.isArray(body?.codes) ? body.codes : [])
       .map((code) => String(code).trim().toUpperCase())
       .filter(Boolean),
   );
-  cache = { at: Date.now(), codes };
+  cacheByOrg.set(org, { at: Date.now(), codes });
   return codes;
 }
 
