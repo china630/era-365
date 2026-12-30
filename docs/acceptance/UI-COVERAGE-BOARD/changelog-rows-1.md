@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR3 r6 `a2b6783ee` — **SCREEN** unchanged; merge master + ADR Accepted; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r5 `f0f26b0de` — **SCREEN** unchanged; relay seq/outcome engineering only (no new routes); UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r4 `ea771f796` — **SCREEN**; print-queue adds `errorPrinterUnreachable` i18n; no new routes; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 review `87af826a7` — **SCREEN**; print-queue localized error column (az/ru/en); manager screenshots mock-backed; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
