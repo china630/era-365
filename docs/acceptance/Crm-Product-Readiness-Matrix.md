@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-30 Acceptance Standard — PR7 r5 @`a371fe5e5` / [#261](https://github.com/china630/era-365/pull/261)):** COVERAGE `CRM-TENANT-01` (calendar ERROR preservation **4**; jest **306**); IM AC-CRM-TENANT — 🟡 (**no** Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 Acceptance Standard — PR7 r4 @`5f679a750` / [#261](https://github.com/china630/era-365/pull/261)):** COVERAGE `CRM-TENANT-01` (no org cache; rebind test **2**; sanitized `lastError`; jest **302**; `tsc`/`build`); IM AC-CRM-TENANT — 🟡 (**no** Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 Acceptance Standard — PR7 worker isolation @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** COVERAGE `CRM-TENANT-01` actor/API (SHARED per-org isolation negatives **6** + idle **5** + Postgres **7**); IM AC-CRM-TENANT — 🟡 (**no** Scaffold ✅ — no live pool UAT); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
