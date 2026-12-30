@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #281 FNB-WEB-PR6 head `b950564fb4`, checklist 1–6):** COVERAGE `FNB-WEB-PR6` actors (waiter `tickets.move` + manager queue; merge preview totals). **No Scaffold ✅** / **SCREEN** — not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. Proof jest **356** + integration **52** + CI fnb satellite PASS; browser owner + waiter queue az/ru unsigned. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `3e5c0dced` / head `1f87deba7`, checklist 1–6):** Merge master #274+#243; COVERAGE actors PR4/PR5 + UNIFIED-AUTH manager paths. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. Proof jest **352** + integration **41**; CI **30/30**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 
@@ -150,7 +152,7 @@
 
 | New web POS PR4 period reports (FNB-WEB-PR4) | `/checks/period` · `/dashboard/period` · **новый** guest/public menu · header print status · check card queue history | 🟡 SCREEN (spec §12.3 + §24; `1f87deba7` — line-op + `managerRequestHistory`; jest **352** + integration **41**; az/ru PR #274 attachments — signed field UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR5 approvals (FNB-WEB-PR5) | **«новый»** `/floor` bell + printer + pending badge · `ManagerApprovalChoiceModal` · `/manager-requests` · overflow «Запросы менеджеру» · classic void gated | 🟡 SCREEN (spec §21 ADR 25.1 Proposed; PR #273 `1f87deba7`; jest **352** + integration **41**; merge #274+#243; real orchestrator browser E2E — acceptance **19.13** / signed UAT **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
-| New web POS PR6 cross-outlet (FNB-WEB-PR6) | **«новый»** move/merge/move-lines cross-outlet picker + `/manager-requests` transfer ops | 🟡 SCREEN (spec §22 ADR 25.2 Proposed; PR #281 `554e545f2`; jest **356** + integration **51**; real orch+fnb owner `/login` E2E table/line/merge + queue approve + DISCO verify az/ru — unsigned, **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR6 cross-outlet (FNB-WEB-PR6) | **«новый»** move/merge/move-lines cross-outlet picker + `/manager-requests` `TRANSFER_OUTLET_*` | 🟡 SCREEN (spec §22 ADR 25.2 Proposed; PR #281 `b950564fb4`; jest **356** + integration **52**; owner E2E transfer/merge + queue; waiter `tickets.move` → manager queue az/ru — unsigned, **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
 
 | Multi-outlet staff PR 1а (FNB-WEB-PR1A) | `/select-outlet` PIN · `PinOutletSwitch` · `/admin/roster` staff-by-outlet tab + outlets modal + bulk summary · orch workforce F&B panel | 🟡 SCREEN (spec §25.6/§27; r7 roster POST pre-write + CP rollback + backfill `cp_revision` (API); r6 orch AuthZ/revision + §27.5 exempts + reports JWT; r5/r4 UI/API; UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
