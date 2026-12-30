@@ -283,3 +283,54 @@ describe("repo integration", () => {
     assert.ok(cfg.allowlistPath);
   });
 });
+
+const CLINIC_OPTIONAL_STAFF_ONLY = `
+@Controller()
+export class SampleRefreshController {
+  @Post("api/auth/refresh")
+  async post(@Req() httpReq: Request) {
+    return withClinicOptionalStaffHttp(httpReq, async () => {
+      return { ok: true };
+    });
+  }
+}
+`;
+
+describe("strict tenancy rules (clinic config)", () => {
+  it("flags handler that relies only on withClinicOptionalStaffHttp", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = extractHandlers(CLINIC_OPTIONAL_STAFF_ONLY)[0].body;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      false,
+    );
+  });
+
+  it("flags handler that relies only on withClinicPublicHttp without tenant callee", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = `
+async get_0() {
+  return withClinicPublicHttp(httpReq, async () => {
+    return listRooms();
+  });
+}`;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      false,
+    );
+  });
+
+  it("accepts explicit runWithClinicTenant after staff gate", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = `
+return withClinicPublicHttp(httpReq, async () => {
+  const gate = await assertOpsApiPermission(clinicRoute(httpReq));
+  if (gate.error) return clinicBody(gate.error);
+  return runWithClinicTenant(gate.session, async () => await listImagingPhrases({}));
+});`;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      true,
+    );
+  });
+});
