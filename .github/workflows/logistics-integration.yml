@@ -1,0 +1,53 @@
+name: logistics-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  logistics-shared-auth-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: logistics
+          POSTGRES_PASSWORD: logistics
+          POSTGRES_DB: era_logistics_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U logistics -d era_logistics_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://logistics:logistics@127.0.0.1:5432/era_logistics_ci?schema=public
+      LOGISTICS_INTEGRATION_DATABASE_URL: postgresql://logistics:logistics@127.0.0.1:5432/era_logistics_isolated_ci?schema=public
+      NODE_ENV: test
+      TZ: UTC
+      AUTH_JWT_SECRET: test-secret-at-least-16-chars
+      ERA_DEV_UNLOCK_ALL_MODULES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated integration database
+        run: |
+          PGPASSWORD=logistics psql -h 127.0.0.1 -U logistics -d era_logistics_ci -c \
+            "SELECT 1 FROM pg_database WHERE datname = 'era_logistics_isolated_ci'" | grep -q 1 || \
+          PGPASSWORD=logistics psql -h 127.0.0.1 -U logistics -d era_logistics_ci -c \
+            "CREATE DATABASE era_logistics_isolated_ci OWNER logistics;"
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Logistics SHARED tenant integration (Postgres)
+        working-directory: era-logistics
+        run: |
+          npm ci
+          npx prisma generate
+          npm run test:integration

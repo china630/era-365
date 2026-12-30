@@ -18,7 +18,7 @@
 | Events | `events/dispatch` | orchestrator |
 | Internal | `GET/POST /api/internal/v1/organization/bind`, `GET/POST /api/internal/v1/runtime-config` | Orch Sync bind + desired-state config; `instrumentation` boot |
 
-**Tenancy (CP-TENANT-01):** `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_logistics")` (AC-LOG-TENANT 🟡 — not live SHARED pool).
+**Tenancy (CP-TENANT-01):** `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_logistics")`. **Request boundary (ADR unified-auth §1.1):** Nest `nest/bridge.ts` fail-closed staff bind; public/auth/S2S allowlist `scripts/nest-request-tenant/era-logistics.json` (`enforce: true`); Postgres integration `logistics-shared-auth-tenant.integration.spec.ts`. Production SHARED runtime not enabled (AC-LOG-TENANT 🟡).
 
 | Access matrix (LOG-RBAC-01) | `app/api/admin/roles`, `admin/roles/[code]`, `admin/roles/[code]/permissions`, `api/internal/v1/workforce/roles`, `admin/users`, `auth/me`, `auth/session/refresh-permissions`, `auth/logout`; page `/admin/access` | `Role` (`isSystem`, `cloneFromCode`, `permissionCatalogVersion`), `SatelliteAuditLog`; catalog `src/lib/auth/permissions.ts`; page map `page-route-permissions.ts`; API map `api-route-permissions.ts` |
 | Integration channels | `/admin/links`, `GET/PATCH /api/admin/links` | CP-CHANNELS-01 SatAdmin peer channels + money mode |
