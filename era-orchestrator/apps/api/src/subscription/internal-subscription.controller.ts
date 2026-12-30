@@ -1,6 +1,5 @@
-import { Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
-import { Public } from "../auth/decorators/public.decorator";
-import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
+import { Body, Controller, Get, Post, Query } from "@nestjs/common";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { SubscriptionAccessService } from "./subscription-access.service";
 import { TrialProvisionService } from "./trial-provision.service";
 
@@ -9,7 +8,7 @@ type ProvisionTrialBody = {
   organizationCreatedAt: string;
 };
 
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("internal/v1/subscription")
 export class InternalSubscriptionController {
   constructor(
@@ -17,28 +16,14 @@ export class InternalSubscriptionController {
     private readonly trialProvision: TrialProvisionService,
   ) {}
 
-  private guard(auth?: string, xToken?: string) {
-    assertMatchingServiceToken(auth, xToken);
-  }
-
   @Post("provision-trial")
-  async provisionTrial(
-    @Body() body: ProvisionTrialBody,
-    @Headers("authorization") auth?: string,
-    @Headers("x-service-token") xToken?: string,
-  ) {
-    this.guard(auth, xToken);
+  async provisionTrial(@Body() body: ProvisionTrialBody) {
     const signupAt = new Date(body.organizationCreatedAt);
     return this.trialProvision.provisionOrgTrial(body.organizationId, signupAt);
   }
 
   @Get("snapshot")
-  async snapshot(
-    @Query("organizationId") organizationId: string,
-    @Headers("authorization") auth?: string,
-    @Headers("x-service-token") xToken?: string,
-  ) {
-    this.guard(auth, xToken);
+  async snapshot(@Query("organizationId") organizationId: string) {
     const snap = await this.access.getOrganizationSnapshot(organizationId);
     return {
       ...snap,

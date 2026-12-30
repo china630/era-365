@@ -25,6 +25,7 @@ import { EarlyAccessModule } from "./early-access/early-access.module";
 import { QuotaModule } from "./quota/quota.module";
 import { PlatformModule } from "./platform/platform.module";
 import { JwtAuthGuard } from "./common/guards/jwt-auth.guard";
+import { ServiceAuthGuard } from "./common/guards/service-auth.guard";
 import { HoldingsModule } from "./holdings/holdings.module";
 import { PlacementModule } from "./placement/placement.module";
 import { AgencyPortalModule } from "./agency-portal/agency-portal.module";
@@ -92,6 +93,10 @@ import { LocaleController } from "./locale/locale.controller";
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ServiceAuthGuard,
     },
   ],
 })

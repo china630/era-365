@@ -1,4 +1,3 @@
-import { UnauthorizedException } from "@nestjs/common";
 import * as bcrypt from "bcrypt";
 import { AuthService } from "./auth.service";
 import { InternalAuthController } from "./internal-auth.controller";
@@ -11,15 +10,13 @@ describe("InternalAuthController verify-credentials", () => {
     const passwordHash = bcrypt.hashSync("good-password", 4);
     const prisma = {
       user: {
-        findUnique: jest
-          .fn()
-          .mockResolvedValue({
-            id: userId,
-            email: "staff@example.com",
-            passwordHash,
-            isSuperAdmin: false,
-            sessionVersion: 3,
-          }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: userId,
+          email: "staff@example.com",
+          passwordHash,
+          isSuperAdmin: false,
+          sessionVersion: 3,
+        }),
       },
       organizationMembership: {
         findMany: jest.fn().mockResolvedValue([
@@ -79,28 +76,13 @@ describe("InternalAuthController verify-credentials", () => {
     return { svc, prisma };
   }
 
-  it("rejects missing service token", () => {
-    const { svc } = buildService();
-    const ctl = new InternalAuthController(svc);
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "svc";
-    expect(() =>
-      ctl.verifyCredentials(
-        { email: "staff@example.com", password: "x" },
-        undefined,
-        undefined,
-      ),
-    ).toThrow(UnauthorizedException);
-  });
-
   it("returns orchestrator user uuid and sessionVersion", async () => {
     const { svc } = buildService();
     const ctl = new InternalAuthController(svc);
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "svc";
-    const out = await ctl.verifyCredentials(
-      { email: "staff@example.com", password: "good-password" },
-      "Bearer svc",
-      undefined,
-    );
+    const out = await ctl.verifyCredentials({
+      email: "staff@example.com",
+      password: "good-password",
+    });
     expect(out.userId).toBe(userId);
     expect(out.sessionVersion).toBe(3);
     expect(out.memberships).toHaveLength(1);

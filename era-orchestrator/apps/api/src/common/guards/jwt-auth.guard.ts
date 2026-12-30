@@ -8,6 +8,8 @@ import { Reflector } from "@nestjs/core";
 import { AuthService } from "../../auth/auth.service";
 import { IS_PUBLIC_KEY } from "../../auth/constants";
 import type { EraJwtPayload } from "../../auth/jwt-payload.type";
+import { SERVICE_AUTH_KEY } from "../auth/service-auth.constants";
+import type { ServiceAuthPolicy } from "../auth/service-auth-policy";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -22,6 +24,11 @@ export class JwtAuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (isPublic) return true;
+
+    const serviceAuthPolicy = this.reflector.getAllAndOverride<
+      ServiceAuthPolicy | undefined
+    >(SERVICE_AUTH_KEY, [context.getHandler(), context.getClass()]);
+    if (serviceAuthPolicy) return true;
 
     const req = context.switchToHttp().getRequest<{
       headers: { authorization?: string };

@@ -317,23 +317,47 @@ export class StructureService {
     if (!code || !input.organizationId || !input.satelliteKey) {
       throw new BadRequestException("organizationId, satelliteKey, and code required");
     }
-    return this.prisma.commercialOutlet.upsert({
+    const incomingName = input.name.trim();
+    const aliasCodes =
+      input.satelliteKey === SATELLITE_KEY_FNB
+        ? (() => {
+            const base = code.startsWith("FNB-") ? code.slice(4) : code;
+            const prefixed = `FNB-${base}`;
+            return base === code ? [code, prefixed] : [code, base];
+          })()
+        : [code];
+
+    const existing = await this.prisma.commercialOutlet.findFirst({
       where: {
-        organizationId_satelliteKey_code: {
-          organizationId: input.organizationId,
-          satelliteKey: input.satelliteKey,
-          code,
-        },
+        organizationId: input.organizationId,
+        satelliteKey: input.satelliteKey,
+        code: { in: aliasCodes },
       },
-      create: {
+    });
+
+    if (existing) {
+      const placeholderName =
+        !incomingName ||
+        incomingName === code ||
+        incomingName === existing.code ||
+        (code.startsWith("FNB-") && incomingName === code.slice(4));
+      const name = placeholderName ? existing.name : incomingName || existing.name;
+      return this.prisma.commercialOutlet.update({
+        where: { id: existing.id },
+        data: {
+          ...(placeholderName ? {} : { name }),
+        },
+      });
+    }
+
+    const createName = incomingName || code;
+    return this.prisma.commercialOutlet.create({
+      data: {
         organizationId: input.organizationId,
         satelliteKey: input.satelliteKey,
         code,
-        name: input.name.trim() || code,
+        name: createName,
         status: CommercialOutletStatus.ACTIVE,
-      },
-      update: {
-        name: input.name.trim() || code,
       },
     });
   }
