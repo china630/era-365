@@ -2,7 +2,9 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout (2026-12-30 PR #254 `3b15c970d` review + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor notes (container backfill bundle, FX peek-only, calendar ALS gate); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #254 `c67044184` NO-GO + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor rows (pre-deploy `docker cp` backfill + managed secrets; PR #233 transfer evidence on hotel UNIFIED-AUTH); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 `3b15c970d` review):** superseded for backfill by `c67044184` (pre-deploy vs image bundle).
 
 **Closeout (2026-12-29 PR #250 `943d1b027` F&B reference tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-AUD-01 / FNB-CARD-01; IM AC-FNB **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
