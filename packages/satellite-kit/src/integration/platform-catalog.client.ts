@@ -1,5 +1,5 @@
 import type { FxConvertResult } from "@era/contracts";
-import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import { resolveIntegrationClientOrganizationId } from "./integration-client-organization";
 import {
   readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
@@ -42,12 +42,9 @@ function serviceToken(opts?: PlatformCatalogClientOptions): string | undefined {
 }
 
 function organizationId(opts?: PlatformCatalogClientOptions): string | undefined {
-  const explicit = opts?.organizationId?.trim();
-  if (explicit) return explicit;
-  const { organizationId: id, source } = resolveSatelliteOrganizationId({
-    allowFallback: true,
+  return resolveIntegrationClientOrganizationId({
+    organizationId: opts?.organizationId,
   });
-  return source === "fallback" ? undefined : id;
 }
 
 function authHeaders(

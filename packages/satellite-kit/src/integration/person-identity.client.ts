@@ -2,7 +2,7 @@
  * MDM person identity — resolve / lookup with multi-identifier support.
  */
 
-import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import { resolveIntegrationClientOrganizationId } from "./integration-client-organization";
 import {
   resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
@@ -250,10 +250,7 @@ export type ComplianceIdentityResult = {
 };
 
 function deploymentOrgId(): string | undefined {
-  const { organizationId: id, source } = resolveSatelliteOrganizationId({
-    allowFallback: true,
-  });
-  return source === "fallback" ? undefined : id;
+  return resolveIntegrationClientOrganizationId();
 }
 
 export async function getPersonOpsProfile(

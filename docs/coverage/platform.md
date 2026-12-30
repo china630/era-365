@@ -58,6 +58,8 @@ Modal CRUD audit (LOCAL_UAT §5): **Partial** for FB, Ret, Log, Con, CRM, Auto, 
 
 **Omnitech policy + queue (2026-12-23, merged PR #201):** org `fiscalSettings` (`depositFiscalMode`, `mixedTenderReceiptMode`) on orchestrator Payments → Omnitech policy; Sync `fiscalSettings`. Durable `FiscalSaleQueue` on hotel, clinic, F&B, retail, auto-service, wholesale; Nest background queue drain; history-before-retry; `IN_FLIGHT` with stale reclaim (`ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS`); completion hooks write fiscal ids back; prepay `check_type` 34; API **6.20** offset (`parents`, full items, scaled `sum`/`vatAmounts`, `incomingSum`=cash); history `date_start`/`date_end`. Live KKM stays VENDOR/STUB — no Scaffold ✅ / `ga` / Pilot flip.
 
+**Kit integration client tenant (SHARED, 2026-12-30):** `@era/satellite-kit` workforce policy, MDM person identity, platform catalog, and fiscal routing read `organizationId` from request ALS first (`integration-client-organization.ts`); process bind remains a documented fallback for DEDICATED/scripts ([runbook](../runbooks/kit-integration-client-tenant-fallbacks.md)). CI: `shared-integration-client-tenant.contract.test.ts`.
+
 ### Variant A access matrix (industry satellites)
 
 
