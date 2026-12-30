@@ -2,8 +2,8 @@
 
 Update **this** file when a bank-dbo capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
 
-## era-clinic (`CLI-*`)
-### MDM natural-person identity
+## bank-dbo channel
+### Tenant + customer auth
 | ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
 |----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
 | BANK-DBO-OTP-01 | DBO customer OTP | [ADR](../adr/bank-dbo-customer-auth.md) | Y `POST /dbo/auth/otp/*` HMAC, 5 attempts, lock, uniform 202/401, prod 503. **2026-12-10** production reads `BANK_DBO_OTP_PEPPER` only from `era_managed_secrets`. A missing row still makes OTP unavailable. Seed generates the pepper when `era-bank-core` has none (`otpPepper()` returns 503 before insert, so an empty pepper writes no `code_hash`; rows expire in 5 minutes). Dev/test still use ConfigService. OpsUI stays Y `/login`. SatAdmin / OrgOwner / SuperAdmin stay — | Y `/login` (code not returned) | — | — | — | STUB | Live SMS needs `BANK_OTP_MODE=live` + provider env. Lab stub is in-memory. SEC-AUTH-01/02. Not SHIPPED |

@@ -18,6 +18,8 @@
 
 **Closeout (2026-12-06 DBO auth):** OTP is a random HMAC code (5 attempts, progressive lock, uniform 202/401). Production without a live provider returns 503. ASAN transaction ids are single-use; live complete calls the partner and rejects without `verified`+FIN. AC-DBO-AUTH stays Scaffold ✅ — PRD is lab OTP + ASAN stub, and the negative path is `dbo-auth.service.spec.ts` (wrong code, lock, unknown=known, ASAN mismatch, prod 503). Pilot-ready stays [ ]. No new Scaffold ✅. BE rollup stays 🟡 (OPEN). `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-30 PR14b tenant verification):** AC-BANK-TENANT stays **🟡** (no live SHARED pool / field two-org UAT). Negatives: `dbo-session-cookie.spec.ts` forgery + legacy 4-part reject; `dbo-shared-auth-tenant.integration.spec.ts` **8** (SHARED two-org, DEDICATED bind, S2S `runtime-config`, forged cookie 401); `nest-generated-tenant.spec.ts`; Playwright lab OTP→`/api/accounts` (DEDICATED+SHARED). **No new Scaffold ✅.** Pilot-ready [ ]. BE rollup stays 🟡 (OPEN). Gate / `bank-dbo.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 ---
 
 ## AC rollup

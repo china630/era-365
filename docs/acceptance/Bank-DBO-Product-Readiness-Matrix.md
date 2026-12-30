@@ -28,6 +28,8 @@
 
 **Audit-v3 (2026-11-25):** Nest leasing BFF verified (`nest/generated`, `/api` via front). **Gate / BE 🟡 / UI / Demo / Pilot / Sell / edition unchanged** (`mvp`, `pilot_ready: false`).
 
+**Closeout (2026-12-30 PR14b tenant verification):** Gate ✅ / BE 🟡 / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (OPEN in BE; AC-BANK-TENANT 🟡). HEADLESS tenant proof only — no new screen. `bank-dbo.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A.
+
 ---
 
 ## Line summary (SSOT readiness)

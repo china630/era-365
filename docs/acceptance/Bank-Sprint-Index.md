@@ -8,6 +8,8 @@
 
 **PR #269 PR12 bank request tenant (2026-12-30):** era-bank Nest per-request tenant + integration CI; `BANK-TENANT-REQ-01` / `UNIFIED-AUTH-01` COVERAGE; AC-BANK-TENANT 🟡. No Scaffold ✅ / SHOW. Gate / Pilot field / Sell / `bank.yaml` unchanged. `era-readiness-matrix` N/A.
 
+**PR14b bank-dbo tenant verification (2026-12-30):** DBO `withDboCustomerHttp` + signed cookie org; integration **8** + Playwright lab OTP smoke; `DBO-TENANT-01` COVERAGE; AC-BANK-TENANT (DBO IM) stays 🟡. No Scaffold ✅ / SHOW. Gate / Pilot field / Sell / `bank-dbo.yaml` unchanged. `era-readiness-matrix` N/A.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current **line** rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Pilot lab [x] · Pilot field [ ] · edition `mvp` · Sell: Full commercial CBS (FC/XO lab done; YC-E adapters; field ⏸) · ≠ ga / ≠ pilot_ready  
 **DBO Nest boot (2026-12-10):** the bank-dbo Nest process loads `era_managed_secrets` before it listens. BANK-DBO-OTP-01 stays STUB. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
