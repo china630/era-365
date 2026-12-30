@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import {
+  MODAL_CHECKBOX_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+} from "@era/satellite-kit/ui";
 
 type NotificationRow = {
   id: string;
@@ -95,6 +99,7 @@ export default function NewModeNotificationBell({ outletId }: Props) {
             <label className="flex items-center gap-2 border-b px-4 py-2 text-sm">
               <input
                 type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
                 checked={soundOff}
                 onChange={(e) => {
                   const next = e.target.checked;

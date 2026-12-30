@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -169,7 +170,7 @@ export default function ManagerRequestsScreen() {
                 {t("approve")}
               </button>
               <input
-                className="min-h-11 flex-1 rounded border px-2 text-sm"
+                className={`${MODAL_INPUT_CLASS} min-h-11 flex-1 text-sm`}
                 placeholder={t("rejectComment")}
                 value={rejectComment}
                 maxLength={200}
