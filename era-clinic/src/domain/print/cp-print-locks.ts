@@ -42,12 +42,7 @@ export async function resolveCpPrintLocks(): Promise<CpPrintLocks> {
   const empty = emptyCpPrintLocks();
   try {
     const kit = await import("@era/satellite-kit");
-    let orgId: string | null = null;
-    try {
-      orgId = kit.satelliteOrganizationId();
-    } catch {
-      orgId = null;
-    }
+    const orgId = kit.peekSatelliteRequestOrganizationId() ?? null;
     const snap = kit.getCachedOrgProfile(orgId);
     if (!snap) return empty;
     const r = kit.resolvePrintContacts({ org: snap });

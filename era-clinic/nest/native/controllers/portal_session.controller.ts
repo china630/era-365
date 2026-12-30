@@ -1,18 +1,18 @@
 import { Controller, Get, HttpCode, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { withClinicHttp } from "../../bridge";
+import { withClinicPublicHttp } from "../../bridge";
 import {
   IndustryModuleInactiveError,
   requireSatelliteModule,
-  satelliteOrganizationId,
+  runWithSatelliteTenant,
   verifyGuestIdentityToken,
   verifyGuestQrToken,
 } from "@era/satellite-kit";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import {
   findPatientRefsByGlobalPersonId,
-  listPublishedPortalLabResults,
-  listPortalAppointments,
+  listPortalAppointmentsForPatients,
+  listPublishedPortalLabResultsForPatients,
 } from "@/domain/portal/portal-session.service";
 
 async function resolvePortalIdentity(token: string) {
@@ -40,7 +40,7 @@ export class PortalSessionController {
   @Get("api/portal/session")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const token = url.searchParams.get("token")?.trim();
       if (!token || token.length < 16) {
@@ -57,14 +57,6 @@ export class PortalSessionController {
       const orgIds = [
         ...new Set(patients.map((p) => p.organizationId?.trim()).filter((id): id is string => Boolean(id))),
       ];
-      if (orgIds.length === 0) {
-        try {
-          const bound = satelliteOrganizationId();
-          if (bound) orgIds.push(bound);
-        } catch {
-          /* SHARED without a bind — fail closed below */
-        }
-      }
       const entitledOrgs: string[] = [];
       for (const organizationId of orgIds) {
         try {
@@ -94,17 +86,22 @@ export class PortalSessionController {
       }
 
       const [labResults, appointments] = await Promise.all([
-        listPublishedPortalLabResults(patientIds),
-        listPortalAppointments(patientIds, entitledOrgs),
+        listPublishedPortalLabResultsForPatients(entitledPatients),
+        listPortalAppointmentsForPatients(entitledPatients, entitledOrgs),
       ]);
 
-      await recordClinicAudit(
-        { request: httpReq },
-        "portal",
-        identity.globalPersonId,
-        "PORTAL_ACCESS",
-        { labCount: labResults.length, appointmentCount: appointments.length },
-      );
+      const auditOrg = entitledOrgs[0];
+      if (auditOrg) {
+        await runWithSatelliteTenant({ organizationId: auditOrg }, async () =>
+          recordClinicAudit(
+            { request: httpReq },
+            "portal",
+            identity.globalPersonId,
+            "PORTAL_ACCESS",
+            { labCount: labResults.length, appointmentCount: appointments.length },
+          ),
+        );
+      }
 
       return {
         globalPersonId: identity.globalPersonId,

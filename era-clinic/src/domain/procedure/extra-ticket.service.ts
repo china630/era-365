@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { enterSatelliteTenant } from "@era/satellite-kit";
 import { bakuDateKey, bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
 import { ProcedureAttendanceError } from "@/domain/procedure/procedure-attendance.service";
 import {
@@ -22,7 +21,7 @@ import {
   type ExtraListBucket,
   type ExtraListScope,
 } from "@/domain/procedure/extra-ticket";
-import { enterRequestTenant } from "@/lib/request-organization";
+import { runInRequestTenant } from "@/lib/request-organization";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import {
   plansExtraBeforePay,
@@ -91,7 +90,6 @@ export async function listExtrasAwaitingTicket(
   scope: ExtraListScope;
 }> {
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
   const dualRun = await isClinicElektrawebDualRun(orgId);
   const room = filter?.room?.trim() ?? "";
   const q = filter?.q?.trim() ?? "";
@@ -488,7 +486,6 @@ export async function issueExtraTickets(
     throw new ProcedureAttendanceError("No procedures selected", "INVALID_TRANSITION");
   }
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
   const selected = await prisma.procedureOrder.findMany({
     where: { id: { in: orderIds } },
     select: { patientRefId: true, procedureCode: true },
@@ -599,7 +596,7 @@ const printInclude = {
 export async function loadExtraTicketPrint(ticketId: string, organizationId: string) {
   const orgId = organizationId.trim();
   if (!orgId) return [];
-  enterRequestTenant(orgId);
+  return runInRequestTenant(orgId, async () => {
   const seed = await prisma.procedureOrder.findMany({
     where: { extraTicketId: ticketId },
     include: printInclude,
@@ -616,4 +613,5 @@ export async function loadExtraTicketPrint(ticketId: string, organizationId: str
     orderBy: { createdAt: "asc" },
   });
   return rows.filter((row) => row.status !== "CANCELLED" && row.status !== "UNPAID_MISSED");
+  });
 }

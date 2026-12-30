@@ -64,7 +64,16 @@ export async function runWithClinicTenant<T>(
 ): Promise<T> {
   const organizationId = session.organizationId?.trim();
   if (!organizationId) throw new Error("Unauthorized");
-  return runWithSatelliteTenant({ organizationId }, fn);
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
+}
+
+function isStaffGuardUnauthorized(err: unknown): boolean {
+  return (
+    err &&
+    typeof err === "object" &&
+    "getStatus" in err &&
+    (err as HttpException).getStatus() === 401
+  );
 }
 
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
@@ -72,11 +81,17 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
     await clinicStaffGuard.canActivate({
       switchToHttp: () => ({ getRequest: () => req }),
     } as never);
-  } catch {
-    return fn();
+  } catch (err) {
+    if (isStaffGuardUnauthorized(err)) return fn();
+    throw err;
   }
   const session = await clinicNestSession(req);
   return runWithClinicTenant(session, () => runWithBoundClinicSession(session as never, fn));
+}
+
+/** Public Nest route: no staff session required (portal, health, auth exchange). */
+export function withClinicPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
 }
 
 export function nestQuery(req: StaffRequest): URLSearchParams {
@@ -184,7 +199,7 @@ export function withClinicStaff<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
   return runWithClinicTenant(session, () =>
-    runWithBoundClinicSession(session as never, fn),
+    runWithBoundClinicSession(session as never, async () => await fn()),
   );
 }
 

@@ -4,7 +4,6 @@
  * Lab journal hides them until Pay confirms (folio or settlement hub).
  */
 import { clinicLabTicketRef, clinicVisitTicketRef } from "@era/satellite-kit/integration/folio-charge-ref";
-import { enterSatelliteTenant } from "@era/satellite-kit";
 import { createLabOrderWithItems } from "@/domain/lab/lab-order-write.service";
 import { LAB_ALREADY_OPEN } from "@/domain/lab/lab-order-conflict.service";
 import { allocateClinicReceiptNo } from "@/domain/cashier/receipt-seq.service";
@@ -671,7 +670,6 @@ export async function payDiagnosticsExtras(
     throw new PackageAssignError("No diagnostics selected", "INVALID", 400);
   }
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
   const hotelOrganizationId = await getClinicHotelOrganizationId(orgId);
   const accepted: DiagnosticBatchLine[] = [];
   const rejected: DiagnosticBatchLine[] = [];

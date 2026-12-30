@@ -30,7 +30,7 @@
 - **Paid diagnostics money/UX (CLI-12/57 SCREEN):** [clinic-paid-diagnostics-from-episode.md](../adr/clinic-paid-diagnostics-from-episode.md) — package burns amountNet 0; Diagnostics modal = package lanes + modality folders; package and study fulfillment scales stay on the İcra planı chip; Extra tickets pay desk; AC-CLI-ASSIGN 🟡; UAT open; not SHIPPED / not Pilot
 - **W4 landed:** unmatched WO nahiye queue + `#23` nahiye column (CLI-49). Product-Readiness remains SCREEN until UAT-SMOKE.
 - **Nafta card wave (2026-08-30):** (1) check-in intake `PKG-NAFTA-INTAKE` (not WO `#33`); (2) physio S UX + rematch; (3) Baku slot clock. Still SCREEN / not Pilot-ready / not GA — droplet seed + re-Apply + UAT-SMOKE required.
-- **Nafta placement:** clinic runs SHARED (one process, one DB, many `organizationId`). **Not this edition:** selling that pool, and automated topology migrate — [deployment-topology.md](../adr/deployment-topology.md). AC-CLI-TENANT stays 🟡 until field two-org UAT. Do not sell SHARED clinic.
+- **Nafta placement:** production clinic is a **single-org** install (DEDICATED behaviour preserved). Code path supports SHARED for pool hosting: explicit ALS on Nest entry points, pool registry scans for portal/LIS, procedure-load cache keyed by org — see [unified-auth §1.1](../adr/unified-auth-and-sessions.md) and `clinic-shared-tenant.integration.spec.ts`. **Not this edition:** selling SHARED clinic pool or automated topology migrate — [deployment-topology.md](../adr/deployment-topology.md). AC-CLI-TENANT stays 🟡 until field two-org UAT.
 
 ## Definition of Done (soft / scaffold)
 

@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { upsertClinicCutoverPolicy } from "@/domain/physio/clinic-cutover.service";
 import { ensureClinicCatalogIfEmpty } from "@/domain/catalog/ensure-clinic-catalog-from-templates";
 import { ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runWithStaffTenantIfPresent, sendRouteError } from "./bridge";
 
 const runtimeConfig = createRuntimeConfigHandlers({
@@ -34,11 +35,14 @@ async function bindWrite(req: ExpressRequest): Promise<KitHttpResult> {
     const body = result.body as { organizationId?: string };
     const orgId = body.organizationId?.trim();
     if (orgId && orgId !== "demo-org") {
-      await ensureSystemClinicRoles(prisma, orgId);
-      await ensureClinicCatalogIfEmpty(prisma, orgId);
+      await runWithSatelliteTenant({ organizationId: orgId }, async () => {
+        await ensureSystemClinicRoles(prisma, orgId);
+        await ensureClinicCatalogIfEmpty(prisma, orgId);
+      });
     }
   } catch (err) {
     console.error("[clinic] post-bind catalog ensure failed", err);
+    throw err;
   }
   return result;
 }
