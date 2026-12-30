@@ -4,12 +4,14 @@ import { PassportStrategy } from "@nestjs/passport";
 import type { UserRole } from "@erafinance/database";
 import type { Request } from "express";
 import { ExtractJwt, Strategy } from "passport-jwt";
-import { staffSessionCookieName } from "@era/contracts";
 import { cachedSecret } from "@era/satellite-kit/secrets";
 import { AuthService } from "../auth.service";
+import { FINANCE_STAFF_ACCESS_COOKIE } from "../auth-staff-cookies";
 import {
-  FINANCE_STAFF_ACCESS_COOKIE,
-} from "../auth-staff-cookies";
+  financeStaffAccessTokenFromRequest,
+  financeStaffBearerFromRequest,
+} from "../finance-staff-request-tokens";
+import { staffSessionCookieName } from "@era/contracts";
 
 export type AccessTokenPayload = {
   sub: string;
@@ -25,19 +27,6 @@ export type AccessTokenPayload = {
   aud?: string;
 };
 
-const STAFF_COOKIE =
-  process.env.FINANCE_AUTH_COOKIE_NAME?.trim() ||
-  staffSessionCookieName("finance_core");
-
-function staffAccessTokenFromRequest(req: Request): string | null {
-  const cookies = req.cookies as Record<string, string | undefined> | undefined;
-  const raw =
-    cookies?.[FINANCE_STAFF_ACCESS_COOKIE] ??
-    cookies?.[STAFF_COOKIE] ??
-    ExtractJwt.fromAuthHeaderAsBearerToken()(req);
-  return raw?.trim() || null;
-}
-
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
   constructor(
@@ -46,8 +35,17 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        ExtractJwt.fromAuthHeaderAsBearerToken(),
-        (req: Request) => staffAccessTokenFromRequest(req),
+        (req: Request) => financeStaffBearerFromRequest(req) ?? null,
+        (req: Request) => {
+          const cookies = req.cookies as Record<string, string | undefined> | undefined;
+          const staffCookie =
+            process.env.FINANCE_AUTH_COOKIE_NAME?.trim() ||
+            staffSessionCookieName("finance_core");
+          const fromCookie =
+            cookies?.[FINANCE_STAFF_ACCESS_COOKIE]?.trim() ||
+            cookies?.[staffCookie]?.trim();
+          return fromCookie || null;
+        },
       ]),
       ignoreExpiration: false,
       passReqToCallback: true,
@@ -62,7 +60,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
   }
 
   validate(req: Request, payload: AccessTokenPayload) {
-    const token = staffAccessTokenFromRequest(req);
+    const token = financeStaffAccessTokenFromRequest(req);
     return this.auth.validateUserForJwtPayload(payload, token ?? undefined);
   }
 }

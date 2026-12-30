@@ -21,7 +21,7 @@ import {
 } from "./session";
 import { assertLiveSessionVersion } from "./satellite-staff-refresh";
 import {
-  isStaffSessionRawTokenRevoked,
+  isStaffBearerTokenRevoked,
   isStaffSessionSidRevoked,
 } from "./staff-session-revocation";
 
@@ -83,8 +83,9 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
     return null;
   }
 
-  if (await isStaffSessionSidRevoked(payload.sid)) return null;
-  if (await isStaffSessionRawTokenRevoked(token)) return null;
+  if (payload.sid?.trim()) {
+    if (await isStaffSessionSidRevoked(payload.sid)) return null;
+  } else if (await isStaffBearerTokenRevoked(token)) return null;
 
   const organizationId = payload.organizationId?.trim();
   if (!organizationId) return null;

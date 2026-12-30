@@ -20,6 +20,12 @@ export async function GET() {
       applyRefreshedTokensToResponse(res, rotated);
       return res;
     }
+    if (rotated.status === 503) {
+      return NextResponse.json(
+        { error: "Session revocation store unavailable" },
+        { status: 503 },
+      );
+    }
   }
   if (!accessToken || !accessUser) {
     return NextResponse.json({

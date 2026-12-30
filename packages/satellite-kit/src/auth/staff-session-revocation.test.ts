@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { SignJWT } from "jose";
 import {
   clearStaffSessionRevocationsForTests,
+  isStaffBearerTokenRevoked,
   isStaffSessionRawTokenRevoked,
   isStaffSessionSidRevoked,
   revokeStaffSessionTokens,
@@ -54,8 +55,36 @@ describe("staff-session-revocation (memory)", () => {
 
     await revokeStaffSessionTokens({ accessToken: staleAccess, refreshToken: refresh });
     assert.equal(await isStaffSessionSidRevoked(sid), true);
-    assert.equal(await isStaffSessionRawTokenRevoked(staleAccess), true);
-    assert.equal(await isStaffSessionRawTokenRevoked(refresh), true);
+    assert.equal(await isStaffBearerTokenRevoked(staleAccess), true);
+    assert.equal(await isStaffBearerTokenRevoked(refresh), true);
+  });
+
+  it("revokes every distinct sid/jti across access and refresh", async () => {
+    const accessSid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const refreshSid = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const secret = new TextEncoder().encode("test-secret-at-least-16-chars");
+    const access = await new SignJWT({ login: "u", role: "ADMIN", fullName: "U", sid: accessSid })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("user-1")
+      .setJti(accessSid)
+      .setExpirationTime(exp)
+      .sign(secret);
+    const refresh = await new SignJWT({
+      typ: "refresh",
+      organizationId: "org-1",
+      sessionVersion: 0,
+      sid: refreshSid,
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("user-1")
+      .setJti(refreshSid)
+      .setExpirationTime(exp)
+      .sign(secret);
+
+    await revokeStaffSessionTokens({ accessToken: access, refreshToken: refresh });
+    assert.equal(await isStaffSessionSidRevoked(accessSid), true);
+    assert.equal(await isStaffSessionSidRevoked(refreshSid), true);
   });
 
   it("revokes legacy tokens without sid by fingerprint", async () => {

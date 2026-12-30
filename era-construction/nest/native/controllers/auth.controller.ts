@@ -291,6 +291,7 @@ export class AuthController {
       await ensureSystemRoles(prisma, session.organizationId);
       const token = await signSatelliteSession({
         sub: session.sub,
+        sid: session.sid,
         login: session.login,
         email: session.email,
         role: session.role,

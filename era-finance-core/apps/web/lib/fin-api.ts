@@ -34,6 +34,9 @@ async function performRefresh(): Promise<boolean> {
       method: "POST",
       credentials: "include",
     });
+    if (res.status === 503) {
+      return false;
+    }
     if (!res.ok) {
       notifyFinSessionExpired();
       return false;

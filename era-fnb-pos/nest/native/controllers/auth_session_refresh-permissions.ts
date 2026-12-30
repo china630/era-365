@@ -46,6 +46,7 @@ export class AuthSessionRefreshPermissionsController {
       const permissions = await permissionsForRoleCode(organizationId, code);
       const token = await signSatelliteSession({
         sub: session.sub,
+        sid: session.sid,
         login: session.login,
         role: code,
         fullName: session.fullName,
@@ -81,6 +82,7 @@ export class AuthSessionRefreshPermissionsController {
 
     const token = await signSatelliteSession({
       sub: session.sub,
+      sid: session.sid,
       login: session.login || user.login,
       email: session.email ?? user.email ?? undefined,
       role: user.role.code,

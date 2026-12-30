@@ -17,7 +17,7 @@ import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff
 import { readCookieHeader } from "../auth/cookie-header";
 import {
   ensureStaffSessionRevocationRedisReadyForRefresh,
-  isStaffSessionRawTokenRevoked,
+  isStaffBearerTokenRevoked,
   isStaffSessionSidRevoked,
   StaffSessionRevocationRedisUnavailableError,
 } from "../auth/staff-session-revocation";
@@ -69,10 +69,10 @@ export async function handleSatelliteStaffRefreshRequest(input: {
   try {
     await ensureStaffSessionRevocationRedisReadyForRefresh();
     refreshClaims = await verifySatelliteRefreshToken(token);
-    if (
-      (await isStaffSessionSidRevoked(refreshClaims.sid, { forRefresh: true })) ||
-      (await isStaffSessionRawTokenRevoked(token, { forRefresh: true }))
-    ) {
+    const refreshRevoked = refreshClaims.sid?.trim()
+      ? await isStaffSessionSidRevoked(refreshClaims.sid, { forRefresh: true })
+      : await isStaffBearerTokenRevoked(token, { forRefresh: true });
+    if (refreshRevoked) {
       clearSatelliteStaffSessionCookies(input.res, input.service);
       return { ok: false, status: 401, body: { error: "Session revoked" } };
     }

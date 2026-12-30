@@ -58,6 +58,8 @@ export async function redisCommand(
       return;
     }
     socket.on("error", () => finish({ ok: false }));
+    socket.on("close", () => finish({ ok: false }));
+    socket.on("end", () => finish({ ok: false }));
     socket.on("data", (chunk) => {
       buf += chunk.toString("utf8");
       if (!buf.endsWith("\r\n")) return;
@@ -85,6 +87,7 @@ export async function redisCommand(
       if (replies.length >= expectedReplies) {
         const last = replies[replies.length - 1]!;
         if (last.startsWith("+")) finish({ ok: true, value: last.slice(1).trim() });
+        else if (last.startsWith(":")) finish({ ok: true, value: last.slice(1).trim() });
         else if (last === "$-1") finish({ ok: true, value: null });
         else finish({ ok: false });
       }
@@ -93,6 +96,13 @@ export async function redisCommand(
       socket?.write(payload);
     });
   });
+}
+
+export async function redisTtlSec(redisUrl: string, key: string): Promise<number | null> {
+  const reply = await redisCommand(redisUrl, ["TTL", key]);
+  if (!reply.ok || reply.value == null) return null;
+  const ttl = Number(reply.value);
+  return Number.isFinite(ttl) && ttl > 0 ? ttl : null;
 }
 
 export async function redisSetEx(

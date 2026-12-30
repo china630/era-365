@@ -184,6 +184,19 @@ describe("finance BFF session", () => {
     expect(sessionJson.authenticated).toBe(true);
   });
 
+  it("refresh returns 503 without clearing cookies when revocation store is down", async () => {
+    mockCookieJar.set(FIN_ACCESS_COOKIE, fakeAccessJwt());
+    mockCookieJar.set(FIN_REFRESH_COOKIE, fakeRefreshJwt());
+    (refreshFinanceTokensFromCookies as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 503,
+    });
+    const refreshRes = await refreshPost();
+    expect(refreshRes.status).toBe(503);
+    expect(mockCookieJar.has(FIN_ACCESS_COOKIE)).toBe(true);
+    expect(mockCookieJar.has(FIN_REFRESH_COOKIE)).toBe(true);
+  });
+
   it("switch-organization strips tokens from JSON", async () => {
     const oldAccess = fakeAccessJwt();
     const newAccess = fakeAccessJwt();

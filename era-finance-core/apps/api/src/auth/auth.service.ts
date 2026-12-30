@@ -30,6 +30,7 @@ import {
 import {
   ensureStaffSessionRevocationRedisReadyForRefresh,
   consumeSsoSignatureOnce,
+  isStaffBearerTokenRevoked,
   isStaffSessionRawTokenRevoked,
   isStaffSessionSidRevoked,
   resolveVerifiedSsoFinanceRole,
@@ -171,10 +172,13 @@ export class AuthService {
     try {
       await ensureStaffSessionRevocationRedisReadyForRefresh();
       const sid = this.sessionSidFromPayload(payload);
-      if (sid && (await isStaffSessionSidRevoked(sid, { forRefresh: true }))) {
-        throw new UnauthorizedException("Session revoked");
-      }
-      if (await isStaffSessionRawTokenRevoked(rawToken, { forRefresh: true })) {
+      if (sid) {
+        if (await isStaffSessionSidRevoked(sid, { forRefresh: true })) {
+          throw new UnauthorizedException("Session revoked");
+        }
+      } else if (
+        await isStaffSessionRawTokenRevoked(rawToken, { forRefresh: true })
+      ) {
         throw new UnauthorizedException("Session revoked");
       }
     } catch (e) {
@@ -191,6 +195,17 @@ export class AuthService {
   }
 
   async logoutStaffSession(input: {
+    accessToken?: string | null;
+    refreshToken?: string | null;
+  }): Promise<void> {
+    await revokeStaffSessionTokens({
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken,
+    });
+  }
+
+  /** Extension-only logout (does not revoke ERP `era_finance_session`). */
+  async logoutExtensionStaffSession(input: {
     accessToken?: string | null;
     refreshToken?: string | null;
   }): Promise<void> {
@@ -1311,6 +1326,7 @@ export class AuthService {
     userId: string,
     organizationId: string,
     authorization?: string,
+    currentSessionSid?: string,
   ) {
     if (this.controlPlaneAuthEnabled(authorization)) {
       const out = await this.controlPlane.forward<{
@@ -1366,7 +1382,12 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
-    const tokens = await this.signTokenPair(userId, organizationId);
+    const tokens = await this.signTokenPair(
+      userId,
+      organizationId,
+      user.sessionVersion ?? 0,
+      currentSessionSid,
+    );
     const orgs = await this.listOrganizationsForUser(userId);
     const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
       userId,
@@ -1852,6 +1873,10 @@ export class AuthService {
     if (payload.typ !== "refresh") {
       throw new UnauthorizedException("Invalid refresh token");
     }
+    await this.assertFinanceRefreshAllowed(
+      refreshToken,
+      payload as Record<string, unknown>,
+    );
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
@@ -1952,6 +1977,13 @@ export class AuthService {
     if (payload.typ !== "refresh-ext") {
       throw new UnauthorizedException("Invalid extension refresh token");
     }
+    await this.assertFinanceRefreshAllowed(
+      extRefreshToken,
+      payload as Record<string, unknown>,
+    );
+    const extensionSessionSid = this.sessionSidFromPayload(
+      payload as Record<string, unknown>,
+    );
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
@@ -1973,7 +2005,11 @@ export class AuthService {
       if (!m) {
         throw new UnauthorizedException("Organization access revoked");
       }
-      const tokens = await this.signExtensionTokenPair(user.id, orgIdFromPayload);
+      const tokens = await this.signExtensionTokenPair(
+        user.id,
+        orgIdFromPayload,
+        extensionSessionSid,
+      );
       const orgs = await this.listOrganizationsForUser(user.id);
       const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
         user.id,
@@ -2000,6 +2036,7 @@ export class AuthService {
       const tokens = await this.signExtensionTokenPair(
         user.id,
         first.organizationId,
+        extensionSessionSid,
       );
       const orgs = await this.listOrganizationsForUser(user.id);
       const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
@@ -2019,7 +2056,10 @@ export class AuthService {
       };
     }
 
-    const tokens = await this.signExtensionTokenPairWithoutOrg(user.id);
+    const tokens = await this.signExtensionTokenPairWithoutOrg(
+      user.id,
+      extensionSessionSid,
+    );
     const orgs = await this.listOrganizationsForUser(user.id);
     const canViewHoldingReports = await this.userMayViewAnyHoldingReport(
       user.id,
@@ -2046,15 +2086,15 @@ export class AuthService {
     },
     rawAccessToken?: string,
   ): Promise<AuthUser> {
+    const sessionSid = this.sessionSidFromPayload(
+      payload as Record<string, unknown>,
+    );
     if (rawAccessToken?.trim()) {
-      if (await isStaffSessionRawTokenRevoked(rawAccessToken.trim())) {
+      if (await isStaffBearerTokenRevoked(rawAccessToken.trim())) {
         throw new UnauthorizedException("Session revoked");
       }
-    } else {
-      const sid = this.sessionSidFromPayload(payload as Record<string, unknown>);
-      if (sid && (await isStaffSessionSidRevoked(sid))) {
-        throw new UnauthorizedException("Session revoked");
-      }
+    } else if (sessionSid && (await isStaffSessionSidRevoked(sessionSid))) {
+      throw new UnauthorizedException("Session revoked");
     }
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
@@ -2075,6 +2115,7 @@ export class AuthService {
         organizationId: null,
         role: null,
         isSuperAdmin: Boolean(user.isSuperAdmin),
+        sessionSid,
       };
     }
     const m = await this.prisma.organizationMembership.findUnique({
@@ -2097,6 +2138,7 @@ export class AuthService {
       permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
       isOwner: Boolean(payload.isOwner) || m.role === UserRole.OWNER,
       isSuperAdmin: Boolean(user.isSuperAdmin),
+      sessionSid,
     };
   }
 

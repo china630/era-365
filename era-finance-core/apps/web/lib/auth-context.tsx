@@ -155,6 +155,13 @@ async function fetchSession(): Promise<{
       credentials: "include",
     });
     if (!rotated.ok) {
+      if (rotated.status === 503 && body.user) {
+        return {
+          authenticated: Boolean(body.authenticated && body.user),
+          user: body.user ?? null,
+          expiresAt: body.expiresAt ?? null,
+        };
+      }
       return { authenticated: false, user: null, expiresAt: null };
     }
     const retry = await fetch("/api/auth/session", {

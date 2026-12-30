@@ -295,6 +295,7 @@ export {
   revokeStaffSessionSid,
   revokeStaffSessionTokens,
   isStaffSessionSidRevoked,
+  isStaffBearerTokenRevoked,
   isStaffSessionRawTokenRevoked,
   assertStaffSessionRevocationRedisForRefresh,
   ensureStaffSessionRevocationRedisReadyForRefresh,

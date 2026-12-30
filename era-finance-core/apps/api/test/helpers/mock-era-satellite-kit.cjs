@@ -22,6 +22,7 @@ const staffRevocation = {
   ensureStaffSessionRevocationRedisReadyForRefresh: async () => undefined,
   assertStaffSessionRevocationRedisForRefresh: () => undefined,
   isStaffSessionSidRevoked: async () => false,
+  isStaffBearerTokenRevoked: async () => false,
   isStaffSessionRawTokenRevoked: async () => false,
   revokeStaffSessionTokens: async () => undefined,
   revokeStaffSessionSid: async () => undefined,

@@ -1,20 +1,24 @@
-import { createHash } from "crypto";
-import { decodeJwt } from "jose";
+import { createHash, randomUUID } from "crypto";
+import { decodeJwt, type JWTPayload } from "jose";
 import {
   STAFF_SESSION_REVOCATION_REDIS_TEST_ENV,
   STAFF_SESSION_REVOCATION_SID_KEY_PREFIX,
   STAFF_SESSION_REVOCATION_TOKEN_KEY_PREFIX,
 } from "@era/contracts";
-import { redisCommand, redisGet, redisSetEx } from "../redis/minimal-redis";
+import { staffSessionRevocationLifetimeFloorMs } from "./staff-session-revocation-duration";
+import { redisCommand, redisGet, redisSetEx, redisTtlSec } from "../redis/minimal-redis";
 
 type MemoryEntry = { expiresAtMs: number };
 
 const revokedSids = new Map<string, MemoryEntry>();
 const revokedTokenHashes = new Map<string, MemoryEntry>();
 
+const ACCESS_REDIS_COOLDOWN_MS = 4_000;
+
 let redisWriteBroken = false;
 let redisUnavailableForRefresh = false;
 let redisDegradedLogged = false;
+let accessRedisFailOpenUntil = 0;
 
 function purgeExpired(map: Map<string, MemoryEntry>, now = Date.now()): void {
   for (const [key, entry] of map) {
@@ -26,6 +30,12 @@ function logRedisDegradedOnce(message: string): void {
   if (redisDegradedLogged) return;
   redisDegradedLogged = true;
   console.error(`[staff-session-revocation] ${message}`);
+}
+
+function markRedisHealthy(): void {
+  redisWriteBroken = false;
+  redisUnavailableForRefresh = false;
+  redisDegradedLogged = false;
 }
 
 export function resolveStaffSessionRevocationRedisUrl(
@@ -44,26 +54,60 @@ export function staffSessionTokenFingerprint(rawToken: string): string {
   return createHash("sha256").update(rawToken.trim()).digest("hex");
 }
 
+/** Shared Redis key for `sid` claim or JWT `jti` (same session id namespace). */
+export function staffSessionRevocationRedisKeyForSessionId(sessionId: string): string {
+  return `${STAFF_SESSION_REVOCATION_SID_KEY_PREFIX}${sessionId.trim()}`;
+}
+
+export function staffSessionRevocationRedisKeyForTokenHash(hash: string): string {
+  return `${STAFF_SESSION_REVOCATION_TOKEN_KEY_PREFIX}${hash.trim()}`;
+}
+
+export function staffSessionRevocationIdsFromDecoded(
+  decoded: JWTPayload,
+): string[] {
+  const out = new Set<string>();
+  const sid =
+    typeof decoded.sid === "string" ? decoded.sid.trim() : "";
+  const jti =
+    typeof decoded.jti === "string" ? decoded.jti.trim() : "";
+  if (sid) out.add(sid);
+  if (jti) out.add(jti);
+  return [...out];
+}
+
+export function staffSessionRevocationPrimaryIdFromDecoded(
+  decoded: JWTPayload,
+): string | undefined {
+  const sid =
+    typeof decoded.sid === "string" ? decoded.sid.trim() : "";
+  if (sid) return sid;
+  const jti =
+    typeof decoded.jti === "string" ? decoded.jti.trim() : "";
+  return jti || undefined;
+}
+
 function ttlSecFromExpiresAt(expiresAtMs: number): number {
   return Math.max(1, Math.ceil((expiresAtMs - Date.now()) / 1000));
 }
 
-function sidRedisKey(sid: string): string {
-  return `${STAFF_SESSION_REVOCATION_SID_KEY_PREFIX}${sid}`;
-}
-
-function tokenRedisKey(hash: string): string {
-  return `${STAFF_SESSION_REVOCATION_TOKEN_KEY_PREFIX}${hash}`;
+function revocationExpiresAtMs(requestedMs: number): number {
+  const floor = staffSessionRevocationLifetimeFloorMs();
+  return Math.max(requestedMs, Date.now() + floor);
 }
 
 function rememberSidLocal(sid: string, expiresAtMs: number): void {
   purgeExpired(revokedSids);
-  revokedSids.set(sid, { expiresAtMs });
+  const prev = revokedSids.get(sid);
+  const nextMs = Math.max(expiresAtMs, prev?.expiresAtMs ?? 0);
+  revokedSids.set(sid, { expiresAtMs: nextMs });
 }
 
 function rememberTokenHashLocal(hash: string, expiresAtMs: number): void {
   purgeExpired(revokedTokenHashes);
-  revokedTokenHashes.set(hash, { expiresAtMs });
+  const prev = revokedTokenHashes.get(hash);
+  const nextMs = Math.max(expiresAtMs, prev?.expiresAtMs ?? 0);
+  revokedTokenHashes.set(hash, { expiresAtMs: nextMs });
 }
 
 function isSidRevokedLocal(sid: string): boolean {
@@ -91,23 +135,36 @@ function isTokenHashRevokedLocal(hash: string): boolean {
 async function redisMarkRevoked(key: string, expiresAtMs: number): Promise<boolean> {
   const url = resolveStaffSessionRevocationRedisUrl();
   if (!url) return true;
-  const ok = await redisSetEx(url, key, "1", ttlSecFromExpiresAt(expiresAtMs));
+  let ttlSec = ttlSecFromExpiresAt(expiresAtMs);
+  const existingTtl = await redisTtlSec(url, key);
+  if (existingTtl != null) ttlSec = Math.max(ttlSec, existingTtl);
+  const ok = await redisSetEx(url, key, "1", ttlSec);
   if (!ok) {
     redisWriteBroken = true;
     redisUnavailableForRefresh = true;
     logRedisDegradedOnce("Redis SET failed; refresh will refuse until Redis recovers");
+  } else {
+    markRedisHealthy();
   }
   return ok;
 }
 
-async function redisIsRevoked(key: string, forRefresh: boolean): Promise<boolean | "unavailable"> {
+async function redisIsRevoked(
+  key: string,
+  forRefresh: boolean,
+): Promise<boolean | "unavailable"> {
   const url = resolveStaffSessionRevocationRedisUrl();
   if (!url) return false;
+  if (!forRefresh && Date.now() < accessRedisFailOpenUntil) {
+    return false;
+  }
   const result = await redisGet(url, key);
   if (!result.ok) {
     if (forRefresh) {
       redisUnavailableForRefresh = true;
       logRedisDegradedOnce("Redis GET failed during refresh revocation check");
+    } else {
+      accessRedisFailOpenUntil = Date.now() + ACCESS_REDIS_COOLDOWN_MS;
     }
     return "unavailable";
   }
@@ -134,8 +191,9 @@ export async function revokeStaffSessionSid(
 ): Promise<void> {
   const id = sid.trim();
   if (!id) return;
-  rememberSidLocal(id, expiresAtMs);
-  await redisMarkRevoked(sidRedisKey(id), expiresAtMs);
+  const exp = revocationExpiresAtMs(expiresAtMs);
+  rememberSidLocal(id, exp);
+  await redisMarkRevoked(staffSessionRevocationRedisKeyForSessionId(id), exp);
 }
 
 export async function revokeStaffSessionTokenHash(
@@ -144,11 +202,17 @@ export async function revokeStaffSessionTokenHash(
 ): Promise<void> {
   const hash = tokenHash.trim();
   if (!hash) return;
-  rememberTokenHashLocal(hash, expiresAtMs);
-  await redisMarkRevoked(tokenRedisKey(hash), expiresAtMs);
+  const exp = revocationExpiresAtMs(expiresAtMs);
+  rememberTokenHashLocal(hash, exp);
+  await redisMarkRevoked(staffSessionRevocationRedisKeyForTokenHash(hash), exp);
 }
 
-/** Revoke current session: stable `sid` when present, else raw JWT fingerprints (legacy). */
+function tokenExpiresAtMs(decoded: JWTPayload, fallbackMs: number): number {
+  const expSec = typeof decoded.exp === "number" ? decoded.exp : 0;
+  return expSec > 0 ? expSec * 1000 : fallbackMs;
+}
+
+/** Revoke every distinct session id (`sid`/`jti`) plus legacy fingerprints when absent. */
 export async function revokeStaffSessionTokens(input: {
   accessToken?: string | null;
   refreshToken?: string | null;
@@ -156,29 +220,32 @@ export async function revokeStaffSessionTokens(input: {
   const tokens = [input.accessToken, input.refreshToken].filter(
     (t): t is string => Boolean(t?.trim()),
   );
-  let sessionSid: string | undefined;
+  const sidSet = new Set<string>();
   let maxExpMs = Date.now() + 8 * 60 * 60 * 1000;
+  const legacyFingerprints = new Set<string>();
+
   for (const raw of tokens) {
+    const trimmed = raw.trim();
     try {
-      const decoded = decodeJwt(raw.trim());
-      const sid =
-        (typeof decoded.sid === "string" && decoded.sid.trim()) ||
-        (typeof decoded.jti === "string" && decoded.jti.trim()) ||
-        undefined;
-      if (sid && !sessionSid) sessionSid = sid;
-      const expSec = typeof decoded.exp === "number" ? decoded.exp : 0;
-      if (expSec > 0) maxExpMs = Math.max(maxExpMs, expSec * 1000);
+      const decoded = decodeJwt(trimmed);
+      maxExpMs = Math.max(maxExpMs, tokenExpiresAtMs(decoded, maxExpMs));
+      const ids = staffSessionRevocationIdsFromDecoded(decoded);
+      if (ids.length) {
+        for (const id of ids) sidSet.add(id);
+      } else {
+        legacyFingerprints.add(staffSessionTokenFingerprint(trimmed));
+      }
     } catch {
-      /* ignore */
+      legacyFingerprints.add(staffSessionTokenFingerprint(trimmed));
     }
   }
-  if (sessionSid) {
-    await revokeStaffSessionSid(sessionSid, maxExpMs);
-    return;
+
+  const revokeExp = revocationExpiresAtMs(maxExpMs);
+  for (const sid of sidSet) {
+    await revokeStaffSessionSid(sid, revokeExp);
   }
-  for (const raw of tokens) {
-    const hash = staffSessionTokenFingerprint(raw);
-    await revokeStaffSessionTokenHash(hash, maxExpMs);
+  for (const hash of legacyFingerprints) {
+    await revokeStaffSessionTokenHash(hash, revokeExp);
   }
 }
 
@@ -189,7 +256,10 @@ export async function isStaffSessionSidRevoked(
   const id = sid?.trim();
   if (!id) return false;
   if (isSidRevokedLocal(id)) return true;
-  const redisState = await redisIsRevoked(sidRedisKey(id), Boolean(options?.forRefresh));
+  const redisState = await redisIsRevoked(
+    staffSessionRevocationRedisKeyForSessionId(id),
+    Boolean(options?.forRefresh),
+  );
   if (redisState === "unavailable") {
     if (options?.forRefresh) {
       throw new StaffSessionRevocationRedisUnavailableError();
@@ -199,7 +269,26 @@ export async function isStaffSessionSidRevoked(
   return redisState;
 }
 
-export async function isStaffSessionRawTokenRevoked(
+async function isStaffSessionTokenHashRevoked(
+  hash: string,
+  options?: { forRefresh?: boolean },
+): Promise<boolean> {
+  if (isTokenHashRevokedLocal(hash)) return true;
+  const redisState = await redisIsRevoked(
+    staffSessionRevocationRedisKeyForTokenHash(hash),
+    Boolean(options?.forRefresh),
+  );
+  if (redisState === "unavailable") {
+    if (options?.forRefresh) {
+      throw new StaffSessionRevocationRedisUnavailableError();
+    }
+    return false;
+  }
+  return redisState;
+}
+
+/** Check revocation: session id when present in JWT, otherwise legacy token fingerprint only. */
+export async function isStaffBearerTokenRevoked(
   rawToken: string,
   options?: { forRefresh?: boolean },
 ): Promise<boolean> {
@@ -207,27 +296,28 @@ export async function isStaffSessionRawTokenRevoked(
   if (!token) return false;
   try {
     const decoded = decodeJwt(token);
-    const sid =
-      (typeof decoded.sid === "string" && decoded.sid.trim()) ||
-      (typeof decoded.jti === "string" && decoded.jti.trim()) ||
-      undefined;
-    if (sid && (await isStaffSessionSidRevoked(sid, options))) return true;
-  } catch {
-    /* legacy parse fail → hash path */
-  }
-  const hash = staffSessionTokenFingerprint(token);
-  if (isTokenHashRevokedLocal(hash)) return true;
-  const redisState = await redisIsRevoked(tokenRedisKey(hash), Boolean(options?.forRefresh));
-  if (redisState === "unavailable") {
-    if (options?.forRefresh) {
-      throw new StaffSessionRevocationRedisUnavailableError();
+    const primary = staffSessionRevocationPrimaryIdFromDecoded(decoded);
+    if (primary) {
+      return isStaffSessionSidRevoked(primary, options);
     }
-    return false;
+  } catch {
+    /* legacy opaque token */
   }
-  return redisState;
+  return isStaffSessionTokenHashRevoked(
+    staffSessionTokenFingerprint(token),
+    options,
+  );
 }
 
-/** Ping Redis before refresh when a shared store URL is configured. */
+/** @deprecated Use isStaffBearerTokenRevoked — kept for callers migrating gradually. */
+export async function isStaffSessionRawTokenRevoked(
+  rawToken: string,
+  options?: { forRefresh?: boolean },
+): Promise<boolean> {
+  return isStaffBearerTokenRevoked(rawToken, options);
+}
+
+/** Ping + write probe before refresh when a shared store URL is configured. */
 export async function ensureStaffSessionRevocationRedisReadyForRefresh(): Promise<void> {
   const url = resolveStaffSessionRevocationRedisUrl();
   if (!url) return;
@@ -237,7 +327,15 @@ export async function ensureStaffSessionRevocationRedisReadyForRefresh(): Promis
     logRedisDegradedOnce("Redis PING failed; refusing staff refresh");
     throw new StaffSessionRevocationRedisUnavailableError();
   }
-  redisUnavailableForRefresh = false;
+  const probeKey = `era:staff:revoc-write-probe:${randomUUID()}`;
+  const wrote = await redisSetEx(url, probeKey, "1", 5);
+  if (!wrote) {
+    redisWriteBroken = true;
+    redisUnavailableForRefresh = true;
+    logRedisDegradedOnce("Redis write probe failed; refusing staff refresh");
+    throw new StaffSessionRevocationRedisUnavailableError();
+  }
+  markRedisHealthy();
 }
 
 /** Sync guard after a prior Redis failure in this process (refresh only). */
@@ -254,4 +352,5 @@ export function clearStaffSessionRevocationsForTests(): void {
   redisWriteBroken = false;
   redisUnavailableForRefresh = false;
   redisDegradedLogged = false;
+  accessRedisFailOpenUntil = 0;
 }

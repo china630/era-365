@@ -42,6 +42,12 @@ import {
   setFinanceStaffSessionCookies,
   stripStaffTokensFromLoginBody,
 } from "./auth-staff-cookies";
+import {
+  financeExtensionRefreshTokenFromRequest,
+  financeStaffAccessTokenFromRequest,
+  financeStaffBearerFromRequest,
+  financeStaffRefreshTokenFromRequest,
+} from "./finance-staff-request-tokens";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -181,7 +187,18 @@ export class AuthController {
   @Public()
   @Post("extension/logout")
   @ApiOperation({ summary: "Clear extension refresh cookie (refresh_token_ext)" })
-  extensionLogout(@Res({ passthrough: true }) res: Response) {
+  async extensionLogout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const accessToken = financeStaffBearerFromRequest(req);
+    const refreshToken = financeExtensionRefreshTokenFromRequest(req);
+    if (accessToken || refreshToken) {
+      await this.auth.logoutExtensionStaffSession({
+        accessToken,
+        refreshToken,
+      });
+    }
     this.auth.clearExtensionRefreshCookie(res);
     return { ok: true };
   }
@@ -209,25 +226,20 @@ export class AuthController {
       "Revoke current staff session (access may be expired; refresh cookie is enough)",
   })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const cookies = req.cookies as Record<string, string | undefined> | undefined;
-    const authHeader = req.headers.authorization;
-    const bearer =
-      typeof authHeader === "string" && authHeader.startsWith("Bearer ")
-        ? authHeader.slice("Bearer ".length).trim()
-        : undefined;
-    const accessToken =
-      bearer ||
-      cookies?.[FINANCE_STAFF_ACCESS_COOKIE]?.trim() ||
-      undefined;
-    const refreshToken =
-      cookies?.[FINANCE_STAFF_REFRESH_COOKIE]?.trim() ||
-      (cookies?.refresh_token as string | undefined)?.trim() ||
-      undefined;
+    const accessToken = financeStaffAccessTokenFromRequest(req);
+    const refreshToken = financeStaffRefreshTokenFromRequest(req);
+    const extensionRefresh = financeExtensionRefreshTokenFromRequest(req);
     if (accessToken || refreshToken) {
       await this.auth.logoutStaffSession({ accessToken, refreshToken });
     }
+    if (extensionRefresh) {
+      await this.auth.logoutExtensionStaffSession({
+        refreshToken: extensionRefresh,
+      });
+    }
     clearFinanceStaffSessionCookies(res);
     this.auth.clearRefreshCookie(res);
+    this.auth.clearExtensionRefreshCookie(res);
     return { ok: true };
   }
 
@@ -284,6 +296,7 @@ export class AuthController {
       user.userId,
       dto.organizationId,
       authorization,
+      user.sessionSid,
     );
     this.applyStaffSessionCookies(res, out);
     return stripStaffTokensFromLoginBody(out);
