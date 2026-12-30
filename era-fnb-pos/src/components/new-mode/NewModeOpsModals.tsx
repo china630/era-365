@@ -14,8 +14,9 @@ import {
 import { useTranslations } from "next-intl";
 import { FnbApiError } from "@/lib/api/client";
 import { batchLineOp, batchMoveLines, mergeTickets } from "@/lib/api/tickets";
-import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
+import { useManagerApproval } from "@/components/new-mode/ManagerApprovalProvider";
 import { useModalEscape } from "@/components/new-mode/use-modal-escape";
+import type { ManagerConfirmation } from "@/lib/api/manager-requests";
 
 export type OpenTicketRow = {
   id: string;
@@ -65,6 +66,7 @@ type MoveTableModalProps = {
   ticketId: string | null;
   fromTableCode?: string | null;
   busy: boolean;
+  hasPermission: boolean;
   onClose: () => void;
   onMoved: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -79,9 +81,11 @@ export function MoveTableModal({
   onClose,
   onMoved,
   onBusyChange,
+  hasPermission,
 }: MoveTableModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [targetTableId, setTargetTableId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const fromCode =
@@ -152,20 +156,34 @@ export function MoveTableModal({
             onClick={() => {
               if (!ticketId || !targetTableId) return;
               onBusyChange?.(true);
-              void fetch(`/api/tickets/${ticketId}/move`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ tableId: targetTableId }),
-              })
-                .then(async (res) => {
-                  const data = await res.json().catch(() => ({}));
-                  if (!res.ok) {
-                    showApiError(data, tc("failed"));
-                    return;
-                  }
-                  showSuccess(t("moveOk"));
-                  closeAll();
-                  onMoved();
+              void approval
+                .runProtected({
+                  operationType: "MOVE_TABLE",
+                  operationLabel: t("moveTableTitle"),
+                  ticketId,
+                  hasPermission,
+                  queueParams: { tableId: targetTableId },
+                  execute: async (confirmation?: ManagerConfirmation) => {
+                    const res = await fetch(`/api/tickets/${ticketId}/move`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        tableId: targetTableId,
+                        ...(confirmation ? { managerConfirmation: confirmation } : {}),
+                      }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                      throw new FnbApiError(res.status, data);
+                    }
+                    showSuccess(t("moveOk"));
+                    closeAll();
+                    onMoved();
+                  },
+                  onQueued: () => {
+                    closeAll();
+                    onMoved();
+                  },
                 })
                 .finally(() => onBusyChange?.(false));
             }}
@@ -184,6 +202,7 @@ type MergeModalProps = {
   sources: OpenTicketRow[];
   sourceId: string;
   busy: boolean;
+  hasPermission: boolean;
   onSourceId: (id: string) => void;
   onClose: () => void;
   onMerged: () => void;
@@ -200,9 +219,11 @@ export function MergeTablesModal({
   onClose,
   onMerged,
   onBusyChange,
+  hasPermission,
 }: MergeModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [confirm, setConfirm] = useState(false);
   const target = sources.find((r) => r.id === targetId);
   const source = sources.find((r) => r.id === sourceId);
@@ -275,13 +296,27 @@ export function MergeTablesModal({
             onClick={() => {
               if (!targetId || !sourceId) return;
               onBusyChange?.(true);
-              void mergeTickets(targetId, sourceId)
-                .then(() => {
-                  showSuccess(t("mergeOk"));
-                  closeAll();
-                  onMerged();
+              void approval
+                .runProtected({
+                  operationType: "MERGE_TABLES",
+                  operationLabel: t("mergeTitle"),
+                  ticketId: targetId,
+                  hasPermission,
+                  queueParams: { sourceTicketId: sourceId },
+                  execute: async (confirmation?: ManagerConfirmation) => {
+                    await mergeTickets(targetId, sourceId, confirmation);
+                    showSuccess(t("mergeOk"));
+                    closeAll();
+                    onMerged();
+                  },
+                  onQueued: () => {
+                    closeAll();
+                    onMerged();
+                  },
                 })
-                .catch((err) => showApiError(err, tc("failed")))
+                .catch((err) => {
+                  if (!(err instanceof FnbApiError)) showApiError(err, tc("failed"));
+                })
                 .finally(() => onBusyChange?.(false));
             }}
           >
@@ -297,6 +332,7 @@ type VoidModalProps = {
   open: boolean;
   ticketId: string | null;
   busy: boolean;
+  hasPermission: boolean;
   onClose: () => void;
   onVoided: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -309,9 +345,11 @@ export function VoidTicketModal({
   onClose,
   onVoided,
   onBusyChange,
+  hasPermission,
 }: VoidModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [reason, setReason] = useState("");
   const [totalAzn, setTotalAzn] = useState<number | null>(null);
   useModalEscape(open, onClose);
@@ -356,23 +394,37 @@ export function VoidTicketModal({
           className="rounded-lg bg-[#C0392B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           onClick={() => {
             if (!ticketId || !reason.trim()) return;
-            const payload = reason.trim() ? { reason: reason.trim() } : {};
+            const reasonText = reason.trim();
             onBusyChange?.(true);
-            void fetch(`/api/tickets/${ticketId}/void`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-            })
-              .then(async (res) => {
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                  showApiError(data, tc("failed"));
-                  return;
-                }
-                showSuccess(t("voidOk"));
-                setReason("");
-                onClose();
-                onVoided();
+            void approval
+              .runProtected({
+                operationType: "VOID_CHECK",
+                operationLabel: t("voidTitle"),
+                ticketId,
+                hasPermission,
+                reason: reasonText,
+                queueParams: { reason: reasonText },
+                execute: async (confirmation?: ManagerConfirmation) => {
+                  const res = await fetch(`/api/tickets/${ticketId}/void`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      reason: reasonText,
+                      ...(confirmation ? { managerConfirmation: confirmation } : {}),
+                    }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) throw new FnbApiError(res.status, data);
+                  showSuccess(t("voidOk"));
+                  setReason("");
+                  onClose();
+                  onVoided();
+                },
+                onQueued: () => {
+                  setReason("");
+                  onClose();
+                  onVoided();
+                },
               })
               .finally(() => onBusyChange?.(false));
           }}
@@ -389,6 +441,7 @@ type DiscountModalProps = {
   ticketId: string | null;
   value: string;
   busy: boolean;
+  hasPermission: boolean;
   onValue: (v: string) => void;
   onClose: () => void;
   onSaved: () => void;
@@ -404,9 +457,11 @@ export function DiscountModal({
   onClose,
   onSaved,
   onBusyChange,
+  hasPermission,
 }: DiscountModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [mode, setMode] = useState<"percent" | "amount">("percent");
   const [reason, setReason] = useState("");
   useModalEscape(open, onClose);
@@ -473,20 +528,33 @@ export function DiscountModal({
                 ? { discountPercent: raw, ...(reason.trim() ? { reason: reason.trim() } : {}) }
                 : { discountAmountAzn: raw, ...(reason.trim() ? { reason: reason.trim() } : {}) };
             onBusyChange?.(true);
-            void fetch(`/api/tickets/${ticketId}/discount`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body),
-            })
-              .then(async (res) => {
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                  showApiError(data, tc("failed"));
-                  return;
-                }
-                showSuccess(t("discountOk"));
-                onClose();
-                onSaved();
+            void approval
+              .runProtected({
+                operationType: "DISCOUNT",
+                operationLabel: t("discountTitle"),
+                ticketId,
+                hasPermission,
+                reason: reason.trim() || undefined,
+                queueParams: body,
+                execute: async (confirmation?: ManagerConfirmation) => {
+                  const res = await fetch(`/api/tickets/${ticketId}/discount`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      ...body,
+                      ...(confirmation ? { managerConfirmation: confirmation } : {}),
+                    }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) throw new FnbApiError(res.status, data);
+                  showSuccess(t("discountOk"));
+                  onClose();
+                  onSaved();
+                },
+                onQueued: () => {
+                  onClose();
+                  onSaved();
+                },
               })
               .finally(() => onBusyChange?.(false));
           }}
@@ -679,6 +747,8 @@ type IkramModalProps = {
   ticketId: string | null;
   lines: TicketLinePick[];
   busy: boolean;
+  hasIkramPermission: boolean;
+  hasVoidPermission: boolean;
   onClose: () => void;
   onDone: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -692,17 +762,19 @@ export function IkramZayiModal({
   onClose,
   onDone,
   onBusyChange,
+  hasIkramPermission,
+  hasVoidPermission,
 }: IkramModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const approval = useManagerApproval();
   const [op, setOp] = useState<"IKRAM" | "ZAY">("IKRAM");
   const [selected, setSelected] = useState<string[]>([]);
   const [reasons, setReasons] = useState<
     Array<{ id: string; kind: string; labelAz: string; labelRu: string; labelEn: string }>
   >([]);
   const [reasonId, setReasonId] = useState("");
-  const [pinOpen, setPinOpen] = useState(false);
   useModalEscape(open, onClose);
 
   useEffect(() => {
@@ -727,33 +799,36 @@ export function IkramZayiModal({
     return row.labelAz;
   }
 
-  async function applyBatch(managerPin?: string) {
+  async function applyBatch() {
     if (!ticketId || selected.length === 0 || !reasonId) return;
+    const operationType = op === "IKRAM" ? "IKRAM" : "ZAYI";
+    const hasPermission = op === "IKRAM" ? hasIkramPermission : hasVoidPermission;
+    const operationLabel = op === "IKRAM" ? t("ikramLabel") : t("zayiLabel");
     onBusyChange?.(true);
     try {
-      await batchLineOp(ticketId, {
-        ...(managerPin ? { managerPin } : {}),
-        items: selected.map((lineId) => ({ lineId, op, reasonId })),
+      await approval.runProtected({
+        operationType,
+        operationLabel,
+        ticketId,
+        hasPermission,
+        queueParams: { lineIds: selected, reasonId },
+        execute: async (confirmation?: ManagerConfirmation) => {
+          await batchLineOp(ticketId, {
+            ...(confirmation ? { managerConfirmation: confirmation } : {}),
+            items: selected.map((lineId) => ({ lineId, op, reasonId })),
+          });
+          showSuccess(t("ikramZayiOk"));
+          setSelected([]);
+          onClose();
+          onDone();
+        },
+        onQueued: () => {
+          setSelected([]);
+          onClose();
+          onDone();
+        },
+        onSuccess: () => undefined,
       });
-      showSuccess(t("ikramZayiOk"));
-      setSelected([]);
-      setPinOpen(false);
-      onClose();
-      onDone();
-    } catch (err) {
-      const apiCode =
-        err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
-      if (apiCode === "MANAGER_PIN_REQUIRED") {
-        setPinOpen(true);
-        return;
-      }
-      if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
-        throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
-      }
-      showApiError(
-        err instanceof FnbApiError ? err.body : (err as { error?: string }),
-        tc("failed"),
-      );
     } finally {
       onBusyChange?.(false);
     }
@@ -829,12 +904,6 @@ export function IkramZayiModal({
           </button>
         </div>
       </ModalShell>
-      <ManagerPinModal
-        open={pinOpen}
-        busy={busy}
-        onClose={() => setPinOpen(false)}
-        onSubmit={(pin) => applyBatch(pin)}
-      />
     </>
   );
 }

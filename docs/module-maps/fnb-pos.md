@@ -21,6 +21,7 @@
 | `/orders` | tickets, pay, offline replay | Cashier / manager |
 | `/kds` | kds fire | `fnb_kitchen_kds`. Waiter `screen:waiter_kitchen` may open the route; `GET /api/kds/lines` 403 shows no-access, not the offline banner |
 | `/garson` | `GET /api/waiter/kitchen-lines`, `POST …/serve`, `GET /api/waiter/notifications` | Waiter board — `FnbWaiterNotification` on KDS DONE (`fnb_kitchen_kds`); notifications filter `recipientStaffRosterId` |
+| `/manager-requests` | `GET/POST /api/manager-requests`, `POST …/:id/decide`, `PATCH …/:id/withdraw`, `POST /api/manager/verify` | New mode manager approval queue (ADR 25.1). Till staff see own requests; managers decide pending for current outlet. PIN sessions outlet-scoped. |
 | `/print-queue` | `GET /api/print-jobs`, retry/copy/redirect | Nav visible for `screen:waiter_kitchen` (also sales/KDS/`tickets:lines`). Copy reprints original job `lineIds` |
 | `/admin/access` | `/api/admin/roles`, `…/permissions`, refresh-permissions, `GET /api/internal/v1/workforce/roles` | `admin:access_manage` + `screen:admin.access` — Variant A matrix; role code+name pushed to CP catalog |
 | `/admin/menu` | menu CRUD, `/api/menu/[id]/prices`, `/api/menu/export`, `/api/menu/suggest`, `GET /api/admin/finance-products`, `GET /api/admin/hotel-revenue-codes` | `api:menu.manage` for the menu. The revenue list and the outlet revenue code use `api:hotel.revenue_codes`. Charge order: menu category, then outlet |

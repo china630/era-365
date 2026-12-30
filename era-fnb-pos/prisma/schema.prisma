@@ -1186,6 +1186,48 @@ model FnbWaiterNotification {
   @@map("fnb_waiter_notifications")
 }
 
+enum FnbManagerRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  STALE
+  EXPIRED
+}
+
+enum FnbManagerConfirmationMethod {
+  PIN_ON_SPOT
+  QUEUE
+}
+
+model FnbManagerRequest {
+  id                     String                       @id @default(cuid())
+  organizationId         String                       @map("organization_id")
+  sourceOutletId         String                       @map("source_outlet_id")
+  targetOutletId         String                       @map("target_outlet_id")
+  ticketId               String                       @map("ticket_id")
+  operationType          String                       @map("operation_type")
+  paramsJson             Json                         @map("params_json")
+  snapshotJson           Json?                        @map("snapshot_json")
+  authorStaffRosterId    String                       @map("author_staff_roster_id")
+  reason                 String?
+  status                 FnbManagerRequestStatus      @default(PENDING)
+  idempotencyKey         String?                      @map("idempotency_key")
+  expiresAt              DateTime                     @map("expires_at")
+  decidedByStaffRosterId String?                      @map("decided_by_staff_roster_id")
+  decidedAt              DateTime?                    @map("decided_at")
+  confirmationMethod     FnbManagerConfirmationMethod? @map("confirmation_method")
+  decisionComment        String?                      @map("decision_comment") @db.VarChar(200)
+  createdAt              DateTime                     @default(now()) @map("created_at")
+  updatedAt              DateTime                     @updatedAt @map("updated_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, sourceOutletId, status, createdAt])
+  @@index([organizationId, ticketId, status])
+  @@index([organizationId, authorStaffRosterId, status])
+  @@map("fnb_manager_requests")
+}
+
 model PrintJob {
   id             String         @id @default(cuid())
   organizationId String         @map("organization_id")

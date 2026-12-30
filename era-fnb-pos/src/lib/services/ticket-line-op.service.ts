@@ -6,6 +6,8 @@ import {
   ticketHasNonVoidKitchenLines,
 } from "@/lib/ticket-helpers";
 import { verifyManagerPin } from "@/lib/services/ticket-payments.service";
+import type { VerifiedManagerForOperation } from "@/lib/services/manager-verify-for-operation.service";
+import { assertNoBlockingManagerRequests } from "@/lib/services/manager-request-guards.service";
 import { findTicketById, findTicketLineOnTicket, listTicketLines } from "@/lib/ticket.service";
 import {
   applyLineOpWithOptionalQty,
@@ -30,6 +32,11 @@ export type ApplyLineOpInput = {
   reasonId?: string;
   managerPin?: string;
   qty?: number;
+  /** Controller already verified manager login + PIN. */
+  skipManagerPinVerification?: boolean;
+  exceptRequestId?: string;
+  /** Parent transaction (e.g. manager-request approve+execute). */
+  tx?: import("@/lib/prisma-tx").PrismaTx;
 };
 
 async function resolveLineOpReason(
@@ -82,6 +89,16 @@ export async function applyTicketLineOp(
     throw new TicketLineOpError("Ticket is not open", 400, "TICKET_CLOSED");
   }
 
+  const { assertNoBlockingManagerRequests } = await import(
+    "@/lib/services/manager-request-guards.service"
+  );
+  await assertNoBlockingManagerRequests({
+    organizationId,
+    ticketId,
+    lineIds: [lineId],
+    exceptRequestId: input.exceptRequestId,
+  });
+
   const line = await findTicketLineOnTicket(ticketId, lineId);
   if (!line || line.kitchenStatus === "VOID") {
     throw new TicketLineOpError("Line not found", 404, "LINE_NOT_FOUND");
@@ -91,24 +108,23 @@ export async function applyTicketLineOp(
 
   const needsPin =
     reason?.requiresManager === true || input.op === "IKRAM" || input.op === "ZAY";
-  if (needsPin) {
+  if (needsPin && !input.skipManagerPinVerification) {
     await verifyManagerPin(organizationId, input.managerPin);
   }
 
   const op = input.op as TicketLineOp;
   const now = new Date();
 
-  try {
-  await prisma.$transaction(async (tx) => {
+  const runInTx = async (tx: import("@/lib/prisma-tx").PrismaTx) => {
     const liveLine = await tx.ticketLine.findFirst({
-      where: { id: lineId, ticketId, organizationId },
+      where: { id: lineId, ticketId },
       include: { modifiers: true },
     });
     if (!liveLine || liveLine.kitchenStatus === "VOID") {
       throw new TicketLineOpError("Line not found", 404, "LINE_NOT_FOUND");
     }
 
-      await applyLineOpWithOptionalQty(tx as import("@/lib/prisma-tx").LineOpTx, liveLine, input.qty, () => {
+    await applyLineOpWithOptionalQty(tx as import("@/lib/prisma-tx").LineOpTx, liveLine, input.qty, () => {
       const patch: {
         lineOp: TicketLineOp;
         lineOpReasonId: string | null;
@@ -135,7 +151,14 @@ export async function applyTicketLineOp(
 
     await recalculateTicketTotals(ticketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
     await closeEmptySourceTicketInTx(tx as import("@/lib/prisma-tx").TicketCloseTx, organizationId, ticketId);
-  });
+  };
+
+  try {
+    if (input.tx) {
+      await runInTx(input.tx);
+    } else {
+      await prisma.$transaction(runInTx);
+    }
   } catch (err) {
     if (err instanceof InvalidLineOpQtyError) {
       throw new TicketLineOpError("Invalid quantity", 400, "INVALID_QTY");
@@ -173,13 +196,13 @@ export async function applyTicketLineOpsBatch(
   organizationId: string,
   actorStaffCode: string,
   items: BatchLineOpItem[],
-  managerPin?: string,
+  batchAuth?: { verifiedManager?: VerifiedManagerForOperation; skipManagerPin?: boolean },
 ): Promise<{
   ticketId: string;
   count: number;
   lines: Awaited<ReturnType<typeof listTicketLines>>;
   ticketVoided?: boolean;
-  manager?: VerifiedManager;
+  manager?: VerifiedManagerForOperation;
 }> {
   if (items.length === 0) {
     throw new TicketLineOpError("No lines", 400, "EMPTY_BATCH");
@@ -193,12 +216,15 @@ export async function applyTicketLineOpsBatch(
     throw new TicketLineOpError("Ticket is not open", 400, "TICKET_CLOSED");
   }
 
+  await assertNoBlockingManagerRequests({
+    organizationId,
+    ticketId,
+    lineIds: items.map((item) => item.lineId),
+  });
+
   const needsPin = items.some((item) => item.op === "IKRAM" || item.op === "ZAY");
-  let manager: VerifiedManager | undefined;
-  if (needsPin) {
-    const { verifyManagerPinWithLockout } = await import("@/lib/manager-pin-verify");
-    manager = await verifyManagerPinWithLockout(organizationId, managerPin);
-  }
+  const manager = batchAuth?.verifiedManager;
+  const skipPin = batchAuth?.skipManagerPin === true;
 
   try {
   await prisma.$transaction(async (tx) => {
@@ -219,10 +245,11 @@ export async function applyTicketLineOpsBatch(
         tx as import("@/lib/prisma-tx").LineOpReasonDb,
       );
 
-      if (reason?.requiresManager) {
+      const lineNeedsPin =
+        reason?.requiresManager === true || item.op === "IKRAM" || item.op === "ZAY";
+      if (lineNeedsPin && !skipPin) {
         if (!manager) {
-          const { verifyManagerPinWithLockout } = await import("@/lib/manager-pin-verify");
-          manager = await verifyManagerPinWithLockout(organizationId, managerPin);
+          throw new TicketLineOpError("Manager confirmation required", 403, "MANAGER_CONFIRMATION_REQUIRED");
         }
       }
 

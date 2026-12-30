@@ -9,6 +9,10 @@ import { recordFbAudit } from "@/lib/satellite-audit";
 import { findTicketById, findTicketLineOnTicket, listTicketLines, voidTicketLineWithReason } from "@/lib/ticket.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { enqueueKitchenVoidChit } from "@/lib/kitchen-aux-print.service";
+import {
+  assertNoBlockingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const voidSchema = z.object({
@@ -48,6 +52,19 @@ export class TicketsIdLinesLineIdVoidController {
     }
     if (line.kitchenStatus === "VOID") {
       return sendJson(httpRes, { error: "Line already void" }, 400);
+    }
+
+    try {
+      await assertNoBlockingManagerRequests({
+        organizationId: requestOrganizationId(),
+        ticketId: id,
+        lineIds: [lineId],
+      });
+    } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+      }
+      throw err;
     }
 
     const previousKitchenStatus = line.kitchenStatus;
