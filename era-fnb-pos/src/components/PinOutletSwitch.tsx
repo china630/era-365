@@ -47,7 +47,7 @@ export default function PinOutletSwitch({ className = "", beforeOpen, id }: Prop
     return (
       <span
         id={id}
-        className={`max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] ${className}`}
+        className={`rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] ${className}`}
       >
         {label}
       </span>
@@ -86,7 +86,7 @@ export default function PinOutletSwitch({ className = "", beforeOpen, id }: Prop
       <button
         type="button"
         id={id}
-        className={`max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] hover:bg-[#D6E8F8] ${className}`}
+        className={`rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] hover:bg-[#D6E8F8] ${className}`}
         onClick={() => {
           void (async () => {
             if (beforeOpen && !(await beforeOpen())) return;

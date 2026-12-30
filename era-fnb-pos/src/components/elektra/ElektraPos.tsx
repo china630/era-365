@@ -27,6 +27,7 @@ import {
 import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
 import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
 import { unsentKitchenLineCount } from "@/lib/new-mode/unsent-kitchen-lines";
+import { proceedAfterUnsentChoice } from "@/lib/new-mode/unsent-leave-flow";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
 import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
 import { retryTicketFiscal } from "@/lib/api/tickets";
@@ -299,15 +300,17 @@ export default function ElektraPos() {
     unsentResolver.current = null;
   }
 
-  async function fireUnsentKitchen() {
-    if (!ticket?.id) return;
+  async function fireUnsentKitchen(): Promise<boolean> {
+    if (!ticket?.id) return false;
     try {
       await fireTicketCourse(ticket.id, course);
       const res = await fetch(`/api/tickets/${ticket.id}`);
       const data = await res.json().catch(() => null);
       if (data) setTicket(data);
+      return true;
     } catch {
       showApiError({}, tc("failed"));
+      return false;
     }
   }
 
@@ -422,8 +425,7 @@ export default function ElektraPos() {
       return;
     }
     const choice = await promptUnsent("precheck", preNew.length);
-    if (choice === "cancel") return;
-    if (choice === "send") await fireUnsentKitchen();
+    if (!(await proceedAfterUnsentChoice(choice, () => fireUnsentKitchen()))) return;
     setOpsBusy(true);
     try {
       const res = await fetch(`/api/tickets/${ticket.id}/precheck`, { method: "POST" });
@@ -555,8 +557,7 @@ export default function ElektraPos() {
     );
     if (ticketNothingToPay(totalDue)) return;
     const choice = await promptUnsent("pay", unsent.length);
-    if (choice === "cancel") return;
-    if (choice === "send") await fireUnsentKitchen();
+    if (!(await proceedAfterUnsentChoice(choice, () => fireUnsentKitchen()))) return;
     setOpsBusy(true);
     try {
       const res = await fetch(`/api/tickets/${ticket.id}/pay`, {
@@ -656,9 +657,7 @@ export default function ElektraPos() {
     const unsent = unsentKitchenLineCount(ticket.lines);
     if (unsent === 0) return true;
     const choice = await promptUnsent("leave", unsent);
-    if (choice === "cancel") return false;
-    if (choice === "send") await fireUnsentKitchen();
-    return true;
+    return proceedAfterUnsentChoice(choice, () => fireUnsentKitchen());
   }
 
   async function beforePinOutletSwitch(): Promise<boolean> {

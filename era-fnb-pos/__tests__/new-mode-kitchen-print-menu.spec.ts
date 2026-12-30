@@ -18,7 +18,7 @@ function profile(over: Partial<OpsNavProfile> = {}): OpsNavProfile {
     edition: "mvp",
     pin: true,
     isOwner: false,
-    raw: { selectedOutlet: { till: true } },
+    raw: { selectedOutlet: { capabilities: { till: true, tables: true } } },
     ...over,
   };
 }
@@ -31,7 +31,9 @@ const salesOnly = { permissions: [PERMISSIONS.SCREEN_SALES] };
 describe("new-mode kitchen / print overflow menu visibility", () => {
   it("requires till cap on selected outlet", () => {
     const me = { permissions: [PERMISSIONS.SCREEN_WAITER_KITCHEN] };
-    const noTill = profile({ raw: { selectedOutlet: { till: false } } });
+    const noTill = profile({
+      raw: { selectedOutlet: { capabilities: { till: false, tables: true } } },
+    });
     expect(outletTillCapFromProfile(noTill)).toBe(false);
     expect(canShowNewModeGarson(me, noTill)).toBe(false);
     expect(canShowNewModePrintQueue(me, noTill)).toBe(false);
@@ -51,11 +53,11 @@ describe("new-mode kitchen / print overflow menu visibility", () => {
     expect(canShowNewModeKds(waiterKitchen, pr)).toBe(false);
   });
 
-  it("print queue allows TICKETS_LINES, SCREEN_SALES, or SCREEN_KDS", () => {
+  it("print queue allows waiter kitchen, lines, sales, or kds (same as FnbOpsShell)", () => {
     const pr = profile();
     expect(canShowNewModePrintQueue(linesOnly, pr)).toBe(true);
     expect(canShowNewModePrintQueue(salesOnly, pr)).toBe(true);
     expect(canShowNewModePrintQueue(kdsOnly, pr)).toBe(true);
-    expect(canShowNewModePrintQueue(waiterKitchen, pr)).toBe(false);
+    expect(canShowNewModePrintQueue(waiterKitchen, pr)).toBe(true);
   });
 });

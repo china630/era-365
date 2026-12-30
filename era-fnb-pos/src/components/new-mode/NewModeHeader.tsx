@@ -78,7 +78,7 @@ export default function NewModeHeader({
         {pinSession ? (
           <PinOutletSwitch
             id="era-fnb-header-outlet-slot"
-            className="max-w-[8rem]"
+            className="max-w-[8rem] truncate"
             beforeOpen={onBeforePinOutletSwitch}
           />
         ) : (

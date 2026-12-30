@@ -1,18 +1,12 @@
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { capsFromProfile } from "@/lib/outlet-cap-flags";
 import type { OpsNavProfile } from "@era/satellite-kit/ui";
 
 export type MeNav = { role?: string; permissions?: string[]; pin?: boolean } | null;
 
 export function outletTillCapFromProfile(profile: OpsNavProfile | null): boolean {
-  const raw = profile?.raw?.selectedOutlet;
-  const c =
-    raw && typeof raw === "object" && !Array.isArray(raw)
-      ? (raw as { till?: boolean; tables?: boolean; buffetPlanner?: boolean })
-      : null;
-  if (!c) return true;
-  if (typeof c.till === "boolean") return c.till !== false;
-  return true;
+  return capsFromProfile(profile).till;
 }
 
 export function kitchenKdsModuleEnabled(profile: OpsNavProfile | null): boolean {
@@ -38,6 +32,7 @@ export function canShowNewModeKds(me: MeNav, profile: OpsNavProfile | null): boo
 export function canShowNewModePrintQueue(me: MeNav, profile: OpsNavProfile | null): boolean {
   if (!outletTillCapFromProfile(profile)) return false;
   return (
+    fnbCan(me, PERMISSIONS.SCREEN_WAITER_KITCHEN) ||
     fnbCan(me, PERMISSIONS.TICKETS_LINES) ||
     fnbCan(me, PERMISSIONS.SCREEN_SALES) ||
     fnbCan(me, PERMISSIONS.SCREEN_KDS)
