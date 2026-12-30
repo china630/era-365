@@ -61,6 +61,10 @@ Integration: `GET /api/in-house`, `GET /api/banquets`, `GET /api/billing/context
 
 **SaaS Wave 3 request tenant (SHARED reference):** staff login/SSO JWT `organizationId`; middleware (kit `createSatelliteStaffMiddleware`) strips client org headers on public paths; `getSatelliteSession` (`src/lib/session.ts`): token org, active user or **PIN roster row** (`sub` = `StaffRoster.id`), `enterRequestTenant(org)` after lookup, `requireFnbSatellite(org)`. **No process bind in requests** (`npm run check:nest-request-tenant`). **`deploymentTopology=SHARED`** clears process bind after desired-state — `POST /api/auth/login`, `POST /api/auth/terminal` (manager bind / `needOutlet`), `POST /api/auth/card`, `POST /api/auth/refresh` (kit refresh handler ALS), and kit mutation audit use explicit tenant; post-login till bind is `runFnbTerminalBindAfterAuth` in `src/lib/fnb-terminal-bind.flow.ts`. Nest boot `onSatelliteBoot` + desired-state `onSharedOrgSnapshot` → `upsertFnbOrgSnapshot` inside kit ALS. Ops stamps via `requestOrganizationId()`. Password logout sets `era_fnb_login_choice=password`; `/pin` clears it. SHARED topology is not a sell claim / no TENANT Scaffold ✅.
 
+## Quality gates (web package)
+
+Next app `tsconfig.json` excludes `nest/` and `scripts/fnb-nest-load-check.ts` so `npx tsc --noEmit` / `npm run build` do not pull Nest controllers into the app type graph. `npm run nest:load-check` still imports `FnbNativeModule` via `tsx` + `tsconfig.nest.json` (`.github/workflows/fnb-integration.yml`).
+
 ## Platform billing status
 
 `GET /api/platform/billing-status` — `app/api/platform/billing-status/route.ts` re-exports `@era/satellite-kit/billing/status-route` (banner in `EraAppRouteShell`). Staff calls the orchestrator denies (SOFT_BLOCK export, HARD_BLOCK write) get 402 from kit `readSatelliteStaffSession`; `handleRouteError` returns `{ error, code, billingStatus }`. ADR `docs/adr/billing-enforcement-satellites.md`.
