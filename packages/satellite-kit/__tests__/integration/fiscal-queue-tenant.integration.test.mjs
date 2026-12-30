@@ -41,7 +41,12 @@ suite("fiscal sale queue Postgres tenant isolation", () => {
       base.$extends(createSatelliteTenantExtension(Prisma)),
     );
 
-    await prisma.fiscalSaleQueue.deleteMany();
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () =>
+      prisma.fiscalSaleQueue.deleteMany(),
+    );
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () =>
+      prisma.fiscalSaleQueue.deleteMany(),
+    );
 
     const seedRow = async (organizationId, fiscalDeviceId, documentRef) => {
       await prisma.fiscalSaleQueue.create({
