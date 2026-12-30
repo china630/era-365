@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 round 4 merge #260):** Hotel SHARED tenant (#260) + canonical id/login body (#243); PRM rollups **unchanged** (**🟡**); `hotel.yaml` untouched; `check:acceptance` + `:strict` PASS.
+
 **Closeout (2026-12-30 PR #243 round 3 `d05873900` Acceptance checklist 1–6):** (1) COVERAGE retail/fnb/orch/shared actor rows (#259 SHARED retail refresh; F&B IT manager `id=CP`; export `STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_*`). (2) IM AC-* **🟡** — not Scaffold ✅. (3) Industry + retail PRM rollups **unchanged** (worst **🟡**). (4) Platform-Sprint-Index sync; **no** `docs/editions/*.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #243 round 3 `08ef5de9a` merge #259 + F&B IT fix):** COVERAGE retail (#259 SHARED) + orch `STAFF_MIGRATE_*` export env; F&B integration fixtures PK-aligned (10/10 `test:integration` @ `--maxWorkers=2`). AC-* **🟡**; rollups unchanged; `*.yaml` untouched. `check:acceptance` + `:strict` PASS.
@@ -15,6 +17,12 @@
 **Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `b28386176` hotel SHARED tenant R3):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors — Elektraweb login `runInSatelliteTenant`, guest-request **no** org header, integration **15**; (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅ — no field multi-org UAT); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` · rollup **🟡**); (4) `Hotel-Sprint-Index` + `docs/editions/hotel.yaml` **unchanged** (gate/sell); (5) `check:acceptance` + `:strict` PASS (41 legacy WARN); (6) `era-readiness-matrix` N/A. OTA **open**: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `156ab6a9a` hotel SHARED tenant R2):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors (`runInSatelliteTenant` callbacks, integration **13**); (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅ — no field multi-org UAT); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` · rollup **🟡**); (4) `Hotel-Sprint-Index` preamble — `hotel.yaml` **unchanged**; (5) `check:acceptance` + `:strict` PASS; (6) `era-readiness-matrix` N/A. OTA **open**: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `525dd1674` hotel SHARED tenant PR5):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors; (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (explicit Nest tenant + Postgres integration — not Scaffold ✅); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo ✅ · Pilot open · rollup worst layer unchanged); (4) `Hotel-Sprint-Index` preamble note — `hotel.yaml` unchanged; (5) `check:acceptance` + `:strict` PASS; hotel `test:integration` **4**; (6) `era-readiness-matrix` N/A. Generic OTA webhook **open** on SHARED: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
 
 **Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

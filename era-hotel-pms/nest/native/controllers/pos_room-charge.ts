@@ -1,12 +1,12 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { postRoomCharge } from '@/lib/services/pos.service';
 import { assertPosBridgeOrPermission } from '@/lib/pos-bridge-auth';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterSatelliteTenant, satelliteRuntimeConfig } from '@era/satellite-kit';
+import { runInSatelliteTenant, satelliteRuntimeConfig } from '@era/satellite-kit';
 const schema = z.object({
   organizationId: z.string().uuid().optional(),
   reservationId: z.string().uuid().optional(),
@@ -30,55 +30,58 @@ export class PosRoomChargeController {
   @Post("api/pos/room-charge")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
-    await assertPosBridgeOrPermission({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() }, PERMISSIONS.FOLIO_CHARGE);
+    const bridgeOrg = await assertPosBridgeOrPermission({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() }, PERMISSIONS.FOLIO_CHARGE);
     const body = schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     if (!body.reservationId && !body.roomNumber) {
       throw new Error('reservationId or roomNumber required');
     }
 
     const orgFromHeader = nestHeader(httpReq, 'x-era-organization-id')?.trim();
-    const organizationId = body.organizationId?.trim() || orgFromHeader || '';
+    const organizationId = body.organizationId?.trim() || orgFromHeader || bridgeOrg;
     if (
       satelliteRuntimeConfig().deploymentTopology === 'SHARED' &&
       !organizationId
     ) {
       throw new HttpException({ error: 'organizationId required on SHARED pool' }, 400);
     }
-    if (organizationId) {
-      enterSatelliteTenant({ organizationId });
-    }
 
-    const headerKey = nestHeader(httpReq, 'idempotency-key')?.trim();
-    const idempotencyKey = headerKey || body.externalTicketId;
+    return runInSatelliteTenant(organizationId, async () => {
+      const headerKey = nestHeader(httpReq, 'idempotency-key')?.trim();
+      const idempotencyKey = headerKey || body.externalTicketId;
 
-    const result = await postRoomCharge({
-      reservationId: body.reservationId,
-      roomNumber: body.roomNumber,
-      revenueCode: body.revenueCode,
-      amount: body.amount,
-      qty: body.qty,
-      description: body.description,
-      outletCode: body.outletCode,
-      productSku: body.productSku,
-      warehouseCode: body.warehouseCode,
-      sourceOrganizationId: body.sourceOrganizationId,
-      idempotencyKey,
+      const result = await postRoomCharge({
+        reservationId: body.reservationId,
+        roomNumber: body.roomNumber,
+        revenueCode: body.revenueCode,
+        amount: body.amount,
+        qty: body.qty,
+        description: body.description,
+        outletCode: body.outletCode,
+        productSku: body.productSku,
+        warehouseCode: body.warehouseCode,
+        sourceOrganizationId: body.sourceOrganizationId,
+        idempotencyKey,
+      });
+
+      const charge = result.charge;
+      const __status = result.idempotent ? 200 : 201;
+      if (__status !== 200) {
+        throw new HttpException(serialize({
+          ...charge,
+          reservationId: result.reservationId,
+          idempotent: result.idempotent,
+        }), __status);
+      }
+      return serialize({
+        ...charge,
+        reservationId: result.reservationId,
+        idempotent: result.idempotent,
+      });
     });
-
-    const charge = result.charge;
-    return await (async () => { const __status = result.idempotent ? 200 : 201; if (__status !== 200) throw new HttpException(serialize({
-        ...charge,
-        reservationId: result.reservationId,
-        idempotent: result.idempotent,
-      }), __status); return serialize({
-        ...charge,
-        reservationId: result.reservationId,
-        idempotent: result.idempotent,
-      }); })();
     });
   }
 }

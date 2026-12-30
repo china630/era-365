@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listActiveRevenueCodeSummaries } from "@/lib/services/master-data.service";
 import { assertEnvServiceToken } from "@era/satellite-kit";
@@ -14,7 +14,7 @@ export class InternalV1RevenueCodesController {
   @Get("api/internal/v1/revenue-codes")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
   try {
     const gate = assertEnvServiceToken({

@@ -1,0 +1,12 @@
+# Guest-app and public routes enter tenant inside domain services (see nest-public-routes.md).
+era-hotel-pms/nest/native/controllers/guest_app_routes.ts
+era-hotel-pms/nest/native/controllers/public_site.ts
+era-hotel-pms/nest/native/controllers/public_booking_rates.ts
+# Placement preflight reads global migration metadata only.
+era-hotel-pms/nest/native/controllers/internal_v1_placement_preflight.ts
+era-hotel-pms/nest/native/controllers/admin_contract-pricing.ts
+era-hotel-pms/nest/native/controllers/admin_contract-pricing__id.ts
+# Dev-only mock; no Prisma.
+era-hotel-pms/nest/native/controllers/integration_mock-receiver.ts
+# Generic OTA webhook: single global secret, no per-property org in contract (use Channex binding route).
+era-hotel-pms/nest/native/controllers/integrations_ota__channel.ts

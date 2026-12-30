@@ -3,8 +3,9 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { bookIbe, ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant } from "@/lib/channel/ibe.service";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { serialize } from "@/lib/serialize";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 const bodySchema = z.object({
   holdId: z.string().uuid().optional(),
@@ -33,21 +34,23 @@ export class PublicV1BookingsController {
   @Post("api/public/v1/bookings")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       let origins: string[] = [];
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
         origins = tenant.origins;
-        await requireHotelModule("hotel_distribution", tenant.organizationId);
-        const body = bodySchema.parse(httpReq.body);
-        const idempotencyKey =
-          nestHeader(httpReq, "idempotency-key")?.trim() ||
-          `auto-${body.roomTypeId}-${body.from}-${body.guestName}`.slice(0, 120);
-        const result = await bookIbe({ ...body, idempotencyKey });
-        const status = result.idempotent ? 200 : 201;
-        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
-        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
-        return sendJson(httpRes, { ...serialize(result.reservation), idempotent: result.idempotent }, status);
+        return runInSatelliteTenant(tenant.organizationId, async () => {
+          await requireHotelModule("hotel_distribution", tenant.organizationId);
+          const body = bodySchema.parse(httpReq.body);
+          const idempotencyKey =
+            nestHeader(httpReq, "idempotency-key")?.trim() ||
+            `auto-${body.roomTypeId}-${body.from}-${body.guestName}`.slice(0, 120);
+          const result = await bookIbe({ ...body, idempotencyKey });
+          const status = result.idempotent ? 200 : 201;
+          const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+          for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+          return sendJson(httpRes, { ...serialize(result.reservation), idempotent: result.idempotent }, status);
+        });
       } catch (err) {
         const message = err instanceof Error ? err.message : "IBE book failed";
         const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));

@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { applyCommissionPaid, findAgencyCommissionBatchById } from '@/lib/services/agency-commission.service';
 import { enterRequestTenant } from '@/lib/request-organization';
@@ -24,7 +24,7 @@ export class InternalV1AgencyCommissionCommissionPaidController {
   @Post("api/internal/v1/agency-commission/commission-paid")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   

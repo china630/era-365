@@ -19,5 +19,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "prisma", "__tests__", ".next", "nest", "scripts/ops"]
+  "exclude": ["node_modules", "prisma", "__tests__", "src/__tests__/integration", ".next", "nest", "scripts/ops"]
 }

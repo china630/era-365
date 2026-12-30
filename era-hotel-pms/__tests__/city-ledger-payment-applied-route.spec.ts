@@ -70,7 +70,11 @@ describe("city-ledger payment-applied (idempotency)", () => {
 
     const controller = new InternalV1CityLedgerPaymentAppliedController();
     const res = await invokeMethod(controller.post_0.bind(controller), {
-      headers: { authorization: "Bearer test-token", "content-type": "application/json" },
+      headers: {
+        authorization: "Bearer test-token",
+        "content-type": "application/json",
+        "x-era-organization-id": "11111111-1111-4111-8111-111111111111",
+      },
       body: {
         folioId: "folio-1",
         invoiceId: "inv-1",

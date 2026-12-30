@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { lookupGuestGlobalPersonByIdentity } from "@/lib/services/guest-identity-lookup.service";
@@ -22,7 +22,7 @@ export class InternalV1GuestsByIdentityController {
   @Get("api/internal/v1/guests/by-identity")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
     const gate = assertEnvServiceToken({
       expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN"],

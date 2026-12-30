@@ -124,7 +124,7 @@ describe("native distribution, agency, and company controllers", () => {
       expect(source).not.toContain("sendBytes(");
       if (name.startsWith("agency_")) {
         expect(source).not.toContain("@UseGuards(HotelStaffGuard)");
-        expect(source).toContain("runWithStaffTenantIfPresent");
+        expect(source).toContain("withHotelPublicHttp");
         expect(source).toContain("requireAgencyPortalSession");
       } else {
         expect(source).toContain("@UseGuards(HotelStaffGuard)");

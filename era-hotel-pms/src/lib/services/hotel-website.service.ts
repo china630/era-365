@@ -55,7 +55,7 @@ export async function findOrgIdByWebsiteSlug(slug: string): Promise<string | nul
     siteUnavailable(err);
   }
   for (const organizationId of organizationIds) {
-    const row = await runWithSatelliteTenant({ organizationId }, () =>
+    const row = await runWithSatelliteTenant({ organizationId }, async () =>
       prisma.hotelWebsiteConfig.findFirst({
         where: { slug },
         select: { organizationId: true },
