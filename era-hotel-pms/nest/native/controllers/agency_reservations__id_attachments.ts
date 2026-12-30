@@ -1,6 +1,7 @@
 import { Controller, HttpCode, HttpException, Post, Req, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
-import { agencyAuthCookieName, getBearerOrCookieToken } from "@era/satellite-kit";
+import { agencyAuthCookieName, getBearerOrCookieToken, runInSatelliteTenant } from "@era/satellite-kit";
+import { requireHotelModule } from "@/lib/hotel-module-gate";
 import { serialize } from "@/lib/serialize";
 import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from "@/lib/auth/agency-session";
 import { findAgencyOwnedReservation } from "@/lib/services/agency-portal.service";
@@ -48,31 +49,34 @@ export class AgencyReservationsIdAttachmentsController {
           getHeader: (name) => nestHeader(httpReq, name),
         }),
       );
-      const { id } = httpReq.params;
-      const reservation = await findAgencyOwnedReservation(session.agencyId, id);
-      if (!reservation) {
-        throw new HttpException({ error: "Reservation not found" }, 404);
-      }
+      return runInSatelliteTenant(session.organizationId, async () => {
+        await requireHotelModule("hotel_agency_portal", session.organizationId);
+        const { id } = httpReq.params;
+        const reservation = await findAgencyOwnedReservation(session.agencyId, id);
+        if (!reservation) {
+          throw new HttpException({ error: "Reservation not found" }, 404);
+        }
 
-      const form = await readNestForm(httpReq);
-      const file = form.get("file");
-      if (!(file instanceof File)) {
-        throw new HttpException({ error: "file required" }, 400);
-      }
-      const kindRaw = String(form.get("kind") ?? "PASSPORT_SCAN");
-      const kind = kindRaw === "OTHER" ? "OTHER" : "PASSPORT_SCAN";
-      const buffer = Buffer.from(await file.arrayBuffer());
-      if (buffer.length > 8 * 1024 * 1024) {
-        throw new HttpException({ error: "File too large (max 8MB)" }, 400);
-      }
-      const row = await uploadReservationAttachmentFile({
-        reservationId: id,
-        fileName: file.name || "passport.bin",
-        mimeType: file.type || undefined,
-        buffer,
-        kind,
+        const form = await readNestForm(httpReq);
+        const file = form.get("file");
+        if (!(file instanceof File)) {
+          throw new HttpException({ error: "file required" }, 400);
+        }
+        const kindRaw = String(form.get("kind") ?? "PASSPORT_SCAN");
+        const kind = kindRaw === "OTHER" ? "OTHER" : "PASSPORT_SCAN";
+        const buffer = Buffer.from(await file.arrayBuffer());
+        if (buffer.length > 8 * 1024 * 1024) {
+          throw new HttpException({ error: "File too large (max 8MB)" }, 400);
+        }
+        const row = await uploadReservationAttachmentFile({
+          reservationId: id,
+          fileName: file.name || "passport.bin",
+          mimeType: file.type || undefined,
+          buffer,
+          kind,
+        });
+        return serialize(row);
       });
-      return serialize(row);
     });
   }
 }

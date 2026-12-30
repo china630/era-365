@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant, searchIbeAvailability } from "@/lib/channel/ibe.service";
 import { todayBakuYmd } from "@era/satellite-kit/time";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 @Controller()
@@ -24,16 +25,18 @@ export class PublicV1AvailabilityController {
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
         origins = tenant.origins;
-        await requireHotelModule("hotel_distribution", tenant.organizationId);
-        const url = requestUrl;
-        const from = url.searchParams.get("from") ?? todayBakuYmd();
-        const nights = Number(url.searchParams.get("nights") ?? "1");
-        const adults = Number(url.searchParams.get("adults") ?? "1");
-        const children = Number(url.searchParams.get("children") ?? "0");
-        const result = await searchIbeAvailability({ from, nights, adults, children });
-        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
-        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
-        return sendJson(httpRes, result);
+        return runInSatelliteTenant(tenant.organizationId, async () => {
+          await requireHotelModule("hotel_distribution", tenant.organizationId);
+          const url = requestUrl;
+          const from = url.searchParams.get("from") ?? todayBakuYmd();
+          const nights = Number(url.searchParams.get("nights") ?? "1");
+          const adults = Number(url.searchParams.get("adults") ?? "1");
+          const children = Number(url.searchParams.get("children") ?? "0");
+          const result = await searchIbeAvailability({ from, nights, adults, children });
+          const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+          for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+          return sendJson(httpRes, result);
+        });
       } catch (err) {
         const message = err instanceof Error ? err.message : "IBE availability failed";
         const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));

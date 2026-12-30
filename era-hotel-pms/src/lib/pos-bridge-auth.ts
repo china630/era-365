@@ -7,7 +7,6 @@ import {
   verifyPosBridgeFromHeaders,
 } from './pos-bridge-auth-edge';
 import { getSecret } from "@era/satellite-kit/secrets";
-import { enterRequestTenant } from '@/lib/request-organization';
 
 export { isPosBridgeApiPath, verifyPosBridgeFromHeaders, POS_BRIDGE_API_PREFIXES } from './pos-bridge-auth-edge';
 
@@ -21,17 +20,17 @@ export function verifyPosBridge(request: { headers: { get(name: string): string 
   return false;
 }
 
-export async function assertPosBridgeOrPermission(
+/** Resolves hotel org for POS-bridge routes; does not bind ALS (use `runInSatelliteTenant`). */
+export async function resolvePosBridgeOrganizationId(
   request: { headers: { get(name: string): string | null } },
   permission: Permission,
-): Promise<void> {
+): Promise<string> {
   if (verifyPosBridge(request)) {
     const organizationId = request.headers.get('x-era-organization-id')?.trim() ?? '';
     if (!organizationId || organizationId === 'demo-org') {
       throw new HttpException({ error: 'organizationId required' }, 400);
     }
-    enterRequestTenant(organizationId);
-    return;
+    return organizationId;
   }
   const cookieHeader = request.headers.get("cookie") ?? "";
   const session = await getSatelliteSession({
@@ -54,5 +53,13 @@ export async function assertPosBridgeOrPermission(
   if (!organizationId) {
     throw new HttpException({ error: "organizationId required" }, 400);
   }
-  enterRequestTenant(organizationId);
+  return organizationId;
+}
+
+/** @deprecated name kept for nest-request-tenant guard; returns org for `runInSatelliteTenant`. */
+export async function assertPosBridgeOrPermission(
+  request: { headers: { get(name: string): string | null } },
+  permission: Permission,
+): Promise<string> {
+  return resolvePosBridgeOrganizationId(request, permission);
 }

@@ -5,7 +5,7 @@ import { serialize } from "@/lib/serialize";
 import { assertPosBridgeOrPermission } from "@/lib/pos-bridge-auth";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { createPendingCharge } from "@/lib/services/settlement-hub.service";
-import { enterSatelliteTenant, satelliteRuntimeConfig } from "@era/satellite-kit";
+import { runInSatelliteTenant, satelliteRuntimeConfig } from "@era/satellite-kit";
 import { nestHeader, withHotelPublicHttp } from "../../bridge";
 
 const schema = z
@@ -41,7 +41,7 @@ export class SettlementPendingController {
   @HttpCode(200)
   post_0(@Req() httpReq: Request) {
     return withHotelPublicHttp(httpReq, async () => {
-      await assertPosBridgeOrPermission(
+      const bridgeOrg = await assertPosBridgeOrPermission(
         {
           headers: { get: (name: string) => nestHeader(httpReq, name) },
           url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString(),
@@ -50,28 +50,27 @@ export class SettlementPendingController {
       );
       const body = schema.parse(httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
       const orgFromHeader = nestHeader(httpReq, "x-era-organization-id")?.trim();
-      const hotelOrganizationId = body.hotelOrganizationId?.trim() || orgFromHeader || "";
+      const hotelOrganizationId = body.hotelOrganizationId?.trim() || orgFromHeader || bridgeOrg;
       if (satelliteRuntimeConfig().deploymentTopology === "SHARED" && !hotelOrganizationId) {
         throw new HttpException({ error: "hotelOrganizationId required on SHARED pool" }, 400);
       }
-      if (hotelOrganizationId) {
-        enterSatelliteTenant({ organizationId: hotelOrganizationId });
-      }
-      const headerKey = nestHeader(httpReq, "idempotency-key")?.trim();
-      const idempotencyKey = headerKey || `${body.sourceSystem.toLowerCase()}-${body.sourceRef}`;
-      const { hotelOrganizationId: _hotelOrganizationId, ...charge } = body;
+      return runInSatelliteTenant(hotelOrganizationId, async () => {
+        const headerKey = nestHeader(httpReq, "idempotency-key")?.trim();
+        const idempotencyKey = headerKey || `${body.sourceSystem.toLowerCase()}-${body.sourceRef}`;
+        const { hotelOrganizationId: _hotelOrganizationId, ...charge } = body;
 
-      const result = await createPendingCharge({
-        ...charge,
-        idempotencyKey,
-      });
+        const result = await createPendingCharge({
+          ...charge,
+          idempotencyKey,
+        });
 
-      const payload = serialize({
-        ...result.charge,
-        idempotent: result.idempotent,
+        const payload = serialize({
+          ...result.charge,
+          idempotent: result.idempotent,
+        });
+        if (result.idempotent) return payload;
+        throw new HttpException(payload, 201);
       });
-      if (result.idempotent) return payload;
-      throw new HttpException(payload, 201);
     });
   }
 
@@ -80,17 +79,19 @@ export class SettlementPendingController {
   get_1(@Req() httpReq: Request) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
     return withHotelPublicHttp(httpReq, async () => {
-      await assertPosBridgeOrPermission(
+      const organizationId = await assertPosBridgeOrPermission(
         {
           headers: { get: (name: string) => nestHeader(httpReq, name) },
           url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString(),
         },
         PERMISSIONS.FOLIO_PAYMENT,
       );
-      const status = (requestUrl.searchParams.get("status") ?? "PENDING") as "PENDING" | "PAID" | "VOID";
-      const { listPendingCharges } = await import("@/lib/services/settlement-hub.service");
-      const rows = await listPendingCharges(status);
-      return serialize(rows);
+      return runInSatelliteTenant(organizationId, async () => {
+        const status = (requestUrl.searchParams.get("status") ?? "PENDING") as "PENDING" | "PAID" | "VOID";
+        const { listPendingCharges } = await import("@/lib/services/settlement-hub.service");
+        const rows = await listPendingCharges(status);
+        return serialize(rows);
+      });
     });
   }
 }

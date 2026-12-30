@@ -11,11 +11,17 @@ jest.mock("@/lib/cron-organization-ids", () => ({
   fetchHotelPoolOrganizationIds: jest.fn(async () => [ORG_A, ORG_B]),
 }));
 
+jest.mock("@/lib/auth/session", () => ({
+  getSatelliteSession: jest.fn(),
+}));
+
 jest.mock("@era/satellite-kit", () => {
   const actual = jest.requireActual("@era/satellite-kit");
   return {
     ...actual,
     listCronOrganizationIds: jest.fn(async (fetch: () => Promise<string[]>) => fetch()),
+    requireSatelliteModule: jest.fn(async () => undefined),
+    verifyAgencySession: jest.fn(),
   };
 });
 
@@ -29,7 +35,20 @@ import { prisma } from "@/lib/prisma";
 import { InternalV1CityLedgerPaymentAppliedController } from "../../../nest/native/controllers/internal_v1_city-ledger_payment-applied";
 import { ServiceGuestRequestController } from "../../../nest/native/controllers/service_guest-request";
 import { ImportController } from "../../../nest/native/controllers/import";
+import { getSatelliteSession } from "@/lib/auth/session";
+import { verifyAgencySession } from "@era/satellite-kit";
+import { getChannelManagerBindingByIbeKey, getChannelManagerBindingByPropertyId } from "@/lib/channel/channel-manager-binding.service";
+import { findOrgIdByWebsiteSlug } from "@/lib/services/hotel-website.service";
+import {
+  resolveOrganizationIdForFiscalDocument,
+  resolveUniqueRoomAcrossPool,
+} from "@/lib/pool-tenant-resolve";
 import { SettlementPendingController } from "../../../nest/native/controllers/settlement_pending";
+import { PmsInHouseController } from "../../../nest/native/controllers/pms_in-house";
+import { PosRoomChargeController } from "../../../nest/native/controllers/pos_room-charge";
+import { AgencyReservationsController } from "../../../nest/native/controllers/agency_reservations";
+import { PublicV1AvailabilityController } from "../../../nest/native/controllers/public_v1_availability";
+import { IntegrationsElektrawebBridgeHealthController } from "../../../nest/native/controllers/integrations_elektraweb-bridge_health";
 
 type MockHttpRequest = {
   originalUrl?: string;
@@ -176,7 +195,7 @@ describe("hotel SHARED tenant integration", () => {
     await expect(ctrl.get_0(mockReq("/api/import") as never)).rejects.toMatchObject({ status: 401 });
   });
 
-  it("settlement pending lists only charges for staff session org", async () => {
+  it("settlement pending lists only charges for POS bridge secret org header", async () => {
     const tag = `set-${Date.now()}`;
     const refA = `src-a-${tag}`;
     const refB = `src-b-${tag}`;
@@ -230,5 +249,281 @@ describe("hotel SHARED tenant integration", () => {
     expect(rows.some((r) => r.sourceRef === refB)).toBe(false);
     if (priorBridge === undefined) delete process.env.POS_BRIDGE_SECRET;
     else process.env.POS_BRIDGE_SECRET = priorBridge;
+  });
+
+  it("staff cookie settlement pending and pms/in-house bind ORG_A only", async () => {
+    const tag = `staff-${Date.now()}`;
+    const refA = `staff-a-${tag}`;
+    const refB = `staff-b-${tag}`;
+    const businessDate = new Date("2026-06-01T00:00:00Z");
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.settlementPendingCharge.create({
+        data: {
+          organizationId: ORG_A,
+          sourceSystem: "FNB_POS",
+          sourceOrgId: "fnb-a",
+          sourceRef: refA,
+          idempotencyKey: refA,
+          amount: 3,
+          revenueCode: "FOOD",
+          description: "Staff A",
+          businessDate,
+        },
+      });
+    });
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () => {
+      await prisma.settlementPendingCharge.create({
+        data: {
+          organizationId: ORG_B,
+          sourceSystem: "FNB_POS",
+          sourceOrgId: "fnb-b",
+          sourceRef: refB,
+          idempotencyKey: refB,
+          amount: 9,
+          revenueCode: "FOOD",
+          description: "Staff B",
+          businessDate,
+        },
+      });
+    });
+
+    const sessionMock = getSatelliteSession as jest.Mock;
+    sessionMock.mockResolvedValue({
+      sub: "staff-user-a",
+      login: "staff-a",
+      role: "BUSINESS_OWNER",
+      organizationId: ORG_A,
+      isOwner: true,
+    });
+
+    const settlement = new SettlementPendingController();
+    const rows = (await settlement.get_1(
+      mockReq("/api/settlement/pending", { headers: { cookie: "era_hotel_session=fake" } }) as never,
+    )) as { sourceRef: string }[];
+    expect(rows.some((r) => r.sourceRef === refA)).toBe(true);
+    expect(rows.some((r) => r.sourceRef === refB)).toBe(false);
+
+    const inHouse = new PmsInHouseController();
+    const guests = (await inHouse.get_0(
+      mockReq("/api/pms/in-house", { headers: { cookie: "era_hotel_session=fake" } }) as never,
+    )) as unknown[];
+    expect(Array.isArray(guests)).toBe(true);
+  });
+
+  it("staff room-charge runs inside staff session org", async () => {
+    const tag = `rc-${Date.now()}`;
+    const folioId = await seedFolio(ORG_A, tag);
+    const room = await seedRoom(ORG_A, `RC-${tag}`);
+    const reservationId = await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.revenueCode.upsert({
+        where: { organizationId_code: { organizationId: ORG_A, code: "FOOD" } },
+        create: { organizationId: ORG_A, code: "FOOD", name: "Food" },
+        update: {},
+      });
+      const folio = await prisma.folio.findUnique({ where: { id: folioId } });
+      await prisma.reservation.update({
+        where: { id: folio!.reservationId! },
+        data: { roomId: room.id, status: "IN_HOUSE" },
+      });
+      return folio!.reservationId!;
+    });
+
+    (getSatelliteSession as jest.Mock).mockResolvedValue({
+      sub: "staff-rc",
+      login: "staff-rc",
+      role: "BUSINESS_OWNER",
+      organizationId: ORG_A,
+      isOwner: true,
+    });
+
+    const ctrl = new PosRoomChargeController();
+    await expect(
+      ctrl.post_0(
+        mockReq("/api/pos/room-charge", {
+          method: "POST",
+          headers: { cookie: "era_hotel_session=fake" },
+          body: {
+            reservationId,
+            revenueCode: "FOOD",
+            amount: 12,
+            description: "minibar",
+            externalTicketId: `tkt-${tag}`,
+          },
+        }) as never,
+      ),
+    ).rejects.toMatchObject({ status: 201 });
+  });
+
+  it("agency reservations list under agency session org", async () => {
+    const agency = await runWithSatelliteTenant({ organizationId: ORG_A }, async () =>
+      prisma.agency.create({
+        data: { organizationId: ORG_A, code: `AG-${Date.now()}`, name: "Test Agency" },
+      }),
+    );
+    (verifyAgencySession as jest.Mock).mockResolvedValue({
+      sub: "agency-sub",
+      organizationId: ORG_A,
+      agencyId: agency.id,
+      agencyCode: agency.code,
+      email: "agency@test.example",
+    });
+
+    const ctrl = new AgencyReservationsController();
+    const body = await ctrl.get_0(
+      mockReq("/api/agency/reservations", { headers: { cookie: "era_agency_session=fake" } }) as never,
+    );
+    expect((body as { agencyId: string }).agencyId).toBe(agency.id);
+  });
+
+  it("IBE availability resolves binding and runs tenant callback", async () => {
+    const ibeKey = `pk_test_${Date.now()}`;
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.channelManagerBinding.upsert({
+        where: { organizationId: ORG_A },
+        create: {
+          organizationId: ORG_A,
+          provider: "stub",
+          ibePublishableKey: ibeKey,
+          ibeAllowedOrigins: ["https://ibe.example"],
+        },
+        update: { ibePublishableKey: ibeKey },
+      });
+    });
+    const binding = await getChannelManagerBindingByIbeKey(ibeKey);
+    expect(binding?.organizationId).toBe(ORG_A);
+
+    const httpRes = {
+      statusCode: 200,
+      headers: {} as Record<string, string>,
+      setHeader(key: string, value: string) {
+        this.headers[key] = value;
+      },
+      status(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      json() {
+        return this;
+      },
+    };
+    const ctrl = new PublicV1AvailabilityController();
+    await ctrl.get_0(
+      mockReq(`/api/public/v1/availability?nights=1`, {
+        headers: { authorization: `Bearer ${ibeKey}`, origin: "https://ibe.example" },
+      }) as never,
+      httpRes as never,
+    );
+    expect(httpRes.statusCode).not.toBe(503);
+  });
+
+  it("public site slug pool lookup binds tenant for prisma", async () => {
+    const slug = `site-${Date.now()}`;
+    const emptyDoc = "{}";
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.hotelWebsiteConfig.upsert({
+        where: { organizationId: ORG_A },
+        create: {
+          organizationId: ORG_A,
+          slug,
+          enabled: true,
+          themeJson: emptyDoc,
+          heroJson: emptyDoc,
+          blocksJson: emptyDoc,
+          restaurantSectionJson: emptyDoc,
+          otaBookingConfigJson: emptyDoc,
+        },
+        update: { slug, enabled: true },
+      });
+    });
+    const orgId = await findOrgIdByWebsiteSlug(slug);
+    expect(orgId).toBe(ORG_A);
+  });
+
+  it("Elektraweb bridge health with bridge JWT reads policy in tenant", async () => {
+    const priorFlag = process.env.ELEKTRAWEB_BRIDGE_ENABLED;
+    const priorJwt = process.env.AUTH_JWT_SECRET;
+    process.env.ELEKTRAWEB_BRIDGE_ENABLED = "1";
+    process.env.AUTH_JWT_SECRET = "integration-auth-jwt-secret-min-16-chars";
+    setRuntimeConfigMemory({ deploymentTopology: "SHARED", vendorBridgesEnabled: true });
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.elektrawebBridgePolicy.upsert({
+        where: { organizationId: ORG_A },
+        create: {
+          organizationId: ORG_A,
+          inboundEnabled: true,
+          writeEnabled: false,
+          elektrawebHotelId: 42,
+        },
+        update: { inboundEnabled: true, elektrawebHotelId: 42 },
+      });
+    });
+    const ctrl = new IntegrationsElektrawebBridgeHealthController();
+    const health = await ctrl.get_0(
+      mockReq("/api/integrations/elektraweb-bridge/health", {
+        headers: { authorization: "Bearer ew-bridge-integration-token" },
+      }) as never,
+    );
+    expect((health as { organizationId: string }).organizationId).toBe(ORG_A);
+    if (priorFlag === undefined) delete process.env.ELEKTRAWEB_BRIDGE_ENABLED;
+    else process.env.ELEKTRAWEB_BRIDGE_ENABLED = priorFlag;
+    if (priorJwt === undefined) delete process.env.AUTH_JWT_SECRET;
+    else process.env.AUTH_JWT_SECRET = priorJwt;
+  });
+
+  it("Channex binding lookup by property id", async () => {
+    const propertyId = `prop-${Date.now()}`;
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () => {
+      await prisma.channelManagerBinding.upsert({
+        where: { organizationId: ORG_B },
+        create: {
+          organizationId: ORG_B,
+          provider: "channex",
+          channexPropertyId: propertyId,
+        },
+        update: { channexPropertyId: propertyId, provider: "channex" },
+      });
+    });
+    const binding = await getChannelManagerBindingByPropertyId(propertyId);
+    expect(binding?.organizationId).toBe(ORG_B);
+  });
+
+  it("duplicate room number across pool returns 409", async () => {
+    const n = `DUP-${Date.now()}`;
+    await seedRoom(ORG_A, n);
+    await seedRoom(ORG_B, n);
+    await expect(resolveUniqueRoomAcrossPool(n)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("duplicate invoice number across pool returns 409 on fiscal resolve", async () => {
+    const inv = `INV-DUP-${Date.now()}`;
+    const tagA = `fa-${Date.now()}`;
+    const tagB = `fb-${Date.now() + 1}`;
+    const folioA = await seedFolio(ORG_A, tagA);
+    const folioB = await seedFolio(ORG_B, tagB);
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      const folio = await prisma.folio.findUnique({ where: { id: folioA } });
+      await prisma.fiscalDocument.create({
+        data: {
+          organizationId: ORG_A,
+          reservationId: folio!.reservationId!,
+          folioId: folioA,
+          invoiceNumber: inv,
+        },
+      });
+    });
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () => {
+      const folio = await prisma.folio.findUnique({ where: { id: folioB } });
+      await prisma.fiscalDocument.create({
+        data: {
+          organizationId: ORG_B,
+          reservationId: folio!.reservationId!,
+          folioId: folioB,
+          invoiceNumber: inv,
+        },
+      });
+    });
+    await expect(resolveOrganizationIdForFiscalDocument({ invoiceNumber: inv })).rejects.toMatchObject({
+      status: 409,
+    });
   });
 });

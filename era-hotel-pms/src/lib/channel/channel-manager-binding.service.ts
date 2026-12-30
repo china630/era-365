@@ -78,7 +78,7 @@ type BindingKey = { channexPropertyId: string } | { ibePublishableKey: string };
 async function findBindingInPool(where: BindingKey) {
   const organizationIds = await listCronOrganizationIds(fetchHotelPoolOrganizationIds);
   for (const organizationId of organizationIds) {
-    const row = await runWithSatelliteTenant({ organizationId }, () =>
+    const row = await runWithSatelliteTenant({ organizationId }, async () =>
       prisma.channelManagerBinding.findFirst({ where }),
     );
     if (row) return row;

@@ -58,11 +58,28 @@ async function matchFiscalDocument(input: FiscalRef) {
 }
 
 export async function resolveOrganizationIdForFiscalDocument(input: FiscalRef): Promise<string | null> {
-  const hit = await forEachPoolOrg(async () => {
-    const row = await matchFiscalDocument(input);
-    return row?.id ?? null;
-  });
-  return hit?.organizationId ?? null;
+  if (input.fiscalDocumentId?.trim()) {
+    const hit = await forEachPoolOrg(async () => {
+      const row = await matchFiscalDocument({ fiscalDocumentId: input.fiscalDocumentId });
+      return row?.id ?? null;
+    });
+    return hit?.organizationId ?? null;
+  }
+
+  const organizationIds = await listCronOrganizationIds(fetchHotelPoolOrganizationIds);
+  const hits: string[] = [];
+  for (const organizationId of organizationIds) {
+    const row = await runWithSatelliteTenant({ organizationId }, async () => matchFiscalDocument(input));
+    if (row) hits.push(organizationId);
+  }
+  if (hits.length === 0) return null;
+  if (hits.length > 1) {
+    throw new HttpException(
+      { error: "Ambiguous fiscal document reference across organizations" },
+      409,
+    );
+  }
+  return hits[0] ?? null;
 }
 
 type RoomHit = { organizationId: string; roomId: string };

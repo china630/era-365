@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { createIbeHold, ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant } from "@/lib/channel/ibe.service";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { serialize } from "@/lib/serialize";
 import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
@@ -34,12 +35,14 @@ export class PublicV1HoldsController {
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
         origins = tenant.origins;
-        await requireHotelModule("hotel_distribution", tenant.organizationId);
-        const body = bodySchema.parse(httpReq.body);
-        const hold = await createIbeHold(body);
-        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
-        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
-        return sendJson(httpRes, serialize(hold), 201);
+        return runInSatelliteTenant(tenant.organizationId, async () => {
+          await requireHotelModule("hotel_distribution", tenant.organizationId);
+          const body = bodySchema.parse(httpReq.body);
+          const hold = await createIbeHold(body);
+          const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+          for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+          return sendJson(httpRes, serialize(hold), 201);
+        });
       } catch (err) {
         const message = err instanceof Error ? err.message : "IBE hold failed";
         const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));

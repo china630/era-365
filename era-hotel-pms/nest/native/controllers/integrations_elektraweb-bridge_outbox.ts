@@ -2,7 +2,7 @@ import { Controller, HttpException, HttpCode, Get, Post, Req } from "@nestjs/com
 import type { Request } from "express";
 import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from "zod";
-import { enterSatelliteTenant } from "@era/satellite-kit";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { authenticateBridgeRequest } from "@/lib/integration/elektraweb-bridge/auth";
 import { getElektrawebBridgePolicy, isPolicyWriteEnabled } from "@/lib/integration/elektraweb-bridge/config";
 import { claimPendingOutbox, enqueueElektrawebOutbox, ElektrawebOutboxError } from "@/lib/integration/elektraweb-bridge/outbox.service";
@@ -29,24 +29,26 @@ export class IntegrationsElektrawebBridgeOutboxController {
 
   
     const auth = await authenticateBridgeRequest({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() });
-    const policy = await getElektrawebBridgePolicy(auth.organizationId);
-    const writeEnabled = isPolicyWriteEnabled(policy);
-    if (!writeEnabled) {
-      return { writeEnabled: false, organizationId: auth.organizationId, items: [] };
-    }
-    const claimed = await claimPendingOutbox(auth.organizationId, 5);
-    return {
-      writeEnabled: true,
-      organizationId: auth.organizationId,
-      items: claimed.map((row) => ({
-        id: row.id,
-        idempotencyKey: row.idempotencyKey,
-        insert: {
-          urlPath: "/Execute/SP_SPA_SAVE",
-          body: row.insertPayload,
-        },
-      })),
-    };
+    return runInSatelliteTenant(auth.organizationId, async () => {
+      const policy = await getElektrawebBridgePolicy(auth.organizationId);
+      const writeEnabled = isPolicyWriteEnabled(policy);
+      if (!writeEnabled) {
+        return { writeEnabled: false, organizationId: auth.organizationId, items: [] };
+      }
+      const claimed = await claimPendingOutbox(auth.organizationId, 5);
+      return {
+        writeEnabled: true,
+        organizationId: auth.organizationId,
+        items: claimed.map((row) => ({
+          id: row.id,
+          idempotencyKey: row.idempotencyKey,
+          insert: {
+            urlPath: "/Execute/SP_SPA_SAVE",
+            body: row.insertPayload,
+          },
+        })),
+      };
+    });
     });
   }
 
@@ -64,25 +66,26 @@ export class IntegrationsElektrawebBridgeOutboxController {
         throw new HttpException({ error: "organizationId does not match bridge token org" }, 403);
       }
     }
-    enterSatelliteTenant({ organizationId: body.organizationId });
-    const row = await enqueueElektrawebOutbox({
-      organizationId: body.organizationId,
-      source: body.source,
-      idempotencyKey: body.idempotencyKey,
-      patientOrigin: body.patientOrigin,
-      reservationId: body.reservationId,
-      procedureCode: body.procedureCode,
-      procedureName: body.procedureName,
-      amount: body.amount,
-      description: body.description,
-    });
-    return {
+    return runInSatelliteTenant(body.organizationId, async () => {
+      const row = await enqueueElektrawebOutbox({
+        organizationId: body.organizationId,
+        source: body.source,
+        idempotencyKey: body.idempotencyKey,
+        patientOrigin: body.patientOrigin,
+        reservationId: body.reservationId,
+        procedureCode: body.procedureCode,
+        procedureName: body.procedureName,
+        amount: body.amount,
+        description: body.description,
+      });
+      return {
         id: row.id,
         status: row.status,
         idempotencyKey: row.idempotencyKey,
         elektrawebResNameId: row.elektrawebResNameId,
         organizationId: row.organizationId,
       };
+    });
   } catch (err) {
     if (err instanceof ElektrawebOutboxError) {
       throw err;
