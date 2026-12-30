@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | Orchestrator boot fix (PR #258 `StructureModule` cycle): no UI — `forwardRef` on Structure ↔ WorkforceHub; CI `check:api-app-module-graph` after production API build. FNB-WEB-PR1A multi-outlet APIs unchanged. CP-STRUCTURE-01 / FNB-WEB-PR1A stay **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | PR #256 merge `master` #258 (`42d69643e`): no new screens — PR3 fire/waiter/print routes gain PIN outlet guards; RBAC catalog v10. FNB-WEB-PR3 + FNB-WEB-PR1A stay **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r7 acceptance: no new screens — roster POST pre-write outlet guard + CP rollback + backfill `cp_revision` + pending actor (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r6 acceptance: no new screens — roster orch AuthZ/revision + §27.5 route inventory + reports JWT fallback (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |

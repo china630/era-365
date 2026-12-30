@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { AccessControlModule } from "../access/access-control.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { SatelliteEventsModule } from "../satellite-events/satellite-events.module";
@@ -9,7 +9,9 @@ import { StructureInternalController } from "./structure-internal.controller";
 import { StructureService } from "./structure.service";
 
 @Module({
-  imports: [PrismaModule, AccessControlModule, SatelliteEventsModule],
+  // WorkforceHubModule imports this module while SatelliteEvents is still undefined
+  // (CJS cycle via Billing → WorkforceHub). forwardRef matches admin/billing pattern.
+  imports: [PrismaModule, AccessControlModule, forwardRef(() => SatelliteEventsModule)],
   controllers: [StructureController, StructureInternalController],
   providers: [StructureService, FnbOutletMaterializeService, FnbStaffOutletSyncService],
   exports: [StructureService, FnbOutletMaterializeService, FnbStaffOutletSyncService],
