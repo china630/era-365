@@ -202,7 +202,7 @@ export class ManagerRequestsController {
           return sendJson(httpRes, created);
         } catch (err) {
           if (err instanceof ManagerRequestServiceError || err instanceof ManagerRequestGuardError) {
-            return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+            return sendJson(httpRes, { code: err.code }, err.httpStatus);
           }
           throw err;
         }

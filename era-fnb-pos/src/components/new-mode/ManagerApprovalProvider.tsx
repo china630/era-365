@@ -31,6 +31,7 @@ import {
   isManagerConfirmationRequiredError,
   rethrowManagerPinError,
 } from "@/lib/new-mode/manager-pin-client";
+import { managerRequestApprovalErrorMessage } from "@/lib/new-mode/manager-request-client-errors";
 
 export type ManagerApprovalRun = {
   operationType: ManagerOperationType;
@@ -73,6 +74,20 @@ function isCompleteConfirmation(c: ManagerConfirmation): boolean {
 export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("newMode.approval");
   const tc = useTranslations("common");
+
+  const showManagerApprovalError = useCallback(
+    (err: unknown) => {
+      const body = err instanceof FnbApiError ? err.body : {};
+      const localized = managerRequestApprovalErrorMessage(apiErrorCode(err), t);
+      if (localized) {
+        showApiError({ ...(typeof body === "object" && body ? body : {}), error: localized });
+        return;
+      }
+      showApiError(body, tc("failed"));
+    },
+    [t, tc],
+  );
+
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -134,12 +149,12 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
         if (code === "INVALID_MANAGER_PIN" || code === "PIN_LOCKED") {
           rethrowManagerPinError(err);
         }
-        showApiError(err instanceof FnbApiError ? err.body : {}, tc("failed"));
+        showManagerApprovalError(err);
       } finally {
         setBusy(false);
       }
     },
-    [closeAll, loadPending, tc],
+    [closeAll, loadPending, showManagerApprovalError],
   );
 
   const runProtected = useCallback(
@@ -169,14 +184,14 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
             setPinOpen(true);
             throw err;
           }
-          showApiError(err instanceof FnbApiError ? err.body : {}, tc("failed"));
+          showManagerApprovalError(err);
           activeRef.current = null;
         }
         return;
       }
       await executeWithConfirmation(run);
     },
-    [executeWithConfirmation, tc],
+    [executeWithConfirmation, showManagerApprovalError],
   );
 
   const onSendToManager = useCallback(async () => {
@@ -195,11 +210,11 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
       run.onSuccess?.();
       closeAll();
     } catch (err) {
-      showApiError(err instanceof FnbApiError ? err.body : {}, tc("failed"));
+      showManagerApprovalError(err);
     } finally {
       setBusy(false);
     }
-  }, [closeAll, t, tc]);
+  }, [closeAll, showManagerApprovalError, t]);
 
   const ctx = useMemo(() => ({ runProtected }), [runProtected]);
 

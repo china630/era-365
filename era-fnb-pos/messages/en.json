@@ -1883,7 +1883,10 @@
       "sendToManager": "Send to manager",
       "requestSent": "Request sent to manager",
       "linePending": "Awaiting approval",
-      "pendingPaymentBlock": "This check has pending manager requests"
+      "pendingPaymentBlock": "This check has pending manager requests",
+      "errorLineBlocked": "This line already has a pending manager request",
+      "errorCheckBlocked": "This check already has a pending manager request",
+      "errorTicketPending": "This check has pending manager requests"
     },
     "managerRequests": {
       "menu": "Manager requests",

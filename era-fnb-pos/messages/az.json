@@ -1883,7 +1883,10 @@
       "sendToManager": "Menecerə göndər",
       "requestSent": "Sorğu menecerə göndərildi",
       "linePending": "Təsdiq gözləyir",
-      "pendingPaymentBlock": "Çekdə menecer sorğuları var"
+      "pendingPaymentBlock": "Çekdə menecer sorğuları var",
+      "errorLineBlocked": "Bu sətir üzrə gözləyən menecer sorğusu var",
+      "errorCheckBlocked": "Çek üzrə gözləyən menecer sorğusu var",
+      "errorTicketPending": "Çekdə gözləyən menecer sorğuları var"
     },
     "managerRequests": {
       "menu": "Menecer sorğuları",

@@ -1883,7 +1883,10 @@
       "sendToManager": "Отправить менеджеру",
       "requestSent": "Запрос отправлен менеджеру",
       "linePending": "Ждёт подтверждения",
-      "pendingPaymentBlock": "По чеку есть запросы менеджеру"
+      "pendingPaymentBlock": "По чеку есть запросы менеджеру",
+      "errorLineBlocked": "По этой строке уже есть ожидающий запрос менеджеру",
+      "errorCheckBlocked": "По чеку уже есть ожидающий запрос менеджеру",
+      "errorTicketPending": "По чеку есть ожидающие запросы менеджеру"
     },
     "managerRequests": {
       "menu": "Запросы менеджеру",
