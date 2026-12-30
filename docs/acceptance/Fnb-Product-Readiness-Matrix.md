@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 head `1f87deba7`, checklist 1–6):** Merge master #274+#243; COVERAGE actors PR4/PR5 + UNIFIED-AUTH manager paths. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `3e5c0dced` / head `1f87deba7`, checklist 1–6):** Merge master #274+#243; COVERAGE actors PR4/PR5 + UNIFIED-AUTH manager paths. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. Proof jest **352** + integration **41**; CI **30/30**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 
 **Closeout (2026-12-30 PR #274 FNB-WEB-PR4 round-3 head `9a12cfa4c`, checklist 1–6):** COVERAGE `FNB-WEB-PR4` API/UI actors updated; R3 fixes checks/dashboard/**классический**/**новый** in-house. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

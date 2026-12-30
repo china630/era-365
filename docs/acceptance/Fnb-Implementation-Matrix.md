@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 head `1f87deba7`, checklist 1–6):** Merge `origin/master` (#274 PR4, #243 unified auth). PR5 queue + atomic approve+execute; `#243` roster ids on author/decider/PIN verify; period check card `managerRequestHistory` (PR4 §12.3.7 wire). **No Scaffold ✅** / tracker **🟡**. Proof: jest **352** + integration **41**; CI **29/30** (`shell-parity` pending). Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `3e5c0dced` / head `1f87deba7`, checklist 1–6):** Merge `origin/master` (#274 PR4, #243 unified auth). PR5 queue + atomic approve+execute; `#243` roster ids on author/decider/PIN verify; period check card `managerRequestHistory` (PR4 §12.3.7 wire). **No Scaffold ✅** / tracker **🟡**. Proof: jest **352** + integration **41**; CI **30/30**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 
 **Closeout (2026-12-30 PR #274 FNB-WEB-PR4 round-3 head `9a12cfa4c`, checklist 1–6):** COVERAGE `FNB-WEB-PR4` actors refreshed; round-3 blockers (single dashboard fetch, classic in-house array vs opt-in 503, checks Date + line-op card history, report-outlet open tickets, slug-only 409). **No Scaffold ✅** / tracker **🟡**. Proof: jest **340** + Postgres integration **31** + controller HTTP integration + `nest:load-check`; CI required green on `9a12cfa4c`. Browser UAT az/ru (PR #274 attachments). Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

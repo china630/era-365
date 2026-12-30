@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #273 verify `3e5c0dced` (checklist 1–6): SSOT CI **30/30** + jest **352** / integration **41** reaffirmed on head `1f87deba7`; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `1f87deba7` (checklist 1–6): merge master #274+#243; COVERAGE PR4/PR5 + UNIFIED-AUTH actors; period check `managerRequestHistory`; jest **352** + integration **41**; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `e501fd372` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board; jest **342** + integration **23**; real orch browser E2E; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 gaps closeout (merge `origin/master` #271): atomic approve+execute tx; integration rollback/concurrent + HTTP cross-outlet PIN; desktop merge guard; real orch E2E PIN+bell; jest/integration counts in PR report. **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. |
