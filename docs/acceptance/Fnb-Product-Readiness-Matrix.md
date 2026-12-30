@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #255 FNB-WEB-PR1 acceptance closeout `71abbf4bf`):** New web POS spec PR 1 foundation + NO-GO remediation — COVERAGE actors `FNB-WEB-PR1`, `UNIFIED-AUTH-01`, `FNB-CARD-01`; IM/PRM §19 partial tracker; UI board **SCREEN** row; Sprint S-WEB-PR1 `[~]`. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 PR #250 `d4452a2bf` Postgres integration + reprovision test):** `fnb-integration.yml` + real-Prisma SHARED auth harness; orch reprovision jest mock — **no** UI/Scaffold ✅ / Sell change. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED / AC-FNB-AUD 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #250 `943d1b027` SHARED reference tenant):** PIN `sub` fix, refresh/audit ALS, static guard, COVERAGE/API deepen — **no** UI/Scaffold ✅. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. AC-FNB-AUTH-UNIFIED 🟡. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -72,6 +74,7 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
+| New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
 | Admin | `/admin` | 🟡 |
