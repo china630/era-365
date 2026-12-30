@@ -32,7 +32,7 @@
 | AC-DBO-SO | Standing orders / DD list+create+pause | ✅ | [ ] | dbo/standing-orders; CIF scope; unauth 401 | Corp large SO paused pending dual-control |
 | AC-DBO-LOAN-APP | Loan application draft→submit | ✅ | [ ] | dbo/loans/applications; no book | Book stays ops SoD |
 | AC-DBO-3DS | Card 3DS challenge complete | ✅ | [ ] | dbo/cards/3ds/challenges; card ownership | Ops creates challenge |
-| AC-BANK-TENANT | DBO channel `organizationId` + kit tenant filter | 🟡 | [ ] | CP-TENANT-01; era-bank-dbo migration + mergeWhere | **Out of BE rollup.** No SHARED bank pool this edition. Bind + runtime-config HTTP landed (CP-BIND-01 / CP-CFG-01) |
+| AC-BANK-TENANT | DBO channel `organizationId` + kit tenant filter | 🟡 | [ ] | CP-TENANT-01; `withDboCustomerHttp` + signed cookie org; `check:nest-request-tenant` enforce; `dbo-shared-auth-tenant.integration.spec.ts` + `dbo-session-cookie.spec.ts` forgery; COVERAGE **DBO-TENANT-01**; CI `bank-dbo-integration.yml` | **Out of BE rollup.** No SHARED bank pool this edition. SHARED/DEDICATED code path + lab Postgres; field UAT open |
 
 **Edition / wave rollup (BE only)** = worst(AUTH, ACC, PAY, CORP, OPEN, SO, LOAN-APP, 3DS) → **🟡** (OPEN).  
 AC-DBO-OPEN is **in Scaffold BE rollup** (owner 2026-08-18). Code residual, not Hotel INT. TENANT stays **out**.  
@@ -53,3 +53,4 @@ Do not call this table «product readiness». Do **not** mark OPEN Scaffold ✅ 
 | live Open API UAT (pending — keeps OPEN 🟡) | AC-DBO-OPEN |
 | `dbo-auth.service.spec.ts` + `bank-auth-jwt.spec.ts` + `dbo-session-cookie.spec.ts` | AC-DBO-AUTH |
 | UAT-SMOKE / DELIVERY negative paths (existing) | AC-DBO-PAY / CORP / SO / LOAN-APP / 3DS |
+| `dbo-shared-auth-tenant.integration.spec.ts` + `nest-generated-tenant.spec.ts` | AC-BANK-TENANT (lab; not Scaffold ✅) |

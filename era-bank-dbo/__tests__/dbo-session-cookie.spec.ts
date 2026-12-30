@@ -98,6 +98,46 @@ describe("BANK_DBO_JWT_SECRET", () => {
       exp,
     });
   });
+
+  it("rejects forged organizationId (valid sig over tampered body)", async () => {
+    process.env.NODE_ENV = "test";
+    process.env.BANK_DBO_JWT_SECRET = REAL;
+    const orgA = "00000000-0000-4000-8000-000000000001";
+    const orgB = "00000000-0000-4000-8000-000000000002";
+    const exp = Math.floor(Date.now() / 1000) + 60;
+    const token = await signDboSessionCookie({
+      sessionId: "s-forge",
+      customerId: "c1",
+      channel: "RETAIL",
+      organizationId: orgA,
+      exp,
+    });
+    const [encoded, sig] = token.split(".");
+    const body = Buffer.from(encoded.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    const tamperedBody = body.replace(orgA, orgB);
+    const tamperedEncoded = Buffer.from(tamperedBody, "utf8")
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+    const forged = `${tamperedEncoded}.${sig}`;
+    await expect(verifyDboSessionCookie(forged)).resolves.toBeNull();
+  });
+
+  it("rejects legacy 4-part cookie payloads", async () => {
+    process.env.NODE_ENV = "test";
+    process.env.BANK_DBO_JWT_SECRET = REAL;
+    const exp = Math.floor(Date.now() / 1000) + 60;
+    const legacyBody = `s1|c1|RETAIL|${exp}`;
+    const crypto = await import("node:crypto");
+    const sig = crypto.createHmac("sha256", REAL).update(legacyBody).digest("hex");
+    const encoded = Buffer.from(legacyBody, "utf8")
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+    await expect(verifyDboSessionCookie(`${encoded}.${sig}`)).resolves.toBeNull();
+  });
 });
 
 describe("compose JWT wiring", () => {
