@@ -698,8 +698,14 @@ export {
   warmCalendarYear,
   fallbackIsWorkingDay,
   fallbackDayType,
+  productionCalendarViaOrchestratorEnabled,
   type CalendarClientOptions,
 } from "./integration/calendar.client";
+export {
+  planMdmPersonAccessGrantBackfill,
+  applyMdmPersonAccessGrantBackfill,
+} from "./integration/mdm-access-grant-backfill";
+export type { MdmLocalPersonLinkRow } from "./integration/mdm-access-grant-backfill";
 export {
   assertEntitled,
   assertIndustryModuleActive,

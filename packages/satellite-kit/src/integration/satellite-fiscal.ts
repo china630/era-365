@@ -18,7 +18,7 @@ import {
   type RefundInput,
   type VoidInput,
 } from "@era/fiscal";
-import { satelliteOrganizationId } from "../orchestrator-gateway";
+import { requireIntegrationClientOrganizationId } from "./integration-client-organization";
 import {
   resolveOperatingMode,
   shouldFiscalizeOnParent,
@@ -57,7 +57,7 @@ export async function fiscalizeForSatellite(
   input: FiscalizeInput,
   organizationId?: string,
 ): Promise<SatelliteFiscalizeOutcome> {
-  const orgId = organizationId?.trim() || satelliteOrganizationId();
+  const orgId = requireIntegrationClientOrganizationId(organizationId);
   const parent = await skipIfParent(orgId);
   if (parent) return parent;
   const withOrg: FiscalizeInput = { ...input, organizationId: orgId };
@@ -68,7 +68,7 @@ export async function fiscalizeForSatellite(
 export async function saleForSatelliteRouted(
   input: Omit<SaleInput, "organizationId"> & { organizationId?: string },
 ): Promise<SaleForSatelliteOutcome | SatelliteFiscalizeSkipped> {
-  const orgId = input.organizationId?.trim() || satelliteOrganizationId();
+  const orgId = requireIntegrationClientOrganizationId(input.organizationId);
   const parent = await skipIfParent(orgId);
   if (parent) return parent;
   return saleForSatellite({ ...input, organizationId: orgId });
@@ -77,7 +77,7 @@ export async function saleForSatelliteRouted(
 export async function refundForSatelliteRouted(
   input: Omit<RefundInput, "organizationId"> & { organizationId?: string },
 ): Promise<SaleForSatelliteOutcome | SatelliteFiscalizeSkipped> {
-  const orgId = input.organizationId?.trim() || satelliteOrganizationId();
+  const orgId = requireIntegrationClientOrganizationId(input.organizationId);
   const parent = await skipIfParent(orgId);
   if (parent) return parent;
   return refundForSatellite({ ...input, organizationId: orgId });
@@ -86,7 +86,7 @@ export async function refundForSatelliteRouted(
 export async function voidForSatelliteRouted(
   input: Omit<VoidInput, "organizationId"> & { organizationId?: string },
 ): Promise<SaleForSatelliteOutcome | SatelliteFiscalizeSkipped> {
-  const orgId = input.organizationId?.trim() || satelliteOrganizationId();
+  const orgId = requireIntegrationClientOrganizationId(input.organizationId);
   const parent = await skipIfParent(orgId);
   if (parent) return parent;
   return voidForSatellite({ ...input, organizationId: orgId });
@@ -98,7 +98,7 @@ export function listDevicesForSatellite(
     kind?: FiscalDeviceKind;
   },
 ): FiscalDeviceRef[] {
-  const organizationId = ctx.organizationId?.trim() || satelliteOrganizationId();
+  const organizationId = requireIntegrationClientOrganizationId(ctx.organizationId);
   return listDevices({ ...ctx, organizationId });
 }
 
@@ -111,7 +111,7 @@ export function resolveDefaultDevicesForSatellite(
     requireBank?: boolean;
   },
 ) {
-  const organizationId = ctx.organizationId?.trim() || satelliteOrganizationId();
+  const organizationId = requireIntegrationClientOrganizationId(ctx.organizationId);
   return resolveDefaultDevices({ ...ctx, organizationId });
 }
 
@@ -122,7 +122,7 @@ export function assertLiveFiscalReady(ctx: {
   registerRef?: string;
 }): void {
   if (process.env.ERA_FISCAL_LIVE !== "true") return;
-  const organizationId = ctx.organizationId?.trim() || satelliteOrganizationId();
+  const organizationId = requireIntegrationClientOrganizationId(ctx.organizationId);
   const kkms = listDevices({
     organizationId,
     outletCode: ctx.outletCode,
