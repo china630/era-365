@@ -111,7 +111,6 @@ export default function SelectOutletPage() {
       window.location.href = homePathForCapabilities(caps);
     } finally {
       setBusy(false);
-      setPinModalOutlet(null);
     }
   }
 

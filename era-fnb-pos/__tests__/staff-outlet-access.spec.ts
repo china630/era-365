@@ -25,11 +25,17 @@ jest.mock("@/lib/prisma", () => ({
   },
 }));
 
-jest.mock("@/lib/commercial-outlet-materialize", () => ({
+jest.mock("@/lib/fnb-outlet-commercial-resolve", () => ({
   fnbOpsCodeFromCommercialCode: (raw: string) => {
     const t = raw.trim().toUpperCase();
     return t.startsWith("FNB-") ? t.slice(4) : t;
   },
+  resolveFnbOutletForCommercialCode: jest.fn(async (_org: string, code: string) => ({
+    ok: true,
+    outletId: "o1",
+    outletCode: code.replace(/^FNB-/, ""),
+    via: "ops_code",
+  })),
 }));
 
 import {
@@ -77,9 +83,8 @@ describe("staff-outlet-access", () => {
     prismaMock.outlet.findMany.mockResolvedValue([
       { id: "o1", code: "KAFE", active: true },
     ]);
-    prismaMock.staffOutletAccess.findFirst
-      .mockResolvedValueOnce({ id: "row1", outletId: "o1" })
-      .mockResolvedValueOnce(null);
+    prismaMock.staffOutletAccess.findFirst.mockResolvedValue(null);
+    prismaMock.staffOutletAccess.update.mockResolvedValue({ id: "row1" });
 
     const result = await applyStaffOutletAccessSync({
       organizationId: "org1",
@@ -89,8 +94,5 @@ describe("staff-outlet-access", () => {
 
     expect(result.applied).toBe(1);
     expect(prismaMock.staffOutletAccess.create).toHaveBeenCalled();
-    expect(prismaMock.staffRoster.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "s1" }, data: { outletId: "o1" } }),
-    );
   });
 });

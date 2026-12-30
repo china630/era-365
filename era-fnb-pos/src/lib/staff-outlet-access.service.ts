@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { fnbOpsCodeFromCommercialCode } from "@/lib/commercial-outlet-materialize";
+import {
+  fnbOpsCodeFromCommercialCode,
+  resolveFnbOutletForCommercialCode,
+} from "@/lib/fnb-outlet-commercial-resolve";
 
 export async function hasStaffOutletAccess(
   organizationId: string,
@@ -81,10 +84,78 @@ export class StaffOutletAccessStaleSyncError extends Error {
   }
 }
 
+export type StaffOutletSyncUnmapped = {
+  commercialCode: string;
+  opsCode: string;
+  reason: string;
+  cpEmploymentId: string;
+};
+
+/** Outlets assigned in F&B with no CP materialize stamp (never auto-linked to another commercial code). */
+export async function describeStaffOutletRegistryAlignment(
+  organizationId: string,
+  staffId: string,
+) {
+  const rows = await prisma.staffOutletAccess.findMany({
+    where: { organizationId, staffId },
+    include: {
+      outlet: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          active: true,
+          commercialRegistryCode: true,
+        },
+      },
+    },
+    orderBy: [{ isPrimary: "desc" }, { outlet: { code: "asc" } }],
+  });
+  return rows.map((r) => ({
+    outletId: r.outletId,
+    code: r.outlet.code,
+    name: r.outlet.name,
+    active: r.outlet.active,
+    isPrimary: r.isPrimary,
+    fnbOnly: !r.outlet.commercialRegistryCode?.trim(),
+  }));
+}
+
+/** Dual write during transition: ensure projection row exists for roster primary outlet. */
+export async function ensureStaffOutletProjectionForRoster(staff: {
+  id: string;
+  organizationId: string;
+  outletId: string | null;
+  cpEmploymentId: string | null;
+}): Promise<void> {
+  if (!staff.outletId) return;
+  await prisma.staffOutletAccess.upsert({
+    where: {
+      organizationId_staffId_outletId: {
+        organizationId: staff.organizationId,
+        staffId: staff.id,
+        outletId: staff.outletId,
+      },
+    },
+    create: {
+      organizationId: staff.organizationId,
+      staffId: staff.id,
+      outletId: staff.outletId,
+      isPrimary: true,
+      cpRevision: 0,
+    },
+    update: { isPrimary: true },
+  });
+}
+
 /** Idempotent CP → F&B projection. Replaces all rows per staff present in payload. */
 export async function applyStaffOutletAccessSync(
   payload: StaffOutletAccessSyncPayload,
-): Promise<{ applied: number; staffIds: string[] }> {
+): Promise<{
+  applied: number;
+  staffIds: string[];
+  unmapped: StaffOutletSyncUnmapped[];
+}> {
   const organizationId = payload.organizationId.trim();
   if (!organizationId) throw new Error("organizationId required");
   const revision = payload.revision;
@@ -122,12 +193,9 @@ export async function applyStaffOutletAccessSync(
     grouped.set(cp, list);
   }
 
-  const touchedStaffIds: string[] = [];
-
-  for (const [cpEmploymentId, rows] of grouped) {
+  for (const [cpEmploymentId] of grouped) {
     const staff = staffByCp.get(cpEmploymentId);
     if (!staff) continue;
-
     const currentMax = await prisma.staffOutletAccess.aggregate({
       where: { organizationId, staffId: staff.id },
       _max: { cpRevision: true },
@@ -136,48 +204,104 @@ export async function applyStaffOutletAccessSync(
     if (revision < maxRev) {
       throw new StaffOutletAccessStaleSyncError();
     }
+  }
 
-    const outletCodes = rows.map((r) =>
-      fnbOpsCodeFromCommercialCode(r.outletCode),
-    );
-    const outlets = await prisma.outlet.findMany({
-      where: { organizationId, code: { in: outletCodes } },
-      select: { id: true, code: true, active: true },
+  const touchedStaffIds: string[] = [];
+  const unmapped: StaffOutletSyncUnmapped[] = [];
+
+  for (const [cpEmploymentId, rows] of grouped) {
+    const staff = staffByCp.get(cpEmploymentId);
+    if (!staff) continue;
+
+    const resolvedRows: Array<{ outletId: string; isPrimary: boolean }> = [];
+    const opsCodesInPayload = [
+      ...new Set(rows.map((r) => fnbOpsCodeFromCommercialCode(r.outletCode))),
+    ];
+    for (const row of rows) {
+      const hit = await resolveFnbOutletForCommercialCode(organizationId, row.outletCode);
+      if (!hit.ok) {
+        unmapped.push({
+          commercialCode: hit.commercialCode,
+          opsCode: hit.opsCode,
+          reason: hit.reason,
+          cpEmploymentId,
+        });
+        continue;
+      }
+      resolvedRows.push({ outletId: hit.outletId, isPrimary: row.isPrimary });
+    }
+
+    const targetOutletIds = new Set(resolvedRows.map((r) => r.outletId));
+    const attemptedOutlets = await prisma.outlet.findMany({
+      where: {
+        organizationId,
+        OR: [
+          { code: { in: opsCodesInPayload } },
+          {
+            commercialRegistryCode: {
+              in: rows.map((r) => r.outletCode.trim().toUpperCase()).filter(Boolean),
+            },
+          },
+        ],
+      },
+      select: { id: true },
     });
-    const outletByCode = new Map(outlets.map((o) => [o.code, o]));
+    const attemptedOutletIds = attemptedOutlets.map((o) => o.id);
+    let primarySet = false;
 
     await prisma.$transaction(async (tx) => {
-      await tx.staffOutletAccess.deleteMany({
-        where: { organizationId, staffId: staff.id },
-      });
-      let primarySet = false;
-      for (const row of rows) {
-        const code = fnbOpsCodeFromCommercialCode(row.outletCode);
-        const outlet = outletByCode.get(code);
-        if (!outlet?.active) continue;
-        const isPrimary = row.isPrimary && !primarySet ? true : false;
-        if (isPrimary) primarySet = true;
-        await tx.staffOutletAccess.create({
-          data: {
+      if (attemptedOutletIds.length > 0) {
+        await tx.staffOutletAccess.deleteMany({
+          where: {
             organizationId,
             staffId: staff.id,
-            outletId: outlet.id,
-            isPrimary,
-            cpRevision: revision,
+            outletId: {
+              in: attemptedOutletIds.filter((id) => !targetOutletIds.has(id)),
+            },
           },
         });
       }
-      if (!primarySet) {
-        const first = await tx.staffOutletAccess.findFirst({
-          where: { organizationId, staffId: staff.id },
-          orderBy: { outletId: "asc" },
+      for (const row of resolvedRows) {
+        const isPrimary = row.isPrimary && !primarySet;
+        if (isPrimary) primarySet = true;
+        const existing = await tx.staffOutletAccess.findFirst({
+          where: {
+            organizationId,
+            staffId: staff.id,
+            outletId: row.outletId,
+          },
         });
-        if (first) {
+        if (existing) {
           await tx.staffOutletAccess.update({
-            where: { id: first.id },
-            data: { isPrimary: true },
+            where: { id: existing.id },
+            data: { isPrimary, cpRevision: revision },
+          });
+        } else {
+          await tx.staffOutletAccess.create({
+            data: {
+              organizationId,
+              staffId: staff.id,
+              outletId: row.outletId,
+              isPrimary,
+              cpRevision: revision,
+            },
           });
         }
+      }
+      if (!primarySet && resolvedRows.length > 0) {
+        const firstId = resolvedRows[0]!.outletId;
+        await tx.staffOutletAccess.updateMany({
+          where: { organizationId, staffId: staff.id },
+          data: { isPrimary: false },
+        });
+        await tx.staffOutletAccess.updateMany({
+          where: {
+            organizationId,
+            staffId: staff.id,
+            outletId: firstId,
+          },
+          data: { isPrimary: true },
+        });
       }
     });
 
@@ -185,22 +309,51 @@ export async function applyStaffOutletAccessSync(
     touchedStaffIds.push(staff.id);
   }
 
-  return { applied: touchedStaffIds.length, staffIds: touchedStaffIds };
+  return { applied: touchedStaffIds.length, staffIds: touchedStaffIds, unmapped };
 }
 
-export async function exportStaffOutletAccessForBackfill(organizationId: string) {
+export async function exportStaffOutletAccessForBackfill(organizationId: string): Promise<{
+  rows: Array<{ cpEmploymentId: string; outletCode: string; isPrimary: boolean }>;
+  unlinkedStaff: Array<{ staffId: string; staffCode: string }>;
+  fnbOnlyOutlets: Array<{ outletCode: string; outletName: string; assignmentCount: number }>;
+}> {
   const rows = await prisma.staffOutletAccess.findMany({
     where: { organizationId },
     include: {
-      staff: { select: { cpEmploymentId: true } },
-      outlet: { select: { code: true } },
+      staff: { select: { id: true, staffCode: true, cpEmploymentId: true } },
+      outlet: {
+        select: { code: true, name: true, commercialRegistryCode: true },
+      },
     },
   });
-  return rows
-    .filter((r) => r.staff.cpEmploymentId)
-    .map((r) => ({
-      cpEmploymentId: r.staff.cpEmploymentId!,
+  const rosterWithoutCp = await prisma.staffRoster.findMany({
+    where: { organizationId, cpEmploymentId: null, outletId: { not: null } },
+    select: { id: true, staffCode: true },
+  });
+  const fnbOnlyMap = new Map<string, { outletCode: string; outletName: string; assignmentCount: number }>();
+  for (const r of rows) {
+    if (r.outlet.commercialRegistryCode?.trim()) continue;
+    const key = r.outlet.code;
+    const prev = fnbOnlyMap.get(key);
+    fnbOnlyMap.set(key, {
       outletCode: r.outlet.code,
-      isPrimary: r.isPrimary,
-    }));
+      outletName: r.outlet.name,
+      assignmentCount: (prev?.assignmentCount ?? 0) + 1,
+    });
+  }
+
+  return {
+    rows: rows
+      .filter((r) => r.staff.cpEmploymentId)
+      .map((r) => ({
+        cpEmploymentId: r.staff.cpEmploymentId!,
+        outletCode: r.outlet.code,
+        isPrimary: r.isPrimary,
+      })),
+    unlinkedStaff: rosterWithoutCp.map((s) => ({
+      staffId: s.id,
+      staffCode: s.staffCode,
+    })),
+    fnbOnlyOutlets: [...fnbOnlyMap.values()],
+  };
 }

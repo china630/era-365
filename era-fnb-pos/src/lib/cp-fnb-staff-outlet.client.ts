@@ -25,7 +25,7 @@ export async function replaceStaffOutletsOnCp(input: {
   employmentId: string;
   outletCodes: string[];
   primaryOutletCode?: string | null;
-  managedOutletCodes?: string[];
+  actorEmploymentId?: string | null;
 }): Promise<void> {
   const organizationId = requestOrganizationId();
   const base = orchBase();
@@ -50,9 +50,7 @@ export async function replaceStaffOutletsOnCp(input: {
         primaryOutletCode: input.primaryOutletCode
           ? fnbOpsCodeFromCommercialCode(input.primaryOutletCode)
           : undefined,
-        managedOutletCodes: input.managedOutletCodes?.map((c) =>
-          fnbOpsCodeFromCommercialCode(c),
-        ),
+        actorEmploymentId: input.actorEmploymentId ?? undefined,
       }),
     },
   );

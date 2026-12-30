@@ -27,7 +27,10 @@ export class DashboardTodayController {
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
     const outletId = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
-    if (!outletId) return;
+    if (session!.pin === true && !outletId) return;
+    if (!outletId) {
+      return sendJson(httpRes, { error: "Outlet is required" }, 400);
+    }
 
     const profile = await getFnbOrgProfile();
     const day = currentBusinessDayKey(new Date(), profile.businessDayStart);

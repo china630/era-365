@@ -80,11 +80,12 @@ export function FnbStaffOutletsPanel(props: {
   return (
     <fieldset className="rounded-lg border border-[#D5DADF] p-3">
       <legend className="px-1 text-[0.6875rem] font-medium uppercase tracking-wide text-[#7F8C8D]">
-        F&B outlets
+        {t("fnbOutletsLegend")}
       </legend>
+      <p className="mb-2 text-xs text-[#7F8C8D]">{t("fnbOutletsRegistrationHint")}</p>
       {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
       {rows.length === 0 ? (
-        <p className="text-xs text-[#7F8C8D]">No active F&B outlets</p>
+        <p className="text-xs text-[#7F8C8D]">{t("fnbOutletsEmpty")}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => {
@@ -119,7 +120,7 @@ export function FnbStaffOutletsPanel(props: {
                       checked={primary === row.code}
                       onChange={() => setPrimary(row.code)}
                     />
-                    Primary
+                    {t("fnbOutletsPrimary")}
                   </label>
                 ) : null}
               </li>

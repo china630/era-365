@@ -61,6 +61,7 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { assertPinSessionOutletAccess, sessionResolvedOutletId } from "@/lib/outlet-session-scope";
 
+/** PIN sessions: resolve outlet and enforce assignment. Password sessions: optional outlet cookie only (no 400). */
 export async function requireOutletScopeForSession(
   session: SatelliteStaffSessionPayload,
   httpReq: StaffRequest,
@@ -68,16 +69,35 @@ export async function requireOutletScopeForSession(
   sendJson: (res: unknown, body: unknown, status?: number) => unknown,
 ): Promise<string | null> {
   const outletId = sessionResolvedOutletId(session, nestOutletId(httpReq));
-  if (!outletId) {
-    sendJson(httpRes, { error: "OUTLET_REQUIRED" }, 400);
-    return null;
+  if (session.pin === true) {
+    if (!outletId) {
+      sendJson(httpRes, { error: "OUTLET_REQUIRED" }, 400);
+      return null;
+    }
+    const denied = await assertPinSessionOutletAccess(session, outletId);
+    if (denied) {
+      sendJson(httpRes, { error: denied.error }, denied.status);
+      return null;
+    }
+    return outletId;
   }
-  const denied = await assertPinSessionOutletAccess(session, outletId);
+  return outletId ?? null;
+}
+
+/** Call on outlet-scoped data reads/mutations when an outlet id is known (PIN assignment check). */
+export async function denyPinOutletAccess(
+  session: SatelliteStaffSessionPayload | null | undefined,
+  outletId: string | null | undefined,
+  httpRes: { status: (n: number) => unknown },
+  sendJson: (res: unknown, body: unknown, status?: number) => unknown,
+): Promise<boolean> {
+  if (!session || session.pin !== true || !outletId?.trim()) return false;
+  const denied = await assertPinSessionOutletAccess(session, outletId.trim());
   if (denied) {
     sendJson(httpRes, { error: denied.error }, denied.status);
-    return null;
+    return true;
   }
-  return outletId;
+  return false;
 }
 
 export function nestOutletId(req: StaffRequest): string | undefined {

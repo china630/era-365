@@ -1593,6 +1593,8 @@
     "outlets": "Точки доступа",
     "outletsSave": "Сохранить точки",
     "outletsSaved": "Доступ к точкам обновлён",
-    "outletsSaveFailed": "Не удалось сохранить точки"
+    "outletsSaveFailed": "Не удалось сохранить точки",
+    "outletsFnbOnlyWarning": "Эти точки F&B ещё не зарегистрированы в Control Plane (доступ сохранён): {list}. Добавьте отдельный коммерческий outlet в Workspace → Structure (F&B POS) — не сопоставляйте с другим коммерческим кодом.",
+    "outletsFnbOnlyItem": "{name} ({code})"
   }
 }

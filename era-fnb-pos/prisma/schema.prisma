@@ -135,6 +135,8 @@ model Outlet {
   id                 String   @id @default(cuid())
   organizationId String @map("organization_id")
   code               String
+  /// Full control-plane commercial code at last materialize (e.g. FNB-DISKO).
+  commercialRegistryCode String? @map("commercial_registry_code")
   name               String
   revenueCenterCode  String   @default("FOOD") @map("revenue_center_code")
   /// Finance warehouse name or id. Empty uses the finance default warehouse.

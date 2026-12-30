@@ -37,6 +37,9 @@ export default function StaffRosterPage() {
   const [outletChoices, setOutletChoices] = useState<{ id: string; name: string }[]>([]);
   const [selectedOutletIds, setSelectedOutletIds] = useState<string[]>([]);
   const [primaryOutletId, setPrimaryOutletId] = useState<string | null>(null);
+  const [fnbOnlyAssignments, setFnbOnlyAssignments] = useState<
+    Array<{ code: string; name: string }>
+  >([]);
   const [busy, setBusy] = useState(false);
   const [capture, setCapture] = useState("");
 
@@ -100,6 +103,7 @@ export default function StaffRosterPage() {
         outlets?: { id: string; name: string }[];
         assignedOutletIds?: string[];
         primaryOutletId?: string | null;
+        fnbOnlyAssignments?: Array<{ code: string; name: string }>;
       } | null;
       if (!res.ok || !body) {
         showApiError(body, t("outletsSaveFailed"));
@@ -108,6 +112,11 @@ export default function StaffRosterPage() {
       setOutletChoices(Array.isArray(body.outlets) ? body.outlets : []);
       setSelectedOutletIds(Array.isArray(body.assignedOutletIds) ? body.assignedOutletIds : []);
       setPrimaryOutletId(body.primaryOutletId?.trim() || null);
+      setFnbOnlyAssignments(
+        Array.isArray(body.fnbOnlyAssignments)
+          ? body.fnbOnlyAssignments.map((r) => ({ code: r.code, name: r.name }))
+          : [],
+      );
       setOutletsStaffId(staffId);
     } finally {
       setBusy(false);
@@ -247,6 +256,15 @@ export default function StaffRosterPage() {
         title={t("outlets")}
         onClose={() => setOutletsStaffId(null)}
       >
+        {fnbOnlyAssignments.length > 0 ? (
+          <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+            {t("outletsFnbOnlyWarning", {
+              list: fnbOnlyAssignments
+                .map((o) => t("outletsFnbOnlyItem", { name: o.name, code: o.code }))
+                .join(", "),
+            })}
+          </p>
+        ) : null}
         <ul className="max-h-64 space-y-2 overflow-y-auto">
           {outletChoices.map((o) => {
             const checked = selectedOutletIds.includes(o.id);

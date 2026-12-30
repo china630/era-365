@@ -2928,5 +2928,12 @@
       "env": "Environment",
       "missing": "Missing"
     }
+  },
+  "workforce": {
+    "busy": "…",
+    "fnbOutletsLegend": "F&B outlets",
+    "fnbOutletsEmpty": "No active F&B outlets",
+    "fnbOutletsPrimary": "Primary",
+    "fnbOutletsRegistrationHint": "If staff already works on an F&B-only ops site with no row here, keep CP assignments unchanged and register a separate commercial outlet under Workspace → Structure (F&B POS). StructureService materializes via FnbOutletMaterializeService — never alias one commercial code to another ops site."
   }
 }

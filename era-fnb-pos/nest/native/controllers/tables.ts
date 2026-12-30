@@ -49,8 +49,8 @@ export class TablesController {
     const denied = denyUnlessAnyPermission(session, TILL_READ_TABLES);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
-    if (!scoped) return;
-    const selectedOutletId = scoped;
+    if (session!.pin === true && !scoped) return;
+    const selectedOutletId = scoped ?? undefined;
     const tables = await listPosTablesForFloor(selectedOutletId);
     const openTickets = await attachDayNos(await listOpenHeldTicketsWithTables(selectedOutletId));
     const openTicketIds = openTickets.map((row) => row.id);

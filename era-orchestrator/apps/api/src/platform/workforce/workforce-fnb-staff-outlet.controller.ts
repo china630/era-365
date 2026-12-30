@@ -50,8 +50,7 @@ export class WorkforceFnbStaffOutletController {
         outletCodes: body.outletCodes,
         primaryOutletCode: body.primaryOutletCode,
       },
-      user.sub,
-      null,
+      { actorUserId: user.sub, actorEmploymentId: null },
     );
   }
 }

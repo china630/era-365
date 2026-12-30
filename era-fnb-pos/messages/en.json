@@ -1593,6 +1593,8 @@
     "outlets": "Outlets",
     "outletsSave": "Save outlets",
     "outletsSaved": "Outlet access updated",
-    "outletsSaveFailed": "Could not save outlet access"
+    "outletsSaveFailed": "Could not save outlet access",
+    "outletsFnbOnlyWarning": "These F&B outlets are not registered in Control Plane yet (access is kept): {list}. Add a separate commercial outlet under Workspace → Structure (F&B POS) — never map to a different commercial code.",
+    "outletsFnbOnlyItem": "{name} ({code})"
   }
 }

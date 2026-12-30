@@ -1593,6 +1593,8 @@
     "outlets": "Giriş nöqtələri",
     "outletsSave": "Nöqtələri saxla",
     "outletsSaved": "Nöqtə girişi yeniləndi",
-    "outletsSaveFailed": "Nöqtələr saxlanmadı"
+    "outletsSaveFailed": "Nöqtələr saxlanmadı",
+    "outletsFnbOnlyWarning": "Bu F&B nöqtələri hələ Control Plane-də qeydiyyatdan keçməyib (giriş saxlanılır): {list}. Workspace → Structure (F&B POS) altında ayrıca kommersial nöqtə əlavə edin — başqa kommersial kodla uyğunlaşdırmayın.",
+    "outletsFnbOnlyItem": "{name} ({code})"
   }
 }

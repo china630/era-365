@@ -36,8 +36,8 @@ export class InternalV1StaffOutletAccessExportController {
         }
         const body = bodySchema.parse(httpReq.body);
         enterRequestTenant(body.organizationId);
-        const rows = await exportStaffOutletAccessForBackfill(body.organizationId);
-        return sendJson(httpRes, { rows });
+        const payload = await exportStaffOutletAccessForBackfill(body.organizationId);
+        return sendJson(httpRes, payload);
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

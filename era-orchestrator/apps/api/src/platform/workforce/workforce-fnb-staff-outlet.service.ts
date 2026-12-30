@@ -14,6 +14,11 @@ export type FnbOutletAssignmentInput = {
   primaryOutletCode?: string | null;
 };
 
+export type FnbReplaceActor = {
+  actorUserId?: string | null;
+  actorEmploymentId?: string | null;
+};
+
 @Injectable()
 export class WorkforceFnbStaffOutletService {
   constructor(
@@ -21,9 +26,25 @@ export class WorkforceFnbStaffOutletService {
     private readonly sync: FnbStaffOutletSyncService,
   ) {}
 
-  private normalizeCode(raw: string): string {
+  normalizeCode(raw: string): string {
     const trimmed = raw.trim().toUpperCase();
     return trimmed.startsWith("FNB-") ? trimmed.slice(4) : trimmed;
+  }
+
+  private async listCommercialByOpsCodes(organizationId: string, codes: string[]) {
+    const normalized = [...new Set(codes.map((c) => this.normalizeCode(c)))];
+    const commercial = await this.prisma.commercialOutlet.findMany({
+      where: {
+        organizationId,
+        satelliteKey: SATELLITE_KEY_FNB,
+        OR: normalized.flatMap((code) => [{ code }, { code: `FNB-${code}` }]),
+      },
+    });
+    const byOps = new Map<string, (typeof commercial)[number]>();
+    for (const row of commercial) {
+      byOps.set(this.normalizeCode(row.code), row);
+    }
+    return { normalized, byOps, all: commercial };
   }
 
   async listForEmployment(organizationId: string, employmentId: string) {
@@ -47,7 +68,6 @@ export class WorkforceFnbStaffOutletService {
       where: {
         organizationId,
         satelliteKey: SATELLITE_KEY_FNB,
-        status: CommercialOutletStatus.ACTIVE,
       },
       orderBy: { code: "asc" },
     });
@@ -68,61 +88,88 @@ export class WorkforceFnbStaffOutletService {
     });
   }
 
+  private async managedOutletCodesForActor(
+    organizationId: string,
+    actor: FnbReplaceActor | null,
+  ): Promise<string[] | null> {
+    if (!actor?.actorEmploymentId && !actor?.actorUserId) return null;
+    if (actor.actorEmploymentId) {
+      const rows = await this.prisma.workforceFnbStaffOutletAccess.findMany({
+        where: { organizationId, employmentId: actor.actorEmploymentId },
+        include: { commercialOutlet: true },
+      });
+      return rows
+        .filter((r) => r.commercialOutlet.status === CommercialOutletStatus.ACTIVE)
+        .map((r) => this.normalizeCode(r.commercialOutlet.code));
+    }
+    return null;
+  }
+
+  private async assertActorMayEditTarget(
+    organizationId: string,
+    employmentId: string,
+    actor: FnbReplaceActor | null,
+  ): Promise<string[] | null> {
+    const managed = await this.managedOutletCodesForActor(organizationId, actor);
+    if (actor?.actorEmploymentId && actor.actorEmploymentId === employmentId) {
+      throw new ForbiddenException("Cannot change your own outlet assignments");
+    }
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { id: employmentId, organizationId },
+    });
+    if (!employment) throw new NotFoundException("Employment not found");
+    return managed;
+  }
+
   async replaceForEmployment(
     organizationId: string,
     employmentId: string,
     input: FnbOutletAssignmentInput,
-    actorUserId?: string | null,
-    managedOutletCodes?: string[] | null,
+    actor: FnbReplaceActor | null,
   ) {
+    const managedOutletCodes = await this.assertActorMayEditTarget(
+      organizationId,
+      employmentId,
+      actor,
+    );
+
     const employment = await this.prisma.workforceEmployment.findFirst({
       where: { id: employmentId, organizationId },
     });
     if (!employment) throw new NotFoundException("Employment not found");
 
-    const codes = [...new Set(input.outletCodes.map((c) => this.normalizeCode(c)).filter(Boolean))];
-    if (codes.length === 0) {
+    const submitted = [...new Set(input.outletCodes.map((c) => this.normalizeCode(c)).filter(Boolean))];
+    if (submitted.length === 0) {
       throw new BadRequestException("At least one outlet required");
     }
 
+    const existing = await this.listForEmployment(organizationId, employmentId);
+    const existingCodes = existing.map((e) => e.code);
+
+    let codes = submitted;
     if (managedOutletCodes) {
-      const allowed = new Set(managedOutletCodes.map((c) => this.normalizeCode(c)));
-      for (const code of codes) {
+      const allowed = new Set(managedOutletCodes);
+      for (const code of submitted) {
         if (!allowed.has(code)) {
           throw new ForbiddenException(`Outlet ${code} is outside your management scope`);
         }
       }
+      const outside = existingCodes.filter((c) => !allowed.has(c));
+      codes = [...new Set([...outside, ...submitted])];
     }
 
     const primary =
       input.primaryOutletCode != null && input.primaryOutletCode !== ""
         ? this.normalizeCode(input.primaryOutletCode)
         : codes[0]!;
-
     if (!codes.includes(primary)) {
       throw new BadRequestException("Primary outlet must be among assigned outlets");
     }
 
-    const commercial = await this.prisma.commercialOutlet.findMany({
-      where: {
-        organizationId,
-        satelliteKey: SATELLITE_KEY_FNB,
-        OR: codes.map((code) => ({
-          OR: [{ code }, { code: `FNB-${code}` }],
-        })),
-      },
-    });
-    const byOps = new Map<string, (typeof commercial)[number]>();
-    for (const row of commercial) {
-      byOps.set(this.normalizeCode(row.code), row);
-    }
+    const { byOps } = await this.listCommercialByOpsCodes(organizationId, codes);
     const missing = codes.filter((c) => !byOps.has(c));
     if (missing.length > 0) {
       throw new BadRequestException(`Unknown F&B outlets: ${missing.join(", ")}`);
-    }
-    const inactive = codes.filter((c) => byOps.get(c)?.status !== CommercialOutletStatus.ACTIVE);
-    if (inactive.length > 0) {
-      throw new BadRequestException(`Inactive outlets: ${inactive.join(", ")}`);
     }
 
     const revisionRow = await this.prisma.workforceFnbStaffOutletAccess.aggregate({
@@ -144,17 +191,20 @@ export class WorkforceFnbStaffOutletService {
             commercialOutletId: outlet.id,
             isPrimary: code === primary,
             revision,
-            createdByUserId: actorUserId ?? null,
+            createdByUserId: actor?.actorUserId ?? null,
           },
         });
       }
     });
 
-    const assignments = codes.map((code) => ({
-      cpEmploymentId: employmentId,
-      outletCode: code,
-      isPrimary: code === primary,
-    }));
+    const assignments = codes.map((code) => {
+      const outlet = byOps.get(code)!;
+      return {
+        cpEmploymentId: employmentId,
+        outletCode: outlet.code,
+        isPrimary: code === primary,
+      };
+    });
 
     await this.sync.pushAssignments({
       organizationId,
@@ -169,29 +219,51 @@ export class WorkforceFnbStaffOutletService {
     organizationId: string,
     rows: Array<{ cpEmploymentId: string; outletCode: string; isPrimary: boolean }>,
   ) {
-    let created = 0;
+    let upserted = 0;
+    const skipped: Array<{ cpEmploymentId: string; outletCode: string; reason: string }> = [];
     for (const batch of this.batchByEmployment(rows)) {
       const { cpEmploymentId, items } = batch;
       const employment = await this.prisma.workforceEmployment.findFirst({
         where: { id: cpEmploymentId, organizationId },
       });
-      if (!employment) continue;
+      if (!employment) {
+        for (const item of items) {
+          skipped.push({
+            cpEmploymentId,
+            outletCode: item.outletCode,
+            reason: "EMPLOYMENT_NOT_FOUND",
+          });
+        }
+        continue;
+      }
 
       const codes = items.map((i) => this.normalizeCode(i.outletCode));
-      const commercial = await this.prisma.commercialOutlet.findMany({
-        where: {
-          organizationId,
-          satelliteKey: SATELLITE_KEY_FNB,
-          OR: codes.flatMap((code) => [{ code }, { code: `FNB-${code}` }]),
-        },
+      const { byOps, all } = await this.listCommercialByOpsCodes(organizationId, codes);
+      const revisionRow = await this.prisma.workforceFnbStaffOutletAccess.aggregate({
+        where: { organizationId, employmentId: employment.id },
+        _max: { revision: true },
       });
-      const byOps = new Map(commercial.map((r) => [this.normalizeCode(r.code), r]));
-      const revision = Date.now();
+      const revision = (revisionRow._max.revision ?? 0) + 1;
+
       await this.prisma.$transaction(async (tx) => {
         for (const item of items) {
           const code = this.normalizeCode(item.outletCode);
           const outlet = byOps.get(code);
-          if (!outlet) continue;
+          if (!outlet) {
+            const candidates = all.map((c) => this.normalizeCode(c.code)).join(", ");
+            skipped.push({
+              cpEmploymentId,
+              outletCode: item.outletCode,
+              reason: [
+                "F&B_OPS_ONLY",
+                `F&B ops outlet ${code} has no matching CommercialOutlet in orchestrator`,
+                `(CP registry codes: ${candidates || "none"}; never alias to another outlet)`,
+                "Register via Workspace Structure → new F&B POS commercial outlet",
+                "(StructureService → FnbOutletMaterializeService materialize)",
+              ].join(" "),
+            });
+            continue;
+          }
           await tx.workforceFnbStaffOutletAccess.upsert({
             where: {
               organizationId_employmentId_commercialOutletId: {
@@ -212,11 +284,11 @@ export class WorkforceFnbStaffOutletService {
               revision,
             },
           });
-          created += 1;
+          upserted += 1;
         }
       });
     }
-    return { upserted: created };
+    return { upserted, skipped };
   }
 
   private *batchByEmployment(

@@ -165,6 +165,7 @@ export class AuthMeController {
       selectedOutlet,
       assignedOutlets,
       outletSwitchEnabled: session.pin === true && assignedOutlets.length > 1,
+      outletName: selectedOutlet?.name ?? null,
       isOwner: session.isOwner === true || role === "BUSINESS_OWNER",
       edition,
       enabledPresets,
