@@ -1726,6 +1726,8 @@
       "opReason": "Səbəb"
     },
     "pay": {
+      "nothingToPay": "Ödəniləcək məbləğ yoxdur — ödənişsiz bağlayın",
+      "closeCheck": "Çeki bağla",
       "cashTitle": "Nağd ödəniş",
       "cardConfirmTitle": "Kart ödənişi",
       "cardConfirm": "Kartla {amount} AZN ödənilsin?",

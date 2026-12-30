@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocale } from "next-intl";
 import {
   ModalShell,
   MODAL_CHECKBOX_CLASS,
@@ -691,9 +692,12 @@ export function IkramZayiModal({
 }: IkramModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const [op, setOp] = useState<"IKRAM" | "ZAY">("IKRAM");
   const [selected, setSelected] = useState<string[]>([]);
-  const [reasons, setReasons] = useState<Array<{ id: string; kind: string }>>([]);
+  const [reasons, setReasons] = useState<
+    Array<{ id: string; kind: string; labelAz: string; labelRu: string; labelEn: string }>
+  >([]);
   const [reasonId, setReasonId] = useState("");
   const [pinOpen, setPinOpen] = useState(false);
   useModalEscape(open, onClose);
@@ -713,6 +717,12 @@ export function IkramZayiModal({
 
   const live = lines.filter((l) => l.kitchenStatus !== "VOID");
   const opReasons = reasons.filter((r) => r.kind === op);
+
+  function reasonLabel(row: { labelAz: string; labelRu: string; labelEn: string }): string {
+    if (locale === "ru") return row.labelRu || row.labelAz;
+    if (locale === "en") return row.labelEn || row.labelAz;
+    return row.labelAz;
+  }
 
   async function applyBatch(managerPin?: string) {
     if (!ticketId || selected.length === 0 || !reasonId) return;
@@ -776,7 +786,7 @@ export function IkramZayiModal({
           >
             {opReasons.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.kind}
+                {reasonLabel(r)}
               </option>
             ))}
           </select>
@@ -820,7 +830,7 @@ export function IkramZayiModal({
         open={pinOpen}
         busy={busy}
         onClose={() => setPinOpen(false)}
-        onSubmit={(pin) => void applyBatch(pin)}
+        onSubmit={(pin) => applyBatch(pin)}
       />
     </>
   );

@@ -20,6 +20,10 @@ import {
 import NewModeLineRow from "@/components/new-mode/NewModeLineRow";
 import { openPrecheckBrowserPrint } from "@/lib/new-mode/precheck-print";
 import { parsePayFiscalUi, type PayFiscalUiState } from "@/lib/new-mode/pay-fiscal-ui";
+import {
+  ticketNothingToPay,
+  ticketTotalAznFromTicket,
+} from "@/lib/ticket-total-display";
 import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
 import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
@@ -544,7 +548,11 @@ export default function ElektraPos() {
     const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
     const subtotal = lines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
     const discountPct = Number(ticket.discountPercent) || 0;
-    const totalDue = Number(ticket.totalAzn) || Math.max(0, subtotal - Math.round(subtotal * discountPct) / 100);
+    const totalDue = ticketTotalAznFromTicket(
+      ticket.totalAzn,
+      Math.max(0, subtotal - Math.round(subtotal * discountPct) / 100),
+    );
+    if (ticketNothingToPay(totalDue)) return;
     const choice = await promptUnsent("pay", unsent.length);
     if (choice === "cancel") return;
     if (choice === "send") await fireUnsentKitchen();
@@ -814,7 +822,11 @@ export default function ElektraPos() {
       ? Math.min(subtotal, storedDiscountAzn)
       : Math.round(subtotal * discountPct) / 100;
   const serviceAzn = Number(ticket?.serviceAzn) || 0;
-  const grand = Number(ticket?.totalAzn) || Math.max(0, subtotal - discountAzn + serviceAzn);
+  const grand = ticketTotalAznFromTicket(
+    ticket?.totalAzn,
+    Math.max(0, subtotal - discountAzn + serviceAzn),
+  );
+  const nothingToPay = ticketNothingToPay(grand);
   const freeTables = tables
     .filter((tbl) => !tbl.currentTicketId && tbl.status !== "OCCUPIED")
     .map((tbl) => ({ id: tbl.id, code: tbl.code, name: tbl.name }));
@@ -1443,11 +1455,17 @@ export default function ElektraPos() {
                     className="h-10 rounded-lg bg-[#27AE60] text-sm font-semibold text-white"
                     onClick={() => setPaying(true)}
                     disabled={!canPay || pr2Blocked}
-                    title={!canPay ? floor("discountDenied") : t("pay")}
+                    title={
+                      nothingToPay
+                        ? tPay("nothingToPay")
+                        : !canPay
+                          ? floor("discountDenied")
+                          : t("pay")
+                    }
                   >
-                    {t("pay")}
+                    {nothingToPay ? tPay("closeCheck") : t("pay")}
                   </button>
-                  {canPay ? (
+                  {canPay && !nothingToPay ? (
                     <button
                       type="button"
                       className="h-10 rounded-lg border text-xs font-semibold"
@@ -1460,7 +1478,7 @@ export default function ElektraPos() {
                       {floor("payCash")}
                     </button>
                   ) : null}
-                  {canPay ? (
+                  {canPay && !nothingToPay ? (
                     <button
                       type="button"
                       className="h-10 rounded-lg border text-xs font-semibold"

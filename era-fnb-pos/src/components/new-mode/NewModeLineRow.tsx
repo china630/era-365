@@ -17,6 +17,10 @@ import LineOpConfirmModal, {
   type LineOpConfirmPayload,
 } from "@/components/new-mode/LineOpConfirmModal";
 import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
+import {
+  lineOpNeedsManagerPinFromError,
+  lineOpNeedsManagerPinUpfront,
+} from "@/lib/new-mode/line-op-manager-pin";
 
 export type OrderLine = {
   id: string;
@@ -29,7 +33,14 @@ export type OrderLine = {
   notes?: string | null;
 };
 
-type ReasonRow = { id: string; kind: string; labelAz: string; labelRu: string; labelEn: string };
+type ReasonRow = {
+  id: string;
+  kind: string;
+  labelAz: string;
+  labelRu: string;
+  labelEn: string;
+  requiresManager?: boolean;
+};
 
 type Props = {
   line: OrderLine;
@@ -101,8 +112,7 @@ export default function NewModeLineRow({
       showSuccess(t("opOk"));
       onReload();
     } catch (err) {
-      const code = (err as { code?: string })?.code;
-      if ((payload.op === "IKRAM" || payload.op === "ZAY") && code === "MANAGER_PIN_REQUIRED") {
+      if (lineOpNeedsManagerPinFromError(err)) {
         setPendingOp(payload);
         setPinOpen(true);
         return;
@@ -334,7 +344,8 @@ export default function NewModeLineRow({
         busy={busy}
         onClose={() => setOpModal(null)}
         onConfirm={(payload) => {
-          if (payload.op === "IKRAM" || payload.op === "ZAY") {
+          const reason = reasons.find((r) => r.id === payload.reasonId);
+          if (lineOpNeedsManagerPinUpfront(payload.op, reason)) {
             setPendingOp(payload);
             setPinOpen(true);
             setOpModal(null);

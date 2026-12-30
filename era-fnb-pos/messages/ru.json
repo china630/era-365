@@ -1726,6 +1726,8 @@
       "opReason": "Причина"
     },
     "pay": {
+      "nothingToPay": "Нечего оплачивать — закройте счёт без оплаты",
+      "closeCheck": "Закрыть счёт",
       "cashTitle": "Оплата наличными",
       "cardConfirmTitle": "Оплата картой",
       "cardConfirm": "Оплатить картой {amount} AZN?",

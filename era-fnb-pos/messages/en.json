@@ -1726,6 +1726,8 @@
       "opReason": "Reason"
     },
     "pay": {
+      "nothingToPay": "Nothing to pay — close the check without tender",
+      "closeCheck": "Close check",
       "cashTitle": "Cash payment",
       "cardConfirmTitle": "Card payment",
       "cardConfirm": "Pay {amount} AZN by card?",
