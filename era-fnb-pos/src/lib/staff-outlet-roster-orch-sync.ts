@@ -1,43 +1,52 @@
-import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
-import { denyUnlessAnyPermission } from "@/lib/auth/require";
-import { PERMISSIONS } from "@/lib/auth/permissions";
-import { prisma } from "@/lib/prisma";
-import { resolveStaffOutletActor } from "@/lib/labor-staff-outlet-actor";
 import type { RosterOutletProjectionMeta } from "@/lib/staff-outlet-access.service";
-import { syncStaffOutletAssignmentsToOrchestrator } from "@/lib/staff-outlet-orch-notify.service";
+import {
+  syncStaffOutletAssignmentsToOrchestrator,
+  type StaffOutletOrchSyncOptions,
+} from "@/lib/staff-outlet-orch-notify.service";
+import type { RosterOutletActor } from "@/lib/staff-outlet-roster-save-guard";
 
-/**
- * After roster save: push outlet assignments to orchestrator only when outlets changed
- * and the caller may manage staff outlets (api:staff.outlets.manage).
- */
-export async function tryOrchestratorSyncAfterRosterSave(
-  session: SatelliteStaffSessionPayload | null,
-  staffId: string,
+export type RosterOrchestratorSyncResult = {
+  ok: boolean;
+  authRefused?: boolean;
+  orchUnavailable?: boolean;
+  revisionConflict?: boolean;
+  error?: string;
+  status?: number;
+};
+
+export async function syncOrchestratorAfterRosterOutletChange(
+  organizationId: string,
+  staffRosterId: string,
   meta: RosterOutletProjectionMeta,
-): Promise<void> {
-  if (!meta.assignmentsChanged) return;
-  if (denyUnlessAnyPermission(session, [PERMISSIONS.STAFF_OUTLETS_MANAGE])) return;
+  actor: RosterOutletActor,
+): Promise<RosterOrchestratorSyncResult> {
+  if (!meta.assignmentsChanged) return { ok: true };
 
-  const staff = await prisma.staffRoster.findFirst({
-    where: { id: staffId },
-    select: { id: true, organizationId: true, cpEmploymentId: true },
-  });
-  if (!staff?.cpEmploymentId) return;
-
-  const actor = await resolveStaffOutletActor(
-    session,
-    staff.cpEmploymentId,
-    staff.organizationId,
-  );
-  if ("error" in actor) return;
-
-  const actorUserId =
-    session?.pin !== true && session?.sub?.trim() ? session.sub.trim() : null;
-
-  void syncStaffOutletAssignmentsToOrchestrator(staff.organizationId, staff.id, {
+  const options: StaffOutletOrchSyncOptions = {
     actorEmploymentId: actor.actorEmploymentId,
-    actorUserId,
+    actorUserId: actor.actorUserId,
     elevated: actor.canManageAll,
     fnbClientRevision: meta.fnbMaxCpRevision,
-  }).catch(() => undefined);
+    preserveActorOnPending: true,
+  };
+
+  const result = await syncStaffOutletAssignmentsToOrchestrator(
+    organizationId,
+    staffRosterId,
+    options,
+  );
+
+  if (result.authRefused) {
+    return { ok: false, authRefused: true, error: result.error ?? "Forbidden", status: 403 };
+  }
+  if (result.skipped === "ORCH_REVISION_NEWER") {
+    return { ok: false, revisionConflict: true, error: "ORCH_REVISION_NEWER", status: 409 };
+  }
+  if (!result.ok && result.error?.includes("ORCHESTRATOR_UNAVAILABLE")) {
+    return { ok: true, orchUnavailable: true };
+  }
+  if (!result.ok) {
+    return { ok: false, error: result.error ?? "ORCH_SYNC_FAILED" };
+  }
+  return { ok: true };
 }

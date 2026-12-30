@@ -407,6 +407,94 @@ export async function applyStaffOutletAccessSync(
   };
 }
 
+export async function applyOrchestratorBackfillRevisionsToFnb(
+  organizationId: string,
+  applied: Array<{ cpEmploymentId: string; outletCode: string; revision: number }>,
+  skipped: Array<{
+    cpEmploymentId: string;
+    outletCode: string;
+    reason: string;
+    orchRevision?: number;
+  }>,
+): Promise<void> {
+  const touches: Array<{ cpEmploymentId: string; outletCode: string; revision: number }> = [
+    ...applied,
+  ];
+  for (const row of skipped) {
+    if (row.reason === "ORCH_REVISION_NEWER" && row.orchRevision != null) {
+      touches.push({
+        cpEmploymentId: row.cpEmploymentId,
+        outletCode: row.outletCode,
+        revision: row.orchRevision,
+      });
+    }
+  }
+  if (touches.length === 0) return;
+
+  const staffByCp = new Map<string, string>();
+  const cpIds = [...new Set(touches.map((t) => t.cpEmploymentId))];
+  const staffRows = await prisma.staffRoster.findMany({
+    where: { organizationId, cpEmploymentId: { in: cpIds } },
+    select: { id: true, cpEmploymentId: true },
+  });
+  for (const s of staffRows) {
+    if (s.cpEmploymentId) staffByCp.set(s.cpEmploymentId, s.id);
+  }
+
+  const outlets = await prisma.outlet.findMany({
+    where: { organizationId },
+    select: { id: true, code: true },
+  });
+  const outletByCode = new Map(outlets.map((o) => [o.code, o.id]));
+
+  for (const touch of touches) {
+    const staffId = staffByCp.get(touch.cpEmploymentId);
+    const outletId = outletByCode.get(touch.outletCode);
+    if (!staffId || !outletId) continue;
+    const row = await prisma.staffOutletAccess.findFirst({
+      where: { organizationId, staffId, outletId },
+      select: { cpRevision: true },
+    });
+    if (!row) continue;
+    const nextRev = Math.max(row.cpRevision ?? 0, touch.revision);
+    if (nextRev === row.cpRevision) continue;
+    await prisma.staffOutletAccess.updateMany({
+      where: { organizationId, staffId, outletId },
+      data: { cpRevision: nextRev },
+    });
+  }
+}
+
+export async function reconcileZeroCpRevisionAfterOrchImport(
+  organizationId: string,
+): Promise<void> {
+  const rows = await prisma.staffOutletAccess.findMany({
+    where: { organizationId, cpRevision: 0 },
+    include: { staff: { select: { cpEmploymentId: true } } },
+  });
+  const linked = rows.filter((r) => r.staff.cpEmploymentId);
+  if (linked.length === 0) return;
+  const staffIds = [...new Set(linked.map((r) => r.staffId))];
+  for (const staffId of staffIds) {
+    const maxRow = await prisma.staffOutletAccess.aggregate({
+      where: { organizationId, staffId },
+      _max: { cpRevision: true },
+    });
+    const max = maxRow._max.cpRevision ?? 0;
+    if (max > 0) {
+      await prisma.staffOutletAccess.updateMany({
+        where: { organizationId, staffId, cpRevision: 0 },
+        data: { cpRevision: max },
+      });
+      continue;
+    }
+    await prisma.staffOutletAccess.updateMany({
+      where: { organizationId, staffId, cpRevision: 0 },
+      data: { cpRevision: 1 },
+    });
+  }
+}
+
 export async function exportStaffOutletAccessForBackfill(
   organizationId: string,
   registryOpsCodes: string[] = [],

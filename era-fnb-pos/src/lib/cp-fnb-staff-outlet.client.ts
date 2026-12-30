@@ -65,6 +65,9 @@ export async function replaceStaffOutletsOnCp(input: {
   );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 403) {
+      throw new Error("CP_STAFF_OUTLET_FORBIDDEN");
+    }
     if (res.status === 409 && text.includes("ORCH_REVISION_NEWER")) {
       throw new Error("ORCH_REVISION_NEWER");
     }

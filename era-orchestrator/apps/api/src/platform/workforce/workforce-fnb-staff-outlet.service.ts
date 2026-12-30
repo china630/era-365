@@ -294,7 +294,17 @@ export class WorkforceFnbStaffOutletService {
     }>,
   ) {
     let upserted = 0;
-    const skipped: Array<{ cpEmploymentId: string; outletCode: string; reason: string }> = [];
+    const applied: Array<{
+      cpEmploymentId: string;
+      outletCode: string;
+      revision: number;
+    }> = [];
+    const skipped: Array<{
+      cpEmploymentId: string;
+      outletCode: string;
+      reason: string;
+      orchRevision?: number;
+    }> = [];
     for (const batch of this.batchByEmployment(rows)) {
       const { cpEmploymentId, items } = batch;
       const employment = await this.prisma.workforceEmployment.findFirst({
@@ -347,6 +357,7 @@ export class WorkforceFnbStaffOutletService {
               cpEmploymentId,
               outletCode: item.outletCode,
               reason: "ORCH_REVISION_NEWER",
+              orchRevision: existingRow.revision,
             });
             continue;
           }
@@ -374,10 +385,15 @@ export class WorkforceFnbStaffOutletService {
             },
           });
           upserted += 1;
+          applied.push({
+            cpEmploymentId,
+            outletCode: item.outletCode,
+            revision: nextRevision,
+          });
         }
       });
     }
-    return { upserted, skipped };
+    return { upserted, skipped, applied };
   }
 
   private *batchByEmployment(

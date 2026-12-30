@@ -1,7 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 import { getSecret } from "@era/satellite-kit/secrets";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
-import { exportStaffOutletAccessForBackfill } from "@/lib/staff-outlet-access.service";
+import {
+  applyOrchestratorBackfillRevisionsToFnb,
+  exportStaffOutletAccessForBackfill,
+  reconcileZeroCpRevisionAfterOrchImport,
+} from "@/lib/staff-outlet-access.service";
 import { flushStaffOutletOrchestratorPending } from "@/lib/staff-outlet-orch-notify.service";
 import { prisma } from "@/lib/prisma";
 
@@ -135,10 +139,25 @@ async function pushBackfillForOrg(
       const text = await res.text().catch(() => "");
       throw new Error(`orchestrator backfill ${res.status} ${text.slice(0, 200)}`);
     }
-    const body = (await res.json()) as { skipped?: unknown[]; upserted?: number };
+    const body = (await res.json()) as {
+      skipped?: Array<{
+        cpEmploymentId: string;
+        outletCode: string;
+        reason: string;
+        orchRevision?: number;
+      }>;
+      upserted?: number;
+      applied?: Array<{ cpEmploymentId: string; outletCode: string; revision: number }>;
+    };
     if (body.skipped?.length) {
       console.warn(`[fnb-pos] orchestrator backfill skipped for org=${organizationId}:`, body.skipped);
     }
+    await applyOrchestratorBackfillRevisionsToFnb(
+      organizationId,
+      body.applied ?? [],
+      body.skipped ?? [],
+    );
+    await reconcileZeroCpRevisionAfterOrchImport(organizationId);
     if ((body.upserted ?? 0) > 0 || exported.rows.length > 0) {
       await markOrgBackfillCompleted(organizationId);
     }

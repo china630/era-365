@@ -8,7 +8,13 @@ import { prisma } from "@/lib/prisma";
 /** fnbSetting.key registry id (not a credential). */
 const PENDING_ORCH_SYNC_SETTING = "staff_outlet_orch_pending_v1";
 
-type PendingEntry = { staffId: string; fnbRevisionAtQueue: number };
+type PendingEntry = {
+  staffId: string;
+  fnbRevisionAtQueue: number;
+  actorEmploymentId?: string | null;
+  actorUserId?: string | null;
+  elevated?: boolean;
+};
 
 function parsePendingEntries(raw: unknown): PendingEntry[] {
   if (!raw || typeof raw !== "object") return [];
@@ -20,7 +26,14 @@ function parsePendingEntries(raw: unknown): PendingEntry[] {
       const staffId = (row as { staffId?: unknown }).staffId;
       const rev = (row as { fnbRevisionAtQueue?: unknown }).fnbRevisionAtQueue;
       if (typeof staffId === "string" && staffId.trim() && typeof rev === "number" && rev >= 0) {
-        out.push({ staffId: staffId.trim(), fnbRevisionAtQueue: rev });
+        out.push({
+          staffId: staffId.trim(),
+          fnbRevisionAtQueue: rev,
+          actorEmploymentId:
+            (row as { actorEmploymentId?: string | null }).actorEmploymentId ?? null,
+          actorUserId: (row as { actorUserId?: string | null }).actorUserId ?? null,
+          elevated: (row as { elevated?: boolean }).elevated === true,
+        });
       }
     }
     return out;
@@ -71,22 +84,37 @@ export async function markStaffOutletOrchestratorPending(
   organizationId: string,
   staffId: string,
   fnbRevisionAtQueue?: number,
+  actor?: Pick<PendingEntry, "actorEmploymentId" | "actorUserId" | "elevated">,
 ): Promise<void> {
   const rev =
     fnbRevisionAtQueue ??
     (await maxStaffOutletFnbCpRevision(organizationId, staffId));
   const pending = await readPendingEntries(organizationId);
   const next = pending.filter((e) => e.staffId !== staffId);
-  next.push({ staffId, fnbRevisionAtQueue: rev });
+  next.push({
+    staffId,
+    fnbRevisionAtQueue: rev,
+    actorEmploymentId: actor?.actorEmploymentId ?? null,
+    actorUserId: actor?.actorUserId ?? null,
+    elevated: actor?.elevated === true,
+  });
   await writePendingEntries(organizationId, next);
 }
 
 export async function flushStaffOutletOrchestratorPending(organizationId: string): Promise<void> {
   const pending = await readPendingEntries(organizationId);
   for (const entry of pending) {
+    const hasActor =
+      entry.elevated === true || entry.actorUserId || entry.actorEmploymentId;
+    if (!hasActor) {
+      continue;
+    }
     await syncStaffOutletAssignmentsToOrchestrator(organizationId, entry.staffId, {
-      elevated: true,
+      elevated: entry.elevated === true,
+      actorEmploymentId: entry.actorEmploymentId,
+      actorUserId: entry.actorUserId,
       fnbClientRevision: entry.fnbRevisionAtQueue,
+      preserveActorOnPending: true,
     });
   }
 }
@@ -95,19 +123,32 @@ export type StaffOutletOrchSyncOptions = {
   actorEmploymentId?: string | null;
   actorUserId?: string | null;
   elevated?: boolean;
-  /** F&B max cpRevision snapshot; orchestrator rejects when CP rows are newer. */
   fnbClientRevision?: number;
+  preserveActorOnPending?: boolean;
 };
 
-/**
- * Push full desired staff-outlet set to orchestrator (never a single-outlet wipe).
- * Roster saves succeed locally when CP is down; pending queue retries later.
- */
+export type StaffOutletOrchSyncResult = {
+  ok: boolean;
+  error?: string;
+  skipped?: string;
+  authRefused?: boolean;
+};
+
+function pendingActorFromOptions(
+  options: StaffOutletOrchSyncOptions,
+): Pick<PendingEntry, "actorEmploymentId" | "actorUserId" | "elevated"> {
+  return {
+    actorEmploymentId: options.actorEmploymentId ?? null,
+    actorUserId: options.actorUserId ?? null,
+    elevated: options.elevated === true,
+  };
+}
+
 export async function syncStaffOutletAssignmentsToOrchestrator(
   organizationId: string,
   staffRosterId: string,
   options: StaffOutletOrchSyncOptions = {},
-): Promise<{ ok: boolean; error?: string; skipped?: string }> {
+): Promise<StaffOutletOrchSyncResult> {
   const staff = await prisma.staffRoster.findFirst({
     where: { id: staffRosterId, organizationId },
     select: { id: true, cpEmploymentId: true, outletId: true, organizationId: true },
@@ -137,7 +178,12 @@ export async function syncStaffOutletAssignmentsToOrchestrator(
   }
   if (!primary) {
     const rev = await maxStaffOutletFnbCpRevision(organizationId, staff.id);
-    await markStaffOutletOrchestratorPending(organizationId, staff.id, rev);
+    await markStaffOutletOrchestratorPending(
+      organizationId,
+      staff.id,
+      rev,
+      options.preserveActorOnPending ? pendingActorFromOptions(options) : undefined,
+    );
     return { ok: false, error: "NO_PRIMARY_OUTLET" };
   }
 
@@ -168,25 +214,32 @@ export async function syncStaffOutletAssignmentsToOrchestrator(
     return { ok: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : "ORCH_SYNC_FAILED";
+    if (message.includes("CP_STAFF_OUTLET_FORBIDDEN")) {
+      return { ok: false, authRefused: true, error: "Forbidden" };
+    }
     if (message.includes("ORCH_REVISION_NEWER")) {
       const pending = await readPendingEntries(organizationId);
       await writePendingEntries(
         organizationId,
         pending.filter((e) => e.staffId !== staff.id),
       );
-      return { ok: true, skipped: "ORCH_REVISION_NEWER" };
+      return { ok: false, skipped: "ORCH_REVISION_NEWER" };
     }
-    await markStaffOutletOrchestratorPending(organizationId, staff.id, fnbClientRevision);
+    if (message.includes("ORCHESTRATOR_UNAVAILABLE")) {
+      await markStaffOutletOrchestratorPending(
+        organizationId,
+        staff.id,
+        fnbClientRevision,
+        options.preserveActorOnPending ? pendingActorFromOptions(options) : undefined,
+      );
+      return { ok: false, error: message };
+    }
+    await markStaffOutletOrchestratorPending(
+      organizationId,
+      staff.id,
+      fnbClientRevision,
+      options.preserveActorOnPending ? pendingActorFromOptions(options) : undefined,
+    );
     return { ok: false, error: message };
   }
-}
-
-/** @deprecated Use syncStaffOutletAssignmentsToOrchestrator */
-export async function syncStaffOutletAssignmentsToOrchestratorQuiet(
-  organizationId: string,
-  staffRosterId: string,
-): Promise<{ ok: boolean; error?: string }> {
-  return syncStaffOutletAssignmentsToOrchestrator(organizationId, staffRosterId, {
-    elevated: true,
-  });
 }

@@ -25,7 +25,6 @@ jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 import {
   markStaffOutletOrchestratorPending,
   syncStaffOutletAssignmentsToOrchestrator,
-  syncStaffOutletAssignmentsToOrchestratorQuiet,
 } from "@/lib/staff-outlet-orch-notify.service";
 
 describe("staff-outlet-orch-notify", () => {
@@ -102,8 +101,31 @@ describe("staff-outlet-orch-notify", () => {
     });
     prismaMock.fnbSetting.delete.mockResolvedValue({});
 
-    const result = await syncStaffOutletAssignmentsToOrchestratorQuiet("org-1", "s1");
-    expect(result.ok).toBe(true);
+    const result = await syncStaffOutletAssignmentsToOrchestrator("org-1", "s1", {
+      actorEmploymentId: "mgr-emp",
+      fnbClientRevision: 2,
+    });
+    expect(result.skipped).toBe("ORCH_REVISION_NEWER");
     expect(prismaMock.fnbSetting.delete).toHaveBeenCalled();
+  });
+
+  it("does not queue pending on orchestrator 403", async () => {
+    prismaMock.staffRoster.findFirst.mockResolvedValue({
+      id: "s1",
+      cpEmploymentId: "emp-1",
+      outletId: "o1",
+      organizationId: "org-1",
+    });
+    listAssignedMock.mockResolvedValue(["o1"]);
+    prismaMock.outlet.findMany.mockResolvedValue([{ id: "o1", code: "TA1", active: true }]);
+    replaceMock.mockRejectedValue(new Error("CP_STAFF_OUTLET_FORBIDDEN"));
+
+    const result = await syncStaffOutletAssignmentsToOrchestrator("org-1", "s1", {
+      actorEmploymentId: "actor-emp",
+      fnbClientRevision: 2,
+      preserveActorOnPending: true,
+    });
+    expect(result.authRefused).toBe(true);
+    expect(prismaMock.fnbSetting.create).not.toHaveBeenCalled();
   });
 });

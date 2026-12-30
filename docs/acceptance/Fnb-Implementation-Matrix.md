@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-30 PR #258 gitleaks hygiene `8895135a2`):** Rename `PENDING_ORCH_SYNC_SETTING` fnSetting registry id (SAST gitleaks false positive on `*_SETTING_KEY`). No Scaffold/Gate/Sell change.
 
+**Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r7):** Roster POST pre-write `staff.outlets.manage` + actor when existing staff outlets/primary would change; CP 403 rolls back projection, never elevated pending; backfill writes orch revision to F&B `cp_revision` (fixes seed `0` vs orch `1`); pending flush preserves actor. Negatives: 403 roster deny leaves DB, outage queue + flush without blind elevated, `ORCH_REVISION_NEWER` retry. Proof: `labor-roster-outlet.integration.spec.ts` (Nest `LaborRosterController` + Postgres). **No Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched.
+
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r6 `e14bdc7af`):** ERA acceptance closeout — COVERAGE/IM/PRM/Sprint/UI board + ADR synced; negatives listed on tracker row. **No Scaffold ✅**. Gate/Pilot/Sell / `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r5 `3d550f538`):** Review r5: PIN guard honors **query/body/stream `outletId`** (reports bypass fix); prefixes sales/catalog/print/delivery/offline/reservations + PIN-scoped reads; static Nest route scan; bulk **disabled** codes in CP replace; roster `ensureStaffOutletProjection` → **full-set** orch sync + pending queue (not single-outlet wipe); orch `UserRole.OWNER` + backfill `cpRevision` batch typing. Negatives: query-outlet 403, `OUTLET_REQUIRED`, orch-down pending. **No Scaffold ✅** (UAT unsigned). AC-FNB-LABOR ✅ unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
