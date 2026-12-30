@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `1982ff2ca3`):** Round-3 client **503** unavailable recovery — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** Client/BFF **503** fail-soft + extension logout ADR — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 1 `783b2b79b`):** Shared Redis staff session revocation (Finance BE + BFF) — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
