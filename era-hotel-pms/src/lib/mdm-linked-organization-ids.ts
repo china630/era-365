@@ -1,0 +1,18 @@
+import { PrismaClient } from "@prisma/client";
+
+/**
+ * Ops break-glass: distinct orgs with MDM-linked guests (does not use tenant extension).
+ */
+export async function discoverHotelOrganizationIdsFromGuests(): Promise<string[]> {
+  const prisma = new PrismaClient({ log: ["error"] });
+  try {
+    const rows = await prisma.$queryRaw<{ organizationId: string }[]>`
+      SELECT DISTINCT "organizationId" AS "organizationId"
+      FROM "Guest"
+      WHERE "globalPersonId" IS NOT NULL
+    `;
+    return rows.map((r) => r.organizationId).filter(Boolean);
+  } finally {
+    await prisma.$disconnect();
+  }
+}

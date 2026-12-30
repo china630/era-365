@@ -16,7 +16,7 @@ See [mdm-person-access-grant-backfill.md](./mdm-person-access-grant-backfill.md)
 
 ## Root cause: missing PersonAccessGrant
 
-MDM `resolvePersonIdentity` upserts grants only when `organizationId` is on the resolve body. Legacy satellite paths linked guests/patients without org in SHARED (cleared process bind) → grant never created. New links: kit calls `ensurePersonAccessGrant` after resolve when org resolves from (1) or (2).
+MDM `resolvePersonIdentity` upserts grants only when `organizationId` is on the resolve body. Legacy satellite paths linked guests/patients without org in SHARED (cleared process bind) → grant never created. New links: resolve body includes `organizationId` when org resolves from (1) or (2); orchestrator upserts `PersonAccessGrant` server-side.
 
 ## Workforce policy (clinic practitioners)
 
@@ -24,7 +24,7 @@ When orchestrator workforce hire mode is **`cp_workforce`** (`fetchWorkforcePoli
 
 | Route | Before (local hire) | With CP workforce active |
 |-------|---------------------|---------------------------|
-| `PATCH /api/admin/practitioners/:id` | Full catalog edit | **Ops-only** fields (`specialty`, `defaultSlotMinutes`, `staffKind`) for provisioned rows; identity via CP |
+| `PATCH /api/admin/practitioners/:id` | Full catalog edit | **Ops-only** fields (`specialty`, `defaultSlotMinutes`, `staffKind`) editable for provisioned rows (unprovisioned PATCH was rejected before); identity via CP |
 | `DELETE /api/admin/practitioners/:id` | Local delete | **403** — deactivate via Workspace → Workforce (`WORKFORCE_DEACTIVATE_VIA_CP`) |
 
 Policy fetch uses the same org resolution order; requires request tenant in SHARED (clinic port PR3).

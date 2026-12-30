@@ -159,7 +159,6 @@ export async function resolvePersonIdentity(
   if (!res.ok) return { globalPersonId: null };
   const data = (await res.json()) as { id?: string; globalPersonId?: string };
   const globalPersonId = data.globalPersonId ?? data.id ?? null;
-  await ensureOpsGrantForResolvedPerson(globalPersonId, input, opts);
   return { globalPersonId };
 }
 
@@ -263,17 +262,6 @@ function deploymentOrgId(
       input?.requesterOrgId?.trim() ||
       opts?.organizationId,
   });
-}
-
-async function ensureOpsGrantForResolvedPerson(
-  globalPersonId: string | null | undefined,
-  input: PersonIdentityInput,
-  opts?: MdmClientOptions,
-): Promise<void> {
-  const gpid = globalPersonId?.trim();
-  const orgId = deploymentOrgId(input, opts);
-  if (!gpid || !orgId) return;
-  await ensurePersonAccessGrant(gpid, orgId, opts);
 }
 
 export async function getPersonOpsProfile(

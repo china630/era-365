@@ -163,6 +163,7 @@ export function financeFxPreview(
 ) {
   return platformFxConvert(params, {
     organizationId: peekSatelliteRequestOrganizationId(),
+    allowProcessBindFallback: false,
   }).then((preview) => {
     if (!preview) {
       throw new Error(

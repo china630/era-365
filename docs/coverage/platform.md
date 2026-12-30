@@ -58,7 +58,7 @@ Modal CRUD audit (LOCAL_UAT §5): **Partial** for FB, Ret, Log, Con, CRM, Auto, 
 
 **Omnitech policy + queue (2026-12-23, merged PR #201):** org `fiscalSettings` (`depositFiscalMode`, `mixedTenderReceiptMode`) on orchestrator Payments → Omnitech policy; Sync `fiscalSettings`. Durable `FiscalSaleQueue` on hotel, clinic, F&B, retail, auto-service, wholesale; Nest background queue drain; history-before-retry; `IN_FLIGHT` with stale reclaim (`ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS`); completion hooks write fiscal ids back; prepay `check_type` 34; API **6.20** offset (`parents`, full items, scaled `sum`/`vatAmounts`, `incomingSum`=cash); history `date_start`/`date_end`. Live KKM stays VENDOR/STUB — no Scaffold ✅ / `ga` / Pilot flip.
 
-**Kit integration client tenant (SHARED, 2026-12-30):** `@era/satellite-kit` clients resolve org **explicit → ALS → process bind**; MDM grant backfill required pre-deploy ([runbook](../runbooks/mdm-person-access-grant-backfill.md)); production calendar via orch gated by `ERA_PRODUCTION_CALENDAR_VIA_ORCH` (default off). CI: `shared-integration-client-tenant.contract.test.ts`, `person-identity-access-grant.test.ts`, `calendar-production-gate.test.ts`.
+**Kit integration client tenant (SHARED, 2026-12-30):** `@era/satellite-kit` clients resolve org **explicit → ALS → process bind**; MDM grant backfill required pre-deploy ([runbook](../runbooks/mdm-person-access-grant-backfill.md)); production calendar ALS-only orch path gated by `ERA_PRODUCTION_CALENDAR_VIA_ORCH` (default off); explicit org + DEDICATED bind unchanged. CI: `shared-integration-client-tenant.contract.test.ts`, `person-identity-access-grant.test.ts`, `calendar-production-gate.test.ts`.
 
 ### Variant A access matrix (industry satellites)
 

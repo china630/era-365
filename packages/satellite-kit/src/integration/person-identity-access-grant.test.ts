@@ -52,16 +52,17 @@ describe("person identity PersonAccessGrant belt", () => {
     clearProcessOrganizationBind();
   });
 
-  it("existing linked guest without grant: resolve in tenant ALS posts access-grant", async () => {
+  it("resolve in tenant ALS sends organizationId on body (orchestrator upserts grant)", async () => {
     const { linkPersonIdentity } = await import("./person-identity.client");
     await runWithSatelliteTenant({ organizationId: ORG }, async () => {
       await linkPersonIdentity({ fin: "1234567", fullName: "Test Guest" });
     });
-    const grant = calls.find((c) => c.url.includes("/access-grant"));
-    assert.ok(grant, "expected access-grant upsert after resolve");
-    assert.equal(grant.method, "POST");
-    const payload = JSON.parse(grant.body ?? "{}") as { organizationId?: string };
+    const resolveCall = calls.find((c) => c.url.includes("/resolve"));
+    assert.ok(resolveCall, "expected MDM resolve");
+    const payload = JSON.parse(resolveCall.body ?? "{}") as { organizationId?: string };
     assert.equal(payload.organizationId, ORG);
+    const grant = calls.find((c) => c.url.includes("/access-grant"));
+    assert.equal(grant, undefined, "client must not duplicate server-side grant upsert");
   });
 
   it("ops-profile reports accessDenied before grant path is documented via backfill audit", async () => {

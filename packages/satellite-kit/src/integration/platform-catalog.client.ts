@@ -16,6 +16,8 @@ export type PlatformCatalogClientOptions = {
   serviceToken?: string;
   organizationId?: string;
   enabled?: boolean;
+  /** When false, skip process-bind fallback (FX preview / explicit request-only paths). */
+  allowProcessBindFallback?: boolean;
 };
 
 function catalogEnabled(opts?: PlatformCatalogClientOptions): boolean {
@@ -44,6 +46,7 @@ function serviceToken(opts?: PlatformCatalogClientOptions): string | undefined {
 function organizationId(opts?: PlatformCatalogClientOptions): string | undefined {
   return resolveIntegrationClientOrganizationId({
     organizationId: opts?.organizationId,
+    allowProcessBindFallback: opts?.allowProcessBindFallback,
   });
 }
 
