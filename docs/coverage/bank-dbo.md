@@ -6,7 +6,7 @@ Update **this** file when a bank-dbo capability changes. Index: [`docs/COVERAGE_
 
 | ID | Capability | Doc | API | Status | Blocker |
 |----|------------|-----|-----|--------|---------|
-| BANK-DBO-TENANT-REQ-01 | Nest bridge strict tenant + Postgres two-org CI | [ADR](../adr/saas-request-tenant-and-vendor-bridges.md) | Partial — kit Prisma extension + channel tenant resolver; `check:nest-request-tenant` **report-only** (**43** `handlerMissingStrict`: public auth uses `enterDboTenant` not `runWithDboTenant`; enable `scripts/nest-request-tenant/era-bank-dbo.json` in follow-up PR) | API | Separate PR after bank-core PR14 |
+| BANK-DBO-TENANT-REQ-01 | Nest bridge strict tenant + Postgres two-org CI (pre-PR14b placeholder) | [ADR](../adr/saas-request-tenant-and-vendor-bridges.md) | Superseded — **DBO-TENANT-01** below (PR14b `withDboCustomerHttp` + enforce + Postgres **8**) | API | Keep row for matrix history; SSOT = `DBO-TENANT-01` |
 
 ## bank-dbo channel
 ### Tenant + customer auth
