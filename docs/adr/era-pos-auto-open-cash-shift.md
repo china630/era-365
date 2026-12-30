@@ -31,3 +31,7 @@ A **manager-bound terminal** defines the till outlet via `POST /api/auth/termina
 - `SHIFT_REQUIRED` should not reach users on normal sells after deploy; UI may still map it to a retry message if ensure fails.
 - Manual shift open remains for managers/cashiers who need a non-zero opening float before sales.
 - New satellites should reuse the same pattern rather than requiring a separate shift open step before the first ticket.
+
+## Deferred (manual float on existing OPEN)
+
+When an auto-opened shift (`openingCash` 0) already exists, `POST /api/shifts/open` returns that row **unchanged** (same as pre-auto-open behaviour). Updating opening cash on an existing OPEN shift when the manager supplies a float is **deferred** to a follow-up change.

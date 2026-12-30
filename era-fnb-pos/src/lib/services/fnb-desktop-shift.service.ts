@@ -138,7 +138,7 @@ export async function applyDesktopShiftOp(input: {
     const openingCash = Math.max(0, num(input.payload.openingCash, 0));
     const fiscalDeviceId = str(input.payload.fiscalDeviceId) || null;
     const bankTerminalId = str(input.payload.bankTerminalId) || null;
-    const { shift, created, floatApplied } = await manualOpenPosShiftForOutlet({
+    const { shift, created } = await manualOpenPosShiftForOutlet({
       outletId: outlet.id,
       organizationId: input.organizationId,
       outletCode: outlet.code,
@@ -147,31 +147,20 @@ export async function applyDesktopShiftOp(input: {
       fiscalDeviceId,
       bankTerminalId,
     });
-    if (!created && !floatApplied) {
+    if (!created) {
       return { ok: true, status: 200, body: { shiftId: shift.id, reused: true } };
-    }
-    if (created) {
-      await reportPosShiftStatus({
-        outletCode: outlet.code,
-        status: "OPEN",
-        shiftId: shift.id,
-      });
     }
     await recordFbAudit(
       { userId: input.session?.sub },
       "PosShift",
       shift.id,
       "OPEN",
-      {
-        openingCash: Number(shift.openingCash),
-        outletId: outlet.id,
-        floatAppliedToAutoShift: floatApplied,
-      },
+      { openingCash: Number(shift.openingCash), outletId: outlet.id },
     );
     return {
       ok: true,
-      status: created ? 201 : 200,
-      body: { shiftId: shift.id, openingCash: Number(shift.openingCash), reused: !created },
+      status: 201,
+      body: { shiftId: shift.id, openingCash: Number(shift.openingCash) },
     };
   }
 

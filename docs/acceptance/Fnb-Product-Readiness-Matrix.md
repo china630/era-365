@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #255 final acceptance `f755eede5`):** Post-merge closeout — COVERAGE `FNB-WEB-PR1` + `FNB-DESKTOP-01` shift lock + `UNIFIED-AUTH` terminal GET tenant; IM/PRM/Sprint synced; Elektra SHIFT_STALE UI deepen. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #255 final acceptance `f755eede5`):** Post-merge closeout — COVERAGE `FNB-WEB-PR1` + `FNB-DESKTOP-01` shift lock + `UNIFIED-AUTH` terminal GET tenant; IM/PRM/Sprint synced; new-mode SHIFT_STALE UI deepen. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #255 FNB-WEB-PR1 acceptance closeout `71abbf4bf`):** New web POS spec PR 1 foundation + NO-GO remediation — COVERAGE actors `FNB-WEB-PR1`, `UNIFIED-AUTH-01`, `FNB-CARD-01`; IM/PRM §19 partial tracker; UI board **SCREEN** row; Sprint S-WEB-PR1 `[~]`. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

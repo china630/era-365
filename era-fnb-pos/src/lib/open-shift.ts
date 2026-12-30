@@ -188,9 +188,8 @@ export async function manualOpenPosShiftForOutlet(input: {
   fiscalDeviceId: string | null;
   bankTerminalId: string | null;
 }) {
-  let floatApplied = false;
-  const { shift, created } = await withOutletShiftTransaction(input.outletId, async (tx) => {
-    const result = await insertOpenPosShiftOrGetExisting(tx, {
+  return withOutletShiftTransaction(input.outletId, async (tx) =>
+    insertOpenPosShiftOrGetExisting(tx, {
       organizationId: input.organizationId,
       outletId: input.outletId,
       openingCash: input.openingCash,
@@ -198,26 +197,8 @@ export async function manualOpenPosShiftForOutlet(input: {
       fiscalDeviceId: input.fiscalDeviceId,
       bankTerminalId: input.bankTerminalId,
       automatic: false,
-    });
-    if (
-      !result.created &&
-      input.openingCash > 0 &&
-      Number(result.shift.openingCash) === 0
-    ) {
-      floatApplied = true;
-      const updated = await tx.posShift.update({
-        where: { id: result.shift.id },
-        data: {
-          openingCash: input.openingCash,
-          ...(input.openedBy ? { openedBy: input.openedBy } : {}),
-        },
-        include: { outlet: true },
-      });
-      return { shift: updated, created: false as const };
-    }
-    return result;
-  });
-  return { shift, created, floatApplied };
+    }),
+  );
 }
 
 export async function requireOpenShift(outletId: string, opts: EnsureOpenOpts = {}) {

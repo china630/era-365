@@ -153,7 +153,7 @@ export class ShiftsOpenController {
       }
     }
 
-    const { shift, created, floatApplied } = await manualOpenPosShiftForOutlet({
+    const { shift, created } = await manualOpenPosShiftForOutlet({
       outletId: outlet.id,
       organizationId,
       outletCode: outlet.code,
@@ -164,22 +164,6 @@ export class ShiftsOpenController {
     });
 
     if (!created) {
-      if (floatApplied) {
-        await recordFbAudit(
-          { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
-          "PosShift",
-          shift.id,
-          "OPEN",
-          {
-            outletId: outlet.id,
-            outletCode: outlet.code,
-            openingCash: body.openingCash,
-            floatAppliedToAutoShift: true,
-            fiscalDeviceId: fiscalDeviceId ?? null,
-            bankTerminalId: bankTerminalId ?? null,
-          },
-        );
-      }
       return sendJson(httpRes, shift);
     }
 
