@@ -7,7 +7,7 @@ import { TILL_READ_TICKETS } from "@/lib/auth/read-permission-sets";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { findTicketById, getTicketDetailById, patchTicketRoomGuest } from "@/lib/ticket.service";
 import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, denyPinTicketOutlet } from "../../bridge";
 
 const patchSchema = z.object({
   roomChargeReservationId: z.string().nullable().optional(),
@@ -34,6 +34,7 @@ export class TicketsIdController {
     const { id } = httpReq.params;
     const ticket = await getTicketDetailById(id);
     if (!ticket) return sendJson(httpRes, { error: "Ticket not found" }, 404);
+    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
     const [withDay] = await attachDayNos([ticket]);
     return sendJson(httpRes, withDay ?? ticket);
   
@@ -61,6 +62,7 @@ export class TicketsIdController {
     if (!ticket) {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
+    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
     const sessionOutletId = session.outletId?.trim() || nestOutletId(httpReq);
     if (
       body.covers !== undefined &&

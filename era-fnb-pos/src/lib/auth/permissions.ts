@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   SCREEN_ORDERS: "screen:orders",
   SCREEN_SALES: "screen:sales",
   SCREEN_KDS: "screen:kds",
+  SCREEN_WAITER_KITCHEN: "screen:waiter_kitchen",
   SCREEN_CALENDAR: "screen:calendar",
   SCREEN_EXECUTIVE: "screen:executive",
   SCREEN_ADMIN_MENU: "screen:admin.menu",
@@ -66,6 +67,7 @@ export const PERMISSIONS = {
   SHIFTS_CLOSE: "api:shifts.close",
   LABOR_ROSTER_READ: "api:labor.roster.read",
   LABOR_ROSTER_WRITE: "api:labor.roster.write",
+  STAFF_OUTLETS_MANAGE: "api:staff.outlets.manage",
   ADMIN_DAILY_MENU: "api:admin.daily_menu",
   ADMIN_BUFFET: "api:admin.buffet",
   ADMIN_INTEGRATION: "api:admin.integration",
@@ -212,6 +214,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       PERMISSIONS.ACCESS_MANAGE,
       PERMISSIONS.STAFF_PIN,
       PERMISSIONS.OUTLET_BIND,
+      PERMISSIONS.STAFF_OUTLETS_MANAGE,
     ],
   },
 ];
@@ -242,6 +245,7 @@ export function waiterPermissions(edition: FnbEdition): Permission[] {
   const base: Permission[] = [
     ...TILL_BASE,
     PERMISSIONS.TICKETS_SPLIT,
+    PERMISSIONS.SCREEN_WAITER_KITCHEN,
   ];
   if (edition === "fnb") {
     return [...base, PERMISSIONS.TICKETS_PAY, ...HOTEL_TILL_EXTRA];
@@ -256,6 +260,7 @@ export function cashierPermissions(edition: FnbEdition): Permission[] {
     PERMISSIONS.TICKETS_DISCOUNT,
     PERMISSIONS.SHIFTS_CLOSE,
     PERMISSIONS.SCREEN_SALES,
+    PERMISSIONS.SCREEN_WAITER_KITCHEN,
     PERMISSIONS.CARD_REFUND,
     PERMISSIONS.PAYMENT_OVERRIDE,
   ];
@@ -456,7 +461,7 @@ export const ENTITY_ACCESS_MATRIX: {
   {
     id: "kitchen",
     cells: {
-      view: [PERMISSIONS.SCREEN_KDS],
+      view: [PERMISSIONS.SCREEN_KDS, PERMISSIONS.SCREEN_WAITER_KITCHEN],
       operate: [PERMISSIONS.KDS_BUMP, PERMISSIONS.MENU_SOLD_OUT],
       admin: [PERMISSIONS.MENU_MANAGE, PERMISSIONS.SCREEN_ADMIN_MENU, PERMISSIONS.HOTEL_REVENUE_CODES],
     },
@@ -467,7 +472,7 @@ export const ENTITY_ACCESS_MATRIX: {
     id: "roster",
     cells: {
       view: [PERMISSIONS.LABOR_ROSTER_READ, PERMISSIONS.SCREEN_ADMIN_ROSTER],
-      change: [PERMISSIONS.LABOR_ROSTER_WRITE],
+      change: [PERMISSIONS.LABOR_ROSTER_WRITE, PERMISSIONS.STAFF_OUTLETS_MANAGE],
       operate: [PERMISSIONS.STAFF_PIN],
     },
   },

@@ -2,6 +2,7 @@ import {
   authenticateUnifiedIndustryStaffLogin,
   finishUnifiedStaffLoginCookies,
   jsonLoginHostBinding,
+  runInSatelliteTenant,
   satelliteRuntimeConfig,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -10,28 +11,38 @@ import { ensureSystemRoles } from "@/lib/auth/ensure-system-logistics-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/logistics-permission.service";
 import { findUserWithRoleById } from "@/lib/logistics-auth.service";
-import { nestHeader, runWithNestHttp, runWithStaffTenantIfPresent, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import {
+  nestHeader,
+  sendJson,
+  sendRouteError,
+  sendWebResponse,
+  withLogisticsOptionalStaffHttp,
+} from "../bridge";
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/login", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
-          const auth = await authenticateUnifiedIndustryStaffLogin({
-            headers: { get: (name: string) => nestHeader(httpReq, name) },
-            body: httpReq.body,
-            prisma,
-            isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
-            satelliteKey: SAT_STAFF_SERVICE,
-          });
-          if (!auth.ok) {
-            return sendJson(httpRes, { error: auth.error }, auth.status);
-          }
+      await withLogisticsOptionalStaffHttp(httpReq, async () => {
+        const auth = await authenticateUnifiedIndustryStaffLogin({
+          headers: { get: (name: string) => nestHeader(httpReq, name) },
+          body: httpReq.body,
+          prisma,
+          isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+          satelliteKey: SAT_STAFF_SERVICE,
+        });
+        if (!auth.ok) {
+          sendJson(httpRes, { error: auth.error }, auth.status);
+          return;
+        }
+        return runInSatelliteTenant(auth.organizationId, async () => {
           const organizationId = auth.organizationId;
           await ensureSystemRoles(prisma, organizationId);
 
           const user = await findUserWithRoleById(auth.user.id);
-          if (!user) return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+          if (!user) {
+            sendJson(httpRes, { error: "Invalid credentials" }, 401);
+            return;
+          }
           const isOwner = user.role.code === OWNER_ROLE_CODE;
           const permissions = grantsForUser({
             login: user.login,
@@ -67,32 +78,28 @@ export function register(http: { get: Function; post: Function; put: Function; p
               },
             },
           });
-          return sendJson(httpRes, publicBody, 200);
+          sendJson(httpRes, publicBody, 200);
         });
       });
-      if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
       await sendRouteError(httpRes, err);
     }
   });
   http.get("/api/auth/login", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
-          const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-          const request = {
-            url: requestUrl.toString(),
-            method: httpReq.method,
-            nextUrl: requestUrl,
-            headers: { get: (name: string) => nestHeader(httpReq, name) },
-            json: async () => httpReq.body,
-            text: async () =>
-              typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? ""),
-          };
-          return sendWebResponse(httpRes, jsonLoginHostBinding(request));
-        });
+      await withLogisticsOptionalStaffHttp(httpReq, async () => {
+        const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+        const request = {
+          url: requestUrl.toString(),
+          method: httpReq.method,
+          nextUrl: requestUrl,
+          headers: { get: (name: string) => nestHeader(httpReq, name) },
+          json: async () => httpReq.body,
+          text: async () =>
+            typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? ""),
+        };
+        await sendWebResponse(httpRes, jsonLoginHostBinding(request));
       });
-      if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
       await sendRouteError(httpRes, err);
     }

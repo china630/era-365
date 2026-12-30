@@ -6,9 +6,11 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
+import { pinGuardSessionOutletId } from "@/lib/pin-outlet-data-guard";
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -30,6 +32,10 @@ export class CatalogSnapshotController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const pinOutletId =
+          session?.pin === true
+            ? pinGuardSessionOutletId(session, nestOutletId(httpReq))
+            : null;
         const [categories, tables, reasons, settings] = await Promise.all([
           prisma.menuCategory.findMany({
             where: { organizationId },
@@ -58,7 +64,10 @@ export class CatalogSnapshotController {
             orderBy: { sortOrder: "asc" },
           }),
           prisma.posTable.findMany({
-            where: { organizationId },
+            where: {
+              organizationId,
+              ...(pinOutletId ? { outletId: pinOutletId } : {}),
+            },
             orderBy: { code: "asc" },
           }),
           prisma.lineOpReason.findMany({

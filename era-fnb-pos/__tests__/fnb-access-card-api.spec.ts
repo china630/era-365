@@ -14,6 +14,10 @@ jest.mock("@/lib/satellite-audit", () => ({
   recordFbAudit: jest.fn(async () => undefined),
 }));
 
+jest.mock("@/lib/staff-outlet-access.service", () => ({
+  hasStaffOutletAccess: jest.fn(async () => true),
+}));
+
 import { prisma } from "@/lib/prisma";
 import { hashAccessCard } from "@/lib/access-card/hash";
 import {

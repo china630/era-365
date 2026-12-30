@@ -1,0 +1,7 @@
+{
+  "enforce": true,
+  "allowlist": "era-auto-service-allowlist.txt",
+  "strictTenantWrappers": ["withAutoStaffHttp"],
+  "backgroundJobs": ["src/lib/fiscal-sale-queue.service.ts"],
+  "trustedHandlers": []
+}

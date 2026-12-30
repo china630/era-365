@@ -32,6 +32,7 @@ jest.mock("@era/satellite-kit", () => {
       throw new IndustryModuleInactiveError(moduleKey);
     }),
     readSatelliteStaffSession: jest.fn(async () => null),
+    describeStaffCredentialRouteError: () => null,
   };
 });
 

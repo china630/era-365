@@ -19,7 +19,7 @@
 | Events | `events/dispatch` | orchestrator |
 | Internal | `GET/POST /api/internal/v1/organization/bind`, `GET/POST /api/internal/v1/runtime-config` | Orch Sync bind + desired-state config; `instrumentation` boot |
 
-**Tenancy (CP-TENANT-01):** `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_auto_service")` (AC-AUTO-TENANT 🟡 — not live SHARED pool).
+**Tenancy (CP-TENANT-01):** `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_auto_service")`. **Request-scoped bind (ADR unified-auth §1.1):** Nest `nest/bridge.ts` `runWithAutoTenant` / `runWithStaffTenantIfPresent` (no session swallow); public/auth/S2S via `withAutoPublicHttp` / `withAutoOptionalStaffHttp`; `getSatelliteSessionForOptionalTenantBind` skips route-grant on optional bind; fiscal queue drain `async () => await fn()` in ALS; `scripts/nest-request-tenant/era-auto-service.json` **enforce**; Postgres `auto-shared-auth-tenant.integration.spec.ts` + CI `auto-service-integration.yml`.
 
 | Access matrix (AS-RBAC-01) | `app/api/admin/roles`, `admin/roles/[code]`, `admin/roles/[code]/permissions`, `api/internal/v1/workforce/roles`, `admin/users`, `auth/me`, `auth/session/refresh-permissions`, `auth/logout`; page `/admin/access` | `Role` (`isSystem`, `cloneFromCode`, `permissionCatalogVersion`), `SatelliteAuditLog`; catalog `src/lib/auth/permissions.ts`; page map `page-route-permissions.ts`; API map `api-route-permissions.ts` |
 | Integration channels | `/admin/links`, `GET/PATCH /api/admin/links` | CP-CHANNELS-01 SatAdmin peer channels + money mode (spine REVENUE when finance entitled) |

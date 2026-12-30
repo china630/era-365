@@ -6,6 +6,7 @@ import { showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import PosUiModeToggle from "@/components/PosUiModeToggle";
+import PinOutletSwitch from "@/components/PinOutletSwitch";
 import ModifierPickerModal, {
   type PickedModifier,
   type PickedPortion,
@@ -448,9 +449,7 @@ export default function ElektraPos() {
             <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">{staffName}</span>
           ) : null}
           {pinSession ? (
-            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
-              {outletName || t("pickOutlet")}
-            </span>
+            <PinOutletSwitch />
           ) : (
             <button
               type="button"

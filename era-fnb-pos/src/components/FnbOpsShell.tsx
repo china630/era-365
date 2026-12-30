@@ -19,6 +19,7 @@ import {
   Soup,
   Link2,
   Users,
+  Printer,
 } from "lucide-react";
 import {
   EraAppRouteShell,
@@ -39,6 +40,7 @@ import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
 import StaffCardSwitchHost from "@/components/access-card/StaffCardSwitchHost";
+import PinOutletSwitch from "@/components/PinOutletSwitch";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
@@ -49,7 +51,8 @@ const LINK_SCREENS: Record<string, Permission> = {
   "/floor": PERMISSIONS.SCREEN_FLOOR,
   "/orders": PERMISSIONS.SCREEN_ORDERS,
   "/kds": PERMISSIONS.SCREEN_KDS,
-  "/garson": PERMISSIONS.SCREEN_KDS,
+  "/garson": PERMISSIONS.SCREEN_WAITER_KITCHEN,
+  "/print-queue": PERMISSIONS.SCREEN_WAITER_KITCHEN,
   "/admin/menu": PERMISSIONS.SCREEN_ADMIN_MENU,
   "/admin/tables": PERMISSIONS.SCREEN_ADMIN_TABLES,
   "/admin/buffet": PERMISSIONS.SCREEN_ADMIN_BUFFET,
@@ -129,6 +132,13 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
       icon: ChefHat,
       preset: HALLS,
       module: "fnb_kitchen_kds",
+      when: caps.till,
+    },
+    {
+      href: "/print-queue",
+      key: "printQueue",
+      icon: Printer,
+      preset: HALLS,
       when: caps.till,
     },
     { href: "/admin/menu", key: "menu", icon: UtensilsCrossed, preset: HALLS },
@@ -407,11 +417,20 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     permission?: string;
   } {
     const { key, children, href, ...rest } = link;
+    const printQueue = href === "/print-queue";
     return {
       ...rest,
       href,
       label: t(key as "buffet"),
-      permission: href ? LINK_SCREENS[href] : undefined,
+      permission: href && !printQueue ? LINK_SCREENS[href] : undefined,
+      anyPermission: printQueue
+        ? [
+            PERMISSIONS.SCREEN_WAITER_KITCHEN,
+            PERMISSIONS.SCREEN_SALES,
+            PERMISSIONS.SCREEN_KDS,
+            PERMISSIONS.TICKETS_LINES,
+          ]
+        : rest.anyPermission,
       children: children?.map(mapShellLink),
     };
   }
@@ -465,7 +484,12 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
-      headerLeft={<PosUiModeToggle compact />}
+      headerLeft={
+        <div className="flex items-center gap-2">
+          <PosUiModeToggle compact />
+          <PinOutletSwitch />
+        </div>
+      }
       profile={
         <HeaderProfileMenu
           displayName={personName}

@@ -40,8 +40,16 @@ export async function authenticateStaffAccessCard(input: {
   if (!staff.active) {
     return { ok: false, status: 403, error: "STAFF_INACTIVE" };
   }
-  if (input.outletId && staff.outletId !== input.outletId) {
-    return { ok: false, status: 401, error: "CARD_UNKNOWN" };
+  if (input.outletId) {
+    const { hasStaffOutletAccess } = await import("@/lib/staff-outlet-access.service");
+    const ok = await hasStaffOutletAccess(
+      input.organizationId,
+      staff.id,
+      input.outletId,
+    );
+    if (!ok) {
+      return { ok: false, status: 401, error: "CARD_UNKNOWN" };
+    }
   }
   if (locked(staff)) {
     return { ok: false, status: 429, error: "PIN_LOCKED" };

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { desktopUsesServerKitchenFire } from "@/lib/kitchen-fire.pure";
 
 export const DESKTOP_API_VERSION = "1";
 export const DESKTOP_MIN_CLIENT_VERSION = "0.1.0";
@@ -302,6 +303,7 @@ export function buildPolicy(input: {
     kitchenRoutes: input.kitchenRoutes ?? [],
     defaultKitchenPrinterId: input.defaultKitchenPrinterId ?? input.printers.find((p) => p.active && p.kind === "NETWORK")?.id ?? "",
     printRelayDeviceId: input.printRelayDeviceId ?? input.printers.find((p) => p.printRelayDeviceId)?.printRelayDeviceId ?? "",
+    serverOwnedKitchenPrint: desktopUsesServerKitchenFire(input.row.appVersion),
     updatePublicKey: "",
     kdsWarnMin: 10,
     kdsLateMin: 20,
