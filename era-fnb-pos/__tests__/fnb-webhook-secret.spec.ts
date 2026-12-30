@@ -54,7 +54,10 @@ describe("reservation webhook secret", () => {
     expect(reservationWebhookAuthorized("env-must-not-win")).toBe(false);
     expect(reservationWebhookAuthorized(undefined)).toBe(false);
     process.env.NODE_ENV = "test";
+    resetManagedSecretsForTests();
+    replaceManagedSecretsSnapshot(new Map());
     delete process.env.FNB_POS_WEBHOOK_SECRET;
+    delete process.env.FB_POS_WEBHOOK_SECRET;
     expect(reservationWebhookAuthorized(undefined)).toBe(true);
   });
 });

@@ -447,6 +447,52 @@ describePg("logistics SHARED auth tenant (integration)", () => {
     expect(outCookie).toMatch(new RegExp(`${authCookieName()}=`));
   });
 
+  it("logout revokes refresh: replay refresh cookie returns 401", async () => {
+    (verifyStaffCredentialsWithOrchestrator as jest.Mock).mockResolvedValue({
+      userId: CP_A,
+      email: seedA.email,
+      sessionVersion: 0,
+      memberships: [],
+      active: {
+        organizationId: ORG_A,
+        role: "OWNER",
+        roles: ["OWNER"],
+        isOwner: true,
+        permissions: [],
+        financeRole: null,
+      },
+    });
+    const loginRes = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        login: seedA.login,
+        password: "x", // secrets-scan:allow integration mock password
+        orgNo: ORG_NO_A,
+      }),
+    });
+    expect(loginRes.status).toBe(200);
+    const setCookie = loginRes.headers.get("set-cookie") ?? "";
+    const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+    const accessName = authCookieName();
+    const refresh = setCookie.match(new RegExp(`${refreshName}=([^;]+)`))?.[1];
+    const access = setCookie.match(new RegExp(`${accessName}=([^;]+)`))?.[1];
+    expect(refresh).toBeTruthy();
+    expect(access).toBeTruthy();
+
+    const logoutRes = await fetch(`${base}/api/auth/logout`, {
+      method: "POST",
+      headers: { cookie: `${accessName}=${access}; ${refreshName}=${refresh}` },
+    });
+    expect(logoutRes.status).toBe(200);
+
+    const replay = await fetch(`${base}/api/auth/refresh`, {
+      method: "POST",
+      headers: { cookie: `${refreshName}=${refresh}` },
+    });
+    expect(replay.status).toBe(401);
+  });
+
   it("does not return permission-catalog 403 on auth/kit routes when a valid session cookie is present", async () => {
     const session = await passwordLoginSession(base, ORG_NO_A, seedA.login, seedA.email, CP_A);
     const cookieHeader = `${authCookieName()}=${session}`;

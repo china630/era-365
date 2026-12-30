@@ -3,6 +3,7 @@ import {
   enterSatelliteTenant,
   runWithSatelliteTenant,
   satelliteRuntimeConfig,
+  prismaStaffUserSubOrControlPlane,
 } from '@era/satellite-kit';
 import { SAT_STAFF_SERVICE } from '@/lib/sat-bff-config';
 import { prisma } from '@/lib/prisma';
@@ -45,7 +46,7 @@ export async function loadUserWithRole(userId: string, organizationId?: string) 
   return prisma.user.findFirst({
     where: {
       ...(organizationId ? { organizationId } : {}),
-      OR: [{ controlPlaneUserId: userId }, { id: userId }],
+      ...prismaStaffUserSubOrControlPlane(userId),
     },
     include: { role: true },
   });

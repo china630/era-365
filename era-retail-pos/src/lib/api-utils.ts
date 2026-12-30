@@ -6,6 +6,7 @@ import {
   readSatelliteStaffSession,
   type SatelliteStaffSessionPayload,
   IndustryModuleInactiveError,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
 import { requireRetailSatellite } from "@/lib/retail-module-gate";
@@ -113,7 +114,7 @@ export async function getSatelliteSession(
       const user = await prisma.user.findFirst({
         where: {
           organizationId,
-          OR: [{ controlPlaneUserId: sub }, { id: sub }],
+          ...prismaStaffUserSubOrControlPlane(sub),
         },
         select: {
           organizationId: true,

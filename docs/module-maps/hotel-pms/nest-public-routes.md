@@ -5,7 +5,7 @@ Staff handlers use `HotelStaffGuard` + `withHotelTenant` on the session payload.
 | Area | Wrapper | Examples |
 |------|---------|----------|
 | Health | `withHotelPublicHttp` | `GET /api/health` |
-| Staff auth entry | `withHotelPublicHttp` / `withHotelOptionalStaffHttp` | `POST/GET /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/sso/exchange`, `POST /api/auth/agency-sso/exchange` |
+| Staff auth entry | `withHotelPublicHttp` / `withHotelOptionalStaffHttp`; successful login runs follow-up in `runInSatelliteTenant(auth.organizationId, …)`; failures use `staffLoginFailureJsonBody` + HTTP status (not bare `{ error }`); refresh uses `withHotelPublicHttp` + org-scoped `prismaStaffUserSubOrControlPlane` | `POST/GET /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/refresh`, `POST /api/auth/sso/exchange`, `POST /api/auth/agency-sso/exchange` |
 | Refresh (refresh cookie only) | `withHotelPublicHttp` — kit `handleSatelliteStaffRefreshRequest` binds tenant from refresh JWT | `POST /api/auth/refresh` |
 | Guest app | domain `runWithSatelliteTenant` from token/org in ops | `GET/POST /api/guest-app/*` (see allowlist) |
 | Agency portal | `withHotelPublicHttp` + `requireAgencyPortalSession` then handler `runInSatelliteTenant(session.organizationId, …)` | `GET/POST /api/agency/*` |

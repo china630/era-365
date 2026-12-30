@@ -8,21 +8,36 @@ import {
 import { ORG_NO_RE } from "./resolve-login-org";
 import { readStaffLoginBody, readStaffLoginJson, resolveStaffLoginTenant } from "./staff-login-org";
 import type { KitHeaderSource } from "../http/kit-call";
+import { staffLoginInvalidBodyError } from "./staff-login-validation";
 
-const bodySchema = z.object({
-  login: z.string().min(1),
-  password: z.string().min(1),
-  /** Required unless the host already names the organization. */
-  orgNo: z.string().regex(ORG_NO_RE).optional(),
-});
+const bodySchema = z
+  .object({
+    login: z.string(),
+    password: z.string(),
+    /** Required unless the host already names the organization. */
+    orgNo: z.string().regex(ORG_NO_RE).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.login.trim()) {
+      ctx.addIssue({ code: "custom", message: "login required", path: ["login"] });
+    }
+    if (!data.password.trim()) {
+      ctx.addIssue({ code: "custom", message: "password required", path: ["password"] });
+    }
+  });
 
 export type OpenedStaffLogin =
   | { ok: true; login: string; password: string; organizationId: string }
-  | { ok: false; status: 400 | 401 | 429; error: string };
+  | {
+      ok: false;
+      status: 400 | 401 | 429;
+      error: string;
+      code?: string;
+    };
 
 export type IndustryStaffLoginResult =
   | { ok: true; user: SatelliteUserRecord; organizationId: string }
-  | { ok: false; status: 400 | 401 | 429; error: string };
+  | { ok: false; status: 400 | 401 | 429; error: string; code?: string };
 
 /**
  * Shared staff-login prefix: JSON, then orgNo → UUID.
@@ -46,10 +61,19 @@ export async function openStaffLogin(input: {
   if (!rawBody.ok) {
     return { ok: false, status: rawBody.status, error: rawBody.error };
   }
-  const body = bodySchema.parse(rawBody.raw);
+  const body = bodySchema.safeParse(rawBody.raw);
+  if (!body.success) {
+    const invalid = staffLoginInvalidBodyError();
+    return {
+      ok: false,
+      status: invalid.status,
+      error: invalid.error,
+      code: invalid.code,
+    };
+  }
   const source: Request | KitHeaderSource = input.headers ?? (input.request as Request);
   const tenant = await resolveStaffLoginTenant({
-    orgNo: body.orgNo,
+    orgNo: body.data.orgNo,
     isShared: input.isShared,
     request: source,
     satelliteKey: input.satelliteKey,
@@ -61,7 +85,12 @@ export async function openStaffLogin(input: {
   if (!organizationId) {
     return { ok: false, status: 400, error: "orgNo is required" };
   }
-  return { ok: true, login: body.login, password: body.password, organizationId };
+  return {
+    ok: true,
+    login: body.data.login,
+    password: body.data.password,
+    organizationId,
+  };
 }
 
 /**

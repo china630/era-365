@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { findUserWithRoleById } from "@/lib/fnb-auth.service";
-import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { prismaStaffUserSubOrControlPlane, type SatelliteStaffSessionPayload } from "@era/satellite-kit";
 
 export type StaffOutletActorContext = {
   canManageAll: boolean;
@@ -40,7 +40,7 @@ export async function resolveStaffOutletActor(
     const user = await prisma.user.findFirst({
       where: {
         organizationId,
-        OR: [{ id: session.sub }, { controlPlaneUserId: session.sub }],
+        ...prismaStaffUserSubOrControlPlane(session.sub),
       },
       select: { cpEmploymentId: true },
     });

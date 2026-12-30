@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
+import { handleSatelliteStaffRefreshRequest, prismaStaffUserSubOrControlPlane } from "@era/satellite-kit";
 import { CLINIC_SATELLITE_KEY } from "@/lib/clinic-satellite-key";
 import { prisma } from "@/lib/prisma";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
@@ -23,17 +23,19 @@ export class AuthRefreshController {
         const row = await prisma.user.findFirst({
           where: {
             organizationId,
-            OR: [{ controlPlaneUserId: sub }, { id: sub }],
+            ...prismaStaffUserSubOrControlPlane(sub),
           },
           include: { role: true },
         });
         if (!row || row.status !== "ACTIVE") return null;
         const permissions = await permissionsForUser(row.id);
+        const sessionSub = row.controlPlaneUserId ?? row.id;
         return {
           id: row.id,
           sessionVersion: row.sessionVersion,
           active: true,
           sessionPayload: {
+            sub: sessionSub,
             login: row.login,
             email: row.email ?? undefined,
             role: row.role.code,

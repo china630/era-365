@@ -9,6 +9,15 @@ import {
 const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@era/satellite-kit", () => {
+  const provision = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-apply-local-user.ts",
+  ) as Record<string, unknown>;
+  const provisionKeys = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-user-keys.ts",
+  ) as Record<string, unknown>;
+  const deactivateTarget = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-deactivate-target.ts",
+  ) as Record<string, unknown>;
   const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
   function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
     const code = roleCode?.trim() ?? "";
@@ -28,6 +37,9 @@ jest.mock("@era/satellite-kit", () => {
     }
   }
   return {
+    ...provision,
+    ...provisionKeys,
+    ...deactivateTarget,
     STAFF_CREDENTIAL_CLASS,
     staffCredentialClassForRoleCode,
     StaffPinRequiredError,
@@ -122,7 +134,9 @@ describe("fnb staff-provision", () => {
     const { prisma } = jest.requireMock("@/lib/prisma");
     prisma.role.findFirst.mockResolvedValue({ id: "role-1", code: "FB_WAITER" });
     prisma.user.findFirst.mockResolvedValue(null);
-    prisma.user.create.mockResolvedValue({ id: "user-1" });
+    prisma.user.create.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000099",
+    });
     prisma.staffRoster.findFirst.mockResolvedValue(null);
     prisma.staffRoster.create.mockResolvedValue({ id: "roster-1" });
   });
@@ -167,11 +181,14 @@ describe("fnb staff-provision", () => {
 
   it("stamps organizationId, pinRole WAITER, SSO User + roster pinHash", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
-    expect(result).toEqual({ satelliteUserId: "user-1" });
+    expect(result).toEqual({
+      satelliteUserId: "00000000-0000-4000-8000-000000000099",
+    });
     const { prisma } = jest.requireMock("@/lib/prisma");
     expect(prisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          id: "00000000-0000-4000-8000-000000000099",
           organizationId: ORG_ID,
           login: "emp-wait",
           passwordHash: "sso:no-password",

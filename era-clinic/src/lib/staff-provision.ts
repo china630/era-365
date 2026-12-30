@@ -6,9 +6,13 @@ import {
 } from "@era/contracts";
 import {
   applyStaffProvisionOrchestratorCredentialSync,
+  existingControlPlaneUserIdForProvision,
+  resolveStaffProvisionUserKeys,
   resolveStaffSecret,
+  resolveStaffUserForWorkforceDeactivate,
   splitFullNameToParts,
   StaffPinRequiredError,
+  StaffProvisionDeactivateAmbiguousError,
 } from "@era/satellite-kit";
 
 import { prisma } from "@/lib/prisma";
@@ -245,7 +249,9 @@ export async function handleStaffProvisionEvent(event: unknown) {
     let controlPlaneUserId: string | undefined =
       platformUserId ||
       (resolved.mode === "update"
-        ? resolved.existing?.controlPlaneUserId ?? resolved.existing?.id
+        ? existingControlPlaneUserIdForProvision(resolved.existing) ??
+          resolved.existing?.controlPlaneUserId ??
+          undefined
         : undefined);
     let sessionVersion: number | undefined;
     const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
@@ -261,7 +267,12 @@ export async function handleStaffProvisionEvent(event: unknown) {
     controlPlaneUserId = cpSync.controlPlaneUserId ?? controlPlaneUserId;
     sessionVersion = cpSync.sessionVersion;
 
-    let userId: string;
+    const { userId, controlPlaneUserId: orchUserId } = resolveStaffProvisionUserKeys({
+      mode: resolved.mode,
+      existingUserId: resolved.existing?.id,
+      controlPlaneUserId,
+    });
+
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
         where: { id: resolved.existing.id },
@@ -273,16 +284,16 @@ export async function handleStaffProvisionEvent(event: unknown) {
           passwordHash: SSO_NO_PASSWORD,
           globalPersonId,
           cpEmploymentId,
-          ...(controlPlaneUserId ? { controlPlaneUserId } : {}),
+          controlPlaneUserId: orchUserId,
           ...(sessionVersion != null ? { sessionVersion } : {}),
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
-      userId = resolved.existing.id;
     } else {
-      const user = await prisma.user.create({
+      await prisma.user.create({
         data: {
-          ...(controlPlaneUserId ? { id: controlPlaneUserId, controlPlaneUserId } : {}),
+          id: userId,
+          controlPlaneUserId: orchUserId,
           organizationId,
           login,
           fullName: p.fullName,
@@ -295,7 +306,6 @@ export async function handleStaffProvisionEvent(event: unknown) {
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
         },
       });
-      userId = user.id;
     }
 
     const staffKind = clinicalPractitionerKind(role.staffKind);
@@ -377,24 +387,12 @@ async function resolveUserForDeactivate(args: {
   cpEmploymentId: string;
   organizationId: string;
 }): Promise<{ id: string } | null> {
-  if (args.satelliteUserId) {
-    const byId = await prisma.user.findFirst({
-      where: { id: args.satelliteUserId },
-      select: { id: true },
-    });
-    return byId;
+  try {
+    return await resolveStaffUserForWorkforceDeactivate(prisma, args);
+  } catch (err) {
+    if (err instanceof StaffProvisionDeactivateAmbiguousError) {
+      throw new SatelliteTargetAmbiguousError(err.cpEmploymentId);
+    }
+    throw err;
   }
-  const matches = await prisma.user.findMany({
-    where: {
-      organizationId: args.organizationId,
-      cpEmploymentId: args.cpEmploymentId,
-    },
-    select: { id: true },
-    take: 2,
-  });
-  if (matches.length === 0) return null;
-  if (matches.length > 1) {
-    throw new SatelliteTargetAmbiguousError(args.cpEmploymentId);
-  }
-  return matches[0]!;
 }

@@ -1,10 +1,10 @@
-import { Controller, HttpCode, Get, Req, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpException, Req, UseGuards } from "@nestjs/common";
 import type { Request } from "express";
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
-import { getSubscriptionMe } from '@/integration/control-plane-platform.client';
+import { getSubscriptionSnapshotInternal } from '@/integration/control-plane-platform.client';
 
 
 @Controller()
@@ -21,8 +21,13 @@ export class PlatformBillingSnapshotController {
     if (!organizationId) {
       return { skipped: true, reason: 'satellite organizationId not bound' };
     }
-    const snapshot = await getSubscriptionMe({ organizationId });
-    return snapshot;
+    try {
+      return await getSubscriptionSnapshotInternal({ organizationId });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "subscription snapshot failed";
+      throw new HttpException({ error: message }, 502);
+    }
     });
   }
 }

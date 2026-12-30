@@ -22,7 +22,9 @@ export type StaffRefreshUserRow = {
   id: string;
   sessionVersion?: number | null;
   active: boolean;
-  sessionPayload: Omit<SatelliteSessionPayload, "sessionVersion">;
+  sessionPayload: Omit<SatelliteSessionPayload, "sessionVersion" | "sub"> & {
+    sub?: string;
+  };
 };
 
 type RefreshRequest = {
@@ -86,8 +88,11 @@ export async function handleSatelliteStaffRefreshRequest(input: {
     return { ok: false, status: 401, body: { error: "Session revoked" } };
   }
   const sessionVersion = user.sessionVersion ?? refreshClaims.sessionVersion ?? 0;
+  const sub =
+    user.sessionPayload.sub?.trim() || refreshClaims.sub?.trim() || user.id;
   const accessToken = await signSatelliteSession({
     ...user.sessionPayload,
+    sub,
     sessionVersion,
   });
   const refreshToken = await signSatelliteRefreshToken({

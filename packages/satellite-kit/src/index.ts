@@ -211,7 +211,15 @@ export {
   satelliteAccessExpiresAtMs,
   assertSafeStaffAuthRedirectPath,
 } from "./auth/satellite-staff-jwt-decode";
-export { prismaStaffUserSubOrControlPlane } from "./auth/prisma-staff-sub-where";
+export {
+  isPostgresUuidString,
+  prismaStaffUserSubOrControlPlane,
+  staffUserWhereBySessionSub,
+} from "./auth/prisma-staff-sub-where";
+export {
+  buildSatelliteStaffLogoutForwardHeaders,
+  forwardSatelliteStaffLogoutToNest,
+} from "./auth/satellite-staff-bff-logout";
 export {
   signSatelliteRefreshToken,
   verifySatelliteRefreshToken,
@@ -235,6 +243,23 @@ export {
   syncOrchestratorStaffTierOnRoleChange,
 } from "./auth/provision-orchestrator-staff";
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
+export {
+  resolveStaffUserForWorkforceDeactivate,
+  StaffProvisionDeactivateAmbiguousError,
+} from "./auth/staff-provision-deactivate-target";
+export {
+  resolveStaffProvisionUserKeys,
+  StaffProvisionMissingOrchestratorIdError,
+  StaffProvisionOrchestratorUserIdMismatchError,
+  existingControlPlaneUserIdForProvision,
+  isOrchestratorStaffUserId,
+} from "./auth/staff-provision-user-keys";
+export { applyStaffProvisionLocalUser } from "./auth/staff-provision-apply-local-user";
+export {
+  STAFF_LOGIN_INVALID_BODY,
+  staffLoginFailureJsonBody,
+  staffLoginInvalidBodyError,
+} from "./auth/staff-login-validation";
 export {
   resolveLinkedStaffUserByCpEmployment,
   rosterPinSessionPrincipal,
@@ -287,6 +312,7 @@ export {
 export {
   authenticateUnifiedIndustryStaffLogin,
   orchestratorStaffAuthClientFromEnv,
+  staffUserMatchesOrchestratorSessionSub,
   type UnifiedIndustryStaffLoginResult,
   type UnifiedStaffUserRow,
 } from "./auth/unified-industry-staff-login";

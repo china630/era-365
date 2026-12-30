@@ -25,8 +25,10 @@ import {
   resolveVerifiedSsoFinanceRole,
   runInSatelliteTenant,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
   signSatelliteSession,
   ssoExchangeBodySchema,
+  prismaStaffUserSubOrControlPlane,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
@@ -71,7 +73,7 @@ export class AuthController {
         satelliteKey: SAT_STAFF_SERVICE,
       });
       if (!auth.ok) {
-        res.status(auth.status).json({ error: auth.error });
+        res.status(auth.status).json(staffLoginFailureJsonBody(auth));
         return;
       }
       await runInSatelliteTenant(auth.organizationId, async () => {
@@ -132,7 +134,7 @@ export class AuthController {
         const row = await prisma.user.findFirst({
           where: {
             organizationId,
-            OR: [{ controlPlaneUserId: sub }, { id: sub }],
+            ...prismaStaffUserSubOrControlPlane(sub),
           },
           include: { role: true },
         });
@@ -144,12 +146,13 @@ export class AuthController {
           role: row.role,
           isOwner,
         });
+        const sessionSub = row.controlPlaneUserId ?? row.id;
         return {
           id: row.id,
           sessionVersion: row.sessionVersion,
           active: true,
           sessionPayload: {
-            sub,
+            sub: sessionSub,
             login: row.login,
             email: row.email ?? undefined,
             role: row.role.code,
