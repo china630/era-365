@@ -49,6 +49,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-30 (PR #255 narrow `ab510bc1b` closeout):** checklist 1–6 — ADR deferred float; COVERAGE/IM/PRM synced; no Gate/Sell change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **2026-12-30 (PR #255 final `f755eede5` closeout):** checklist 1–6 — COVERAGE deepen + merge `master`; nest-request-tenant guard PASS; full fnb jest; no Scaffold ✅ / Gate/Sell/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (FNB-WEB-PR1 acceptance closeout):** checklist 1–6 — COVERAGE `FNB-WEB-PR1` + unified auth/card actors; IM §19 tracker + proof index; PRM UI row; UI board + changelog; Sprint S-WEB-PR1; no Scaffold ✅ / Gate/Pilot/Sell / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
