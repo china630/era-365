@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (PR #254 merge `6caf248a9` + master #255 `149a6330`):** Branch absorbed FNB-WEB-PR1 (#255). COVERAGE `fnb.md` UNIFIED-AUTH-01 **PR #254 + #255** (+ `FNB-WEB-PR1` row); Fnb IM/PRM/Sprint/UI board from master. AC-FNB-AUTH-UNIFIED stay 🟡 — not Scaffold ✅. Gate / Pilot / `*.yaml` **unchanged**.
+
 **Closeout (PR #254 merge `43e0efa8e` + master #253 `a967a812`):** Branch absorbed clinic SHARED tenant (#253). COVERAGE `clinic.md` UNIFIED-AUTH-01 **PR #253 + #254** actors; clinic AC-CLI-TENANT / AC-CLI-AUTH-UNIFIED stay 🟡 per merged IM (field two-org UAT still open — not Scaffold ✅). Negatives: clinic jest (**292** suites), `check:nest-request-tenant` clinic **enforce** total=0. Gate / Pilot / `*.yaml` **unchanged**.
 
 **Closeout (PR #254 `c40ba65c4` merge master + backfill hardening):** Merged `master` (`check:nest-request-tenant`, PR #252). Backfill bundle: kit-path `pg` resolution, `process.exitCode` + ref’d boot timer (failed managed-secrets load ≠ exit 0), `--verify-complete`; negatives: `test:mdm-grant-backfill-bundles` split-layout hotel/clinic. Kit tenant/MDM/calendar/FX unchanged. **AC-*-AUTH-UNIFIED 🟡** — no Scaffold ✅. Gate / Pilot / `*.yaml` **unchanged**.

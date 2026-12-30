@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
