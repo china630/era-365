@@ -23,6 +23,12 @@ Update **this** file when a logistics capability changes. Index: [`docs/COVERAGE
 |----|------------|-------|----------|--------|-------|
 | LOG-RBAC-01 | Logistics role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (driver trip list as a grant on both roles, trip complete, settings, access; tracking is session-only; the path token selects the trip) | OpsUI nav by grant | SatAdmin `/admin/access` (`DISPATCHER`) | API | UI class SCREEN; ADR logistics-domain-permissions-and-rbac; AC-LOG-RBAC 🟡; UAT-SMOKE LOG-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Trips split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
 
+## Request-scoped tenant (Nest)
+
+| ID | Capability | Doc | API | Status | Blocker |
+|----|------------|-----|-----|--------|---------|
+| LOG-TENANT-REQ-01 | Per-request org bind on Nest/Express (`enterLogisticsStaff`, S2S/events, kit routes); SHARED/DEDICATED/unconfigured | [ADR §1.1](../adr/unified-auth-and-sessions.md) | Y Nest + CI | 🟡 | No production SHARED enablement; PIN login N/A; no background workers in repo |
+
 ## Unified staff auth
 
 | ID | Capability | Doc | Status | Blocker |
