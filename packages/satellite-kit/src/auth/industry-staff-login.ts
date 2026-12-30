@@ -10,12 +10,21 @@ import { readStaffLoginBody, readStaffLoginJson, resolveStaffLoginTenant } from 
 import type { KitHeaderSource } from "../http/kit-call";
 import { staffLoginInvalidBodyError } from "./staff-login-validation";
 
-const bodySchema = z.object({
-  login: z.string().trim().min(1),
-  password: z.string().trim().min(1),
-  /** Required unless the host already names the organization. */
-  orgNo: z.string().regex(ORG_NO_RE).optional(),
-});
+const bodySchema = z
+  .object({
+    login: z.string(),
+    password: z.string(),
+    /** Required unless the host already names the organization. */
+    orgNo: z.string().regex(ORG_NO_RE).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.login.trim()) {
+      ctx.addIssue({ code: "custom", message: "login required", path: ["login"] });
+    }
+    if (!data.password.trim()) {
+      ctx.addIssue({ code: "custom", message: "password required", path: ["password"] });
+    }
+  });
 
 export type OpenedStaffLogin =
   | { ok: true; login: string; password: string; organizationId: string }

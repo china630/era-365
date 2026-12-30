@@ -52,6 +52,21 @@ describe("unified-auth migrate SQL generator", () => {
     assert.match(hotel, /IS DISTINCT FROM u\.control_plane_user_id::text/);
     assert.match(hotel, /clinic_lifecycle_outbox/);
     assert.doesNotMatch(hotel, /createdByTokenHash/i);
+    assert.match(hotel, /clinic_lifecycle_outbox.*'\{payload,actorUserId\}'/);
+    const fnbSql = fs.readFileSync(
+      path.join(unifiedAuthDir, "migrate-industry_fnb_pos-user-ids.sql"),
+      "utf8",
+    );
+    assert.doesNotMatch(fnbSql, /clinic_lifecycle_outbox/);
+    assert.match(
+      fs.readFileSync(path.join(unifiedAuthDir, "migrate-industry_hotel-user-ids-dryrun.sql"), "utf8"),
+      /active_users_without_control_plane_user_id/,
+    );
+    const orchHotel = fs.readFileSync(
+      path.join(unifiedAuthDir, "migrate-orchestrator-workforce-industry_hotel_pms.sql"),
+      "utf8",
+    );
+    assert.match(orchHotel, /satellite_key = 'industry_hotel_pms'/);
   });
 
   for (const cfg of SATELLITES) {

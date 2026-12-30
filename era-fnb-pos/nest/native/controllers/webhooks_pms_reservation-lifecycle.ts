@@ -24,9 +24,7 @@ export class WebhooksPmsReservationLifecycleController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
       
 
-  const secret =
-    nestHeader(httpReq, "x-fb-pos-webhook-secret") ??
-    nestHeader(httpReq, "x-pos-bridge-secret");
+  const secret = nestHeader(httpReq, "x-fb-pos-webhook-secret");
   if (!reservationWebhookAuthorized(secret)) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);
   }

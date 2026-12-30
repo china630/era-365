@@ -239,6 +239,10 @@ export {
 } from "./auth/provision-orchestrator-staff";
 export { applyStaffProvisionOrchestratorCredentialSync } from "./auth/staff-provision-credential-sync";
 export {
+  resolveStaffUserForWorkforceDeactivate,
+  StaffProvisionDeactivateAmbiguousError,
+} from "./auth/staff-provision-deactivate-target";
+export {
   resolveStaffProvisionUserKeys,
   StaffProvisionMissingOrchestratorIdError,
   StaffProvisionOrchestratorUserIdMismatchError,

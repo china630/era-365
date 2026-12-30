@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Get, Req, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpException, Req, UseGuards } from "@nestjs/common";
 import type { Request } from "express";
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { Staff } from "../decorators/staff-session.decorator";
@@ -23,8 +23,10 @@ export class PlatformBillingSnapshotController {
     }
     try {
       return await getSubscriptionSnapshotInternal({ organizationId });
-    } catch {
-      return { skipped: true, reason: "subscription snapshot unavailable" };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "subscription snapshot failed";
+      throw new HttpException({ error: message }, 502);
     }
     });
   }

@@ -6,6 +6,7 @@ export const SATELLITES = [
     packageDir: "era-crm",
     schema: "era-crm/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_crm",
     file: "migrate-industry_crm-user-ids.sql",
   },
   {
@@ -14,6 +15,7 @@ export const SATELLITES = [
     packageDir: "era-auto-service",
     schema: "era-auto-service/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_auto_service",
     file: "migrate-industry_auto_service-user-ids.sql",
   },
   {
@@ -22,6 +24,7 @@ export const SATELLITES = [
     packageDir: "era-retail-pos",
     schema: "era-retail-pos/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_retail",
     file: "migrate-industry_retail-user-ids.sql",
   },
   {
@@ -30,6 +33,7 @@ export const SATELLITES = [
     packageDir: "era-wholesale",
     schema: "era-wholesale/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_wholesale",
     file: "migrate-industry_wholesale-user-ids.sql",
   },
   {
@@ -38,6 +42,7 @@ export const SATELLITES = [
     packageDir: "era-logistics",
     schema: "era-logistics/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_logistics",
     file: "migrate-industry_logistics-user-ids.sql",
   },
   {
@@ -46,6 +51,7 @@ export const SATELLITES = [
     packageDir: "era-construction",
     schema: "era-construction/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_construction",
     file: "migrate-industry_construction-user-ids.sql",
   },
   {
@@ -54,6 +60,7 @@ export const SATELLITES = [
     packageDir: "era-fnb-pos",
     schema: "era-fnb-pos/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_fnb_pos",
     file: "migrate-industry_fnb_pos-user-ids.sql",
   },
   {
@@ -62,6 +69,7 @@ export const SATELLITES = [
     packageDir: "era-clinic",
     schema: "era-clinic/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_clinic",
     file: "migrate-industry_clinic-user-ids.sql",
   },
   {
@@ -70,6 +78,7 @@ export const SATELLITES = [
     packageDir: "era-hotel-pms",
     schema: "era-hotel-pms/prisma/schema.prisma",
     userModels: ["User"],
+    orchestratorSatelliteKey: "industry_hotel_pms",
     file: "migrate-industry_hotel-user-ids.sql",
   },
   {
@@ -78,6 +87,7 @@ export const SATELLITES = [
     packageDir: "era-bank",
     schema: "era-bank/prisma/schema.prisma",
     userModels: ["OpsUser"],
+    orchestratorSatelliteKey: "industry_banking",
     file: "migrate-industry_banking-ops-user-ids.sql",
   },
 ];

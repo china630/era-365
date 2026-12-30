@@ -52,6 +52,11 @@ BEGIN
   END IF;
 END $$;
 
+-- Save for era_orchestrator workforce remap (scripts/unified-auth/migrate-orchestrator-workforce-*.sql).
+SELECT 'auth_user_id_map_export' AS record_type, m.old_id, m.new_id::text AS new_id
+FROM _auth_user_id_map m
+ORDER BY m.old_id;
+
 -- Non-cascade user-id columns (incl. satellite_audit_logs without FK)
 UPDATE "ReservationCommercialPeriod" t SET "createdByUserId" = m.new_id FROM _auth_user_id_map m WHERE t."createdByUserId"::text = m.old_id;
 UPDATE "RoomChangePlan" t SET "createdByUserId" = m.new_id FROM _auth_user_id_map m WHERE t."createdByUserId"::text = m.old_id;
@@ -360,37 +365,37 @@ UPDATE "ElektrawebFolioOutbox" t SET "insertPayload" = jsonb_set(t."insertPayloa
 FROM _auth_user_id_map m
 WHERE jsonb_typeof(t."insertPayload"::jsonb) = 'object' AND t."insertPayload"::jsonb->>'inviteeUserId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{actorUserId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,actorUserId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'actorUserId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'actorUserId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{userId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,userId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'userId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'userId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{createdByUserId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,createdByUserId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'createdByUserId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'createdByUserId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{authorUserId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,authorUserId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'authorUserId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'authorUserId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{ownerId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,ownerId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'ownerId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'ownerId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{assigneeId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,assigneeId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'assigneeId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'assigneeId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{inviterUserId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,inviterUserId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'inviterUserId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'inviterUserId' = m.old_id;
 
-UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{inviteeUserId}', to_jsonb(m.new_id::text), true)
+UPDATE clinic_lifecycle_outbox t SET payload = jsonb_set(t.payload::jsonb, '{payload,inviteeUserId}', to_jsonb(m.new_id::text), true)
 FROM _auth_user_id_map m
-WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->>'inviteeUserId' = m.old_id;
+WHERE jsonb_typeof(t.payload::jsonb) = 'object' AND t.payload::jsonb->'payload'->>'inviteeUserId' = m.old_id;
 
 -- Primary key (ON UPDATE CASCADE FKs follow)
 UPDATE "User" u SET id = m.new_id FROM _auth_user_id_map m WHERE u.id::text = m.old_id;

@@ -1,4 +1,6 @@
 -- industry_fnb_pos dry-run counts (read-only). Connect: industry_fnb_pos
+SELECT 'active_users_without_control_plane_user_id' AS metric, COUNT(*)::bigint AS row_count FROM users u WHERE u.status = 'ACTIVE' AND u.control_plane_user_id IS NULL
+UNION ALL
 SELECT 'pk_mismatch' AS metric, COUNT(*)::bigint AS row_count FROM users u WHERE u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text
 UNION ALL
 SELECT 'menu_item_prices.created_by' AS metric, COUNT(*)::bigint AS row_count FROM menu_item_prices t JOIN users u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.created_by::text = u.id::text

@@ -1,0 +1,27 @@
+{
+  "enforce": true,
+  "allowlist": "era-fnb-pos-allowlist.txt",
+  "backgroundJobs": [
+    "src/lib/fiscal-sale-queue.service.ts",
+    "src/lib/public-outlet.service.ts",
+    "src/lib/kafe-org-bootstrap.ts"
+  ],
+  "trustedKitSendHandlers": [
+    "era-fnb-pos/nest/kit-api.controller.ts#platformLinks",
+    "era-fnb-pos/nest/kit-api.controller.ts#billing",
+    "era-fnb-pos/nest/kit-api.controller.ts#supportBffGet",
+    "era-fnb-pos/nest/kit-api.controller.ts#supportBffPost",
+    "era-fnb-pos/nest/kit-api.controller.ts#runtimeGet",
+    "era-fnb-pos/nest/kit-api.controller.ts#runtimePost",
+    "era-fnb-pos/nest/kit-api.controller.ts#bindGet",
+    "era-fnb-pos/nest/kit-api.controller.ts#bindPost"
+  ],
+  "trustedHandlers": [
+    "era-fnb-pos/nest/native/controllers/events_dispatch.ts#post_0"
+  ],
+  "desktopMutateHelper": {
+    "fileSuffix": "desktop_v1.ts",
+    "methodName": "mutate",
+    "strictCallee": "runWithFnbTenant"
+  }
+}

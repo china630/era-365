@@ -85,6 +85,11 @@ BEGIN
   END IF;
 END $$;
 
+-- Save for era_orchestrator workforce remap (scripts/unified-auth/migrate-orchestrator-workforce-*.sql).
+SELECT 'auth_user_id_map_export' AS record_type, m.old_id, m.new_id::text AS new_id
+FROM _auth_user_id_map m
+ORDER BY m.old_id;
+
 -- Non-cascade user-id columns (incl. satellite_audit_logs without FK)
 UPDATE "Visit" t SET paid_by_user_id = m.new_id::text FROM _auth_user_id_map m WHERE t.paid_by_user_id::text = m.old_id;
 UPDATE "LabOrder" t SET cancelled_by_user_id = m.new_id::text FROM _auth_user_id_map m WHERE t.cancelled_by_user_id::text = m.old_id;

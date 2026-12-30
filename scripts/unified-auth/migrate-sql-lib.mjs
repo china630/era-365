@@ -5,6 +5,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
+/** jsonb envelopes with user ids under a nested object (e.g. `{ type, payload: { actorUserId } }`). */
+const JSON_NESTED_USER_ID_TARGETS = [
+  { table: "clinic_lifecycle_outbox", column: "payload", prefix: ["payload"] },
+];
+
 const JSON_USER_ID_KEYS = [
   "actorUserId",
   "userId",
@@ -178,9 +183,38 @@ function updateColStmt(target, idIsUuid) {
   return `UPDATE ${table} t SET ${col} = ${newVal} FROM _auth_user_id_map m WHERE t.${col}::text = m.old_id;`;
 }
 
-function buildJsonUpdates(jsonFields, idIsUuid) {
+function nestedUserIdTargetsInSchema(models) {
+  const tables = new Set();
+  for (const model of models.values()) {
+    tables.add(tableSqlIdent(model));
+    if (model.map) tables.add(model.map);
+    tables.add(model.name);
+  }
+  return JSON_NESTED_USER_ID_TARGETS.filter((t) => tables.has(t.table));
+}
+
+function skipTopLevelJsonTables(models) {
+  return new Set(nestedUserIdTargetsInSchema(models).map((t) => t.table));
+}
+
+function jsonbNestedPathSql(prefix, key) {
+  return `{${[...prefix, key].join(",")}}`;
+}
+
+function jsonbNestedValueExpr(column, prefix, key) {
+  const col = quoteCol(column);
+  let expr = `t.${col}::jsonb`;
+  for (const seg of prefix) {
+    expr += `->'${seg}'`;
+  }
+  return `${expr}->>'${key}'`;
+}
+
+function buildJsonUpdates(jsonFields, models) {
+  const skip = skipTopLevelJsonTables(models);
   const stmts = [];
   for (const jf of jsonFields) {
+    if (skip.has(jf.table)) continue;
     const col = quoteCol(jf.column);
     for (const key of JSON_USER_ID_KEYS) {
       stmts.push(
@@ -193,7 +227,25 @@ WHERE jsonb_typeof(t.${col}::jsonb) = 'object' AND t.${col}::jsonb->>'${key}' = 
   return stmts;
 }
 
+function buildJsonNestedUpdates(models) {
+  const stmts = [];
+  for (const target of nestedUserIdTargetsInSchema(models)) {
+    const col = quoteCol(target.column);
+    for (const key of JSON_USER_ID_KEYS) {
+      const path = jsonbNestedPathSql(target.prefix, key);
+      const val = jsonbNestedValueExpr(target.column, target.prefix, key);
+      stmts.push(
+        `UPDATE ${target.table} t SET ${col} = jsonb_set(t.${col}::jsonb, '${path}', to_jsonb(m.new_id::text), true)
+FROM _auth_user_id_map m
+WHERE jsonb_typeof(t.${col}::jsonb) = 'object' AND ${val} = m.old_id;`,
+      );
+    }
+  }
+  return stmts;
+}
+
 export function buildIndustrySql(cfg, schemaText) {
+  const models = parseSchema(schemaText);
   const { fks, scalars, jsonFields, userTable, idIsUuid, cpCol } = analyzeSchema(
     schemaText,
     cfg.userModels,
@@ -235,7 +287,11 @@ BEGIN
 END $$;`;
 
   const manualSql = manualBeforePk.map((s) => updateColStmt(s, idIsUuid));
-  const jsonSql = buildJsonUpdates(jsonFields, idIsUuid);
+  const jsonSql = [...buildJsonUpdates(jsonFields, models), ...buildJsonNestedUpdates(models)];
+  const mapExport = `-- Save for era_orchestrator workforce remap (scripts/unified-auth/migrate-orchestrator-workforce-*.sql).
+SELECT 'auth_user_id_map_export' AS record_type, m.old_id, m.new_id::text AS new_id
+FROM _auth_user_id_map m
+ORDER BY m.old_id;`;
 
   const pkCol = quoteCol("id");
   const pkUpdate = idIsUuid
@@ -277,6 +333,8 @@ ${mapInsert}
 
 ${guardConflict}
 
+${mapExport}
+
 -- Non-cascade user-id columns (incl. satellite_audit_logs without FK)
 ${manualSql.join("\n") || "-- (none)"}
 
@@ -293,25 +351,107 @@ COMMIT;
 `;
 }
 
+function userActiveStatusMetric(userModels, schemaText, userTable, cpCol) {
+  const models = parseSchema(schemaText);
+  const userModelName = userModels[0];
+  const statusLine = fieldLine(models, userModelName, "status");
+  if (!statusLine) return null;
+  const statusCol = quoteCol(fieldDbColumn(statusLine));
+  return `SELECT 'active_users_without_control_plane_user_id' AS metric, COUNT(*)::bigint AS row_count FROM ${userTable} u WHERE u.${statusCol} = 'ACTIVE' AND u.${cpCol} IS NULL`;
+}
+
 export function buildDryrun(cfg, schemaText) {
+  const models = parseSchema(schemaText);
   const { fks, scalars, jsonFields, userTable, cpCol } = analyzeSchema(schemaText, cfg.userModels);
   const all = [...scalars, ...fks.filter((f) => !f.onUpdateCascade)];
+  const activeMetric = userActiveStatusMetric(cfg.userModels, schemaText, userTable, cpCol);
+  const skipJsonTop = skipTopLevelJsonTables(models);
+  const nestedTargets = nestedUserIdTargetsInSchema(models);
   const lines = [
+    ...(activeMetric ? [activeMetric] : []),
     `SELECT 'pk_mismatch' AS metric, COUNT(*)::bigint AS row_count FROM ${userTable} u WHERE u.${cpCol} IS NOT NULL AND u.id::text IS DISTINCT FROM u.${cpCol}::text`,
     ...all.map(
       (c) =>
         `SELECT '${c.table}.${quoteCol(c.column)}' AS metric, COUNT(*)::bigint AS row_count FROM ${c.table} t JOIN ${userTable} u ON u.${cpCol} IS NOT NULL AND u.id::text IS DISTINCT FROM u.${cpCol}::text AND t.${quoteCol(c.column)}::text = u.id::text`,
     ),
-    ...jsonFields.flatMap((jf) =>
-      JSON_USER_ID_KEYS.map(
+    ...jsonFields.flatMap((jf) => {
+      if (skipJsonTop.has(jf.table)) return [];
+      return JSON_USER_ID_KEYS.map(
         (key) =>
           `SELECT '${jf.table}.${quoteCol(jf.column)}.${key}' AS metric, COUNT(*)::bigint AS row_count FROM ${jf.table} t JOIN ${userTable} u ON u.${cpCol} IS NOT NULL AND u.id::text IS DISTINCT FROM u.${cpCol}::text AND t.${quoteCol(jf.column)}::jsonb->>'${key}' = u.id::text`,
-      ),
+      );
+    }),
+    ...nestedTargets.flatMap((target) =>
+      JSON_USER_ID_KEYS.map((key) => {
+        const pathLabel = `${target.table}.${quoteCol(target.column)}.${target.prefix.join(".")}.${key}`;
+        const val = jsonbNestedValueExpr(target.column, target.prefix, key);
+        return `SELECT '${pathLabel}' AS metric, COUNT(*)::bigint AS row_count FROM ${target.table} t JOIN ${userTable} u ON u.${cpCol} IS NOT NULL AND u.id::text IS DISTINCT FROM u.${cpCol}::text AND ${val} = u.id::text`;
+      }),
     ),
   ];
   return `-- ${cfg.slug} dry-run counts (read-only). Connect: ${cfg.dbName}
 ${lines.join("\nUNION ALL\n")};
 `;
+}
+
+export function buildOrchestratorWorkforceSql(cfg) {
+  if (!cfg.orchestratorSatelliteKey) return null;
+  const sk = cfg.orchestratorSatelliteKey;
+  const file = `migrate-orchestrator-workforce-${sk}.sql`;
+  return {
+    file,
+    sql: `-- era_orchestrator: remap workforce satellite_user_id after ${cfg.slug} PK migration
+-- Database: era_orchestrator (not ${cfg.dbName})
+-- Prerequisite: CREATE TEMP TABLE _auth_user_id_map (old_id text PRIMARY KEY, new_id uuid NOT NULL) ON COMMIT DROP;
+-- INSERT rows from satellite auth_user_id_map_export (run satellite migrate BEGIN..export before PK update, or re-run map INSERT only).
+-- Satellite key: ${sk}
+-- Idempotency: second run updates 0 rows when satellite_user_id already equals new_id::text.
+
+BEGIN;
+
+CREATE TEMP TABLE _auth_user_id_map (
+  old_id text PRIMARY KEY,
+  new_id uuid NOT NULL
+) ON COMMIT DROP;
+
+UPDATE workforce_assignments w
+SET satellite_user_id = m.new_id::text
+FROM _auth_user_id_map m
+WHERE w.satellite_key = '${sk}'
+  AND w.satellite_user_id IS NOT NULL
+  AND w.satellite_user_id = m.old_id;
+
+UPDATE workforce_role_bindings w
+SET satellite_user_id = m.new_id::text
+FROM _auth_user_id_map m
+WHERE w.satellite_key = '${sk}'
+  AND w.satellite_user_id IS NOT NULL
+  AND w.satellite_user_id = m.old_id;
+
+SELECT COUNT(*)::bigint AS workforce_assignments_still_on_old_local_ids
+FROM workforce_assignments w
+JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+WHERE w.satellite_key = '${sk}';
+
+SELECT COUNT(*)::bigint AS workforce_role_bindings_still_on_old_local_ids
+FROM workforce_role_bindings w
+JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+WHERE w.satellite_key = '${sk}';
+
+COMMIT;
+`,
+    dry: `-- era_orchestrator workforce dry-run for satellite_key=${sk} (requires _auth_user_id_map loaded from ${cfg.slug} export)
+SELECT 'workforce_assignments.local_satellite_user_id' AS metric, COUNT(*)::bigint AS row_count
+FROM workforce_assignments w
+JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+WHERE w.satellite_key = '${sk}'
+UNION ALL
+SELECT 'workforce_role_bindings.local_satellite_user_id' AS metric, COUNT(*)::bigint AS row_count
+FROM workforce_role_bindings w
+JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+WHERE w.satellite_key = '${sk}';
+`,
+  };
 }
 
 export function writeAllMigrations(root, outDir, satellites) {
@@ -321,6 +461,12 @@ export function writeAllMigrations(root, outDir, satellites) {
     const dry = buildDryrun(cfg, schemaText);
     fs.writeFileSync(path.join(outDir, cfg.file), sql);
     fs.writeFileSync(path.join(outDir, cfg.file.replace(".sql", "-dryrun.sql")), dry);
+    const orch = buildOrchestratorWorkforceSql(cfg);
+    if (orch) {
+      fs.writeFileSync(path.join(outDir, orch.file), orch.sql);
+      fs.writeFileSync(path.join(outDir, orch.file.replace(".sql", "-dryrun.sql")), orch.dry);
+      console.log("wrote", orch.file);
+    }
     const summary = analyzeSchema(schemaText, cfg.userModels);
     console.log(
       "wrote",

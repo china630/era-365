@@ -1,4 +1,6 @@
 -- industry_hotel dry-run counts (read-only). Connect: industry_hotel
+SELECT 'active_users_without_control_plane_user_id' AS metric, COUNT(*)::bigint AS row_count FROM "User" u WHERE u.status = 'ACTIVE' AND u.control_plane_user_id IS NULL
+UNION ALL
 SELECT 'pk_mismatch' AS metric, COUNT(*)::bigint AS row_count FROM "User" u WHERE u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text
 UNION ALL
 SELECT '"ReservationCommercialPeriod"."createdByUserId"' AS metric, COUNT(*)::bigint AS row_count FROM "ReservationCommercialPeriod" t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t."createdByUserId"::text = u.id::text
@@ -179,18 +181,18 @@ SELECT '"ElektrawebFolioOutbox"."insertPayload".inviterUserId' AS metric, COUNT(
 UNION ALL
 SELECT '"ElektrawebFolioOutbox"."insertPayload".inviteeUserId' AS metric, COUNT(*)::bigint AS row_count FROM "ElektrawebFolioOutbox" t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t."insertPayload"::jsonb->>'inviteeUserId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.actorUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'actorUserId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.actorUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'actorUserId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.userId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'userId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.userId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'userId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.createdByUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'createdByUserId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.createdByUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'createdByUserId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.authorUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'authorUserId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.authorUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'authorUserId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.ownerId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'ownerId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.ownerId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'ownerId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.assigneeId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'assigneeId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.assigneeId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'assigneeId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.inviterUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'inviterUserId' = u.id::text
+SELECT 'clinic_lifecycle_outbox.payload.payload.inviterUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'inviterUserId' = u.id::text
 UNION ALL
-SELECT 'clinic_lifecycle_outbox.payload.inviteeUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->>'inviteeUserId' = u.id::text;
+SELECT 'clinic_lifecycle_outbox.payload.payload.inviteeUserId' AS metric, COUNT(*)::bigint AS row_count FROM clinic_lifecycle_outbox t JOIN "User" u ON u.control_plane_user_id IS NOT NULL AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text AND t.payload::jsonb->'payload'->>'inviteeUserId' = u.id::text;

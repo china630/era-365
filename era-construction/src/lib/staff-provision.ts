@@ -9,7 +9,9 @@ import {
   applyStaffProvisionOrchestratorCredentialSync,
   existingControlPlaneUserIdForProvision,
   resolveStaffSecret,
+  resolveStaffUserForWorkforceDeactivate,
   StaffPinRequiredError,
+  StaffProvisionDeactivateAmbiguousError,
 } from "@era/satellite-kit";
 
 const SSO_NO_PASSWORD = "sso:no-password";
@@ -90,24 +92,14 @@ async function resolveUserForDeactivate(args: {
   cpEmploymentId: string;
   organizationId: string;
 }): Promise<{ id: string } | null> {
-  if (args.satelliteUserId) {
-    const byId = await prisma.user.findFirst({
-      where: { id: args.satelliteUserId, organizationId: args.organizationId },
-      select: { id: true },
-    });
-    return byId;
+  try {
+    return await resolveStaffUserForWorkforceDeactivate(prisma, args);
+  } catch (err) {
+    if (err instanceof StaffProvisionDeactivateAmbiguousError) {
+      throw new SatelliteTargetAmbiguousError(err.cpEmploymentId);
+    }
+    throw err;
   }
-  const matches = await prisma.user.findMany({
-    where: {
-      organizationId: args.organizationId,
-      cpEmploymentId: args.cpEmploymentId,
-    },
-    select: { id: true },
-    take: 2,
-  });
-  if (matches.length === 0) return null;
-  if (matches.length > 1) throw new SatelliteTargetAmbiguousError(args.cpEmploymentId);
-  return matches[0]!;
 }
 
 export async function handleStaffProvisionEvent(event: unknown) {

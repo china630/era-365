@@ -2,7 +2,13 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout (2026-12-30 PR #243 resume + master merge):** Merged `master` (#246/#250); transitional OR-match; migrate CI **22/22** + clinic aligned no-op; login trim → **400**; hotel internal subscription snapshot; F&B webhook bridge header aligned — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #243 review NO-GO fixes + merge `master` #252):** Workforce `satellite_user_id` orch remap scripts; deactivate stale-id fallback; nested `clinic_lifecycle_outbox` json; PMS webhook uses `FNB_POS_WEBHOOK_SECRET`; password whitespace **400** without trim; Postgres post-migrate auth integration — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` in push. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #252 `cee883b44` acceptance):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/route-inventory actors; IM **🟡** — BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #252 shared Nest tenant CI guard):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/guard actors (`check:nest-request-tenant` enforce F&B); IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (repo CI tooling only). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #243 resume + master merge):** Merged `master` (#246/#250); transitional OR-match; migrate CI; hotel internal subscription snapshot — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #250 `943d1b027` F&B reference tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-AUD-01 / FNB-CARD-01; IM AC-FNB **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

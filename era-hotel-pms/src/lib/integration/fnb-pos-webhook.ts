@@ -24,7 +24,8 @@ export async function notifyFnbPosReservationLifecycle(
   const base = fnbWebhookBaseUrl();
   if (!base) return;
 
-  const secret = getSecret("POS_BRIDGE_SECRET");
+  // PMS lifecycle webhook auth is F&B-owned (FNB_POS_WEBHOOK_SECRET), not POS bridge folio API.
+  const secret = getSecret("FNB_POS_WEBHOOK_SECRET");
   const url = `${base}/api/webhooks/pms/reservation-lifecycle`;
 
   try {
@@ -32,7 +33,7 @@ export async function notifyFnbPosReservationLifecycle(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(secret ? { 'X-Pos-Bridge-Secret': secret } : {}),
+        ...(secret ? { 'X-Fb-Pos-Webhook-Secret': secret } : {}),
       },
       body: JSON.stringify(event),
     });

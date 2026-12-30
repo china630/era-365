@@ -52,6 +52,38 @@ describe("industry staff login prefix", () => {
     }
   });
 
+  it("preserves leading and trailing spaces in the password for verification", async () => {
+    const passwordHash = await hashPassword("  secret  ");
+    const prisma = {
+      user: {
+        findFirst: async () => ({
+          id: "user-1",
+          login: "reception",
+          email: null,
+          phone: null,
+          fullName: "Reception",
+          passwordHash,
+          status: "ACTIVE",
+          organizationId: ORG,
+          role: { code: "Receptionist" },
+        }),
+      },
+    };
+    const ok = await authenticateIndustryStaffLogin({
+      request: post({ login: "reception", password: "  secret  ", orgNo: "178260" }),
+      prisma,
+      isShared: true,
+    });
+    assert.equal(ok.ok, true);
+
+    const fail = await authenticateIndustryStaffLogin({
+      request: post({ login: "reception", password: "secret", orgNo: "178260" }),
+      prisma,
+      isShared: true,
+    });
+    assert.equal(fail.ok, false);
+  });
+
   it("returns 400 for whitespace-only password", async () => {
     const opened = await openStaffLogin({
       request: post({ login: "reception", password: "   ", orgNo: "178260" }),
