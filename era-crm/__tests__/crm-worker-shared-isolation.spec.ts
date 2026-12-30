@@ -46,7 +46,6 @@ jest.mock("@/lib/prisma", () => ({
 }));
 
 import { prisma } from "@/lib/prisma";
-import { resetCrmWorkerOrganizationListCacheForTests } from "@/lib/integrations/worker-tenant";
 import { processInboundBatch } from "@/lib/integrations/inbound.worker";
 import { processOutboxBatch } from "@/lib/integrations/outbox.worker";
 import { renewExpiringOAuthTokens } from "@/lib/integrations/oauth-google-ms.service";
@@ -66,7 +65,6 @@ import { resetIntegrationWorkerReadinessForTests } from "@/lib/integrations/work
 beforeEach(() => {
   tenantOrg = "";
   runtimeTopo.deploymentTopology = "SHARED";
-  resetCrmWorkerOrganizationListCacheForTests();
   resetCrmIntegrationsKekMemoryForTests();
   resetIntegrationWorkerReadinessForTests();
   process.env.CRM_INTEGRATIONS_KEK = Buffer.alloc(32).toString("base64");
@@ -149,7 +147,6 @@ describe("DEDICATED worker errors propagate", () => {
   beforeEach(() => {
     runtimeTopo.deploymentTopology = "DEDICATED";
     process.env.ERA_SATELLITE_ORGANIZATION_ID = ORG_A;
-    resetCrmWorkerOrganizationListCacheForTests();
     const kit = jest.requireMock("@era/satellite-kit") as {
       runWithSatelliteTenant: jest.Mock;
     };

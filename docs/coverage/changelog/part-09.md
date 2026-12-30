@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR7 r4 ([#261](https://github.com/china630/era-365/pull/261)): drop worker org cache; pool once per tick; safe `lastError`; rebind test; `tsc`/`build`. Stay 🟡. |
 | 2026-12-30 | PR7 worker isolation @`1e8975d5d` ([#261](https://github.com/china630/era-365/pull/261)): SHARED per-org worker try/catch; connection secret errors; `crm-worker-shared-isolation.spec.ts` **6**; `email.poller.ts` nest guard; COVERAGE/IM/PRM/Sprint closeout. AC-CRM-TENANT **🟡**. Gate/Pilot/`crm.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR7 NO-GO fixes ([#261](https://github.com/china630/era-365/pull/261)): ICS routing `webhookSecret`; SHARED workers orch pool only; challenge restored; nest worker scan; `npm run build` era-crm. Docs/coverage refresh. Stay 🟡. |
 | 2026-12-30 | PR7 review @`752cce28a` ([#261](https://github.com/china630/era-365/pull/261)): cookie/ICS/workers/guard fixes; Postgres **6** + idle **5**; `crm-integration.yml`; merge master; acceptance closeout refresh. Stay 🟡. Gate/Pilot/`crm.yaml` untouched. `check:acceptance` + `:strict` PASS. |

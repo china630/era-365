@@ -7,14 +7,12 @@ import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
 import {
   crmIntegrationWorkersUseSharedIsolation,
-  listCrmIntegrationWorkerOrganizationIds,
   logCrmIntegrationWorkerOrgFailure,
 } from "@/lib/integrations/worker-tenant";
 
 let started = false;
 
-async function renewOAuthForEachOrganization(): Promise<void> {
-  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+async function renewOAuthForEachOrganization(orgIds: string[]): Promise<void> {
   const isolate = crmIntegrationWorkersUseSharedIsolation();
   for (const organizationId of orgIds) {
     try {
@@ -32,7 +30,7 @@ async function renewOAuthForEachOrganization(): Promise<void> {
 }
 
 export function runOauthRenewTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => renewOAuthForEachOrganization());
+  return runIntegrationWorkerTick((orgIds) => renewOAuthForEachOrganization(orgIds));
 }
 
 export function startOauthRenewLoop(intervalMs = 15 * 60_000): void {

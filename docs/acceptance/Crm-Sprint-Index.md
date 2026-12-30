@@ -4,7 +4,9 @@
 **Readiness:** [`Crm-Product-Readiness-Matrix.md`](./Crm-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Crm-Implementation-Matrix.md`](./Crm-Implementation-Matrix.md)
 
-**CRM tenant PR7 worker isolation (2026-12-30 @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** SHARED per-org try/catch (inbound/outbox/email/oauth); connection secret errors; pool cache per topology; isolation spec **6** + idle **5**; acceptance closeout. AC-CRM-TENANT stays 🟡. No Gate/Pilot/`crm.yaml` sell change. `era-readiness-matrix` N/A.
+**CRM tenant PR7 r4 (2026-12-30 / [#261](https://github.com/china630/era-365/pull/261)):** Remove worker org-list cache; pool once per tick; DEDICATED rebind test; sanitized connection `lastError`; `tsc`/`build` green. Isolation behavior retained. AC-CRM-TENANT stays 🟡.
+
+**CRM tenant PR7 worker isolation (2026-12-30 @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** SHARED per-org try/catch (inbound/outbox/email/oauth); connection secret errors; isolation spec **6** + idle **5**; acceptance closeout. AC-CRM-TENANT stays 🟡. No Gate/Pilot/`crm.yaml` sell change. `era-readiness-matrix` N/A.
 
 **CRM tenant PR7 NO-GO fix (2026-12-30 @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** Build + orch-pool workers + nest worker scan + challenge restore; Postgres **7**; COVERAGE/IM/PRM closeout. AC-* stay 🟡. Gate/Pilot/`crm.yaml` unchanged. `era-readiness-matrix` N/A.
 

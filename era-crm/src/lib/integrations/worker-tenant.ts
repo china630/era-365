@@ -6,23 +6,10 @@ import {
 } from "@era/satellite-kit";
 import { resolveSatelliteOrganizationId } from "@era/satellite-kit/tenancy/boot";
 
-type OrgListCache = {
-  ids: string[];
+export type CrmIntegrationWorkerOrgSnapshot = {
+  orgIds: string[];
   poolRegistryFailed: boolean;
-  at: number;
-  deploymentTopology: string;
 };
-
-let orgListCache: OrgListCache | null = null;
-const ORG_LIST_CACHE_MS = 60_000;
-
-export function resetCrmWorkerOrganizationListCacheForTests(): void {
-  orgListCache = null;
-}
-
-export function lastCrmWorkerPoolRegistryFailed(): boolean {
-  return orgListCache?.poolRegistryFailed === true;
-}
 
 /** True when SHARED workers should catch errors per org and continue. */
 export function crmIntegrationWorkersUseSharedIsolation(): boolean {
@@ -38,44 +25,39 @@ export function logCrmIntegrationWorkerOrgFailure(
   console.error(`[crm-workers] ${workerName} organizationId=${organizationId} ${msg}`);
 }
 
-/** Kit SHARED cron org list (orchestrator pool only — no env override, no DB scan). */
-export async function listCrmIntegrationWorkerOrganizationIds(options?: {
-  bypassCache?: boolean;
-}): Promise<string[]> {
+/**
+ * Resolve entitled organizations for integration workers (no caching).
+ * DEDICATED / ONPREM: current process bind on every call.
+ * SHARED: orchestrator pool registry only.
+ */
+export async function resolveCrmIntegrationWorkerOrganizations(): Promise<CrmIntegrationWorkerOrgSnapshot> {
   const topo = satelliteRuntimeConfig().deploymentTopology;
-  if (
-    !options?.bypassCache &&
-    orgListCache &&
-    orgListCache.deploymentTopology === topo &&
-    Date.now() - orgListCache.at < ORG_LIST_CACHE_MS
-  ) {
-    return orgListCache.ids;
-  }
-
   if (topo !== "SHARED") {
     const { organizationId } = resolveSatelliteOrganizationId();
     const id = organizationId?.trim();
-    const ids = id ? [id] : [];
-    orgListCache = { ids, poolRegistryFailed: false, at: Date.now(), deploymentTopology: topo };
-    return ids;
+    return { orgIds: id ? [id] : [], poolRegistryFailed: false };
   }
   try {
     const ids = await listCronOrganizationIds(() =>
       fetchPoolOrganizationIdsFromOrch({ satelliteKey: "industry_crm" }),
     );
-    orgListCache = { ids, poolRegistryFailed: false, at: Date.now(), deploymentTopology: topo };
-    return ids;
+    return { orgIds: ids, poolRegistryFailed: false };
   } catch {
-    orgListCache = { ids: [], poolRegistryFailed: true, at: Date.now(), deploymentTopology: topo };
-    return [];
+    return { orgIds: [], poolRegistryFailed: true };
   }
+}
+
+/** @deprecated Prefer snapshot from {@link resolveCrmIntegrationWorkerOrganizations} once per tick. */
+export async function listCrmIntegrationWorkerOrganizationIds(): Promise<string[]> {
+  const { orgIds } = await resolveCrmIntegrationWorkerOrganizations();
+  return orgIds;
 }
 
 /** Run integration worker logic for each entitled organization (SHARED-safe). */
 export async function runCrmIntegrationWorkerAcrossOrganizations<T>(
   work: () => Promise<T>,
 ): Promise<T[]> {
-  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  const { orgIds } = await resolveCrmIntegrationWorkerOrganizations();
   const results: T[] = [];
   for (const organizationId of orgIds) {
     const part = await runWithSatelliteTenant({ organizationId }, work);
@@ -86,8 +68,8 @@ export async function runCrmIntegrationWorkerAcrossOrganizations<T>(
 
 /** @deprecated Use runCrmIntegrationWorkerAcrossOrganizations — kept for DEDICATED call sites migrating. */
 export async function runWithCrmWorkerTenant<T>(fn: () => Promise<T>): Promise<T> {
-  const ids = await listCrmIntegrationWorkerOrganizationIds();
-  const organizationId = ids[0];
+  const { orgIds } = await resolveCrmIntegrationWorkerOrganizations();
+  const organizationId = orgIds[0];
   if (!organizationId) throw new Error("Satellite organizationId is not bound");
   return runWithSatelliteTenant({ organizationId }, fn);
 }

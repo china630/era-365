@@ -17,15 +17,19 @@ import {
 } from "@/lib/integrations/worker-readiness";
 import {
   crmIntegrationWorkersUseSharedIsolation,
-  listCrmIntegrationWorkerOrganizationIds,
   logCrmIntegrationWorkerOrgFailure,
+  resolveCrmIntegrationWorkerOrganizations,
 } from "@/lib/integrations/worker-tenant";
 
-export async function processInboundBatch(limit = 25): Promise<number> {
-  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+export async function processInboundBatch(
+  limit = 25,
+  orgIds?: string[],
+): Promise<number> {
+  const ids =
+    orgIds ?? (await resolveCrmIntegrationWorkerOrganizations()).orgIds;
   const isolate = crmIntegrationWorkersUseSharedIsolation();
   let sum = 0;
-  for (const organizationId of orgIds) {
+  for (const organizationId of ids) {
     try {
       sum += await runWithSatelliteTenant({ organizationId }, () =>
         processInboundBatchInTenant(limit),
@@ -148,7 +152,7 @@ async function processInboundBatchInTenant(limit = 25): Promise<number> {
 let loopStarted = false;
 
 export function runInboundWorkerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => processInboundBatch(25));
+  return runIntegrationWorkerTick((orgIds) => processInboundBatch(25, orgIds));
 }
 
 export function startInboundWorkerLoop(intervalMs = 1500): void {

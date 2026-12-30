@@ -8,6 +8,7 @@ import {
 } from "@era/integrations-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
+import { CONNECTION_LAST_ERROR } from "@/lib/integrations/connection-last-error";
 
 export async function syncOpenTasksToCalendars(): Promise<number> {
   const connections = await prisma.integrationConnection.findMany({
@@ -30,21 +31,55 @@ export async function syncOpenTasksToCalendars(): Promise<number> {
         take: 100,
         orderBy: { dueAt: "asc" },
       });
-      const secrets = resolveSecrets(connection);
+      let secrets: Record<string, string>;
+      try {
+        secrets = resolveSecrets(connection);
+      } catch {
+        await prisma.integrationConnection.update({
+          where: { id: connection.id },
+          data: {
+            lastError: CONNECTION_LAST_ERROR.INVALID_SECRETS,
+            status: "ERROR",
+          },
+        });
+        continue;
+      }
+      let config: Record<string, unknown>;
+      try {
+        config = JSON.parse(connection.configJson || "{}") as Record<string, unknown>;
+      } catch {
+        await prisma.integrationConnection.update({
+          where: { id: connection.id },
+          data: {
+            lastError: CONNECTION_LAST_ERROR.INVALID_CONFIG,
+            status: "ERROR",
+          },
+        });
+        continue;
+      }
+      let routing: Record<string, string>;
+      try {
+        routing = JSON.parse(connection.routingJson || "{}") as Record<string, string>;
+      } catch {
+        await prisma.integrationConnection.update({
+          where: { id: connection.id },
+          data: {
+            lastError: CONNECTION_LAST_ERROR.INVALID_ROUTING,
+            status: "ERROR",
+          },
+        });
+        continue;
+      }
       const ctx = {
         connectionId: connection.id,
         organizationId: connection.organizationId,
-        config: JSON.parse(connection.configJson || "{}"),
+        config,
         secrets,
         webhookUrl: "",
         webhookSecret: "",
         http: createHttpClient(),
         log: console,
       };
-      const routing = JSON.parse(connection.routingJson || "{}") as Record<
-        string,
-        string
-      >;
       for (const task of tasks) {
         if (!task.dueAt) continue;
         const startIso = task.dueAt.toISOString();
@@ -71,24 +106,32 @@ export async function syncOpenTasksToCalendars(): Promise<number> {
             routing[`task:${task.id}`] = result.externalId;
             synced += 1;
           }
-        } catch (err) {
+        } catch {
           await prisma.integrationConnection.update({
             where: { id: connection.id },
             data: {
-              lastError: err instanceof Error ? err.message : String(err),
+              lastError: CONNECTION_LAST_ERROR.CALENDAR_SYNC_FAILED,
+              status: "ERROR",
             },
           });
         }
       }
       await prisma.integrationConnection.update({
         where: { id: connection.id },
-        data: { routingJson: JSON.stringify(routing), lastEventAt: new Date() },
+        data: {
+          routingJson: JSON.stringify(routing),
+          lastEventAt: new Date(),
+          status: "ACTIVE",
+          lastError: null,
+        },
       });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+    } catch {
       await prisma.integrationConnection.update({
         where: { id: connection.id },
-        data: { lastError: message.slice(0, 1000), status: "ERROR" },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.CALENDAR_SYNC_FAILED,
+          status: "ERROR",
+        },
       });
     }
   }

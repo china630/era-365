@@ -49,7 +49,6 @@ import { registerCrmRoutes } from "../../nest/generated/register";
 import { registerKitRoutes } from "../../nest/kit-routes";
 import { registerIntegrationsRoutes } from "../../nest/integrations-routes";
 import { runOutboxWorkerTick } from "@/lib/integrations/outbox.worker";
-import { resetCrmWorkerOrganizationListCacheForTests } from "@/lib/integrations/worker-tenant";
 import { resetCrmIntegrationsKekMemoryForTests } from "@/lib/integrations/crm-kek";
 
 const ORG_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -435,7 +434,6 @@ describePg("crm SHARED auth tenant (integration)", () => {
   });
 
   it("outbox worker tick runs in SHARED when orchestrator pool lists orgs", async () => {
-    resetCrmWorkerOrganizationListCacheForTests();
     (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValueOnce([ORG_A]);
     const tick = await runOutboxWorkerTick();
     expect(tick).toBe("ran");
@@ -443,13 +441,11 @@ describePg("crm SHARED auth tenant (integration)", () => {
   });
 
   it("outbox worker idles in SHARED when pool registry is empty or fails", async () => {
-    resetCrmWorkerOrganizationListCacheForTests();
     (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockRejectedValueOnce(
       new Error("registry unavailable"),
     );
     const tick = await runOutboxWorkerTick();
     expect(tick).toBe("idle");
-    resetCrmWorkerOrganizationListCacheForTests();
     (fetchPoolOrganizationIdsFromOrch as jest.Mock).mockResolvedValueOnce([]);
     const tick2 = await runOutboxWorkerTick();
     expect(tick2).toBe("idle");

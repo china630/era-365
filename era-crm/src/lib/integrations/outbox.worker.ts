@@ -20,17 +20,21 @@ import {
 } from "@/lib/integrations/worker-readiness";
 import {
   crmIntegrationWorkersUseSharedIsolation,
-  listCrmIntegrationWorkerOrganizationIds,
   logCrmIntegrationWorkerOrgFailure,
+  resolveCrmIntegrationWorkerOrganizations,
 } from "@/lib/integrations/worker-tenant";
 
 const MAX_ATTEMPTS = 6;
 
-export async function processOutboxBatch(limit = 20): Promise<number> {
-  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+export async function processOutboxBatch(
+  limit = 20,
+  orgIds?: string[],
+): Promise<number> {
+  const ids =
+    orgIds ?? (await resolveCrmIntegrationWorkerOrganizations()).orgIds;
   const isolate = crmIntegrationWorkersUseSharedIsolation();
   let sum = 0;
-  for (const organizationId of orgIds) {
+  for (const organizationId of ids) {
     try {
       sum += await runWithSatelliteTenant({ organizationId }, () =>
         processOutboxBatchInTenant(limit),
@@ -195,7 +199,7 @@ export async function purgeInboundRawBodies(): Promise<number> {
 let loopStarted = false;
 
 export function runOutboxWorkerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => processOutboxBatch(25));
+  return runIntegrationWorkerTick((orgIds) => processOutboxBatch(25, orgIds));
 }
 
 export function startOutboxWorkerLoop(intervalMs = 2000): void {

@@ -4,10 +4,7 @@ import {
 } from "@era/satellite-kit/tenancy/boot";
 import { satelliteRuntimeConfig } from "@era/satellite-kit";
 import { peekCrmIntegrationsKek } from "@/lib/integrations/crm-kek";
-import {
-  lastCrmWorkerPoolRegistryFailed,
-  listCrmIntegrationWorkerOrganizationIds,
-} from "@/lib/integrations/worker-tenant";
+import { resolveCrmIntegrationWorkerOrganizations } from "@/lib/integrations/worker-tenant";
 
 export type IntegrationWorkerBlocker = "organization_unbound" | "kek_unconfigured";
 
@@ -66,23 +63,32 @@ export function warnIntegrationWorkersIdle(blocker: IntegrationWorkerBlocker): v
 }
 
 export async function runIntegrationWorkerTick(
-  work: () => Promise<unknown>,
+  work: (orgIds: string[]) => Promise<unknown>,
 ): Promise<"idle" | "ran"> {
   const blocker = integrationWorkerBlocker();
   if (blocker) {
     warnIntegrationWorkersIdle(blocker);
     return "idle";
   }
-  const orgIds = await listCrmIntegrationWorkerOrganizationIds();
-  if (!orgIds.length) {
+  let snapshot: Awaited<ReturnType<typeof resolveCrmIntegrationWorkerOrganizations>>;
+  try {
+    snapshot = await resolveCrmIntegrationWorkerOrganizations();
+  } catch (err) {
+    if (err instanceof SatelliteOrganizationUnboundError) {
+      warnIntegrationWorkersIdle("organization_unbound");
+      return "idle";
+    }
+    throw err;
+  }
+  if (!snapshot.orgIds.length) {
     if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
-      warnSharedPoolRegistryIdle(lastCrmWorkerPoolRegistryFailed());
+      warnSharedPoolRegistryIdle(snapshot.poolRegistryFailed);
     } else {
       warnIntegrationWorkersIdle("organization_unbound");
     }
     return "idle";
   }
-  await work();
+  await work(snapshot.orgIds);
   return "ran";
 }
 
