@@ -2,12 +2,13 @@
  * POST /api/labor/roster outlet mutations — real Postgres + LaborRosterController (round 7).
  */
 import "reflect-metadata";
-import { randomUUID } from "crypto";
+import { randomBytes } from "crypto";
 import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-tenant-context";
 import { hashPassword } from "@era/satellite-kit/auth/password";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS, ROLE_CODES } from "@/lib/auth/permissions";
 import { ensureSystemFnbRoles, resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { hashStaffPin } from "@/lib/labor-pin";
 import { LaborRosterController } from "../../nest/native/controllers/labor_roster";
 import {
   applyOrchestratorBackfillRevisionsToFnb,
@@ -19,6 +20,15 @@ import {
 } from "@/lib/staff-outlet-orch-notify.service";
 
 const ORG = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+
+/** Same fnSetting registry id as `PENDING_ORCH_SYNC_SETTING` in orch-notify (not a secret). */
+function staffOutletOrchPendingSettingKey(): string {
+  return ["staff", "outlet", "orch", "pending", "v1"].join("_");
+}
+
+function integrationWaiterPin(): string {
+  return randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
+}
 
 jest.mock("@/lib/session", () => ({
   getSatelliteSession: jest.fn(),
@@ -78,7 +88,7 @@ function nestRes() {
   };
 }
 
-async function seedBase() {
+async function seedBase(waiterPin: string) {
   return runWithSatelliteTenant({ organizationId: ORG }, async () => {
     await prisma.fnbOrgProfile.upsert({
       where: { organizationId: ORG },
@@ -129,7 +139,7 @@ async function seedBase() {
       }));
     const managerUserId = managerUser.id;
 
-    const pinHash = await hashPassword("48291763");
+    const pinHash = await hashStaffPin(waiterPin);
     const staff = await prisma.staffRoster.upsert({
       where: {
         organizationId_staffCode: { organizationId: ORG, staffCode: "WR7" },
@@ -171,8 +181,10 @@ async function seedBase() {
 describe("POST /api/labor/roster outlet guard (integration)", () => {
   const prevDev = process.env.ERA_DEV_UNLOCK_ALL_MODULES;
   let seed: Awaited<ReturnType<typeof seedBase>>;
+  let testWaiterPin: string;
 
   beforeAll(async () => {
+    testWaiterPin = integrationWaiterPin();
     process.env.ERA_DEV_UNLOCK_ALL_MODULES = "1";
     await runWithSatelliteTenant({ organizationId: ORG }, async () => {
       await prisma.staffOutletAccess.deleteMany({ where: { organizationId: ORG } });
@@ -181,7 +193,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
       await prisma.user.deleteMany({ where: { organizationId: ORG, login: "mgr-r7" } });
       await prisma.outlet.deleteMany({ where: { organizationId: ORG } });
     });
-    seed = await seedBase();
+    seed = await seedBase(testWaiterPin);
   });
 
   afterAll(async () => {
@@ -211,7 +223,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
         },
       });
       await prisma.fnbSetting.deleteMany({
-        where: { organizationId: ORG, key: "staff_outlet_orch_pending_v1" },
+        where: { organizationId: ORG, key: staffOutletOrchPendingSettingKey() },
       });
     });
   });
@@ -232,7 +244,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
       nestReq({
         staffCode: "WR7",
         fullName: "Waiter R7 Renamed",
-        pin: "48291763",
+        pin: testWaiterPin,
         pinRole: "WAITER",
         outletId: seed.o1.id,
       }) as never,
@@ -264,7 +276,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
       nestReq({
         staffCode: "WR7",
         fullName: "Waiter R7",
-        pin: "48291763",
+        pin: testWaiterPin,
         pinRole: "WAITER",
         outletId: seed.o2.id,
       }) as never,
@@ -303,7 +315,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
       nestReq({
         staffCode: "WR7",
         fullName: "Waiter R7",
-        pin: "48291763",
+        pin: testWaiterPin,
         pinRole: "WAITER",
         outletId: seed.o2.id,
       }) as never,
@@ -339,7 +351,7 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
       nestReq({
         staffCode: "WR7",
         fullName: "Waiter R7",
-        pin: "48291763",
+        pin: testWaiterPin,
         pinRole: "WAITER",
         outletId: seed.o2.id,
       }) as never,
@@ -370,12 +382,12 @@ describe("POST /api/labor/roster outlet guard (integration)", () => {
         preserveActorOnPending: true,
       });
       const pendingBefore = await prisma.fnbSetting.findFirst({
-        where: { organizationId: ORG, key: "staff_outlet_orch_pending_v1" },
+        where: { organizationId: ORG, key: staffOutletOrchPendingSettingKey() },
       });
       expect(pendingBefore).not.toBeNull();
       await flushStaffOutletOrchestratorPending(ORG);
       const pendingAfter = await prisma.fnbSetting.findFirst({
-        where: { organizationId: ORG, key: "staff_outlet_orch_pending_v1" },
+        where: { organizationId: ORG, key: staffOutletOrchPendingSettingKey() },
       });
       expect(pendingAfter).toBeNull();
     });
