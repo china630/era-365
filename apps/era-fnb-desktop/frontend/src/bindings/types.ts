@@ -167,6 +167,7 @@ export type Snapshot = {
   staffName: string;
   staffRole?: string;
   staffAuthError?: string;
+  staffRestorePending?: boolean;
   deviceId: string;
   printers?: PrinterView[];
   journal?: { code: string; count: number; message: string }[];

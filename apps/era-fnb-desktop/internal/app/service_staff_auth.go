@@ -64,6 +64,8 @@ func mapStaffSessionHTTP(status int, body []byte) error {
 	switch {
 	case status == 0:
 		return errors.New("network")
+	case status == http.StatusTooManyRequests, code == "PIN_LOCKED":
+		return errStaffSessionTransient
 	case status == http.StatusUnauthorized, code == "STAFF_REQUIRED":
 		return &staffPinError{code: "session_expired"}
 	case status == http.StatusForbidden, code == "FORBIDDEN":
@@ -87,8 +89,14 @@ func staffSessionEnded(err error) bool {
 }
 
 func (s *Service) scheduleStaffSessionRevalidate() {
+	parent := s.backgroundContext()
+	if parent.Err() != nil {
+		return
+	}
+	s.staffWatchWg.Add(1)
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer s.staffWatchWg.Done()
+		ctx, cancel := context.WithTimeout(parent, 15*time.Second)
 		defer cancel()
 		_ = s.restoreStaffSession(ctx)
 	}()
@@ -296,7 +304,7 @@ func (s *Service) restoreStaffSession(ctx context.Context) error {
 	}
 	if err != nil {
 		if errors.Is(err, errStaffSessionTransient) || err.Error() == "network" {
-			return nil
+			return errStaffSessionTransient
 		}
 		if staffSessionEnded(err) {
 			s.clearStaffPinSessionLocked("session_expired")

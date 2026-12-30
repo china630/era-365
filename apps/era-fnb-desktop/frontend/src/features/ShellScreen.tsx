@@ -18,6 +18,7 @@ import { ShiftStrip } from "./ShiftStrip";
 import { DevicesScreen } from "./DevicesScreen";
 import { useAccessCardWedge } from "../domain/useAccessCardWedge";
 import { ticketHasSendableUnsent } from "../domain/kitchenSend";
+import { blocksCashierChrome, isKitchenUser, staffRestorePending, staffSessionReady } from "../domain/staffSession";
 
 const empty: Snapshot = {
   version: "0.1.4",
@@ -46,6 +47,7 @@ const empty: Snapshot = {
   switches: {},
   outletName: "",
   staffName: "",
+  staffRestorePending: false,
   deviceId: "",
 };
 
@@ -115,10 +117,6 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       default:
         return tr("staff.error.invalid");
     }
-  }
-
-  function isKitchenUser(s: Snapshot) {
-    return s.staffRole === "FB_KITCHEN" || s.profile === "KDS";
   }
 
   async function applyStaffLanding(next: Snapshot) {
@@ -198,8 +196,9 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       setTicketId("");
       setPaying(false);
       setKds([]);
+      setFloor(null);
     }
-    if (next.phase === "ready") {
+    if (next.phase === "ready" && staffSessionReady(next)) {
       const nextFloor = await api.getFloor();
       setFloor(nextFloor);
       if (nextFloor.conflicts.length > 0 && !conflictDismissed.current && !opts?.fromPoll) {
@@ -225,7 +224,18 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   }
   useEffect(() => {
     setUiMode(readPosUiMode());
-    void reload();
+    void (async () => {
+      await reload();
+      const initial = await api.getSnapshot();
+      if (initial.phase === "ready") {
+        try {
+          await api.syncStaffSession();
+        } catch {
+          /* transient; reload still refreshes phase */
+        }
+        await reload();
+      }
+    })();
   }, []);
   useAccessCardWedge({
     enabled: snap.phase === "staff" || snap.phase === "ready",
@@ -248,7 +258,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     },
   });
   useEffect(() => {
-    if (snap.phase !== "ready") return;
+    if (!staffSessionReady(snap)) return;
     let idleTimer = window.setTimeout(() => {
       void api.endShift().then(() => {
         setStaffLogin("");
@@ -273,9 +283,9 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       window.removeEventListener("pointerdown", reset);
       window.removeEventListener("keydown", reset);
     };
-  }, [api, snap.phase]);
+  }, [api, snap.phase, snap.staffRestorePending, snap.staffName]);
   useEffect(() => {
-    if (snap.phase !== "ready") return;
+    if (!staffSessionReady(snap)) return;
     const timer = window.setInterval(() => {
       void api
         .syncStaffSession()
@@ -283,13 +293,13 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         .catch(() => reload({ fromPoll: true }));
     }, 60_000);
     return () => window.clearInterval(timer);
-  }, [api, snap.phase]);
+  }, [api, snap.phase, snap.staffRestorePending, snap.staffName]);
   useEffect(() => {
     const timer = window.setInterval(() => setClock(bakuClock()), 30000);
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (snap.phase !== "ready" || (!isKitchenUser(snap) && tab !== "kds")) return;
+    if (!staffSessionReady(snap) || (!isKitchenUser(snap) && tab !== "kds")) return;
     const timer = window.setInterval(() => {
       void api.listKds().then(setKds);
     }, 1000);
@@ -404,7 +414,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     <div className={APP_SHELL_CLASS} style={{ fontSize: `${(13 * scale) / 100}px` }}>
       {snap.versionMismatch ? <div className="bg-amber-50 px-4 py-2 text-[13px] text-amber-900">{tr("banner.update")}</div> : null}
       {snap.serverOlder ? <div className="bg-amber-50 px-4 py-2 text-[13px] text-amber-900">{tr("banner.serverOld")}</div> : null}
-      {snap.phase === "ready" && !snap.kiosk ? (
+      {staffSessionReady(snap) && !snap.kiosk ? (
         <header className="flex h-16 items-center justify-between border-b border-[#D5DADF] bg-white px-4">
           <div className="flex items-center gap-3">
             <span className="text-base font-semibold text-[#2980B9]">{tr("shell.brand")}</span>
@@ -455,7 +465,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         </header>
       ) : null}
       <div className="flex min-h-0 flex-1">
-        {snap.phase === "ready" && !snap.kiosk ? (
+        {staffSessionReady(snap) && !snap.kiosk && !blocksCashierChrome(snap) ? (
           <nav className="flex w-[4.5rem] flex-col items-center gap-2 border-r border-[#D5DADF] bg-white py-3">
             {nav.map((item) => {
               const Icon = item.icon;
@@ -534,6 +544,11 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               <h1 className="text-[18px] font-semibold">{tr("pending.title")}</h1>
             </Card>
           ) : null}
+          {snap.phase === "ready" && staffRestorePending(snap) ? (
+            <Card className="mx-auto mt-16 w-full max-w-md p-6">
+              <p className="text-center text-[14px] text-[#5C6A75]">{tr("staff.restore.loading")}</p>
+            </Card>
+          ) : null}
           {snap.phase === "staff" ? (
             <Card className="mx-auto mt-16 w-full max-w-md p-6">
               <div className="mb-3 flex justify-end gap-1">
@@ -570,7 +585,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               />
             </Card>
           ) : null}
-          {snap.phase === "ready" && floor ? (
+          {staffSessionReady(snap) && floor ? (
             current && current.status !== "OPEN" ? (
               <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <PaymentsBoard tickets={floor.tickets} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />

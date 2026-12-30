@@ -24,6 +24,14 @@ func TestMapStaffPinHTTPForbiddenIsActionNotInvalidPin(t *testing.T) {
 	}
 }
 
+func TestMapStaffSessionHTTP429IsTransient(t *testing.T) {
+	body := []byte(`{"error":"Too Many Requests"}`)
+	err := mapStaffSessionHTTP(http.StatusTooManyRequests, body)
+	if !errors.Is(err, errStaffSessionTransient) {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestMapStaffSessionHTTPPrefersCodeOverErrorText(t *testing.T) {
 	body := []byte(`{"error":"Invalid login or PIN","code":"FORBIDDEN"}`)
 	err := mapStaffSessionHTTP(http.StatusForbidden, body)

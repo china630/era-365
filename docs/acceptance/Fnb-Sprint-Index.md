@@ -55,6 +55,8 @@ Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-30 (PR #267 merge master):** trunk #256 merged; conflicts resolved (desktop_v1 imports, COVERAGE FNB-WEB-PR3 row retained); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
+**2026-12-30 (PR #267 desktop PR 1б review r3):** UI restore gate, bootstrap session vs catalog/policy, postStaff revalidation, server-owned LAN skip tests, background restart — S-DESKTOP `[~]` unchanged; IM/PRM/Coverage/spec/ADR synced.
+
 **2026-12-30 (PR #267 desktop PR 1б review r2):** restart reconnect, session revoke, course-0 hold on send/switch, race tests, vitest `kitchenSend` — S-DESKTOP `[~]` unchanged; IM/PRM/Coverage/spec/ADR synced; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #267 desktop PR 1б closeout checklist):** checklist 1–6 — COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.

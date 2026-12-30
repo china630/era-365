@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 )
 
@@ -83,22 +84,29 @@ func (s *Service) clearCachedStaffIdentity() {
 	_ = s.cache.Put(cacheKeyStaffIdentity, "", s.now())
 }
 
-// bootstrapAfterOpen restores server connection and staff session after process restart.
+// bootstrapAfterOpen restores server connection and validates the staff session after process restart.
 func (s *Service) bootstrapAfterOpen(ctx context.Context) {
+	if ctx.Err() != nil {
+		return
+	}
 	s.loadPersistedConnection()
 	s.mu.Lock()
 	base := s.baseURL
 	dev, _ := s.secrets.Load()
 	active := dev.Token != "" && strings.EqualFold(dev.Status, "ACTIVE")
-	hasStaff := dev.StaffToken != ""
+	staffTok := dev.StaffToken
 	s.mu.Unlock()
 	if base != "" && active {
-		if err := s.Refresh(ctx); err == nil {
-			_ = s.restoreStaffSession(ctx)
-			return
-		}
+		_ = s.Refresh(ctx)
 	}
-	if hasStaff {
+	if staffTok == "" {
+		return
+	}
+	err := s.restoreStaffSession(ctx)
+	if err == nil {
+		return
+	}
+	if errors.Is(err, errStaffSessionTransient) {
 		s.mu.Lock()
 		s.loadCachedStaffIdentityLocked()
 		s.mu.Unlock()

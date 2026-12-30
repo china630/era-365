@@ -112,20 +112,7 @@ func (s *Service) AddLine(ctx context.Context, ticketID, plu string, qty int, po
 
 // FireUnsentItems sends the same lines as FireCourse(ticket, 0): all sendable NEW lines, not course-0 holds.
 func (s *Service) FireUnsentItems(ctx context.Context, ticketID string) error {
-	s.mu.Lock()
-	op, err := pos.Fire(&s.floor, ticketID, 0)
-	s.mu.Unlock()
-	if err != nil {
-		return err
-	}
-	if !s.policy.ServerOwnedKitchenPrint {
-		if printErr := s.printKitchen(ctx, ticketID, 0, false, false); printErr != nil {
-			s.mu.Lock()
-			s.kitchenAlert = printErr.Error()
-			s.mu.Unlock()
-		}
-	}
-	return s.queueOp(ctx, op)
+	return s.FireCourse(ctx, ticketID, 0)
 }
 
 // FireCourse sends one course. Course 0 fires every course except held lines.
@@ -472,6 +459,9 @@ func (s *Service) postStaff(ctx context.Context, endpoint, deviceToken, staffTok
 	defer res.Body.Close()
 	body, _ := io.ReadAll(res.Body)
 	if res.StatusCode >= 300 {
+		if staffToken != "" && (res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden) {
+			s.scheduleStaffSessionRevalidate()
+		}
 		return res.StatusCode, fmt.Errorf("http_%d", res.StatusCode)
 	}
 	if dest != nil && len(body) > 0 {
