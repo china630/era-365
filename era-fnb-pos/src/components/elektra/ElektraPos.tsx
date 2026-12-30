@@ -68,6 +68,8 @@ type TicketView = {
   openedAt?: string | null;
   waiterLabel?: string | null;
   table?: { code?: string; name?: string | null } | null;
+  outletId?: string;
+  outlet?: { id: string; code: string; name?: string | null } | null;
   lines?: TicketLine[];
   status?: string;
 };
@@ -83,6 +85,7 @@ const TONE_CLASS: Record<string, string> = {
 export default function ElektraPos() {
   const t = useTranslations("elektra");
   const tTables = useTranslations("admin.tables");
+  const tOutlet = useTranslations("selectOutlet");
   const floor = useTranslations("floor");
   const tc = useTranslations("common");
   const [screen, setScreen] = useState<"hall" | "order">("hall");
@@ -90,6 +93,8 @@ export default function ElektraPos() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
+  const [selectedOutletId, setSelectedOutletId] = useState("");
+  const [selectedOutletCode, setSelectedOutletCode] = useState("");
   const [staffName, setStaffName] = useState("");
   const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
@@ -115,6 +120,28 @@ export default function ElektraPos() {
   const [loading, setLoading] = useState(true);
   const [addingTable, setAddingTable] = useState(false);
 
+  const reloadMenuForOutlet = useCallback(async (outletId: string, code: string) => {
+    const [menuRes, soldRes] = await Promise.all([
+      fetch(`/api/menu?outletCode=${encodeURIComponent(code)}`),
+      fetch(`/api/menu/sold-out?outletId=${encodeURIComponent(outletId)}`),
+    ]);
+    const menuData = await menuRes.json().catch(() => []);
+    const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
+    const cats: MenuCategory[] = Array.isArray(menuData)
+      ? menuData.filter(
+          (cat: MenuCategory) => cat.outletId != null && cat.outletId === outletId,
+        )
+      : [];
+    setCategories(cats);
+    setSoldOut(
+      new Set(
+        (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
+          (row: { menuItemId: string }) => row.menuItemId,
+        ),
+      ),
+    );
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -127,49 +154,28 @@ export default function ElektraPos() {
       ) as { id: string; code?: string; name?: string } | undefined;
       const outletCode = typeof selectedOutlet?.code === "string" ? selectedOutlet.code : "";
 
-      const [tablesRes, menuRes, soldRes, meRes, editionRes, grantsRes] = await Promise.all([
+      const [tablesRes, meRes, editionRes, grantsRes] = await Promise.all([
         fetch("/api/tables"),
-        outletCode
-          ? fetch(`/api/menu?outletCode=${encodeURIComponent(outletCode)}`)
-          : fetch("/api/menu"),
-        selectedOutletId
-          ? fetch(`/api/menu/sold-out?outletId=${encodeURIComponent(selectedOutletId)}`)
-          : fetch("/api/menu/sold-out"),
         fetch("/api/auth/me"),
         fetch("/api/edition"),
         fetch("/api/shifts/open"),
       ]);
       const tablesData = await tablesRes.json().catch(() => []);
-      const menuData = await menuRes.json().catch(() => []);
-      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const edition = editionRes.ok ? await editionRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       setTables(Array.isArray(tablesData) ? tablesData : []);
-      const cats: MenuCategory[] = Array.isArray(menuData)
-        ? menuData
-            .filter(
-              (cat: MenuCategory) =>
-                !selectedOutletId || (cat.outletId != null && cat.outletId === selectedOutletId),
-            )
-            .map((cat: MenuCategory) => ({
-              id: cat.id,
-              name: cat.name,
-              outletId: cat.outletId,
-              items: cat.items ?? [],
-            }))
-        : [];
-      setCategories(cats);
+      if (selectedOutletId && outletCode) {
+        await reloadMenuForOutlet(selectedOutletId, outletCode);
+      } else {
+        setCategories([]);
+        setSoldOut(new Set());
+      }
       setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
       setMayCloseShift(grantsRes.ok && grants?.mayClose === true);
-      setSoldOut(
-        new Set(
-          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
-            (row: { menuItemId: string }) => row.menuItemId,
-          ),
-        ),
-      );
       setOutletName(selectedOutlet?.name ?? "");
+      setSelectedOutletId(selectedOutletId);
+      setSelectedOutletCode(outletCode);
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
       setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
@@ -179,7 +185,7 @@ export default function ElektraPos() {
     } finally {
       setLoading(false);
     }
-  }, [tc]);
+  }, [reloadMenuForOutlet, tc]);
 
   useEffect(() => {
     void load();
@@ -218,10 +224,14 @@ export default function ElektraPos() {
   }
 
   async function openTicket(body: Record<string, unknown>, nextCaption: string, nextHall: string) {
+    if (!selectedOutletCode) {
+      showApiError({ error: tOutlet("empty") }, tc("failed"));
+      return;
+    }
     const res = await fetch("/api/tickets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ outletCode: selectedOutletCode, ...body }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -234,7 +244,14 @@ export default function ElektraPos() {
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
-    await load();
+    const ticketOutletId = (data as TicketView).outletId ?? (data as TicketView).outlet?.id;
+    const ticketOutletCode = (data as TicketView).outlet?.code;
+    if (ticketOutletId && ticketOutletCode) {
+      await reloadMenuForOutlet(ticketOutletId, ticketOutletCode);
+    }
+    const tablesRes = await fetch("/api/tables");
+    const tablesData = await tablesRes.json().catch(() => []);
+    if (Array.isArray(tablesData)) setTables(tablesData);
   }
 
   async function focusTicket(id: string, nextCaption: string, nextHall: string) {
@@ -250,6 +267,11 @@ export default function ElektraPos() {
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
+    const ticketOutletId = data.outletId ?? data.outlet?.id;
+    const ticketOutletCode = data.outlet?.code;
+    if (ticketOutletId && ticketOutletCode) {
+      await reloadMenuForOutlet(ticketOutletId, ticketOutletCode);
+    }
   }
 
   async function persistCovers(next: number) {

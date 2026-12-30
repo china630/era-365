@@ -96,10 +96,20 @@ export function describeRouteError(err: unknown): RouteErrorResult {
     }
     const codeRaw = (err as unknown as { code?: unknown }).code;
     const code = typeof codeRaw === "string" ? codeRaw : "";
+    const statusRaw = (err as unknown as { status?: unknown }).status;
+    const status =
+      typeof statusRaw === "number" && statusRaw >= 400 && statusRaw < 600 ? statusRaw : 500;
     if (code === "OUTLET_RETIRED" || code === "OUTLET_REQUIRED" || code === "OUTLET_NO_TILL") {
       return { status: 400, body: { error: err.message, code } };
     }
-    return { status: 500, body: { error: err.message } };
+  if (
+      code === "DAILY_MENU_ITEM_OUTLET" ||
+      code === "PLU_WRONG_OUTLET" ||
+      code === "TABLE_OUTLET_MISMATCH"
+    ) {
+      return { status: status === 500 ? 400 : status, body: { error: err.message, code } };
+    }
+    return { status, body: { error: err.message, ...(code ? { code } : {}) } };
   }
   return { status: 500, body: { error: "Internal error" } };
 }

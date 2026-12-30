@@ -17,6 +17,7 @@ import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
 import { applyDesktopShiftOp } from "@/lib/services/fnb-desktop-shift.service";
+import { resolveDesktopCatalogScope } from "@/lib/desktop-catalog-outlet";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -134,17 +135,17 @@ export async function applyDesktopOp(input: {
     if (block) return block;
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
+    const clientLineId = str(input.payload.clientLineId);
+    if (clientLineId) {
+      const already = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id, clientOpId: clientLineId } });
+      if (already) return { ok: true, status: 200, body: { lineId: already.id } };
+    }
     if (input.outletId && ticket.outletId !== input.outletId) {
       return {
         ok: false,
         status: 403,
         body: { error: "Device outlet does not match ticket outlet", code: "OUTLET_MISMATCH" },
       };
-    }
-    const clientLineId = str(input.payload.clientLineId);
-    if (clientLineId) {
-      const already = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id, clientOpId: clientLineId } });
-      if (already) return { ok: true, status: 200, body: { lineId: already.id } };
     }
     const modifiers = Array.isArray(input.payload.modifiers) ? input.payload.modifiers : [];
     await addTicketLines(ticket.id, input.organizationId, [
@@ -358,16 +359,10 @@ export async function applyDesktopOp(input: {
 }
 
 export async function catalogForDevice(organizationId: string, outletId: string | null) {
-  if (!outletId) {
-    return {
-      version: "c0-h0-t0",
-      fetchedAt: new Date().toISOString(),
-      categories: [],
-      halls: [],
-      tables: [],
-    };
-  }
-  const outletFilter = { outletId };
+  const scope = await resolveDesktopCatalogScope(organizationId, outletId);
+  const outletFilter = scope.kind === "outlet" ? { outletId: scope.outletId } : {};
+  const versionTag =
+    scope.kind === "outlet" ? `o${scope.outletId}` : "org";
   const [categories, halls, tables] = await Promise.all([
     prisma.menuCategory.findMany({
       where: { organizationId, ...outletFilter },
@@ -398,7 +393,7 @@ export async function catalogForDevice(organizationId: string, outletId: string 
     prisma.posTable.findMany({ where: { organizationId, ...outletFilter }, orderBy: { code: "asc" } }),
   ]);
   return {
-    version: `o${outletId}-c${categories.length}-h${halls.length}-t${tables.length}`,
+    version: `${versionTag}-c${categories.length}-h${halls.length}-t${tables.length}`,
     fetchedAt: new Date().toISOString(),
     categories: categories.map((category) => ({
       id: category.id,

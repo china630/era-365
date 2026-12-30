@@ -14,7 +14,7 @@ import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { sessionActorName } from "@/lib/session";
 import { requireCurrentShift } from "@/lib/open-shift";
-import { createTicketWithLines, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
+import { createTicketWithLines, findPosTableInOutlet, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const createSchema = z.object({
@@ -92,9 +92,22 @@ export class TicketsController {
       await assertHotelFnbFeature("hotel-ticket");
     }
     const outlet = await resolveOpsOutlet(body.outletCode);
+    if (outlet.organizationId !== orgId) {
+      return sendJson(httpRes, { error: "Outlet not found" }, 404);
+    }
     const { outletAllowsTill } = await import("@/lib/outlet-capabilities");
     if (!outletAllowsTill(outlet)) {
       return sendJson(httpRes, { error: "Outlet has no till capability — cannot open ticket" }, 400);
+    }
+    if (body.tableId) {
+      const table = await findPosTableInOutlet(body.tableId, outlet.id);
+      if (!table) {
+        return sendJson(
+          httpRes,
+          { error: "Table not found in this outlet", code: "TABLE_OUTLET_MISMATCH" },
+          400,
+        );
+      }
     }
     await requireCurrentShift(outlet.id, { openedBy: sessionActorName(session) });
 

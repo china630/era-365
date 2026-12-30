@@ -573,6 +573,7 @@
       "title": "Daily menu board",
       "subtitle": "Bulk select menu items per date (board pattern)",
       "date": "Date",
+      "outlet": "Outlet",
       "saveBoard": "Save board",
       "copyYesterday": "Copy from yesterday",
       "guestQrMenu": "Guest QR menu",

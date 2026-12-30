@@ -3,9 +3,9 @@
  * Snapshot is scoped to one outlet so duplicate PLUs in other outlets never appear offline.
  */
 
-const DB_NAME = "era_fb_offline";
+import { openOfflineDb } from "@/lib/offline/offline-idb";
+
 const STORE = "catalog";
-const DB_VERSION = 4;
 const KEY_PREFIX = "snapshot:";
 
 export type CatalogSnapshot = {
@@ -22,25 +22,8 @@ function snapshotKey(outletId: string) {
   return `${KEY_PREFIX}${outletId}`;
 }
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains("actions")) {
-        db.createObjectStore("actions", { keyPath: "id" });
-      }
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE, { keyPath: "key" });
-      }
-    };
-  });
-}
-
 export async function saveCatalogSnapshot(outletId: string, snapshot: CatalogSnapshot): Promise<void> {
-  const db = await openDb();
+  const db = await openOfflineDb();
   const key = snapshotKey(outletId);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
@@ -51,7 +34,7 @@ export async function saveCatalogSnapshot(outletId: string, snapshot: CatalogSna
 }
 
 export async function loadCatalogSnapshot(outletId: string): Promise<CatalogSnapshot | null> {
-  const db = await openDb();
+  const db = await openOfflineDb();
   const key = snapshotKey(outletId);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readonly");
