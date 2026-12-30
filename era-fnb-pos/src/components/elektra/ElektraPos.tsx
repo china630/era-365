@@ -26,6 +26,7 @@ import {
 } from "@/lib/ticket-total-display";
 import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
 import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import { unsentKitchenLineCount } from "@/lib/new-mode/unsent-kitchen-lines";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
 import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
 import { retryTicketFiscal } from "@/lib/api/tickets";
@@ -650,12 +651,28 @@ export default function ElektraPos() {
     return null;
   }
 
+  async function confirmUnsentLeaveFlow(): Promise<boolean> {
+    if (screen !== "order" || !ticket) return true;
+    const unsent = unsentKitchenLineCount(ticket.lines);
+    if (unsent === 0) return true;
+    const choice = await promptUnsent("leave", unsent);
+    if (choice === "cancel") return false;
+    if (choice === "send") await fireUnsentKitchen();
+    return true;
+  }
+
+  async function beforePinOutletSwitch(): Promise<boolean> {
+    return confirmUnsentLeaveFlow();
+  }
+
+  async function navigateFromNewMode(href: string) {
+    if (!(await confirmUnsentLeaveFlow())) return;
+    window.location.href = href;
+  }
+
   async function leaveOrderScreen() {
     const lines = (ticket?.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
-    const unsent = lines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
-    const choice = await promptUnsent("leave", unsent.length);
-    if (choice === "cancel") return;
-    if (choice === "send") await fireUnsentKitchen();
+    if (!(await confirmUnsentLeaveFlow())) return;
     if (lines.length === 0) {
       await fetch("/api/tickets/void-empty", { method: "POST" }).catch(() => null);
     }
@@ -674,7 +691,16 @@ export default function ElektraPos() {
         break;
       }
       case "closedTickets":
-        window.location.href = "/sales?closed=1";
+        void navigateFromNewMode("/sales?closed=1");
+        break;
+      case "garson":
+        void navigateFromNewMode("/garson");
+        break;
+      case "kds":
+        void navigateFromNewMode("/kds");
+        break;
+      case "printQueue":
+        void navigateFromNewMode("/print-queue");
         break;
       case "moveTable": {
         const id = (await pickTicketForHallOp("moveTable")) ?? (screen === "order" ? ticket?.id : null);
@@ -895,6 +921,7 @@ export default function ElektraPos() {
         }}
         onMenuAction={(action) => void handleMenuAction(action)}
         onShiftRefresh={() => void load()}
+        onBeforePinOutletSwitch={beforePinOutletSwitch}
       />
 
       {screen === "hall" ? (

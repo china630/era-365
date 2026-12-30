@@ -3,10 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MoreVertical } from "lucide-react";
+import { useOpsNavProfile } from "@era/satellite-kit/ui";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import {
+  canShowNewModeGarson,
+  canShowNewModeKds,
+  canShowNewModePrintQueue,
+} from "@/lib/new-mode/kitchen-print-menu";
 
 export type NewModeMenuAction =
+  | "garson"
+  | "kds"
+  | "printQueue"
   | "moveTable"
   | "mergeTables"
   | "moveLines"
@@ -40,8 +49,10 @@ type Group = { title: string; items: Item[] };
 
 export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }: Props) {
   const t = useTranslations("newMode.menu");
+  const { profile, status: navStatus } = useOpsNavProfile();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const navProfile = navStatus === "ready" ? profile : null;
 
   const groups = useMemo(() => {
     const sales: Item[] = [];
@@ -68,6 +79,14 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     if (screen === "order") {
       sales.push({ id: "precheck", label: t("precheck") });
     }
+    if (screen === "hall" || screen === "order") {
+      if (canShowNewModeGarson(me, navProfile)) {
+        sales.push({ id: "garson", label: t("waiterReadyDishes") });
+      }
+      if (canShowNewModeKds(me, navProfile)) {
+        sales.push({ id: "kds", label: t("kitchen") });
+      }
+    }
 
     lists.push({ id: "openTickets", label: t("openTickets") });
     if (canSales) lists.push({ id: "closedTickets", label: t("closedTickets") });
@@ -85,6 +104,9 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
       settings.push({ id: "settings", label: t("settings") });
     }
 
+    if ((screen === "hall" || screen === "order") && canShowNewModePrintQueue(me, navProfile)) {
+      system.push({ id: "printQueue", label: t("printQueue") });
+    }
     system.push({ id: "refresh", label: t("refresh") });
     system.push({ id: "switchStaff", label: t("switchStaff") });
     system.push({ id: "logout", label: t("logout") });
@@ -95,7 +117,7 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     if (settings.length) out.push({ title: t("groupSettings"), items: settings });
     if (system.length) out.push({ title: t("groupSystem"), items: system });
     return out;
-  }, [hotelMode, me, screen, t]);
+  }, [hotelMode, me, navProfile, screen, t]);
 
   useEffect(() => {
     if (!open) return;

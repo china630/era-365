@@ -13,7 +13,14 @@ type MeOutlets = {
   assignedOutlets?: Array<{ id: string; name: string }>;
 };
 
-export default function PinOutletSwitch({ className = "" }: { className?: string }) {
+type Props = {
+  className?: string;
+  /** When false, outlet PIN modal does not open (e.g. unsent-kitchen prompt cancelled). */
+  beforeOpen?: () => Promise<boolean>;
+  id?: string;
+};
+
+export default function PinOutletSwitch({ className = "", beforeOpen, id }: Props) {
   const t = useTranslations("selectOutlet");
   const [me, setMe] = useState<MeOutlets | null>(null);
   const [open, setOpen] = useState(false);
@@ -39,7 +46,8 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
   if (!me.outletSwitchEnabled) {
     return (
       <span
-        className={`rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] ${className}`}
+        id={id}
+        className={`max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] ${className}`}
       >
         {label}
       </span>
@@ -77,13 +85,17 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
     <>
       <button
         type="button"
-        className={`rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] hover:bg-[#D6E8F8] ${className}`}
+        id={id}
+        className={`max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9] hover:bg-[#D6E8F8] ${className}`}
         onClick={() => {
-          setOpen(true);
-          setPin("");
-          const firstOther =
-            me.assignedOutlets?.find((o) => o.id !== currentOutletId)?.id ?? null;
-          setTargetId(firstOther);
+          void (async () => {
+            if (beforeOpen && !(await beforeOpen())) return;
+            setOpen(true);
+            setPin("");
+            const firstOther =
+              me.assignedOutlets?.find((o) => o.id !== currentOutletId)?.id ?? null;
+            setTargetId(firstOther);
+          })();
         }}
       >
         {label}

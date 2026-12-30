@@ -6,6 +6,7 @@ import NewModeClock from "@/components/new-mode/NewModeClock";
 import NewModeDishSearch from "@/components/new-mode/NewModeDishSearch";
 import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
+import PinOutletSwitch from "@/components/PinOutletSwitch";
 import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
 import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
 
@@ -29,6 +30,8 @@ type Props = {
   onSiparis: () => void;
   onMenuAction: (action: NewModeMenuAction) => void;
   onShiftRefresh?: () => void;
+  /** Order screen: unsent-kitchen prompt before PIN outlet switch; return false to cancel. */
+  onBeforePinOutletSwitch?: () => Promise<boolean>;
 };
 
 export default function NewModeHeader({
@@ -49,6 +52,7 @@ export default function NewModeHeader({
   onSiparis,
   onMenuAction,
   onShiftRefresh,
+  onBeforePinOutletSwitch,
 }: Props) {
   const t = useTranslations("newMode.header");
   const canOpenShiftPanel = mayCloseShift || maySales;
@@ -72,12 +76,11 @@ export default function NewModeHeader({
           </span>
         ) : null}
         {pinSession ? (
-          <span
+          <PinOutletSwitch
             id="era-fnb-header-outlet-slot"
-            className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
-          >
-            {outletName || t("pickOutlet")}
-          </span>
+            className="max-w-[8rem]"
+            beforeOpen={onBeforePinOutletSwitch}
+          />
         ) : (
           <button
             type="button"
