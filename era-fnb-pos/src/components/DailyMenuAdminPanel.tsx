@@ -4,6 +4,7 @@ import { bakuCivilUtcDate, todayBakuYmd } from '@era/satellite-kit/time';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { DatePicker, FieldRow } from '@era/satellite-kit/ui';
+import { MODAL_INPUT_CLASS } from '@/lib/design-system';
 
 type MenuItem = { id: string; plu: string; name: string; category: { name: string } };
 type OutletRow = { id: string; code: string; name: string };
@@ -112,7 +113,7 @@ export default function DailyMenuAdminPanel() {
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-[#7F8C8D]">{t('outlet')}</span>
           <select
-            className="rounded border px-2 py-1"
+            className={MODAL_INPUT_CLASS}
             value={outletCode}
             onChange={(e) => setOutletCode(e.target.value)}
           >
