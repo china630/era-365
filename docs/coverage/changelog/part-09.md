@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `e501fd372` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board; jest **342** + integration **23**; real orch browser E2E; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 gaps closeout (merge `origin/master` #271): atomic approve+execute tx; integration rollback/concurrent + HTTP cross-outlet PIN; desktop merge guard; real orch E2E PIN+bell; jest/integration counts in PR report. **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `eadbd766a` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board synced; jest **341** + integration **19**; CI **30/30**; browser lab E2E az/ru; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR [#275](https://github.com/china630/era-365/pull/275) FIN-TENANT-O1 acceptance closeout: actors row; Finance IM/PRM/Sprint checklist; spec table entry; Postgres **8**. **No Scaffold ✅**. Gate/Pilot/`finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
