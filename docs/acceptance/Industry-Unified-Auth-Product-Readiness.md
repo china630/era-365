@@ -56,7 +56,7 @@
 | Retail | unchanged | unchanged | 🟡 SCREEN; AC-RTL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `retail.yaml` untouched |
 | Logistics | unchanged | unchanged | 🟡 SCREEN; AC-LOG-AUTH-UNIFIED 🟡 | unchanged | unchanged | `logistics.yaml` untouched |
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
-| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 | unchanged | unchanged | `crm.yaml` untouched |
+| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (PR7 Nest tenant + Postgres CI) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
 | Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |

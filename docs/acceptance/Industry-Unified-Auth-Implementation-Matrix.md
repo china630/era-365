@@ -69,7 +69,7 @@
 | AC-RTL-AUTH-UNIFIED | Retail | `era_retail_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Negatives: CP-before-local; promotion → **400**; `nestExpressAuditWebRequest` audit; `retail-admin-audit-route-error.spec.ts`. **No** field UAT → not Scaffold ✅. |
 | AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Promotion weak/missing → **400** via kit route-error. |
 | AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same **400** mapping on `assignOrganizationUserRole`. |
-| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Generated + `updateOrgUser`; promotion **400** + UI policy toast. CRM-AI-01 unchanged. **No** multi-org UAT → not Scaffold ✅. |
+| AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Generated + `updateOrgUser`; promotion **400** + UI policy toast. **PR7:** Nest `auth_login` / `auth_sso_exchange` tenant ALS; SSO `resolveOrchestratorStaffUserIdByEmail`; `check:nest-request-tenant` **enforce** (`era-crm.json`); Postgres `crm-shared-auth-tenant.integration.spec.ts` (password + SSO, two orgs). CRM-AI-01 unchanged. **No** live SHARED pool field UAT → not Scaffold ✅. |
 | AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Generated PATCH + promotion **400**. |
 | AC-WHL-AUTH-UNIFIED | Wholesale | `era_wholesale_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same **400** mapping as logistics. |
 | AC-BANK-AUTH-UNIFIED | Bank ops | `era_bank_session` (`OpsUser`) | 🟡 | [ ] | UNIFIED-AUTH-01 API. **`f2c7c3eec`:** `assignOpsOrganizationUserRole` + access UI; `bank-ops-role-credential.spec.ts`. **`era_bank_dbo`** / buyer untouched. |
