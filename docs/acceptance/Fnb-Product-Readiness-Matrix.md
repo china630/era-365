@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #267 merge `origin/master` @`9a7a65e7f` + checklist 1–6):** Docs sync after second master merge (changelog union); capability/sell unchanged. **1)** COVERAGE `FNB-DESKTOP-01` proof + branch CI **29/29**. **2)** IM **no Scaffold ✅**. **3)** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #267 desktop PR 1б review r5 B1, checklist 1–6):** **1)** COVERAGE `FNB-DESKTOP-01` r5 (`docs/coverage/fnb.md`). **2)** IM **no Scaffold ✅**. **3)** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #267 desktop PR 1б review r4 B1, checklist 1–6):** **1)** COVERAGE `FNB-DESKTOP-01` r4 (`docs/coverage/fnb.md`). **2)** IM **no Scaffold ✅**. **3)** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A.
