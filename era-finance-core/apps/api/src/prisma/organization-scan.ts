@@ -8,7 +8,7 @@ import { runWithTenantContextAsync } from "./tenant-context";
  */
 export async function findInOrganizations<T>(
   prisma: PrismaService,
-  find: (organizationId: string) => Promise<T | null>,
+  find: (organizationId: string) => Promise<T | null> | T | null,
 ): Promise<{ organizationId: string; row: T } | null> {
   const orgs = await prisma.organization.findMany({
     select: { id: true },
@@ -17,7 +17,7 @@ export async function findInOrganizations<T>(
   for (const { id } of orgs) {
     const row = await runWithTenantContextAsync(
       { organizationId: id, skipTenantFilter: false },
-      () => find(id),
+      async () => await find(id),
     );
     if (row != null) return { organizationId: id, row };
   }
