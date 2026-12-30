@@ -247,7 +247,21 @@ func (s *Service) clearStaffPinSessionLocked(reason string) {
 	s.clearCachedStaffIdentity()
 }
 
+func normalizeStaffDisplayName(name, role string) string {
+	name = strings.TrimSpace(name)
+	if name != "" {
+		return name
+	}
+	role = strings.TrimSpace(role)
+	if role != "" {
+		return role
+	}
+	return "Staff"
+}
+
 func (s *Service) applyStaffSessionLocked(name, role string, permissions []string) {
+	name = normalizeStaffDisplayName(name, role)
+	role = strings.TrimSpace(role)
 	s.staffName = name
 	s.staffRole = role
 	s.permissions = append([]string(nil), permissions...)
@@ -311,6 +325,10 @@ func (s *Service) restoreStaffSession(ctx context.Context) error {
 			return err
 		}
 		return err
+	}
+	if strings.TrimSpace(parsed.User.Role) == "" && strings.TrimSpace(parsed.User.FullName) == "" {
+		s.clearStaffPinSessionLocked("session_expired")
+		return &staffPinError{code: "session_expired"}
 	}
 	s.applyStaffSessionLocked(parsed.User.FullName, parsed.User.Role, parsed.User.Permissions)
 	return nil

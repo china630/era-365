@@ -35,7 +35,7 @@ const base: Snapshot = {
 
 describe("staffSession", () => {
   it("treats restart bootstrap as pending until staff name is known", () => {
-    const pending = { ...base, staffRestorePending: true, staffName: "" };
+    const pending = { ...base, baseURL: "http://x", staffRestorePending: true, staffName: "" };
     expect(staffRestorePending(pending)).toBe(true);
     expect(staffSessionReady(pending)).toBe(false);
     expect(blocksCashierChrome(pending)).toBe(true);

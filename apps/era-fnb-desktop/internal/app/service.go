@@ -817,9 +817,12 @@ func (s *Service) Snapshot() Snapshot {
 		phase = "pending"
 	}
 	if strings.EqualFold(dev.Status, "ACTIVE") && dev.Token != "" {
-		if dev.StaffToken == "" {
+		switch {
+		case strings.TrimSpace(s.baseURL) == "":
+			phase = "connect"
+		case dev.StaffToken == "":
 			phase = "staff"
-		} else {
+		default:
 			phase = "ready"
 		}
 	}
@@ -863,7 +866,8 @@ func (s *Service) Snapshot() Snapshot {
 	if printers == nil {
 		printers = []PrinterView{}
 	}
-	staffRestorePending := phase == "ready" && dev.StaffToken != "" && strings.TrimSpace(s.staffName) == "" && s.staffAuthError == ""
+	staffRestorePending := phase == "ready" && dev.StaffToken != "" && strings.TrimSpace(s.baseURL) != "" &&
+		(strings.TrimSpace(s.staffName) == "" || strings.TrimSpace(s.staffRole) == "") && s.staffAuthError == ""
 	return Snapshot{
 		Version: version.Version(), Language: s.settings.Language, Phase: phase,
 		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, ErrorDetail: detail, RetryAfter: retry,

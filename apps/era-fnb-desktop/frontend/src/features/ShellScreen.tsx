@@ -19,6 +19,7 @@ import { DevicesScreen } from "./DevicesScreen";
 import { useAccessCardWedge } from "../domain/useAccessCardWedge";
 import { ticketHasSendableUnsent } from "../domain/kitchenSend";
 import { blocksCashierChrome, isKitchenUser, staffRestorePending, staffSessionReady } from "../domain/staffSession";
+import { useStaffRestorePolling } from "../domain/useStaffRestorePolling";
 
 const empty: Snapshot = {
   version: "0.1.4",
@@ -98,6 +99,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [devicesTab, setDevicesTab] = useState<"printers" | "queue" | "outbox" | "connection" | "prefs">("printers");
   const seenKds = useRef(new Set<string>());
   const conflictDismissed = useRef(false);
+  const reloadGen = useRef(0);
 
   function mapStaffPinError(code: string) {
     switch (code) {
@@ -187,7 +189,9 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   }
 
   async function reload(opts?: { fromPoll?: boolean }) {
+    const gen = ++reloadGen.current;
     const next = await api.getSnapshot();
+    if (gen !== reloadGen.current) return;
     setSnap(next);
     setStaffName(next.staffName ?? "");
     if (next.staffAuthError === "session_expired") {
@@ -222,6 +226,16 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       }
     }
   }
+  const { showRestoreActions, restoreBusy, retryRestore } = useStaffRestorePolling(api, snap, reload, applyStaffLanding);
+
+  async function signInAgainFromRestore() {
+    await api.endShift();
+    setStaffLogin("");
+    setStaffPin("");
+    setStaffPinError("");
+    await reload();
+  }
+
   useEffect(() => {
     setUiMode(readPosUiMode());
     void (async () => {
@@ -546,7 +560,19 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           ) : null}
           {snap.phase === "ready" && staffRestorePending(snap) ? (
             <Card className="mx-auto mt-16 w-full max-w-md p-6">
-              <p className="text-center text-[14px] text-[#5C6A75]">{tr("staff.restore.loading")}</p>
+              <p className="text-center text-[14px] text-[#5C6A75]">
+                {showRestoreActions ? tr("staff.restore.transient") : tr("staff.restore.loading")}
+              </p>
+              {showRestoreActions ? (
+                <div className="mt-4 flex flex-col gap-2">
+                  <Button kind="primary" disabled={restoreBusy} onClick={() => void retryRestore()}>
+                    {tr("staff.restore.retry")}
+                  </Button>
+                  <Button kind="secondary" onClick={() => void signInAgainFromRestore()}>
+                    {tr("staff.restore.signInAgain")}
+                  </Button>
+                </div>
+              ) : null}
             </Card>
           ) : null}
           {snap.phase === "staff" ? (
