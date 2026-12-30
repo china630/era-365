@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #252 `cee883b44` acceptance):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/route-inventory actors; IM **🟡** — BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #252 shared Nest tenant CI guard):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/guard actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (repo CI tooling only). `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #250 `943d1b027` F&B reference tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-AUD-01 / FNB-CARD-01; IM AC-FNB **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
