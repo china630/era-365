@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR1A r4: `/admin/roster` **staff-by-outlet** tab (list, add staff, bulk assign/revoke + confirm modal); outlets modal open-check confirm. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r2: roster outlets modal (Cancel, primary, search, sync retry), PIN switch progress + non-current target, `/select-outlet` hides open sum when omitted. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r1: initial multi-outlet PIN/switch/roster/orch panel deepen (superseded in IM by r2 proof). |
 | 2026-12-28 | Hotel HOT-FO-04 stay-slice coalesce + room-plan overdue (no new screen). **SCREEN**; AC-HOT-AMEND stays 🟡; COVERAGE API; FO SHOW rollup unchanged. Gate/Pilot/edition/`hotel.yaml` untouched. |
