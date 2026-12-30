@@ -17,7 +17,7 @@ Chat in Russian; code, comments, commits, repo docs in English.
 2. No `.env*` secrets; `.env.example` for names only.
 3. Prisma: **create-only** migrations; never `migrate reset` / `db push` / edit applied migration (rule 10).
 4. No customer hard-coding in `src/` (rule 10 / org settings).
-5. i18n az/ru/en for all UI strings (rule 20).
+5. i18n az/ru/en for all UI strings; a visible raw key is a bug (rule 20).
 6. Business time: `Asia/Baku` via `@era/satellite-kit/time` (`lint:baku-clock`).
 7. Tenancy: `organizationId` on tenant tables; PII in MDM only.
 8. Satellites never import each other — orchestrator + `packages/era-contracts` (rule 70).

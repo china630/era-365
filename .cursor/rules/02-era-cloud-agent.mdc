@@ -16,7 +16,7 @@ Only when `ERA_CLOUD_AGENT=1`. On a developer PC, ignore this file and `AGENTS.m
 Secrets, create-only Prisma, i18n, tenancy, satellite boundaries, no client hard-coding, `NOT RUN` ≠ PASS, DoD report (01).
 
 ## Scope and routing
-1. Read `docs/agent-cards/<satellite>.md` first (`docs/agent-cards/README.md#routing`).
+1. Read `docs/agent-cards/<satellite>.md` first; routing rules in `docs/agent-cards/README.md` (Routing section).
 2. Default edits: card `owns` paths only.
 3. **Cross-module** when the task names it: `packages/*`, `era-orchestrator`, another satellite, or paths on the card `allow_with_note` / `shared_read_only` — note it in the PR.
 4. Do not read other satellites' trees or full acceptance matrices unless closeout (rule 71) requires your product's rows.
