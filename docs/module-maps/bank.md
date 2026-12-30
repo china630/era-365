@@ -13,6 +13,8 @@ Port **3210**. Ops satellite — **no ledger in `era_bank` DB**.
 | `GET /api/auth/login` | Host-binding hint (`hostBound`) |
 | `/sso/callback` | Owner SSO from orchestrator (ticket UUID) |
 
+**Tenancy (ADR unified-auth §1.1):** Nest `nest/bridge.ts` — `withBankStaffHttp` / `runWithBankTenant` (fail closed without `organizationId`); public/auth/S2S via `withBankPublicHttp` / `withBankOptionalStaffHttp`; engine BFF proxies wrapped in `withBankStaffHttp`; `scripts/nest-request-tenant/era-bank.json` **enforce**; Postgres `bank-shared-auth-tenant.integration.spec.ts` + CI `bank-integration.yml`. Production SHARED mode **not** enabled; unconfigured / DEDICATED paths preserved.
+
 ## Ops UI
 
 | Path | BFF |

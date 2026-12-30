@@ -1,0 +1,7 @@
+{
+  "enforce": true,
+  "allowlist": "era-bank-allowlist.txt",
+  "strictTenantWrappers": ["withBankStaffHttp"],
+  "backgroundJobs": [],
+  "trustedHandlers": []
+}

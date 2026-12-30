@@ -1,6 +1,6 @@
 import type { Response } from "express";
 import { proxyRequest, type ProxyOptions } from "@/lib/bff-proxy";
-import { runWithNestHttp, sendRouteError, sendWebResponse } from "./bridge";
+import { sendRouteError, sendWebResponse, withBankStaffHttp } from "./bridge";
 
 const proxies: ProxyOptions[] = [
   { enginePrefix: "accounts", entitlementModule: "banking_core", logAction: "ACCOUNTS_PROXY" },
@@ -46,16 +46,17 @@ export function registerBankEngineProxies(http: { all: Function }) {
   for (const options of proxies) {
     const handler = async (httpReq: ExpressReq, httpRes: Response) => {
       try {
-        const raw = httpReq.params?.path;
-        const pathSegments = Array.isArray(raw) ? raw : typeof raw === "string" && raw ? raw.split("/") : [];
-        const request = {
-          method: httpReq.method ?? "GET",
-          nextUrl: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1"),
-          headers: { get: (name: string) => httpReq.get?.(name) ?? null },
-          text: async () => (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? "")),
-        };
-        const web = await runWithNestHttp(httpReq, () => proxyRequest(request as never, pathSegments, options));
-        if (web instanceof Response) await sendWebResponse(httpRes, web);
+        await withBankStaffHttp(httpReq, httpRes, async () => {
+          const raw = httpReq.params?.path;
+          const pathSegments = Array.isArray(raw) ? raw : typeof raw === "string" && raw ? raw.split("/") : [];
+          const request = {
+            method: httpReq.method ?? "GET",
+            nextUrl: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1"),
+            headers: { get: (name: string) => httpReq.get?.(name) ?? null },
+            text: async () => (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? "")),
+          };
+          return proxyRequest(request as never, pathSegments, options);
+        });
       } catch (err) {
         await sendRouteError(httpRes, err);
       }

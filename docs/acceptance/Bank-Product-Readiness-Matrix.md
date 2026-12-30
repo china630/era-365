@@ -13,6 +13,8 @@
 **Row rollup** = worst(Gate, Scaffold BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
 **Line rollup** = worst across **all** module rows in § Modules × layers.
 
+**Closeout (2026-12-30 PR #269 PR12 bank request tenant):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged (HEADLESS Nest tenant proof only; no new screen; production SHARED pool not enabled; AC-BANK-TENANT 🟡). `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
+
 **Closeout (2026-12-10 DBO Nest boot):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged (Pilot field open; ≠ ga). No new screen. The bank-dbo Nest process loads the secret snapshot before it listens. That does not lift Pilot field or live SMS. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
 
 **Closeout (2026-12-10 OTP pepper seed):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged (Pilot field open; ≠ ga). No new screen. Generating an empty pepper does not lift live SMS or Pilot field. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
