@@ -1,4 +1,4 @@
-# ERA F&B desktop 0.1.5
+# ERA F&B desktop 0.2.0
 
 Windows portable terminal for ERA F&B. Milestone 2.4 adds cash shift open, cash in and cash out, X/Z reports, gün sonu, and a signed update check. Earlier milestones cover the shell, halls and tickets, payments and fiscal, and kitchen routing.
 

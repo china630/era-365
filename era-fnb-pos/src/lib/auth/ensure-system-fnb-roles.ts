@@ -15,7 +15,7 @@ import {
 } from "@/lib/auth/permissions";
 import { normalizeFnbEdition } from "@/lib/fnb-edition";
 
-export const FNB_PERMISSION_CATALOG_VERSION = 9;
+export const FNB_PERMISSION_CATALOG_VERSION = 10;
 
 type RoleRow = {
   id: string;
@@ -178,6 +178,19 @@ async function upsertSystemRole(
         patch.permissionsJson = serializePermissions([...current, ...extra]);
       }
     }
+    if (
+      existing.code === ROLE_CODES.WAITER ||
+      existing.code === ROLE_CODES.CASHIER ||
+      existing.code === ROLE_CODES.MANAGER
+    ) {
+      const current = parsePermissions(patch.permissionsJson ?? existing.permissionsJson);
+      if (current.length > 0 && !current.includes(PERMISSIONS.SCREEN_WAITER_KITCHEN)) {
+        patch.permissionsJson = serializePermissions([
+          ...current,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
+        ]);
+      }
+    }
     const base = parsePermissions(patch.permissionsJson ?? existing.permissionsJson);
     if (base.length > 0) {
       patch.permissionsJson = serializePermissions(expandFnbCatalog(base));
@@ -205,13 +218,19 @@ async function bumpCatalogVersionIfNeeded(
   const ver = row.permissionCatalogVersion ?? 0;
   if (ver >= FNB_PERMISSION_CATALOG_VERSION) return;
   const current = parsePermissions(row.permissionsJson);
+  let next = current.length > 0 ? expandFnbCatalog(current) : current;
+  if (
+    row.code === "BUSINESS_OWNER" &&
+    next.length > 0 &&
+    !next.includes(PERMISSIONS.SCREEN_WAITER_KITCHEN)
+  ) {
+    next = [...next, PERMISSIONS.SCREEN_WAITER_KITCHEN];
+  }
   await db.role.update({
     where: { id: row.id },
     data: {
       permissionCatalogVersion: FNB_PERMISSION_CATALOG_VERSION,
-      ...(current.length > 0
-        ? { permissionsJson: serializePermissions(expandFnbCatalog(current)) }
-        : {}),
+      ...(next.length > 0 ? { permissionsJson: serializePermissions(next) } : {}),
     },
   });
 }

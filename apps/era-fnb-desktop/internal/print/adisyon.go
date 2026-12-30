@@ -57,7 +57,6 @@ func Adisyon(ticket pos.Ticket, widthMm int, codePage string, reprint bool) []by
 	}
 	b.WriteString(strings.Repeat("-", width) + "\n")
 	b.WriteString(pad(width, "CƏM", fmt.Sprintf("%.2f", ticket.TotalAzn)) + "\n")
-	b.WriteString("əğıöüşç\n")
 	out := []byte{0x1B, '@'}
 	out = append(out, shell.Encode(b.String(), codePage)...)
 	out = append(out, '\n', 0x1D, 'V', 0x00)

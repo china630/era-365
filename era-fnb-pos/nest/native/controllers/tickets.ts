@@ -12,10 +12,25 @@ import { assertTicketCreateQuota } from "@/lib/fnb-quota";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
-import { sessionActorName } from "@/lib/session";
 import { requireCurrentShift } from "@/lib/open-shift";
 import { createTicketWithLines, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
-import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, requireOutletScopeForSession, denyPinOutletAccess } from "../../bridge";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
+import {
+  enterFnbStaff,
+  nestOutletId,
+  fnbNestSession,
+  nestHeader,
+  nestQuery,
+  readNestForm,
+  rejectMissingAgency,
+  runWithFnbTenant,
+  runWithStaffTenantIfPresent,
+  sendBytes,
+  sendJson,
+  sendRouteError,
+  requireOutletScopeForSession,
+  denyPinOutletAccess,
+} from "../../bridge";
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -125,8 +140,10 @@ export class TicketsController {
     body.serviceChannel ??
     (body.walkInLabel ? "WALK_IN" : body.tableId ? "DINE_IN" : undefined);
 
+  const organizationId = requestOrganizationId();
+  const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
   const ticket = await createTicketWithLines({
-    organizationId: requestOrganizationId(),
+    organizationId,
     outletId: outlet.id,
     tableId: body.tableId,
     covers: body.covers ?? 1,
@@ -136,6 +153,7 @@ export class TicketsController {
     beoId: body.beoId,
     openedByName: sessionActorName(session),
     waiterLabel: sessionActorName(session),
+    waiterStaffRosterId,
     subtotalAzn: subtotal,
     lines,
   });
