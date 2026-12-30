@@ -129,7 +129,7 @@ Staff session JWT (all eleven) embeds at minimum:
 - **Legacy tokens** (no `sid`): logout writes a fingerprint of the raw JWT; access checks honor it until expiry.
 - **Redis down:** refuse **refresh** with **503** (do not clear cookies); ordinary **access** requests proceed (fail-open) with process-local fallback from logout on that replica; log once per process.
 - **Tests / local dev:** in-memory when no Redis URL; unit tests opt into Redis with `STAFF_SESSION_REVOCATION_REDIS=1`.
-- **Finance browser extension (`aud: extension`, `refresh_token_ext`):** extension sessions use a **separate** per-extension `sid` from the ERP web session. Bootstrap via ERP `refresh_token` mints a **new** extension `sid` (not shared with ERP). `POST /api/auth/extension/logout` revokes only extension tokens; ERP `POST /api/auth/logout` revokes the ERP session and, when present, the extension refresh cookie (full sign-out from the browser). Extension refresh paths honor the same revocation store and return **503** when Redis is unavailable.
+- **Finance browser extension (`aud: extension`, `refresh_token_ext`):** extension sessions use a **separate** per-extension `sid` from the ERP web session (see §4.1 — logout revokes only the session whose tokens are presented). Bootstrap via ERP `refresh_token` mints a **new** extension `sid` (not shared with ERP). `refresh_token_ext` is HttpOnly with **`Path=/api/auth/extension`**, so it is **not** sent to ERP `POST /api/auth/logout`; ERP logout revokes **only** the ERP cookie pair. End the extension via `POST /api/auth/extension/logout`. Extension refresh paths honor the same revocation store and return **503** when Redis is unavailable.
 
 **Multi-org:**
 

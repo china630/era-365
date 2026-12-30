@@ -7,10 +7,18 @@ import "reflect-metadata";
 import { randomUUID } from "crypto";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit/auth/session";
+import {
+  authCookieName,
+  signSatelliteSession,
+  verifySatelliteSession,
+} from "@era/satellite-kit/auth/session";
 import { hashPassword } from "@era/satellite-kit/auth/password";
 import { signSatelliteRefreshToken } from "@era/satellite-kit/auth/satellite-staff-refresh";
 import { satelliteStaffRefreshCookieName } from "@era/satellite-kit/auth/satellite-staff-cookie-names";
+import {
+  clearStaffSessionRevocationsForTests,
+  resolveStaffSessionRevocationRedisUrl,
+} from "@era/satellite-kit/auth/staff-session-revocation";
 import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit/nest/satellite-staff-refresh-handler";
 import {
   createSatelliteApiController,
@@ -25,6 +33,8 @@ import { TERMINAL_COOKIE } from "@/lib/terminal-cookie";
 import { AuthTerminalController } from "../../nest/native/controllers/auth_terminal";
 import { AuthPinController } from "../../nest/native/controllers/auth_pin";
 import { AuthMeController } from "../../nest/native/controllers/auth_me";
+import { AuthLogoutController } from "../../nest/native/controllers/auth_logout";
+import { AuthRefreshController } from "../../nest/native/controllers/auth_refresh";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 
 jest.mock("@era/satellite-kit/auth/orchestrator-staff-auth", () => ({
@@ -453,5 +463,97 @@ describe("fnb SHARED auth tenant (integration)", () => {
       }),
     );
     expect(row?.organizationId).toBe(ORG_A);
+  });
+
+  it("Redis logout after PIN session revokes refresh replay", async () => {
+    if (!resolveStaffSessionRevocationRedisUrl()) {
+      return;
+    }
+    process.env.STAFF_SESSION_REVOCATION_REDIS = "1";
+    clearStaffSessionRevocationsForTests();
+
+    authenticateFnbStaffLogin.mockResolvedValue({
+      ok: true,
+      user: {
+        id: seedA.managerUserId,
+        login: "mgr-a",
+        status: "ACTIVE",
+        organizationId: ORG_A,
+        role: { code: ROLE_CODES.MANAGER, permissionsJson: "[]" },
+      },
+      organizationId: ORG_A,
+      orchestratorUserId: CP_MANAGER,
+      sessionVersion: 0,
+      verified: {} as never,
+    });
+
+    const terminalCtl = new AuthTerminalController();
+    const pinCtl = new AuthPinController();
+    const bindWrap = nestRes();
+    await terminalCtl.post_1(
+      nestReq({
+        body: { outletId: seedA.outletId },
+        headers: { "x-forwarded-for": "203.0.113.20" },
+      }) as never,
+      bindWrap.res as never,
+    );
+    const terminalToken = bindWrap.cookies[TERMINAL_COOKIE];
+    expect(terminalToken).toBeTruthy();
+
+    const pinWrap = nestRes();
+    await pinCtl.post_0(
+      nestReq({
+        body: { login: seedA.waiterLogin, pin: "482917" }, // secrets-scan:allow integration staff PIN fixture
+        cookies: { [TERMINAL_COOKIE]: terminalToken },
+        headers: { "x-forwarded-for": "203.0.113.21" },
+      }) as never,
+      pinWrap.res as never,
+    );
+    expect(pinWrap.statusCode()).toBe(200);
+    const accessName = authCookieName();
+    const sessionToken = pinWrap.cookies[accessName];
+    expect(sessionToken).toBeTruthy();
+    const claims = await verifySatelliteSession(sessionToken!);
+    expect(claims.sid).toBeTruthy();
+
+    const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+    const refreshA = await signSatelliteRefreshToken({
+      sub: claims.sub,
+      organizationId: ORG_A,
+      sessionVersion: claims.sessionVersion ?? 0,
+      sid: claims.sid,
+    });
+
+    const logoutCtl = new AuthLogoutController();
+    const logoutWrap = nestRes();
+    await logoutCtl.post_0(
+      nestReq({
+        cookies: { [accessName]: sessionToken, [refreshName]: refreshA },
+      }) as never,
+      logoutWrap.res as never,
+    );
+    expect(logoutWrap.statusCode()).toBe(200);
+
+    const refreshCtl = new AuthRefreshController();
+    const replayWrap = nestRes();
+    await refreshCtl.post(
+      nestReq({ cookies: { [refreshName]: refreshA } }) as never,
+      replayWrap.res as never,
+    );
+    expect(replayWrap.statusCode()).toBe(401);
+
+    const sidB = randomUUID();
+    const refreshB = await signSatelliteRefreshToken({
+      sub: seedB.managerUserId,
+      organizationId: ORG_B,
+      sessionVersion: 0,
+      sid: sidB,
+    });
+    const okWrap = nestRes();
+    await refreshCtl.post(
+      nestReq({ cookies: { [refreshName]: refreshB } }) as never,
+      okWrap.res as never,
+    );
+    expect(okWrap.statusCode()).toBe(200);
   });
 });

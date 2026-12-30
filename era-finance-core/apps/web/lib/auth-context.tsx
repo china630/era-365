@@ -23,6 +23,7 @@ import {
 import { apiFetch } from "./api-client";
 import { FALLBACK_CURRENCY_CODES } from "./currencies";
 import { isPublicWebPath } from "./public-routes";
+import { fetchFinanceBffSession } from "./fetch-finance-bff-session";
 import { dispatchOpsOrganizationChanged } from "@era/satellite-kit/ui";
 
 export type OrgSummary = {
@@ -111,78 +112,6 @@ function mergeSessionUser(base: SessionUserPayload, full?: AuthUser | null): Aut
   };
 }
 
-async function fetchSession(): Promise<{
-  authenticated: boolean;
-  user: SessionUserPayload | null;
-  expiresAt: number | null;
-}> {
-  const sessionRes = await fetch("/api/auth/session", {
-    credentials: "include",
-    cache: "no-store",
-  });
-  if (!sessionRes.ok) {
-    const refreshed = await fetch("/api/auth/refresh", {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!refreshed.ok) {
-      return { authenticated: false, user: null, expiresAt: null };
-    }
-    const retry = await fetch("/api/auth/session", {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
-    const body = (await retry.json()) as {
-      authenticated?: boolean;
-      user?: SessionUserPayload | null;
-      expiresAt?: number | null;
-    };
-    return {
-      authenticated: Boolean(body.authenticated && body.user),
-      user: body.user ?? null,
-      expiresAt: body.expiresAt ?? null,
-    };
-  }
-  const body = (await sessionRes.json()) as {
-    authenticated?: boolean;
-    user?: SessionUserPayload | null;
-    expiresAt?: number | null;
-  };
-  if (!body.authenticated || !body.user) {
-    const rotated = await fetch("/api/auth/refresh", {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!rotated.ok) {
-      if (rotated.status === 503 && body.user) {
-        return {
-          authenticated: Boolean(body.authenticated && body.user),
-          user: body.user ?? null,
-          expiresAt: body.expiresAt ?? null,
-        };
-      }
-      return { authenticated: false, user: null, expiresAt: null };
-    }
-    const retry = await fetch("/api/auth/session", {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!retry.ok) return { authenticated: false, user: null, expiresAt: null };
-    const next = (await retry.json()) as typeof body;
-    return {
-      authenticated: Boolean(next.authenticated && next.user),
-      user: next.user ?? null,
-      expiresAt: next.expiresAt ?? null,
-    };
-  }
-  return {
-    authenticated: true,
-    user: body.user ?? null,
-    expiresAt: body.expiresAt ?? null,
-  };
-}
-
 async function fetchCurrencyCodesFromApi(): Promise<string[]> {
   try {
     const res = await apiFetch("/api/system/currencies");
@@ -247,7 +176,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const hydrateFromSession = useCallback(async () => {
-    const session = await fetchSession();
+    const session = await fetchFinanceBffSession();
+    if (session.sessionStoreUnavailable) {
+      if (session.user) {
+        setToken(FIN_SESSION_MARKER);
+        setUser(mergeSessionUser(session.user));
+        try {
+          const u = sessionStorage.getItem(USER_KEY);
+          if (u) {
+            const orgs = sessionStorage.getItem(ORGS_KEY);
+            if (orgs) setOrganizations(JSON.parse(orgs) as OrgSummary[]);
+          }
+        } catch {
+          /* keep existing React state */
+        }
+      }
+      return Boolean(session.user);
+    }
     if (!session.authenticated || !session.user) {
       setToken(null);
       setUser(null);

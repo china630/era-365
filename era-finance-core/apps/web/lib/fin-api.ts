@@ -35,7 +35,7 @@ async function performRefresh(): Promise<boolean> {
       credentials: "include",
     });
     if (res.status === 503) {
-      return false;
+      return true;
     }
     if (!res.ok) {
       notifyFinSessionExpired();
@@ -64,6 +64,9 @@ export async function ensureFinSession(): Promise<boolean> {
         credentials: "include",
         cache: "no-store",
       });
+      if (sessionRes.status === 503) {
+        return true;
+      }
       if (sessionRes.ok) {
         const body = (await sessionRes.json()) as { authenticated?: boolean };
         if (body.authenticated) return true;

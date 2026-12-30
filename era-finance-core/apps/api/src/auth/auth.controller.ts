@@ -228,18 +228,11 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const accessToken = financeStaffAccessTokenFromRequest(req);
     const refreshToken = financeStaffRefreshTokenFromRequest(req);
-    const extensionRefresh = financeExtensionRefreshTokenFromRequest(req);
     if (accessToken || refreshToken) {
       await this.auth.logoutStaffSession({ accessToken, refreshToken });
     }
-    if (extensionRefresh) {
-      await this.auth.logoutExtensionStaffSession({
-        refreshToken: extensionRefresh,
-      });
-    }
     clearFinanceStaffSessionCookies(res);
     this.auth.clearRefreshCookie(res);
-    this.auth.clearExtensionRefreshCookie(res);
     return { ok: true };
   }
 
