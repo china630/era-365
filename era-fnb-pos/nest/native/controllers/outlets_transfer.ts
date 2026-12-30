@@ -2,7 +2,7 @@
 import { Controller, Get, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { denyUnlessPermission } from "@/lib/auth/require";
+import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { requestOrganizationId } from "@/lib/request-organization";
 import {
   listTransferTargetOutlets,
@@ -27,7 +27,10 @@ export class OutletsTransferController {
     try {
       const session = await fnbNestSession(httpReq);
       await runWithFnbTenant(session, async () => {
-        const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_TRANSFER_OUTLETS);
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.TICKETS_TRANSFER_OUTLETS,
+          PERMISSIONS.TICKETS_MOVE,
+        ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const outletId = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
         if (!outletId) return;
@@ -47,7 +50,10 @@ export class OutletsTransferController {
     try {
       const session = await fnbNestSession(httpReq);
       await runWithFnbTenant(session, async () => {
-        const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_TRANSFER_OUTLETS);
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.TICKETS_TRANSFER_OUTLETS,
+          PERMISSIONS.TICKETS_MOVE,
+        ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const sessionOutletId = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
         if (!sessionOutletId) return;

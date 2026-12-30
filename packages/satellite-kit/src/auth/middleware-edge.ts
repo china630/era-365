@@ -414,6 +414,18 @@ function isBodylessMethod(method: string | undefined): boolean {
   return m === "GET" || m === "HEAD";
 }
 
+function staffRefreshCookieNameFromAccess(accessCookieName: string): string {
+  return accessCookieName.replace(/_session$/, "_refresh");
+}
+
+function hasStaffRefreshTransportCookie(
+  cookies: CookieReader,
+  accessCookieName: string,
+): boolean {
+  const refreshName = staffRefreshCookieNameFromAccess(accessCookieName);
+  return Boolean(cookies.get(refreshName)?.value?.trim());
+}
+
 export function createSatelliteStaffMiddleware<R extends SatelliteStaffRequest>(
   opts: SatelliteStaffMiddlewareOptions<R>,
 ): (request: R) => Promise<Response> {
@@ -442,6 +454,12 @@ export function createSatelliteStaffMiddleware<R extends SatelliteStaffRequest>(
       try {
         session = await verifySatelliteSession(token);
       } catch {
+        if (hasStaffRefreshTransportCookie(request.cookies, cookieName)) {
+          return NextResponse.json(
+            { error: "Session store temporarily unavailable" },
+            { status: 503 },
+          );
+        }
         return NextResponse.json({ error: "Invalid session" }, { status: 401 });
       }
       if (!passthroughHeadersMatch(request.headers, session)) {
@@ -473,6 +491,12 @@ export function createSatelliteStaffMiddleware<R extends SatelliteStaffRequest>(
       try {
         session = await verifySatelliteSession(token);
       } catch {
+        if (hasStaffRefreshTransportCookie(request.cookies, cookieName)) {
+          return NextResponse.json(
+            { error: "Session store temporarily unavailable" },
+            { status: 503 },
+          );
+        }
         return NextResponse.json({ error: "Invalid session" }, { status: 401 });
       }
       const apiHeaders = stampSessionHeaders(reqHeaders, session);
@@ -500,7 +524,12 @@ export function createSatelliteStaffMiddleware<R extends SatelliteStaffRequest>(
     const loginTarget = (reason: "missing" | "invalid") =>
       opts.loginRedirectPath?.(request, reason) ?? "/login";
     const token = getBearerOrCookieToken(request.cookies, request.headers, cookieName);
-    if (!token) return staffLoginRedirect(request, loginTarget("missing"));
+    if (!token) {
+      if (hasStaffRefreshTransportCookie(request.cookies, cookieName)) {
+        return NextResponse.next({ request: { headers: reqHeaders } });
+      }
+      return staffLoginRedirect(request, loginTarget("missing"));
+    }
     try {
       const session = await verifySatelliteSession(token);
       const pageHeaders = stampSessionHeaders(reqHeaders, session);
@@ -516,6 +545,9 @@ export function createSatelliteStaffMiddleware<R extends SatelliteStaffRequest>(
       if (denied) return denied;
       return NextResponse.next({ request: { headers: pageHeaders } });
     } catch {
+      if (hasStaffRefreshTransportCookie(request.cookies, cookieName)) {
+        return NextResponse.next({ request: { headers: reqHeaders } });
+      }
       return staffLoginRedirect(request, loginTarget("invalid"));
     }
   };

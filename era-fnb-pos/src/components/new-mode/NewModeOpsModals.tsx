@@ -98,8 +98,9 @@ export function MoveTableModal({
   const [targetOutletId, setTargetOutletId] = useState(currentOutletId ?? "");
   const [foreignTables, setForeignTables] = useState<TablePick[]>([]);
   const [confirm, setConfirm] = useState(false);
+  const canPickCrossOutlet = hasPermission || hasTransferPermission;
   const crossOutlet =
-    canTransferOutlets &&
+    canPickCrossOutlet &&
     Boolean(targetOutletId) &&
     Boolean(currentOutletId) &&
     targetOutletId !== currentOutletId;
@@ -131,7 +132,7 @@ export function MoveTableModal({
         </div>
       </div>
       <CrossOutletTransferFields
-        enabled={canTransferOutlets}
+        enabled={canPickCrossOutlet}
         currentOutletId={currentOutletId}
         targetOutletId={targetOutletId}
         onTargetOutletId={(id) => {
@@ -277,8 +278,9 @@ export function MergeTablesModal({
   const [targetOutletId, setTargetOutletId] = useState(currentOutletId ?? "");
   const [foreignTickets, setForeignTickets] = useState<OpenTicketRow[]>([]);
   const [foreignTargetId, setForeignTargetId] = useState("");
+  const canPickCrossOutlet = hasPermission || hasTransferPermission;
   const crossOutlet =
-    canTransferOutlets &&
+    canPickCrossOutlet &&
     Boolean(targetOutletId) &&
     Boolean(currentOutletId) &&
     targetOutletId !== currentOutletId;
@@ -286,8 +288,11 @@ export function MergeTablesModal({
   const sourceChoices = crossOutlet && !mergeIntoForeign ? foreignTickets : sources;
   const target = sources.find((r) => r.id === targetId);
   const source = sourceChoices.find((r) => r.id === sourceId);
-  const combined =
-    Number(target?.totalAzn ?? 0) + Number(source?.totalAzn ?? 0);
+  const foreignTarget = foreignTickets.find((r) => r.id === foreignTargetId);
+  const combined = mergeIntoForeign
+    ? Number(foreignTarget?.totalAzn ?? 0) + Number(target?.totalAzn ?? 0)
+    : Number(target?.totalAzn ?? 0) + Number(source?.totalAzn ?? 0);
+  const showMergePreview = mergeIntoForeign ? Boolean(foreignTargetId && targetId) : Boolean(sourceId);
 
   const closeAll = useCallback(() => {
     setConfirm(false);
@@ -299,7 +304,7 @@ export function MergeTablesModal({
   return (
     <ModalShell open={open} onClose={closeAll} title={t("mergeTitle")} maxWidthClass="max-w-xl">
       <CrossOutletTransferFields
-        enabled={canTransferOutlets}
+        enabled={canPickCrossOutlet}
         currentOutletId={currentOutletId}
         targetOutletId={targetOutletId}
         onTargetOutletId={(id) => {
@@ -313,7 +318,8 @@ export function MergeTablesModal({
             rows.map((r) => ({
               id: r.id,
               table: r.table ?? null,
-              totalAzn: 0,
+              totalAzn: Number(r.totalAzn ?? 0),
+              dayNo: undefined,
             })),
           )
         }
@@ -375,7 +381,7 @@ export function MergeTablesModal({
           )}
         </div>
       </div>
-      {sourceId ? (
+      {showMergePreview ? (
         <p className="mt-3 text-sm tabular-nums">
           {t("mergePreviewTotal", { amount: combined.toFixed(2) })}
         </p>
@@ -766,8 +772,9 @@ export function MoveLinesModal({
   const [foreignTables, setForeignTables] = useState<FreeTablePick[]>([]);
   useModalEscape(open, onClose);
   const live = lines.filter((l) => l.kitchenStatus !== "VOID");
+  const canPickCrossOutlet = hasPermission || hasTransferPermission;
   const crossOutlet =
-    canTransferOutlets &&
+    canPickCrossOutlet &&
     Boolean(targetOutletId) &&
     Boolean(currentOutletId) &&
     targetOutletId !== currentOutletId;
@@ -801,7 +808,7 @@ export function MoveLinesModal({
         </div>
       </div>
       <CrossOutletTransferFields
-        enabled={canTransferOutlets}
+        enabled={canPickCrossOutlet}
         currentOutletId={currentOutletId}
         targetOutletId={targetOutletId}
         onTargetOutletId={(id) => {
@@ -814,6 +821,7 @@ export function MoveLinesModal({
             rows.map((r) => ({
               id: r.id,
               table: r.table ?? null,
+              totalAzn: Number(r.totalAzn ?? 0),
             })),
           )
         }

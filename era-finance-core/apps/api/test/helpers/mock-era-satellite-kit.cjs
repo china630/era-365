@@ -11,6 +11,27 @@ const savedViews = require("../../../../../packages/satellite-kit/dist/list-view
 const printSnap = require("../../../../../packages/satellite-kit/dist/print/print-snapshot.js");
 const satelliteAudit = require("../../../../../packages/satellite-kit/dist/audit/satellite-audit.js");
 const mutationBelt = require("../../../../../packages/satellite-kit/dist/audit/mutation-audit-belt.js");
+class StaffSessionRevocationRedisUnavailableError extends Error {
+  constructor() {
+    super("Staff session revocation store unavailable");
+    this.name = "StaffSessionRevocationRedisUnavailableError";
+  }
+}
+
+const staffRevocation = {
+  ensureStaffSessionRevocationRedisReadyForRefresh: async () => undefined,
+  assertStaffSessionRevocationRedisForRefresh: () => undefined,
+  isStaffSessionSidRevoked: async () => false,
+  isStaffBearerTokenRevoked: async () => false,
+  isStaffSessionRawTokenRevoked: async () => false,
+  revokeStaffSessionTokens: async () => undefined,
+  revokeStaffSessionSid: async () => undefined,
+  StaffSessionRevocationRedisUnavailableError,
+  clearStaffSessionRevocationsForTests: () => undefined,
+  resolveStaffSessionRevocationRedisUrl: () => null,
+  staffSessionTokenFingerprint: () => "",
+  isStaffSessionRevocationRedisUnavailableForRefresh: () => false,
+};
 
 function composePersonFullName(firstName, middleName, lastName) {
   return [firstName, middleName, lastName]
@@ -43,6 +64,7 @@ module.exports = {
   ...printSnap,
   ...satelliteAudit,
   ...mutationBelt,
+  ...staffRevocation,
   assertEnvServiceToken,
   assertBridgeSecret,
   composePersonFullName,

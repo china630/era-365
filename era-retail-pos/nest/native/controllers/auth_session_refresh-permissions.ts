@@ -27,6 +27,7 @@ export class AuthSessionRefreshPermissionsController {
 
     const token = await signSatelliteSession({
       sub: fresh.sub,
+      sid: fresh.sid,
       login: fresh.login,
       email: fresh.email,
       role: fresh.role,

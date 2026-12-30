@@ -32,6 +32,7 @@ export async function signSatelliteRefreshToken(
     typ: "refresh",
     organizationId: payload.organizationId,
     sessionVersion: payload.sessionVersion,
+    sid,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)

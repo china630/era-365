@@ -11,6 +11,13 @@ process.env.UI_GEOMETRY_SIGNING_KEY = signingKey;
 const HOTEL_URL = process.env.PLAYWRIGHT_HOTEL_URL ?? 'http://127.0.0.1:3201';
 const CLINIC_URL = process.env.PLAYWRIGHT_CLINIC_URL ?? 'http://127.0.0.1:3203';
 const skipServers = Boolean(process.env.PLAYWRIGHT_SKIP_WEBSERVER);
+const usePrebuiltServers = Boolean(process.env.CI && process.env.UI_GEOMETRY_PREBUILT === '1');
+
+function satelliteDevOrStartCommand(port: number): string {
+  return usePrebuiltServers
+    ? `npx next start -H 127.0.0.1 -p ${port}`
+    : `npx next dev -H 127.0.0.1 -p ${port}`;
+}
 
 const serverEnv = {
   ...process.env,
@@ -56,19 +63,19 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: 'npx next dev -H 127.0.0.1 -p 3201',
+          command: satelliteDevOrStartCommand(3201),
           cwd: path.join(repoRoot, 'era-hotel-pms'),
           url: `${HOTEL_URL}/login`,
           reuseExistingServer: !process.env.CI,
-          timeout: 180_000,
+          timeout: usePrebuiltServers ? 120_000 : process.env.CI ? 300_000 : 180_000,
           env: serverEnv,
         },
         {
-          command: 'npx next dev -H 127.0.0.1 -p 3203',
+          command: satelliteDevOrStartCommand(3203),
           cwd: path.join(repoRoot, 'era-clinic'),
           url: `${CLINIC_URL}/login`,
           reuseExistingServer: !process.env.CI,
-          timeout: 180_000,
+          timeout: usePrebuiltServers ? 120_000 : process.env.CI ? 300_000 : 180_000,
           env: serverEnv,
         },
       ],
