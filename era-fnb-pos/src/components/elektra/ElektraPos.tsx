@@ -90,6 +90,7 @@ export default function ElektraPos() {
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
   const [staffName, setStaffName] = useState("");
+  const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
   const [canPay, setCanPay] = useState(true);
   const [hotelMode, setHotelMode] = useState(false);
@@ -158,6 +159,7 @@ export default function ElektraPos() {
       );
       setOutletName(selected?.name ?? "");
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
+      setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
       setHotelMode(edition?.hotelMode === true);
     } catch (err) {
@@ -227,6 +229,33 @@ export default function ElektraPos() {
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
+  }
+
+  async function persistCovers(next: number) {
+    if (!ticket?.id) return;
+    const res = await fetch(`/api/tickets/${ticket.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ covers: next }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket(data as TicketView);
+  }
+
+  async function printPrecheck() {
+    if (!ticket?.id) return;
+    const res = await fetch(`/api/tickets/${ticket.id}/precheck`, { method: "POST" });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    showSuccess(t("precheckDone"));
+    if (screen === "hall") await load();
   }
 
   async function startTable(table: Table, covers: number) {
@@ -406,15 +435,21 @@ export default function ElektraPos() {
           {staffName ? (
             <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">{staffName}</span>
           ) : null}
-          <button
-            type="button"
-            className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
-            onClick={() => {
-              window.location.href = "/select-outlet";
-            }}
-          >
-            {outletName || t("pickOutlet")}
-          </button>
+          {pinSession ? (
+            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
+              {outletName || t("pickOutlet")}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
+              onClick={() => {
+                window.location.href = "/select-outlet";
+              }}
+            >
+              {outletName || t("pickOutlet")}
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <PosUiModeToggle compact />
@@ -614,6 +649,7 @@ export default function ElektraPos() {
               onClick={() => {
                 const next = covers >= 8 ? 1 : covers + 1;
                 setTicket((prev) => (prev ? { ...prev, covers: next } : prev));
+                void persistCovers(next);
               }}
             >
               {t("guests", { count: covers })}
@@ -825,7 +861,7 @@ export default function ElektraPos() {
                   <button
                     type="button"
                     className="h-10 rounded-lg border border-[#D5DADF] text-sm font-semibold"
-                    onClick={() => showSuccess(t("precheckHint"))}
+                    onClick={() => void printPrecheck()}
                   >
                     {t("precheck")}
                   </button>

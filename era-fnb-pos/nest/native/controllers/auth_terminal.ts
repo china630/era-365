@@ -11,7 +11,6 @@ import {
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { authenticateFnbStaffLogin, findLiveTerminalOutlet } from "@/lib/fnb-auth.service";
 import { runFnbTerminalBindAfterAuth } from "@/lib/fnb-terminal-bind.flow";
-import { listTerminalStaffRoster } from "@/lib/labor-pin";
 import { readTerminalCookie, signTerminalCookie, TERMINAL_COOKIE, TERMINAL_MAX_MS, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
 
@@ -42,16 +41,10 @@ export class AuthTerminalController {
   
     const live = await liveTerminal({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
     if (!live) return sendJson(httpRes, { bound: false });
-    const staff = await runWithSatelliteTenant(
-      { organizationId: live.claims.organizationId },
-      async () =>
-        await listTerminalStaffRoster(live.claims.organizationId, live.outlet.id),
-    );
     return sendJson(httpRes, {
       bound: true,
       outletCode: live.outlet.code,
       outletName: live.outlet.name,
-      staff,
     });
   
         });
@@ -107,7 +100,6 @@ export class AuthTerminalController {
       bound: true,
       outletCode: flow.outlet.code,
       outletName: flow.outlet.name,
-      staff: flow.staff,
     });
   
         });

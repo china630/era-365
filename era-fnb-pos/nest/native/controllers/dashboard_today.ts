@@ -1,12 +1,12 @@
 /** Lifted from nest/generated/dashboard_today.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { denyUnlessAnyPermission } from "@/lib/auth/require";
-import { TILL_READ_TICKETS } from "@/lib/auth/read-permission-sets";
+import { denyUnlessPermission } from "@/lib/auth/require";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { dashboardTodayBundle } from "@/lib/pos-report.service";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, fnbNestSession, nestOutletId, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 /** Café day board: current business day, closed-ticket revenue, open floor. */
 
@@ -23,13 +23,22 @@ export class DashboardTodayController {
               
 
   
-    const denied = denyUnlessAnyPermission(session, TILL_READ_TICKETS);
+    const denied = denyUnlessPermission(session, PERMISSIONS.SCREEN_SALES);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
+
+    const outletId = session.outletId?.trim() || nestOutletId(httpReq);
+    if (!outletId) {
+      return sendJson(httpRes, { error: "Outlet is required" }, 400);
+    }
 
     const profile = await getFnbOrgProfile();
     const day = currentBusinessDayKey(new Date(), profile.businessDayStart);
     const { start, end } = businessDayBounds(day, profile.businessDayStart);
-    const { openedToday, openNow, occupiedTables, closed } = await dashboardTodayBundle(start, end);
+    const { openedToday, openNow, occupiedTables, closed } = await dashboardTodayBundle(
+      outletId,
+      start,
+      end,
+    );
 
     let revenueAzn = 0;
     const qtyByName = new Map<string, number>();

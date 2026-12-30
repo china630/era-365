@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { fnbCan } from "@/lib/auth/permission-check";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 
 type FiscalContext = {
   fiscalRoute: string;
@@ -10,41 +12,50 @@ type FiscalContext = {
 
 export default function FiscalRouteBadge() {
   const t = useTranslations("fiscalRouteBadge");
+  const [allowed, setAllowed] = useState(false);
   const [route, setRoute] = useState<string | null>(null);
   const [pending, setPending] = useState(0);
   const [notConfigured, setNotConfigured] = useState(0);
   const [hubWait, setHubWait] = useState(0);
 
   useEffect(() => {
-    void fetch("/api/admin/fiscal-context")
+    void fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: FiscalContext | null) => {
-        if (d?.fiscalRoute) setRoute(d.fiscalRoute);
-      })
-      .catch(() => setRoute(null));
+      .then((me) => {
+        const sales = fnbCan(me, PERMISSIONS.SCREEN_SALES);
+        setAllowed(sales);
+        if (!sales) return;
+        void fetch("/api/admin/fiscal-context")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((d: FiscalContext | null) => {
+            if (d?.fiscalRoute) setRoute(d.fiscalRoute);
+          })
+          .catch(() => setRoute(null));
 
-    void fetch("/api/admin/fiscal-status")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const tickets = Array.isArray(d?.tickets) ? d.tickets : [];
-        setPending(
-          tickets.filter((x: { fiscalStatus?: string }) => x.fiscalStatus === "PENDING").length,
-        );
-        setNotConfigured(
-          tickets.filter(
-            (x: { fiscalStatus?: string }) => x.fiscalStatus === "NOT_CONFIGURED",
-          ).length,
-        );
-        setHubWait(
-          tickets.filter(
-            (x: { fiscalStatus?: string }) => x.fiscalStatus === "DELEGATED_HOTEL",
-          ).length,
-        );
+        void fetch("/api/admin/fiscal-status")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((d) => {
+            const tickets = Array.isArray(d?.tickets) ? d.tickets : [];
+            setPending(
+              tickets.filter((x: { fiscalStatus?: string }) => x.fiscalStatus === "PENDING").length,
+            );
+            setNotConfigured(
+              tickets.filter(
+                (x: { fiscalStatus?: string }) => x.fiscalStatus === "NOT_CONFIGURED",
+              ).length,
+            );
+            setHubWait(
+              tickets.filter(
+                (x: { fiscalStatus?: string }) => x.fiscalStatus === "DELEGATED_HOTEL",
+              ).length,
+            );
+          })
+          .catch(() => undefined);
       })
-      .catch(() => undefined);
+      .catch(() => setAllowed(false));
   }, []);
 
-  if (!route) return null;
+  if (!allowed || !route) return null;
 
   const label =
     route === "DIRECT"

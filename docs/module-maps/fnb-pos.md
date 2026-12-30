@@ -16,7 +16,7 @@
 | `/reports/day-close` | `GET/POST /api/shifts/:id/day-close`, `POST …/card-settlement` | Gün sonu sheet + card settlement entry (`screen:sales` / executive) |
 | `/print/adisyon/[ticketId]` | `GET /api/tickets/:id` | Browser 80mm adisyon (Stage1 HTML print) |
 | `/select-outlet` | `GET /api/outlets`, `POST /api/outlets/select` | Outlet gate after password/SSO. Elektra mode shows large outlet cards (shift, open tables, open total). Classic keeps the compact list. Cookie `era_fb_outlet_id`. SHARED staff session must carry JWT `organizationId` (bridge throws without tenant). API/network errors surface on the page. ADR fnb-outlet-capabilities-and-gate |
-| `/pin` | `POST /api/auth/terminal` (`outletId` / `needOutlet`), `POST /api/auth/pin`, `POST /api/auth/card` | Tablet pair: password → outlet tiles → swipe card or name + PIN. PIN verify uses linked F&B `users.login` + Orchestrator credentials (not roster `staffCode`). Card stores HMAC + last4 only. ADR [fnb-staff-access-card](../adr/fnb-staff-access-card.md) |
+| `/pin` | `GET /api/auth/terminal` (no staff list), `POST /api/auth/terminal`, `POST /api/auth/pin` `{ login, pin }` (desktop may still send `staffId` until PR 1б), `POST /api/auth/card` | Tablet pair: manager password → outlet → login + PIN (no pre-login staff chips). CLOCK_IN on server after PIN/card. PIN verify: `users.login` + Orchestrator. ADR [fnb-staff-access-card](../adr/fnb-staff-access-card.md) · [era-pos-auto-open-cash-shift](../adr/era-pos-auto-open-cash-shift.md) |
 | `/m/[slug]` | `GET /api/public/menu/[slug]` | Public QR read-only (no guest order). Outlet by `publicSlug` per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
 | `/orders` | tickets, pay, offline replay | Cashier / manager |
 | `/kds` | kds fire | `fnb_kitchen_kds` |
@@ -24,7 +24,7 @@
 | `/admin/access` | `/api/admin/roles`, `…/permissions`, refresh-permissions, `GET /api/internal/v1/workforce/roles` | `admin:access_manage` + `screen:admin.access` — Variant A matrix; role code+name pushed to CP catalog |
 | `/admin/menu` | menu CRUD, `/api/menu/[id]/prices`, `/api/menu/export`, `/api/menu/suggest`, `GET /api/admin/finance-products`, `GET /api/admin/hotel-revenue-codes` | `api:menu.manage` for the menu. The revenue list and the outlet revenue code use `api:hotel.revenue_codes`. Charge order: menu category, then outlet |
 | `/admin/tables` | tables | `api:tables.manage` / `screen:admin.tables` |
-| `/pin` | `POST /api/auth/terminal`, `POST /api/auth/pin` `{ staffId, pin }`, `POST /api/auth/card` `{ card }` | Paired tablet only. Card swipe or PIN pad. Five PIN failures lock that person; a locked person cannot sign in by card either. Çıxış and idle of a PIN session return to this name list |
+| (removed duplicate `/pin` row) | — | See `/pin` row above (login + PIN web; PIN session outlet label is text-only until multi-outlet PR 1а) |
 
 Hotel-only (403 `FNB_HOTEL_MODE_OFF` when `hotelMode=false`, regardless of edition): banquets, in-house, room-charge, defer-to-hub, room-service.
 

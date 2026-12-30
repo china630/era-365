@@ -22,7 +22,6 @@ import {
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 
-type StaffChip = { id: string; fullName: string };
 type OutletChip = { id: string; code: string; name: string; shapeHint?: string | null };
 
 function PinForm() {
@@ -33,11 +32,10 @@ function PinForm() {
   const { links } = usePlatformLinks();
   const tOut = useTranslations("selectOutlet");
   const locale = useLocale() as Locale;
-  const [phase, setPhase] = useState<"loading" | "pair" | "outlets" | "names">("loading");
-  const [staff, setStaff] = useState<StaffChip[]>([]);
+  const [phase, setPhase] = useState<"loading" | "pair" | "outlets" | "signin">("loading");
   const [outlets, setOutlets] = useState<OutletChip[]>([]);
   const [outletId, setOutletId] = useState("");
-  const [staffId, setStaffId] = useState("");
+  const [staffLogin, setStaffLogin] = useState("");
   const [pin, setPin] = useState("");
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
@@ -48,9 +46,8 @@ function PinForm() {
     void fetch("/api/auth/terminal")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.bound && Array.isArray(data.staff)) {
-          setStaff(data.staff);
-          setPhase("names");
+        if (data?.bound) {
+          setPhase("signin");
           return;
         }
         setPhase("pair");
@@ -64,8 +61,9 @@ function PinForm() {
     if (body?.error === "TERMINAL_BIND_DENIED") return t("bindDenied");
     if (body?.error === "STAFF_INACTIVE") return t("inactive");
     if (body?.error === "CARD_UNKNOWN") return t("unknownCard");
-    if (status === 401) return t("invalid");
-    return t("invalid");
+    if (body?.error === "INVALID_LOGIN_OR_PIN") return t("invalidLoginOrPin");
+    if (status === 401) return t("invalidLoginOrPin");
+    return t("invalidLoginOrPin");
   }
 
   async function bindTerminal(nextOutletId?: string) {
@@ -85,7 +83,6 @@ function PinForm() {
       bound?: boolean;
       needOutlet?: boolean;
       outlets?: OutletChip[];
-      staff?: StaffChip[];
     } | null;
     if (!res.ok) {
       showApiError(body, pinError(body, res.status));
@@ -105,9 +102,8 @@ function PinForm() {
       return;
     }
     if (org) persistLoginOrgNo(org);
-    setStaff(Array.isArray(body.staff) ? body.staff : []);
     setPassword("");
-    setPhase("names");
+    setPhase("signin");
   }
 
   async function pair(e: React.FormEvent) {
@@ -121,8 +117,9 @@ function PinForm() {
   }
 
   async function enterWithPin() {
-    if (!staffId) {
-      showApiError({ error: t("pickName") });
+    const login = staffLogin.trim();
+    if (!login) {
+      showApiError({ error: t("loginRequired") });
       return;
     }
     setBusy(true);
@@ -130,27 +127,13 @@ function PinForm() {
       const res = await fetch("/api/auth/pin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ staffId, pin }),
+        body: JSON.stringify({ login, pin }),
       });
-      const body = (await res.json().catch(() => null)) as {
-        error?: string;
-        user?: { login?: string };
-      } | null;
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
         showApiError(body, pinError(body, res.status));
+        setPin("");
         return;
-      }
-      const staffCode = body?.user?.login?.trim();
-      if (staffCode) {
-        void fetch("/api/labor/clock", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            staffCode,
-            pin,
-            eventType: "CLOCK_IN",
-          }),
-        }).catch(() => undefined);
       }
       window.location.href = "/floor";
     } finally {
@@ -183,7 +166,7 @@ function PinForm() {
   }
 
   useAccessCardWedge({
-    enabled: phase === "names",
+    enabled: phase === "signin",
     mode: "always",
     onCard: (payload) => {
       void enterWithCard(payload);
@@ -282,32 +265,23 @@ function PinForm() {
           </div>
         </div>
       ) : null}
-      {phase === "names" ? (
+      {phase === "signin" ? (
         <form onSubmit={(e) => void enter(e)} className={AUTH_FORM_STACK_CLASS}>
           <p className="text-sm font-medium text-[#2980B9]" data-testid="card-ready">
             {t("cardReady")}
           </p>
-          <p className="text-sm text-[#7F8C8D]">{t("namesHint")}</p>
-          {staff.length === 0 ? (
-            <p className="text-sm text-[#34495E]">{t("noStaff")}</p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {staff.map((person) => (
-                <button
-                  key={person.id}
-                  type="button"
-                  className={`rounded px-3 py-2 text-sm font-medium ${
-                    staffId === person.id
-                      ? "bg-[#2980B9] text-white"
-                      : "bg-[#EBEDF0] text-[#34495E]"
-                  }`}
-                  onClick={() => setStaffId(person.id)}
-                >
-                  {person.fullName}
-                </button>
-              ))}
-            </div>
-          )}
+          <p className="text-sm text-[#7F8C8D]">{t("loginHint")}</p>
+          <label className={AUTH_FIELD_GROUP_CLASS}>
+            <span className={AUTH_FIELD_LABEL_CLASS}>{tLogin("login")}</span>
+            <input
+              className={FORM_INPUT_CLASS}
+              value={staffLogin}
+              onChange={(e) => setStaffLogin(e.target.value)}
+              autoComplete="username"
+              maxLength={80}
+              required
+            />
+          </label>
           <label className={AUTH_FIELD_GROUP_CLASS}>
             <span className={AUTH_FIELD_LABEL_CLASS}>{t("pin")}</span>
             <input
@@ -320,7 +294,11 @@ function PinForm() {
             />
           </label>
           <PinPad value={pin} onChange={setPin} disabled={busy} />
-          <button type="submit" disabled={busy || !staffId || pin.length < 4} className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-1 w-full`}>
+          <button
+            type="submit"
+            disabled={busy || staffLogin.trim().length < 1 || pin.length < 4}
+            className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-1 w-full`}
+          >
             {busy ? t("submitBusy") : t("submit")}
           </button>
         </form>

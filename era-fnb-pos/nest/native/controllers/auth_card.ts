@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { authCookieName, runWithSatelliteTenant } from "@era/satellite-kit";
 import { z } from "zod";
 import { authenticateStaffAccessCard } from "@/lib/access-card/service";
+import { ensurePinClockInForStaff } from "@/lib/pin-clock-in";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { assertPinLoginQuota } from "@/lib/fnb-quota";
@@ -55,6 +56,11 @@ export class AuthCardController {
             });
             if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
 
+            await ensurePinClockInForStaff({
+              organizationId: terminal.organizationId,
+              staffCode: auth.staff.staffCode,
+              outletId: outlet.id,
+            });
             const minted = await mintStaffPinSession({
               staff: auth.staff,
               organizationId: terminal.organizationId,

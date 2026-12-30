@@ -12,6 +12,7 @@ const patchSchema = z.object({
   roomChargeReservationId: z.string().nullable().optional(),
   roomNumber: z.string().optional(),
   guestName: z.string().nullable().optional(),
+  covers: z.number().int().positive().max(99).optional(),
 });
 
 
@@ -64,6 +65,7 @@ export class TicketsIdController {
       roomChargeReservationId: ticket.roomChargeReservationId,
       guestName: ticket.guestName,
       roomNumberLabel: ticket.roomNumberLabel,
+      covers: ticket.covers,
     });
 
     return sendJson(httpRes, updated);
