@@ -1,3 +1,0 @@
-# Nest controllers that use Prisma without staff session but enter tenant explicitly.
-# Paths relative to repo root.
-era-fnb-pos/nest/native/controllers/auth_refresh.ts
