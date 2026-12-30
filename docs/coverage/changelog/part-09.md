@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #257 ERA acceptance closeout r8 `4a9315996` (checklist 1–6): `PinOutletSwitch` + ⋮ kitchen/print; COVERAGE/IM/PRM/Sprint/UI board; jest **306**; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #257 review r8: new-mode `PinOutletSwitch` + ⋮ `/garson` `/kds` `/print-queue`; COVERAGE/IM/module map; jest **306**; no Scaffold ✅ / rollup 🟡. |
 | 2026-12-30 | PR #257 ERA acceptance closeout merge `27c89be2a` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board; jest **300** + integration **17**; **no Scaffold ✅** / rollup 🟡; Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 merge `master` @`be02e8a10` post-review: integrate PR #256 fire/print + PR #258 multi-outlet; precheck `webPrecheckPrinterConfiguredFromJob` aligned to PrintJob relay fields; VOID PIN promise return; ADR `fnb-staff-multi-outlet-access` **Accepted**. Docs conflict merge keeps #257 + #256 + #258 rows. |

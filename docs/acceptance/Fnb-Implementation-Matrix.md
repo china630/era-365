@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout (2026-12-30 PR #257 FNB-WEB-PR2 review r8):** PIN **`PinOutletSwitch`** in new header (unsent prompt before switch on order); ⋮ menu **`/garson`**, **`/kds`**, **`/print-queue`** (caps/module/perms per shell). **No Scaffold ✅**. Proof: `new-mode-kitchen-print-menu.spec.ts` + `pin-outlet-unsent-guard.spec.ts` + jest **306**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #257 FNB-WEB-PR2 review r8 `4a9315996`, checklist 1–6):** PIN **`PinOutletSwitch`** in new header (unsent prompt before switch on order); ⋮ menu **`/garson`**, **`/kds`**, **`/print-queue`** (caps/module/perms per shell). COVERAGE/IM/PRM/Sprint/UI board + module map. **No Scaffold ✅** / tracker **🟡**. Proof: `new-mode-kitchen-print-menu.spec.ts` + `pin-outlet-unsent-guard.spec.ts` + jest **306**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #257 merge `master` `27c89be2a`, checklist 1–6):** Post-review merge integrates #256 (PrintJob relay precheck) + #258 (`denyPinOutletAccess` on `shifts/open`); conflict keeps new-mode shell + #256 `tickets__id_precheck` create path; `webPrecheckPrinterConfiguredFromJob` on created job; VOID `return applyLineOp`; ADR `fnb-staff-multi-outlet-access` **Accepted**. COVERAGE `FNB-WEB-PR2` actors; IM/PRM/Sprint/UI board; tracker row **🟡** / **No Scaffold ✅**. Negatives: job relay gate + PIN outlet on shift read (inherits #258). Proof: jest **300** + integration **17**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
@@ -147,6 +147,8 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | Suite | AC |
 |-------|----|
 | `era-fnb-pos/__tests__/fnb-web-pr1.spec.ts` | FNB-WEB-PR1 auto-open race, PMS mock, dashboard 403, precheck outlet, pin schema — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/new-mode-kitchen-print-menu.spec.ts` | FNB-WEB-PR2 r8: overflow garson/kds/print-queue visibility (till cap, module, perms) — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/pin-outlet-unsent-guard.spec.ts` | FNB-WEB-PR2 r8: unsent kitchen line count before PIN outlet switch / leave — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-new-mode-ui-logic.spec.ts` | FNB-WEB-PR2 UX: zero `totalAzn`, VOID manager PIN codes — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-web-pr2.spec.ts` | FNB-WEB-PR2 diacritics, precheck `printerConfigured`, `parsePayFiscalUi`, optional void reason, outlet `shifts/open` — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/ticket-batch-move-op.spec.ts` | FNB-WEB-PR2 r3/post-r3: tx recalc, kitchen-live close, job `printerConfigured`, invalid qty, partial split, move hook — not Scaffold ✅ |
