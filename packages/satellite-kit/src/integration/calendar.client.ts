@@ -13,6 +13,16 @@ import {
   type PlatformCatalogClientOptions,
 } from "./platform-catalog.client";
 
+/** Gate orchestrator catalog reads; default off until owner enables per deployment. */
+export function productionCalendarViaOrchestratorEnabled(): boolean {
+  const flag = process.env.ERA_PRODUCTION_CALENDAR_VIA_ORCH;
+  if (flag != null) {
+    const v = flag.trim().toLowerCase();
+    return v === "1" || v === "true" || v === "yes";
+  }
+  return false;
+}
+
 /** @deprecated Use PlatformCatalogClientOptions */
 export type CalendarClientOptions = PlatformCatalogClientOptions;
 
@@ -58,6 +68,7 @@ async function getJson<T>(
   path: string,
   opts?: CalendarClientOptions,
 ): Promise<T | null> {
+  if (!productionCalendarViaOrchestratorEnabled()) return null;
   return platformCatalogGet<T>(path, opts);
 }
 

@@ -1,21 +1,48 @@
-# Kit integration clients — process bind fallbacks (port tracker)
+# Kit integration clients — org resolution and fallbacks
 
-**Context:** ADR [unified-auth-and-sessions.md](../adr/unified-auth-and-sessions.md) §1.1. Kit clients `fetchWorkforcePolicy`, MDM `resolvePersonIdentity` / `linkPersonIdentity` / `getPersonOpsProfile`, `platformCatalogGet` / `platformFxConvert`, and `fiscalizeForSatellite` read **`peekSatelliteRequestOrganizationId()` first**. When ALS is empty they still fall back to the **process org bind** (or env) so DEDICATED installs and legacy scripts keep working.
+**Context:** ADR [unified-auth-and-sessions.md](../adr/unified-auth-and-sessions.md) §1.1.
 
-**Goal of satellite port PRs:** every production path runs inside `runWithSatelliteTenant` / strict bridge wrappers; fallbacks below should shrink to explicit `organizationId` arguments on jobs/scripts only.
+## Resolution order (all integration HTTP clients)
 
-## Callers still relying on process bind today
+1. **Explicit per-call** `organizationId` / body field / script flag  
+2. **Request ALS** — `peekSatelliteRequestOrganizationId()` (staff session, refresh JWT org, S2S `runWithSatelliteTenant`, cron per-org)  
+3. **Process bind** — `resolveSatelliteOrganizationId()` (DEDICATED / legacy scripts only; temporary until port PRs)
+
+`financeFxPreview` passes only **(1) via peek** — no process-bind fallback.
+
+## Pre-deploy: MDM grants
+
+See [mdm-person-access-grant-backfill.md](./mdm-person-access-grant-backfill.md). Required on SHARED hotel/clinic before kit PR #254 so ops-profile is not `accessDenied` for existing `globalPersonId` rows.
+
+## Root cause: missing PersonAccessGrant
+
+MDM `resolvePersonIdentity` upserts grants only when `organizationId` is on the resolve body. Legacy satellite paths linked guests/patients without org in SHARED (cleared process bind) → grant never created. New links: kit calls `ensurePersonAccessGrant` after resolve when org resolves from (1) or (2).
+
+## Workforce policy (clinic practitioners)
+
+When orchestrator workforce hire mode is **`cp_workforce`** (`fetchWorkforcePolicy` → `hireMode=cp_workforce`), clinic **admin practitioner** API behavior:
+
+| Route | Before (local hire) | With CP workforce active |
+|-------|---------------------|---------------------------|
+| `PATCH /api/admin/practitioners/:id` | Full catalog edit | **Ops-only** fields (`specialty`, `defaultSlotMinutes`, `staffKind`) for provisioned rows; identity via CP |
+| `DELETE /api/admin/practitioners/:id` | Local delete | **403** — deactivate via Workspace → Workforce (`WORKFORCE_DEACTIVATE_VIA_CP`) |
+
+Policy fetch uses the same org resolution order; requires request tenant in SHARED (clinic port PR3).
+
+## Production calendar (not enabled in prod yet)
+
+Orchestrator catalog calendar reads are **gated** by `ERA_PRODUCTION_CALENDAR_VIA_ORCH` (default **off**). See [production-calendar-ecosystem.md](../adr/production-calendar-ecosystem.md). Hotel HK ƏG accrual, auto-BAR demand premiums, and laundry calendar-closed days keep **Sat/Sun fallback** until owner opts in.
+
+## Callers still on process bind (port tracker)
 
 | Satellite | Path | Client API | Notes for port PR |
 |-----------|------|------------|-------------------|
-| era-hotel-pms | `prisma/scripts/backfill-global-person-id.ts` | `linkPersonIdentity` | DEDICATED script; pass `organizationId` in input or wrap with `runWithSatelliteTenant` per org (prefer `scripts/ops/backfill-guest-mdm.ts` pattern). |
-| era-clinic | `src/lib/workforce-policy.ts` → admin controllers | `fetchWorkforcePolicy` | Requires staff/session ALS (`withClinicStaff`); clinic PR3 bridge/guard. |
-| era-clinic | `src/domain/icd/icd-sync.service.ts` | `platformCatalogGet` | Admin ICD sync; must run under request tenant (clinic PR3). |
-| Industry pay flows | `*/nest/**/pay*.ts`, hotel folio settle/deposit | `fiscalizeForSatellite` | Nest bridge must bind tenant before pay (hotel PR5, retail PR6, …). |
-| era-hotel-pms | import adapters / `upsert-guest` | `resolvePersonIdentity` | Usually under hotel staff tenant; verify bridge on port. |
-| Cron / queue | fiscal sale queue drain, ICD sync cron | fiscal / catalog | Pass org from row or `runCronForEachTenant` ALS (already standard in clinic/F&B). |
+| era-hotel-pms | `prisma/scripts/backfill-global-person-id.ts` | `linkPersonIdentity` | Prefer `scripts/ops/backfill-guest-mdm.ts` + grant backfill |
+| era-clinic | `src/lib/workforce-policy.ts` → admin | `fetchWorkforcePolicy` | Staff ALS (clinic PR3) |
+| era-clinic | `src/domain/icd/icd-sync.service.ts` | `platformCatalogGet` | Request tenant (clinic PR3) |
+| Industry pay flows | `*/nest/**/pay*` | `fiscalizeForSatellite` | Nest bridge (hotel PR5, …) |
 
 ## Tests
 
-- Kit: `packages/satellite-kit/src/integration/shared-integration-client-tenant.contract.test.ts`
-- F&B reference: `era-fnb-pos/__tests__/fnb-shared-auth-tenant-flow.spec.ts` and Postgres integration spec.
+- Kit: `shared-integration-client-tenant.contract.test.ts`, `person-identity-access-grant.test.ts`, `calendar-production-gate.test.ts`
+- F&B reference: `era-fnb-pos/__tests__/fnb-shared-auth-tenant-flow.spec.ts`

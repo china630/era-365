@@ -14,7 +14,7 @@ export type IntegrationClientOrganizationOptions = {
 
 /**
  * Org for kit HTTP clients (workforce policy, MDM, platform catalog, fiscal).
- * Request ALS wins over the process bind (SHARED multi-tenant contract, ADR §1.1).
+ * Resolution order: explicit per-call id → request ALS → process bind (ADR §1.1).
  */
 export function resolveIntegrationClientOrganizationId(
   opts?: IntegrationClientOrganizationOptions,
