@@ -8,6 +8,7 @@ import { findOpenPosShiftForOutlet } from "@/lib/shift.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { getSatelliteSession, sessionActorName } from "@/lib/session";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { reportPosShiftStatusBestEffort } from "@/lib/pms-bridge-client";
 
 export class ShiftRequiredError extends Error {
   readonly code = "SHIFT_REQUIRED";
@@ -30,6 +31,71 @@ export class ShiftStaleError extends Error {
 type EnsureOpenOpts = {
   openedBy?: string | null;
 };
+
+type OpenShiftRowInput = {
+  organizationId: string;
+  outletId: string;
+  openingCash: number;
+  openedBy: string | null;
+  fiscalDeviceId: string | null;
+  bankTerminalId: string | null;
+  automatic?: boolean;
+};
+
+function isUniqueOpenShiftViolation(err: unknown): boolean {
+  return (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2002"
+  );
+}
+
+type Tx = Prisma.TransactionClient;
+
+export async function withOutletShiftTransaction<T>(
+  outletId: string,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (rawTx) => {
+    const tx = rawTx as Tx;
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${outletId}))`);
+    return fn(tx);
+  });
+}
+
+/** One OPEN row per outlet; returns existing OPEN when concurrent or P2002. */
+export async function insertOpenPosShiftOrGetExisting(tx: Tx, input: OpenShiftRowInput) {
+  const existing = await tx.posShift.findFirst({
+    where: { outletId: input.outletId, status: "OPEN" },
+    orderBy: { openedAt: "desc" },
+    include: { outlet: true },
+  });
+  if (existing) return { shift: existing, created: false as const };
+
+  try {
+    const shift = await tx.posShift.create({
+      data: {
+        organizationId: input.organizationId,
+        outletId: input.outletId,
+        openingCash: input.openingCash,
+        openedBy: input.openedBy,
+        fiscalDeviceId: input.fiscalDeviceId,
+        bankTerminalId: input.bankTerminalId,
+        status: "OPEN",
+      },
+      include: { outlet: true },
+    });
+    return { shift, created: true as const };
+  } catch (err) {
+    if (!isUniqueOpenShiftViolation(err)) throw err;
+    const raced = await tx.posShift.findFirst({
+      where: { outletId: input.outletId, status: "OPEN" },
+      orderBy: { openedAt: "desc" },
+      include: { outlet: true },
+    });
+    if (raced) return { shift: raced, created: false as const };
+    throw err;
+  }
+}
 
 async function resolveOpenedBy(explicit?: string | null): Promise<string | null> {
   if (explicit !== undefined) return explicit;
@@ -54,20 +120,13 @@ async function resolveDefaultShiftDevices(outlet: { code: string }) {
   return { fiscalDeviceId, bankTerminalId };
 }
 
-/** Opens one OPEN shift per outlet (hotel-style ensure). Uses advisory lock to avoid duplicate OPEN rows. */
+/** Opens one OPEN shift per outlet (hotel-style ensure). Advisory lock + partial unique on OPEN. */
 export async function ensureOpenPosShiftForOutlet(
   outletId: string,
   opts: EnsureOpenOpts = {},
 ) {
   const openedBy = await resolveOpenedBy(opts.openedBy);
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${outletId}))`);
-    const existing = await tx.posShift.findFirst({
-      where: { outletId, status: "OPEN" },
-      orderBy: { openedAt: "desc" },
-    });
-    if (existing) return existing;
-
+  const { shift, created } = await withOutletShiftTransaction(outletId, async (tx) => {
     const outlet = await tx.outlet.findFirst({
       where: { id: outletId },
       select: { id: true, code: true, organizationId: true, capTill: true },
@@ -79,45 +138,68 @@ export async function ensureOpenPosShiftForOutlet(
       (err as Error & { code?: string }).code = "OUTLET_NO_TILL";
       throw err;
     }
-
     const devices = await resolveDefaultShiftDevices(outlet);
-    const shift = await tx.posShift.create({
-      data: {
-        organizationId: outlet.organizationId,
-        outletId: outlet.id,
-        openingCash: 0,
-        openedBy,
-        fiscalDeviceId: devices.fiscalDeviceId,
-        bankTerminalId: devices.bankTerminalId,
-        status: "OPEN",
-      },
-      include: { outlet: true },
+    return insertOpenPosShiftOrGetExisting(tx, {
+      organizationId: outlet.organizationId,
+      outletId: outlet.id,
+      openingCash: 0,
+      openedBy,
+      fiscalDeviceId: devices.fiscalDeviceId,
+      bankTerminalId: devices.bankTerminalId,
+      automatic: true,
     });
+  });
 
+  if (created) {
     await recordFbAudit(
       { userId: openedBy ?? undefined },
       "PosShift",
       shift.id,
       "OPEN",
       {
-        outletId: outlet.id,
-        outletCode: outlet.code,
+        outletId: shift.outletId,
+        outletCode: shift.outlet.code,
         openingCash: 0,
         automatic: true,
-        fiscalDeviceId: devices.fiscalDeviceId,
-        bankTerminalId: devices.bankTerminalId,
+        fiscalDeviceId: shift.fiscalDeviceId,
+        bankTerminalId: shift.bankTerminalId,
       },
     );
+    void reportPosShiftStatusBestEffort(
+      {
+        outletCode: shift.outlet.code,
+        status: "OPEN",
+        shiftId: shift.id,
+      },
+      shift.organizationId,
+    );
+  }
 
-    const { reportPosShiftStatus } = await import("@/lib/pms-bridge-client");
-    await reportPosShiftStatus({
-      outletCode: outlet.code,
-      status: "OPEN",
-      shiftId: shift.id,
-    });
+  return shift;
+}
 
-    return shift;
-  });
+/** Manual open with non-zero float; same lock/unique semantics as auto-open. */
+export async function manualOpenPosShiftForOutlet(input: {
+  outletId: string;
+  organizationId: string;
+  outletCode: string;
+  openingCash: number;
+  openedBy: string | null;
+  fiscalDeviceId: string | null;
+  bankTerminalId: string | null;
+}) {
+  const { shift, created } = await withOutletShiftTransaction(input.outletId, async (tx) =>
+    insertOpenPosShiftOrGetExisting(tx, {
+      organizationId: input.organizationId,
+      outletId: input.outletId,
+      openingCash: input.openingCash,
+      openedBy: input.openedBy,
+      fiscalDeviceId: input.fiscalDeviceId,
+      bankTerminalId: input.bankTerminalId,
+      automatic: false,
+    }),
+  );
+  return { shift, created };
 }
 
 export async function requireOpenShift(outletId: string, opts: EnsureOpenOpts = {}) {

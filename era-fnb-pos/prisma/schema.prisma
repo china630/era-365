@@ -802,13 +802,17 @@ model StaffRoster {
 }
 
 model PinClockEvent {
-  id        String   @id @default(cuid())
-  organizationId String @map("organization_id")
-  staffCode String   @map("staff_code")
-  eventType String   @map("event_type")
-  clockedAt DateTime @default(now()) @map("clocked_at")
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  staffCode      String   @map("staff_code")
+  staffRosterId  String?  @map("staff_roster_id")
+  outletId       String?  @map("outlet_id")
+  eventType      String   @map("event_type")
+  clockedAt      DateTime @default(now()) @map("clocked_at")
 
   @@index([staffCode, clockedAt])
+  @@index([staffRosterId, clockedAt])
+  @@index([outletId, clockedAt])
   @@map("pin_clock_events")
   @@index([organizationId])
 }

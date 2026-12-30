@@ -331,7 +331,7 @@ export default function PosShiftPanel() {
           )}
           {shift?.stale ? (
             <p className="max-w-xs text-sm text-[#C0392B]">
-              {t("staleNotice", { time: shift.businessDayStart ?? "05:00" })}
+              {t("staleNotice")}
             </p>
           ) : null}
         </div>

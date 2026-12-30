@@ -20,6 +20,12 @@ At most **one** `OPEN` shift per outlet/register scope; concurrent first sells m
 
 Hotel front cash already uses `ensureOpenCashShift` since 2026-10-28; F&B aligns in PR stage **PR 1** of the F&B web POS spec (`docs/products/era-fnb-pos-web-ui-spec.md`).
 
+## PIN terminal vs staff outlet switch (spec §18.4)
+
+A **manager-bound terminal** defines the till outlet via `POST /api/auth/terminal`. That binding is stored in the terminal cookie and does not change when staff sign in with PIN or access card. PIN sessions set `OUTLET_COOKIE` and JWT `outletId` to the **terminal outlet**, not the roster row’s home outlet field.
+
+`POST /api/outlets/select` remains forbidden for PIN sessions because it would re-bind the device. Multi-outlet staff switching (spec §27.5, PR 1а) is a separate, assignment-checked API that moves the **staff session** between outlets without rewriting the terminal cookie.
+
 ## Consequences
 
 - `SHIFT_REQUIRED` should not reach users on normal sells after deploy; UI may still map it to a retry message if ensure fails.

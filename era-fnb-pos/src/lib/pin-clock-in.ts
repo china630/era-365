@@ -3,9 +3,10 @@ import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { createPinClockEvent } from "@/lib/labor-pin";
 
-/** One CLOCK_IN per staff per business day; outlet id is stored in audit payload only (event schema). */
+/** One CLOCK_IN per roster row per business day; outlet stored on the event (spec 16.2.1). */
 export async function ensurePinClockInForStaff(input: {
   organizationId: string;
+  staffRosterId: string;
   staffCode: string;
   outletId: string;
 }) {
@@ -14,7 +15,7 @@ export async function ensurePinClockInForStaff(input: {
   const { start, end } = businessDayBounds(day, profile.businessDayStart);
   const existing = await prisma.pinClockEvent.findFirst({
     where: {
-      staffCode: input.staffCode,
+      staffRosterId: input.staffRosterId,
       eventType: "CLOCK_IN",
       clockedAt: { gte: start, lt: end },
     },
@@ -23,6 +24,8 @@ export async function ensurePinClockInForStaff(input: {
   if (existing) return existing;
   return createPinClockEvent({
     staffCode: input.staffCode,
+    staffRosterId: input.staffRosterId,
+    outletId: input.outletId,
     eventType: "CLOCK_IN",
   });
 }

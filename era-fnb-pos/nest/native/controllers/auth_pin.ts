@@ -14,7 +14,6 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import {
   clearStaffPinFailures,
-  findActiveStaffByIdForOrg,
   pinMatches,
   recordStaffPinFailure,
 } from "@/lib/labor-pin";
@@ -33,15 +32,10 @@ import { nestHeader, runWithStaffTenantIfPresent, sendJson, cookieSeconds, sendR
 const PIN_FAIL_LIMIT = 5;
 const PIN_LOCK_MS = 5 * 60 * 1000;
 
-const schema = z
-  .object({
-    staffId: z.string().min(1).optional(),
-    login: z.string().min(1).max(80).optional(),
-    pin: z.string().min(4).max(8),
-  })
-  .refine((v) => Boolean(v.staffId?.trim() || v.login?.trim()), {
-    message: "login or staffId required",
-  });
+const schema = z.object({
+  login: z.string().min(1).max(80),
+  pin: z.string().min(4).max(8),
+});
 
 async function denyInvalidPin(staff: { id: string; pinFailCount: number } | null, pin: string) {
   await pinMatches(null, pin);
@@ -53,6 +47,13 @@ async function denyInvalidPin(staff: { id: string; pinFailCount: number } | null
     fails >= PIN_FAIL_LIMIT ? new Date(Date.now() + PIN_LOCK_MS) : null,
   );
   return { locked: fails >= PIN_FAIL_LIMIT };
+}
+
+function pinAuthError(locked: boolean) {
+  return {
+    error: locked ? "PIN_LOCKED" : "INVALID_LOGIN_OR_PIN",
+    status: locked ? 429 : 401,
+  } as const;
 }
 
 @Controller()
@@ -91,35 +92,21 @@ export class AuthPinController {
         const edition = resolveFnbEdition(profile.edition);
         await ensureFnbSystemRoles(terminal.organizationId, edition);
 
-        let staff = null as Awaited<ReturnType<typeof findActiveStaffByIdForOrg>> | null;
-        if (body.staffId?.trim()) {
-          staff = await findActiveStaffByIdForOrg(body.staffId.trim(), terminal.organizationId);
-        } else if (body.login?.trim()) {
-          const resolved = await resolveActiveStaffByLogin(
-            terminal.organizationId,
-            body.login,
-          );
-          if (!resolved.ok) {
-            const denied = await denyInvalidPin(null, body.pin);
-            if (resolved.reason === "AMBIGUOUS") {
-              return sendJson(httpRes, { error: "LOGIN_AMBIGUOUS" }, 409);
-            }
-            return sendJson(
-              httpRes,
-              { error: denied.locked ? "PIN_LOCKED" : "INVALID_LOGIN_OR_PIN" },
-              denied.locked ? 429 : 401,
-            );
-          }
-          staff = resolved.staff;
+        const resolved = await resolveActiveStaffByLogin(
+          terminal.organizationId,
+          body.login,
+        );
+        if (!resolved.ok) {
+          const denied = await denyInvalidPin(null, body.pin);
+          const authErr = pinAuthError(denied.locked);
+          return sendJson(httpRes, { error: authErr.error }, authErr.status);
         }
+        const staff = resolved.staff;
 
-        if (!staff || staff.outletId !== outlet.id) {
+        if (staff.outletId !== outlet.id) {
           const denied = await denyInvalidPin(staff, body.pin);
-          return sendJson(
-            httpRes,
-            { error: denied.locked ? "PIN_LOCKED" : "INVALID_LOGIN_OR_PIN" },
-            denied.locked ? 429 : 401,
-          );
+          const authErr = pinAuthError(denied.locked);
+          return sendJson(httpRes, { error: authErr.error }, authErr.status);
         }
         if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
           return sendJson(httpRes, { error: "PIN_LOCKED" }, 429);
@@ -131,11 +118,8 @@ export class AuthPinController {
         );
         if (!linkedUser) {
           const denied = await denyInvalidPin(staff, body.pin);
-          return sendJson(
-            httpRes,
-            { error: denied.locked ? "PIN_LOCKED" : "INVALID_LOGIN_OR_PIN" },
-            denied.locked ? 429 : 401,
-          );
+          const authErr = pinAuthError(denied.locked);
+          return sendJson(httpRes, { error: authErr.error }, authErr.status);
         }
         const client = orchestratorStaffAuthClientFromEnv();
         const pinOk = await verifyRosterPinWithOrchestrator({
@@ -146,16 +130,14 @@ export class AuthPinController {
         });
         if (!pinOk) {
           const denied = await denyInvalidPin(staff, body.pin);
-          return sendJson(
-            httpRes,
-            { error: denied.locked ? "PIN_LOCKED" : "INVALID_LOGIN_OR_PIN" },
-            denied.locked ? 429 : 401,
-          );
+          const authErr = pinAuthError(denied.locked);
+          return sendJson(httpRes, { error: authErr.error }, authErr.status);
         }
 
         await clearStaffPinFailures(staff.id);
         await ensurePinClockInForStaff({
           organizationId: terminal.organizationId,
+          staffRosterId: staff.id,
           staffCode: staff.staffCode,
           outletId: outlet.id,
         });

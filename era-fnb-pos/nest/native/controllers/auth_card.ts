@@ -58,6 +58,7 @@ export class AuthCardController {
 
             await ensurePinClockInForStaff({
               organizationId: terminal.organizationId,
+              staffRosterId: auth.staff.id,
               staffCode: auth.staff.staffCode,
               outletId: outlet.id,
             });
@@ -75,7 +76,7 @@ export class AuthCardController {
               "ACCESS_CARD_LOGIN",
               { last4: auth.staff.accessCardLast4 ?? null },
             );
-            const boundOutletId = auth.staff.outletId || outlet.id;
+            const boundOutletId = outlet.id;
             cookieSeconds(httpRes, authCookieName(), minted.token, 60 * 60 * 8);
             cookieSeconds(httpRes, OUTLET_COOKIE, boundOutletId, 60 * 60 * 24 * 30);
             return sendJson(httpRes, { user: minted.user, token: minted.token });

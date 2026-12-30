@@ -6,7 +6,8 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { TILL_READ_TICKETS } from "@/lib/auth/read-permission-sets";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { findTicketById, getTicketDetailById, patchTicketRoomGuest } from "@/lib/ticket.service";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
+import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const patchSchema = z.object({
   roomChargeReservationId: z.string().nullable().optional(),
@@ -59,6 +60,13 @@ export class TicketsIdController {
     const ticket = await findTicketById(id);
     if (!ticket) {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
+    }
+    const sessionOutletId = session.outletId?.trim() || nestOutletId(httpReq);
+    if (
+      body.covers !== undefined &&
+      !ticketOutletMatches(ticket, sessionOutletId)
+    ) {
+      return sendJson(httpRes, { error: "Ticket outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
     }
 
     const updated = await patchTicketRoomGuest(id, body, {

@@ -5,8 +5,16 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { createPrintJob } from "@/lib/print-job";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { findTicketById } from "@/lib/ticket.service";
-import { enterFnbStaff, fnbNestSession, runWithFnbTenant, sendJson, sendRouteError } from "../../bridge";
+import { getTicketDetailById } from "@/lib/ticket.service";
+import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
+import {
+  enterFnbStaff,
+  fnbNestSession,
+  nestOutletId,
+  runWithFnbTenant,
+  sendJson,
+  sendRouteError,
+} from "../../bridge";
 
 @Controller()
 export class TicketsIdPrecheckController {
@@ -20,17 +28,32 @@ export class TicketsIdPrecheckController {
         const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_OPEN);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const { id } = httpReq.params;
-        const ticket = await findTicketById(id);
+        const ticket = await getTicketDetailById(id);
         if (!ticket) return sendJson(httpRes, { error: "Ticket not found" }, 404);
+        const sessionOutletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        if (!ticketOutletMatches(ticket, sessionOutletId)) {
+          return sendJson(httpRes, { error: "Ticket outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
+        }
         if (!["OPEN", "HELD"].includes(ticket.status)) {
           return sendJson(httpRes, { error: "Ticket is not open" }, 400);
         }
         const organizationId = requestOrganizationId();
+        const lines = (ticket.lines ?? []).map((line) => ({
+          name: line.description,
+          qty: line.qty,
+          amount: Math.round(Number(line.unitPriceAzn) * line.qty * 100) / 100,
+        }));
         const existing = await createPrintJob({
           organizationId,
           ticketId: ticket.id,
           type: "PRECHECK",
-          payload: { source: "web", at: new Date().toISOString() },
+          payload: {
+            source: "web",
+            at: new Date().toISOString(),
+            covers: ticket.covers,
+            totalAzn: Number(ticket.totalAzn),
+            lines,
+          },
         });
         return sendJson(httpRes, { ticketId: ticket.id, printJobId: existing.id });
       });
