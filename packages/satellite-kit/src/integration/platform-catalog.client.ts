@@ -1,5 +1,5 @@
 import type { FxConvertResult } from "@era/contracts";
-import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import { resolveIntegrationClientOrganizationId } from "./integration-client-organization";
 import {
   readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
@@ -16,6 +16,8 @@ export type PlatformCatalogClientOptions = {
   serviceToken?: string;
   organizationId?: string;
   enabled?: boolean;
+  /** When false, skip process-bind fallback (FX preview / explicit request-only paths). */
+  allowProcessBindFallback?: boolean;
 };
 
 function catalogEnabled(opts?: PlatformCatalogClientOptions): boolean {
@@ -42,12 +44,10 @@ function serviceToken(opts?: PlatformCatalogClientOptions): string | undefined {
 }
 
 function organizationId(opts?: PlatformCatalogClientOptions): string | undefined {
-  const explicit = opts?.organizationId?.trim();
-  if (explicit) return explicit;
-  const { organizationId: id, source } = resolveSatelliteOrganizationId({
-    allowFallback: true,
+  return resolveIntegrationClientOrganizationId({
+    organizationId: opts?.organizationId,
+    allowProcessBindFallback: opts?.allowProcessBindFallback,
   });
-  return source === "fallback" ? undefined : id;
 }
 
 function authHeaders(
