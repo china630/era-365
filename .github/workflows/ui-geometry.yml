@@ -55,7 +55,21 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build hotel (geometry)
+        working-directory: era-hotel-pms
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_geometry_ci
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npx next build
+      - name: Build clinic (geometry)
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_geometry_ci
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npx next build
       - name: Geometry smoke
+        env:
+          UI_GEOMETRY_PREBUILT: "1"
         run: npm run test:ui:geometry
       - uses: actions/upload-artifact@v4
         if: failure()

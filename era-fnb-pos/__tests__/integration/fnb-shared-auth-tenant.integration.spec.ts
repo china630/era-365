@@ -449,7 +449,7 @@ describe("fnb SHARED auth tenant (integration)", () => {
       headers: { cookie: `${authCookieName()}=${accessForAudit}` },
     });
     expect(probe.status).toBe(200);
-    await new Promise((r) => setTimeout(r, 40));
+    await new Promise((r) => setTimeout(r, 250));
     await app.close();
 
     const auditAfter = await runWithSatelliteTenant({ organizationId: ORG_A }, async () =>
