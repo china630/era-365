@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 6 `2262414b7`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 5 `657d55707`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched; Finance logout replay still open. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #243 round 4 `d072462b9` Acceptance checklist 1–6):** Steps 1–5 per ERA Standard on HEAD `d072462b9`; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `hotel.yaml` / `crm.yaml` untouched. `era-readiness-matrix` N/A.

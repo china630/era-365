@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #243 Acceptance closeout round 6 (`2262414b7`): COVERAGE shared/clinic/fnb/retail UNIFIED-AUTH; Industry IM/PRM/Platform-Sprint; CI `test:bff-logout`; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout round 5 (`657d55707`): COVERAGE industry UNIFIED-AUTH-01 BFF logout + CUID actors; Industry IM/PRM/Platform-Sprint; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout (`bf2f12c47`): orch workforce export/remap CLI; COVERAGE orch/shared/hotel/crm/fnb/clinic UNIFIED-AUTH; IM/PRM; refresh `sub`; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout (merge `master` `03cb0b38e`): COVERAGE clinic+fnb UNIFIED-AUTH merged with #253 / FNB-WEB-PR1 + #243 NO-GO notes; Industry IM/PRM/Platform-Sprint; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
