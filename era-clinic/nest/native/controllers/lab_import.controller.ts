@@ -2,6 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   withClinicPublicHttp,
+  runWithClinicTenant,
   clinicRoute,
   clinicBody,
 } from "../../bridge";
@@ -9,7 +10,6 @@ import { z } from "zod";
 import { assertOpsApiPermission } from "@/lib/auth/clinic-ops-guard";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { createImportedLabOrder } from "@/domain/lab/lab-order-write.service";
-
 
 const MAX_EXTERNAL_AGE_DAYS = 90;
 
@@ -33,39 +33,39 @@ const bodySchema = z.object({
 
 @Controller()
 export class LabImportController {
-
   @Post("api/lab/import")
   @HttpCode(200)
-  async post_0(
-    @Req() httpReq: Request,
-  ) {
+  async post_0(@Req() httpReq: Request) {
     return withClinicPublicHttp(httpReq, async () => {
       const gate = await assertOpsApiPermission(clinicRoute(httpReq), CLINIC_PERMISSION.API_LAB_ORDERS_WRITE);
-    if (gate.error) return clinicBody(gate.error);
+      if (gate.error) return clinicBody(gate.error);
 
-    const body = bodySchema.parse(httpReq.body);
-    const resultDate = new Date(body.resultDate);
-    if (Number.isNaN(resultDate.getTime())) {
-      throw new HttpException({ error: "Invalid resultDate" }, 400);
-    }
-    const ageMs = Date.now() - resultDate.getTime();
-    if (ageMs > MAX_EXTERNAL_AGE_DAYS * 24 * 60 * 60 * 1000) {
-      throw new HttpException({ error: 
-        `External lab results older than ${MAX_EXTERNAL_AGE_DAYS} days are not accepted` }, 400);
-    }
-    if (ageMs < -24 * 60 * 60 * 1000) {
-      throw new HttpException({ error: "resultDate cannot be in the future" }, 400);
-    }
+      const body = bodySchema.parse(httpReq.body);
+      const resultDate = new Date(body.resultDate);
+      if (Number.isNaN(resultDate.getTime())) {
+        throw new HttpException({ error: "Invalid resultDate" }, 400);
+      }
+      const ageMs = Date.now() - resultDate.getTime();
+      if (ageMs > MAX_EXTERNAL_AGE_DAYS * 24 * 60 * 60 * 1000) {
+        throw new HttpException(
+          { error: `External lab results older than ${MAX_EXTERNAL_AGE_DAYS} days are not accepted` },
+          400,
+        );
+      }
+      if (ageMs < -24 * 60 * 60 * 1000) {
+        throw new HttpException({ error: "resultDate cannot be in the future" }, 400);
+      }
 
-    const order = await createImportedLabOrder({
-      patientRefId: body.patientRefId,
-      code: body.testCode,
-      results: body.results,
-      source: body.source,
-      resultDate,
-    });
-    throw new HttpException({ orderId: order.id, imported: body.results.length }, 201);
-  
+      return runWithClinicTenant(gate.session, async () => {
+        const order = await createImportedLabOrder({
+          patientRefId: body.patientRefId,
+          code: body.testCode,
+          results: body.results,
+          source: body.source,
+          resultDate,
         });
+        throw new HttpException({ orderId: order.id, imported: body.results.length }, 201);
+      });
+    });
   }
 }
