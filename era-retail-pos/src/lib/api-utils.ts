@@ -79,10 +79,18 @@ export type StaffSession = SatelliteStaffSessionPayload & { permissions: string[
  * missing grant → PermissionDeniedError (403).
  * Call once per handler, inside try, and pass the session on.
  */
-export async function getSatelliteSession(explicit?: {
-  cookies: { get(name: string): { value: string } | undefined };
-  headers: { get(name: string): string | null };
-}): Promise<StaffSession | null> {
+export type GetSatelliteSessionOptions = {
+  /** Bind ALS from an existing session without the per-route grant catalog check (public/S2S Nest wrappers). */
+  skipApiRouteGrant?: boolean;
+};
+
+export async function getSatelliteSession(
+  explicit?: {
+    cookies: { get(name: string): { value: string } | undefined };
+    headers: { get(name: string): string | null };
+  },
+  options?: GetSatelliteSessionOptions,
+): Promise<StaffSession | null> {
   let cookieStore: { get(name: string): { value: string } | undefined };
   let headerStore: { get(name: string): string | null };
   if (explicit) {
@@ -143,6 +151,8 @@ export async function getSatelliteSession(explicit?: {
       pin: staff.session.pin === true,
     }),
   };
-  assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER));
+  if (!options?.skipApiRouteGrant) {
+    assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER));
+  }
   return session;
 }

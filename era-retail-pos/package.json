@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "test": "jest --ci",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=2",
     "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
     "front": "node scripts/retail-front.mjs"
   },

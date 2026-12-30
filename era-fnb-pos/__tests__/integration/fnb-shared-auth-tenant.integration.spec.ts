@@ -189,18 +189,21 @@ async function seedOrg(organizationId: string, tag: string): Promise<Seed> {
 
     const passwordHash = await hashPassword("integration-manager-pw-16");
     const managerLogin = `mgr-${tag}`;
+    // PK = orchestrator UUID so industry PK migrate SQL (run in sibling integration specs) is a no-op for these fixtures.
+    const controlPlaneUserId = tag === "a" ? CP_MANAGER : randomUUID();
     const manager =
       (await prisma.user.findFirst({
         where: { organizationId, login: managerLogin },
       })) ??
       (await prisma.user.create({
         data: {
+          id: controlPlaneUserId,
           organizationId,
           login: managerLogin,
           fullName: `Manager ${tag}`,
           passwordHash,
           roleId: managerRole.id,
-          controlPlaneUserId: tag === "a" ? CP_MANAGER : randomUUID(),
+          controlPlaneUserId,
           cpEmploymentId: `emp-mgr-${tag}`,
           status: "ACTIVE",
         },

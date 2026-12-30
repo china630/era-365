@@ -1,0 +1,17 @@
+{
+  "enforce": true,
+  "allowlist": "era-retail-pos-allowlist.txt",
+  "trustedKitSendHandlers": [
+    "era-retail-pos/nest/kit-api.controller.ts#platformLinks",
+    "era-retail-pos/nest/kit-api.controller.ts#billing",
+    "era-retail-pos/nest/kit-api.controller.ts#supportBffGet",
+    "era-retail-pos/nest/kit-api.controller.ts#supportBffPost",
+    "era-retail-pos/nest/kit-api.controller.ts#runtimeGet",
+    "era-retail-pos/nest/kit-api.controller.ts#runtimePost",
+    "era-retail-pos/nest/kit-api.controller.ts#bindGet",
+    "era-retail-pos/nest/kit-api.controller.ts#bindPost"
+  ],
+  "trustedHandlers": [
+    "era-retail-pos/nest/native/controllers/events_dispatch.ts#post_0"
+  ]
+}

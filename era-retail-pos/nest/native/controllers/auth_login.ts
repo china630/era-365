@@ -5,6 +5,7 @@ import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
   finishUnifiedStaffLoginCookies,
+  runInSatelliteTenant,
   satelliteRuntimeConfig,
   staffLoginFailureJsonBody,
 } from "@era/satellite-kit";
@@ -33,55 +34,58 @@ export class AuthLoginController {
         if (!auth.ok) {
           return sendJson(httpRes, staffLoginFailureJsonBody(auth), auth.status);
         }
-        const organizationId = auth.organizationId;
-        await ensureSystemRoles(prisma, organizationId);
+        return runInSatelliteTenant(auth.organizationId, async () => {
+          const organizationId = auth.organizationId;
 
-        const user = await getUserWithRoleById(auth.user.id);
-        if (!user) return sendJson(httpRes, { error: "Invalid credentials" }, 401);
-        const isOwner = user.role.code === OWNER_ROLE_CODE;
-        const permissions = grantsForUser({
-          login: user.login,
-          email: user.email,
-          role: user.role,
-          isOwner,
-        });
+          await ensureSystemRoles(prisma, organizationId);
 
-        await recordStaffLogin({
-          organizationId,
-          userId: user.id,
-          login: user.login,
-          ipAddress: nestHeader(httpReq, "x-forwarded-for")?.split(",")[0]?.trim() || null,
-          userAgent: nestHeader(httpReq, "user-agent"),
-        });
+          const user = await getUserWithRoleById(auth.user.id);
+          if (!user) return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+          const isOwner = user.role.code === OWNER_ROLE_CODE;
+          const permissions = grantsForUser({
+            login: user.login,
+            email: user.email,
+            role: user.role,
+            isOwner,
+          });
 
-        const publicBody = await finishUnifiedStaffLoginCookies({
+          await recordStaffLogin({
+            organizationId,
+            userId: user.id,
+            login: user.login,
+            ipAddress: nestHeader(httpReq, "x-forwarded-for")?.split(",")[0]?.trim() || null,
+            userAgent: nestHeader(httpReq, "user-agent"),
+          });
+
+          const publicBody = await finishUnifiedStaffLoginCookies({
             headers: { get: (name: string) => nestHeader(httpReq, name) },
             loginBody: httpReq.body,
-          res: httpRes,
-          service: SAT_STAFF_SERVICE,
-          orchestratorUserId: auth.orchestratorUserId,
-          sessionVersion: auth.sessionVersion,
-          session: {
-            login: user.login,
-            email: user.email ?? undefined,
-            role: user.role.code,
-            fullName: user.fullName,
-            organizationId,
-            isOwner,
-            permissions,
-          },
-          jsonBody: {
-            user: {
-              id: auth.orchestratorUserId,
+            res: httpRes,
+            service: SAT_STAFF_SERVICE,
+            orchestratorUserId: auth.orchestratorUserId,
+            sessionVersion: auth.sessionVersion,
+            session: {
               login: user.login,
-              fullName: user.fullName,
+              email: user.email ?? undefined,
               role: user.role.code,
+              fullName: user.fullName,
               organizationId,
+              isOwner,
               permissions,
             },
-          },
+            jsonBody: {
+              user: {
+                id: auth.orchestratorUserId,
+                login: user.login,
+                fullName: user.fullName,
+                role: user.role.code,
+                organizationId,
+                permissions,
+              },
+            },
+          });
+          return sendJson(httpRes, publicBody, 200);
         });
-        return sendJson(httpRes, publicBody, 200);
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

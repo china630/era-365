@@ -28,6 +28,15 @@ const SLUG_ALIASES = {
   industry_retail_pos: "industry_retail",
 };
 
+/** Orchestrator staff-migrate container env (see scripts/unified-auth/README.md). */
+const STAFF_MIGRATE_DATABASE_URL_SUFFIX = {
+  industry_crm: "INDUSTRY_CRM",
+  industry_retail: "INDUSTRY_RETAIL",
+  industry_hotel: "INDUSTRY_HOTEL_PMS",
+  industry_fnb_pos: "INDUSTRY_FNB_POS",
+  industry_clinic: "INDUSTRY_CLINIC",
+};
+
 const ENV_DATABASE_URL_KEYS = {
   industry_hotel: ["HOTEL_PMS_DATABASE_URL", "INDUSTRY_HOTEL_DATABASE_URL", "HOTEL_DATABASE_URL"],
   industry_fnb_pos: ["FNB_POS_DATABASE_URL", "INDUSTRY_FNB_POS_DATABASE_URL"],
@@ -35,6 +44,13 @@ const ENV_DATABASE_URL_KEYS = {
   industry_retail: ["RETAIL_DATABASE_URL", "INDUSTRY_RETAIL_DATABASE_URL"],
   industry_clinic: ["CLINIC_DATABASE_URL", "INDUSTRY_CLINIC_DATABASE_URL"],
 };
+
+function staffMigrateDatabaseUrl(cfg) {
+  const suffix = STAFF_MIGRATE_DATABASE_URL_SUFFIX[cfg.slug];
+  if (!suffix) return undefined;
+  const key = `STAFF_MIGRATE_SATELLITE_DATABASE_URL_${suffix}`;
+  return process.env[key];
+}
 
 /** Resolve satellite from --satellite value or orchestrator satellite key. */
 export function resolveSatelliteCfg(slugOrKey) {
@@ -49,6 +65,8 @@ export function resolveSatelliteCfg(slugOrKey) {
 /** Optional DATABASE_URL from ERA_* env when --database-url omitted. */
 export function databaseUrlFromEnv(cfg) {
   if (!cfg) return undefined;
+  const fromStaffMigrate = staffMigrateDatabaseUrl(cfg);
+  if (fromStaffMigrate) return fromStaffMigrate;
   const keys =
     ENV_DATABASE_URL_KEYS[cfg.slug] ??
     [`${cfg.slug.replace(/^industry_/, "").toUpperCase()}_DATABASE_URL`];

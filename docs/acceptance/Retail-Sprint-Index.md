@@ -4,6 +4,8 @@
 **Readiness:** [`Retail-Product-Readiness-Matrix.md`](./Retail-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Retail-Implementation-Matrix.md`](./Retail-Implementation-Matrix.md)
 
+**SHARED Nest request tenant PR #259 (2026-12-30):** `UNIFIED-AUTH-01` / AC-RET-TENANT / AC-RTL-AUTH-UNIFIED deepen — explicit ALS on login, optional bind without route-grant on public/S2S, Postgres integration with real cookies. Still 🟡 (field two-org UAT open). **No** Scaffold ✅ / SHOW. Gate / Pilot / `retail.yaml` sell unchanged. `era-readiness-matrix` N/A.
+
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  

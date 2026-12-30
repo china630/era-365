@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { SATELLITES } from "../unified-auth/migrate-config.mjs";
 import {
+  databaseUrlFromEnv,
   loadUserIdSchema,
   resolveSatelliteCfg,
 } from "../unified-auth/auth-user-id-schema.mjs";
@@ -79,6 +80,24 @@ describe("unified-auth migrate SQL generator", () => {
     assert.equal(loadUserIdSchema(fnb).userTable, "users");
     assert.ok(resolveSatelliteCfg("industry_hotel"));
     assert.ok(resolveSatelliteCfg("industry_hotel_pms"));
+  });
+
+  it("databaseUrlFromEnv prefers STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_*", () => {
+    const hotel = resolveSatelliteCfg("industry_hotel");
+    assert.ok(hotel);
+    const key = "STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_HOTEL_PMS";
+    const prev = process.env[key];
+    const prevHotel = process.env.HOTEL_PMS_DATABASE_URL;
+    process.env[key] = "postgresql://staff-migrate-hotel:5432/hotel";
+    process.env.HOTEL_PMS_DATABASE_URL = "postgresql://other:5432/hotel";
+    try {
+      assert.equal(databaseUrlFromEnv(hotel), process.env[key]);
+    } finally {
+      if (prev === undefined) delete process.env[key];
+      else process.env[key] = prev;
+      if (prevHotel === undefined) delete process.env.HOTEL_PMS_DATABASE_URL;
+      else process.env.HOTEL_PMS_DATABASE_URL = prevHotel;
+    }
   });
 
   for (const cfg of SATELLITES) {

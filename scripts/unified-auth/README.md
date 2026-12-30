@@ -62,7 +62,11 @@ node scripts/unified-auth/export-auth-user-id-map.mjs \
   --output /secure/backup/hotel-auth-user-id-map.csv
 ```
 
-`--database-url` is optional when env is set (`HOTEL_PMS_DATABASE_URL` for `industry_hotel`, `FNB_POS_DATABASE_URL` for `industry_fnb_pos`, …). Slug aliases: `industry_hotel_pms` → `industry_hotel`.
+`--database-url` is optional when env is set. Resolution order (first hit wins):
+
+1. Orchestrator staff-migrate container: `STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_CRM`, `..._INDUSTRY_RETAIL`, `..._INDUSTRY_HOTEL_PMS`, `..._INDUSTRY_FNB_POS`, `..._INDUSTRY_CLINIC`
+2. Satellite dev/CI names: `HOTEL_PMS_DATABASE_URL`, `FNB_POS_DATABASE_URL`, `CRM_DATABASE_URL`, …
+3. Slug aliases: `industry_hotel_pms` → `industry_hotel`; `industry_fnb` → `industry_fnb_pos`
 
 Or from archived psql lines: `node scripts/unified-auth/export-auth-user-id-map.mjs --from-psql-export apply.log --output map.csv`
 
