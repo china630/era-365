@@ -91,7 +91,11 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/auth/terminal` | — | — | unknown | `auth_terminal.ts` |
 | GET | `api/banquets` | — | — | unknown | `banquets.ts` |
 | GET | `api/billing/context` | — | — | unknown | `billing_context.ts` |
-| GET | `api/dashboard/today` | — | — | unknown | `dashboard_today.ts` |
+| GET | `api/dashboard/today` | SCREEN_SALES | — | outlet scope | `dashboard_today.ts` |
+| GET | `api/dashboard/period` | SCREEN_SALES | query | outlet scope; CSV `format=csv` | `dashboard_period.ts` |
+| GET | `api/checks/period` | SCREEN_SALES | query | outlet scope; tabs, paging, CSV | `checks_period.ts` |
+| GET | `api/print-jobs/status` | lines/sales/kds/waiter | — | outlet scope | `print_jobs.ts` |
+| GET | `api/outlets/:id` | admin.settings / outlet_bind | — | read outlet incl. publicSlug | `outlets__id.ts` |
 | GET | `api/delivery-inbox` | — | zod body | unknown | `delivery-inbox.ts` |
 | POST | `api/delivery-inbox` | — | zod body | unknown | `delivery-inbox.ts` |
 | POST | `api/delivery-inbox/:id/accept` | — | — | unknown | `delivery-inbox__id_accept.ts` |

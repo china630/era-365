@@ -215,11 +215,15 @@ export async function redirectPrintJob(
   organizationId: string,
   jobId: string,
   fnbPrinterId: string,
+  jobOutletId?: string | null,
 ) {
   const printer = await prisma.fnbPrinter.findFirst({
     where: { id: fnbPrinterId, organizationId },
   });
   if (!printer) return { error: "PRINTER_NOT_FOUND" as const };
+  if (jobOutletId && printer.outletId !== jobOutletId) {
+    return { error: "OUTLET_MISMATCH" as const };
+  }
   const existing = await prisma.printJob.findFirst({
     where: { id: jobId, organizationId },
   });

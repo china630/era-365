@@ -114,7 +114,7 @@ export default function KitchenDeliverySettingsPanel(props: { outlets: OutletPic
   if (!canEdit && !state) return null;
 
   return (
-    <div className={`${CARD_CLASS} mt-6 space-y-4 p-4`}>
+    <div id="kitchen-delivery" className={`${CARD_CLASS} mt-6 space-y-4 p-4`}>
       <div>
         <h2 className="m-0 text-sm font-semibold text-[#2C3E50]">{t("kitchenDeliveryTitle")}</h2>
         <p className="m-0 mt-1 text-xs text-[#7F8C8D]">{t("kitchenDeliveryHint")}</p>

@@ -252,6 +252,50 @@ export async function fetchBuffetGuestNightPax(args: {
   };
 }
 
+export type InHouseGuestsOutcome =
+  | { status: "ok"; guests: InHouseGuest[] }
+  | { status: "unavailable" };
+
+/** Opt-in for new-mode guest search — surfaces PMS outage vs empty list. */
+export async function listInHouseGuestsWithStatus(
+  query?: string,
+): Promise<InHouseGuestsOutcome> {
+  if (await isPmsStubMode()) {
+    if (!query) return { status: "ok", guests: [] };
+    return {
+      status: "ok",
+      guests: [
+        {
+          reservationId: "00000000-0000-4000-8000-000000000201",
+          roomNumber: query.replace(/\D/g, "") || query,
+          guestName: "Stub Guest",
+          allowRoomCharge: true,
+          creditLimit: 500,
+          denyReason: null,
+        },
+      ],
+    };
+  }
+
+  const hotelOrg = await resolveHotelOrganizationId();
+  const base = await pmsBaseUrl(hotelOrg);
+  if (!base) return { status: "unavailable" };
+  const params = query ? `?query=${encodeURIComponent(query)}` : "";
+  let res: Response;
+  try {
+    res = await fetch(`${base}/api/pms/in-house${params}`, {
+      headers: bridgeHeaders(hotelOrg),
+      cache: "no-store",
+    });
+  } catch {
+    return { status: "unavailable" };
+  }
+  if (!res.ok) return { status: "unavailable" };
+  const guests = (await res.json()) as InHouseGuest[];
+  return { status: "ok", guests: Array.isArray(guests) ? guests : [] };
+}
+
+/** Classic callers: always a JSON array; empty list when PMS URL missing or HTTP not OK. */
 export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]> {
   if (await isPmsStubMode()) {
     if (!query) return [];
@@ -276,7 +320,8 @@ export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]>
     cache: "no-store",
   });
   if (!res.ok) return [];
-  return res.json() as Promise<InHouseGuest[]>;
+  const guests = (await res.json()) as InHouseGuest[];
+  return Array.isArray(guests) ? guests : [];
 }
 
 const PMS_SHIFT_REPORT_TIMEOUT_MS = 5_000;
