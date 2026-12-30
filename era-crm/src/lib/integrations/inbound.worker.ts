@@ -14,8 +14,13 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
+import { runWithCrmWorkerTenant } from "@/lib/integrations/worker-tenant";
 
 export async function processInboundBatch(limit = 25): Promise<number> {
+  return runWithCrmWorkerTenant(async () => processInboundBatchInTenant(limit));
+}
+
+async function processInboundBatchInTenant(limit = 25): Promise<number> {
   const rows = await prisma.inboundEvent.findMany({
     where: { status: "RECEIVED" },
     orderBy: { receivedAt: "asc" },

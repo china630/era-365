@@ -1,6 +1,7 @@
 /**
  * ICS feed for open CRM tasks (catalog E4 / TZ T-I28 P0 slice).
  */
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 
@@ -31,6 +32,7 @@ export async function buildTasksIcsByToken(token: string): Promise<string | null
   }
   if (!matched) return null;
 
+  return runInSatelliteTenant(matched.organizationId, async () => {
   const config = JSON.parse(matched.configJson || "{}") as { horizonDays?: string };
   const horizon = Math.min(90, Math.max(1, Number(config.horizonDays ?? 30)));
   const until = new Date(Date.now() + horizon * 86400_000);
@@ -67,4 +69,5 @@ export async function buildTasksIcsByToken(token: string): Promise<string | null
   }
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
+  });
 }

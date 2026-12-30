@@ -1,0 +1,14 @@
+{
+  "enforce": true,
+  "allowlist": "era-crm-allowlist.txt",
+  "strictTenantWrappers": [
+    "withCrmStaffHttp",
+    "withCrmPublicHttp",
+    "withCrmOptionalStaffHttp"
+  ],
+  "backgroundJobs": [
+    "src/lib/integrations/email.poller.ts",
+    "src/lib/integrations/oauth-renew.worker.ts"
+  ],
+  "trustedHandlers": ["era-crm/nest/generated/events_dispatch.ts#http_0"]
+}

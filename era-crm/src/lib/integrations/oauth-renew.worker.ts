@@ -4,16 +4,19 @@
 import { renewExpiringOAuthTokens } from "@/lib/integrations/oauth-google-ms.service";
 import { syncOpenTasksToCalendars } from "@/lib/integrations/calendar-sync.service";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
+import { runWithCrmWorkerTenant } from "@/lib/integrations/worker-tenant";
 
 let started = false;
 
 export function runOauthRenewTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(async () => {
-    const n = await renewExpiringOAuthTokens();
-    if (n) console.log("[oauth-renew] refreshed", n);
-    const c = await syncOpenTasksToCalendars();
-    if (c) console.log("[calendar-sync] upserted", c);
-  });
+  return runIntegrationWorkerTick(async () =>
+    runWithCrmWorkerTenant(async () => {
+      const n = await renewExpiringOAuthTokens();
+      if (n) console.log("[oauth-renew] refreshed", n);
+      const c = await syncOpenTasksToCalendars();
+      if (c) console.log("[calendar-sync] upserted", c);
+    }),
+  );
 }
 
 export function startOauthRenewLoop(intervalMs = 15 * 60_000): void {

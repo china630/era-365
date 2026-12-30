@@ -20,7 +20,7 @@ type StaffRequest = {
 export async function enterCrmStaff(req: StaffRequest, res: Response): Promise<boolean> {
   try {
     const session = await runWithNestHttp(req, () => getSatelliteSession());
-    if (!session) {
+    if (!session?.organizationId?.trim()) {
       res.status(401).json({ error: "Unauthorized" });
       return false;
     }
@@ -33,30 +33,73 @@ export async function enterCrmStaff(req: StaffRequest, res: Response): Promise<b
 }
 
 export async function crmNestSession(req: StaffRequest) {
-  return req.__crmSession ?? null;
+  const session = req.__crmSession;
+  if (!session) {
+    const loaded = await runWithNestHttp(req, () => getSatelliteSession());
+    if (!loaded?.organizationId?.trim()) throw new Error("Unauthorized");
+    return loaded;
+  }
+  return session;
 }
 
-export function runWithCrmTenant<T>(
+export async function runWithCrmTenant<T>(
   session: { organizationId?: string } | null,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
-  return runWithSatelliteTenant({ organizationId }, fn);
+  const organizationId = session?.organizationId?.trim();
+  if (!organizationId) throw new Error("Unauthorized");
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
-export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  try {
-    const session = await runWithNestHttp(req, () => getSatelliteSession());
+/** Refresh-cookie ALS only; other errors propagate (no tenant bypass). */
+export async function runWithStaffTenantIfPresent<T>(
+  req: StaffRequest,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const session = await runWithNestHttp(req, () => getSatelliteSession());
+  if (session?.organizationId?.trim()) {
     return runWithCrmTenant(session, fn);
-  } catch {
-    return fn();
+  }
+  return fn();
+}
+
+export function withCrmPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
+}
+
+export function withCrmOptionalStaffHttp<T>(
+  req: StaffRequest,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+}
+
+export async function withCrmStaffHttp<T>(
+  req: StaffRequest,
+  res: Response,
+  fn: (session: NonNullable<Awaited<ReturnType<typeof getSatelliteSession>>>) => Promise<T>,
+): Promise<void> {
+  try {
+    await runWithNestHttp(req, async () => {
+      const session = await getSatelliteSession();
+      if (!session) {
+        res.status(401).json({ error: "Unauthorized" });
+        return;
+      }
+      const result = await runWithCrmTenant(session, async () => fn(session));
+      if (!res.headersSent) res.json(result);
+    });
+  } catch (err) {
+    await sendRouteError(res, err);
   }
 }
 
 export function nestHeader(req: StaffRequest, name: string): string | null {
   const incoming = req.get?.(name);
   if (incoming) return incoming;
+  if (name.toLowerCase() === "x-era-organization-id") {
+    return req.__crmSession?.organizationId?.trim() ?? null;
+  }
   const value = req.headers?.[name.toLowerCase()] ?? req.headers?.[name];
   if (Array.isArray(value)) return value[0] == null ? null : String(value[0]);
   return value == null ? null : String(value);
@@ -84,6 +127,7 @@ export function sendBytes(res: Response, body: Buffer, headers: Record<string, s
 }
 
 export async function sendRouteError(res: Response, err: unknown): Promise<void> {
+  if (res.headersSent) return;
   const next = handleRouteError(err);
   res.status(next.status).json(await next.json());
 }

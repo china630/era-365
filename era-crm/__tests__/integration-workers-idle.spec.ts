@@ -12,6 +12,9 @@ jest.mock("@era/satellite-kit", () => ({
   publishToOrchestratorGateway: jest.fn(),
   enterSatelliteTenant: jest.fn(),
   resolveSatelliteTenantOrgId: jest.fn(),
+  runWithSatelliteTenant: jest.fn(
+    async (_ctx: unknown, fn: () => Promise<unknown>) => await fn(),
+  ),
 }));
 import { prisma } from "@/lib/prisma";
 import { resetCrmIntegrationsKekMemoryForTests } from "@/lib/integrations/crm-kek";

@@ -17,10 +17,15 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
+import { runWithCrmWorkerTenant } from "@/lib/integrations/worker-tenant";
 
 const MAX_ATTEMPTS = 6;
 
 export async function processOutboxBatch(limit = 20): Promise<number> {
+  return runWithCrmWorkerTenant(async () => processOutboxBatchInTenant(limit));
+}
+
+async function processOutboxBatchInTenant(limit = 20): Promise<number> {
   const rows = await prisma.integrationOutbox.findMany({
     where: { status: "PENDING", nextAttemptAt: { lte: new Date() } },
     orderBy: { nextAttemptAt: "asc" },
