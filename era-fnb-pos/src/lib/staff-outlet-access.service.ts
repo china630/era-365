@@ -199,6 +199,13 @@ export async function ensureStaffOutletProjectionForRoster(staff: {
       update: { isPrimary: true },
     });
   });
+  const { syncStaffOutletAssignmentsToOrchestratorQuiet } = await import(
+    "@/lib/staff-outlet-orch-notify.service"
+  );
+  void syncStaffOutletAssignmentsToOrchestratorQuiet(
+    staff.organizationId,
+    staff.id,
+  ).catch(() => undefined);
 }
 
 /** Idempotent CP → F&B projection. Replaces all rows per staff present in payload. */

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r5):** PIN guard query-outlet + route coverage; bulk disabled codes; roster→orch quiet sync + pending retry; orch `OWNER` role + backfill `cpRevision` typing. No Scaffold ✅. Gate/Pilot/`fnb.yaml` untouched.
+
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r4 `234773878`):** Review r3/r4 + prod SHARED materialize: backfill ALS per org; idempotent orch backfill; bulk actor + disabled assignments; §27.3.2–3 roster outlet tab; central PIN outlet guard + static test; open-check staff warning + confirm; `runInS2SRequestTenant` on `commercial-outlets/upsert|sync`; orch `structure-internal` `assertMatchingServiceToken`; orch integration job + Postgres service in CI. Negatives: org-unbound backfill, header/body org mismatch, actor required, orch revision newer, PIN guard on ticket/outlet routes. **No Scaffold ✅** (UAT unsigned; Playwright roster not run). AC-FNB-LABOR ✅ unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r2 `bd3ef9ea6`):** Superseded for scope proof by r4 above (r2 revocation/backfill baseline).

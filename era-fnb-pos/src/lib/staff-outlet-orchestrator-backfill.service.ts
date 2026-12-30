@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { getSecret } from "@era/satellite-kit/secrets";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { exportStaffOutletAccessForBackfill } from "@/lib/staff-outlet-access.service";
+import { flushStaffOutletOrchestratorPending } from "@/lib/staff-outlet-orch-notify.service";
 import { prisma } from "@/lib/prisma";
 
 export type StaffOutletBackfillRunState = {
@@ -104,6 +105,7 @@ async function pushBackfillForOrg(
   options: { force?: boolean },
 ): Promise<void> {
   await runWithSatelliteTenant({ organizationId }, async () => {
+    await flushStaffOutletOrchestratorPending(organizationId);
     if (!options.force && (await orgBackfillCompleted(organizationId))) {
       return;
     }

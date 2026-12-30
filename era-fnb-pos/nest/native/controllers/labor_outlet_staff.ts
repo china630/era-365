@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { replaceStaffOutletsOnCp } from "@/lib/cp-fnb-staff-outlet.client";
 import {
-  listActiveStaffOutletIds,
+  listAssignedStaffOutletIds,
   mergeOutletIdsKeepingDisabledAssignments,
 } from "@/lib/staff-outlet-access.service";
 import { resolveStaffOutletActor } from "@/lib/labor-staff-outlet-actor";
@@ -133,7 +133,7 @@ export class LaborOutletStaffController {
               results.push({ staffId, ok: false, error: actor.error });
               continue;
             }
-            let assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
+            let assignedIds = await listAssignedStaffOutletIds(staff.organizationId, staff.id);
             let nextIds = new Set(assignedIds);
             if (body.action === "assign") {
               for (const id of body.outletIds) nextIds.add(id);
@@ -145,23 +145,38 @@ export class LaborOutletStaffController {
               staff.id,
               [...nextIds],
             );
-            nextIds = new Set(merged);
-            if (nextIds.size === 0) {
+            const mergedIds = merged;
+            if (mergedIds.length === 0) {
               results.push({ staffId, ok: false, error: "AT_LEAST_ONE_OUTLET" });
               continue;
             }
             const resolved = await prisma.outlet.findMany({
-              where: { id: { in: [...nextIds] } },
+              where: { id: { in: mergedIds } },
             });
-            const codeList = resolved.filter((o) => o.active).map((o) => o.code);
+            const outletById = new Map(resolved.map((o) => [o.id, o]));
+            const codeList: string[] = [];
+            for (const id of mergedIds) {
+              const row = outletById.get(id);
+              if (row) codeList.push(row.code);
+            }
             if (codeList.length === 0) {
+              results.push({ staffId, ok: false, error: "AT_LEAST_ONE_OUTLET" });
+              continue;
+            }
+            const activePrimary = mergedIds.find((id) => outletById.get(id)?.active);
+            if (!activePrimary) {
               results.push({ staffId, ok: false, error: "AT_LEAST_ONE_ACTIVE_OUTLET" });
               continue;
             }
-            const primary =
-              body.primaryOutletId && nextIds.has(body.primaryOutletId)
-                ? resolved.find((o) => o.id === body.primaryOutletId && o.active)?.code
-                : resolved.find((o) => o.active)?.code;
+            let primaryId =
+              body.primaryOutletId && mergedIds.includes(body.primaryOutletId)
+                ? body.primaryOutletId
+                : activePrimary;
+            let primary = outletById.get(primaryId);
+            if (!primary?.active) {
+              primaryId = activePrimary;
+              primary = outletById.get(primaryId);
+            }
             if (!primary) {
               results.push({ staffId, ok: false, error: "PRIMARY_REQUIRED" });
               continue;
@@ -169,7 +184,7 @@ export class LaborOutletStaffController {
             await replaceStaffOutletsOnCp({
               employmentId: staff.cpEmploymentId,
               outletCodes: codeList,
-              primaryOutletCode: primary,
+              primaryOutletCode: primary.code,
               actorEmploymentId: actor.actorEmploymentId,
               elevated: actor.canManageAll,
             });

@@ -95,7 +95,7 @@ export class WorkforceFnbStaffOutletService {
       include: { organizationRole: true },
     });
     if (!membership) return false;
-    if (membership.role === "BUSINESS_OWNER") return true;
+    if (membership.role === "OWNER") return true;
     const raw = membership.organizationRole?.permissionsJson ?? "[]";
     try {
       const perms = JSON.parse(raw) as string[];
@@ -368,7 +368,12 @@ export class WorkforceFnbStaffOutletService {
   }
 
   private *batchByEmployment(
-    rows: Array<{ cpEmploymentId: string; outletCode: string; isPrimary: boolean }>,
+    rows: Array<{
+      cpEmploymentId: string;
+      outletCode: string;
+      isPrimary: boolean;
+      cpRevision?: number;
+    }>,
   ) {
     const map = new Map<string, typeof rows>();
     for (const row of rows) {

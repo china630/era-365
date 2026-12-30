@@ -1,10 +1,14 @@
-import type { Response } from "express";
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import {
   assertPinSessionOutletAccess,
   sessionResolvedOutletId,
 } from "@/lib/outlet-session-scope";
+
+type GuardJsonResponse = {
+  status: (code: number) => GuardJsonResponse;
+  json: (body: unknown) => unknown;
+};
 
 function readOutletCookie(req: GuardRequest): string | undefined {
   const header = req.get?.("cookie") ?? (req.headers?.cookie as string | undefined);
@@ -24,12 +28,13 @@ type GuardRequest = {
   url?: string;
   params?: Record<string, string>;
   query?: Record<string, unknown>;
+  body?: unknown;
   __fnbSession?: SatelliteStaffSessionPayload;
   get?: (name: string) => string | undefined;
   headers?: Record<string, unknown>;
 };
 
-/** Paths where PIN staff operate on outlet-scoped floor data (cookie/query outlet). */
+/** Paths where PIN staff operate on outlet-scoped floor data (cookie/query/body outlet). */
 const OUTLET_DATA_PREFIXES = [
   "/api/halls",
   "/api/menu",
@@ -41,6 +46,12 @@ const OUTLET_DATA_PREFIXES = [
   "/api/stream/outlet/",
   "/api/dashboard/",
   "/api/tickets",
+  "/api/sales",
+  "/api/catalog/",
+  "/api/print-jobs",
+  "/api/delivery-inbox",
+  "/api/offline/",
+  "/api/reservations",
 ] as const;
 
 /** PIN may call without outlet binding (auth, roster admin, internal). */
@@ -55,6 +66,8 @@ const PIN_GUARD_EXEMPT_PREFIXES = [
   "/api/desktop/",
   "/api/integration/",
 ] as const;
+
+export const PIN_OUTLET_DATA_ROUTE_PREFIXES = [...OUTLET_DATA_PREFIXES] as const;
 
 function requestPath(req: GuardRequest): string {
   const raw = req.originalUrl ?? req.url ?? "";
@@ -83,15 +96,73 @@ function reservationIdOpenTicket(path: string): string | null {
   return m?.[1] ? decodeURIComponent(m[1]) : null;
 }
 
+function streamOutletIdFromPath(path: string): string | null {
+  const m = path.match(/^\/api\/stream\/outlet\/([^/]+)/);
+  return m?.[1] ? decodeURIComponent(m[1]) : null;
+}
+
+function queryParamFromRequest(req: GuardRequest, name: string): string | undefined {
+  const direct = req.query?.[name];
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+  if (Array.isArray(direct)) {
+    const first = direct.find((v) => typeof v === "string" && v.trim());
+    if (typeof first === "string") return first.trim();
+  }
+  const raw = req.originalUrl ?? req.url ?? "";
+  const qIdx = raw.indexOf("?");
+  if (qIdx < 0) return undefined;
+  const value = new URLSearchParams(raw.slice(qIdx + 1)).get(name)?.trim();
+  return value || undefined;
+}
+
+function bodyOutletId(req: GuardRequest): string | undefined {
+  const body = req.body;
+  if (!body || typeof body !== "object") return undefined;
+  const record = body as Record<string, unknown>;
+  if (typeof record.outletId === "string" && record.outletId.trim()) {
+    return record.outletId.trim();
+  }
+  return undefined;
+}
+
+function offlineReplayTicketIds(req: GuardRequest): string[] {
+  const body = req.body;
+  if (!body || typeof body !== "object") return [];
+  const actions = (body as { actions?: unknown }).actions;
+  if (!Array.isArray(actions)) return [];
+  const ids: string[] = [];
+  for (const action of actions) {
+    if (!action || typeof action !== "object") continue;
+    const ticketId = (action as { ticketId?: unknown }).ticketId;
+    if (typeof ticketId === "string" && ticketId.trim()) ids.push(ticketId.trim());
+  }
+  return ids;
+}
+
 async function denyOutlet(
   session: SatelliteStaffSessionPayload,
   outletId: string,
-  httpRes: Response,
+  httpRes: GuardJsonResponse,
 ): Promise<boolean> {
   const denied = await assertPinSessionOutletAccess(session, outletId);
   if (denied) {
     httpRes.status(denied.status).json({ error: denied.error });
     return true;
+  }
+  return false;
+}
+
+async function denyTicketIds(
+  session: SatelliteStaffSessionPayload,
+  ticketIds: string[],
+  httpRes: GuardJsonResponse,
+): Promise<boolean> {
+  for (const ticketId of ticketIds) {
+    const ticket = await prisma.ticket.findFirst({
+      where: { id: ticketId },
+      select: { outletId: true },
+    });
+    if (ticket && (await denyOutlet(session, ticket.outletId, httpRes))) return true;
   }
   return false;
 }
@@ -103,11 +174,18 @@ async function denyOutlet(
 export async function guardPinOutletDataForRequest(
   req: GuardRequest,
   session: SatelliteStaffSessionPayload,
-  httpRes: Response,
+  httpRes: GuardJsonResponse,
 ): Promise<boolean> {
   if (session.pin !== true) return false;
   const path = requestPath(req);
   if (isExempt(path)) return false;
+
+  if (path.startsWith("/api/offline/replay")) {
+    const replayTickets = offlineReplayTicketIds(req);
+    if (replayTickets.length > 0) {
+      return denyTicketIds(session, replayTickets, httpRes);
+    }
+  }
 
   const ticketId = ticketIdFromPath(path);
   if (ticketId) {
@@ -116,6 +194,8 @@ export async function guardPinOutletDataForRequest(
       select: { outletId: true },
     });
     if (ticket && (await denyOutlet(session, ticket.outletId, httpRes))) return true;
+    const queryOutlet = queryParamFromRequest(req, "outletId");
+    if (queryOutlet && (await denyOutlet(session, queryOutlet, httpRes))) return true;
     return false;
   }
 
@@ -144,6 +224,15 @@ export async function guardPinOutletDataForRequest(
     return false;
   }
 
+  const queryOutlet = queryParamFromRequest(req, "outletId");
+  if (queryOutlet && (await denyOutlet(session, queryOutlet, httpRes))) return true;
+
+  const streamOutlet = streamOutletIdFromPath(path);
+  if (streamOutlet && (await denyOutlet(session, streamOutlet, httpRes))) return true;
+
+  const bodyOutlet = bodyOutletId(req);
+  if (bodyOutlet && (await denyOutlet(session, bodyOutlet, httpRes))) return true;
+
   const outletId = sessionResolvedOutletId(session, readOutletCookie(req));
   if (!outletId) {
     httpRes.status(400).json({ error: "OUTLET_REQUIRED" });
@@ -154,3 +243,11 @@ export async function guardPinOutletDataForRequest(
 
 /** Documented exempt routes for static coverage (admin/setup, session bootstrap). */
 export const PIN_OUTLET_GUARD_EXEMPT_PATH_PREFIXES = [...PIN_GUARD_EXEMPT_PREFIXES];
+
+/** Primary outlet for PIN-scoped reads when the handler returns org-wide rows. */
+export function pinGuardSessionOutletId(
+  session: SatelliteStaffSessionPayload,
+  cookieOutletId?: string,
+): string | null {
+  return sessionResolvedOutletId(session, cookieOutletId);
+}
