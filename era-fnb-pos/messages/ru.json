@@ -1602,6 +1602,22 @@
     "outletsSaved": "Доступ к точкам обновлён",
     "outletsSaveFailed": "Не удалось сохранить точки",
     "outletsFnbOnlyWarning": "Эти точки F&B ещё не зарегистрированы в Control Plane (доступ сохранён): {list}. Добавьте отдельный коммерческий outlet в Workspace → Structure (F&B POS) — не сопоставляйте с другим коммерческим кодом.",
-    "outletsFnbOnlyItem": "{name} ({code})"
+    "outletsFnbOnlyItem": "{name} ({code})",
+    "viewStaffCards": "Карты персонала",
+    "viewByOutlet": "Сотрудники точки",
+    "outletPicker": "Точка",
+    "outletStaffEmpty": "В этой точке нет сотрудников",
+    "otherOutlets": "Другие точки",
+    "addStaffToOutlet": "Добавить сотрудника",
+    "removeFromOutlet": "Убрать из точки",
+    "bulkAssign": "Назначить точку",
+    "bulkRevoke": "Снять точку",
+    "bulkSummaryTitle": "Подтверждение",
+    "bulkSummaryAssign": "Назначить {outlet} для {count} сотрудников",
+    "bulkSummaryRevoke": "Снять {outlet} у {count} сотрудников",
+    "bulkApply": "Применить",
+    "outletsOpenChecksConfirm": "У сотрудника {count} открытых чек(ов) в снимаемой точке. Продолжить?",
+    "assignmentPrimary": "Основная",
+    "assignmentAdditional": "Дополнительная"
   }
 }

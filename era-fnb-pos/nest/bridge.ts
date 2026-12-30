@@ -1,5 +1,6 @@
 import type { Response } from "express";
 import { describeRouteError } from "@/lib/api-utils";
+import { guardPinOutletDataForRequest } from "@/lib/pin-outlet-data-guard";
 import { getSatelliteSession } from "@/lib/session";
 import { expressCookieReader, expressHeaderReader, runWithSatelliteTenant } from "@era/satellite-kit";
 
@@ -25,6 +26,13 @@ export async function enterFnbStaff(req: StaffRequest, res: Response): Promise<b
       return false;
     }
     req.__fnbSession = session;
+    const organizationId = session.organizationId?.trim();
+    if (session.pin === true && organizationId) {
+      const blocked = await runWithSatelliteTenant({ organizationId }, async () =>
+        guardPinOutletDataForRequest(req, session, res),
+      );
+      if (blocked) return false;
+    }
     return true;
   } catch (err) {
     await sendRouteError(res, err);

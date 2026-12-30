@@ -36,7 +36,10 @@ export class LaborStaffOutletSyncController {
     try {
       const session = await fnbNestSession(httpReq);
       await runWithFnbTenant(session, async () => {
-        const denied = denyUnlessAnyPermission(session, [PERMISSIONS.OUTLETS_MANAGE]);
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.STAFF_OUTLETS_MANAGE,
+          PERMISSIONS.OUTLETS_MANAGE,
+        ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         triggerStaffOutletOrchestratorBackfillNow();
         return sendJson(httpRes, { ok: true, ...getStaffOutletBackfillState() });

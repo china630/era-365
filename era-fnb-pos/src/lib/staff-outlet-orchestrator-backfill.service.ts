@@ -1,4 +1,6 @@
+import { PrismaClient } from "@prisma/client";
 import { getSecret } from "@era/satellite-kit/secrets";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { exportStaffOutletAccessForBackfill } from "@/lib/staff-outlet-access.service";
 import { prisma } from "@/lib/prisma";
 
@@ -18,9 +20,20 @@ let state: StaffOutletBackfillRunState = {
   attemptCount: 0,
 };
 
+let discoverPrisma: PrismaClient | undefined;
+
+function discoveryClient(): PrismaClient {
+  if (!discoverPrisma) {
+    discoverPrisma = new PrismaClient({ log: ["error"] });
+  }
+  return discoverPrisma;
+}
+
 export function getStaffOutletBackfillState(): StaffOutletBackfillRunState {
   return { ...state };
 }
+
+const BACKFILL_SETTING_KEY = "staff_outlet_orch_backfill_v1";
 
 function orchBase(): string {
   return (
@@ -61,41 +74,86 @@ async function fetchRegistryOpsCodes(
   return Array.isArray(body.codes) ? body.codes : [];
 }
 
+async function orgBackfillCompleted(organizationId: string): Promise<boolean> {
+  const row = await prisma.fnbSetting.findFirst({
+    where: { organizationId, outletId: null, key: BACKFILL_SETTING_KEY },
+    select: { id: true },
+  });
+  return Boolean(row);
+}
+
+async function markOrgBackfillCompleted(organizationId: string): Promise<void> {
+  const existing = await prisma.fnbSetting.findFirst({
+    where: { organizationId, outletId: null, key: BACKFILL_SETTING_KEY },
+    select: { id: true },
+  });
+  if (existing) return;
+  await prisma.fnbSetting.create({
+    data: {
+      organizationId,
+      key: BACKFILL_SETTING_KEY,
+      valueJson: { completedAt: new Date().toISOString() },
+    },
+  });
+}
+
 async function pushBackfillForOrg(
   organizationId: string,
   base: string,
   token: string,
+  options: { force?: boolean },
 ): Promise<void> {
-  const registryOpsCodes = await fetchRegistryOpsCodes(organizationId, base, token);
-  const exported = await exportStaffOutletAccessForBackfill(organizationId, registryOpsCodes);
-  if (exported.fnbOnlyOutlets.length > 0) {
-    console.warn(
-      `[fnb-pos] staff-outlet backfill org=${organizationId} F&B-only outlets (register in CP Structure):`,
-      exported.fnbOnlyOutlets,
-    );
-  }
-  if (exported.rows.length === 0) return;
-  const res = await fetch(`${base}/v1/internal/workforce/fnb/staff-outlet-access/backfill`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      "x-service-token": token,
-    },
-    body: JSON.stringify({ organizationId, rows: exported.rows }),
-    signal: AbortSignal.timeout(60_000),
+  await runWithSatelliteTenant({ organizationId }, async () => {
+    if (!options.force && (await orgBackfillCompleted(organizationId))) {
+      return;
+    }
+    const registryOpsCodes = await fetchRegistryOpsCodes(organizationId, base, token);
+    const exported = await exportStaffOutletAccessForBackfill(organizationId, registryOpsCodes);
+    if (exported.fnbOnlyOutlets.length > 0) {
+      console.warn(
+        `[fnb-pos] staff-outlet backfill org=${organizationId} F&B-only outlets (register in CP Structure):`,
+        exported.fnbOnlyOutlets,
+      );
+    }
+    if (exported.rows.length === 0) {
+      await markOrgBackfillCompleted(organizationId);
+      return;
+    }
+    const res = await fetch(`${base}/v1/internal/workforce/fnb/staff-outlet-access/backfill`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        "x-service-token": token,
+      },
+      body: JSON.stringify({ organizationId, rows: exported.rows }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`orchestrator backfill ${res.status} ${text.slice(0, 200)}`);
+    }
+    const body = (await res.json()) as { skipped?: unknown[]; upserted?: number };
+    if (body.skipped?.length) {
+      console.warn(`[fnb-pos] orchestrator backfill skipped for org=${organizationId}:`, body.skipped);
+    }
+    if ((body.upserted ?? 0) > 0 || exported.rows.length > 0) {
+      await markOrgBackfillCompleted(organizationId);
+    }
   });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`orchestrator backfill ${res.status} ${text.slice(0, 200)}`);
-  }
-  const body = (await res.json()) as { skipped?: unknown[] };
-  if (body.skipped?.length) {
-    console.warn(`[fnb-pos] orchestrator backfill skipped for org=${organizationId}:`, body.skipped);
-  }
 }
 
-async function runOnce(): Promise<void> {
+export async function discoverStaffOutletBackfillOrganizationIds(): Promise<string[]> {
+  const client = discoveryClient();
+  const orgRows = await client.staffRoster.findMany({
+    where: { outletId: { not: null }, cpEmploymentId: { not: null } },
+    select: { organizationId: true },
+    distinct: ["organizationId"],
+  });
+  return orgRows.map((r) => r.organizationId);
+}
+
+async function runOnce(options: { force?: boolean } = {}): Promise<void> {
   const base = orchBase();
   const token = serviceToken();
   if (!base) {
@@ -104,13 +162,9 @@ async function runOnce(): Promise<void> {
   if (!token) {
     throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is not available in managed secrets");
   }
-  const orgRows = await prisma.staffRoster.findMany({
-    where: { outletId: { not: null }, cpEmploymentId: { not: null } },
-    select: { organizationId: true },
-    distinct: ["organizationId"],
-  });
-  for (const { organizationId } of orgRows) {
-    await pushBackfillForOrg(organizationId, base, token);
+  const organizationIds = await discoverStaffOutletBackfillOrganizationIds();
+  for (const organizationId of organizationIds) {
+    await pushBackfillForOrg(organizationId, base, token, options);
   }
 }
 
@@ -124,7 +178,7 @@ function scheduleRetry(delayMs: number) {
   }, delayMs);
 }
 
-async function attemptBackfill() {
+async function attemptBackfill(options: { force?: boolean } = {}) {
   if (state.running) return;
   state = {
     ...state,
@@ -133,7 +187,7 @@ async function attemptBackfill() {
     attemptCount: state.attemptCount + 1,
   };
   try {
-    await runOnce();
+    await runOnce(options);
     state = {
       ...state,
       running: false,
@@ -165,5 +219,5 @@ export function stopStaffOutletOrchestratorBackfillWorker(): void {
 }
 
 export function triggerStaffOutletOrchestratorBackfillNow(): void {
-  void attemptBackfill();
+  void attemptBackfill({ force: true });
 }

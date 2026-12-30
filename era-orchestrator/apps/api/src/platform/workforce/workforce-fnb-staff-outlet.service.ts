@@ -17,6 +17,8 @@ export type FnbOutletAssignmentInput = {
 export type FnbReplaceActor = {
   actorUserId?: string | null;
   actorEmploymentId?: string | null;
+  /** Service-token replace authorized without manager actor (org admin path). */
+  elevated?: boolean;
 };
 
 @Injectable()
@@ -170,6 +172,10 @@ export class WorkforceFnbStaffOutletService {
     input: FnbOutletAssignmentInput,
     actor: FnbReplaceActor | null,
   ) {
+    if (!actor?.elevated && !actor?.actorUserId && !actor?.actorEmploymentId) {
+      throw new ForbiddenException("Actor context required for staff-outlet replace");
+    }
+
     const managedOutletCodes = await this.assertActorMayEditTarget(
       organizationId,
       employmentId,
@@ -187,6 +193,11 @@ export class WorkforceFnbStaffOutletService {
     }
 
     const existing = await this.listForEmployment(organizationId, employmentId);
+    if (existing.length === 0 && actor?.actorUserId) {
+      throw new BadRequestException(
+        "Staff outlet assignments must be imported from F&B before editing in control plane",
+      );
+    }
     const existingCodes = existing.map((e) => e.code);
 
     let codes = submitted;
@@ -262,7 +273,12 @@ export class WorkforceFnbStaffOutletService {
 
   async backfillFromFnbExport(
     organizationId: string,
-    rows: Array<{ cpEmploymentId: string; outletCode: string; isPrimary: boolean }>,
+    rows: Array<{
+      cpEmploymentId: string;
+      outletCode: string;
+      isPrimary: boolean;
+      cpRevision?: number;
+    }>,
   ) {
     let upserted = 0;
     const skipped: Array<{ cpEmploymentId: string; outletCode: string; reason: string }> = [];
@@ -284,12 +300,6 @@ export class WorkforceFnbStaffOutletService {
 
       const codes = items.map((i) => this.normalizeCode(i.outletCode));
       const { byOps, all } = await this.listCommercialByOpsCodes(organizationId, codes);
-      const revisionRow = await this.prisma.workforceFnbStaffOutletAccess.aggregate({
-        where: { organizationId, employmentId: employment.id },
-        _max: { revision: true },
-      });
-      const revision = (revisionRow._max.revision ?? 0) + 1;
-
       await this.prisma.$transaction(async (tx) => {
         for (const item of items) {
           const code = this.normalizeCode(item.outletCode);
@@ -309,6 +319,27 @@ export class WorkforceFnbStaffOutletService {
             });
             continue;
           }
+          const fnbRev = item.cpRevision ?? 0;
+          const existingRow = await tx.workforceFnbStaffOutletAccess.findUnique({
+            where: {
+              organizationId_employmentId_commercialOutletId: {
+                organizationId,
+                employmentId: employment.id,
+                commercialOutletId: outlet.id,
+              },
+            },
+          });
+          if (existingRow && existingRow.revision > fnbRev) {
+            skipped.push({
+              cpEmploymentId,
+              outletCode: item.outletCode,
+              reason: "ORCH_REVISION_NEWER",
+            });
+            continue;
+          }
+          const nextRevision = existingRow
+            ? Math.max(existingRow.revision, fnbRev) + 1
+            : Math.max(fnbRev, 0) + 1;
           await tx.workforceFnbStaffOutletAccess.upsert({
             where: {
               organizationId_employmentId_commercialOutletId: {
@@ -322,11 +353,11 @@ export class WorkforceFnbStaffOutletService {
               employmentId: employment.id,
               commercialOutletId: outlet.id,
               isPrimary: item.isPrimary,
-              revision,
+              revision: nextRevision,
             },
             update: {
               isPrimary: item.isPrimary,
-              revision,
+              revision: nextRevision,
             },
           });
           upserted += 1;

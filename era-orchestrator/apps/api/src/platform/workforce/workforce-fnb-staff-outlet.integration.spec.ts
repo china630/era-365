@@ -130,7 +130,7 @@ describeDb("WorkforceFnbStaffOutletService integration", () => {
       organizationId,
       employmentId,
       { outletCodes: ["XUDMANI"], primaryOutletCode: "XUDMANI" },
-      null,
+      { elevated: true },
     );
     expect(syncCalls.length).toBeGreaterThan(0);
     const last = syncCalls[syncCalls.length - 1]!;

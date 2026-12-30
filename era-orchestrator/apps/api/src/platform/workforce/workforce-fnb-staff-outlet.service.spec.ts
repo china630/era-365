@@ -3,10 +3,7 @@ import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.ser
 describe("WorkforceFnbStaffOutletService", () => {
   it("backfill uses monotonic revision within int4 range", async () => {
     const upsert = jest.fn();
-    const aggregate = jest
-      .fn()
-      .mockResolvedValueOnce({ _max: { revision: 2 } })
-      .mockResolvedValueOnce({ _max: { revision: 0 } });
+    const findUnique = jest.fn().mockResolvedValue(null);
     const prisma = {
       workforceEmployment: {
         findFirst: jest.fn().mockResolvedValue({ id: "emp1" }),
@@ -17,7 +14,7 @@ describe("WorkforceFnbStaffOutletService", () => {
         ]),
       },
       workforceFnbStaffOutletAccess: {
-        aggregate,
+        findUnique,
         upsert,
       },
       $transaction: jest.fn(async (fn) => fn(prisma)),
@@ -25,7 +22,7 @@ describe("WorkforceFnbStaffOutletService", () => {
     const sync = { pushAssignments: jest.fn() };
     const svc = new WorkforceFnbStaffOutletService(prisma as never, sync as never);
     const result = await svc.backfillFromFnbExport("org", [
-      { cpEmploymentId: "emp1", outletCode: "XUDMANI", isPrimary: true },
+      { cpEmploymentId: "emp1", outletCode: "XUDMANI", isPrimary: true, cpRevision: 2 },
     ]);
     expect(result.upserted).toBe(1);
     expect(upsert).toHaveBeenCalledWith(

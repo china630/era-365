@@ -5,11 +5,10 @@ import { z } from "zod";
 import { assertEnvServiceToken } from "@era/satellite-kit";
 import { upsertCommercialOutletInFnb } from "@/lib/commercial-outlet-materialize";
 import {
-  nestHeader,
-  runWithStaffTenantIfPresent,
-  sendJson,
-  sendRouteError,
-} from "../../bridge";
+  assertS2SOrganizationIdHeader,
+  runInS2SRequestTenant,
+} from "@/lib/request-organization";
+import { nestHeader, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
   organizationId: z.string().min(1),
@@ -24,28 +23,30 @@ export class InternalV1CommercialOutletsUpsertController {
   @HttpCode(200)
   async post(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
     try {
-      await runWithStaffTenantIfPresent(httpReq, async () => {
-        const authz = assertEnvServiceToken({
-          expectedEnvKeys: [
-            "SATELLITE_EVENT_SERVICE_TOKEN",
-            "CONTROL_PLANE_SERVICE_TOKEN",
-          ],
-          authorization: nestHeader(httpReq, "authorization"),
-          xServiceToken: nestHeader(httpReq, "x-service-token"),
-          allowOpenInNonProduction: false,
-        });
-        if (!authz.ok) {
-          return sendJson(httpRes, { error: authz.error }, authz.status);
-        }
+      const authz = assertEnvServiceToken({
+        expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN", "CONTROL_PLANE_SERVICE_TOKEN"],
+        authorization: nestHeader(httpReq, "authorization"),
+        xServiceToken: nestHeader(httpReq, "x-service-token"),
+        allowOpenInNonProduction: false,
+      });
+      if (!authz.ok) {
+        return sendJson(httpRes, { error: authz.error }, authz.status);
+      }
 
-        const body = bodySchema.parse(httpReq.body);
-        const outlet = await upsertCommercialOutletInFnb(body);
-        return sendJson(httpRes, {
-          id: outlet.id,
-          code: outlet.code,
-          name: outlet.name,
-          active: outlet.active,
-        });
+      const body = bodySchema.parse(httpReq.body);
+      assertS2SOrganizationIdHeader(
+        body.organizationId,
+        nestHeader(httpReq, "x-era-organization-id"),
+      );
+
+      const outlet = await runInS2SRequestTenant(body.organizationId, async () =>
+        upsertCommercialOutletInFnb(body),
+      );
+      return sendJson(httpRes, {
+        id: outlet.id,
+        code: outlet.code,
+        name: outlet.name,
+        active: outlet.active,
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

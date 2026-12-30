@@ -49,6 +49,40 @@ export async function listActiveStaffOutletIds(
   return rows.map((r) => r.outletId);
 }
 
+/** All staff-outlet rows including disabled outlets (27.3.1 / 27.6.2). */
+export async function listAssignedStaffOutletIds(
+  organizationId: string,
+  staffRosterId: string,
+): Promise<string[]> {
+  const rows = await prisma.staffOutletAccess.findMany({
+    where: {
+      organizationId,
+      staffId: staffRosterId,
+      staff: { active: true },
+    },
+    select: { outletId: true, isPrimary: true },
+    orderBy: [{ isPrimary: "desc" }, { outletId: "asc" }],
+  });
+  return rows.map((r) => r.outletId);
+}
+
+export async function mergeOutletIdsKeepingDisabledAssignments(
+  organizationId: string,
+  staffRosterId: string,
+  requestedOutletIds: string[],
+): Promise<string[]> {
+  const disabledAssigned = await prisma.staffOutletAccess.findMany({
+    where: {
+      organizationId,
+      staffId: staffRosterId,
+      outlet: { active: false },
+    },
+    select: { outletId: true },
+  });
+  const disabledIds = disabledAssigned.map((r) => r.outletId);
+  return [...new Set([...requestedOutletIds, ...disabledIds])];
+}
+
 export async function syncPrimaryOutletMirror(
   organizationId: string,
   staffRosterId: string,
@@ -338,7 +372,12 @@ export async function exportStaffOutletAccessForBackfill(
   organizationId: string,
   registryOpsCodes: string[] = [],
 ): Promise<{
-  rows: Array<{ cpEmploymentId: string; outletCode: string; isPrimary: boolean }>;
+  rows: Array<{
+    cpEmploymentId: string;
+    outletCode: string;
+    isPrimary: boolean;
+    cpRevision: number;
+  }>;
   unlinkedStaff: Array<{ staffId: string; staffCode: string }>;
   fnbOnlyOutlets: Array<{ outletCode: string; outletName: string; assignmentCount: number }>;
 }> {
@@ -375,6 +414,7 @@ export async function exportStaffOutletAccessForBackfill(
         cpEmploymentId: r.staff.cpEmploymentId!,
         outletCode: r.outlet.code,
         isPrimary: r.isPrimary,
+        cpRevision: r.cpRevision ?? 0,
       })),
     unlinkedStaff: rosterWithoutCp.map((s) => ({
       staffId: s.id,

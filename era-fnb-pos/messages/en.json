@@ -1602,6 +1602,22 @@
     "outletsSaved": "Outlet access updated",
     "outletsSaveFailed": "Could not save outlet access",
     "outletsFnbOnlyWarning": "These F&B outlets are not registered in Control Plane yet (access is kept): {list}. Add a separate commercial outlet under Workspace → Structure (F&B POS) — never map to a different commercial code.",
-    "outletsFnbOnlyItem": "{name} ({code})"
+    "outletsFnbOnlyItem": "{name} ({code})",
+    "viewStaffCards": "Staff cards",
+    "viewByOutlet": "Staff by outlet",
+    "outletPicker": "Outlet",
+    "outletStaffEmpty": "No staff at this outlet",
+    "otherOutlets": "Other outlets",
+    "addStaffToOutlet": "Add staff",
+    "removeFromOutlet": "Remove from outlet",
+    "bulkAssign": "Assign outlet",
+    "bulkRevoke": "Remove outlet",
+    "bulkSummaryTitle": "Confirm changes",
+    "bulkSummaryAssign": "Assign {outlet} to {count} staff",
+    "bulkSummaryRevoke": "Remove {outlet} from {count} staff",
+    "bulkApply": "Apply",
+    "outletsOpenChecksConfirm": "This staff member has {count} open check(s) at a removed outlet. Continue?",
+    "assignmentPrimary": "Primary",
+    "assignmentAdditional": "Additional"
   }
 }

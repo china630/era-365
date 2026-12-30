@@ -4,11 +4,21 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
-import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { replaceStaffOutletsOnCp } from "@/lib/cp-fnb-staff-outlet.client";
-import { listActiveStaffOutletIds } from "@/lib/staff-outlet-access.service";
+import {
+  listActiveStaffOutletIds,
+  mergeOutletIdsKeepingDisabledAssignments,
+} from "@/lib/staff-outlet-access.service";
+import { resolveStaffOutletActor } from "@/lib/labor-staff-outlet-actor";
 import { recordFbAudit } from "@/lib/satellite-audit";
-import { enterFnbStaff, fnbNestSession, nestHeader, runWithFnbTenant, sendJson, sendRouteError } from "../../bridge";
+import {
+  enterFnbStaff,
+  fnbNestSession,
+  nestHeader,
+  runWithFnbTenant,
+  sendJson,
+  sendRouteError,
+} from "../../bridge";
 
 const bulkSchema = z.object({
   staffIds: z.array(z.string().min(1)).min(1),
@@ -38,7 +48,7 @@ export class LaborOutletStaffController {
         const outlet = await prisma.outlet.findFirst({ where: { id: outletId } });
         if (!outlet) return sendJson(httpRes, { error: "Not found" }, 404);
         const rows = await prisma.staffOutletAccess.findMany({
-          where: { outletId, outlet: { active: true } },
+          where: { outletId, organizationId: outlet.organizationId },
           include: {
             staff: {
               select: {
@@ -50,13 +60,32 @@ export class LaborOutletStaffController {
                 cpEmploymentId: true,
               },
             },
+            outlet: { select: { active: true, name: true } },
           },
           orderBy: [{ isPrimary: "desc" }, { staff: { fullName: "asc" } }],
         });
+        const staffIds = rows.map((r) => r.staff.id);
+        const otherByStaff = new Map<string, string[]>();
+        if (staffIds.length > 0) {
+          const otherRows = await prisma.staffOutletAccess.findMany({
+            where: {
+              staffId: { in: staffIds },
+              outletId: { not: outletId },
+              outlet: { active: true },
+            },
+            include: { outlet: { select: { name: true, code: true } } },
+          });
+          for (const row of otherRows) {
+            const list = otherByStaff.get(row.staffId) ?? [];
+            list.push(row.outlet.name);
+            otherByStaff.set(row.staffId, list);
+          }
+        }
         return sendJson(httpRes, {
           outletId: outlet.id,
           outletName: outlet.name,
           outletCode: outlet.code,
+          outletActive: outlet.active,
           staff: rows
             .filter((r) => r.staff.active)
             .map((r) => ({
@@ -66,6 +95,9 @@ export class LaborOutletStaffController {
               pinRole: r.staff.pinRole,
               isPrimary: r.isPrimary,
               cpLinked: Boolean(r.staff.cpEmploymentId),
+              assignmentKind: r.isPrimary ? "primary" : "additional",
+              otherOutlets: otherByStaff.get(r.staff.id) ?? [],
+              outletDisabled: !r.outlet.active,
             })),
         });
       });
@@ -92,30 +124,44 @@ export class LaborOutletStaffController {
               results.push({ staffId, ok: false, error: "NOT_LINKED_TO_CP" });
               continue;
             }
-            const assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
-            const outlets = await prisma.outlet.findMany({
-              where: { id: { in: body.outletIds }, active: true },
-            });
-            const byId = new Map(outlets.map((o) => [o.id, o]));
+            const actor = await resolveStaffOutletActor(
+              session,
+              staff.cpEmploymentId,
+              staff.organizationId,
+            );
+            if ("error" in actor) {
+              results.push({ staffId, ok: false, error: actor.error });
+              continue;
+            }
+            let assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
             let nextIds = new Set(assignedIds);
             if (body.action === "assign") {
               for (const id of body.outletIds) nextIds.add(id);
             } else {
               for (const id of body.outletIds) nextIds.delete(id);
             }
+            const merged = await mergeOutletIdsKeepingDisabledAssignments(
+              staff.organizationId,
+              staff.id,
+              [...nextIds],
+            );
+            nextIds = new Set(merged);
             if (nextIds.size === 0) {
               results.push({ staffId, ok: false, error: "AT_LEAST_ONE_OUTLET" });
               continue;
             }
-            const codes = [...nextIds].map((id) => byId.get(id)?.code ?? null);
             const resolved = await prisma.outlet.findMany({
               where: { id: { in: [...nextIds] } },
             });
-            const codeList = resolved.map((o) => o.code);
+            const codeList = resolved.filter((o) => o.active).map((o) => o.code);
+            if (codeList.length === 0) {
+              results.push({ staffId, ok: false, error: "AT_LEAST_ONE_ACTIVE_OUTLET" });
+              continue;
+            }
             const primary =
               body.primaryOutletId && nextIds.has(body.primaryOutletId)
-                ? resolved.find((o) => o.id === body.primaryOutletId)?.code
-                : resolved[0]?.code;
+                ? resolved.find((o) => o.id === body.primaryOutletId && o.active)?.code
+                : resolved.find((o) => o.active)?.code;
             if (!primary) {
               results.push({ staffId, ok: false, error: "PRIMARY_REQUIRED" });
               continue;
@@ -124,6 +170,8 @@ export class LaborOutletStaffController {
               employmentId: staff.cpEmploymentId,
               outletCodes: codeList,
               primaryOutletCode: primary,
+              actorEmploymentId: actor.actorEmploymentId,
+              elevated: actor.canManageAll,
             });
             results.push({ staffId, ok: true });
           } catch (err) {

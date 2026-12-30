@@ -38,6 +38,7 @@ export class WorkforceFnbStaffOutletInternalController {
       primaryOutletCode?: string | null;
       actorUserId?: string | null;
       actorEmploymentId?: string | null;
+      elevated?: boolean;
     },
   ) {
     this.assertServiceToken(authorization, xServiceToken);
@@ -56,6 +57,7 @@ export class WorkforceFnbStaffOutletInternalController {
       {
         actorUserId: body.actorUserId ?? null,
         actorEmploymentId: body.actorEmploymentId ?? null,
+        elevated: body.elevated === true,
       },
     );
   }
@@ -71,6 +73,7 @@ export class WorkforceFnbStaffOutletInternalController {
         cpEmploymentId: string;
         outletCode: string;
         isPrimary: boolean;
+        cpRevision?: number;
       }>;
     },
   ) {

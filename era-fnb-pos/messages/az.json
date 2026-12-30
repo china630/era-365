@@ -1602,6 +1602,22 @@
     "outletsSaved": "Nöqtə girişi yeniləndi",
     "outletsSaveFailed": "Nöqtələr saxlanmadı",
     "outletsFnbOnlyWarning": "Bu F&B nöqtələri hələ Control Plane-də qeydiyyatdan keçməyib (giriş saxlanılır): {list}. Workspace → Structure (F&B POS) altında ayrıca kommersial nöqtə əlavə edin — başqa kommersial kodla uyğunlaşdırmayın.",
-    "outletsFnbOnlyItem": "{name} ({code})"
+    "outletsFnbOnlyItem": "{name} ({code})",
+    "viewStaffCards": "Personal kartları",
+    "viewByOutlet": "Məntəqə üzrə personal",
+    "outletPicker": "Məntəqə",
+    "outletStaffEmpty": "Bu məntəqədə personal yoxdur",
+    "otherOutlets": "Digər məntəqələr",
+    "addStaffToOutlet": "Personal əlavə et",
+    "removeFromOutlet": "Məntəqədən çıxar",
+    "bulkAssign": "Məntəqə təyin et",
+    "bulkRevoke": "Məntəqəni sil",
+    "bulkSummaryTitle": "Dəyişiklikləri təsdiqlə",
+    "bulkSummaryAssign": "{count} işçiyə {outlet} təyin et",
+    "bulkSummaryRevoke": "{count} işçidən {outlet} sil",
+    "bulkApply": "Tətbiq et",
+    "outletsOpenChecksConfirm": "Silinən məntəqədə bu işçinin {count} açıq çeki var. Davam?",
+    "assignmentPrimary": "Əsas",
+    "assignmentAdditional": "Əlavə"
   }
 }

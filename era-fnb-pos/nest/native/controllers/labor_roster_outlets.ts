@@ -4,17 +4,17 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
-import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import {
   describeStaffOutletRegistryAlignment,
-  listActiveStaffOutletIds,
+  listAssignedStaffOutletIds,
+  mergeOutletIdsKeepingDisabledAssignments,
 } from "@/lib/staff-outlet-access.service";
 import {
   fetchCpFnbRegistryOpsCodes,
   replaceStaffOutletsOnCp,
 } from "@/lib/cp-fnb-staff-outlet.client";
-import { findUserWithRoleById } from "@/lib/fnb-auth.service";
-import { PERMISSIONS as P } from "@/lib/auth/permissions";
+import { resolveStaffOutletActor } from "@/lib/labor-staff-outlet-actor";
+import { countStaffOpenChecksAtOutlets } from "@/lib/staff-outlet-open-checks";
 import { listActiveOutlets } from "@/lib/outlet.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
@@ -29,25 +29,8 @@ import {
 const putSchema = z.object({
   outletIds: z.array(z.string().min(1)).min(1),
   primaryOutletId: z.string().min(1).optional(),
+  confirmOpenChecks: z.boolean().optional(),
 });
-
-async function resolveManagerStaffId(
-  session: Awaited<ReturnType<typeof fnbNestSession>>,
-): Promise<string | null> {
-  if (!session) return null;
-  if (session.pin === true) return session.sub?.trim() ?? null;
-  if (!session.sub) return null;
-  const user = await prisma.user.findFirst({
-    where: { id: session.sub },
-    select: { cpEmploymentId: true },
-  });
-  if (!user?.cpEmploymentId) return null;
-  const roster = await prisma.staffRoster.findFirst({
-    where: { cpEmploymentId: user.cpEmploymentId },
-    select: { id: true },
-  });
-  return roster?.id ?? null;
-}
 
 @Controller()
 export class LaborRosterOutletsController {
@@ -73,8 +56,20 @@ export class LaborRosterOutletsController {
         });
         if (!staff) return sendJson(httpRes, { error: "Not found" }, 404);
 
-        const assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
-        const outlets = await listActiveOutlets();
+        const assignedIds = await listAssignedStaffOutletIds(staff.organizationId, staff.id);
+        const activeOutlets = await listActiveOutlets();
+        const activeIds = new Set(activeOutlets.map((o) => o.id));
+        const disabledAssigned = await prisma.outlet.findMany({
+          where: {
+            organizationId: staff.organizationId,
+            active: false,
+            id: { in: assignedIds },
+          },
+        });
+        const outlets = [
+          ...activeOutlets,
+          ...disabledAssigned.filter((o) => !activeIds.has(o.id)),
+        ];
         const registryOpsCodes = await fetchCpFnbRegistryOpsCodes(staff.organizationId);
         const registryAlignment = await describeStaffOutletRegistryAlignment(
           staff.organizationId,
@@ -127,97 +122,64 @@ export class LaborRosterOutletsController {
           return sendJson(httpRes, { error: "Staff is not linked to workforce employment" }, 422);
         }
 
-        const bypass =
-          session &&
-          hasFnbPermissionBypass({
-            login: session.login,
-            role: session.role,
-            isOwner: session.isOwner === true,
-            pin: session.pin === true,
-          });
-        const canManageAll =
-          bypass || (session?.permissions ?? []).includes(PERMISSIONS.OUTLETS_MANAGE);
-
-        let actorEmploymentId: string | null = null;
-        if (!canManageAll) {
-          if (session?.pin === true) {
-            const actorRoster = await prisma.staffRoster.findFirst({
-              where: { id: session.sub?.trim() },
-              select: { cpEmploymentId: true },
-            });
-            actorEmploymentId = actorRoster?.cpEmploymentId ?? null;
-          } else if (session?.sub) {
-            const user = await prisma.user.findFirst({
-              where: {
-                OR: [{ id: session.sub }, { controlPlaneUserId: session.sub }],
-              },
-              select: { cpEmploymentId: true },
-            });
-            actorEmploymentId = user?.cpEmploymentId ?? null;
-          }
-          if (!actorEmploymentId) {
-            return sendJson(httpRes, { error: "Forbidden" }, 403);
-          }
-          const targetUser = await prisma.user.findFirst({
-            where: { cpEmploymentId: staff.cpEmploymentId, organizationId: staff.organizationId },
-            select: { id: true },
-          });
-          if (targetUser) {
-            const withRole = await findUserWithRoleById(targetUser.id, staff.organizationId);
-            if (withRole) {
-              let perms: string[] = [];
-              try {
-                perms = JSON.parse(withRole.role.permissionsJson ?? "[]") as string[];
-              } catch {
-                perms = [];
-              }
-              if (
-                withRole.role.code === "BUSINESS_OWNER" ||
-                perms.includes(P.OUTLETS_MANAGE)
-              ) {
-                return sendJson(
-                  httpRes,
-                  { error: "Cannot change outlet assignments for an admin" },
-                  403,
-                );
-              }
-            }
-          }
+        const actor = await resolveStaffOutletActor(
+          session,
+          staff.cpEmploymentId,
+          staff.organizationId,
+        );
+        if ("error" in actor) {
+          return sendJson(httpRes, { error: actor.error }, actor.status);
         }
 
+        const mergedOutletIds = await mergeOutletIdsKeepingDisabledAssignments(
+          staff.organizationId,
+          staff.id,
+          body.outletIds,
+        );
+
         const outlets = await prisma.outlet.findMany({
-          where: { id: { in: body.outletIds } },
+          where: { id: { in: mergedOutletIds } },
         });
         const outletById = new Map(outlets.map((o) => [o.id, o]));
         const codes: string[] = [];
-        for (const id of body.outletIds) {
+        for (const id of mergedOutletIds) {
           const row = outletById.get(id);
-          if (!row?.active) {
+          if (!row) {
             return sendJson(httpRes, { error: "Outlet not found" }, 404);
           }
           codes.push(row.code);
         }
-        const primaryId = body.primaryOutletId ?? body.outletIds[0]!;
-        const primary = outletById.get(primaryId);
+        let primaryId = body.primaryOutletId ?? mergedOutletIds[0]!;
+        let primary = outletById.get(primaryId);
+        if (!primary?.active) {
+          const activePrimary = mergedOutletIds.find((id) => outletById.get(id)?.active);
+          if (!activePrimary) {
+            return sendJson(httpRes, { error: "Primary outlet not found" }, 404);
+          }
+          primaryId = activePrimary;
+          primary = outletById.get(primaryId);
+        }
         if (!primary) {
           return sendJson(httpRes, { error: "Primary outlet not found" }, 404);
         }
 
-        const beforeIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
-        const removedIds = beforeIds.filter((id) => !body.outletIds.includes(id));
+        const beforeIds = await listAssignedStaffOutletIds(staff.organizationId, staff.id);
+        const removedIds = beforeIds.filter((id) => !mergedOutletIds.includes(id));
         if (removedIds.length > 0) {
-          const openChecks = await prisma.ticket.count({
-            where: {
-              organizationId: staff.organizationId,
-              outletId: { in: removedIds },
-              status: "OPEN",
-            },
-          });
-          if (openChecks > 0) {
+          const openChecks = await countStaffOpenChecksAtOutlets(
+            staff.organizationId,
+            { staffCode: staff.staffCode, fullName: staff.fullName },
+            removedIds,
+          );
+          if (openChecks > 0 && body.confirmOpenChecks !== true) {
             return sendJson(
               httpRes,
-              { error: "OPEN_CHECKS_AT_REMOVED_OUTLET", openChecks },
-              409,
+              {
+                warning: "OPEN_CHECKS_FOR_STAFF_AT_REMOVED_OUTLET",
+                openChecks,
+                requiresConfirm: true,
+              },
+              200,
             );
           }
         }
@@ -226,7 +188,8 @@ export class LaborRosterOutletsController {
           employmentId: staff.cpEmploymentId,
           outletCodes: codes,
           primaryOutletCode: primary.code,
-          actorEmploymentId,
+          actorEmploymentId: actor.actorEmploymentId,
+          elevated: actor.canManageAll,
         });
 
         await recordFbAudit(
@@ -235,10 +198,10 @@ export class LaborRosterOutletsController {
           staff.id,
           "STAFF_OUTLETS_UPDATE",
           {
-            added: body.outletIds.filter((id) => !beforeIds.includes(id)),
+            added: mergedOutletIds.filter((id) => !beforeIds.includes(id)),
             removed: removedIds,
             primaryOutletId: primary.id,
-            outletIds: body.outletIds,
+            outletIds: mergedOutletIds,
           },
         );
 
@@ -246,7 +209,7 @@ export class LaborRosterOutletsController {
           where: { id: staff.id },
           select: { outletId: true },
         });
-        const assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
+        const assignedIds = await listAssignedStaffOutletIds(staff.organizationId, staff.id);
         return sendJson(httpRes, {
           ok: true,
           assignedOutletIds: assignedIds,

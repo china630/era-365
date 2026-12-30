@@ -1,0 +1,156 @@
+import type { Response } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { prisma } from "@/lib/prisma";
+import {
+  assertPinSessionOutletAccess,
+  sessionResolvedOutletId,
+} from "@/lib/outlet-session-scope";
+
+function readOutletCookie(req: GuardRequest): string | undefined {
+  const header = req.get?.("cookie") ?? (req.headers?.cookie as string | undefined);
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith("era_fb_outlet_id=")) continue;
+    const value = decodeURIComponent(trimmed.slice("era_fb_outlet_id=".length)).trim();
+    return value || undefined;
+  }
+  return undefined;
+}
+
+type GuardRequest = {
+  method?: string;
+  originalUrl?: string;
+  url?: string;
+  params?: Record<string, string>;
+  query?: Record<string, unknown>;
+  __fnbSession?: SatelliteStaffSessionPayload;
+  get?: (name: string) => string | undefined;
+  headers?: Record<string, unknown>;
+};
+
+/** Paths where PIN staff operate on outlet-scoped floor data (cookie/query outlet). */
+const OUTLET_DATA_PREFIXES = [
+  "/api/halls",
+  "/api/menu",
+  "/api/tables",
+  "/api/kds",
+  "/api/labor/clock",
+  "/api/reports/",
+  "/api/shifts",
+  "/api/stream/outlet/",
+  "/api/dashboard/",
+  "/api/tickets",
+] as const;
+
+/** PIN may call without outlet binding (auth, roster admin, internal). */
+const PIN_GUARD_EXEMPT_PREFIXES = [
+  "/api/auth/",
+  "/api/internal/",
+  "/api/labor/roster",
+  "/api/labor/staff-outlets",
+  "/api/labor/outlets/",
+  "/api/outlets",
+  "/api/admin/",
+  "/api/desktop/",
+  "/api/integration/",
+] as const;
+
+function requestPath(req: GuardRequest): string {
+  const raw = req.originalUrl ?? req.url ?? "";
+  return raw.split("?")[0] ?? "";
+}
+
+function isExempt(path: string): boolean {
+  return PIN_GUARD_EXEMPT_PREFIXES.some((p) => path.startsWith(p));
+}
+
+function ticketIdFromPath(path: string): string | null {
+  const m = path.match(/^\/api\/tickets\/([^/]+)/);
+  if (!m?.[1]) return null;
+  if (m[1] === "room-service" || m[1] === "void-empty") return null;
+  return decodeURIComponent(m[1]);
+}
+
+function shiftIdFromPath(path: string): string | null {
+  const m = path.match(/^\/api\/shifts\/([^/]+)/);
+  if (!m?.[1] || m[1] === "open") return null;
+  return decodeURIComponent(m[1]);
+}
+
+function reservationIdOpenTicket(path: string): string | null {
+  const m = path.match(/^\/api\/reservations\/([^/]+)\/open-ticket/);
+  return m?.[1] ? decodeURIComponent(m[1]) : null;
+}
+
+async function denyOutlet(
+  session: SatelliteStaffSessionPayload,
+  outletId: string,
+  httpRes: Response,
+): Promise<boolean> {
+  const denied = await assertPinSessionOutletAccess(session, outletId);
+  if (denied) {
+    httpRes.status(denied.status).json({ error: denied.error });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Central §27.5 enforcement for PIN sessions on outlet/ticket data routes.
+ * Returns true when the request must stop (response already sent).
+ */
+export async function guardPinOutletDataForRequest(
+  req: GuardRequest,
+  session: SatelliteStaffSessionPayload,
+  httpRes: Response,
+): Promise<boolean> {
+  if (session.pin !== true) return false;
+  const path = requestPath(req);
+  if (isExempt(path)) return false;
+
+  const ticketId = ticketIdFromPath(path);
+  if (ticketId) {
+    const ticket = await prisma.ticket.findFirst({
+      where: { id: ticketId },
+      select: { outletId: true },
+    });
+    if (ticket && (await denyOutlet(session, ticket.outletId, httpRes))) return true;
+    return false;
+  }
+
+  const shiftId = shiftIdFromPath(path);
+  if (shiftId) {
+    const shift = await prisma.posShift.findFirst({
+      where: { id: shiftId },
+      select: { outletId: true },
+    });
+    if (shift && (await denyOutlet(session, shift.outletId, httpRes))) return true;
+    return false;
+  }
+
+  const reservationId = reservationIdOpenTicket(path);
+  if (reservationId) {
+    const row = await prisma.tableReservation.findFirst({
+      where: { id: reservationId },
+      select: { table: { select: { outletId: true } } },
+    });
+    const outletId = row?.table.outletId;
+    if (outletId && (await denyOutlet(session, outletId, httpRes))) return true;
+    return false;
+  }
+
+  if (!OUTLET_DATA_PREFIXES.some((p) => path.startsWith(p))) {
+    return false;
+  }
+
+  const outletId = sessionResolvedOutletId(session, readOutletCookie(req));
+  if (!outletId) {
+    httpRes.status(400).json({ error: "OUTLET_REQUIRED" });
+    return true;
+  }
+  return denyOutlet(session, outletId, httpRes);
+}
+
+/** Documented exempt routes for static coverage (admin/setup, session bootstrap). */
+export const PIN_OUTLET_GUARD_EXEMPT_PATH_PREFIXES = [...PIN_GUARD_EXEMPT_PREFIXES];

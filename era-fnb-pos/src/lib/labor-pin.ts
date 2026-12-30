@@ -119,28 +119,6 @@ export async function upsertStaffRosterRow(data: {
     "@/lib/staff-outlet-access.service"
   );
   await ensureStaffOutletProjectionForRoster(row);
-  if (data.cpEmploymentId?.trim()) {
-    const outlet = await prisma.outlet.findFirst({
-      where: { id: rest.outletId, organizationId },
-      select: { code: true },
-    });
-    if (outlet) {
-      try {
-        const { replaceStaffOutletsOnCp } = await import("@/lib/cp-fnb-staff-outlet.client");
-        await replaceStaffOutletsOnCp({
-          organizationId,
-          employmentId: data.cpEmploymentId.trim(),
-          outletCodes: [outlet.code],
-          primaryOutletCode: outlet.code,
-        });
-      } catch (err) {
-        console.warn(
-          "[fnb-pos] roster upsert orchestrator staff-outlet sync skipped:",
-          err instanceof Error ? err.message : err,
-        );
-      }
-    }
-  }
   return row;
 }
 

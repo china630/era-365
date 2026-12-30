@@ -27,6 +27,8 @@ export async function replaceStaffOutletsOnCp(input: {
   primaryOutletCode?: string | null;
   actorEmploymentId?: string | null;
   organizationId?: string;
+  /** Org admin / outlets.manage bypass — internal replace requires actor or elevated. */
+  elevated?: boolean;
 }): Promise<void> {
   const organizationId = input.organizationId?.trim() || requestOrganizationId();
   const base = orchBase();
@@ -52,6 +54,7 @@ export async function replaceStaffOutletsOnCp(input: {
           ? fnbOpsCodeFromCommercialCode(input.primaryOutletCode)
           : undefined,
         actorEmploymentId: input.actorEmploymentId ?? undefined,
+        elevated: input.elevated === true ? true : undefined,
       }),
     },
   );
