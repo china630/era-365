@@ -124,6 +124,7 @@ export default function ElektraPos() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
+  const [outletId, setOutletId] = useState<string | undefined>(undefined);
   const [staffName, setStaffName] = useState("");
   const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
@@ -260,6 +261,9 @@ export default function ElektraPos() {
         (row: { id: string }) => row.id === outletsData.selectedOutletId,
       );
       setOutletName(selected?.name ?? "");
+      setOutletId(
+        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : undefined,
+      );
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
       setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
@@ -683,6 +687,9 @@ export default function ElektraPos() {
 
   async function handleMenuAction(action: import("@/components/new-mode/NewModeOverflowMenu").NewModeMenuAction) {
     switch (action) {
+      case "managerRequests":
+        void navigateFromNewMode("/manager-requests");
+        break;
       case "openTickets": {
         const rows = await fetchOpenTickets();
         setOpenTickets(rows);
@@ -873,6 +880,7 @@ export default function ElektraPos() {
       <NewModeHeader
         staffName={staffName}
         outletName={outletName}
+        outletId={outletId}
         pinSession={pinSession}
         screen={screen}
         me={me}
@@ -1929,13 +1937,15 @@ export default function ElektraPos() {
 
       <ManagerPinModal
         open={fiscalRetryPinOpen}
+        requireLogin={false}
         busy={opsBusy}
         onClose={() => setFiscalRetryPinOpen(false)}
         onSubmit={async (pin) => {
           if (!payResult?.ticketId) return;
+          const managerPin = typeof pin === "string" ? pin : pin.pin;
           setOpsBusy(true);
           try {
-            const data = await retryTicketFiscal(payResult.ticketId, pin);
+            const data = await retryTicketFiscal(payResult.ticketId, managerPin);
             setPayResult((prev) =>
               prev ? { ...prev, fiscal: parsePayFiscalUi(data) } : prev,
             );

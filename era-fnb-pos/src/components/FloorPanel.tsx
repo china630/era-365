@@ -165,6 +165,7 @@ export default function FloorPanel() {
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(null);
   const [canPay, setCanPay] = useState<boolean | null>(null);
+  const [mayVoid, setMayVoid] = useState(false);
   const [hallMode, setHallMode] = useState(false);
   const [actorName, setActorName] = useState("");
   const [mayLimit, setMayLimit] = useState(false);
@@ -334,6 +335,7 @@ export default function FloorPanel() {
       setMayLimit(fnbCan(me, PERMISSIONS.TICKETS_LIMIT));
       setMayIkram(fnbCan(me, PERMISSIONS.TICKETS_IKRAM));
       setMayMove(fnbCan(me, PERMISSIONS.TICKETS_MOVE));
+      setMayVoid(fnbCan(me, PERMISSIONS.TICKETS_VOID));
       setMayCloseShift(grants?.mayClose === true || fnbCan(me, PERMISSIONS.SHIFTS_CLOSE));
       setActorName(typeof me?.fullName === "string" ? me.fullName : "");
       setBankTerminalId(typeof grants?.bankTerminalId === "string" ? grants.bankTerminalId : null);
@@ -955,7 +957,7 @@ export default function FloorPanel() {
   }
 
   async function cancelTicket() {
-    if (busy.current || !activeTicketId || !canPay) return;
+    if (busy.current || !activeTicketId || !mayVoid) return;
     if (!window.confirm(t("confirmCancel"))) return;
     busy.current = true;
     try {
@@ -1600,13 +1602,15 @@ export default function FloorPanel() {
                           {t("moveTable")}
                         </button>
                       ) : null}
-                      <button
-                        type="button"
-                        className="min-h-14 rounded border border-[#C0392B] px-3 py-2 text-sm text-[#C0392B]"
-                        onClick={() => void cancelTicket()}
-                      >
-                        {t("cancelTicket")}
-                      </button>
+                      {mayVoid ? (
+                        <button
+                          type="button"
+                          className="min-h-14 rounded border border-[#C0392B] px-3 py-2 text-sm text-[#C0392B]"
+                          onClick={() => void cancelTicket()}
+                        >
+                          {t("cancelTicket")}
+                        </button>
+                      ) : null}
                     </div>
                     {hotelMode ? (
                       <div className="space-y-2">

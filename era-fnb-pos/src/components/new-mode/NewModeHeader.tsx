@@ -8,6 +8,7 @@ import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
 import PinOutletSwitch from "@/components/PinOutletSwitch";
 import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
+import NewModeNotificationBell from "@/components/new-mode/NewModeNotificationBell";
 import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
 
 export type { DishSearchRow };
@@ -15,6 +16,7 @@ export type { DishSearchRow };
 type Props = {
   staffName: string;
   outletName: string;
+  outletId?: string;
   pinSession: boolean;
   screen: "hall" | "order";
   me: { role?: string; permissions?: string[]; pin?: boolean } | null;
@@ -37,6 +39,7 @@ type Props = {
 export default function NewModeHeader({
   staffName,
   outletName,
+  outletId,
   pinSession,
   screen,
   me,
@@ -120,6 +123,7 @@ export default function NewModeHeader({
         />
         <OfflineStatusChip />
         <NewModeClock />
+        <NewModeNotificationBell outletId={outletId} />
         <NewModeLocaleButton ariaLabel={t("language")} />
         <NewModeOverflowMenu me={me} hotelMode={hotelMode} screen={screen} onAction={onMenuAction} />
       </div>

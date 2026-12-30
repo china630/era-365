@@ -34,7 +34,8 @@ export type NewModeMenuAction =
   | "directoriesRoster"
   | "directoriesAccess"
   | "settings"
-  | "printers";
+  | "printers"
+  | "managerRequests";
 
 type Props = {
   me: { role?: string; permissions?: string[]; pin?: boolean } | null;
@@ -49,6 +50,8 @@ type Group = { title: string; items: Item[] };
 
 export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }: Props) {
   const t = useTranslations("newMode.menu");
+  const tm = useTranslations("newMode.managerRequests");
+  const ta = useTranslations("newMode.approval");
   const { profile, status: navStatus } = useOpsNavProfile();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -69,12 +72,15 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     const canAdmin = fnbCan(me, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
 
     if (screen === "hall" || screen === "order") {
-      if (canMove) sales.push({ id: "moveTable", label: t("moveTable") });
-      if (canMove) sales.push({ id: "mergeTables", label: t("mergeTables") });
+      const needs = ta("needsConfirmation");
+      const withNeed = (label: string, allowed: boolean) =>
+        allowed ? label : `${label} · ${needs}`;
+      if (canMove || !canMove) sales.push({ id: "moveTable", label: withNeed(t("moveTable"), canMove) });
+      if (canMove || !canMove) sales.push({ id: "mergeTables", label: withNeed(t("mergeTables"), canMove) });
       if (canLines) sales.push({ id: "moveLines", label: t("moveLines") });
-      if (canVoid) sales.push({ id: "voidTicket", label: t("voidTicket") });
-      sales.push({ id: "ikramZayi", label: t("ikramZayi") });
-      if (canDiscount) sales.push({ id: "discount", label: t("discount") });
+      sales.push({ id: "voidTicket", label: withNeed(t("voidTicket"), canVoid) });
+      sales.push({ id: "ikramZayi", label: withNeed(t("ikramZayi"), fnbCan(me, PERMISSIONS.TICKETS_IKRAM)) });
+      sales.push({ id: "discount", label: withNeed(t("discount"), canDiscount) });
     }
     if (screen === "order") {
       sales.push({ id: "precheck", label: t("precheck") });
@@ -88,6 +94,10 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
       }
     }
 
+    lists.push({
+      id: "managerRequests",
+      label: tm("menu"),
+    });
     lists.push({ id: "openTickets", label: t("openTickets") });
     if (canSales) lists.push({ id: "closedTickets", label: t("closedTickets") });
 

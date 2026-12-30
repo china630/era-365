@@ -1865,12 +1865,48 @@
       "dishNoOpen": "Open a table on the floor plan first"
     },
     "managerPin": {
-      "title": "Manager approval",
+      "title": "Confirm manager PIN",
+      "loginLabel": "Manager login",
       "prompt": "Enter manager PIN",
       "masked": "PIN entry",
       "invalidPin": "Invalid manager PIN",
       "attemptsLeft": "{left} attempt(s) left",
-      "tooManyAttempts": "Too many attempts — try again later"
+      "tooManyAttempts": "Too many attempts"
+    },
+    "approval": {
+      "needsConfirmation": "Needs approval",
+      "choiceTitle": "Request: {operation}",
+      "managerPin": "Manager PIN",
+      "sendToManager": "Send to manager",
+      "requestSent": "Request sent to manager",
+      "linePending": "Awaiting approval",
+      "pendingPaymentBlock": "This check has pending manager requests"
+    },
+    "managerRequests": {
+      "menu": "Manager requests",
+      "title": "Manager requests",
+      "tabPending": "Pending",
+      "tabApproved": "Approved",
+      "tabRejected": "Rejected",
+      "tabClosed": "Closed without decision",
+      "empty": "No requests",
+      "retry": "Retry",
+      "approve": "Approve",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "rejectComment": "Comment",
+      "conflict": "Request was already handled by another staff member",
+      "beforeAfter": "now / after operation"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty": "No notifications",
+      "readAll": "Mark all read",
+      "readyToast": "Ready: {count} dish(es)",
+      "soundOff": "Mute sound on this terminal",
+      "newManagerRequest": "New manager request",
+      "requestApproved": "Request approved",
+      "requestRejected": "Request rejected"
     },
     "lines": {
       "lineMenu": "Line actions",

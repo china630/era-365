@@ -211,4 +211,12 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/admin/desktop-printers` | SCREEN_ADMIN_SETTINGS | name, kind, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-print-routes` | SCREEN_ADMIN_SETTINGS | station, printer, copies, hall, device | `/admin/desktop-devices` | `desktop_v1.ts` |
 
-**Total routes:** 190
+| GET | `api/manager-requests` | session + outlet scope | query tab/filters | `/manager-requests` new mode | `manager_requests.ts` |
+| GET | `api/manager-requests/pending-count` | session + outlet scope | — | `NewModeOverflowMenu` / bell | `manager_requests.ts` |
+| GET | `api/manager-requests/:id` | session | — | `/manager-requests` | `manager_requests.ts` |
+| POST | `api/manager-requests` | session | ticketId, operationType, params, reason | new mode approval UI | `manager_requests.ts` |
+| POST | `api/manager-requests/:id/decide` | manager perm for op | approve, comment?, managerConfirmation? | `/manager-requests` | `manager_requests.ts` |
+| PATCH | `api/manager-requests/:id/withdraw` | author | — | `/manager-requests` | `manager_requests.ts` |
+| POST | `api/manager/verify` | session | operationType, login, pin | `ManagerPinModal` | `manager_verify.ts` |
+
+**Total routes:** 197

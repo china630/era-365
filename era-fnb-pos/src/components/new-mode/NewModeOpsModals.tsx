@@ -14,7 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { FnbApiError } from "@/lib/api/client";
 import { batchLineOp, batchMoveLines, mergeTickets } from "@/lib/api/tickets";
-import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
+import ManagerPinModal, { type ManagerPinSubmit } from "@/components/new-mode/ManagerPinModal";
 import { useModalEscape } from "@/components/new-mode/use-modal-escape";
 
 export type OpenTicketRow = {
@@ -724,12 +724,13 @@ export function IkramZayiModal({
     return row.labelAz;
   }
 
-  async function applyBatch(managerPin?: string) {
+  async function applyBatch(managerPin?: ManagerPinSubmit) {
     if (!ticketId || selected.length === 0 || !reasonId) return;
+    const pin = typeof managerPin === "string" ? managerPin : managerPin?.pin;
     onBusyChange?.(true);
     try {
       await batchLineOp(ticketId, {
-        ...(managerPin ? { managerPin } : {}),
+        ...(pin ? { managerPin: pin } : {}),
         items: selected.map((lineId) => ({ lineId, op, reasonId })),
       });
       showSuccess(t("ikramZayiOk"));
@@ -828,9 +829,10 @@ export function IkramZayiModal({
       </ModalShell>
       <ManagerPinModal
         open={pinOpen}
+        requireLogin={false}
         busy={busy}
         onClose={() => setPinOpen(false)}
-        onSubmit={(pin) => applyBatch(pin)}
+        onSubmit={(pin) => void applyBatch(pin)}
       />
     </>
   );

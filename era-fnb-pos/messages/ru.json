@@ -1865,12 +1865,48 @@
       "dishNoOpen": "Сначала откройте стол на плане зала"
     },
     "managerPin": {
-      "title": "Подтверждение менеджера",
+      "title": "Подтвердите PIN менеджера",
+      "loginLabel": "Логин менеджера",
       "prompt": "Введите PIN менеджера",
       "masked": "Ввод PIN",
       "invalidPin": "Неверный PIN менеджера",
       "attemptsLeft": "Осталось попыток: {left}",
-      "tooManyAttempts": "Слишком много попыток — повторите позже"
+      "tooManyAttempts": "Слишком много попыток"
+    },
+    "approval": {
+      "needsConfirmation": "Нужно подтверждение",
+      "choiceTitle": "Запрос: {operation}",
+      "managerPin": "PIN менеджера",
+      "sendToManager": "Отправить менеджеру",
+      "requestSent": "Запрос отправлен менеджеру",
+      "linePending": "Ждёт подтверждения",
+      "pendingPaymentBlock": "По чеку есть запросы менеджеру"
+    },
+    "managerRequests": {
+      "menu": "Запросы менеджеру",
+      "title": "Запросы менеджеру",
+      "tabPending": "Ожидают",
+      "tabApproved": "Одобрены",
+      "tabRejected": "Отклонены",
+      "tabClosed": "Закрыты без решения",
+      "empty": "Нет запросов",
+      "retry": "Повторить",
+      "approve": "Одобрить",
+      "reject": "Отклонить",
+      "withdraw": "Отозвать",
+      "rejectComment": "Комментарий",
+      "conflict": "Запрос уже обработан другим сотрудником",
+      "beforeAfter": "сейчас / после операции"
+    },
+    "notifications": {
+      "title": "Уведомления",
+      "empty": "Нет уведомлений",
+      "readAll": "Прочитать все",
+      "readyToast": "Готово: {count} блюд",
+      "soundOff": "Без звука на этом терминале",
+      "newManagerRequest": "Новый запрос менеджеру",
+      "requestApproved": "Запрос одобрен",
+      "requestRejected": "Запрос отклонён"
     },
     "lines": {
       "lineMenu": "Действия со строкой",

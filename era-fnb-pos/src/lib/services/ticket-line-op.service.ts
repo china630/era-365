@@ -30,6 +30,8 @@ export type ApplyLineOpInput = {
   reasonId?: string;
   managerPin?: string;
   qty?: number;
+  /** Controller already verified manager login + PIN. */
+  skipManagerPinVerification?: boolean;
 };
 
 async function resolveLineOpReason(
@@ -82,6 +84,15 @@ export async function applyTicketLineOp(
     throw new TicketLineOpError("Ticket is not open", 400, "TICKET_CLOSED");
   }
 
+  const { assertNoBlockingManagerRequests } = await import(
+    "@/lib/services/manager-request-guards.service"
+  );
+  await assertNoBlockingManagerRequests({
+    organizationId,
+    ticketId,
+    lineIds: [lineId],
+  });
+
   const line = await findTicketLineOnTicket(ticketId, lineId);
   if (!line || line.kitchenStatus === "VOID") {
     throw new TicketLineOpError("Line not found", 404, "LINE_NOT_FOUND");
@@ -91,7 +102,7 @@ export async function applyTicketLineOp(
 
   const needsPin =
     reason?.requiresManager === true || input.op === "IKRAM" || input.op === "ZAY";
-  if (needsPin) {
+  if (needsPin && !input.skipManagerPinVerification) {
     await verifyManagerPin(organizationId, input.managerPin);
   }
 

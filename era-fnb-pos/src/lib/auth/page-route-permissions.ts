@@ -90,6 +90,9 @@ export function routePermissions(pathname: string): Permission[] | null {
   ) {
     return [PERMISSIONS.SCREEN_KDS, PERMISSIONS.SCREEN_WAITER_KITCHEN];
   }
+  if (pathname === "/manager-requests" || pathname.startsWith("/manager-requests/")) {
+    return [PERMISSIONS.SCREEN_FLOOR];
+  }
   if (pathname === "/print-queue" || pathname.startsWith("/print-queue/")) {
     return [
       PERMISSIONS.TICKETS_LINES,

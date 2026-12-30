@@ -3,8 +3,12 @@ import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { recalculateTicketTotals } from "@/lib/ticket-helpers";
-import { denyUnlessPermission } from "@/lib/auth/require";
-import { PERMISSIONS } from "@/lib/auth/permissions";
+import { requestOrganizationId } from "@/lib/request-organization";
+import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
+import {
+  assertTicketHasNoPendingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
   findTicketById,
@@ -14,6 +18,7 @@ import {
 } from "@/lib/ticket.service";
 import { isBillableTicketLine } from "@/lib/ticket-line-billing";
 import {
+  denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
   nestHeader,
@@ -27,6 +32,12 @@ const discountSchema = z
     discountPercent: z.number().min(0).max(100).optional(),
     discountAmountAzn: z.number().positive().optional(),
     reason: z.string().min(1).max(200).optional(),
+    managerConfirmation: z
+      .object({
+        login: z.string().min(1).max(80),
+        pin: z.string().min(4).max(8),
+      })
+      .optional(),
   })
   .refine((b) => b.discountPercent != null || b.discountAmountAzn != null, {
     message: "discountPercent or discountAmountAzn required",
@@ -45,18 +56,34 @@ export class TicketsIdDiscountController {
     try {
       const session = await fnbNestSession(httpReq);
       await runWithFnbTenant(session, async () => {
-    const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_DISCOUNT);
-    if (denied) return sendJson(httpRes, denied.body, denied.status);
-
     const { id } = httpReq.params;
     const body = discountSchema.parse(httpReq.body);
+    const organizationId = requestOrganizationId();
 
     const ticket = await findTicketById(id);
-    if (!ticket) {
+    if (!ticket || ticket.organizationId !== organizationId) {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
+    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
     if (!["OPEN", "HELD"].includes(ticket.status)) {
       return sendJson(httpRes, { error: "Ticket is closed" }, 400);
+    }
+
+    await assertTicketHasNoPendingManagerRequests(organizationId, id);
+
+    const auth = await resolveOperationAuthorization({
+      session,
+      organizationId,
+      outletId: ticket.outletId,
+      operationType: "DISCOUNT",
+      managerConfirmation: body.managerConfirmation ?? null,
+    });
+    if (auth.mode === "forbidden") {
+      return sendJson(
+        httpRes,
+        { error: "Manager confirmation required", code: auth.code },
+        403,
+      );
     }
 
     const lines = await listTicketLines(id);
@@ -98,6 +125,9 @@ export class TicketsIdDiscountController {
     return sendJson(httpRes, updated);
       });
     } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+      }
       await sendRouteError(httpRes, err);
     }
   }

@@ -2,6 +2,7 @@ import { Controller, Get, HttpCode, Patch, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
+import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
@@ -35,12 +36,24 @@ export class WaiterNotificationsController {
         const organizationId = requestOrganizationId();
         const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
+        const managerInbox =
+          session &&
+          (sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID) ||
+            sessionHasFnbPermission(session, PERMISSIONS.TICKETS_MOVE) ||
+            sessionHasFnbPermission(session, PERMISSIONS.TICKETS_DISCOUNT));
         const rows = await prisma.fnbWaiterNotification.findMany({
           where: {
             organizationId,
             ...(outletId ? { outletId } : {}),
             readAt: null,
-            ...(recipientStaffRosterId ? { recipientStaffRosterId } : { recipientStaffRosterId: "__none__" }),
+            OR: [
+              ...(recipientStaffRosterId
+                ? [{ recipientStaffRosterId }]
+                : [{ recipientStaffRosterId: "__none__" }]),
+              ...(managerInbox
+                ? [{ kind: "MANAGER_REQUEST", recipientStaffRosterId: null }]
+                : []),
+            ],
           },
           orderBy: { createdAt: "desc" },
           take: 50,

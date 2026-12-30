@@ -190,6 +190,7 @@ export async function lineOp(
     op: "VOID" | "IKRAM" | "ZAY";
     reasonId: string;
     managerPin?: string;
+    managerConfirmation?: { login: string; pin: string };
     qty?: number;
   },
 ) {

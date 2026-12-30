@@ -11,7 +11,7 @@ import {
   showSuccess,
 } from "@era/satellite-kit/ui";
 import { FnbApiError } from "@/lib/api/client";
-import { batchLineOp, lineOp } from "@/lib/api/tickets";
+import { lineOp } from "@/lib/api/tickets";
 import type { OpenTicketRow } from "@/components/new-mode/NewModeOpsModals";
 import LineOpConfirmModal, {
   type LineOpConfirmPayload,
@@ -100,14 +100,18 @@ export default function NewModeLineRow({
     return () => window.removeEventListener("mousedown", close);
   }, [menuOpen]);
 
-  async function applyLineOp(payload: LineOpConfirmPayload, managerPin?: string) {
+  async function applyLineOp(
+    payload: LineOpConfirmPayload,
+    manager?: string | { login: string; pin: string },
+  ) {
     setBusy(true);
     try {
       await lineOp(ticketId, line.id, {
         op: payload.op,
         reasonId: payload.reasonId,
         qty: payload.qty,
-        ...(managerPin ? { managerPin } : {}),
+        ...(typeof manager === "string" && manager ? { managerPin: manager } : {}),
+        ...(typeof manager === "object" ? { managerConfirmation: manager } : {}),
       });
       showSuccess(t("opOk"));
       onReload();
@@ -362,42 +366,9 @@ export default function NewModeLineRow({
           setPinOpen(false);
           setPendingOp(null);
         }}
-        onSubmit={async (pin) => {
+        onSubmit={async (value) => {
           if (!pendingOp) return;
-          if (pendingOp.op === "IKRAM" || pendingOp.op === "ZAY") {
-            setBusy(true);
-            try {
-              await batchLineOp(ticketId, {
-                managerPin: pin,
-                items: [
-                  {
-                    lineId: line.id,
-                    op: pendingOp.op,
-                    reasonId: pendingOp.reasonId,
-                    qty: pendingOp.qty,
-                  },
-                ],
-              });
-              showSuccess(t("opOk"));
-              setPinOpen(false);
-              setPendingOp(null);
-              onReload();
-            } catch (err) {
-              const apiCode =
-                err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
-              if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
-                throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
-              }
-              showApiError(
-                err instanceof FnbApiError ? err.body : (err as { error?: string }),
-                tc("failed"),
-              );
-            } finally {
-              setBusy(false);
-            }
-            return;
-          }
-          return applyLineOp(pendingOp, pin);
+          return applyLineOp(pendingOp, value);
         }}
       />
 

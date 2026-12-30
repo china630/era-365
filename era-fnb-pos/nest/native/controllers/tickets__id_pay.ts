@@ -73,6 +73,21 @@ export class TicketsIdPayController {
   }
 
   const organizationId = requestOrganizationId();
+  const { assertTicketHasNoPendingManagerRequests, ManagerRequestGuardError } = await import(
+    "@/lib/services/manager-request-guards.service"
+  );
+  try {
+    await assertTicketHasNoPendingManagerRequests(organizationId, id);
+  } catch (err) {
+    if (err instanceof ManagerRequestGuardError) {
+      return sendJson(
+        httpRes,
+        { error: "Check has pending manager requests", code: "MANAGER_REQUEST_PENDING" },
+        409,
+      );
+    }
+    throw err;
+  }
   if (body.method === "LIMIT" && (!session || !sessionHasFnbPermission(session, PERMISSIONS.TICKETS_LIMIT))) {
     return sendJson(httpRes, { error: "Limit tender is not granted", code: "FNB_NO_LIMIT" }, 403);
   }

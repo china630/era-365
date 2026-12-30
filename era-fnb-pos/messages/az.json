@@ -1865,12 +1865,48 @@
       "dishNoOpen": "Əvvəlcə zal planında masa açın"
     },
     "managerPin": {
-      "title": "Menecer təsdiqi",
+      "title": "Menecer PIN təsdiqi",
+      "loginLabel": "Menecerin login-i",
       "prompt": "Menecer PIN daxil edin",
       "masked": "PIN daxiletmə",
       "invalidPin": "Menecer PIN səhvdir",
       "attemptsLeft": "Qalan cəhd: {left}",
-      "tooManyAttempts": "Çox cəhd — bir az sonra yenidən cəhd edin"
+      "tooManyAttempts": "Çox cəhd"
+    },
+    "approval": {
+      "needsConfirmation": "Təsdiq lazımdır",
+      "choiceTitle": "Sorğu: {operation}",
+      "managerPin": "Menecer PIN",
+      "sendToManager": "Menecerə göndər",
+      "requestSent": "Sorğu menecerə göndərildi",
+      "linePending": "Təsdiq gözləyir",
+      "pendingPaymentBlock": "Çekdə menecer sorğuları var"
+    },
+    "managerRequests": {
+      "menu": "Menecer sorğuları",
+      "title": "Menecer sorğuları",
+      "tabPending": "Gözləyən",
+      "tabApproved": "Təsdiqlənən",
+      "tabRejected": "Rədd edilən",
+      "tabClosed": "Qərarsız bağlanan",
+      "empty": "Sorğu yoxdur",
+      "retry": "Təkrarla",
+      "approve": "Təsdiqlə",
+      "reject": "Rədd et",
+      "withdraw": "Geri çək",
+      "rejectComment": "Şərh",
+      "conflict": "Sorğu artıq başqa işçi tərəfindən işlənib",
+      "beforeAfter": "indi / əməldən sonra"
+    },
+    "notifications": {
+      "title": "Bildirişlər",
+      "empty": "Bildiriş yoxdur",
+      "readAll": "Hamısını oxundu say",
+      "readyToast": "Hazırdır: {count} yemək",
+      "soundOff": "Bu terminalda səs söndürülüb",
+      "newManagerRequest": "Yeni menecer sorğusu",
+      "requestApproved": "Sorğu təsdiqləndi",
+      "requestRejected": "Sorğu rədd edildi"
     },
     "lines": {
       "lineMenu": "Sətir əməliyyatları",

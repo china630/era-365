@@ -134,6 +134,8 @@ import { ShiftsCloseController } from "./controllers/shifts_close";
 import { ShiftsDropController } from "./controllers/shifts_drop";
 import { ShiftsOpenController } from "./controllers/shifts_open";
 import { StreamOutletIdController } from "./controllers/stream_outlet__id";
+import { ManagerRequestsController } from "./controllers/manager_requests";
+import { ManagerVerifyController } from "./controllers/manager_verify";
 import { TablesBulkController } from "./controllers/tables_bulk";
 import { TablesController } from "./controllers/tables";
 import { TablesIdController } from "./controllers/tables__id";
@@ -305,6 +307,8 @@ import { KitApiController } from "../kit-api.controller";
     ShiftsDropController,
     ShiftsOpenController,
     StreamOutletIdController,
+    ManagerRequestsController,
+    ManagerVerifyController,
     TablesBulkController,
     TablesController,
     TablesIdController,

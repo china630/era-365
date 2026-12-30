@@ -2,12 +2,17 @@
 import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { denyUnlessPermission } from "@/lib/auth/require";
-import { PERMISSIONS } from "@/lib/auth/permissions";
+import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
+import {
+  assertTicketHasNoPendingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
+import { findOpenTicketInOrg } from "@/lib/ticket.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
+  denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
   nestHeader,
@@ -18,6 +23,12 @@ import {
 
 const bodySchema = z.object({
   sourceTicketId: z.string().min(1),
+  managerConfirmation: z
+    .object({
+      login: z.string().min(1).max(80),
+      pin: z.string().min(4).max(8),
+    })
+    .optional(),
 });
 
 @Controller()
@@ -29,11 +40,27 @@ export class TicketsIdMergeController {
     try {
       const session = await fnbNestSession(httpReq);
       await runWithFnbTenant(session, async () => {
-        const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_MOVE);
-        if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         const targetTicketId = httpReq.params.id;
         const body = bodySchema.parse(httpReq.body ?? {});
+        const target = await findOpenTicketInOrg(targetTicketId, organizationId);
+        if (!target) return sendJson(httpRes, { error: "Open ticket required" }, 400);
+        if (await denyPinTicketOutlet(session, target, httpRes, sendJson)) return;
+        await assertTicketHasNoPendingManagerRequests(organizationId, targetTicketId);
+        const auth = await resolveOperationAuthorization({
+          session,
+          organizationId,
+          outletId: target.outletId,
+          operationType: "MERGE_TABLES",
+          managerConfirmation: body.managerConfirmation ?? null,
+        });
+        if (auth.mode === "forbidden") {
+          return sendJson(
+            httpRes,
+            { error: "Manager confirmation required", code: auth.code },
+            403,
+          );
+        }
         try {
           const result = await mergeTicketsIntoTarget(
             organizationId,
@@ -57,6 +84,9 @@ export class TicketsIdMergeController {
         }
       });
     } catch (err) {
+      if (err instanceof ManagerRequestGuardError) {
+        return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+      }
       await sendRouteError(httpRes, err);
     }
   }
