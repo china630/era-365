@@ -1,19 +1,18 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, Patch, Post, Put, Query, UseInterceptors } from "@nestjs/common";
 import { Public } from "../auth/decorators/public.decorator";
+import { ServiceAuth, ServiceAuthExempt } from "../common/auth/service-auth.decorator";
 import { MdmOrganizationBodyInterceptor } from "./mdm-organization-body.interceptor";
 import { MdmService } from "./mdm.service";
 import type { ResolvePersonInput } from "./mdm-person-identity.types";
 
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @UseInterceptors(MdmOrganizationBodyInterceptor)
 @Controller("internal/v1/mdm")
 export class MdmController {
   constructor(private readonly mdm: MdmService) {}
 
-  private guard(auth?: string, xToken?: string) {
-    this.mdm.assertServiceToken(auth, xToken);
-  }
-
+  @Public()
+  @ServiceAuthExempt()
   @Get("health")
   health() {
     return this.mdm.healthCheck();
@@ -26,7 +25,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.registerOrganization(body);
   }
 
@@ -42,7 +40,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.lookupNaturalPersonByFin({
       fin: body.fin,
       requesterOrgId: body.requesterOrgId ?? body.organizationId,
@@ -56,7 +53,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.resolvePersonIdentity(body);
   }
 
@@ -71,7 +67,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.mergePersons(body);
   }
 
@@ -81,7 +76,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.listPersonIdentifiers(personId);
   }
 
@@ -91,7 +85,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const personIds = body.personIds ?? [];
     if (personIds.length > 100) {
       throw new BadRequestException("ops-profile batch accepts at most 100 personIds");
@@ -109,7 +102,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.workforceResolvePerson(body);
   }
 
@@ -120,7 +112,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = body.organizationId?.trim();
     if (!orgId) throw new BadRequestException("organizationId required");
     return this.mdm.ensureWorkforceAccessGrant(personId, orgId);
@@ -133,7 +124,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.getPersonOpsProfile(personId, organizationId?.trim());
   }
 
@@ -144,7 +134,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) {
       throw new BadRequestException("organizationId query required");
@@ -176,7 +165,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) {
       throw new BadRequestException("organizationId query required");
@@ -191,7 +179,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) {
       throw new BadRequestException("organizationId query required");
@@ -206,7 +193,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) throw new BadRequestException("organizationId query required");
     return this.mdm.listIdentityDocuments(personId, orgId);
@@ -229,7 +215,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) throw new BadRequestException("organizationId query required");
     return this.mdm.upsertIdentityDocument(personId, orgId, body);
@@ -243,7 +228,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) throw new BadRequestException("organizationId query required");
     return this.mdm.ensureCurrentIdentityDocument(personId, orgId, body?.kind ?? "PASSPORT");
@@ -266,7 +250,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     const orgId = organizationId?.trim();
     if (!orgId) throw new BadRequestException("organizationId query required");
     return this.mdm.attachIdentityDocumentScan(personId, documentId, orgId, body);
@@ -279,7 +262,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.upsertNaturalPerson(body);
   }
 
@@ -289,7 +271,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.lookupOrganizationByVoen(body.taxId ?? "");
   }
 
@@ -299,7 +280,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.getOrganizationDetails(orgId);
   }
 
@@ -310,7 +290,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.linkExistingOrganization(body);
   }
 
@@ -321,7 +300,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.createAccessRequestStub(body);
   }
 
@@ -331,7 +309,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.issueGuestQr(body);
   }
 
@@ -341,7 +318,6 @@ export class MdmController {
     @Headers("authorization") auth?: string,
     @Headers("x-service-token") xToken?: string,
   ) {
-    this.guard(auth, xToken);
     return this.mdm.verifyGuestQr(body);
   }
 }

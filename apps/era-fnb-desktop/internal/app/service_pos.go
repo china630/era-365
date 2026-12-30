@@ -110,6 +110,11 @@ func (s *Service) AddLine(ctx context.Context, ticketID, plu string, qty int, po
 	return s.queueOp(ctx, op)
 }
 
+// FireUnsentItems sends the same lines as FireCourse(ticket, 0): all sendable NEW lines, not course-0 holds.
+func (s *Service) FireUnsentItems(ctx context.Context, ticketID string) error {
+	return s.FireCourse(ctx, ticketID, 0)
+}
+
 // FireCourse sends one course. Course 0 fires every course except held lines.
 // Kitchen tickets print on the LAN even when the cloud is offline.
 func (s *Service) FireCourse(ctx context.Context, ticketID string, course int) error {
@@ -320,6 +325,7 @@ func (s *Service) SwitchWaiterCard(ctx context.Context, card string) error {
 		Token string `json:"token"`
 		User  struct {
 			FullName    string   `json:"fullName"`
+			Role        string   `json:"role"`
 			Permissions []string `json:"permissions"`
 		} `json:"user"`
 	}
@@ -329,11 +335,13 @@ func (s *Service) SwitchWaiterCard(ctx context.Context, card string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.staffSessionGen++
 	dev, _ = s.secrets.Load()
 	dev.StaffToken = parsed.Token
-	s.staffName = parsed.User.FullName
-	s.permissions = parsed.User.Permissions
-	return s.secrets.Save(dev)
+	_ = s.secrets.Save(dev)
+	s.applyStaffSessionLocked(parsed.User.FullName, parsed.User.Role, parsed.User.Permissions)
+	s.managerOK = false
+	return nil
 }
 
 // BindStaffCard binds or rebinds an access card. Manager staff session required.
@@ -362,30 +370,9 @@ func (s *Service) RevokeStaffCard(ctx context.Context, staffID string) error {
 	return nil
 }
 
-// SwitchWaiterPIN replaces the staff session after a PIN check.
-func (s *Service) SwitchWaiterPIN(ctx context.Context, staffID, pin string) error {
-	s.mu.Lock()
-	base := s.baseURL
-	dev, _ := s.secrets.Load()
-	s.mu.Unlock()
-	var parsed struct {
-		Token string `json:"token"`
-		User  struct {
-			FullName    string   `json:"fullName"`
-			Permissions []string `json:"permissions"`
-		} `json:"user"`
-	}
-	_, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/pin", dev.Token, "", map[string]string{"staffId": staffID, "pin": pin}, &parsed)
-	if err != nil || parsed.Token == "" {
-		return errors.New("pin_failed")
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	dev, _ = s.secrets.Load()
-	dev.StaffToken = parsed.Token
-	s.staffName = parsed.User.FullName
-	s.permissions = parsed.User.Permissions
-	return s.secrets.Save(dev)
+// SwitchWaiterPIN replaces the staff session after a login + PIN check.
+func (s *Service) SwitchWaiterPIN(ctx context.Context, login, pin string) error {
+	return s.StaffPinLogin(ctx, login, pin)
 }
 
 // StaffRow is one PIN roster name for the kiosk switcher.
@@ -410,7 +397,7 @@ func (s *Service) ListStaff(ctx context.Context) ([]StaffRow, error) {
 	var parsed struct {
 		Staff []StaffRow `json:"staff"`
 	}
-	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/staff", dev.Token, "", &parsed)
+	_, err := eraapi.GetJSONWithStaff(ctx, s.http, base+"/api/fnb/desktop/v1/staff", dev.Token, dev.StaffToken, &parsed)
 	if err != nil {
 		return nil, err
 	}
@@ -420,17 +407,28 @@ func (s *Service) ListStaff(ctx context.Context) ([]StaffRow, error) {
 	return parsed.Staff, nil
 }
 
-// UnlockManagerPIN checks a manager PIN and unlocks kiosk exit.
-func (s *Service) UnlockManagerPIN(ctx context.Context, staffID, pin string) error {
-	if err := s.SwitchWaiterPIN(ctx, staffID, pin); err != nil {
+// UnlockManagerPIN checks a manager login + PIN without replacing the waiter session.
+func (s *Service) UnlockManagerPIN(ctx context.Context, login, pin string) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	if base == "" || dev.Token == "" {
+		return errors.New("not_approved")
+	}
+	var parsed struct {
+		OK bool `json:"ok"`
+	}
+	_, err := s.postDesktopJSON(ctx, http.MethodPost, base+"/api/fnb/desktop/v1/pin/verify-manager", dev.Token, "", map[string]string{
+		"login": strings.TrimSpace(login),
+		"pin":   pin,
+	}, &parsed)
+	if err != nil {
 		return err
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if !s.can("api:tickets.void") {
-		return errors.New("manager_required")
-	}
 	s.managerOK = true
+	s.mu.Unlock()
 	return nil
 }
 
@@ -461,6 +459,9 @@ func (s *Service) postStaff(ctx context.Context, endpoint, deviceToken, staffTok
 	defer res.Body.Close()
 	body, _ := io.ReadAll(res.Body)
 	if res.StatusCode >= 300 {
+		if staffToken != "" && (res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden) {
+			s.scheduleStaffSessionRevalidate()
+		}
 		return res.StatusCode, fmt.Errorf("http_%d", res.StatusCode)
 	}
 	if dest != nil && len(body) > 0 {

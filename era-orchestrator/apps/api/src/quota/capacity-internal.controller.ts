@@ -1,14 +1,7 @@
-import {
-  Body,
-  Controller,
-  ForbiddenException,
-  Headers,
-  Post,
-} from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
 import { IsInt, IsString, Min } from "class-validator";
-import { extractServiceToken } from "../common/utils/internal-service-token.util";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { QuotaService } from "./quota.service";
-import { getSecret } from "@era/satellite-kit/secrets";
 
 class ReportPosStationsDto {
   @IsString()
@@ -39,21 +32,13 @@ class ReportClinicCapacityDto {
  * Satellites report ERA till/register count (not KKM devices).
  * Authorization: Bearer SATELLITE_EVENT_SERVICE_TOKEN.
  */
+@ServiceAuth("satelliteEventOnly")
 @Controller("v1/internal/capacity")
 export class CapacityInternalController {
   constructor(private readonly quota: QuotaService) {}
 
   @Post("pos-stations")
-  async reportPosStations(
-    @Body() body: ReportPosStationsDto,
-    @Headers("authorization") authorization?: string,
-    @Headers("x-service-token") xServiceToken?: string,
-  ) {
-    const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
-    const token = extractServiceToken(authorization, xServiceToken);
-    if (!expected || !token || token !== expected) {
-      throw new ForbiddenException("Invalid service token");
-    }
+  async reportPosStations(@Body() body: ReportPosStationsDto) {
     return this.quota.assertPosStationOverage(
       body.organizationId,
       body.satelliteKey,
@@ -62,16 +47,7 @@ export class CapacityInternalController {
   }
 
   @Post("clinic")
-  async reportClinicCapacity(
-    @Body() body: ReportClinicCapacityDto,
-    @Headers("authorization") authorization?: string,
-    @Headers("x-service-token") xServiceToken?: string,
-  ) {
-    const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
-    const token = extractServiceToken(authorization, xServiceToken);
-    if (!expected || !token || token !== expected) {
-      throw new ForbiddenException("Invalid service token");
-    }
+  async reportClinicCapacity(@Body() body: ReportClinicCapacityDto) {
     return this.quota.assertClinicCapacityOverage(
       body.organizationId,
       body.roomCount,

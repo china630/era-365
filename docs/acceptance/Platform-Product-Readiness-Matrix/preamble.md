@@ -9,6 +9,10 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-30 orchestrator PR #276 HEAD `b260bb7a8`, checklist 1–6):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Unified internal `@ServiceAuth` (ORCH-SERVICE-AUTH-01) — HEADLESS API negatives only; no new screen; not Scaffold ✅. Rollup stays 🟡. `platform.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 orchestrator PR #271 HEAD `f803dac4e`, checklist 1–6):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Orch boot cycle + `@Public()` on `v1/internal/workforce/fnb/*` and `v1/internal/structure/*` (sync-fnb + F&B/retail upsert) — API/CI only; no new screen, no Pilot/sell lift. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 edge maintenance, PR #244 HEAD `19c2d90d7`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Sell unchanged. Re-review GO; runbook-only rollback fix — no readiness lift. Rollup **🟡**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-28 desktop root rem scale, NAFTA → `master`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Global rem density is not a new screen; UI-COVERAGE-BOARD classes unchanged (no SHOW). Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.

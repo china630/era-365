@@ -17,6 +17,7 @@ This file only adds what is specific to **Cursor cloud agents**. Everything belo
   App secrets (`finance`: JWT/PII/audit keys; `clinic`: SSO/service tokens) are exported only by the profile that needs them. Run orchestrator and satellite jest under `build` or `none`: exporting those keys globally breaks specs that assert "key missing" (e.g. orchestrator `pii-crypto.util.spec.ts`).
   All values are generated inside this VM and are test-only. Never print them, never commit them, never ask for real ones.
 - Services: `bash scripts/cloud/era-cloud-db.sh status|start|stop|migrate-finance|reset-finance`.
+- Orchestrator internal/S2S routes require configured service tokens in every environment (`SATELLITE_EVENT_SERVICE_TOKEN`, `CONTROL_PLANE_SERVICE_TOKEN`, and/or `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` per route policy). Unset secrets fail closed (no anonymous internal access). Cloud `era-env.sh` profiles export test values.
   `migrate-finance` applies the repo's existing migrations. Migrations are create-only; never `migrate reset`, `db push`, or edit an applied migration.
 - Smoke check of the whole environment: `bash scripts/cloud/era-cloud-verify.sh` (add `--ship` or `--full` for more).
 

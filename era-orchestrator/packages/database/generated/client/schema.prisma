@@ -346,19 +346,41 @@ model OrganizationModuleGrace {
 }
 
 model CommercialOutlet {
-  id             String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  organizationId String                 @map("organization_id") @db.Uuid
-  satelliteKey   String                 @map("satellite_key")
-  code           String                 @db.VarChar(64)
-  name           String
-  status         CommercialOutletStatus @default(ACTIVE)
-  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime               @updatedAt @map("updated_at")
-  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                   String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId       String                          @map("organization_id") @db.Uuid
+  satelliteKey         String                          @map("satellite_key")
+  code                 String                          @db.VarChar(64)
+  name                 String
+  status               CommercialOutletStatus          @default(ACTIVE)
+  createdAt            DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                        @updatedAt @map("updated_at")
+  organization         Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fnbStaffOutletAccess WorkforceFnbStaffOutletAccess[]
 
   @@unique([organizationId, satelliteKey, code])
   @@index([organizationId, satelliteKey])
   @@map("commercial_outlets")
+}
+
+/// F&B staff access to commercial outlets (SoR). Projected to era-fnb-pos `staff_outlet_access`.
+model WorkforceFnbStaffOutletAccess {
+  id                 String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  employmentId       String   @map("employment_id") @db.Uuid
+  commercialOutletId String   @map("commercial_outlet_id") @db.Uuid
+  isPrimary          Boolean  @default(false) @map("is_primary")
+  revision           Int      @default(0)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdByUserId    String?  @map("created_by_user_id") @db.Uuid
+
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment       WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  commercialOutlet CommercialOutlet    @relation(fields: [commercialOutletId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, employmentId, commercialOutletId])
+  @@index([organizationId, employmentId])
+  @@map("workforce_fnb_staff_outlet_access")
 }
 
 model UsageMeterEvent {
@@ -1358,43 +1380,44 @@ model WorkforceSeatAllocation {
 
 /// CP workforce employment — no PII; person via MDM globalPersonId.
 model WorkforceEmployment {
-  id                        String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  organizationId            String                        @map("organization_id") @db.Uuid
-  workforceScopeId          String                        @map("workforce_scope_id") @db.Uuid
-  orgUnitId                 String                        @map("org_unit_id") @db.Uuid
-  positionId                String                        @map("position_id") @db.Uuid
-  globalPersonId            String                        @map("global_person_id") @db.Uuid
-  status                    WorkforceEmploymentStatus     @default(ACTIVE)
-  hireDate                  DateTime                      @map("hire_date") @db.Date
+  id                        String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId            String                          @map("organization_id") @db.Uuid
+  workforceScopeId          String                          @map("workforce_scope_id") @db.Uuid
+  orgUnitId                 String                          @map("org_unit_id") @db.Uuid
+  positionId                String                          @map("position_id") @db.Uuid
+  globalPersonId            String                          @map("global_person_id") @db.Uuid
+  status                    WorkforceEmploymentStatus       @default(ACTIVE)
+  hireDate                  DateTime                        @map("hire_date") @db.Date
   /// Empty = open-ended contract.
-  contractEndDate           DateTime?                     @map("contract_end_date") @db.Date
-  workRegime                WorkforceWorkRegime?          @map("work_regime")
-  financeEmployeeId         String?                       @map("finance_employee_id") @db.Uuid
-  commercialOrganizationId  String?                       @map("commercial_organization_id") @db.Uuid
-  platformUserId            String?                       @map("platform_user_id") @db.Uuid
+  contractEndDate           DateTime?                       @map("contract_end_date") @db.Date
+  workRegime                WorkforceWorkRegime?            @map("work_regime")
+  financeEmployeeId         String?                         @map("finance_employee_id") @db.Uuid
+  commercialOrganizationId  String?                         @map("commercial_organization_id") @db.Uuid
+  platformUserId            String?                         @map("platform_user_id") @db.Uuid
   /// Local satellite login override; default emp-{employmentId hex prefix} when null at provision.
-  satelliteStaffLogin       String?                       @map("satellite_staff_login") @db.VarChar(64)
+  satelliteStaffLogin       String?                         @map("satellite_staff_login") @db.VarChar(64)
   /// Legacy plaintext PIN (pre-hash era). Cleared after backfill; do not write new values.
-  satelliteStaffPin         String?                       @map("satellite_staff_pin") @db.VarChar(32)
+  satelliteStaffPin         String?                         @map("satellite_staff_pin") @db.VarChar(32)
   /// scrypt staff PIN hash (`saltHex:hashHex` from satellite-kit). Prefer this over plaintext.
-  satelliteStaffPinHash     String?                       @map("satellite_staff_pin_hash") @db.VarChar(255)
+  satelliteStaffPinHash     String?                         @map("satellite_staff_pin_hash") @db.VarChar(255)
   /// Solid-line manager override; empty → OrgUnit manager walk (job-architecture ADR).
-  managerEmploymentId       String?                       @map("manager_employment_id") @db.Uuid
+  managerEmploymentId       String?                         @map("manager_employment_id") @db.Uuid
   /// Dotted-line / matrix manager.
-  matrixManagerEmploymentId String?                       @map("matrix_manager_employment_id") @db.Uuid
-  createdAt                 DateTime                      @default(now()) @map("created_at")
-  updatedAt                 DateTime                      @updatedAt @map("updated_at")
-  organization              Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  workforceScope            WorkforceScope                @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
-  orgUnit                   OrgUnit                       @relation("EmploymentOrgUnit", fields: [orgUnitId], references: [id], onDelete: Restrict)
-  position                  WorkforcePosition             @relation(fields: [positionId], references: [id], onDelete: Restrict)
-  managerEmployment         WorkforceEmployment?          @relation("EmploymentSolidManager", fields: [managerEmploymentId], references: [id], onDelete: SetNull)
-  directReports             WorkforceEmployment[]         @relation("EmploymentSolidManager")
-  matrixManagerEmployment   WorkforceEmployment?          @relation("EmploymentMatrixManager", fields: [matrixManagerEmploymentId], references: [id], onDelete: SetNull)
-  matrixReports             WorkforceEmployment[]         @relation("EmploymentMatrixManager")
+  matrixManagerEmploymentId String?                         @map("matrix_manager_employment_id") @db.Uuid
+  createdAt                 DateTime                        @default(now()) @map("created_at")
+  updatedAt                 DateTime                        @updatedAt @map("updated_at")
+  organization              Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workforceScope            WorkforceScope                  @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  orgUnit                   OrgUnit                         @relation("EmploymentOrgUnit", fields: [orgUnitId], references: [id], onDelete: Restrict)
+  position                  WorkforcePosition               @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  managerEmployment         WorkforceEmployment?            @relation("EmploymentSolidManager", fields: [managerEmploymentId], references: [id], onDelete: SetNull)
+  directReports             WorkforceEmployment[]           @relation("EmploymentSolidManager")
+  matrixManagerEmployment   WorkforceEmployment?            @relation("EmploymentMatrixManager", fields: [matrixManagerEmploymentId], references: [id], onDelete: SetNull)
+  matrixReports             WorkforceEmployment[]           @relation("EmploymentMatrixManager")
   absences                  WorkforceAbsence[]
-  managedOrgUnits           OrgUnit[]                     @relation("OrgUnitManager")
+  managedOrgUnits           OrgUnit[]                       @relation("OrgUnitManager")
   roleBindings              WorkforceRoleBinding[]
+  fnbStaffOutletAccess      WorkforceFnbStaffOutletAccess[]
   manualGrants              WorkforceManualGrant[]
   seatAllocation            WorkforceSeatAllocation?
   timesheetEntries          WorkforceTimesheetEntry[]
@@ -2346,6 +2369,7 @@ model Organization {
   placementBatches                 PlacementBatch[]
   satelliteEntitlements            OrganizationSatelliteEntitlement[]
   commercialOutlets                CommercialOutlet[]
+  fnbStaffOutletAccess             WorkforceFnbStaffOutletAccess[]
   moduleGraces                     OrganizationModuleGrace[]
   channelsFrom                     OrganizationSatelliteChannel[]     @relation("ChannelFromOrg")
   channelsTo                       OrganizationSatelliteChannel[]     @relation("ChannelToOrg")

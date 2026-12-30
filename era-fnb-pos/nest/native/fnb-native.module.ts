@@ -57,6 +57,8 @@ import { AuthTerminalController } from "./controllers/auth_terminal";
 import { BanquetsController } from "./controllers/banquets";
 import { BillingContextController } from "./controllers/billing_context";
 import { DashboardTodayController } from "./controllers/dashboard_today";
+import { DashboardPeriodController } from "./controllers/dashboard_period";
+import { ChecksPeriodController } from "./controllers/checks_period";
 import { DeliveryInboxController } from "./controllers/delivery-inbox";
 import { DeliveryInboxIdAcceptController } from "./controllers/delivery-inbox__id_accept";
 import { EditionController } from "./controllers/edition";
@@ -227,6 +229,8 @@ import { KitApiController } from "../kit-api.controller";
     BanquetsController,
     BillingContextController,
     DashboardTodayController,
+    DashboardPeriodController,
+    ChecksPeriodController,
     DeliveryInboxController,
     DeliveryInboxIdAcceptController,
     EditionController,

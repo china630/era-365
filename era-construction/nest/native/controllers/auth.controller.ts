@@ -25,6 +25,7 @@ import {
   resolveVerifiedSsoFinanceRole,
   runInSatelliteTenant,
   satelliteRuntimeConfig,
+  staffLoginFailureJsonBody,
   signSatelliteSession,
   staffLoginFailureJsonBody,
   ssoExchangeBodySchema,
@@ -146,12 +147,13 @@ export class AuthController {
           role: row.role,
           isOwner,
         });
+        const sessionSub = row.controlPlaneUserId ?? row.id;
         return {
           id: row.id,
           sessionVersion: row.sessionVersion,
           active: true,
           sessionPayload: {
-            sub,
+            sub: sessionSub,
             login: row.login,
             email: row.email ?? undefined,
             role: row.role.code,

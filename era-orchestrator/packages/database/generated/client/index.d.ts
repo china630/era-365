@@ -49,6 +49,11 @@ export type OrganizationModuleGrace = $Result.DefaultSelection<Prisma.$Organizat
  */
 export type CommercialOutlet = $Result.DefaultSelection<Prisma.$CommercialOutletPayload>
 /**
+ * Model WorkforceFnbStaffOutletAccess
+ * F&B staff access to commercial outlets (SoR). Projected to era-fnb-pos `staff_outlet_access`.
+ */
+export type WorkforceFnbStaffOutletAccess = $Result.DefaultSelection<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+/**
  * Model UsageMeterEvent
  * 
  */
@@ -2326,6 +2331,16 @@ export class PrismaClient<
   get commercialOutlet(): Prisma.CommercialOutletDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.workforceFnbStaffOutletAccess`: Exposes CRUD operations for the **WorkforceFnbStaffOutletAccess** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WorkforceFnbStaffOutletAccesses
+    * const workforceFnbStaffOutletAccesses = await prisma.workforceFnbStaffOutletAccess.findMany()
+    * ```
+    */
+  get workforceFnbStaffOutletAccess(): Prisma.WorkforceFnbStaffOutletAccessDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.usageMeterEvent`: Exposes CRUD operations for the **UsageMeterEvent** model.
     * Example usage:
     * ```ts
@@ -4145,6 +4160,7 @@ export namespace Prisma {
     BillingInvoiceItem: 'BillingInvoiceItem',
     OrganizationModuleGrace: 'OrganizationModuleGrace',
     CommercialOutlet: 'CommercialOutlet',
+    WorkforceFnbStaffOutletAccess: 'WorkforceFnbStaffOutletAccess',
     UsageMeterEvent: 'UsageMeterEvent',
     OrganizationModule: 'OrganizationModule',
     OrganizationBundle: 'OrganizationBundle',
@@ -4298,7 +4314,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "userStaffLoginAlias" | "userStaffSatelliteImport" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "workforceFnbStaffOutletAccess" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "userStaffLoginAlias" | "userStaffSatelliteImport" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4817,6 +4833,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CommercialOutletCountArgs<ExtArgs>
             result: $Utils.Optional<CommercialOutletCountAggregateOutputType> | number
+          }
+        }
+      }
+      WorkforceFnbStaffOutletAccess: {
+        payload: Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>
+        fields: Prisma.WorkforceFnbStaffOutletAccessFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WorkforceFnbStaffOutletAccessFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WorkforceFnbStaffOutletAccessFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          findFirst: {
+            args: Prisma.WorkforceFnbStaffOutletAccessFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WorkforceFnbStaffOutletAccessFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          findMany: {
+            args: Prisma.WorkforceFnbStaffOutletAccessFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>[]
+          }
+          create: {
+            args: Prisma.WorkforceFnbStaffOutletAccessCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          createMany: {
+            args: Prisma.WorkforceFnbStaffOutletAccessCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WorkforceFnbStaffOutletAccessCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>[]
+          }
+          delete: {
+            args: Prisma.WorkforceFnbStaffOutletAccessDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          update: {
+            args: Prisma.WorkforceFnbStaffOutletAccessUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          deleteMany: {
+            args: Prisma.WorkforceFnbStaffOutletAccessDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WorkforceFnbStaffOutletAccessUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WorkforceFnbStaffOutletAccessUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>[]
+          }
+          upsert: {
+            args: Prisma.WorkforceFnbStaffOutletAccessUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkforceFnbStaffOutletAccessPayload>
+          }
+          aggregate: {
+            args: Prisma.WorkforceFnbStaffOutletAccessAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWorkforceFnbStaffOutletAccess>
+          }
+          groupBy: {
+            args: Prisma.WorkforceFnbStaffOutletAccessGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WorkforceFnbStaffOutletAccessGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WorkforceFnbStaffOutletAccessCountArgs<ExtArgs>
+            result: $Utils.Optional<WorkforceFnbStaffOutletAccessCountAggregateOutputType> | number
           }
         }
       }
@@ -15147,6 +15237,7 @@ export namespace Prisma {
     billingInvoiceItem?: BillingInvoiceItemOmit
     organizationModuleGrace?: OrganizationModuleGraceOmit
     commercialOutlet?: CommercialOutletOmit
+    workforceFnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessOmit
     usageMeterEvent?: UsageMeterEventOmit
     organizationModule?: OrganizationModuleOmit
     organizationBundle?: OrganizationBundleOmit
@@ -15397,6 +15488,37 @@ export namespace Prisma {
    */
   export type SubscriptionInvoiceCountOutputTypeCountReferralCommissionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ReferralCommissionWhereInput
+  }
+
+
+  /**
+   * Count Type CommercialOutletCountOutputType
+   */
+
+  export type CommercialOutletCountOutputType = {
+    fnbStaffOutletAccess: number
+  }
+
+  export type CommercialOutletCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    fnbStaffOutletAccess?: boolean | CommercialOutletCountOutputTypeCountFnbStaffOutletAccessArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * CommercialOutletCountOutputType without action
+   */
+  export type CommercialOutletCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CommercialOutletCountOutputType
+     */
+    select?: CommercialOutletCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * CommercialOutletCountOutputType without action
+   */
+  export type CommercialOutletCountOutputTypeCountFnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkforceFnbStaffOutletAccessWhereInput
   }
 
 
@@ -15949,6 +16071,7 @@ export namespace Prisma {
     absences: number
     managedOrgUnits: number
     roleBindings: number
+    fnbStaffOutletAccess: number
     manualGrants: number
     timesheetEntries: number
     vacationPlanLines: number
@@ -15970,6 +16093,7 @@ export namespace Prisma {
     absences?: boolean | WorkforceEmploymentCountOutputTypeCountAbsencesArgs
     managedOrgUnits?: boolean | WorkforceEmploymentCountOutputTypeCountManagedOrgUnitsArgs
     roleBindings?: boolean | WorkforceEmploymentCountOutputTypeCountRoleBindingsArgs
+    fnbStaffOutletAccess?: boolean | WorkforceEmploymentCountOutputTypeCountFnbStaffOutletAccessArgs
     manualGrants?: boolean | WorkforceEmploymentCountOutputTypeCountManualGrantsArgs
     timesheetEntries?: boolean | WorkforceEmploymentCountOutputTypeCountTimesheetEntriesArgs
     vacationPlanLines?: boolean | WorkforceEmploymentCountOutputTypeCountVacationPlanLinesArgs
@@ -16029,6 +16153,13 @@ export namespace Prisma {
    */
   export type WorkforceEmploymentCountOutputTypeCountRoleBindingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WorkforceRoleBindingWhereInput
+  }
+
+  /**
+   * WorkforceEmploymentCountOutputType without action
+   */
+  export type WorkforceEmploymentCountOutputTypeCountFnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkforceFnbStaffOutletAccessWhereInput
   }
 
   /**
@@ -16663,6 +16794,7 @@ export namespace Prisma {
     placementBatches: number
     satelliteEntitlements: number
     commercialOutlets: number
+    fnbStaffOutletAccess: number
     moduleGraces: number
     channelsFrom: number
     channelsTo: number
@@ -16731,6 +16863,7 @@ export namespace Prisma {
     placementBatches?: boolean | OrganizationCountOutputTypeCountPlacementBatchesArgs
     satelliteEntitlements?: boolean | OrganizationCountOutputTypeCountSatelliteEntitlementsArgs
     commercialOutlets?: boolean | OrganizationCountOutputTypeCountCommercialOutletsArgs
+    fnbStaffOutletAccess?: boolean | OrganizationCountOutputTypeCountFnbStaffOutletAccessArgs
     moduleGraces?: boolean | OrganizationCountOutputTypeCountModuleGracesArgs
     channelsFrom?: boolean | OrganizationCountOutputTypeCountChannelsFromArgs
     channelsTo?: boolean | OrganizationCountOutputTypeCountChannelsToArgs
@@ -16981,6 +17114,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountCommercialOutletsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CommercialOutletWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountFnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkforceFnbStaffOutletAccessWhereInput
   }
 
   /**
@@ -25351,6 +25491,8 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | CommercialOutlet$fnbStaffOutletAccessArgs<ExtArgs>
+    _count?: boolean | CommercialOutletCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["commercialOutlet"]>
 
   export type CommercialOutletSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -25391,6 +25533,8 @@ export namespace Prisma {
   export type CommercialOutletOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "satelliteKey" | "code" | "name" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["commercialOutlet"]>
   export type CommercialOutletInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | CommercialOutlet$fnbStaffOutletAccessArgs<ExtArgs>
+    _count?: boolean | CommercialOutletCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CommercialOutletIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -25403,6 +25547,7 @@ export namespace Prisma {
     name: "CommercialOutlet"
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
+      fnbStaffOutletAccess: Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -25808,6 +25953,7 @@ export namespace Prisma {
   export interface Prisma__CommercialOutletClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    fnbStaffOutletAccess<T extends CommercialOutlet$fnbStaffOutletAccessArgs<ExtArgs> = {}>(args?: Subset<T, CommercialOutlet$fnbStaffOutletAccessArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -26246,6 +26392,30 @@ export namespace Prisma {
   }
 
   /**
+   * CommercialOutlet.fnbStaffOutletAccess
+   */
+  export type CommercialOutlet$fnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
+  }
+
+  /**
    * CommercialOutlet without action
    */
   export type CommercialOutletDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -26261,6 +26431,1171 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CommercialOutletInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WorkforceFnbStaffOutletAccess
+   */
+
+  export type AggregateWorkforceFnbStaffOutletAccess = {
+    _count: WorkforceFnbStaffOutletAccessCountAggregateOutputType | null
+    _avg: WorkforceFnbStaffOutletAccessAvgAggregateOutputType | null
+    _sum: WorkforceFnbStaffOutletAccessSumAggregateOutputType | null
+    _min: WorkforceFnbStaffOutletAccessMinAggregateOutputType | null
+    _max: WorkforceFnbStaffOutletAccessMaxAggregateOutputType | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessAvgAggregateOutputType = {
+    revision: number | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessSumAggregateOutputType = {
+    revision: number | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    employmentId: string | null
+    commercialOutletId: string | null
+    isPrimary: boolean | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    createdByUserId: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    employmentId: string | null
+    commercialOutletId: string | null
+    isPrimary: boolean | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    createdByUserId: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    employmentId: number
+    commercialOutletId: number
+    isPrimary: number
+    revision: number
+    createdAt: number
+    updatedAt: number
+    createdByUserId: number
+    _all: number
+  }
+
+
+  export type WorkforceFnbStaffOutletAccessAvgAggregateInputType = {
+    revision?: true
+  }
+
+  export type WorkforceFnbStaffOutletAccessSumAggregateInputType = {
+    revision?: true
+  }
+
+  export type WorkforceFnbStaffOutletAccessMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    employmentId?: true
+    commercialOutletId?: true
+    isPrimary?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+    createdByUserId?: true
+  }
+
+  export type WorkforceFnbStaffOutletAccessMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    employmentId?: true
+    commercialOutletId?: true
+    isPrimary?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+    createdByUserId?: true
+  }
+
+  export type WorkforceFnbStaffOutletAccessCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    employmentId?: true
+    commercialOutletId?: true
+    isPrimary?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+    createdByUserId?: true
+    _all?: true
+  }
+
+  export type WorkforceFnbStaffOutletAccessAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkforceFnbStaffOutletAccess to aggregate.
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkforceFnbStaffOutletAccesses to fetch.
+     */
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkforceFnbStaffOutletAccesses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkforceFnbStaffOutletAccesses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WorkforceFnbStaffOutletAccesses
+    **/
+    _count?: true | WorkforceFnbStaffOutletAccessCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WorkforceFnbStaffOutletAccessAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WorkforceFnbStaffOutletAccessSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WorkforceFnbStaffOutletAccessMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WorkforceFnbStaffOutletAccessMaxAggregateInputType
+  }
+
+  export type GetWorkforceFnbStaffOutletAccessAggregateType<T extends WorkforceFnbStaffOutletAccessAggregateArgs> = {
+        [P in keyof T & keyof AggregateWorkforceFnbStaffOutletAccess]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWorkforceFnbStaffOutletAccess[P]>
+      : GetScalarType<T[P], AggregateWorkforceFnbStaffOutletAccess[P]>
+  }
+
+
+
+
+  export type WorkforceFnbStaffOutletAccessGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithAggregationInput | WorkforceFnbStaffOutletAccessOrderByWithAggregationInput[]
+    by: WorkforceFnbStaffOutletAccessScalarFieldEnum[] | WorkforceFnbStaffOutletAccessScalarFieldEnum
+    having?: WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WorkforceFnbStaffOutletAccessCountAggregateInputType | true
+    _avg?: WorkforceFnbStaffOutletAccessAvgAggregateInputType
+    _sum?: WorkforceFnbStaffOutletAccessSumAggregateInputType
+    _min?: WorkforceFnbStaffOutletAccessMinAggregateInputType
+    _max?: WorkforceFnbStaffOutletAccessMaxAggregateInputType
+  }
+
+  export type WorkforceFnbStaffOutletAccessGroupByOutputType = {
+    id: string
+    organizationId: string
+    employmentId: string
+    commercialOutletId: string
+    isPrimary: boolean
+    revision: number
+    createdAt: Date
+    updatedAt: Date
+    createdByUserId: string | null
+    _count: WorkforceFnbStaffOutletAccessCountAggregateOutputType | null
+    _avg: WorkforceFnbStaffOutletAccessAvgAggregateOutputType | null
+    _sum: WorkforceFnbStaffOutletAccessSumAggregateOutputType | null
+    _min: WorkforceFnbStaffOutletAccessMinAggregateOutputType | null
+    _max: WorkforceFnbStaffOutletAccessMaxAggregateOutputType | null
+  }
+
+  type GetWorkforceFnbStaffOutletAccessGroupByPayload<T extends WorkforceFnbStaffOutletAccessGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WorkforceFnbStaffOutletAccessGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WorkforceFnbStaffOutletAccessGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WorkforceFnbStaffOutletAccessGroupByOutputType[P]>
+            : GetScalarType<T[P], WorkforceFnbStaffOutletAccessGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WorkforceFnbStaffOutletAccessSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    employmentId?: boolean
+    commercialOutletId?: boolean
+    isPrimary?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    createdByUserId?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["workforceFnbStaffOutletAccess"]>
+
+  export type WorkforceFnbStaffOutletAccessSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    employmentId?: boolean
+    commercialOutletId?: boolean
+    isPrimary?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    createdByUserId?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["workforceFnbStaffOutletAccess"]>
+
+  export type WorkforceFnbStaffOutletAccessSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    employmentId?: boolean
+    commercialOutletId?: boolean
+    isPrimary?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    createdByUserId?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["workforceFnbStaffOutletAccess"]>
+
+  export type WorkforceFnbStaffOutletAccessSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    employmentId?: boolean
+    commercialOutletId?: boolean
+    isPrimary?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    createdByUserId?: boolean
+  }
+
+  export type WorkforceFnbStaffOutletAccessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "employmentId" | "commercialOutletId" | "isPrimary" | "revision" | "createdAt" | "updatedAt" | "createdByUserId", ExtArgs["result"]["workforceFnbStaffOutletAccess"]>
+  export type WorkforceFnbStaffOutletAccessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }
+  export type WorkforceFnbStaffOutletAccessIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }
+  export type WorkforceFnbStaffOutletAccessIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    employment?: boolean | WorkforceEmploymentDefaultArgs<ExtArgs>
+    commercialOutlet?: boolean | CommercialOutletDefaultArgs<ExtArgs>
+  }
+
+  export type $WorkforceFnbStaffOutletAccessPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WorkforceFnbStaffOutletAccess"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      employment: Prisma.$WorkforceEmploymentPayload<ExtArgs>
+      commercialOutlet: Prisma.$CommercialOutletPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      employmentId: string
+      commercialOutletId: string
+      isPrimary: boolean
+      revision: number
+      createdAt: Date
+      updatedAt: Date
+      createdByUserId: string | null
+    }, ExtArgs["result"]["workforceFnbStaffOutletAccess"]>
+    composites: {}
+  }
+
+  type WorkforceFnbStaffOutletAccessGetPayload<S extends boolean | null | undefined | WorkforceFnbStaffOutletAccessDefaultArgs> = $Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload, S>
+
+  type WorkforceFnbStaffOutletAccessCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WorkforceFnbStaffOutletAccessFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WorkforceFnbStaffOutletAccessCountAggregateInputType | true
+    }
+
+  export interface WorkforceFnbStaffOutletAccessDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WorkforceFnbStaffOutletAccess'], meta: { name: 'WorkforceFnbStaffOutletAccess' } }
+    /**
+     * Find zero or one WorkforceFnbStaffOutletAccess that matches the filter.
+     * @param {WorkforceFnbStaffOutletAccessFindUniqueArgs} args - Arguments to find a WorkforceFnbStaffOutletAccess
+     * @example
+     * // Get one WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WorkforceFnbStaffOutletAccessFindUniqueArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessFindUniqueArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WorkforceFnbStaffOutletAccess that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WorkforceFnbStaffOutletAccessFindUniqueOrThrowArgs} args - Arguments to find a WorkforceFnbStaffOutletAccess
+     * @example
+     * // Get one WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WorkforceFnbStaffOutletAccessFindUniqueOrThrowArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WorkforceFnbStaffOutletAccess that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessFindFirstArgs} args - Arguments to find a WorkforceFnbStaffOutletAccess
+     * @example
+     * // Get one WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WorkforceFnbStaffOutletAccessFindFirstArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessFindFirstArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WorkforceFnbStaffOutletAccess that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessFindFirstOrThrowArgs} args - Arguments to find a WorkforceFnbStaffOutletAccess
+     * @example
+     * // Get one WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WorkforceFnbStaffOutletAccessFindFirstOrThrowArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessFindFirstOrThrowArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WorkforceFnbStaffOutletAccesses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccesses = await prisma.workforceFnbStaffOutletAccess.findMany()
+     * 
+     * // Get first 10 WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccesses = await prisma.workforceFnbStaffOutletAccess.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const workforceFnbStaffOutletAccessWithIdOnly = await prisma.workforceFnbStaffOutletAccess.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WorkforceFnbStaffOutletAccessFindManyArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WorkforceFnbStaffOutletAccess.
+     * @param {WorkforceFnbStaffOutletAccessCreateArgs} args - Arguments to create a WorkforceFnbStaffOutletAccess.
+     * @example
+     * // Create one WorkforceFnbStaffOutletAccess
+     * const WorkforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.create({
+     *   data: {
+     *     // ... data to create a WorkforceFnbStaffOutletAccess
+     *   }
+     * })
+     * 
+     */
+    create<T extends WorkforceFnbStaffOutletAccessCreateArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessCreateArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WorkforceFnbStaffOutletAccesses.
+     * @param {WorkforceFnbStaffOutletAccessCreateManyArgs} args - Arguments to create many WorkforceFnbStaffOutletAccesses.
+     * @example
+     * // Create many WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WorkforceFnbStaffOutletAccessCreateManyArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WorkforceFnbStaffOutletAccesses and returns the data saved in the database.
+     * @param {WorkforceFnbStaffOutletAccessCreateManyAndReturnArgs} args - Arguments to create many WorkforceFnbStaffOutletAccesses.
+     * @example
+     * // Create many WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WorkforceFnbStaffOutletAccesses and only return the `id`
+     * const workforceFnbStaffOutletAccessWithIdOnly = await prisma.workforceFnbStaffOutletAccess.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WorkforceFnbStaffOutletAccessCreateManyAndReturnArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WorkforceFnbStaffOutletAccess.
+     * @param {WorkforceFnbStaffOutletAccessDeleteArgs} args - Arguments to delete one WorkforceFnbStaffOutletAccess.
+     * @example
+     * // Delete one WorkforceFnbStaffOutletAccess
+     * const WorkforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.delete({
+     *   where: {
+     *     // ... filter to delete one WorkforceFnbStaffOutletAccess
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WorkforceFnbStaffOutletAccessDeleteArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessDeleteArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WorkforceFnbStaffOutletAccess.
+     * @param {WorkforceFnbStaffOutletAccessUpdateArgs} args - Arguments to update one WorkforceFnbStaffOutletAccess.
+     * @example
+     * // Update one WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WorkforceFnbStaffOutletAccessUpdateArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessUpdateArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WorkforceFnbStaffOutletAccesses.
+     * @param {WorkforceFnbStaffOutletAccessDeleteManyArgs} args - Arguments to filter WorkforceFnbStaffOutletAccesses to delete.
+     * @example
+     * // Delete a few WorkforceFnbStaffOutletAccesses
+     * const { count } = await prisma.workforceFnbStaffOutletAccess.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WorkforceFnbStaffOutletAccessDeleteManyArgs>(args?: SelectSubset<T, WorkforceFnbStaffOutletAccessDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WorkforceFnbStaffOutletAccesses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WorkforceFnbStaffOutletAccessUpdateManyArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WorkforceFnbStaffOutletAccesses and returns the data updated in the database.
+     * @param {WorkforceFnbStaffOutletAccessUpdateManyAndReturnArgs} args - Arguments to update many WorkforceFnbStaffOutletAccesses.
+     * @example
+     * // Update many WorkforceFnbStaffOutletAccesses
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WorkforceFnbStaffOutletAccesses and only return the `id`
+     * const workforceFnbStaffOutletAccessWithIdOnly = await prisma.workforceFnbStaffOutletAccess.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WorkforceFnbStaffOutletAccessUpdateManyAndReturnArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WorkforceFnbStaffOutletAccess.
+     * @param {WorkforceFnbStaffOutletAccessUpsertArgs} args - Arguments to update or create a WorkforceFnbStaffOutletAccess.
+     * @example
+     * // Update or create a WorkforceFnbStaffOutletAccess
+     * const workforceFnbStaffOutletAccess = await prisma.workforceFnbStaffOutletAccess.upsert({
+     *   create: {
+     *     // ... data to create a WorkforceFnbStaffOutletAccess
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WorkforceFnbStaffOutletAccess we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WorkforceFnbStaffOutletAccessUpsertArgs>(args: SelectSubset<T, WorkforceFnbStaffOutletAccessUpsertArgs<ExtArgs>>): Prisma__WorkforceFnbStaffOutletAccessClient<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WorkforceFnbStaffOutletAccesses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessCountArgs} args - Arguments to filter WorkforceFnbStaffOutletAccesses to count.
+     * @example
+     * // Count the number of WorkforceFnbStaffOutletAccesses
+     * const count = await prisma.workforceFnbStaffOutletAccess.count({
+     *   where: {
+     *     // ... the filter for the WorkforceFnbStaffOutletAccesses we want to count
+     *   }
+     * })
+    **/
+    count<T extends WorkforceFnbStaffOutletAccessCountArgs>(
+      args?: Subset<T, WorkforceFnbStaffOutletAccessCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WorkforceFnbStaffOutletAccessCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WorkforceFnbStaffOutletAccess.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WorkforceFnbStaffOutletAccessAggregateArgs>(args: Subset<T, WorkforceFnbStaffOutletAccessAggregateArgs>): Prisma.PrismaPromise<GetWorkforceFnbStaffOutletAccessAggregateType<T>>
+
+    /**
+     * Group by WorkforceFnbStaffOutletAccess.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkforceFnbStaffOutletAccessGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WorkforceFnbStaffOutletAccessGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WorkforceFnbStaffOutletAccessGroupByArgs['orderBy'] }
+        : { orderBy?: WorkforceFnbStaffOutletAccessGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WorkforceFnbStaffOutletAccessGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWorkforceFnbStaffOutletAccessGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WorkforceFnbStaffOutletAccess model
+   */
+  readonly fields: WorkforceFnbStaffOutletAccessFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WorkforceFnbStaffOutletAccess.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WorkforceFnbStaffOutletAccessClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    employment<T extends WorkforceEmploymentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmploymentDefaultArgs<ExtArgs>>): Prisma__WorkforceEmploymentClient<$Result.GetResult<Prisma.$WorkforceEmploymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    commercialOutlet<T extends CommercialOutletDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CommercialOutletDefaultArgs<ExtArgs>>): Prisma__CommercialOutletClient<$Result.GetResult<Prisma.$CommercialOutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WorkforceFnbStaffOutletAccess model
+   */
+  interface WorkforceFnbStaffOutletAccessFieldRefs {
+    readonly id: FieldRef<"WorkforceFnbStaffOutletAccess", 'String'>
+    readonly organizationId: FieldRef<"WorkforceFnbStaffOutletAccess", 'String'>
+    readonly employmentId: FieldRef<"WorkforceFnbStaffOutletAccess", 'String'>
+    readonly commercialOutletId: FieldRef<"WorkforceFnbStaffOutletAccess", 'String'>
+    readonly isPrimary: FieldRef<"WorkforceFnbStaffOutletAccess", 'Boolean'>
+    readonly revision: FieldRef<"WorkforceFnbStaffOutletAccess", 'Int'>
+    readonly createdAt: FieldRef<"WorkforceFnbStaffOutletAccess", 'DateTime'>
+    readonly updatedAt: FieldRef<"WorkforceFnbStaffOutletAccess", 'DateTime'>
+    readonly createdByUserId: FieldRef<"WorkforceFnbStaffOutletAccess", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WorkforceFnbStaffOutletAccess findUnique
+   */
+  export type WorkforceFnbStaffOutletAccessFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkforceFnbStaffOutletAccess to fetch.
+     */
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess findUniqueOrThrow
+   */
+  export type WorkforceFnbStaffOutletAccessFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkforceFnbStaffOutletAccess to fetch.
+     */
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess findFirst
+   */
+  export type WorkforceFnbStaffOutletAccessFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkforceFnbStaffOutletAccess to fetch.
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkforceFnbStaffOutletAccesses to fetch.
+     */
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkforceFnbStaffOutletAccesses.
+     */
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkforceFnbStaffOutletAccesses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkforceFnbStaffOutletAccesses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkforceFnbStaffOutletAccesses.
+     */
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess findFirstOrThrow
+   */
+  export type WorkforceFnbStaffOutletAccessFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkforceFnbStaffOutletAccess to fetch.
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkforceFnbStaffOutletAccesses to fetch.
+     */
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkforceFnbStaffOutletAccesses.
+     */
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkforceFnbStaffOutletAccesses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkforceFnbStaffOutletAccesses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkforceFnbStaffOutletAccesses.
+     */
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess findMany
+   */
+  export type WorkforceFnbStaffOutletAccessFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkforceFnbStaffOutletAccesses to fetch.
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkforceFnbStaffOutletAccesses to fetch.
+     */
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WorkforceFnbStaffOutletAccesses.
+     */
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkforceFnbStaffOutletAccesses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkforceFnbStaffOutletAccesses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkforceFnbStaffOutletAccesses.
+     */
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess create
+   */
+  export type WorkforceFnbStaffOutletAccessCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WorkforceFnbStaffOutletAccess.
+     */
+    data: XOR<WorkforceFnbStaffOutletAccessCreateInput, WorkforceFnbStaffOutletAccessUncheckedCreateInput>
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess createMany
+   */
+  export type WorkforceFnbStaffOutletAccessCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WorkforceFnbStaffOutletAccesses.
+     */
+    data: WorkforceFnbStaffOutletAccessCreateManyInput | WorkforceFnbStaffOutletAccessCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess createManyAndReturn
+   */
+  export type WorkforceFnbStaffOutletAccessCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * The data used to create many WorkforceFnbStaffOutletAccesses.
+     */
+    data: WorkforceFnbStaffOutletAccessCreateManyInput | WorkforceFnbStaffOutletAccessCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess update
+   */
+  export type WorkforceFnbStaffOutletAccessUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WorkforceFnbStaffOutletAccess.
+     */
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateInput, WorkforceFnbStaffOutletAccessUncheckedUpdateInput>
+    /**
+     * Choose, which WorkforceFnbStaffOutletAccess to update.
+     */
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess updateMany
+   */
+  export type WorkforceFnbStaffOutletAccessUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WorkforceFnbStaffOutletAccesses.
+     */
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateManyMutationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateManyInput>
+    /**
+     * Filter which WorkforceFnbStaffOutletAccesses to update
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * Limit how many WorkforceFnbStaffOutletAccesses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess updateManyAndReturn
+   */
+  export type WorkforceFnbStaffOutletAccessUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * The data used to update WorkforceFnbStaffOutletAccesses.
+     */
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateManyMutationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateManyInput>
+    /**
+     * Filter which WorkforceFnbStaffOutletAccesses to update
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * Limit how many WorkforceFnbStaffOutletAccesses to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess upsert
+   */
+  export type WorkforceFnbStaffOutletAccessUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WorkforceFnbStaffOutletAccess to update in case it exists.
+     */
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    /**
+     * In case the WorkforceFnbStaffOutletAccess found by the `where` argument doesn't exist, create a new WorkforceFnbStaffOutletAccess with this data.
+     */
+    create: XOR<WorkforceFnbStaffOutletAccessCreateInput, WorkforceFnbStaffOutletAccessUncheckedCreateInput>
+    /**
+     * In case the WorkforceFnbStaffOutletAccess was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WorkforceFnbStaffOutletAccessUpdateInput, WorkforceFnbStaffOutletAccessUncheckedUpdateInput>
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess delete
+   */
+  export type WorkforceFnbStaffOutletAccessDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    /**
+     * Filter which WorkforceFnbStaffOutletAccess to delete.
+     */
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess deleteMany
+   */
+  export type WorkforceFnbStaffOutletAccessDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkforceFnbStaffOutletAccesses to delete
+     */
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    /**
+     * Limit how many WorkforceFnbStaffOutletAccesses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WorkforceFnbStaffOutletAccess without action
+   */
+  export type WorkforceFnbStaffOutletAccessDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
   }
 
 
@@ -64389,6 +65724,7 @@ export namespace Prisma {
     absences?: boolean | WorkforceEmployment$absencesArgs<ExtArgs>
     managedOrgUnits?: boolean | WorkforceEmployment$managedOrgUnitsArgs<ExtArgs>
     roleBindings?: boolean | WorkforceEmployment$roleBindingsArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | WorkforceEmployment$fnbStaffOutletAccessArgs<ExtArgs>
     manualGrants?: boolean | WorkforceEmployment$manualGrantsArgs<ExtArgs>
     seatAllocation?: boolean | WorkforceEmployment$seatAllocationArgs<ExtArgs>
     timesheetEntries?: boolean | WorkforceEmployment$timesheetEntriesArgs<ExtArgs>
@@ -64500,6 +65836,7 @@ export namespace Prisma {
     absences?: boolean | WorkforceEmployment$absencesArgs<ExtArgs>
     managedOrgUnits?: boolean | WorkforceEmployment$managedOrgUnitsArgs<ExtArgs>
     roleBindings?: boolean | WorkforceEmployment$roleBindingsArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | WorkforceEmployment$fnbStaffOutletAccessArgs<ExtArgs>
     manualGrants?: boolean | WorkforceEmployment$manualGrantsArgs<ExtArgs>
     seatAllocation?: boolean | WorkforceEmployment$seatAllocationArgs<ExtArgs>
     timesheetEntries?: boolean | WorkforceEmployment$timesheetEntriesArgs<ExtArgs>
@@ -64547,6 +65884,7 @@ export namespace Prisma {
       absences: Prisma.$WorkforceAbsencePayload<ExtArgs>[]
       managedOrgUnits: Prisma.$OrgUnitPayload<ExtArgs>[]
       roleBindings: Prisma.$WorkforceRoleBindingPayload<ExtArgs>[]
+      fnbStaffOutletAccess: Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>[]
       manualGrants: Prisma.$WorkforceManualGrantPayload<ExtArgs>[]
       seatAllocation: Prisma.$WorkforceSeatAllocationPayload<ExtArgs> | null
       timesheetEntries: Prisma.$WorkforceTimesheetEntryPayload<ExtArgs>[]
@@ -65006,6 +66344,7 @@ export namespace Prisma {
     absences<T extends WorkforceEmployment$absencesArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$absencesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceAbsencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     managedOrgUnits<T extends WorkforceEmployment$managedOrgUnitsArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$managedOrgUnitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrgUnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     roleBindings<T extends WorkforceEmployment$roleBindingsArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$roleBindingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceRoleBindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    fnbStaffOutletAccess<T extends WorkforceEmployment$fnbStaffOutletAccessArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$fnbStaffOutletAccessArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     manualGrants<T extends WorkforceEmployment$manualGrantsArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$manualGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceManualGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     seatAllocation<T extends WorkforceEmployment$seatAllocationArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$seatAllocationArgs<ExtArgs>>): Prisma__WorkforceSeatAllocationClient<$Result.GetResult<Prisma.$WorkforceSeatAllocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     timesheetEntries<T extends WorkforceEmployment$timesheetEntriesArgs<ExtArgs> = {}>(args?: Subset<T, WorkforceEmployment$timesheetEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceTimesheetEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -65625,6 +66964,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: WorkforceRoleBindingScalarFieldEnum | WorkforceRoleBindingScalarFieldEnum[]
+  }
+
+  /**
+   * WorkforceEmployment.fnbStaffOutletAccess
+   */
+  export type WorkforceEmployment$fnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
   }
 
   /**
@@ -112285,6 +113648,7 @@ export namespace Prisma {
     placementBatches?: boolean | Organization$placementBatchesArgs<ExtArgs>
     satelliteEntitlements?: boolean | Organization$satelliteEntitlementsArgs<ExtArgs>
     commercialOutlets?: boolean | Organization$commercialOutletsArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | Organization$fnbStaffOutletAccessArgs<ExtArgs>
     moduleGraces?: boolean | Organization$moduleGracesArgs<ExtArgs>
     channelsFrom?: boolean | Organization$channelsFromArgs<ExtArgs>
     channelsTo?: boolean | Organization$channelsToArgs<ExtArgs>
@@ -112460,6 +113824,7 @@ export namespace Prisma {
     placementBatches?: boolean | Organization$placementBatchesArgs<ExtArgs>
     satelliteEntitlements?: boolean | Organization$satelliteEntitlementsArgs<ExtArgs>
     commercialOutlets?: boolean | Organization$commercialOutletsArgs<ExtArgs>
+    fnbStaffOutletAccess?: boolean | Organization$fnbStaffOutletAccessArgs<ExtArgs>
     moduleGraces?: boolean | Organization$moduleGracesArgs<ExtArgs>
     channelsFrom?: boolean | Organization$channelsFromArgs<ExtArgs>
     channelsTo?: boolean | Organization$channelsToArgs<ExtArgs>
@@ -112550,6 +113915,7 @@ export namespace Prisma {
       placementBatches: Prisma.$PlacementBatchPayload<ExtArgs>[]
       satelliteEntitlements: Prisma.$OrganizationSatelliteEntitlementPayload<ExtArgs>[]
       commercialOutlets: Prisma.$CommercialOutletPayload<ExtArgs>[]
+      fnbStaffOutletAccess: Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>[]
       moduleGraces: Prisma.$OrganizationModuleGracePayload<ExtArgs>[]
       channelsFrom: Prisma.$OrganizationSatelliteChannelPayload<ExtArgs>[]
       channelsTo: Prisma.$OrganizationSatelliteChannelPayload<ExtArgs>[]
@@ -113056,6 +114422,7 @@ export namespace Prisma {
     placementBatches<T extends Organization$placementBatchesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$placementBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlacementBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     satelliteEntitlements<T extends Organization$satelliteEntitlementsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$satelliteEntitlementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationSatelliteEntitlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     commercialOutlets<T extends Organization$commercialOutletsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$commercialOutletsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommercialOutletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    fnbStaffOutletAccess<T extends Organization$fnbStaffOutletAccessArgs<ExtArgs> = {}>(args?: Subset<T, Organization$fnbStaffOutletAccessArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkforceFnbStaffOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     moduleGraces<T extends Organization$moduleGracesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$moduleGracesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationModuleGracePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     channelsFrom<T extends Organization$channelsFromArgs<ExtArgs> = {}>(args?: Subset<T, Organization$channelsFromArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationSatelliteChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     channelsTo<T extends Organization$channelsToArgs<ExtArgs> = {}>(args?: Subset<T, Organization$channelsToArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationSatelliteChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -114269,6 +115636,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CommercialOutletScalarFieldEnum | CommercialOutletScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.fnbStaffOutletAccess
+   */
+  export type Organization$fnbStaffOutletAccessArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkforceFnbStaffOutletAccess
+     */
+    select?: WorkforceFnbStaffOutletAccessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkforceFnbStaffOutletAccess
+     */
+    omit?: WorkforceFnbStaffOutletAccessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkforceFnbStaffOutletAccessInclude<ExtArgs> | null
+    where?: WorkforceFnbStaffOutletAccessWhereInput
+    orderBy?: WorkforceFnbStaffOutletAccessOrderByWithRelationInput | WorkforceFnbStaffOutletAccessOrderByWithRelationInput[]
+    cursor?: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WorkforceFnbStaffOutletAccessScalarFieldEnum | WorkforceFnbStaffOutletAccessScalarFieldEnum[]
   }
 
   /**
@@ -190393,6 +191784,21 @@ export namespace Prisma {
   export type CommercialOutletScalarFieldEnum = (typeof CommercialOutletScalarFieldEnum)[keyof typeof CommercialOutletScalarFieldEnum]
 
 
+  export const WorkforceFnbStaffOutletAccessScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    employmentId: 'employmentId',
+    commercialOutletId: 'commercialOutletId',
+    isPrimary: 'isPrimary',
+    revision: 'revision',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    createdByUserId: 'createdByUserId'
+  };
+
+  export type WorkforceFnbStaffOutletAccessScalarFieldEnum = (typeof WorkforceFnbStaffOutletAccessScalarFieldEnum)[keyof typeof WorkforceFnbStaffOutletAccessScalarFieldEnum]
+
+
   export const UsageMeterEventScalarFieldEnum: {
     id: 'id',
     organizationId: 'organizationId',
@@ -194725,6 +196131,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CommercialOutlet"> | Date | string
     updatedAt?: DateTimeFilter<"CommercialOutlet"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
   }
 
   export type CommercialOutletOrderByWithRelationInput = {
@@ -194737,6 +196144,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessOrderByRelationAggregateInput
   }
 
   export type CommercialOutletWhereUniqueInput = Prisma.AtLeast<{
@@ -194753,6 +196161,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CommercialOutlet"> | Date | string
     updatedAt?: DateTimeFilter<"CommercialOutlet"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
   }, "id" | "organizationId_satelliteKey_code">
 
   export type CommercialOutletOrderByWithAggregationInput = {
@@ -194781,6 +196190,90 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusWithAggregatesFilter<"CommercialOutlet"> | $Enums.CommercialOutletStatus
     createdAt?: DateTimeWithAggregatesFilter<"CommercialOutlet"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CommercialOutlet"> | Date | string
+  }
+
+  export type WorkforceFnbStaffOutletAccessWhereInput = {
+    AND?: WorkforceFnbStaffOutletAccessWhereInput | WorkforceFnbStaffOutletAccessWhereInput[]
+    OR?: WorkforceFnbStaffOutletAccessWhereInput[]
+    NOT?: WorkforceFnbStaffOutletAccessWhereInput | WorkforceFnbStaffOutletAccessWhereInput[]
+    id?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    organizationId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    employmentId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    commercialOutletId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    isPrimary?: BoolFilter<"WorkforceFnbStaffOutletAccess"> | boolean
+    revision?: IntFilter<"WorkforceFnbStaffOutletAccess"> | number
+    createdAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    updatedAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    createdByUserId?: UuidNullableFilter<"WorkforceFnbStaffOutletAccess"> | string | null
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    employment?: XOR<WorkforceEmploymentScalarRelationFilter, WorkforceEmploymentWhereInput>
+    commercialOutlet?: XOR<CommercialOutletScalarRelationFilter, CommercialOutletWhereInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    employmentId?: SortOrder
+    commercialOutletId?: SortOrder
+    isPrimary?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    createdByUserId?: SortOrderInput | SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    employment?: WorkforceEmploymentOrderByWithRelationInput
+    commercialOutlet?: CommercialOutletOrderByWithRelationInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    organizationId_employmentId_commercialOutletId?: WorkforceFnbStaffOutletAccessOrganizationIdEmploymentIdCommercialOutletIdCompoundUniqueInput
+    AND?: WorkforceFnbStaffOutletAccessWhereInput | WorkforceFnbStaffOutletAccessWhereInput[]
+    OR?: WorkforceFnbStaffOutletAccessWhereInput[]
+    NOT?: WorkforceFnbStaffOutletAccessWhereInput | WorkforceFnbStaffOutletAccessWhereInput[]
+    organizationId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    employmentId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    commercialOutletId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    isPrimary?: BoolFilter<"WorkforceFnbStaffOutletAccess"> | boolean
+    revision?: IntFilter<"WorkforceFnbStaffOutletAccess"> | number
+    createdAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    updatedAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    createdByUserId?: UuidNullableFilter<"WorkforceFnbStaffOutletAccess"> | string | null
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    employment?: XOR<WorkforceEmploymentScalarRelationFilter, WorkforceEmploymentWhereInput>
+    commercialOutlet?: XOR<CommercialOutletScalarRelationFilter, CommercialOutletWhereInput>
+  }, "id" | "organizationId_employmentId_commercialOutletId">
+
+  export type WorkforceFnbStaffOutletAccessOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    employmentId?: SortOrder
+    commercialOutletId?: SortOrder
+    isPrimary?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    createdByUserId?: SortOrderInput | SortOrder
+    _count?: WorkforceFnbStaffOutletAccessCountOrderByAggregateInput
+    _avg?: WorkforceFnbStaffOutletAccessAvgOrderByAggregateInput
+    _max?: WorkforceFnbStaffOutletAccessMaxOrderByAggregateInput
+    _min?: WorkforceFnbStaffOutletAccessMinOrderByAggregateInput
+    _sum?: WorkforceFnbStaffOutletAccessSumOrderByAggregateInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput = {
+    AND?: WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput | WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput[]
+    OR?: WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput[]
+    NOT?: WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput | WorkforceFnbStaffOutletAccessScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | string
+    organizationId?: UuidWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | string
+    employmentId?: UuidWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | string
+    commercialOutletId?: UuidWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | string
+    isPrimary?: BoolWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | boolean
+    revision?: IntWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    createdByUserId?: UuidNullableWithAggregatesFilter<"WorkforceFnbStaffOutletAccess"> | string | null
   }
 
   export type UsageMeterEventWhereInput = {
@@ -197654,6 +199147,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceListRelationFilter
     managedOrgUnits?: OrgUnitListRelationFilter
     roleBindings?: WorkforceRoleBindingListRelationFilter
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
     manualGrants?: WorkforceManualGrantListRelationFilter
     seatAllocation?: XOR<WorkforceSeatAllocationNullableScalarRelationFilter, WorkforceSeatAllocationWhereInput> | null
     timesheetEntries?: WorkforceTimesheetEntryListRelationFilter
@@ -197702,6 +199196,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceOrderByRelationAggregateInput
     managedOrgUnits?: OrgUnitOrderByRelationAggregateInput
     roleBindings?: WorkforceRoleBindingOrderByRelationAggregateInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessOrderByRelationAggregateInput
     manualGrants?: WorkforceManualGrantOrderByRelationAggregateInput
     seatAllocation?: WorkforceSeatAllocationOrderByWithRelationInput
     timesheetEntries?: WorkforceTimesheetEntryOrderByRelationAggregateInput
@@ -197753,6 +199248,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceListRelationFilter
     managedOrgUnits?: OrgUnitListRelationFilter
     roleBindings?: WorkforceRoleBindingListRelationFilter
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
     manualGrants?: WorkforceManualGrantListRelationFilter
     seatAllocation?: XOR<WorkforceSeatAllocationNullableScalarRelationFilter, WorkforceSeatAllocationWhereInput> | null
     timesheetEntries?: WorkforceTimesheetEntryListRelationFilter
@@ -201312,6 +202808,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchListRelationFilter
     satelliteEntitlements?: OrganizationSatelliteEntitlementListRelationFilter
     commercialOutlets?: CommercialOutletListRelationFilter
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
     moduleGraces?: OrganizationModuleGraceListRelationFilter
     channelsFrom?: OrganizationSatelliteChannelListRelationFilter
     channelsTo?: OrganizationSatelliteChannelListRelationFilter
@@ -201416,6 +202913,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchOrderByRelationAggregateInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementOrderByRelationAggregateInput
     commercialOutlets?: CommercialOutletOrderByRelationAggregateInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessOrderByRelationAggregateInput
     moduleGraces?: OrganizationModuleGraceOrderByRelationAggregateInput
     channelsFrom?: OrganizationSatelliteChannelOrderByRelationAggregateInput
     channelsTo?: OrganizationSatelliteChannelOrderByRelationAggregateInput
@@ -201523,6 +203021,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchListRelationFilter
     satelliteEntitlements?: OrganizationSatelliteEntitlementListRelationFilter
     commercialOutlets?: CommercialOutletListRelationFilter
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessListRelationFilter
     moduleGraces?: OrganizationModuleGraceListRelationFilter
     channelsFrom?: OrganizationSatelliteChannelListRelationFilter
     channelsTo?: OrganizationSatelliteChannelListRelationFilter
@@ -207505,6 +209004,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutCommercialOutletsInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutCommercialOutletInput
   }
 
   export type CommercialOutletUncheckedCreateInput = {
@@ -207516,6 +209016,7 @@ export namespace Prisma {
     status?: $Enums.CommercialOutletStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutCommercialOutletInput
   }
 
   export type CommercialOutletUpdateInput = {
@@ -207527,6 +209028,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutCommercialOutletsNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutCommercialOutletNestedInput
   }
 
   export type CommercialOutletUncheckedUpdateInput = {
@@ -207538,6 +209040,7 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutCommercialOutletNestedInput
   }
 
   export type CommercialOutletCreateManyInput = {
@@ -207570,6 +209073,87 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateInput = {
+    id?: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+    organization: OrganizationCreateNestedOneWithoutFnbStaffOutletAccessInput
+    employment: WorkforceEmploymentCreateNestedOneWithoutFnbStaffOutletAccessInput
+    commercialOutlet: CommercialOutletCreateNestedOneWithoutFnbStaffOutletAccessInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    employmentId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    organization?: OrganizationUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+    employment?: WorkforceEmploymentUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+    commercialOutlet?: CommercialOutletUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateManyInput = {
+    id?: string
+    organizationId: string
+    employmentId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type UsageMeterEventCreateInput = {
@@ -210760,6 +212344,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -210802,6 +212387,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -210844,6 +212430,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -210886,6 +212473,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -214769,6 +216357,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -214873,6 +216462,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -214971,6 +216561,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -215075,6 +216666,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -221694,6 +223286,16 @@ export namespace Prisma {
     not?: NestedEnumCommercialOutletStatusFilter<$PrismaModel> | $Enums.CommercialOutletStatus
   }
 
+  export type WorkforceFnbStaffOutletAccessListRelationFilter = {
+    every?: WorkforceFnbStaffOutletAccessWhereInput
+    some?: WorkforceFnbStaffOutletAccessWhereInput
+    none?: WorkforceFnbStaffOutletAccessWhereInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type CommercialOutletOrganizationIdSatelliteKeyCodeCompoundUniqueInput = {
     organizationId: string
     satelliteKey: string
@@ -221741,6 +223343,66 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCommercialOutletStatusFilter<$PrismaModel>
     _max?: NestedEnumCommercialOutletStatusFilter<$PrismaModel>
+  }
+
+  export type WorkforceEmploymentScalarRelationFilter = {
+    is?: WorkforceEmploymentWhereInput
+    isNot?: WorkforceEmploymentWhereInput
+  }
+
+  export type CommercialOutletScalarRelationFilter = {
+    is?: CommercialOutletWhereInput
+    isNot?: CommercialOutletWhereInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessOrganizationIdEmploymentIdCommercialOutletIdCompoundUniqueInput = {
+    organizationId: string
+    employmentId: string
+    commercialOutletId: string
+  }
+
+  export type WorkforceFnbStaffOutletAccessCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    employmentId?: SortOrder
+    commercialOutletId?: SortOrder
+    isPrimary?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    createdByUserId?: SortOrder
+  }
+
+  export type WorkforceFnbStaffOutletAccessAvgOrderByAggregateInput = {
+    revision?: SortOrder
+  }
+
+  export type WorkforceFnbStaffOutletAccessMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    employmentId?: SortOrder
+    commercialOutletId?: SortOrder
+    isPrimary?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    createdByUserId?: SortOrder
+  }
+
+  export type WorkforceFnbStaffOutletAccessMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    employmentId?: SortOrder
+    commercialOutletId?: SortOrder
+    isPrimary?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    createdByUserId?: SortOrder
+  }
+
+  export type WorkforceFnbStaffOutletAccessSumOrderByAggregateInput = {
+    revision?: SortOrder
   }
 
   export type UsageMeterEventCountOrderByAggregateInput = {
@@ -223801,11 +225463,6 @@ export namespace Prisma {
     in?: $Enums.WorkforceProvisionState[] | ListEnumWorkforceProvisionStateFieldRefInput<$PrismaModel>
     notIn?: $Enums.WorkforceProvisionState[] | ListEnumWorkforceProvisionStateFieldRefInput<$PrismaModel>
     not?: NestedEnumWorkforceProvisionStateFilter<$PrismaModel> | $Enums.WorkforceProvisionState
-  }
-
-  export type WorkforceEmploymentScalarRelationFilter = {
-    is?: WorkforceEmploymentWhereInput
-    isNot?: WorkforceEmploymentWhereInput
   }
 
   export type WorkforceManualGrantNullableScalarRelationFilter = {
@@ -231360,6 +233017,20 @@ export namespace Prisma {
     connect?: OrganizationWhereUniqueInput
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateNestedManyWithoutCommercialOutletInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput> | WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutCommercialOutletInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput> | WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+  }
+
   export type EnumCommercialOutletStatusFieldUpdateOperationsInput = {
     set?: $Enums.CommercialOutletStatus
   }
@@ -231370,6 +233041,76 @@ export namespace Prisma {
     upsert?: OrganizationUpsertWithoutCommercialOutletsInput
     connect?: OrganizationWhereUniqueInput
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutCommercialOutletsInput, OrganizationUpdateWithoutCommercialOutletsInput>, OrganizationUncheckedUpdateWithoutCommercialOutletsInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithoutCommercialOutletNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput> | WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutCommercialOutletInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutCommercialOutletInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutCommercialOutletInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutCommercialOutletNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput> | WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutCommercialOutletInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutCommercialOutletInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutCommercialOutletInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutCommercialOutletInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
+  }
+
+  export type OrganizationCreateNestedOneWithoutFnbStaffOutletAccessInput = {
+    create?: XOR<OrganizationCreateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutFnbStaffOutletAccessInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type WorkforceEmploymentCreateNestedOneWithoutFnbStaffOutletAccessInput = {
+    create?: XOR<WorkforceEmploymentCreateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: WorkforceEmploymentCreateOrConnectWithoutFnbStaffOutletAccessInput
+    connect?: WorkforceEmploymentWhereUniqueInput
+  }
+
+  export type CommercialOutletCreateNestedOneWithoutFnbStaffOutletAccessInput = {
+    create?: XOR<CommercialOutletCreateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: CommercialOutletCreateOrConnectWithoutFnbStaffOutletAccessInput
+    connect?: CommercialOutletWhereUniqueInput
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput = {
+    create?: XOR<OrganizationCreateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutFnbStaffOutletAccessInput
+    upsert?: OrganizationUpsertWithoutFnbStaffOutletAccessInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput, OrganizationUpdateWithoutFnbStaffOutletAccessInput>, OrganizationUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type WorkforceEmploymentUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput = {
+    create?: XOR<WorkforceEmploymentCreateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: WorkforceEmploymentCreateOrConnectWithoutFnbStaffOutletAccessInput
+    upsert?: WorkforceEmploymentUpsertWithoutFnbStaffOutletAccessInput
+    connect?: WorkforceEmploymentWhereUniqueInput
+    update?: XOR<XOR<WorkforceEmploymentUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUpdateWithoutFnbStaffOutletAccessInput>, WorkforceEmploymentUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type CommercialOutletUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput = {
+    create?: XOR<CommercialOutletCreateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    connectOrCreate?: CommercialOutletCreateOrConnectWithoutFnbStaffOutletAccessInput
+    upsert?: CommercialOutletUpsertWithoutFnbStaffOutletAccessInput
+    connect?: CommercialOutletWhereUniqueInput
+    update?: XOR<XOR<CommercialOutletUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput, CommercialOutletUpdateWithoutFnbStaffOutletAccessInput>, CommercialOutletUncheckedUpdateWithoutFnbStaffOutletAccessInput>
   }
 
   export type OrganizationCreateNestedOneWithoutUsageMeterEventsInput = {
@@ -233542,6 +235283,13 @@ export namespace Prisma {
     connect?: WorkforceRoleBindingWhereUniqueInput | WorkforceRoleBindingWhereUniqueInput[]
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput> | WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyEmploymentInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+  }
+
   export type WorkforceManualGrantCreateNestedManyWithoutEmploymentInput = {
     create?: XOR<WorkforceManualGrantCreateWithoutEmploymentInput, WorkforceManualGrantUncheckedCreateWithoutEmploymentInput> | WorkforceManualGrantCreateWithoutEmploymentInput[] | WorkforceManualGrantUncheckedCreateWithoutEmploymentInput[]
     connectOrCreate?: WorkforceManualGrantCreateOrConnectWithoutEmploymentInput | WorkforceManualGrantCreateOrConnectWithoutEmploymentInput[]
@@ -233672,6 +235420,13 @@ export namespace Prisma {
     connectOrCreate?: WorkforceRoleBindingCreateOrConnectWithoutEmploymentInput | WorkforceRoleBindingCreateOrConnectWithoutEmploymentInput[]
     createMany?: WorkforceRoleBindingCreateManyEmploymentInputEnvelope
     connect?: WorkforceRoleBindingWhereUniqueInput | WorkforceRoleBindingWhereUniqueInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput> | WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyEmploymentInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
   }
 
   export type WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput = {
@@ -233895,6 +235650,20 @@ export namespace Prisma {
     update?: WorkforceRoleBindingUpdateWithWhereUniqueWithoutEmploymentInput | WorkforceRoleBindingUpdateWithWhereUniqueWithoutEmploymentInput[]
     updateMany?: WorkforceRoleBindingUpdateManyWithWhereWithoutEmploymentInput | WorkforceRoleBindingUpdateManyWithWhereWithoutEmploymentInput[]
     deleteMany?: WorkforceRoleBindingScalarWhereInput | WorkforceRoleBindingScalarWhereInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput> | WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutEmploymentInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyEmploymentInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutEmploymentInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutEmploymentInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
   }
 
   export type WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput = {
@@ -234157,6 +235926,20 @@ export namespace Prisma {
     update?: WorkforceRoleBindingUpdateWithWhereUniqueWithoutEmploymentInput | WorkforceRoleBindingUpdateWithWhereUniqueWithoutEmploymentInput[]
     updateMany?: WorkforceRoleBindingUpdateManyWithWhereWithoutEmploymentInput | WorkforceRoleBindingUpdateManyWithWhereWithoutEmploymentInput[]
     deleteMany?: WorkforceRoleBindingScalarWhereInput | WorkforceRoleBindingScalarWhereInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput> | WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutEmploymentInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyEmploymentInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutEmploymentInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutEmploymentInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutEmploymentInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
   }
 
   export type WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput = {
@@ -236495,6 +238278,13 @@ export namespace Prisma {
     connect?: CommercialOutletWhereUniqueInput | CommercialOutletWhereUniqueInput[]
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput> | WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyOrganizationInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+  }
+
   export type OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<OrganizationModuleGraceCreateWithoutOrganizationInput, OrganizationModuleGraceUncheckedCreateWithoutOrganizationInput> | OrganizationModuleGraceCreateWithoutOrganizationInput[] | OrganizationModuleGraceUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationModuleGraceCreateOrConnectWithoutOrganizationInput | OrganizationModuleGraceCreateOrConnectWithoutOrganizationInput[]
@@ -237002,6 +238792,13 @@ export namespace Prisma {
     connectOrCreate?: CommercialOutletCreateOrConnectWithoutOrganizationInput | CommercialOutletCreateOrConnectWithoutOrganizationInput[]
     createMany?: CommercialOutletCreateManyOrganizationInputEnvelope
     connect?: CommercialOutletWhereUniqueInput | CommercialOutletWhereUniqueInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput> | WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyOrganizationInputEnvelope
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
   }
 
   export type OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -237721,6 +239518,20 @@ export namespace Prisma {
     update?: CommercialOutletUpdateWithWhereUniqueWithoutOrganizationInput | CommercialOutletUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: CommercialOutletUpdateManyWithWhereWithoutOrganizationInput | CommercialOutletUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: CommercialOutletScalarWhereInput | CommercialOutletScalarWhereInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput> | WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyOrganizationInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
   }
 
   export type OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput = {
@@ -238721,6 +240532,20 @@ export namespace Prisma {
     update?: CommercialOutletUpdateWithWhereUniqueWithoutOrganizationInput | CommercialOutletUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: CommercialOutletUpdateManyWithWhereWithoutOrganizationInput | CommercialOutletUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: CommercialOutletScalarWhereInput | CommercialOutletScalarWhereInput[]
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput> | WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput[] | WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput | WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput[]
+    upsert?: WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: WorkforceFnbStaffOutletAccessCreateManyOrganizationInputEnvelope
+    set?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    disconnect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    delete?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    connect?: WorkforceFnbStaffOutletAccessWhereUniqueInput | WorkforceFnbStaffOutletAccessWhereUniqueInput[]
+    update?: WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutOrganizationInput | WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
   }
 
   export type OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput = {
@@ -244813,6 +246638,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -244916,6 +246742,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -245029,6 +246856,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -245132,6 +246960,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -245464,6 +247293,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
     commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
@@ -245567,6 +247397,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
     commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245669,6 +247500,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
@@ -245772,6 +247604,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245885,6 +247718,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
     commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
@@ -245988,6 +247822,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
     commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -246096,6 +247931,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
@@ -246199,6 +248035,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -246332,6 +248169,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -246435,6 +248273,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -246591,6 +248430,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -246694,6 +248534,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -246792,6 +248633,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
     commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
@@ -246895,6 +248737,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
     commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
@@ -247008,6 +248851,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
     commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
@@ -247111,6 +248955,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
     commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -247207,6 +249052,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -247310,6 +249156,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -247356,6 +249203,38 @@ export namespace Prisma {
   export type OrganizationCreateOrConnectWithoutCommercialOutletsInput = {
     where: OrganizationWhereUniqueInput
     create: XOR<OrganizationCreateWithoutCommercialOutletsInput, OrganizationUncheckedCreateWithoutCommercialOutletsInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput = {
+    id?: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+    organization: OrganizationCreateNestedOneWithoutFnbStaffOutletAccessInput
+    employment: WorkforceEmploymentCreateNestedOneWithoutFnbStaffOutletAccessInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput = {
+    id?: string
+    organizationId: string
+    employmentId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateOrConnectWithoutCommercialOutletInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInputEnvelope = {
+    data: WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInput | WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInput[]
+    skipDuplicates?: boolean
   }
 
   export type OrganizationUpsertWithoutCommercialOutletsInput = {
@@ -247423,6 +249302,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -247526,6 +249406,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -247567,6 +249448,701 @@ export namespace Prisma {
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
     staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutCommercialOutletInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    update: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutCommercialOutletInput>
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutCommercialOutletInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutCommercialOutletInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutCommercialOutletInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutCommercialOutletInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutCommercialOutletInput = {
+    where: WorkforceFnbStaffOutletAccessScalarWhereInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateManyMutationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutCommercialOutletInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessScalarWhereInput = {
+    AND?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
+    OR?: WorkforceFnbStaffOutletAccessScalarWhereInput[]
+    NOT?: WorkforceFnbStaffOutletAccessScalarWhereInput | WorkforceFnbStaffOutletAccessScalarWhereInput[]
+    id?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    organizationId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    employmentId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    commercialOutletId?: UuidFilter<"WorkforceFnbStaffOutletAccess"> | string
+    isPrimary?: BoolFilter<"WorkforceFnbStaffOutletAccess"> | boolean
+    revision?: IntFilter<"WorkforceFnbStaffOutletAccess"> | number
+    createdAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    updatedAt?: DateTimeFilter<"WorkforceFnbStaffOutletAccess"> | Date | string
+    createdByUserId?: UuidNullableFilter<"WorkforceFnbStaffOutletAccess"> | string | null
+  }
+
+  export type OrganizationCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    name: string
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialCreateNestedManyWithoutOrganizationInput
+    owner?: UserCreateNestedOneWithoutOwnedOrganizationsInput
+    parentOrg?: OrganizationCreateNestedOneWithoutDepartmentsInput
+    departments?: OrganizationCreateNestedManyWithoutParentOrgInput
+    holding?: HoldingCreateNestedOneWithoutOrganizationsInput
+    agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    name: string
+    ownerId?: string | null
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    parentOrgId?: string | null
+    holdingId?: string | null
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionUncheckedCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseUncheckedCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationUncheckedCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+    departments?: OrganizationUncheckedCreateNestedManyWithoutParentOrgInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutFnbStaffOutletAccessInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedCreateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type WorkforceEmploymentCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    globalPersonId: string
+    status?: $Enums.WorkforceEmploymentStatus
+    hireDate: Date | string
+    contractEndDate?: Date | string | null
+    workRegime?: $Enums.WorkforceWorkRegime | null
+    financeEmployeeId?: string | null
+    commercialOrganizationId?: string | null
+    platformUserId?: string | null
+    satelliteStaffLogin?: string | null
+    satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
+    workforceScope: WorkforceScopeCreateNestedOneWithoutEmploymentsInput
+    orgUnit: OrgUnitCreateNestedOneWithoutEmploymentsInput
+    position: WorkforcePositionCreateNestedOneWithoutEmploymentsInput
+    managerEmployment?: WorkforceEmploymentCreateNestedOneWithoutDirectReportsInput
+    directReports?: WorkforceEmploymentCreateNestedManyWithoutManagerEmploymentInput
+    matrixManagerEmployment?: WorkforceEmploymentCreateNestedOneWithoutMatrixReportsInput
+    matrixReports?: WorkforceEmploymentCreateNestedManyWithoutMatrixManagerEmploymentInput
+    absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
+    managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
+    roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
+    seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
+    timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
+    vacationPlanLines?: WorkforceVacationPlanLineCreateNestedManyWithoutEmploymentInput
+    personnelOrders?: WorkforcePersonnelOrderCreateNestedManyWithoutEmploymentInput
+    brigadeMemberships?: WorkforceBrigadeMemberCreateNestedManyWithoutEmploymentInput
+    shiftAssignments?: WorkforceShiftAssignmentCreateNestedManyWithoutEmploymentInput
+    dayOverrides?: WorkforceDayOverrideCreateNestedManyWithoutEmploymentInput
+    attendanceIdentities?: WorkforceAttendanceIdentityCreateNestedManyWithoutEmploymentInput
+    attendancePunches?: WorkforceAttendancePunchCreateNestedManyWithoutEmploymentInput
+    hourlyLeaveRequests?: WorkforceHourlyLeaveRequestCreateNestedManyWithoutEmploymentInput
+    advanceRequests?: WorkforceAdvanceRequestCreateNestedManyWithoutEmploymentInput
+    announcementReads?: WorkforceAnnouncementReadCreateNestedManyWithoutEmploymentInput
+    fitnessRecords?: WorkforceFitnessRecordCreateNestedManyWithoutEmploymentInput
+  }
+
+  export type WorkforceEmploymentUncheckedCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    organizationId: string
+    workforceScopeId: string
+    orgUnitId: string
+    positionId: string
+    globalPersonId: string
+    status?: $Enums.WorkforceEmploymentStatus
+    hireDate: Date | string
+    contractEndDate?: Date | string | null
+    workRegime?: $Enums.WorkforceWorkRegime | null
+    financeEmployeeId?: string | null
+    commercialOrganizationId?: string | null
+    platformUserId?: string | null
+    satelliteStaffLogin?: string | null
+    satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
+    managerEmploymentId?: string | null
+    matrixManagerEmploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    directReports?: WorkforceEmploymentUncheckedCreateNestedManyWithoutManagerEmploymentInput
+    matrixReports?: WorkforceEmploymentUncheckedCreateNestedManyWithoutMatrixManagerEmploymentInput
+    absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
+    managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
+    roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
+    seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
+    timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
+    vacationPlanLines?: WorkforceVacationPlanLineUncheckedCreateNestedManyWithoutEmploymentInput
+    personnelOrders?: WorkforcePersonnelOrderUncheckedCreateNestedManyWithoutEmploymentInput
+    brigadeMemberships?: WorkforceBrigadeMemberUncheckedCreateNestedManyWithoutEmploymentInput
+    shiftAssignments?: WorkforceShiftAssignmentUncheckedCreateNestedManyWithoutEmploymentInput
+    dayOverrides?: WorkforceDayOverrideUncheckedCreateNestedManyWithoutEmploymentInput
+    attendanceIdentities?: WorkforceAttendanceIdentityUncheckedCreateNestedManyWithoutEmploymentInput
+    attendancePunches?: WorkforceAttendancePunchUncheckedCreateNestedManyWithoutEmploymentInput
+    hourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedCreateNestedManyWithoutEmploymentInput
+    advanceRequests?: WorkforceAdvanceRequestUncheckedCreateNestedManyWithoutEmploymentInput
+    announcementReads?: WorkforceAnnouncementReadUncheckedCreateNestedManyWithoutEmploymentInput
+    fitnessRecords?: WorkforceFitnessRecordUncheckedCreateNestedManyWithoutEmploymentInput
+  }
+
+  export type WorkforceEmploymentCreateOrConnectWithoutFnbStaffOutletAccessInput = {
+    where: WorkforceEmploymentWhereUniqueInput
+    create: XOR<WorkforceEmploymentCreateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedCreateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type CommercialOutletCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    satelliteKey: string
+    code: string
+    name: string
+    status?: $Enums.CommercialOutletStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutCommercialOutletsInput
+  }
+
+  export type CommercialOutletUncheckedCreateWithoutFnbStaffOutletAccessInput = {
+    id?: string
+    organizationId: string
+    satelliteKey: string
+    code: string
+    name: string
+    status?: $Enums.CommercialOutletStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CommercialOutletCreateOrConnectWithoutFnbStaffOutletAccessInput = {
+    where: CommercialOutletWhereUniqueInput
+    create: XOR<CommercialOutletCreateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedCreateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type OrganizationUpsertWithoutFnbStaffOutletAccessInput = {
+    update: XOR<OrganizationUpdateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+    create: XOR<OrganizationCreateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutFnbStaffOutletAccessInput, OrganizationUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type OrganizationUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUpdateManyWithoutOrganizationNestedInput
+    owner?: UserUpdateOneWithoutOwnedOrganizationsNestedInput
+    parentOrg?: OrganizationUpdateOneWithoutDepartmentsNestedInput
+    departments?: OrganizationUpdateManyWithoutParentOrgNestedInput
+    holding?: HoldingUpdateOneWithoutOrganizationsNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    parentOrgId?: NullableStringFieldUpdateOperationsInput | string | null
+    holdingId?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUncheckedUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+    departments?: OrganizationUncheckedUpdateManyWithoutParentOrgNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+    staffLoginAliases?: UserStaffLoginAliasUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type WorkforceEmploymentUpsertWithoutFnbStaffOutletAccessInput = {
+    update: XOR<WorkforceEmploymentUpdateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+    create: XOR<WorkforceEmploymentCreateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    where?: WorkforceEmploymentWhereInput
+  }
+
+  export type WorkforceEmploymentUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput = {
+    where?: WorkforceEmploymentWhereInput
+    data: XOR<WorkforceEmploymentUpdateWithoutFnbStaffOutletAccessInput, WorkforceEmploymentUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type WorkforceEmploymentUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    globalPersonId?: StringFieldUpdateOperationsInput | string
+    status?: EnumWorkforceEmploymentStatusFieldUpdateOperationsInput | $Enums.WorkforceEmploymentStatus
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    contractEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    workRegime?: NullableEnumWorkforceWorkRegimeFieldUpdateOperationsInput | $Enums.WorkforceWorkRegime | null
+    financeEmployeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialOrganizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
+    workforceScope?: WorkforceScopeUpdateOneRequiredWithoutEmploymentsNestedInput
+    orgUnit?: OrgUnitUpdateOneRequiredWithoutEmploymentsNestedInput
+    position?: WorkforcePositionUpdateOneRequiredWithoutEmploymentsNestedInput
+    managerEmployment?: WorkforceEmploymentUpdateOneWithoutDirectReportsNestedInput
+    directReports?: WorkforceEmploymentUpdateManyWithoutManagerEmploymentNestedInput
+    matrixManagerEmployment?: WorkforceEmploymentUpdateOneWithoutMatrixReportsNestedInput
+    matrixReports?: WorkforceEmploymentUpdateManyWithoutMatrixManagerEmploymentNestedInput
+    absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
+    managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
+    roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
+    seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
+    timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
+    vacationPlanLines?: WorkforceVacationPlanLineUpdateManyWithoutEmploymentNestedInput
+    personnelOrders?: WorkforcePersonnelOrderUpdateManyWithoutEmploymentNestedInput
+    brigadeMemberships?: WorkforceBrigadeMemberUpdateManyWithoutEmploymentNestedInput
+    shiftAssignments?: WorkforceShiftAssignmentUpdateManyWithoutEmploymentNestedInput
+    dayOverrides?: WorkforceDayOverrideUpdateManyWithoutEmploymentNestedInput
+    attendanceIdentities?: WorkforceAttendanceIdentityUpdateManyWithoutEmploymentNestedInput
+    attendancePunches?: WorkforceAttendancePunchUpdateManyWithoutEmploymentNestedInput
+    hourlyLeaveRequests?: WorkforceHourlyLeaveRequestUpdateManyWithoutEmploymentNestedInput
+    advanceRequests?: WorkforceAdvanceRequestUpdateManyWithoutEmploymentNestedInput
+    announcementReads?: WorkforceAnnouncementReadUpdateManyWithoutEmploymentNestedInput
+    fitnessRecords?: WorkforceFitnessRecordUpdateManyWithoutEmploymentNestedInput
+  }
+
+  export type WorkforceEmploymentUncheckedUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    workforceScopeId?: StringFieldUpdateOperationsInput | string
+    orgUnitId?: StringFieldUpdateOperationsInput | string
+    positionId?: StringFieldUpdateOperationsInput | string
+    globalPersonId?: StringFieldUpdateOperationsInput | string
+    status?: EnumWorkforceEmploymentStatusFieldUpdateOperationsInput | $Enums.WorkforceEmploymentStatus
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    contractEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    workRegime?: NullableEnumWorkforceWorkRegimeFieldUpdateOperationsInput | $Enums.WorkforceWorkRegime | null
+    financeEmployeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialOrganizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
+    managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: WorkforceEmploymentUncheckedUpdateManyWithoutManagerEmploymentNestedInput
+    matrixReports?: WorkforceEmploymentUncheckedUpdateManyWithoutMatrixManagerEmploymentNestedInput
+    absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
+    managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
+    roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
+    seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
+    timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
+    vacationPlanLines?: WorkforceVacationPlanLineUncheckedUpdateManyWithoutEmploymentNestedInput
+    personnelOrders?: WorkforcePersonnelOrderUncheckedUpdateManyWithoutEmploymentNestedInput
+    brigadeMemberships?: WorkforceBrigadeMemberUncheckedUpdateManyWithoutEmploymentNestedInput
+    shiftAssignments?: WorkforceShiftAssignmentUncheckedUpdateManyWithoutEmploymentNestedInput
+    dayOverrides?: WorkforceDayOverrideUncheckedUpdateManyWithoutEmploymentNestedInput
+    attendanceIdentities?: WorkforceAttendanceIdentityUncheckedUpdateManyWithoutEmploymentNestedInput
+    attendancePunches?: WorkforceAttendancePunchUncheckedUpdateManyWithoutEmploymentNestedInput
+    hourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedUpdateManyWithoutEmploymentNestedInput
+    advanceRequests?: WorkforceAdvanceRequestUncheckedUpdateManyWithoutEmploymentNestedInput
+    announcementReads?: WorkforceAnnouncementReadUncheckedUpdateManyWithoutEmploymentNestedInput
+    fitnessRecords?: WorkforceFitnessRecordUncheckedUpdateManyWithoutEmploymentNestedInput
+  }
+
+  export type CommercialOutletUpsertWithoutFnbStaffOutletAccessInput = {
+    update: XOR<CommercialOutletUpdateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+    create: XOR<CommercialOutletCreateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedCreateWithoutFnbStaffOutletAccessInput>
+    where?: CommercialOutletWhereInput
+  }
+
+  export type CommercialOutletUpdateToOneWithWhereWithoutFnbStaffOutletAccessInput = {
+    where?: CommercialOutletWhereInput
+    data: XOR<CommercialOutletUpdateWithoutFnbStaffOutletAccessInput, CommercialOutletUncheckedUpdateWithoutFnbStaffOutletAccessInput>
+  }
+
+  export type CommercialOutletUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    satelliteKey?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutCommercialOutletsNestedInput
+  }
+
+  export type CommercialOutletUncheckedUpdateWithoutFnbStaffOutletAccessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    satelliteKey?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationCreateWithoutUsageMeterEventsInput = {
@@ -247623,6 +250199,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -247726,6 +250303,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -247839,6 +250417,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -247942,6 +250521,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -249389,6 +251969,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -249492,6 +252073,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -249636,6 +252218,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -249739,6 +252322,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -249873,6 +252457,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -249976,6 +252561,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -250120,6 +252706,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -250223,6 +252810,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -250357,6 +252945,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -250460,6 +253049,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -250649,6 +253239,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -250752,6 +253343,7 @@ export namespace Prisma {
     placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -250916,6 +253508,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -251019,6 +253612,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -251199,6 +253793,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -251302,6 +253897,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -251627,6 +254223,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -251730,6 +254327,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -251843,6 +254441,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -251946,6 +254545,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -252065,6 +254665,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -252106,6 +254707,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -253245,6 +255847,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentCreateNestedManyWithoutMatrixManagerEmploymentInput
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -253286,6 +255889,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedCreateNestedManyWithoutMatrixManagerEmploymentInput
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -253382,6 +255986,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -253423,6 +256028,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -253759,6 +256365,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUpdateManyWithoutMatrixManagerEmploymentNestedInput
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -253800,6 +256407,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedUpdateManyWithoutMatrixManagerEmploymentNestedInput
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -254002,6 +256610,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -254105,6 +256714,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -254302,6 +256912,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -254405,6 +257016,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -254739,6 +257351,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -254780,6 +257393,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -255208,6 +257822,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentCreateNestedManyWithoutMatrixManagerEmploymentInput
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -255249,6 +257864,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedCreateNestedManyWithoutMatrixManagerEmploymentInput
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -255335,6 +257951,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUpdateManyWithoutMatrixManagerEmploymentNestedInput
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -255376,6 +257993,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedUpdateManyWithoutMatrixManagerEmploymentNestedInput
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -255453,6 +258071,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineCreateNestedManyWithoutEmploymentInput
@@ -255494,6 +258113,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedCreateNestedManyWithoutEmploymentInput
@@ -255591,6 +258211,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUpdateManyWithoutEmploymentNestedInput
@@ -255632,6 +258253,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -255745,6 +258367,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineCreateNestedManyWithoutEmploymentInput
@@ -255786,6 +258409,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedCreateNestedManyWithoutEmploymentInput
@@ -255886,6 +258510,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUpdateManyWithoutEmploymentNestedInput
@@ -255927,6 +258552,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -255997,6 +258623,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -256100,6 +258727,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -256301,6 +258929,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -256342,6 +258971,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -256388,6 +259018,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -256429,6 +259060,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -256480,6 +259112,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -256521,6 +259154,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -256567,6 +259201,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -256608,6 +259243,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -256785,6 +259421,38 @@ export namespace Prisma {
 
   export type WorkforceRoleBindingCreateManyEmploymentInputEnvelope = {
     data: WorkforceRoleBindingCreateManyEmploymentInput | WorkforceRoleBindingCreateManyEmploymentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput = {
+    id?: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+    organization: OrganizationCreateNestedOneWithoutFnbStaffOutletAccessInput
+    commercialOutlet: CommercialOutletCreateNestedOneWithoutFnbStaffOutletAccessInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput = {
+    id?: string
+    organizationId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateOrConnectWithoutEmploymentInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateManyEmploymentInputEnvelope = {
+    data: WorkforceFnbStaffOutletAccessCreateManyEmploymentInput | WorkforceFnbStaffOutletAccessCreateManyEmploymentInput[]
     skipDuplicates?: boolean
   }
 
@@ -257397,6 +260065,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -257500,6 +260169,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -257725,6 +260395,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -257766,6 +260437,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -257834,6 +260506,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -257875,6 +260548,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -257983,6 +260657,22 @@ export namespace Prisma {
   export type WorkforceRoleBindingUpdateManyWithWhereWithoutEmploymentInput = {
     where: WorkforceRoleBindingScalarWhereInput
     data: XOR<WorkforceRoleBindingUpdateManyMutationInput, WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutEmploymentInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    update: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutEmploymentInput>
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutEmploymentInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutEmploymentInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutEmploymentInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutEmploymentInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutEmploymentInput = {
+    where: WorkforceFnbStaffOutletAccessScalarWhereInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateManyMutationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentInput>
   }
 
   export type WorkforceManualGrantUpsertWithWhereUniqueWithoutEmploymentInput = {
@@ -258462,6 +261152,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentCreateNestedManyWithoutMatrixManagerEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -258503,6 +261194,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedCreateNestedManyWithoutMatrixManagerEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -258560,6 +261252,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUpdateManyWithoutMatrixManagerEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -258601,6 +261294,7 @@ export namespace Prisma {
     matrixReports?: WorkforceEmploymentUncheckedUpdateManyWithoutMatrixManagerEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -258672,6 +261366,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -258775,6 +261470,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -258946,6 +261642,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -259049,6 +261746,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -259158,6 +261856,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineCreateNestedManyWithoutEmploymentInput
@@ -259199,6 +261898,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedCreateNestedManyWithoutEmploymentInput
@@ -259287,6 +261987,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUpdateManyWithoutEmploymentNestedInput
@@ -259328,6 +262029,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     vacationPlanLines?: WorkforceVacationPlanLineUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -259398,6 +262100,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -259501,6 +262204,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -259821,6 +262525,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -259924,6 +262629,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -260155,6 +262861,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -260258,6 +262965,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -260468,6 +263176,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -260571,6 +263280,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -260733,6 +263443,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -260836,6 +263547,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -260909,6 +263621,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -260950,6 +263663,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -261036,6 +263750,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -261139,6 +263854,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -261218,6 +263934,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -261259,6 +263976,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -261329,6 +264047,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -261432,6 +264151,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -261581,6 +264301,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -261622,6 +264343,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -261740,6 +264462,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -261843,6 +264566,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -262010,6 +264734,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -262051,6 +264776,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -262152,6 +264878,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -262255,6 +264982,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -262417,6 +265145,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -262520,6 +265249,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -262672,6 +265402,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -262775,6 +265506,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -262848,6 +265580,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -262889,6 +265622,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -262975,6 +265709,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -263078,6 +265813,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -263157,6 +265893,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -263198,6 +265935,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -263268,6 +266006,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -263371,6 +266110,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -263444,6 +266184,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -263485,6 +266226,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -263571,6 +266313,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -263674,6 +266417,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -263753,6 +266497,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -263794,6 +266539,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -263864,6 +266610,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -263967,6 +266714,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -264104,6 +266852,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -264207,6 +266956,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -264314,6 +267064,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -264355,6 +267106,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -264441,6 +267193,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -264482,6 +267235,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -264552,6 +267306,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -264655,6 +267410,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -264728,6 +267484,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -264769,6 +267526,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -264855,6 +267613,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -264958,6 +267717,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -265037,6 +267797,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -265078,6 +267839,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -265148,6 +267910,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -265251,6 +268014,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -265422,6 +268186,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -265525,6 +268290,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -265665,6 +268431,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -265768,6 +268535,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -265939,6 +268707,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -266042,6 +268811,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -266307,6 +269077,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -266410,6 +269181,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -266617,6 +269389,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -266720,6 +269493,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -266890,6 +269664,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -266931,6 +269706,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -267054,6 +269830,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -267095,6 +269872,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -267165,6 +269943,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -267268,6 +270047,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -267411,6 +270191,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -267452,6 +270233,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -267565,6 +270347,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -267668,6 +270451,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -267829,6 +270613,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -267870,6 +270655,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -267973,6 +270759,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -268076,6 +270863,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -268149,6 +270937,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -268190,6 +270979,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -268354,6 +271144,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -268457,6 +271248,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -268536,6 +271328,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -268577,6 +271370,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -269032,6 +271826,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -269073,6 +271868,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -269183,6 +271979,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -269224,6 +272021,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -269302,6 +272100,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -269343,6 +272142,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -269443,6 +272243,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -269484,6 +272285,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -269554,6 +272356,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -269657,6 +272460,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -269770,6 +272574,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -269873,6 +272678,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -270106,6 +272912,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -270209,6 +273016,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -270403,6 +273211,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -270506,6 +273315,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -270881,6 +273691,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -270984,6 +273795,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -271097,6 +273909,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -271200,6 +274013,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -271297,6 +274111,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -271400,6 +274215,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -271547,6 +274363,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -271650,6 +274467,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -272007,6 +274825,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -272110,6 +274929,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -272223,6 +275043,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -272326,6 +275147,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -273519,6 +276341,7 @@ export namespace Prisma {
     status?: $Enums.CommercialOutletStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutCommercialOutletInput
   }
 
   export type CommercialOutletUncheckedCreateWithoutOrganizationInput = {
@@ -273529,6 +276352,7 @@ export namespace Prisma {
     status?: $Enums.CommercialOutletStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutCommercialOutletInput
   }
 
   export type CommercialOutletCreateOrConnectWithoutOrganizationInput = {
@@ -273538,6 +276362,38 @@ export namespace Prisma {
 
   export type CommercialOutletCreateManyOrganizationInputEnvelope = {
     data: CommercialOutletCreateManyOrganizationInput | CommercialOutletCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput = {
+    id?: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+    employment: WorkforceEmploymentCreateNestedOneWithoutFnbStaffOutletAccessInput
+    commercialOutlet: CommercialOutletCreateNestedOneWithoutFnbStaffOutletAccessInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    employmentId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateOrConnectWithoutOrganizationInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessCreateManyOrganizationInputEnvelope = {
+    data: WorkforceFnbStaffOutletAccessCreateManyOrganizationInput | WorkforceFnbStaffOutletAccessCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -273852,6 +276708,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryCreateNestedManyWithoutEmploymentInput
@@ -273893,6 +276750,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedCreateNestedManyWithoutEmploymentInput
     managedOrgUnits?: OrgUnitUncheckedCreateNestedManyWithoutManagerEmploymentInput
     roleBindings?: WorkforceRoleBindingUncheckedCreateNestedManyWithoutEmploymentInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutEmploymentInput
     manualGrants?: WorkforceManualGrantUncheckedCreateNestedManyWithoutEmploymentInput
     seatAllocation?: WorkforceSeatAllocationUncheckedCreateNestedOneWithoutEmploymentInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedCreateNestedManyWithoutEmploymentInput
@@ -274948,6 +277806,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -275051,6 +277910,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -275153,6 +278013,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -275255,6 +278116,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -276396,6 +279258,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"CommercialOutlet"> | Date | string
   }
 
+  export type WorkforceFnbStaffOutletAccessUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    update: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<WorkforceFnbStaffOutletAccessCreateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: WorkforceFnbStaffOutletAccessWhereUniqueInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateWithoutOrganizationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateManyWithWhereWithoutOrganizationInput = {
+    where: WorkforceFnbStaffOutletAccessScalarWhereInput
+    data: XOR<WorkforceFnbStaffOutletAccessUpdateManyMutationInput, WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
   export type OrganizationModuleGraceUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: OrganizationModuleGraceWhereUniqueInput
     update: XOR<OrganizationModuleGraceUpdateWithoutOrganizationInput, OrganizationModuleGraceUncheckedUpdateWithoutOrganizationInput>
@@ -277425,6 +280303,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -277528,6 +280407,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -277888,6 +280768,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -277991,6 +280872,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -278104,6 +280986,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -278207,6 +281090,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -278304,6 +281188,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -278407,6 +281292,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -278600,6 +281486,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -278703,6 +281590,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -278870,6 +281758,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -278973,6 +281862,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -279086,6 +281976,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -279189,6 +282080,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -279454,6 +282346,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -279557,6 +282450,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -279670,6 +282564,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -279773,6 +282668,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -279870,6 +282766,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -279973,6 +282870,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -280075,6 +282973,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -280178,6 +283077,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -280291,6 +283191,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -280394,6 +283295,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -280502,6 +283404,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -280605,6 +283508,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -280702,6 +283606,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -280805,6 +283710,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -280962,6 +283868,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -281065,6 +283972,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -281178,6 +284086,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -281281,6 +284190,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -281439,6 +284349,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -281542,6 +284453,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -281876,6 +284788,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -281978,6 +284891,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -282708,6 +285622,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -282811,6 +285726,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -282989,6 +285905,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -283092,6 +286009,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -283313,6 +286231,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -283416,6 +286335,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -283636,6 +286556,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -283739,6 +286660,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -284293,6 +287215,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -284396,6 +287319,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -284622,6 +287546,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -284725,6 +287650,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -284885,6 +287811,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -284988,6 +287915,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -285263,6 +288191,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -285366,6 +288295,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -285702,6 +288632,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -285805,6 +288736,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -286140,6 +289072,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -286243,6 +289176,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -287174,6 +290108,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -287276,6 +290211,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -287668,6 +290604,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -287771,6 +290708,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -287918,6 +290856,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -288021,6 +290960,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -288193,6 +291133,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -288296,6 +291237,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -288505,6 +291447,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -288608,6 +291551,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -288742,6 +291686,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -288845,6 +291790,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -289017,6 +291963,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -289120,6 +292067,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -289595,6 +292543,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -289698,6 +292647,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -289870,6 +292820,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -289973,6 +292924,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -290135,6 +293087,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -290238,6 +293191,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -290410,6 +293364,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -290513,6 +293468,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -290675,6 +293631,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -290778,6 +293735,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -290950,6 +293908,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -291053,6 +294012,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -291215,6 +294175,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -291318,6 +294279,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -291477,6 +294439,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -291580,6 +294543,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -291693,6 +294657,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -291796,6 +294761,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -291970,6 +294936,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -292073,6 +295040,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -292264,6 +295232,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -292367,6 +295336,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -292527,6 +295497,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -292630,6 +295601,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -292727,6 +295699,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -292830,6 +295803,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -292982,6 +295956,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -293085,6 +296060,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -293227,6 +296203,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -293330,6 +296307,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -293443,6 +296421,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -293546,6 +296525,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -293643,6 +296623,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -293746,6 +296727,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -293927,6 +296909,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -294030,6 +297013,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -294159,6 +297143,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -294262,6 +297247,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -294436,6 +297422,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -294539,6 +297526,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -294683,6 +297671,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -294786,6 +297775,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -294951,6 +297941,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -295054,6 +298045,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -295215,6 +298207,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -295318,6 +298311,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -295431,6 +298425,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -295534,6 +298529,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -295631,6 +298627,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -295734,6 +298731,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -295847,6 +298845,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -295950,6 +298949,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -296047,6 +299047,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -296150,6 +299151,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -296263,6 +299265,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -296366,6 +299369,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -296463,6 +299467,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -296566,6 +299571,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -296679,6 +299685,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -296782,6 +299789,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -296879,6 +299887,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -296982,6 +299991,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -297095,6 +300105,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -297198,6 +300209,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -297295,6 +300307,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -297398,6 +300411,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -297511,6 +300525,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -297614,6 +300629,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -297785,6 +300801,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -297888,6 +300905,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -298032,6 +301050,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -298135,6 +301154,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -298303,6 +301323,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -298406,6 +301427,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -298550,6 +301572,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -298653,6 +301676,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -298749,6 +301773,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
@@ -298852,6 +301877,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
     commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedCreateNestedManyWithoutOrganizationInput
     moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
     channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
@@ -299078,6 +302104,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -299181,6 +302208,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -299964,6 +302992,50 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateManyCommercialOutletInput = {
+    id?: string
+    organizationId: string
+    employmentId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithoutCommercialOutletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    organization?: OrganizationUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+    employment?: WorkforceEmploymentUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutCommercialOutletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutCommercialOutletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type PricingModuleCreateManySatelliteInput = {
     id?: string
     key: string
@@ -300715,6 +303787,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -300756,6 +303829,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -301458,6 +304532,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -301499,6 +304574,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -301855,6 +304931,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -301896,6 +304973,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -302159,6 +305237,17 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateManyEmploymentInput = {
+    id?: string
+    organizationId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
   export type WorkforceManualGrantCreateManyEmploymentInput = {
     id?: string
     satelliteKey: string
@@ -302378,6 +305467,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -302419,6 +305509,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -302482,6 +305573,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -302523,6 +305615,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -302738,6 +305831,39 @@ export namespace Prisma {
     lastProvisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithoutEmploymentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    organization?: OrganizationUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+    commercialOutlet?: CommercialOutletUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutEmploymentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type WorkforceManualGrantUpdateWithoutEmploymentInput = {
@@ -304715,6 +307841,17 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type WorkforceFnbStaffOutletAccessCreateManyOrganizationInput = {
+    id?: string
+    employmentId: string
+    commercialOutletId: string
+    isPrimary?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdByUserId?: string | null
+  }
+
   export type OrganizationModuleGraceCreateManyOrganizationInput = {
     moduleKey: string
     graceStartedAt?: Date | string | null
@@ -306252,6 +309389,7 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutCommercialOutletNestedInput
   }
 
   export type CommercialOutletUncheckedUpdateWithoutOrganizationInput = {
@@ -306262,6 +309400,7 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutCommercialOutletNestedInput
   }
 
   export type CommercialOutletUncheckedUpdateManyWithoutOrganizationInput = {
@@ -306272,6 +309411,39 @@ export namespace Prisma {
     status?: EnumCommercialOutletStatusFieldUpdateOperationsInput | $Enums.CommercialOutletStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkforceFnbStaffOutletAccessUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    employment?: WorkforceEmploymentUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+    commercialOutlet?: CommercialOutletUpdateOneRequiredWithoutFnbStaffOutletAccessNestedInput
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employmentId?: StringFieldUpdateOperationsInput | string
+    commercialOutletId?: StringFieldUpdateOperationsInput | string
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdByUserId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type OrganizationModuleGraceUpdateWithoutOrganizationInput = {
@@ -306597,6 +309769,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUpdateManyWithoutEmploymentNestedInput
@@ -306638,6 +309811,7 @@ export namespace Prisma {
     absences?: WorkforceAbsenceUncheckedUpdateManyWithoutEmploymentNestedInput
     managedOrgUnits?: OrgUnitUncheckedUpdateManyWithoutManagerEmploymentNestedInput
     roleBindings?: WorkforceRoleBindingUncheckedUpdateManyWithoutEmploymentNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutEmploymentNestedInput
     manualGrants?: WorkforceManualGrantUncheckedUpdateManyWithoutEmploymentNestedInput
     seatAllocation?: WorkforceSeatAllocationUncheckedUpdateOneWithoutEmploymentNestedInput
     timesheetEntries?: WorkforceTimesheetEntryUncheckedUpdateManyWithoutEmploymentNestedInput
@@ -307617,6 +310791,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -307719,6 +310894,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -308497,6 +311673,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -308599,6 +311776,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
@@ -309640,6 +312818,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
@@ -309742,6 +312921,7 @@ export namespace Prisma {
     placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
     satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
     commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    fnbStaffOutletAccess?: WorkforceFnbStaffOutletAccessUncheckedUpdateManyWithoutOrganizationNestedInput
     moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
     channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
     channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput

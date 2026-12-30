@@ -50,6 +50,27 @@ func TestRequiredModifierAndOfflineOrder(t *testing.T) {
 	}
 }
 
+func TestFireCourseZeroSkipsHoldButSendsOthers(t *testing.T) {
+	cat := sampleCatalog()
+	_, floor, _ := LoadCatalog(`{"halls":[{"id":"h1","name":"Main"}],"tables":[{"id":"tb1","hallId":"h1","code":"T1","name":"T1","seats":2}],"categories":[]}`)
+	now := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	_, _ = OpenTicket(&floor, "t1", "tb1", "Ali", 1, now, false)
+	_, _ = AddLine(&floor, cat, "t1", "hold", "S1", 1, nil, []Modifier{{ModifierID: "m1", Name: "Large", PriceDeltaAzn: 1, Qty: 1}}, "", 0, 0)
+	_, err := AddLine(&floor, cat, "t1", "send", "S1", 1, nil, []Modifier{{ModifierID: "m1", Name: "Large", PriceDeltaAzn: 1, Qty: 1}}, "", 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Fire(&floor, "t1", 0); err != nil {
+		t.Fatal(err)
+	}
+	if floor.Tickets[0].Lines[0].KitchenStatus != "NEW" {
+		t.Fatalf("hold status %s", floor.Tickets[0].Lines[0].KitchenStatus)
+	}
+	if floor.Tickets[0].Lines[1].KitchenStatus != "FIRED" {
+		t.Fatalf("send status %s", floor.Tickets[0].Lines[1].KitchenStatus)
+	}
+}
+
 func TestHoldCourseIsNotFired(t *testing.T) {
 	cat := sampleCatalog()
 	_, floor, _ := LoadCatalog(`{"halls":[{"id":"h1","name":"Main"}],"tables":[{"id":"tb1","hallId":"h1","code":"T1","name":"T1","seats":2}],"categories":[]}`)

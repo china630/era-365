@@ -197,6 +197,40 @@ func TestKitchenQueueDrainsWhenPrinterReturns(t *testing.T) {
 	}
 }
 
+func TestServerOwnedKitchenPrintSkipsLocalLAN(t *testing.T) {
+	addr, got, stop, err := print.ListenTCP()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stop()
+	host, port := splitAddr(t, addr)
+	svc := openFloorService(t, &print.FakeSpooler{Printers: []string{"Adisyon"}})
+	kitchenPolicy(svc, host, port)
+	svc.policy.ServerOwnedKitchenPrint = true
+	id, _ := svc.OpenTable(context.Background(), "tb1", 2)
+	if err := svc.AddLine(context.Background(), id, "S1", 1, 0, `[{"modifierId":"m1","name":"Large","priceDeltaAzn":1,"qty":1}]`, "", 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.FireUnsentItems(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-got:
+		t.Fatal("server-owned kitchen print must not open a local TCP kitchen job")
+	case <-time.After(200 * time.Millisecond):
+	}
+	id2, _ := svc.OpenTable(context.Background(), "tb2", 2)
+	_ = svc.AddLine(context.Background(), id2, "S1", 1, 0, `[{"modifierId":"m1","name":"Large","priceDeltaAzn":1,"qty":1}]`, "", 1, 1)
+	if err := svc.FireCourse(context.Background(), id2, 1); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-got:
+		t.Fatal("FireCourse must also skip local print when server-owned")
+	case <-time.After(200 * time.Millisecond):
+	}
+}
+
 func TestNoLocalPrinterStillPrintsKitchen(t *testing.T) {
 	addr, got, stop, err := print.ListenTCP()
 	if err != nil {

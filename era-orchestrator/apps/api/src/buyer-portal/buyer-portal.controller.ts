@@ -8,6 +8,7 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { AuthRateLimited } from "../auth/decorators/auth-rate-limited.decorator";
 import { Public } from "../auth/decorators/public.decorator";
+import { ServiceAuthException } from "../common/auth/service-auth.decorator";
 import {
   assertInternalServiceToken,
   assertMatchingServiceToken,
@@ -80,6 +81,9 @@ export class BuyerPortalController {
    * Finance staff invite (service token) or Control Plane admin JWT.
    */
   @Public()
+  @ServiceAuthException(
+    "Mixed auth: Finance service token, SATELLITE_EVENT_SERVICE_TOKEN, or CP admin user JWT in requireInviteAuth",
+  )
   @Post("invite")
   async invite(
     @Headers("authorization") authorization: string | undefined,
@@ -91,6 +95,9 @@ export class BuyerPortalController {
   }
 
   @Public()
+  @ServiceAuthException(
+    "Mixed auth: Finance service token, SATELLITE_EVENT_SERVICE_TOKEN, or CP admin user JWT in requireInviteAuth",
+  )
   @Post("grants/revoke")
   async revoke(
     @Headers("authorization") authorization: string | undefined,

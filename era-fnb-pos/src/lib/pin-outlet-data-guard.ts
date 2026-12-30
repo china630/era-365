@@ -45,6 +45,7 @@ const OUTLET_DATA_PREFIXES = [
   "/api/shifts",
   "/api/stream/outlet/",
   "/api/dashboard/",
+  "/api/checks/",
   "/api/tickets",
   "/api/sales",
   "/api/catalog/",

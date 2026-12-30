@@ -12,6 +12,10 @@
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `5f5847832`):** Round-3 client **503** unavailable recovery — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR [#275](https://github.com/china630/era-365/pull/275) FIN-TENANT-O1):** Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot `[ ]` / Edition `mvp` / Sell **unchanged**. Rollup stays Demo ❌. COVERAGE `FIN-TENANT-O1` HEADLESS API only — no SHOW/SHIPPED. `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 FIN-TENANT-O1 lazy Prisma ALS):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot `[ ]` / Edition `mvp` / Sell **unchanged**. Internal tenant-context bugfix; does not lift Demo/Pilot/sell.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** Client/BFF **503** fail-soft + extension logout ADR — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 1 `783b2b79b`):** Shared Redis staff session revocation (Finance BE + BFF) — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

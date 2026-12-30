@@ -107,11 +107,28 @@ export async function occupyTableForTicket(tableId: string, ticketId: string) {
 }
 
 const ticketDetailInclude = {
-  lines: { include: { modifiers: true } },
+  lines: {
+    include: {
+      modifiers: true,
+      lineOpReason: {
+        select: { code: true, labelAz: true, labelRu: true, labelEn: true, requiresManager: true },
+      },
+    },
+  },
+  movedLines: {
+    select: {
+      id: true,
+      description: true,
+      qty: true,
+      unitPriceAzn: true,
+      ticketId: true,
+    },
+  },
   payments: true,
   table: true,
   shift: { select: { openedAt: true } },
   outlet: { select: { code: true, name: true } },
+  mergedIntoTicket: { select: { id: true } },
 } satisfies Prisma.TicketInclude;
 
 export async function getTicketDetailById(id: string) {

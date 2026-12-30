@@ -11,6 +11,7 @@ import {
   canShowNewModeKds,
   canShowNewModePrintQueue,
 } from "@/lib/new-mode/kitchen-print-menu";
+import { HOTEL_READ_IN_HOUSE } from "@/lib/auth/read-permission-sets";
 
 export type NewModeMenuAction =
   | "garson"
@@ -25,6 +26,12 @@ export type NewModeMenuAction =
   | "precheck"
   | "openTickets"
   | "closedTickets"
+  | "periodChecks"
+  | "dashboard"
+  | "unprintedOrders"
+  | "hotelGuests"
+  | "publicMenu"
+  | "kitchenDelivery"
   | "cashPanel"
   | "refresh"
   | "switchStaff"
@@ -90,6 +97,18 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
 
     lists.push({ id: "openTickets", label: t("openTickets") });
     if (canSales) lists.push({ id: "closedTickets", label: t("closedTickets") });
+    if (canSales) lists.push({ id: "periodChecks", label: t("periodChecks") });
+    if (canSales) lists.push({ id: "dashboard", label: t("dashboard") });
+    if (
+      canSales ||
+      fnbCan(me, PERMISSIONS.TICKETS_LINES)
+    ) {
+      lists.push({ id: "unprintedOrders", label: t("unprintedOrders") });
+    }
+
+    if (hotelMode && HOTEL_READ_IN_HOUSE.some((perm) => fnbCan(me, perm))) {
+      lists.push({ id: "hotelGuests", label: t("hotelGuests") });
+    }
 
     if (canCloseShift || canSales) {
       sales.push({ id: "cashPanel", label: t("cashPanel") });
@@ -101,6 +120,8 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
       settings.push({ id: "directoriesRoster", label: t("dirRoster") });
       settings.push({ id: "directoriesAccess", label: t("dirAccess") });
       settings.push({ id: "printers", label: t("printers") });
+      settings.push({ id: "kitchenDelivery", label: t("kitchenDelivery") });
+      settings.push({ id: "publicMenu", label: t("publicMenu") });
       settings.push({ id: "settings", label: t("settings") });
     }
 

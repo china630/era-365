@@ -2,11 +2,17 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { countOpenPosShiftsForOutlet, deleteOutletById, findOutletById, outletXReportHiddenValue, updateOutlet } from "@/lib/outlet.service";
+import {
+  isOutletPublicSlugUniqueViolation,
+  normalizeOutletPublicSlug,
+  validateOutletPublicSlug,
+} from "@/lib/outlet-public-slug";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { denyPinOutletAccess, enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const optionalContact = z.string().max(200).nullable().optional();
 
@@ -26,11 +32,35 @@ const patchSchema = z.object({
   email: optionalContact,
   address: optionalContact,
   website: optionalContact,
+  publicSlug: z.union([z.literal(""), z.null(), z.string().max(64)]).optional(),
 });
 
 
 @Controller()
 export class OutletsIdController {
+  @Get("api/outlets/:id")
+  @HttpCode(200)
+  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.SCREEN_ADMIN_SETTINGS,
+          PERMISSIONS.OUTLET_BIND,
+        ]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const { id } = httpReq.params;
+        const outlet = await findOutletById(id);
+        if (!outlet) return sendJson(httpRes, { error: "Outlet not found" }, 404);
+        if (await denyPinOutletAccess(session, id, httpRes, sendJson)) return;
+        return sendJson(httpRes, outlet);
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
   @Patch("api/outlets/:id")
   @HttpCode(200)
   async patch_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
@@ -44,6 +74,7 @@ export class OutletsIdController {
     const denied = denyUnlessAnyPermission(session, [
       PERMISSIONS.OUTLETS_MANAGE,
       PERMISSIONS.HOTEL_REVENUE_CODES,
+      PERMISSIONS.SCREEN_ADMIN_SETTINGS,
     ]);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const { id } = httpReq.params;
@@ -51,6 +82,10 @@ export class OutletsIdController {
     if (!session) return sendJson(httpRes, { error: "Unauthorized" }, 401);
     const canManage = sessionHasFnbPermission(session, PERMISSIONS.OUTLETS_MANAGE);
     const canRevenue = sessionHasFnbPermission(session, PERMISSIONS.HOTEL_REVENUE_CODES);
+    const canAdminSettings = sessionHasFnbPermission(session, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
+    if (body.publicSlug !== undefined && !canManage && !canAdminSettings) {
+      return sendJson(httpRes, { error: "Forbidden" }, 403);
+    }
     if (
       (body.name !== undefined ||
         body.code !== undefined ||
@@ -85,6 +120,7 @@ export class OutletsIdController {
     }
     const existing = await findOutletById(id);
     if (!existing) return sendJson(httpRes, { error: "Outlet not found" }, 404);
+    if (await denyPinOutletAccess(session, id, httpRes, sendJson)) return;
     if (
       body.revenueCenterCode === undefined &&
       body.financeWarehouseCode === undefined &&
@@ -100,7 +136,8 @@ export class OutletsIdController {
       body.phone === undefined &&
       body.email === undefined &&
       body.address === undefined &&
-      body.website === undefined
+      body.website === undefined &&
+      body.publicSlug === undefined
     ) {
       return sendJson(httpRes, { error: "No fields to update" }, 400);
     }
@@ -112,7 +149,19 @@ export class OutletsIdController {
     }
     const trimOrNull = (v: string | null | undefined) =>
       v === undefined ? undefined : v === null || !String(v).trim() ? null : String(v).trim();
-    const updated = await updateOutlet(id, {
+    let nextPublicSlug: string | null | undefined;
+    if (body.publicSlug !== undefined) {
+      try {
+        const normalized = normalizeOutletPublicSlug(body.publicSlug);
+        nextPublicSlug =
+          normalized === undefined ? undefined : validateOutletPublicSlug(normalized);
+      } catch {
+        return sendJson(httpRes, { error: "INVALID_PUBLIC_SLUG", code: "INVALID_PUBLIC_SLUG" }, 400);
+      }
+    }
+    let updated;
+    try {
+      updated = await updateOutlet(id, {
       ...(body.name !== undefined ? { name: body.name.trim() } : {}),
       ...(body.code !== undefined ? { code: body.code.trim().toUpperCase() } : {}),
       ...(body.active !== undefined ? { active: body.active } : {}),
@@ -141,7 +190,14 @@ export class OutletsIdController {
       ...(body.email !== undefined ? { email: trimOrNull(body.email) } : {}),
       ...(body.address !== undefined ? { address: trimOrNull(body.address) } : {}),
       ...(body.website !== undefined ? { website: trimOrNull(body.website) } : {}),
+      ...(nextPublicSlug !== undefined ? { publicSlug: nextPublicSlug } : {}),
     });
+    } catch (err) {
+      if (isOutletPublicSlugUniqueViolation(err)) {
+        return sendJson(httpRes, { error: "PUBLIC_SLUG_TAKEN", code: "PUBLIC_SLUG_TAKEN" }, 409);
+      }
+      throw err;
+    }
     return sendJson(httpRes, updated);
   
       });

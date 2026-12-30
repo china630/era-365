@@ -220,6 +220,18 @@ exports.Prisma.CommercialOutletScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.WorkforceFnbStaffOutletAccessScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employmentId: 'employmentId',
+  commercialOutletId: 'commercialOutletId',
+  isPrimary: 'isPrimary',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdByUserId: 'createdByUserId'
+};
+
 exports.Prisma.UsageMeterEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -2762,6 +2774,7 @@ exports.Prisma.ModelName = {
   BillingInvoiceItem: 'BillingInvoiceItem',
   OrganizationModuleGrace: 'OrganizationModuleGrace',
   CommercialOutlet: 'CommercialOutlet',
+  WorkforceFnbStaffOutletAccess: 'WorkforceFnbStaffOutletAccess',
   UsageMeterEvent: 'UsageMeterEvent',
   OrganizationModule: 'OrganizationModule',
   OrganizationBundle: 'OrganizationBundle',

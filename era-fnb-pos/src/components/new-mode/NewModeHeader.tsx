@@ -9,6 +9,7 @@ import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
 import PinOutletSwitch from "@/components/PinOutletSwitch";
 import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
 import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
+import NewModePrinterStatus from "@/components/new-mode/NewModePrinterStatus";
 
 export type { DishSearchRow };
 
@@ -120,6 +121,7 @@ export default function NewModeHeader({
         />
         <OfflineStatusChip />
         <NewModeClock />
+        <NewModePrinterStatus me={me} onOpenQueue={() => onMenuAction("printQueue")} />
         <NewModeLocaleButton ariaLabel={t("language")} />
         <NewModeOverflowMenu me={me} hotelMode={hotelMode} screen={screen} onAction={onMenuAction} />
       </div>

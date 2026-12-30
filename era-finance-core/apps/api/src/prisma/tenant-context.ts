@@ -22,7 +22,7 @@ export function runWithTenantContext<T>(
 
 export async function runWithTenantContextAsync<T>(
   store: TenantContextStore,
-  fn: () => Promise<T>,
+  fn: () => Promise<T> | T,
 ): Promise<T> {
-  return tenantContextStorage.run(store, fn);
+  return tenantContextStorage.run(store, async () => await fn());
 }
