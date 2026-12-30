@@ -2,8 +2,9 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordMenuItemPrice } from "@/lib/menu-price-history";
 
-export function listMenuCategoriesWithItems(includeInactive: boolean) {
+export function listMenuCategoriesWithItems(includeInactive: boolean, outletId?: string) {
   return prisma.menuCategory.findMany({
+    where: outletId ? { outletId } : undefined,
     include: {
       items: {
         where: includeInactive ? undefined : { active: true },

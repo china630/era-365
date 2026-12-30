@@ -296,27 +296,96 @@ export default function FloorPanel() {
     return chips;
   }, []);
 
+  const loadOutletMenu = useCallback(
+    async (outletId: string, code: string, signal?: AbortSignal) => {
+      const menuUrl = code
+        ? `/api/menu?outletCode=${encodeURIComponent(code)}`
+        : "/api/menu";
+      const soldUrl = outletId
+        ? `/api/menu/sold-out?outletId=${encodeURIComponent(outletId)}`
+        : "/api/menu/sold-out";
+      const [menuRes, soldRes] = await Promise.all([
+        fetch(menuUrl, { signal }),
+        fetch(soldUrl, { signal }),
+      ]);
+      const menuData = await menuRes.json().catch(() => null);
+      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
+      const cats: MenuCategory[] = Array.isArray(menuData)
+        ? menuData
+            .filter(
+              (cat: { outletId?: string | null }) =>
+                !outletId || !cat.outletId || cat.outletId === outletId,
+            )
+            .map(
+              (cat: {
+                id: string;
+                name: string;
+                revenueCode?: string | null;
+                items?: MenuItem[];
+              }) => ({
+                id: cat.id,
+                name: cat.name,
+                revenueCode: cat.revenueCode ?? null,
+                items: cat.items ?? [],
+              }),
+            )
+        : [];
+      setMenuCategories(cats);
+      setActiveCategoryId((prev) =>
+        prev && cats.some((c) => c.id === prev) ? prev : (cats[0]?.id ?? ""),
+      );
+      setSoldOutIds(
+        new Set(
+          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
+            (r: { menuItemId: string }) => r.menuItemId,
+          ),
+        ),
+      );
+    },
+    [],
+  );
+
   const load = useCallback(async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, editionRes, soldRes, meRes, grantsRes, fiscalCtxRes] =
+      const outletsRes = await fetch("/api/outlets");
+      const outletsData = await outletsRes.json().catch(() => ({}));
+      const rawListEarly = Array.isArray(outletsData.outlets)
+        ? (outletsData.outlets as Outlet[])
+        : [];
+      const outletListEarly = rawListEarly.filter((o) => capabilitiesFromOutletRow(o).till);
+      const preferredIdEarly =
+        (typeof outletsData.selectedOutletId === "string" &&
+        outletListEarly.some((o) => o.id === outletsData.selectedOutletId)
+          ? outletsData.selectedOutletId
+          : null) ??
+        outletListEarly.find((o) => o.code === "KAFE")?.id ??
+        outletListEarly.find((o) => o.code === "NAFTANI")?.id ??
+        outletListEarly[0]?.id ??
+        "";
+      const preferredCode =
+        outletListEarly.find((o) => o.id === preferredIdEarly)?.code ?? "";
+
+      const [tablesRes, menuRes, editionRes, soldRes, meRes, grantsRes, fiscalCtxRes] =
         await Promise.all([
           fetch("/api/tables"),
-          fetch("/api/menu"),
-          fetch("/api/outlets"),
+          preferredCode
+            ? fetch(`/api/menu?outletCode=${encodeURIComponent(preferredCode)}`)
+            : fetch("/api/menu"),
           fetch("/api/edition"),
-          fetch("/api/menu/sold-out"),
+          preferredIdEarly
+            ? fetch(`/api/menu/sold-out?outletId=${encodeURIComponent(preferredIdEarly)}`)
+            : fetch("/api/menu/sold-out"),
           fetch("/api/auth/me"),
           fetch("/api/shifts/open"),
           fetch("/api/admin/fiscal-context"),
         ]);
       const tablesData = await tablesRes.json().catch(() => null);
       const menuData = await menuRes.json().catch(() => null);
-      const outletsData = await outletsRes.json().catch(() => ({}));
+      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const editionData = editionRes.ok
         ? await editionRes.json().catch(() => null)
         : null;
-      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       if (fiscalCtxRes.ok) {
@@ -378,19 +447,24 @@ export default function FloorPanel() {
 
       setTables(tableRows);
       const cats: MenuCategory[] = Array.isArray(menuData)
-        ? menuData.map(
-            (cat: {
-              id: string;
-              name: string;
-              revenueCode?: string | null;
-              items?: MenuItem[];
-            }) => ({
-              id: cat.id,
-              name: cat.name,
-              revenueCode: cat.revenueCode ?? null,
-              items: cat.items ?? [],
-            }),
-          )
+        ? menuData
+            .filter(
+              (cat: { outletId?: string | null }) =>
+                !preferredIdEarly || !cat.outletId || cat.outletId === preferredIdEarly,
+            )
+            .map(
+              (cat: {
+                id: string;
+                name: string;
+                revenueCode?: string | null;
+                items?: MenuItem[];
+              }) => ({
+                id: cat.id,
+                name: cat.name,
+                revenueCode: cat.revenueCode ?? null,
+                items: cat.items ?? [],
+              }),
+            )
         : [];
       setMenuCategories(cats);
       setActiveCategoryId((prev) =>
@@ -449,6 +523,13 @@ export default function FloorPanel() {
   });
 
   useEffect(() => {
+    if (!selectedOutletId || !outletCode) return;
+    const ac = new AbortController();
+    void loadOutletMenu(selectedOutletId, outletCode, ac.signal).catch(() => undefined);
+    return () => ac.abort();
+  }, [selectedOutletId, outletCode, loadOutletMenu]);
+
+  useEffect(() => {
     void fetch("/api/payment-methods")
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => {
@@ -477,6 +558,9 @@ export default function FloorPanel() {
         return;
       }
       const row = outlets.find((o) => o.id === outletId);
+      if (row?.code) {
+        await loadOutletMenu(outletId, row.code);
+      }
       const caps = data?.capabilities
         ? (data.capabilities as ReturnType<typeof capabilitiesFromOutletRow>)
         : row

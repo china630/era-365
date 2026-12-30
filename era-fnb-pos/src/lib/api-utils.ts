@@ -12,6 +12,7 @@ import {
   FnbSubmoduleInactiveError,
 } from "@/lib/fnb-module-gate";
 import { FnbSoldOutError } from "@/lib/fnb-sold-out";
+import { FnbPluWrongOutletError } from "@/lib/menu-item-plu-resolve";
 import { FnbWaiterNoPayError } from "@/lib/fnb-roles";
 import { ShiftRequiredError, ShiftStaleError } from "@/lib/open-shift";
 export function jsonOk<T>(data: T, status = 200) {
@@ -70,6 +71,12 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   }
   if (err instanceof FnbSoldOutError) {
     return { status: 409, body: { error: err.message, code: err.code, plu: err.plu } };
+  }
+  if (err instanceof FnbPluWrongOutletError) {
+    return {
+      status: err.status,
+      body: { error: err.message, code: err.code, plu: err.plu, ticketOutletId: err.ticketOutletId },
+    };
   }
   if (err instanceof FnbWaiterNoPayError) {
     return { status: 403, body: { error: err.message, code: err.code } };

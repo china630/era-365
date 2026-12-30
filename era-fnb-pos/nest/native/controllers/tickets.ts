@@ -101,7 +101,11 @@ export class TicketsController {
     const lines = body.lines ?? [];
     for (const l of lines) {
       if (l.menuItemPlu) {
-        await assertMenuItemNotSoldOut({ outletId: outlet.id, plu: l.menuItemPlu });
+        await assertMenuItemNotSoldOut({
+          outletId: outlet.id,
+          organizationId: orgId,
+          plu: l.menuItemPlu,
+        });
       }
     }
   const subtotal = lines.reduce(

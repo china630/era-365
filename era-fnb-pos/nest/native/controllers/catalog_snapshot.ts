@@ -9,6 +9,7 @@ import { getFnbSettingsBundle } from "@/lib/fnb-settings";
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -30,9 +31,17 @@ export class CatalogSnapshotController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const url = new URL(
+          new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString(),
+        );
+        const outletId =
+          url.searchParams.get("outletId")?.trim() || nestOutletId(httpReq) || "";
+        if (!outletId) {
+          return sendJson(httpRes, { error: "outletId required for catalog snapshot" }, 400);
+        }
         const [categories, tables, reasons, settings] = await Promise.all([
           prisma.menuCategory.findMany({
-            where: { organizationId },
+            where: { organizationId, outletId },
             include: {
               items: {
                 where: { active: true },
@@ -58,7 +67,7 @@ export class CatalogSnapshotController {
             orderBy: { sortOrder: "asc" },
           }),
           prisma.posTable.findMany({
-            where: { organizationId },
+            where: { organizationId, outletId },
             orderBy: { code: "asc" },
           }),
           prisma.lineOpReason.findMany({
@@ -67,9 +76,10 @@ export class CatalogSnapshotController {
           }),
           getFnbSettingsBundle({ org: organizationId }),
         ]);
-        const version = `c${categories.length}-t${tables.length}-r${reasons.length}`;
+        const version = `o${outletId}-c${categories.length}-t${tables.length}-r${reasons.length}`;
         return sendJson(httpRes, {
           version,
+          outletId,
           fetchedAt: new Date().toISOString(),
           categories,
           tables,

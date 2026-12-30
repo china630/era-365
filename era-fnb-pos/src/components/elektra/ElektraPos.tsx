@@ -118,28 +118,40 @@ export default function ElektraPos() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, soldRes, meRes, editionRes, grantsRes] = await Promise.all([
+      const outletsRes = await fetch("/api/outlets");
+      const outletsData = await outletsRes.json().catch(() => ({}));
+      const selectedOutletId =
+        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : "";
+      const selectedOutlet = (outletsData.outlets ?? []).find(
+        (row: { id: string; code?: string }) => row.id === selectedOutletId,
+      ) as { id: string; code?: string; name?: string } | undefined;
+      const outletCode = typeof selectedOutlet?.code === "string" ? selectedOutlet.code : "";
+
+      const [tablesRes, menuRes, soldRes, meRes, editionRes, grantsRes] = await Promise.all([
         fetch("/api/tables"),
-        fetch("/api/menu"),
-        fetch("/api/outlets"),
-        fetch("/api/menu/sold-out"),
+        outletCode
+          ? fetch(`/api/menu?outletCode=${encodeURIComponent(outletCode)}`)
+          : fetch("/api/menu"),
+        selectedOutletId
+          ? fetch(`/api/menu/sold-out?outletId=${encodeURIComponent(selectedOutletId)}`)
+          : fetch("/api/menu/sold-out"),
         fetch("/api/auth/me"),
         fetch("/api/edition"),
         fetch("/api/shifts/open"),
       ]);
       const tablesData = await tablesRes.json().catch(() => []);
       const menuData = await menuRes.json().catch(() => []);
-      const outletsData = await outletsRes.json().catch(() => ({}));
       const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const edition = editionRes.ok ? await editionRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       setTables(Array.isArray(tablesData) ? tablesData : []);
-      const selectedOutletId =
-        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : "";
       const cats: MenuCategory[] = Array.isArray(menuData)
         ? menuData
-            .filter((cat: MenuCategory) => !selectedOutletId || !cat.outletId || cat.outletId === selectedOutletId)
+            .filter(
+              (cat: MenuCategory) =>
+                !selectedOutletId || (cat.outletId != null && cat.outletId === selectedOutletId),
+            )
             .map((cat: MenuCategory) => ({
               id: cat.id,
               name: cat.name,
@@ -157,10 +169,7 @@ export default function ElektraPos() {
           ),
         ),
       );
-      const selected = (outletsData.outlets ?? []).find(
-        (row: { id: string }) => row.id === outletsData.selectedOutletId,
-      );
-      setOutletName(selected?.name ?? "");
+      setOutletName(selectedOutlet?.name ?? "");
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
       setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));

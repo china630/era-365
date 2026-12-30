@@ -134,6 +134,13 @@ export async function applyDesktopOp(input: {
     if (block) return block;
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
+    if (input.outletId && ticket.outletId !== input.outletId) {
+      return {
+        ok: false,
+        status: 403,
+        body: { error: "Device outlet does not match ticket outlet", code: "OUTLET_MISMATCH" },
+      };
+    }
     const clientLineId = str(input.payload.clientLineId);
     if (clientLineId) {
       const already = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id, clientOpId: clientLineId } });
@@ -351,7 +358,16 @@ export async function applyDesktopOp(input: {
 }
 
 export async function catalogForDevice(organizationId: string, outletId: string | null) {
-  const outletFilter = outletId ? { outletId } : {};
+  if (!outletId) {
+    return {
+      version: "c0-h0-t0",
+      fetchedAt: new Date().toISOString(),
+      categories: [],
+      halls: [],
+      tables: [],
+    };
+  }
+  const outletFilter = { outletId };
   const [categories, halls, tables] = await Promise.all([
     prisma.menuCategory.findMany({
       where: { organizationId, ...outletFilter },
@@ -382,11 +398,12 @@ export async function catalogForDevice(organizationId: string, outletId: string 
     prisma.posTable.findMany({ where: { organizationId, ...outletFilter }, orderBy: { code: "asc" } }),
   ]);
   return {
-    version: `c${categories.length}-h${halls.length}-t${tables.length}`,
+    version: `o${outletId}-c${categories.length}-h${halls.length}-t${tables.length}`,
     fetchedAt: new Date().toISOString(),
     categories: categories.map((category) => ({
       id: category.id,
       name: category.name,
+      outletId: category.outletId,
       items: category.items.map((item) => ({
         id: item.id,
         name: item.name,
