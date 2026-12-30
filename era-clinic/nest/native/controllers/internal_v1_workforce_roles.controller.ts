@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceOrgRoles } from "@/domain/auth/clinic-rbac.service";
@@ -19,7 +19,7 @@ export class InternalV1WorkforceRolesController {
   async get_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       await ensureManagedSecretsFresh();
       const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
       const clinicAlias = getSecret("CLINIC_BRIDGE_SECRET").trim();

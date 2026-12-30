@@ -25,12 +25,7 @@ export async function getPrintBranding(lang: PrintLang): Promise<PrintBranding> 
   let cpLogoUrl: string | null = null;
   try {
     const kit = await import("@era/satellite-kit");
-    let orgId: string | null = null;
-    try {
-      orgId = kit.satelliteOrganizationId();
-    } catch {
-      orgId = null;
-    }
+    const orgId = kit.peekSatelliteRequestOrganizationId() ?? null;
     const snap = kit.getCachedOrgProfile(orgId);
     if (snap) {
       const resolved = kit.resolvePrintContacts({ org: snap, lang });

@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { nestHeader, withClinicHttp } from "../../bridge";
+import { nestHeader, withClinicPublicHttp } from "../../bridge";
 import { sweepClosedUnpaid } from "@/domain/ops/closed-unpaid-sweep.service";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
@@ -10,7 +10,7 @@ export class CronClosedUnpaidSweepController {
   @Post("api/cron/closed-unpaid-sweep")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const dryRun = url.searchParams.get("dryRun") === "1";
       const gate = await runCronForEachTenant(

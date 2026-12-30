@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { z } from "zod";
 import { SATELLITE_CLINIC_VISIT_COMPLETED } from "@era/contracts";
@@ -41,7 +41,7 @@ export class IntegrationSettlementConfirmedController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!verifyBridge(httpReq)) {
       throw new HttpException({ error: "Unauthorized" }, 401);
     }

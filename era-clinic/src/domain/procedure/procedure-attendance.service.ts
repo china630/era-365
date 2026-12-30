@@ -2,7 +2,7 @@ import type { ProcedureCheckInChannel, ProcedureOrder } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRequestTenant } from "@/lib/request-tenant";
 import { recordClinicAudit } from "@/lib/satellite-audit";
-import { verifyGuestQrToken } from "@era/satellite-kit";
+import { satelliteRuntimeConfig, verifyGuestQrToken } from "@era/satellite-kit";
 import { rescheduleProcedureOrder } from "@/lib/procedure-scheduling.service";
 import {
   addMinutes,
@@ -32,10 +32,12 @@ async function stampHotelFolioReceived(externalRef: string) {
     resolveSatelliteEventServiceToken,
   } = await import("@era/satellite-kit");
   const token = resolveSatelliteEventServiceToken();
+  const clinicTenant = await requireRequestTenant();
   const { getClinicHotelOrganizationId } = await import("@/domain/physio/clinic-cutover.service");
+  const shared = satelliteRuntimeConfig().deploymentTopology === "SHARED";
   const hotelOrg =
-    (await getClinicHotelOrganizationId()) ||
-    process.env.ERA_HOTEL_ORGANIZATION_ID?.trim() ||
+    (await getClinicHotelOrganizationId(clinicTenant.organizationId)) ||
+    (!shared ? process.env.ERA_HOTEL_ORGANIZATION_ID?.trim() : undefined) ||
     "";
   if (!token || !hotelOrg) return;
   let hotelBase: string;

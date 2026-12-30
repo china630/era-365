@@ -1,5 +1,7 @@
 ## Integration
 
+**Tenancy (SHARED):** Nest staff handlers use `withClinicHttp` (= strict staff session). Anonymous execution is limited to [nest-public-routes.md](./nest-public-routes.md). ALS opens via `runWithSatelliteTenant` / `runInRequestTenant`. Nafta runs **SHARED** with one org in the pool and no process bind: callers without `organizationId` use that sole pool member (temporary compat — hotel procedure-validate, public booking). Pool list is cached; orch outage reuses stale cache for portal/LIS. Header: `x-era-organization-id` (capacity GET).
+
 | Route | Auth |
 |-------|------|
 | `/api/integration/hotel-lifecycle` | bridge secret — `enterRequestTenant(event.organizationId)` before Prisma; check-in/out, **guest departed/moved**, room change, stay product changed. Checkout closes OPEN episodes, cancels SCHEDULED/CHECKED_IN, and releases the resource booking. `POST /api/cron/episode-hotel-checkout` repairs a missed event when the hotel stay is already CHECKED_OUT. The in-process stay reconcile (20 s after boot, 06:00 and 18:00 Asia/Baku) runs each pool organization inside `runWithSatelliteTenant`, so the boot pass no longer fails with `SatelliteOrganizationUnboundError` on SHARED. `GET /api/internal/v1/stay-procedures` is the checkout list for a medical hotel |
@@ -39,3 +41,6 @@
 | `/api/procedures/[id]/no-show` | session NURSE — burns quota + may charge folio |
 | `/api/sanatorium/resources/available-slots` | session RECEPTION — free inventory (exhausted omitted) |
 | `/api/capacity/summary` | public + `serviceApiPrefixes` in middleware; bridge secret — GET remaining%/risk/`bookingAllowed`/`guestEqMode` for the caller's `x-era-organization-id` (400 without it; hotel proxy sends its session org); thresholds from Tenant (guest-eq mode default off); POST `runCronForEachTenant` (orch pool registry) → `byOrganization` |
+| `POST /api/internal/v1/procedure-validate` | Bearer `SATELLITE_EVENT_SERVICE_TOKEN` / `CLINIC_INTERNAL_SERVICE_TOKEN` — compatibility check; prefer `organizationId` in body or `x-era-organization-id`. In SHARED with **one** pool org, omitting both uses that org (Nafta compat — temporary). Multi-org pools return **400** without org. Does not return success on validation errors |
+| `GET /api/portal/session` | guest token query param — pool scan for `PatientRef` by `globalPersonId`; module gate per entitled org |
+| `POST /api/booking/appointments`, `GET /api/booking/availability` | public when `CLINIC_PUBLIC_BOOKING_ENABLED=true` (prod); tenant resolved server-side (sole pool org / host) when `organizationId` omitted — same Nafta compat as procedure-validate; client org must be in pool |

@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { computePrismaMigrationHash } from "@era/satellite-kit/placement";
 import { prisma } from "@/lib/prisma";
@@ -44,7 +44,7 @@ export class InternalV1PlacementPreflightController {
   async get_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => preflight(httpReq));
+    return withClinicPublicHttp(httpReq, async () => preflight(httpReq));
   }
 
   @Post("api/internal/v1/placement/preflight")
@@ -52,6 +52,6 @@ export class InternalV1PlacementPreflightController {
   async post_1(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => preflight(httpReq));
+    return withClinicPublicHttp(httpReq, async () => preflight(httpReq));
   }
 }

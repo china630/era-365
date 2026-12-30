@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { randomUUID } from "crypto";
 import { isSatelliteEvent } from "@era/contracts";
@@ -19,7 +19,7 @@ export class EventsDispatchController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const authz = assertEnvServiceToken({
     expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN"],
     authorization: nestHeader(httpReq, "authorization"),

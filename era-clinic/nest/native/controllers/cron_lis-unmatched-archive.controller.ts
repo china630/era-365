@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { withClinicHttp, nestHeader } from "../../bridge";
+import { withClinicPublicHttp, nestHeader } from "../../bridge";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
 import {
@@ -14,7 +14,7 @@ export class CronLisUnmatchedArchiveController {
   @Post("api/cron/lis-unmatched-archive")
   @HttpCode(200)
   async post(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
         {
           satelliteKey: "industry_clinic",

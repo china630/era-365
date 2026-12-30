@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Post, Req, Res, HttpException } from "@nestj
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { clearStayProceduresAtCheckout, listStayProceduresForCheckout } from "@/domain/sanatorium/stay-checkout-snapshot.service";
@@ -36,7 +36,7 @@ export class InternalV1StayProceduresController {
   async get_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!assertServiceToken(httpReq)) throw new HttpException({ error: "Unauthorized" }, 401);
     const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
     const organizationId = url.searchParams.get("organizationId")?.trim() ?? "";
@@ -55,7 +55,7 @@ export class InternalV1StayProceduresController {
   async post_1(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!assertServiceToken(httpReq)) throw new HttpException({ error: "Unauthorized" }, 401);
     const body = clearSchema.parse(httpReq.body);
     enterRequestTenant(body.organizationId);

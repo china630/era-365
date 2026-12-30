@@ -18,11 +18,11 @@ function requireTenant(): string {
 }
 
 jest.mock("@era/satellite-kit", () => ({
-  runWithSatelliteTenant: <T>(ctx: { organizationId?: string }, fn: () => T): T => {
+  runWithSatelliteTenant: async <T>(ctx: { organizationId?: string }, fn: () => T | Promise<T>): Promise<T> => {
     const prev = tenantAls.organizationId;
     tenantAls.organizationId = ctx.organizationId?.trim() || undefined;
     try {
-      return fn();
+      return await fn();
     } finally {
       tenantAls.organizationId = prev;
     }
