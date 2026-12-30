@@ -111,6 +111,7 @@ Do not call this table «product readiness».
 | `era-construction/__tests__/con-smeta-rate-negative.spec.ts` | AC-CON-SMETA-RATE |
 | `era-construction/__tests__/estimate-csv-and-sov-hint.spec.ts` | AC-CON-EST |
 | `era-construction/__tests__/con-tenant-shared.spec.ts` | AC-CON-TENANT |
+| `era-construction/__tests__/integration/construction-shared-auth-tenant.integration.spec.ts` | AC-CON-TENANT (explicit per-request tenant bind; CI `construction-integration.yml`) |
 | `era-finance-core/apps/api/test/contracts/estimate-sov-seed.spec.ts` | AC-CON-EST / AC-FIN-CON |
 | `era-construction/__tests__/construction-rbac.spec.ts` | AC-CON-RBAC |
 | `era-construction/__tests__/construction-rbac-doors.spec.ts` | AC-CON-RBAC |

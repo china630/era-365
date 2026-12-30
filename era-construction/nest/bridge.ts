@@ -1,10 +1,15 @@
 import type { CookieOptions, Response } from "express";
 import { handleRouteError } from "@/lib/api-utils";
-import { getSatelliteSession } from "@/lib/api-utils";
+import {
+  getSatelliteSession,
+  getSatelliteSessionForOptionalTenantBind,
+} from "@/lib/api-utils";
+import { PermissionDeniedError } from "@/lib/auth/require";
 import { authCookieName, expressCookieReader, expressHeaderReader, runWithSatelliteTenant } from "@era/satellite-kit";
+import { runWithNestHttp } from "@/lib/nest-http-context";
 import { expressCookieFromSeconds } from "./native/cookie-opts";
 
-export { expressCookieFromSeconds };
+export { expressCookieFromSeconds, runWithNestHttp };
 
 type StaffRequest = {
   originalUrl?: string;
@@ -25,11 +30,13 @@ const AUTH_COOKIE_OPTS: CookieOptions = {
 
 export async function enterConstructionStaff(req: StaffRequest, res: Response): Promise<boolean> {
   try {
-    const session = await getSatelliteSession({
-      cookies: expressCookieReader(req),
-      headers: expressHeaderReader(req),
-    });
-    if (!session) {
+    const session = await runWithNestHttp(req, () =>
+      getSatelliteSession({
+        cookies: expressCookieReader(req),
+        headers: expressHeaderReader(req),
+      }),
+    );
+    if (!session?.organizationId?.trim()) {
       res.status(401).json({ error: "Unauthorized" });
       return false;
     }
@@ -42,27 +49,79 @@ export async function enterConstructionStaff(req: StaffRequest, res: Response): 
 }
 
 export async function constructionNestSession(req: StaffRequest) {
-  return req.__constructionSession ?? null;
+  const session = req.__constructionSession;
+  if (!session) {
+    const loaded = await runWithNestHttp(req, () =>
+      getSatelliteSession({
+        cookies: expressCookieReader(req),
+        headers: expressHeaderReader(req),
+      }),
+    );
+    if (!loaded?.organizationId?.trim()) throw new Error("Unauthorized");
+    return loaded;
+  }
+  return session;
 }
 
-export function runWithConstructionTenant<T>(
+export async function runWithConstructionTenant<T>(
   session: { organizationId?: string } | null,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
-  return runWithSatelliteTenant({ organizationId }, fn);
+  const organizationId = session?.organizationId?.trim();
+  if (!organizationId) throw new Error("Unauthorized");
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
+/** Optional staff ALS (refresh cookie only); route-grant 403 does not bypass tenant. */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
   try {
-    const session = await getSatelliteSession({
-      cookies: expressCookieReader(req),
-      headers: expressHeaderReader(req),
-    });
-    return runWithConstructionTenant(session, fn);
-  } catch {
+    const session = await runWithNestHttp(req, () =>
+      getSatelliteSessionForOptionalTenantBind({
+        cookies: expressCookieReader(req),
+        headers: expressHeaderReader(req),
+      }),
+    );
+    if (session?.organizationId?.trim()) {
+      return runWithConstructionTenant(session, fn);
+    }
     return fn();
+  } catch (err) {
+    if (err instanceof PermissionDeniedError) return fn();
+    throw err;
+  }
+}
+
+export function withConstructionPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
+}
+
+export function withConstructionOptionalStaffHttp<T>(
+  req: StaffRequest,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+}
+
+export async function withConstructionStaffHttp<T>(
+  req: StaffRequest,
+  res: Response,
+  fn: (session: NonNullable<Awaited<ReturnType<typeof getSatelliteSession>>>) => Promise<T>,
+): Promise<void> {
+  try {
+    await runWithNestHttp(req, async () => {
+      const session = await getSatelliteSession({
+        cookies: expressCookieReader(req),
+        headers: expressHeaderReader(req),
+      });
+      if (!session) {
+        res.status(401).json({ error: "Unauthorized" });
+        return;
+      }
+      const result = await runWithConstructionTenant(session, async () => fn(session));
+      if (!res.headersSent) res.json(result);
+    });
+  } catch (err) {
+    await sendRouteError(res, err);
   }
 }
 

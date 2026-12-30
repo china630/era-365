@@ -12,7 +12,6 @@ import type { Response } from "express";
 import {
   authenticateUnifiedIndustryStaffLogin,
   describeLoginHostBinding,
-  enterSatelliteTenant,
   executeSatelliteSsoExchange,
   expressKitHeaders,
   consumeSsoSignatureOnce,
@@ -24,9 +23,11 @@ import {
   satelliteStaffAccessCookieName,
   resolveOrchestratorStaffUserIdByEmail,
   resolveVerifiedSsoFinanceRole,
+  runInSatelliteTenant,
   satelliteRuntimeConfig,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
+import { signSatelliteSession } from "@era/satellite-kit/auth/session";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
@@ -35,7 +36,12 @@ import { grantsForUser } from "@/lib/auth/construction-permission.service";
 import { findUserProfileById, findUserWithRoleById } from "@/lib/auth-user.service";
 import { isPlatformSuperAdminEdge } from "@/lib/auth/platform-super-admin-edge";
 import type { StaffSession } from "@/lib/api-utils";
-import { clearStaffAuthCookie, setStaffAuthCookie } from "../../bridge";
+import {
+  clearStaffAuthCookie,
+  setStaffAuthCookie,
+  withConstructionOptionalStaffHttp,
+  withConstructionPublicHttp,
+} from "../../bridge";
 import { Staff } from "../decorators/staff-session.decorator";
 import { ConstructionStaffGuard } from "../guards/staff.guard";
 import { withStaffTenant } from "../tenant";
@@ -45,7 +51,9 @@ import { type ConstructionRequest } from "../session";
 export class AuthController {
   @Get("login")
   async loginHost(@Req() req: ConstructionRequest, @Res() res: Response) {
-    res.status(200).json(describeLoginHostBinding(expressKitHeaders(req)));
+    await withConstructionPublicHttp(req, async () => {
+      res.status(200).json(describeLoginHostBinding(expressKitHeaders(req)));
+    });
   }
 
   @Post("login")
@@ -54,59 +62,63 @@ export class AuthController {
     @Res() res: Response,
     @Body() _body: unknown,
   ) {
-    const auth = await authenticateUnifiedIndustryStaffLogin({
-      headers: expressKitHeaders(req),
-      body: req.body,
-      prisma,
-      isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
-      satelliteKey: SAT_STAFF_SERVICE,
-    });
-    if (!auth.ok) {
-      res.status(auth.status).json({ error: auth.error });
-      return;
-    }
-    const organizationId = auth.organizationId;
-      await ensureSystemRoles(prisma, organizationId);
-      const user = await findUserWithRoleById(auth.user.id);
-      if (!user) {
-        res.status(401).json({ error: "Invalid credentials" });
+    await withConstructionOptionalStaffHttp(req, async () => {
+      const auth = await authenticateUnifiedIndustryStaffLogin({
+        headers: expressKitHeaders(req),
+        body: req.body,
+        prisma,
+        isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+        satelliteKey: SAT_STAFF_SERVICE,
+      });
+      if (!auth.ok) {
+        res.status(auth.status).json({ error: auth.error });
         return;
       }
-      const isOwner = user.role.code === OWNER_ROLE_CODE;
-      const permissions = grantsForUser({
-        login: user.login,
-        email: user.email,
-        role: user.role,
-        isOwner,
-      });
-      const publicBody = await finishUnifiedStaffLoginCookies({
-        headers: expressKitHeaders(req),
-        loginBody: req.body,
-        res,
-        service: SAT_STAFF_SERVICE,
-        orchestratorUserId: auth.orchestratorUserId,
-        sessionVersion: auth.sessionVersion,
-        session: {
+      await runInSatelliteTenant(auth.organizationId, async () => {
+        const organizationId = auth.organizationId;
+        await ensureSystemRoles(prisma, organizationId);
+        const user = await findUserWithRoleById(auth.user.id);
+        if (!user) {
+          res.status(401).json({ error: "Invalid credentials" });
+          return;
+        }
+        const isOwner = user.role.code === OWNER_ROLE_CODE;
+        const permissions = grantsForUser({
           login: user.login,
-          email: user.email ?? undefined,
-          role: user.role.code,
-          fullName: user.fullName,
-          organizationId,
+          email: user.email,
+          role: user.role,
           isOwner,
-          permissions,
-        },
-        jsonBody: {
-          user: {
-            id: auth.orchestratorUserId,
+        });
+        const publicBody = await finishUnifiedStaffLoginCookies({
+          headers: expressKitHeaders(req),
+          loginBody: req.body,
+          res,
+          service: SAT_STAFF_SERVICE,
+          orchestratorUserId: auth.orchestratorUserId,
+          sessionVersion: auth.sessionVersion,
+          session: {
             login: user.login,
-            fullName: user.fullName,
+            email: user.email ?? undefined,
             role: user.role.code,
+            fullName: user.fullName,
             organizationId,
+            isOwner,
             permissions,
           },
-        },
+          jsonBody: {
+            user: {
+              id: auth.orchestratorUserId,
+              login: user.login,
+              fullName: user.fullName,
+              role: user.role.code,
+              organizationId,
+              permissions,
+            },
+          },
+        });
+        res.status(200).json(publicBody);
       });
-      res.status(200).json(publicBody);
+    });
   }
 
   @Post("refresh")
@@ -157,15 +169,17 @@ export class AuthController {
 
   @Post("logout")
   async logout(@Req() req: ConstructionRequest, @Res() res: Response) {
-    await handleSatelliteStaffLogoutRequest({
-      res,
-      service: SAT_STAFF_SERVICE,
-      cookies: expressCookieReader(req),
-      headers: expressKitHeaders(req),
-      cookieName: satelliteStaffAccessCookieName(SAT_STAFF_SERVICE),
+    await withConstructionOptionalStaffHttp(req, async () => {
+      await handleSatelliteStaffLogoutRequest({
+        res,
+        service: SAT_STAFF_SERVICE,
+        cookies: expressCookieReader(req),
+        headers: expressKitHeaders(req),
+        cookieName: satelliteStaffAccessCookieName(SAT_STAFF_SERVICE),
+      });
+      clearStaffAuthCookie(res);
+      res.status(200).json({ ok: true });
     });
-    clearStaffAuthCookie(res);
-    res.status(200).json({ ok: true });
   }
 
   @Post("sso/exchange")
@@ -174,7 +188,8 @@ export class AuthController {
     @Res() res: Response,
     @Body() body: unknown,
   ) {
-    const parsed = ssoExchangeBodySchema.parse(body);
+    await withConstructionOptionalStaffHttp(req, async () => {
+      const parsed = ssoExchangeBodySchema.parse(body);
       if (parsed.expiresAt < Math.floor(Date.now() / 1000)) {
         res.status(401).json({ error: "SSO token expired" });
         return;
@@ -195,66 +210,68 @@ export class AuthController {
         res.status(401).json({ error: "SSO ticket already used" });
         return;
       }
-      enterSatelliteTenant({ organizationId: parsed.organizationId });
-      await ensureSystemRoles(prisma, parsed.organizationId);
-      const { user } = await executeSatelliteSsoExchange({ ...parsed, financeRole }, prisma);
-      const dbUser = await findUserWithRoleById(user.id);
-      if (!dbUser) {
-        res.status(500).json({ error: "SSO user missing" });
-        return;
-      }
-      const isOwner = user.isOwner === true || dbUser.role.code === OWNER_ROLE_CODE;
-      const permissions = grantsForUser({
-        login: dbUser.login,
-        email: parsed.email,
-        role: dbUser.role,
-        isOwner,
-      });
-      const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
-        orchestratorStaffAuthClientFromEnv(),
-        parsed.email,
-      );
-      const localRow = await prisma.user.findUnique({ where: { id: dbUser.id } });
-      if (
-        localRow?.controlPlaneUserId &&
-        localRow.controlPlaneUserId !== orchStaff.userId
-      ) {
-        res.status(401).json({ error: "Invalid SSO signature" });
-        return;
-      }
-      if (localRow && !localRow.controlPlaneUserId) {
-        await prisma.user.update({
-          where: { id: localRow.id },
-          data: {
-            controlPlaneUserId: orchStaff.userId,
-            sessionVersion: orchStaff.sessionVersion,
+      await runInSatelliteTenant(parsed.organizationId, async () => {
+        await ensureSystemRoles(prisma, parsed.organizationId);
+        const { user } = await executeSatelliteSsoExchange({ ...parsed, financeRole }, prisma);
+        const dbUser = await findUserWithRoleById(user.id);
+        if (!dbUser) {
+          res.status(500).json({ error: "SSO user missing" });
+          return;
+        }
+        const isOwner = user.isOwner === true || dbUser.role.code === OWNER_ROLE_CODE;
+        const permissions = grantsForUser({
+          login: dbUser.login,
+          email: parsed.email,
+          role: dbUser.role,
+          isOwner,
+        });
+        const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
+          orchestratorStaffAuthClientFromEnv(),
+          parsed.email,
+        );
+        const localRow = await prisma.user.findUnique({ where: { id: dbUser.id } });
+        if (
+          localRow?.controlPlaneUserId &&
+          localRow.controlPlaneUserId !== orchStaff.userId
+        ) {
+          res.status(401).json({ error: "Invalid SSO signature" });
+          return;
+        }
+        if (localRow && !localRow.controlPlaneUserId) {
+          await prisma.user.update({
+            where: { id: localRow.id },
+            data: {
+              controlPlaneUserId: orchStaff.userId,
+              sessionVersion: orchStaff.sessionVersion,
+            },
+          });
+        }
+
+        const publicBody = await finishUnifiedStaffLoginCookies({
+          headers: expressKitHeaders(req),
+          loginBody: req.body,
+          res,
+          service: SAT_STAFF_SERVICE,
+          orchestratorUserId: orchStaff.userId,
+          sessionVersion: orchStaff.sessionVersion,
+          session: {
+            login: user.login,
+            email: parsed.email,
+            role: dbUser.role.code,
+            roles: user.roles,
+            fullName: user.fullName,
+            organizationId: parsed.organizationId,
+            isOwner,
+            financeRole: user.financeRole,
+            permissions,
+          },
+          jsonBody: {
+            user: { ...user, id: orchStaff.userId, permissions },
           },
         });
-      }
-
-      const publicBody = await finishUnifiedStaffLoginCookies({
-        headers: expressKitHeaders(req),
-        loginBody: req.body,
-        res,
-        service: SAT_STAFF_SERVICE,
-        orchestratorUserId: orchStaff.userId,
-        sessionVersion: orchStaff.sessionVersion,
-        session: {
-          login: user.login,
-          email: parsed.email,
-          role: dbUser.role.code,
-          roles: user.roles,
-          fullName: user.fullName,
-          organizationId: parsed.organizationId,
-          isOwner,
-          financeRole: user.financeRole,
-          permissions,
-        },
-        jsonBody: {
-          user: { ...user, id: orchStaff.userId, permissions },
-        },
+        res.status(200).json(publicBody);
       });
-      res.status(200).json(publicBody);
+    });
   }
 
   @Get("me")
