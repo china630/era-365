@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-30 Acceptance Standard — PR7 review closeout @`752cce28a` / [#261](https://github.com/china630/era-365/pull/261)):** COVERAGE `UNIFIED-AUTH-01` + `CRM-TENANT-01` post-review (cookie/ICS/workers/CI **6+5** Postgres); IM AC-CRM-TENANT + Industry AC-CRM-AUTH-UNIFIED — stay 🟡 (**no** Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 Acceptance Standard — PR7 CRM tenant bind / [#261](https://github.com/china630/era-365/pull/261)):** COVERAGE `UNIFIED-AUTH-01` + `CRM-TENANT-01` actor/API rows; IM AC-CRM-TENANT + Industry AC-CRM-AUTH-UNIFIED deepen — stay 🟡 (**no** Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A (engineering API/% unchanged).
 
 **Closeout checklist (2026-12-26 Acceptance Standard — PR #229 post-merge #227 + Acceptance Standard re-run):** COVERAGE `CRM-AI-01` + `UNIFIED-AUTH-01` actor/API honesty (jest **291**); IM AC-CRM-AI-GUARD 🟡 + Industry AC-CRM-AUTH-UNIFIED 🟡 (no Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · **Row rollup 🟡**; Sell/`mvp` **unchanged**; Sprint `S-AI-CRM` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A (engineering API/% unchanged).

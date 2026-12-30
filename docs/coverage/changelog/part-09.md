@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR7 review @`752cce28a` ([#261](https://github.com/china630/era-365/pull/261)): cookie/ICS/workers/guard fixes; Postgres **6** + idle **5**; `crm-integration.yml`; merge master; acceptance closeout refresh. Stay 🟡. Gate/Pilot/`crm.yaml` untouched. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR7 CRM tenant bind ([#261](https://github.com/china630/era-365/pull/261)): Nest `bridge.ts` + generated + integrations + workers ALS; SSO `resolveOrchestratorStaffUserIdByEmail`; `check:nest-request-tenant` era-crm **enforce**; Postgres integration + CI. COVERAGE `UNIFIED-AUTH-01` / `CRM-TENANT-01`; IM/PRM/Sprint closeout — stay 🟡. Gate/Pilot/`crm.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #254 merge `6caf248a9`: master #255 FNB-WEB-PR1 into kit PR; COVERAGE fnb UNIFIED-AUTH **#254+#255**. Industry/Fnb sprint closeout. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #253 post-#252 merge: clinic `check:nest-request-tenant` **enforce** (`era-clinic.json`, `withLisTenant` + kit trusted handlers); restore Nest controller cases in `clinic-shared-tenant.integration.spec.ts` (portal + staff **401**). Stay 🟡. `check:acceptance` + `:strict`. |
