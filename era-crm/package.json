@@ -12,6 +12,7 @@
     "db:push": "prisma db push",
     "db:seed:demo": "tsx prisma/scripts/seed-demo-crm.ts",
     "test": "jest --ci",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=1",
     "nest:generate": "node scripts/generate-nest.mjs",
     "nest": "tsx nest/main.ts",
     "front": "node scripts/crm-front.mjs"

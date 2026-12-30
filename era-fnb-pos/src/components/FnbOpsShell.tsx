@@ -19,6 +19,7 @@ import {
   Soup,
   Link2,
   Users,
+  Printer,
 } from "lucide-react";
 import {
   EraAppRouteShell,
@@ -39,17 +40,20 @@ import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
 import StaffCardSwitchHost from "@/components/access-card/StaffCardSwitchHost";
+import PinOutletSwitch from "@/components/PinOutletSwitch";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
+import { capsFromProfile, type OutletCapFlags as CapFlags } from "@/lib/outlet-cap-flags";
 
 const LINK_SCREENS: Record<string, Permission> = {
   "/": PERMISSIONS.SCREEN_HOME,
   "/floor": PERMISSIONS.SCREEN_FLOOR,
   "/orders": PERMISSIONS.SCREEN_ORDERS,
   "/kds": PERMISSIONS.SCREEN_KDS,
-  "/garson": PERMISSIONS.SCREEN_KDS,
+  "/garson": PERMISSIONS.SCREEN_WAITER_KITCHEN,
+  "/print-queue": PERMISSIONS.SCREEN_WAITER_KITCHEN,
   "/admin/menu": PERMISSIONS.SCREEN_ADMIN_MENU,
   "/admin/tables": PERMISSIONS.SCREEN_ADMIN_TABLES,
   "/admin/buffet": PERMISSIONS.SCREEN_ADMIN_BUFFET,
@@ -84,25 +88,6 @@ type ShellLink = OpsNavCondition & {
   children?: ShellLink[];
 };
 
-type CapFlags = { till: boolean; tables: boolean; buffetPlanner: boolean };
-
-function capsFromProfile(profile: OpsNavProfile | null): CapFlags {
-  const raw = profile?.raw?.selectedOutlet;
-  const c =
-    raw && typeof raw === "object" && !Array.isArray(raw)
-      ? (raw as { capabilities?: CapFlags }).capabilities
-      : null;
-  if (c && typeof c === "object") {
-    return {
-      till: c.till !== false,
-      tables: c.tables !== false,
-      buffetPlanner: c.buffetPlanner === true,
-    };
-  }
-  // No selected outlet yet — show union until gate picks one.
-  return { till: true, tables: true, buffetPlanner: true };
-}
-
 /** Catalog order. Several enabled halls give the union of their screens. */
 function buildShellLinks(caps: CapFlags): ShellLink[] {
   return [
@@ -129,6 +114,13 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
       icon: ChefHat,
       preset: HALLS,
       module: "fnb_kitchen_kds",
+      when: caps.till,
+    },
+    {
+      href: "/print-queue",
+      key: "printQueue",
+      icon: Printer,
+      preset: HALLS,
       when: caps.till,
     },
     { href: "/admin/menu", key: "menu", icon: UtensilsCrossed, preset: HALLS },
@@ -391,7 +383,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     pathname === "/login" ||
     pathname === "/pin" ||
     pathname === "/select-outlet" ||
-    pathname.startsWith("/m/");
+    pathname.startsWith("/m/") ||
+    pathname.startsWith("/print/");
   if (bare || elektraFloor) {
     return <>{children}</>;
   }
@@ -407,11 +400,20 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     permission?: string;
   } {
     const { key, children, href, ...rest } = link;
+    const printQueue = href === "/print-queue";
     return {
       ...rest,
       href,
       label: t(key as "buffet"),
-      permission: href ? LINK_SCREENS[href] : undefined,
+      permission: href && !printQueue ? LINK_SCREENS[href] : undefined,
+      anyPermission: printQueue
+        ? [
+            PERMISSIONS.SCREEN_WAITER_KITCHEN,
+            PERMISSIONS.SCREEN_SALES,
+            PERMISSIONS.SCREEN_KDS,
+            PERMISSIONS.TICKETS_LINES,
+          ]
+        : rest.anyPermission,
       children: children?.map(mapShellLink),
     };
   }
@@ -465,7 +467,12 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
-      headerLeft={<PosUiModeToggle compact />}
+      headerLeft={
+        <div className="flex items-center gap-2">
+          <PosUiModeToggle compact />
+          <PinOutletSwitch />
+        </div>
+      }
       profile={
         <HeaderProfileMenu
           displayName={personName}

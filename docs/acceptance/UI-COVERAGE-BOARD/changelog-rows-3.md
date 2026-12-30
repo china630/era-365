@@ -1,5 +1,12 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #256 merge `master` #258 (`42d69643e`): no new screens — PR3 fire/waiter/print routes gain PIN outlet guards; RBAC catalog v10. FNB-WEB-PR3 + FNB-WEB-PR1A stay **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r7 acceptance: no new screens — roster POST pre-write outlet guard + CP rollback + backfill `cp_revision` + pending actor (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r6 acceptance: no new screens — roster orch AuthZ/revision + §27.5 route inventory + reports JWT fallback (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r5: no new screens — PIN §27.5 query-outlet guard + orch roster pending sync (API/AuthZ). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r4: `/admin/roster` **staff-by-outlet** tab (list, add staff, bulk assign/revoke + confirm modal); outlets modal open-check confirm. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r2: roster outlets modal (Cancel, primary, search, sync retry), PIN switch progress + non-current target, `/select-outlet` hides open sum when omitted. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR1A r1: initial multi-outlet PIN/switch/roster/orch panel deepen (superseded in IM by r2 proof). |
 | 2026-12-28 | Hotel HOT-FO-04 stay-slice coalesce + room-plan overdue (no new screen). **SCREEN**; AC-HOT-AMEND stays 🟡; COVERAGE API; FO SHOW rollup unchanged. Gate/Pilot/edition/`hotel.yaml` untouched. |
 | 2026-11-20 | Clinic CLI-57/58 pin jump abort: day-invariant pin miss + pin cabin jump; Saxla draft retain on network fail + `same_day` toast (extras catch too). Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
 | 2026-11-20 | Clinic CLI-58 stable rhythm: rhythm beats qty/stay end; recalc + `SERIES_RHYTHM` on illegal day move (i18n); unit matrix; UAT §2a. Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |

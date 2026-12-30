@@ -7,6 +7,8 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { findOpenTicketInOrg, findPosTableInOutlet, moveTicketToTable } from "@/lib/ticket.service";
+import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
+import { prisma } from "@/lib/prisma";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({ tableId: z.string().min(1) });
@@ -39,6 +41,19 @@ export class TicketsIdMoveController {
       return sendJson(httpRes, { error: "Table already has an open check" }, 409);
     }
     await moveTicketToTable(id, table.id);
+    const movedLines = await prisma.ticketLine.findMany({
+      where: {
+        ticketId: id,
+        organizationId,
+        kitchenStatus: { notIn: ["NEW", "VOID"] },
+      },
+      select: { id: true },
+    });
+    await enqueueKitchenMoveChit({
+      organizationId,
+      ticketId: id,
+      lineIds: movedLines.map((l) => l.id),
+    });
     await recordFbAudit({ userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } }, "Ticket", id, "MOVE_TABLE", {
       fromTableId: ticket.tableId,
       toTableId: table.id,

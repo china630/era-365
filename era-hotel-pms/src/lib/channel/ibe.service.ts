@@ -6,7 +6,7 @@ import {
   getChannelManagerBindingByIbeKey,
   isBindingPoolUnavailable,
 } from '@/lib/channel/channel-manager-binding.service';
-import { enterRequestTenant, requestOrganizationId } from '@/lib/request-organization';
+import { requestOrganizationId } from '@/lib/request-organization';
 import { enqueueAriPush } from '@/lib/channel/channel-ari-queue.service';
 import { resolveChannelAdapter } from '@/lib/channel/adapters/registry';
 import { toDecimal } from '@/lib/decimal';
@@ -74,7 +74,6 @@ export async function resolveIbeTenant(req: { headers: { get(name: string): stri
     if (!origins.includes(origin)) throw new IbeForbiddenError('Origin not allowed');
   }
 
-  enterRequestTenant(binding.organizationId);
   return { organizationId: binding.organizationId, origins };
 }
 

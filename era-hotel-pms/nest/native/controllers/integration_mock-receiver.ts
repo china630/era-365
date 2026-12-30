@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent } from "../../bridge";
+import { withHotelPublicHttp } from "../../bridge";
 const KNOWN_EVENTS = [
   'SATELLITE_HOTEL_RESERVATION_COMPLETED',
   'SATELLITE_HOTEL_NIGHT_AUDIT_CLOSED',
@@ -14,7 +14,7 @@ export class IntegrationMockReceiverController {
   @Post("api/integration/mock-receiver")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   if (process.env.NODE_ENV === 'production') {

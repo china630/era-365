@@ -6,6 +6,7 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
+import { resolveCatalogSnapshotOutletScope } from "@/lib/catalog-snapshot-scope";
 import {
   enterFnbStaff,
   fnbNestSession,
@@ -34,11 +35,13 @@ export class CatalogSnapshotController {
         const url = new URL(
           new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString(),
         );
-        const outletId =
+        const requestedOutletId =
           url.searchParams.get("outletId")?.trim() || nestOutletId(httpReq) || "";
-        if (!outletId) {
-          return sendJson(httpRes, { error: "outletId required for catalog snapshot" }, 400);
+        const scoped = await resolveCatalogSnapshotOutletScope(session, requestedOutletId);
+        if (!scoped.ok) {
+          return sendJson(httpRes, { error: scoped.error }, scoped.status);
         }
+        const outletId = scoped.outletId;
         const [categories, tables, reasons, settings] = await Promise.all([
           prisma.menuCategory.findMany({
             where: { organizationId, outletId },

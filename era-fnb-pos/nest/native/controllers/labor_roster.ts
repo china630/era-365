@@ -9,6 +9,13 @@ import { requireFnbSubmodule } from "@/lib/fnb-module-gate";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
+import { prisma } from "@/lib/prisma";
+import {
+  assertRosterSaveMayMutateStaffOutlets,
+  captureStaffOutletProjectionSnapshot,
+  restoreStaffOutletProjectionSnapshot,
+} from "@/lib/staff-outlet-roster-save-guard";
+import { syncOrchestratorAfterRosterOutletChange } from "@/lib/staff-outlet-roster-orch-sync";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
@@ -75,15 +82,58 @@ export class LaborRosterController {
           `Waiter PIN pack full (${cap}). Buy another +19 pack.` }, 402);
       }
     }
-    const row = await upsertStaffRosterRow({
+    const existing = await prisma.staffRoster.findFirst({
+      where: { organizationId, staffCode: body.staffCode },
+      select: { id: true, outletId: true, cpEmploymentId: true },
+    });
+    const outletGate = await assertRosterSaveMayMutateStaffOutlets(
+      session,
+      organizationId,
+      existing,
+      body.outletId,
+    );
+    if (!outletGate.ok) {
+      return sendJson(httpRes, { error: outletGate.error }, outletGate.status);
+    }
+    const outletIdForSave =
+      existing && !outletGate.outletMutation
+        ? (existing.outletId ?? body.outletId)
+        : body.outletId;
+
+    const snapshot =
+      existing && outletGate.outletMutation
+        ? await captureStaffOutletProjectionSnapshot(organizationId, existing.id)
+        : null;
+
+    const { row, projection } = await upsertStaffRosterRow({
       organizationId,
       staffCode: body.staffCode,
       fullName: body.fullName,
       pinHash: await hashStaffPin(body.pin),
       pinRole: body.pinRole,
-      outletId: body.outletId,
+      outletId: outletIdForSave,
       globalPersonId: body.globalPersonId,
     });
+
+    if (outletGate.outletMutation && outletGate.actor && row.cpEmploymentId) {
+      const sync = await syncOrchestratorAfterRosterOutletChange(
+        organizationId,
+        row.id,
+        projection,
+        outletGate.actor,
+      );
+      if (sync.authRefused || sync.revisionConflict) {
+        if (existing && snapshot) {
+          await restoreStaffOutletProjectionSnapshot(organizationId, existing.id, snapshot);
+        }
+        return sendJson(
+          httpRes,
+          { error: sync.error ?? "Forbidden" },
+          sync.status ?? 403,
+        );
+      }
+    }
+
     return sendJson(httpRes, {
       id: row.id,
       staffCode: row.staffCode,

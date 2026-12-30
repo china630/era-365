@@ -7,6 +7,12 @@ import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
 import type { NormalizedEvent } from "@era/integrations-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
+import { CONNECTION_LAST_ERROR } from "@/lib/integrations/connection-last-error";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  logCrmIntegrationWorkerOrgFailure,
+} from "@/lib/integrations/worker-tenant";
 
 const SEEN_KEY = "imapUidCursor";
 const UID_VALIDITY_KEY = "imapUidValidity";
@@ -60,15 +66,51 @@ export async function pollEmailConnections(): Promise<number> {
   });
   let applied = 0;
   for (const connection of connections) {
-    const secrets = resolveSecrets(connection);
-    const config = JSON.parse(connection.configJson || "{}") as Record<string, string>;
+    let secrets: Record<string, string>;
+    let config: Record<string, string>;
+    try {
+      secrets = resolveSecrets(connection);
+    } catch {
+      await prisma.integrationConnection.update({
+        where: { id: connection.id },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.INVALID_SECRETS,
+          status: "ERROR",
+        },
+      });
+      continue;
+    }
+    try {
+      config = JSON.parse(connection.configJson || "{}") as Record<string, string>;
+    } catch {
+      await prisma.integrationConnection.update({
+        where: { id: connection.id },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.INVALID_CONFIG,
+          status: "ERROR",
+        },
+      });
+      continue;
+    }
     const host = String(config.imapHost ?? "");
     const user = String(config.username ?? secrets.username ?? "");
     const pass = String(secrets.password ?? "");
     const port = Number(config.imapPort ?? 993);
     if (!host || !user || !pass) continue;
 
-    const routing = JSON.parse(connection.routingJson || "{}") as Record<string, number>;
+    let routing: Record<string, number>;
+    try {
+      routing = JSON.parse(connection.routingJson || "{}") as Record<string, number>;
+    } catch {
+      await prisma.integrationConnection.update({
+        where: { id: connection.id },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.INVALID_ROUTING,
+          status: "ERROR",
+        },
+      });
+      continue;
+    }
     let cursor = Number(routing[SEEN_KEY] ?? 0);
     let storedValidity = Number(routing[UID_VALIDITY_KEY] ?? 0);
 
@@ -90,6 +132,10 @@ export async function pollEmailConnections(): Promise<number> {
         if (uidValidity) storedValidity = uidValidity;
         const exists = Number(client.mailbox?.exists ?? 0);
         if (exists <= cursor) {
+          await prisma.integrationConnection.update({
+            where: { id: connection.id },
+            data: { status: "ACTIVE", lastError: null, lastEventAt: new Date() },
+          });
           continue;
         }
         const fromUid = Math.max(1, cursor + 1);
@@ -141,17 +187,21 @@ export async function pollEmailConnections(): Promise<number> {
               [UID_VALIDITY_KEY]: storedValidity,
             }),
             lastEventAt: new Date(),
+            status: "ACTIVE",
+            lastError: null,
           },
         });
       } finally {
         lock.release();
       }
       await client.logout();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+    } catch {
       await prisma.integrationConnection.update({
         where: { id: connection.id },
-        data: { lastError: message.slice(0, 1000), status: "ERROR" },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.EMAIL_POLL_FAILED,
+          status: "ERROR",
+        },
       });
       try {
         await client.logout();
@@ -165,8 +215,20 @@ export async function pollEmailConnections(): Promise<number> {
 
 let loopStarted = false;
 
+async function pollEmailForEachOrganization(orgIds: string[]): Promise<void> {
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
+  for (const organizationId of orgIds) {
+    try {
+      await runWithSatelliteTenant({ organizationId }, () => pollEmailConnections());
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("email-poller", organizationId, err);
+    }
+  }
+}
+
 export function runEmailPollerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => pollEmailConnections());
+  return runIntegrationWorkerTick((orgIds) => pollEmailForEachOrganization(orgIds));
 }
 
 export function startEmailPollerLoop(intervalMs = 60_000): void {

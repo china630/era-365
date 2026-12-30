@@ -18,6 +18,7 @@
     "test": "jest --ci",
     "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=2",
     "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
+    "nest:load-check": "tsx --tsconfig tsconfig.nest.json scripts/fnb-nest-load-check.ts",
     "front": "node scripts/fnb-front.mjs",
     "check:i18n-keys": "node scripts/check-fnb-i18n-keys.mjs"
   },
@@ -31,6 +32,7 @@
     "@nestjs/platform-express": "^11.2.9",
     "@prisma/client": "^6.9.0",
     "express": "^5.3.0",
+    "iconv-lite": "^0.6.3",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "next-intl": "^4.12.0",

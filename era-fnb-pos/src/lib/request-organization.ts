@@ -1,6 +1,7 @@
 import {
   enterSatelliteTenant,
   resolveSatelliteTenantOrgId,
+  runWithSatelliteTenant,
 } from "@era/satellite-kit";
 
 /**
@@ -20,4 +21,28 @@ export function enterRequestTenant(organizationId: string): void {
   const trimmed = organizationId.trim();
   if (!trimmed) throw new Error("organizationId required");
   enterSatelliteTenant({ organizationId: trimmed });
+}
+
+/** S2S / internal routes: bind ALS for full async handler (SHARED). ADR §1.1 */
+export async function runInS2SRequestTenant<T>(
+  organizationId: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const trimmed = organizationId.trim();
+  if (!trimmed) throw new Error("organizationId required");
+  return runWithSatelliteTenant({ organizationId: trimmed }, async () => {
+    enterRequestTenant(trimmed);
+    return await fn();
+  });
+}
+
+export function assertS2SOrganizationIdHeader(
+  organizationId: string,
+  headerOrganizationId: string | null | undefined,
+): void {
+  const header = headerOrganizationId?.trim();
+  const body = organizationId.trim();
+  if (header && header !== body) {
+    throw new Error("organizationId does not match x-era-organization-id");
+  }
 }

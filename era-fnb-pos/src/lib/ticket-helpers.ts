@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { TicketCloseTx, TicketTotalsDb } from "@/lib/prisma-tx";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
 import { isBillableTicketLine } from "@/lib/ticket-line-billing";
@@ -15,14 +16,14 @@ function applyDiscount(subtotal: number, discountPercent: number): number {
   return Math.round(subtotal * (1 - pct / 100) * 100) / 100;
 }
 
-export async function recalculateTicketTotals(ticketId: string) {
+export async function recalculateTicketTotals(ticketId: string, db: TicketTotalsDb = prisma) {
   const [lines, ticket] = await Promise.all([
-    prisma.ticketLine.findMany({
+    db.ticketLine.findMany({
       where: { ticketId, kitchenStatus: { not: "VOID" } },
     }),
-    prisma.ticket.findUnique({
+    db.ticket.findUnique({
       where: { id: ticketId },
-      select: { discountPercent: true },
+      select: { discountPercent: true, discountAzn: true },
     }),
   ]);
   const subtotal = lines.reduce((sum, line) => {
@@ -30,22 +31,57 @@ export async function recalculateTicketTotals(ticketId: string) {
     return sum + line.qty * Number(line.unitPriceAzn);
   }, 0);
   const discountPercent = Number(ticket?.discountPercent ?? 0);
-  const total = applyDiscount(subtotal, discountPercent);
-  return prisma.ticket.update({
+  const discountAzn = Number(ticket?.discountAzn ?? 0);
+  const total =
+    discountAzn > 0
+      ? Math.max(0, Math.round((subtotal - Math.min(subtotal, discountAzn)) * 100) / 100)
+      : applyDiscount(subtotal, discountPercent);
+  return db.ticket.update({
     where: { id: ticketId },
     data: { subtotalAzn: subtotal, totalAzn: total },
   });
 }
 
-export async function releaseTableForTicket(ticketId: string, tableId: string | null) {
+export async function releaseTableForTicket(
+  ticketId: string,
+  tableId: string | null,
+  db: Pick<TicketTotalsDb, "posTable"> = prisma,
+) {
   if (!tableId) return;
-  await prisma.posTable.updateMany({
+  await db.posTable.updateMany({
     where: {
       id: tableId,
       OR: [{ currentTicketId: ticketId }, { currentTicketId: null }],
     },
     data: { status: "FREE", currentTicketId: null },
   });
+}
+
+/** True when the check still has at least one kitchen-live line (İkram/Zayi lines count as live). */
+export function ticketHasNonVoidKitchenLines(
+  lines: Array<{ kitchenStatus: string }>,
+): boolean {
+  return lines.some((line) => line.kitchenStatus !== "VOID");
+}
+
+/** Close source check without sale when every line is VOID (e.g. after move removed all live lines). */
+export async function closeEmptySourceTicketInTx(
+  tx: TicketCloseTx,
+  organizationId: string,
+  ticketId: string,
+): Promise<boolean> {
+  const ticket = await tx.ticket.findFirst({
+    where: { id: ticketId, organizationId },
+    include: { lines: { select: { kitchenStatus: true } } },
+  });
+  if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return false;
+  if (ticketHasNonVoidKitchenLines(ticket.lines)) return false;
+  await tx.ticket.update({
+    where: { id: ticketId },
+    data: { status: "VOID", closedAt: new Date() },
+  });
+  await releaseTableForTicket(ticketId, ticket.tableId, tx);
+  return true;
 }
 
 /** Free tables still marked occupied after their check was voided or closed. */

@@ -1,3 +1,23 @@
+jest.mock("@era/satellite-kit", () => ({
+  searchFinanceCatalog: jest.fn(),
+}));
+
+jest.mock("@/lib/kitchen-fire.service", () => ({
+  executeKitchenFire: jest.fn(),
+  desktopUsesServerKitchenFire: jest.fn(() => false),
+}));
+jest.mock("@/lib/kds-line-update.service", () => ({
+  updateTicketLineKitchenStatus: jest.fn(),
+}));
+jest.mock("@/lib/kitchen-aux-print.service", () => ({
+  enqueueKitchenMoveChit: jest.fn(),
+}));
+jest.mock("@/lib/print-job-relay.service", () => ({
+  applyRelayPrintAck: jest.fn(),
+  PRINT_ERROR_OUTCOME_UNKNOWN: "print_outcome_unknown",
+  PRINT_ERROR_PRINTER_UNREACHABLE: "printer_unreachable",
+}));
+
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     ticket: { findFirst: jest.fn() },

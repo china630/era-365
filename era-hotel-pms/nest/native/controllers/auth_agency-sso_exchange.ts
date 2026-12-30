@@ -4,7 +4,7 @@ import { agencySsoExchangeBodySchema, consumeSsoSignatureOnce, signAgencySession
 import { requireHotelModule } from "@/lib/hotel-module-gate";
 import { enterSatelliteTenant } from "@era/satellite-kit";
 import { findActiveAgencyForPortal } from "@/lib/services/hotel-auth.service";
-import { cookieSeconds, runWithStaffTenantIfPresent } from "../../bridge";
+import { cookieSeconds, withHotelPublicHttp } from "../../bridge";
 
 /**
  * Agency portal SSO — distinct from staff/owner POST /api/auth/sso/exchange.
@@ -16,7 +16,7 @@ export class AuthAgencySsoExchangeController {
   @Post("api/auth/agency-sso/exchange")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: true }) httpRes: Response) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const body = agencySsoExchangeBodySchema.parse(httpReq.body);
       if (body.expiresAt < Math.floor(Date.now() / 1000)) {
         throw new HttpException({ error: "SSO token expired" }, 401);

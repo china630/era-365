@@ -56,6 +56,7 @@ export type CreateTicketInput = {
   beoId?: string;
   openedByName?: string | null;
   waiterLabel?: string | null;
+  waiterStaffRosterId?: string | null;
   subtotalAzn: number;
   lines: CreateTicketLineInput[];
 };
@@ -89,6 +90,7 @@ export async function createTicketWithLines(input: CreateTicketInput) {
       beoId: input.beoId,
       openedByName: input.openedByName,
       waiterLabel: input.waiterLabel,
+      waiterStaffRosterId: input.waiterStaffRosterId,
       subtotalAzn: input.subtotalAzn,
       totalAzn: input.subtotalAzn,
       lines: { create: lines },
@@ -330,6 +332,8 @@ export async function splitLinesToNewTicket(
     covers: number;
     guestName: string | null;
     openedByName: string | null;
+    waiterLabel?: string | null;
+    waiterStaffRosterId?: string | null;
   },
   lineIds: string[],
   organizationIdFallback: string,
@@ -344,6 +348,8 @@ export async function splitLinesToNewTicket(
         covers: source.covers,
         guestName: source.guestName,
         openedByName: source.openedByName ?? openedByName,
+        waiterLabel: source.waiterLabel ?? null,
+        waiterStaffRosterId: source.waiterStaffRosterId ?? null,
         discountPercent: 0,
         subtotalAzn: 0,
         totalAzn: 0,
@@ -399,7 +405,14 @@ export async function getTicketLinesOnly(id: string) {
 export async function setTicketDiscountPercent(ticketId: string, discountPercent: number) {
   await prisma.ticket.update({
     where: { id: ticketId },
-    data: { discountPercent },
+    data: { discountPercent, discountAzn: 0 },
+  });
+}
+
+export async function setTicketDiscountAmountAzn(ticketId: string, discountAzn: number) {
+  await prisma.ticket.update({
+    where: { id: ticketId },
+    data: { discountAzn, discountPercent: 0 },
   });
 }
 
@@ -475,6 +488,7 @@ export async function createRoomServiceTicket(
   openedByName: string | null,
   lines: RoomServiceLineInput[],
   subtotalAzn: number,
+  waiterStaffRosterId?: string | null,
 ) {
   return prisma.ticket.create({
     data: {
@@ -484,6 +498,7 @@ export async function createRoomServiceTicket(
       guestName,
       roomChargeReservationId: null,
       openedByName,
+      waiterStaffRosterId: waiterStaffRosterId ?? null,
       subtotalAzn,
       totalAzn: subtotalAzn,
       lines: {

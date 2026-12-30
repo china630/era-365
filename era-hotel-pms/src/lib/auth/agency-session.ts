@@ -1,11 +1,9 @@
 import {
   agencyAuthCookieName,
-  enterSatelliteTenant,
   verifyAgencySession,
   type AgencySessionPayload,
 } from '@era/satellite-kit';
 import { nestHttpFrame } from '@/lib/nest-http-context';
-import { requireHotelModule } from '@/lib/hotel-module-gate';
 
 export type AgencyRequestReaders = {
   cookies: { get(name: string): { value: string } | undefined };
@@ -62,12 +60,9 @@ export async function getAgencySession(explicit?: AgencyRequestReaders): Promise
   }
 }
 
-/** Agency session with its org entered and `hotel_agency_portal` checked for that org. */
+/** Validates agency session only; bind tenant with `runInSatelliteTenant(session.organizationId, ...)`. */
 export async function requireAgencyPortalSession(
   explicit?: AgencyRequestReaders,
 ): Promise<AgencySessionPayload> {
-  const session = await getAgencySession(explicit);
-  enterSatelliteTenant({ organizationId: session.organizationId });
-  await requireHotelModule('hotel_agency_portal', session.organizationId);
-  return session;
+  return getAgencySession(explicit);
 }

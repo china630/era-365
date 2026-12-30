@@ -12,10 +12,30 @@ import { assertTicketCreateQuota } from "@/lib/fnb-quota";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
-import { sessionActorName } from "@/lib/session";
 import { requireCurrentShift } from "@/lib/open-shift";
-import { createTicketWithLines, findPosTableInOutlet, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
-import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import {
+  createTicketWithLines,
+  findPosTableInOutlet,
+  listOpenHeldTickets,
+  occupyTableForTicket,
+} from "@/lib/ticket.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
+import {
+  enterFnbStaff,
+  nestOutletId,
+  fnbNestSession,
+  nestHeader,
+  nestQuery,
+  readNestForm,
+  rejectMissingAgency,
+  runWithFnbTenant,
+  runWithStaffTenantIfPresent,
+  sendBytes,
+  sendJson,
+  sendRouteError,
+  requireOutletScopeForSession,
+  denyPinOutletAccess,
+} from "../../bridge";
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -52,11 +72,23 @@ export class TicketsController {
   
     const denied = denyUnlessAnyPermission(session, TILL_READ_TICKETS);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
+    const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+    if (session!.pin === true && !scoped) return;
     const url = new URL(new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString());
     const beoId = url.searchParams.get("beoId");
     const serviceChannel = url.searchParams.get("serviceChannel");
     const outletIdParam = url.searchParams.get("outletId");
-    const selectedOutlet = outletIdParam ?? (nestOutletId(httpReq));
+    const selectedOutlet = outletIdParam ?? scoped ?? undefined;
+    if (session!.pin === true && outletIdParam && scoped && outletIdParam !== scoped) {
+      return sendJson(httpRes, { error: "Forbidden" }, 403);
+    }
+    if (
+      session!.pin === true &&
+      selectedOutlet &&
+      (await denyPinOutletAccess(session, selectedOutlet, httpRes, sendJson))
+    ) {
+      return;
+    }
 
     const tickets = await listOpenHeldTickets({
       ...(beoId ? { beoId } : {}),
@@ -99,6 +131,12 @@ export class TicketsController {
     if (!outletAllowsTill(outlet)) {
       return sendJson(httpRes, { error: "Outlet has no till capability — cannot open ticket" }, 400);
     }
+    if (
+      session!.pin === true &&
+      (await denyPinOutletAccess(session, outlet.id, httpRes, sendJson))
+    ) {
+      return;
+    }
     if (body.tableId) {
       const table = await findPosTableInOutlet(body.tableId, outlet.id);
       if (!table) {
@@ -130,8 +168,10 @@ export class TicketsController {
     body.serviceChannel ??
     (body.walkInLabel ? "WALK_IN" : body.tableId ? "DINE_IN" : undefined);
 
+  const organizationId = requestOrganizationId();
+  const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
   const ticket = await createTicketWithLines({
-    organizationId: requestOrganizationId(),
+    organizationId,
     outletId: outlet.id,
     tableId: body.tableId,
     covers: body.covers ?? 1,
@@ -141,6 +181,7 @@ export class TicketsController {
     beoId: body.beoId,
     openedByName: sessionActorName(session),
     waiterLabel: sessionActorName(session),
+    waiterStaffRosterId,
     subtotalAzn: subtotal,
     lines,
   });

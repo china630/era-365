@@ -32,7 +32,6 @@ import { findActiveFnbLimitHolder } from "@/lib/limit-holder.service";
 import { releaseTableForTicket, daySeqMap, isUuid } from "@/lib/ticket-helpers";
 import { requireOpenShift } from "@/lib/open-shift";
 import { getFnbSetting } from "@/lib/fnb-settings";
-import { pinMatches } from "@/lib/labor-pin";
 import { assertFnbPaymentMethodAllowed } from "@/lib/org-payment-methods";
 import { assertFbRevenueChannel, dispatchFbSaleCompleted } from "@/lib/fb-finance-events";
 import { dispatchStockConsumptionIfEnabled } from "@/lib/stock-consumption";
@@ -174,18 +173,9 @@ export async function verifyManagerPin(
   organizationId: string,
   managerPin: string | undefined,
 ): Promise<{ staffCode: string; fullName: string }> {
-  const pin = managerPin?.trim();
-  if (!pin) throw new ManagerPinError("MANAGER_PIN_REQUIRED");
-  const managers = await prisma.staffRoster.findMany({
-    where: { organizationId, active: true, pinRole: "MANAGER" },
-  });
-  for (const row of managers) {
-    const match = await pinMatches(row.pinHash, pin);
-    if (match.ok) {
-      return { staffCode: row.staffCode, fullName: row.fullName };
-    }
-  }
-  throw new ManagerPinError("INVALID_MANAGER_PIN");
+  const { verifyManagerPinWithLockout } = await import("@/lib/manager-pin-verify");
+  const verified = await verifyManagerPinWithLockout(organizationId, managerPin);
+  return { staffCode: verified.staffCode, fullName: verified.fullName };
 }
 
 export async function createPayment(

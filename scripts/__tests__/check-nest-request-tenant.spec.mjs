@@ -257,14 +257,19 @@ describe("repo integration", () => {
     assert.equal(outcome.ok, true);
   });
 
-  it("real hotel auth_login fixture is post-login gap", () => {
+  it("real hotel auth_login has no post-login gap (runInSatelliteTenant after auth)", () => {
     const text = fs.readFileSync(
       path.join(repoRoot, "era-hotel-pms/nest/native/controllers/auth_login.ts"),
       "utf8",
     );
     const post = extractHandlers(text).find((h) => h.route === "api/auth/login");
     assert.ok(post);
-    assert.equal(handlerPostLoginGap(post.body), true);
+    assert.equal(handlerPostLoginGap(post.body), false);
+  });
+
+  it("synthetic hotel auth_login gap fixture still flags missing runInSatelliteTenant", () => {
+    const handlers = extractHandlers(HOTEL_AUTH_LOGIN_GAP);
+    assert.equal(handlerPostLoginGap(handlers[0].body), true);
   });
 
   it("bridge tenant bind gate passes on repo", () => {
@@ -276,5 +281,56 @@ describe("repo integration", () => {
     const cfg = loadSatelliteConfig("era-fnb-pos");
     assert.equal(cfg.enforce, true);
     assert.ok(cfg.allowlistPath);
+  });
+});
+
+const CLINIC_OPTIONAL_STAFF_ONLY = `
+@Controller()
+export class SampleRefreshController {
+  @Post("api/auth/refresh")
+  async post(@Req() httpReq: Request) {
+    return withClinicOptionalStaffHttp(httpReq, async () => {
+      return { ok: true };
+    });
+  }
+}
+`;
+
+describe("strict tenancy rules (clinic config)", () => {
+  it("flags handler that relies only on withClinicOptionalStaffHttp", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = extractHandlers(CLINIC_OPTIONAL_STAFF_ONLY)[0].body;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      false,
+    );
+  });
+
+  it("flags handler that relies only on withClinicPublicHttp without tenant callee", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = `
+async get_0() {
+  return withClinicPublicHttp(httpReq, async () => {
+    return listRooms();
+  });
+}`;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      false,
+    );
+  });
+
+  it("accepts explicit runWithClinicTenant after staff gate", () => {
+    const cfg = loadSatelliteConfig("era-clinic");
+    const body = `
+return withClinicPublicHttp(httpReq, async () => {
+  const gate = await assertOpsApiPermission(clinicRoute(httpReq));
+  if (gate.error) return clinicBody(gate.error);
+  return runWithClinicTenant(gate.session, async () => await listImagingPhrases({}));
+});`;
+    assert.equal(
+      handlerHasStrictTenancy(body, buildStrictTenantCalleeRe(cfg.strictTenantWrappers)),
+      true,
+    );
   });
 });

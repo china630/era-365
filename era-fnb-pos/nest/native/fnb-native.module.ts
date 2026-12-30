@@ -49,6 +49,7 @@ import { AuthRefreshController } from "./controllers/auth_refresh";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthPinController } from "./controllers/auth_pin";
+import { AuthPinSwitchOutletController } from "./controllers/auth_pin_switch-outlet";
 import { AuthCardController } from "./controllers/auth_card";
 import { AuthSessionRefreshPermissionsController } from "./controllers/auth_session_refresh-permissions";
 import { AuthSsoExchangeController } from "./controllers/auth_sso_exchange";
@@ -71,14 +72,20 @@ import { IntegrationSettlementConfirmedController } from "./controllers/integrat
 import { IntegrationStaffProvisionController } from "./controllers/integration_staff-provision";
 import { InternalV1CommercialOutletsSyncController } from "./controllers/internal_v1_commercial-outlets_sync";
 import { InternalV1CommercialOutletsUpsertController } from "./controllers/internal_v1_commercial-outlets_upsert";
+import { InternalV1StaffOutletAccessSyncController } from "./controllers/internal_v1_staff-outlet-access_sync";
+import { InternalV1StaffOutletAccessExportController } from "./controllers/internal_v1_staff-outlet-access_export";
 import { InternalV1KafeBootstrapOwnerController } from "./controllers/internal_v1_kafe_bootstrap-owner";
 import { InternalV1ShiftsOpenController } from "./controllers/internal_v1_shifts_open";
 import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_workforce_roles";
+import { KdsContextController } from "./controllers/kds_context";
 import { KdsLinesController } from "./controllers/kds_lines";
 import { KdsLinesLineIdController } from "./controllers/kds_lines__lineId";
 import { LaborClockController } from "./controllers/labor_clock";
 import { LaborRosterController } from "./controllers/labor_roster";
 import { LaborRosterCardController } from "./controllers/labor_roster_card";
+import { LaborRosterOutletsController } from "./controllers/labor_roster_outlets";
+import { LaborStaffOutletSyncController } from "./controllers/labor_staff_outlet_sync";
+import { LaborOutletStaffController } from "./controllers/labor_outlet_staff";
 import { LocaleController } from "./controllers/locale";
 import { MenuController } from "./controllers/menu";
 import { MenuModifierGroupsController } from "./controllers/menu_modifier-groups";
@@ -90,6 +97,9 @@ import { MenuItemsItemIdPortionsController } from "./controllers/menu_items__ite
 import { MenuModifierGroupsGroupIdImportController } from "./controllers/menu_modifier_groups__groupId_import";
 import { LaborClockSessionController } from "./controllers/labor_clock_session";
 import { PrintJobsController } from "./controllers/print_jobs";
+import { WaiterKitchenLinesController } from "./controllers/waiter_kitchen_lines";
+import { WaiterNotificationsController } from "./controllers/waiter_notifications";
+import { OutletsIdKitchenDeliveryController } from "./controllers/outlets__id_kitchen_delivery";
 import { CrmGuestsSearchController } from "./controllers/crm_guests_search";
 import { CatalogSnapshotController } from "./controllers/catalog_snapshot";
 import { AdminDesktopDevicesController, DesktopV1Controller } from "./controllers/desktop_v1";
@@ -140,6 +150,8 @@ import { TicketsIdLinesController } from "./controllers/tickets__id_lines";
 import { TicketsIdLinesLineIdController } from "./controllers/tickets__id_lines__lineId";
 import { TicketsIdLinesLineIdMoveController } from "./controllers/tickets__id_lines__lineId_move";
 import { TicketsIdLinesLineIdOpController } from "./controllers/tickets__id_lines__lineId_op";
+import { TicketsIdLinesBatchOpController } from "./controllers/tickets__id_lines_batch_op";
+import { TicketsIdLinesBatchMoveController } from "./controllers/tickets__id_lines_batch_move";
 import { TicketsIdLinesLineIdVoidController } from "./controllers/tickets__id_lines__lineId_void";
 import { TicketsIdMergeController } from "./controllers/tickets__id_merge";
 import { TicketsIdMoveController } from "./controllers/tickets__id_move";
@@ -207,6 +219,7 @@ import { KitApiController } from "../kit-api.controller";
     AuthLogoutController,
     AuthMeController,
     AuthPinController,
+    AuthPinSwitchOutletController,
     AuthCardController,
     AuthSessionRefreshPermissionsController,
     AuthSsoExchangeController,
@@ -229,14 +242,20 @@ import { KitApiController } from "../kit-api.controller";
     IntegrationStaffProvisionController,
     InternalV1CommercialOutletsSyncController,
     InternalV1CommercialOutletsUpsertController,
+    InternalV1StaffOutletAccessSyncController,
+    InternalV1StaffOutletAccessExportController,
     InternalV1KafeBootstrapOwnerController,
     InternalV1ShiftsOpenController,
     InternalV1WorkforceRolesController,
+    KdsContextController,
     KdsLinesController,
     KdsLinesLineIdController,
     LaborClockController,
     LaborClockSessionController,
     LaborRosterController,
+    LaborRosterOutletsController,
+    LaborStaffOutletSyncController,
+    LaborOutletStaffController,
     LaborRosterCardController,
     LocaleController,
     MenuModifierGroupsController,
@@ -247,6 +266,9 @@ import { KitApiController } from "../kit-api.controller";
     MenuItemsItemIdModifierGroupsController,
     MenuItemsItemIdPortionsController,
     PrintJobsController,
+    WaiterKitchenLinesController,
+    WaiterNotificationsController,
+    OutletsIdKitchenDeliveryController,
     CrmGuestsSearchController,
     CatalogSnapshotController,
     DesktopV1Controller,
@@ -299,6 +321,8 @@ import { KitApiController } from "../kit-api.controller";
     TicketsIdLinesLineIdController,
     TicketsIdLinesLineIdMoveController,
     TicketsIdLinesLineIdOpController,
+    TicketsIdLinesBatchOpController,
+    TicketsIdLinesBatchMoveController,
     TicketsIdLinesLineIdVoidController,
     TicketsIdMergeController,
     TicketsIdMoveController,

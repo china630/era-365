@@ -1,0 +1,22 @@
+# Kit refresh enters tenant inside handleSatelliteStaffRefreshRequest.
+era-crm/nest/generated/auth_refresh.ts#http_0
+# Public / optional-staff: tenant from body, token, publicId, or optional session bind (no route-grant door).
+era-crm/nest/generated/auth_login.ts#http_0
+era-crm/nest/generated/auth_login.ts#http_1
+era-crm/nest/generated/auth_logout.ts#http_0
+era-crm/nest/generated/auth_sso_exchange.ts#http_0
+era-crm/nest/generated/integration_staff-provision.ts#http_0
+era-crm/nest/generated/internal_v1_workforce_roles.ts#http_0
+era-crm/nest/generated/events_dispatch.ts#http_0
+era-crm/nest/generated/health.ts#http_0
+era-crm/nest/generated/locale.ts#http_0
+era-crm/nest/integrations-routes.ts#http_64
+era-crm/nest/integrations-routes.ts#http_65
+era-crm/nest/integrations-routes.ts#http_66
+era-crm/nest/integrations-routes.ts#http_67
+era-crm/nest/kit-routes.ts#mount_0
+era-crm/nest/kit-routes.ts#mount_1
+era-crm/nest/kit-routes.ts#mount_2
+era-crm/nest/kit-routes.ts#mount_3
+era-crm/nest/kit-routes.ts#mount_4
+era-crm/nest/kit-routes.ts#mount_5

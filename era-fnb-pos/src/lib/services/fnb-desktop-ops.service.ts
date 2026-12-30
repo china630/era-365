@@ -6,7 +6,6 @@ import type { SatelliteSessionPayload } from "@era/satellite-kit";
 import {
   addTicketLines,
   createTicketWithLines,
-  fireCourseLinesOnTicket,
   moveTicketToTable,
   occupyTableForTicket,
   setTicketDiscountPercent,
@@ -18,6 +17,19 @@ import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
 import { applyDesktopShiftOp } from "@/lib/services/fnb-desktop-shift.service";
 import { resolveDesktopCatalogScope } from "@/lib/desktop-catalog-outlet";
+import {
+  executeKitchenFire,
+  desktopUsesServerKitchenFire,
+} from "@/lib/kitchen-fire.service";
+import { updateTicketLineKitchenStatus } from "@/lib/kds-line-update.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
+import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
+import {
+  applyRelayPrintAck,
+  type RelayPrintAckOutcome,
+  PRINT_ERROR_OUTCOME_UNKNOWN,
+  PRINT_ERROR_PRINTER_UNREACHABLE,
+} from "@/lib/print-job-relay.service";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -109,6 +121,7 @@ export async function applyDesktopOp(input: {
         }
       }
     }
+    const waiterStaffRosterId = await resolveSessionStaffRosterId(input.organizationId, input.session);
     const ticket = await createTicketWithLines({
       organizationId: input.organizationId,
       outletId: input.outletId,
@@ -116,6 +129,7 @@ export async function applyDesktopOp(input: {
       covers: Math.max(1, Math.trunc(num(input.payload.covers, 1))),
       guestName: str(input.payload.guestName) || undefined,
       waiterLabel: str(input.payload.waiterLabel) || undefined,
+      waiterStaffRosterId,
       openedByName: str(input.payload.waiterLabel) || undefined,
       serviceChannel: tableId ? "DINE_IN" : "WALK_IN",
       walkInLabel: tableId ? undefined : str(input.payload.walkInLabel) || "Quick",
@@ -182,15 +196,25 @@ export async function applyDesktopOp(input: {
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
     const course = kind === "ticket.fireCourse" ? Math.trunc(num(input.payload.courseNumber, 1)) : 0;
-    if (course > 0) {
-      const result = await fireCourseLinesOnTicket(ticket.id, course, new Date());
-      return { ok: true, status: 200, body: { firedCount: result.count } };
-    }
-    const result = await prisma.ticketLine.updateMany({
-      where: { ticketId: ticket.id, kitchenStatus: "NEW", courseNumber: { gt: 0 } },
-      data: { kitchenStatus: "FIRED" },
+    const device = await prisma.fnbDesktopDevice.findFirst({
+      where: { id: input.deviceId, organizationId: input.organizationId },
+      select: { appVersion: true },
     });
-    return { ok: true, status: 200, body: { firedCount: result.count } };
+    const serverOwned = desktopUsesServerKitchenFire(device?.appVersion);
+    const fire = await executeKitchenFire({
+      organizationId: input.organizationId,
+      ticketId: ticket.id,
+      courseNumber: course > 0 ? course : undefined,
+      desktopFireAll: kind === "ticket.fire",
+      idempotencyKey: input.clientOpId,
+      deviceId: input.deviceId,
+      source: "desktop",
+      serverOwnedKitchenPrint: serverOwned,
+    });
+    if (fire.blocked) {
+      return { ok: false, status: 400, body: { error: fire.code, printWarnings: fire.printWarnings } };
+    }
+    return { ok: true, status: 200, body: { firedCount: fire.firedCount, printWarnings: fire.printWarnings } };
   }
 
   if (kind === "ticket.voidLine") {
@@ -234,6 +258,19 @@ export async function applyDesktopOp(input: {
       return { ok: false, status: 409, body: { error: "Table already has an open check", code: "TABLE_CONFLICT", tableId } };
     }
     await moveTicketToTable(ticket.id, table.id);
+    const movedLines = await prisma.ticketLine.findMany({
+      where: {
+        ticketId: ticket.id,
+        organizationId: input.organizationId,
+        kitchenStatus: { notIn: ["NEW", "VOID"] },
+      },
+      select: { id: true },
+    });
+    await enqueueKitchenMoveChit({
+      organizationId: input.organizationId,
+      ticketId: ticket.id,
+      lineIds: movedLines.map((l) => l.id),
+    });
     await recordFbAudit({ userId: input.session?.sub }, "Ticket", ticket.id, "MOVE_TABLE", { toTableId: table.id, source: "desktop" });
     return { ok: true, status: 200, body: { ticketId: ticket.id, tableId: table.id } };
   }
@@ -285,18 +322,39 @@ export async function applyDesktopOp(input: {
   }
 
   if (kind === "print.relay") {
+    const device = await prisma.fnbDesktopDevice.findFirst({ where: { id: input.deviceId } });
+    if (desktopUsesServerKitchenFire(device?.appVersion)) {
+      const docType = str(input.payload.type) || "KITCHEN_TICKET";
+      if (docType === "KITCHEN_TICKET" || docType === "BAR_TICKET") {
+        return {
+          ok: false,
+          status: 409,
+          body: { error: "Server-owned kitchen print", code: "SERVER_KITCHEN_PRINT" },
+        };
+      }
+    }
     const clientPrintJobId = str(input.payload.clientPrintJobId) || input.clientOpId;
     const existing = await prisma.printJob.findFirst({
       where: { organizationId: input.organizationId, clientPrintJobId },
     });
     if (existing) {
-      await prisma.printJob.update({
-        where: { id: existing.id },
-        data: {
-          relayDeviceId: str(input.payload.relayDeviceId) || existing.relayDeviceId,
-          relayStatus: "PENDING",
-        },
-      });
+      const terminal =
+        existing.status === "PRINTED" ||
+        existing.relayStatus === "DELIVERED" ||
+        existing.status === "PRINTING";
+      if (!terminal) {
+        await prisma.printJob.updateMany({
+          where: {
+            id: existing.id,
+            organizationId: input.organizationId,
+            status: "QUEUED",
+            relayStatus: "PENDING",
+          },
+          data: {
+            relayDeviceId: str(input.payload.relayDeviceId) || existing.relayDeviceId,
+          },
+        });
+      }
       return { ok: true, status: 200, body: { printJobId: existing.id, replayed: true } };
     }
     const created = await prisma.printJob.create({
@@ -317,15 +375,31 @@ export async function applyDesktopOp(input: {
 
   if (kind === "print.relayAck") {
     const clientPrintJobId = str(input.payload.clientPrintJobId);
-    const existing = await prisma.printJob.findFirst({
-      where: { organizationId: input.organizationId, clientPrintJobId },
+    const deliverySeq = Number(input.payload.deliverySeq);
+    const outcomeRaw = str(input.payload.outcome);
+    let outcome: RelayPrintAckOutcome = "printed";
+    if (outcomeRaw === PRINT_ERROR_PRINTER_UNREACHABLE) outcome = PRINT_ERROR_PRINTER_UNREACHABLE;
+    else if (outcomeRaw === PRINT_ERROR_OUTCOME_UNKNOWN) outcome = PRINT_ERROR_OUTCOME_UNKNOWN;
+    const seq =
+      Number.isFinite(deliverySeq) && deliverySeq > 0
+        ? deliverySeq
+        : (
+            await prisma.printJob.findFirst({
+              where: {
+                organizationId: input.organizationId,
+                OR: [{ clientPrintJobId }, { id: clientPrintJobId }],
+              },
+              select: { relayDeliverySeq: true },
+            })
+          )?.relayDeliverySeq ?? 0;
+    const result = await applyRelayPrintAck({
+      organizationId: input.organizationId,
+      clientPrintJobId,
+      deliverySeq: seq,
+      outcome,
     });
-    if (!existing) return { ok: false, status: 404, body: { error: "Print job not found" } };
-    await prisma.printJob.update({
-      where: { id: existing.id },
-      data: { relayStatus: "DONE", status: "PRINTED" },
-    });
-    return { ok: true, status: 200, body: { printJobId: existing.id } };
+    if (!result.ok) return { ok: false, status: result.status, body: { error: result.error } };
+    return { ok: true, status: 200, body: { printJobId: result.printJobId } };
   }
 
   if (kind === "kds.bump") {
@@ -345,8 +419,8 @@ export async function applyDesktopOp(input: {
     if (status !== "IN_PREP" && status !== "DONE") {
       return { ok: false, status: 400, body: { error: "kitchenStatus must be IN_PREP, DONE, or SERVED" } };
     }
-    await prisma.ticketLine.update({ where: { id: line.id }, data: { kitchenStatus: status } });
-    return { ok: true, status: 200, body: { lineId: line.id, kitchenStatus: status } };
+    const updated = await updateTicketLineKitchenStatus(line.id, status);
+    return { ok: true, status: 200, body: { lineId: updated.id, kitchenStatus: updated.kitchenStatus } };
   }
 
   const shift = await applyDesktopShiftOp(input);

@@ -6,7 +6,7 @@ import {
   handleSatelliteStaffLogoutRequest,
   satelliteStaffAccessCookieName,
 } from "@era/satellite-kit";
-import { sendJson, runWithStaffTenantIfPresent } from "../../bridge";
+import { sendJson, withHotelPublicHttp } from "../../bridge";
 
 @Controller()
 export class AuthLogoutController {
@@ -16,7 +16,7 @@ export class AuthLogoutController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await runWithStaffTenantIfPresent(httpReq, async () => {
+    await withHotelPublicHttp(httpReq, async () => {
       await handleSatelliteStaffLogoutRequest({
         res: httpRes,
         service: "industry_hotel_pms",

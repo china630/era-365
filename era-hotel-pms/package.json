@@ -28,6 +28,7 @@
     "sync:i18n": "node scripts/restore-and-sync-i18n.mjs",
     "i18n:fill-missing": "node scripts/apply-missing-i18n.mjs",
     "test": "jest --ci",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --forceExit --maxWorkers=2",
     "test:e2e": "playwright test",
     "front": "node scripts/hotel-front.mjs"
   },

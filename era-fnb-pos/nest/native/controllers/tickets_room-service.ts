@@ -9,6 +9,7 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { createRoomServiceTicket } from "@/lib/ticket.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const schema = z.object({
@@ -51,13 +52,16 @@ export class TicketsRoomServiceController {
     const outletId = cookieOutlet && cookieOutlet === outlet.id ? outlet.id : outlet.id;
 
     const subtotal = body.lines.reduce((s, l) => s + l.qty * l.unitPriceAzn, 0);
+    const organizationId = requestOrganizationId();
+    const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
     const ticket = await createRoomServiceTicket(
-      requestOrganizationId(),
+      organizationId,
       outletId,
       body.guestName ?? `Room ${body.roomNumber}`,
       sessionActorName(session),
       body.lines,
       subtotal,
+      waiterStaffRosterId,
     );
 
     return sendJson(httpRes, ticket, 201);

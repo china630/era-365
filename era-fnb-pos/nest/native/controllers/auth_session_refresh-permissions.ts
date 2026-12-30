@@ -8,6 +8,7 @@ import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { ALL_PERMISSIONS, effectiveRolePermissions, isSystemFnbRoleCode } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { permissionsForRoleCode } from "@/lib/auth/fnb-permission.service";
+import { assertPinSessionOutletAccess } from "@/lib/outlet-session-scope";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
 
 /** Re-sign JWT from current Role.permissionsJson so page middleware matches DB. */
@@ -33,6 +34,12 @@ export class AuthSessionRefreshPermissionsController {
     await ensureFnbSystemRoles(organizationId, edition);
 
     if (session.pin === true) {
+      if (session.outletId?.trim() && session.sub) {
+        const outletDenied = await assertPinSessionOutletAccess(session, session.outletId);
+        if (outletDenied) {
+          return sendJson(httpRes, { error: outletDenied.error }, outletDenied.status);
+        }
+      }
       const code = isSystemFnbRoleCode(session.role)
         ? session.role
         : session.role;

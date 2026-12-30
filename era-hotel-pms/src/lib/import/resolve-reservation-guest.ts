@@ -2,7 +2,7 @@ import { composePersonFullName } from '@/lib/person-documents';
 import type { ImportTx } from '@/lib/import/types';
 
 /** In-memory index for one import batch — rebuilt on first reservation row. */
-let lookupCache: Map<string, Set<string>> | null = null;
+let lookupCache: { organizationId: string; lookup: Map<string, Set<string>> } | null = null;
 
 export type GuestLookupRow = {
   id: string;
@@ -283,7 +283,9 @@ export function resetReservationGuestLookupCache(): void {
 }
 
 async function ensureGuestLookup(tx: ImportTx): Promise<Map<string, Set<string>>> {
-  if (lookupCache) return lookupCache;
+  const { requestOrganizationId } = await import("@/lib/request-organization");
+  const organizationId = requestOrganizationId();
+  if (lookupCache && lookupCache.organizationId === organizationId) return lookupCache.lookup;
   const rows = await tx.guest.findMany({
     select: {
       id: true,
@@ -294,8 +296,9 @@ async function ensureGuestLookup(tx: ImportTx): Promise<Map<string, Set<string>>
       externalRef: true,
     },
   });
-  lookupCache = buildGuestNameLookup(rows);
-  return lookupCache;
+  const lookup = buildGuestNameLookup(rows);
+  lookupCache = { organizationId, lookup };
+  return lookup;
 }
 
 /** Shared name index for reservation import (cached per batch). */
