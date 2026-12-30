@@ -8,6 +8,8 @@
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
 
+**Closeout (2026-12-30 PR #262 review R4 `1106f5fa5` + `8f3172b90`, checklist 1–6):** Chore: restore `master` finance lockfile + orch Prisma generated artifacts (merge drift); daily-menu outlet `MODAL_INPUT_CLASS` (`lint:design-tokens` baseline). **No Scaffold ✅** / no behavioural change. Proof: fnb jest **330**, `nest:load-check`, `tsc`, build. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #262 review R3 merge `master` `ce11c7992`):** Merge #258 PR1A + #256/#257 + outlet-scoped PLU (#262): union ticket imports + PIN outlet guards; catalog snapshot required `outletId` + PIN `assertPinSessionOutletAccess`; new POS `outletCode` + scoped menu/catalog fetch preserved. **No Scaffold ✅**. Proof: full fnb jest + `catalog-snapshot-outlet.spec.ts` + `nest:load-check`. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #262 review R2 `97c02eb3e`):** Restore `describeRouteError` final fallback to 500 without generic `code` passthrough (Prisma P2002 master behavior); keep explicit `OUTLET_*`, `DAILY_MENU_ITEM_OUTLET`, `PLU_WRONG_OUTLET`, `TABLE_OUTLET_MISMATCH`, `FnbPluWrongOutletError`. Doc naming: **new POS** (not legacy component name) in PR-touched prose. **No Scaffold ✅**. Proof: `pos-table-create.spec.ts` P2002 case + full fnb jest 265. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
