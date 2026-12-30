@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, Patch, Post, Put, Query, UseInterceptors } from "@nestjs/common";
 import { Public } from "../auth/decorators/public.decorator";
-import { ServiceAuth } from "../common/auth/service-auth.decorator";
+import { ServiceAuth, ServiceAuthExempt } from "../common/auth/service-auth.decorator";
 import { MdmOrganizationBodyInterceptor } from "./mdm-organization-body.interceptor";
 import { MdmService } from "./mdm.service";
 import type { ResolvePersonInput } from "./mdm-person-identity.types";
@@ -12,6 +12,7 @@ export class MdmController {
   constructor(private readonly mdm: MdmService) {}
 
   @Public()
+  @ServiceAuthExempt()
   @Get("health")
   health() {
     return this.mdm.healthCheck();

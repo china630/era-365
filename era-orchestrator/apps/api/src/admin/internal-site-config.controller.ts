@@ -1,14 +1,11 @@
 import {
   Controller,
   Get,
-  Headers,
   NotFoundException,
   Param,
-  UnauthorizedException,
 } from "@nestjs/common";
-import { Public } from "../auth/decorators/public.decorator";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { SystemConfigService } from "../system-config/system-config.service";
-import { getSecret } from "@era/satellite-kit/secrets";
 
 const ALLOWED = new Set([
   "site.origin",
@@ -30,37 +27,18 @@ const ALLOWED = new Set([
 
 /**
  * Server-to-server read of site system_config for Next demo-request / SSR contacts.
- * Auth: Bearer SATELLITE_EVENT_SERVICE_TOKEN (or ORCHESTRATOR_INTERNAL_SERVICE_TOKEN).
+ * Auth: Bearer SATELLITE_EVENT_SERVICE_TOKEN (or ORCHESTRATOR_INTERNAL_SERVICE_TOKEN non-prod).
  */
-@Public()
+@ServiceAuth("siteConfigInternalRead")
 @Controller("v1/internal/site-config")
 export class InternalSiteConfigController {
   constructor(private readonly systemConfig: SystemConfigService) {}
 
   @Get(":key")
-  async get(
-    @Param("key") key: string,
-    @Headers("authorization") authorization?: string,
-  ) {
+  async get(@Param("key") key: string) {
     const decoded = decodeURIComponent(key);
     if (!ALLOWED.has(decoded)) {
       throw new NotFoundException();
-    }
-    const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
-    if (process.env.NODE_ENV === "production" && !own) {
-      throw new UnauthorizedException("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
-    }
-    const expected =
-      process.env.NODE_ENV === "production"
-        ? own
-        : own || getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") || "";
-    const bearer = authorization?.replace(/^Bearer\s+/i, "").trim() ?? "";
-    if (expected) {
-      if (!bearer || bearer !== expected) {
-        throw new UnauthorizedException();
-      }
-    } else if (process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("service token required");
     }
 
     if (decoded === "site.demo_form_webhook_secret") {

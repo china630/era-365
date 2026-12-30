@@ -59,14 +59,19 @@ function publicJwkFromPrivate(jwk: Record<string, unknown>): Record<string, unkn
 }
 
 function hs256Secret(config: ConfigService): string {
+  const isProd = (process.env.NODE_ENV ?? "").trim().toLowerCase() === "production";
   try {
     const managed = cachedSecret("ERA_JWT_SECRET", process.env, config);
     if (managed) return managed;
   } catch {
-    return "";
+    if (isProd) return "";
   }
-  if ((process.env.NODE_ENV ?? "").trim().toLowerCase() === "production") return "";
-  return config.get<string>("JWT_SECRET") ?? "";
+  if (isProd) return "";
+  return (
+    config.get<string>("ERA_JWT_SECRET")?.trim() ||
+    config.get<string>("JWT_SECRET")?.trim() ||
+    ""
+  );
 }
 
 export function jwtHeaderAlg(token: string): string | undefined {

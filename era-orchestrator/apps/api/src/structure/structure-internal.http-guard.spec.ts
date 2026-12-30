@@ -1,7 +1,9 @@
 import "reflect-metadata";
 import { INestApplication } from "@nestjs/common";
 import { APP_GUARD, Reflector } from "@nestjs/core";
+import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
+import { resetManagedSecretsForTests } from "@era/satellite-kit/secrets";
 import { randomUUID } from "node:crypto";
 import { AuthService } from "../auth/auth.service";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
@@ -20,8 +22,11 @@ describe("StructureInternalController (HTTP + global JwtAuthGuard)", () => {
   };
 
   beforeAll(async () => {
+    resetManagedSecretsForTests();
+    process.env.NODE_ENV = "test";
     process.env.SATELLITE_EVENT_SERVICE_TOKEN = serviceToken;
     const moduleRef = await Test.createTestingModule({
+      imports: [ConfigModule.forRoot({ isGlobal: true })],
       controllers: [StructureInternalController],
       providers: [
         Reflector,

@@ -7,7 +7,10 @@ export type ServiceAuthPolicy =
   | "satelliteEventOnly"
   | "financeControlPlane"
   | "controlPlaneOrSatellite"
-  | "orchestratorInternalOrControlPlane";
+  | "orchestratorInternalOrControlPlane"
+  | "licensingSeatCheck"
+  | "siteConfigInternalRead"
+  | "financeControlPlaneHeader";
 
 export function envKeysForServiceAuthPolicy(
   policy: ServiceAuthPolicy,
@@ -16,11 +19,16 @@ export function envKeysForServiceAuthPolicy(
     case "satelliteEventOnly":
       return ["SATELLITE_EVENT_SERVICE_TOKEN"];
     case "financeControlPlane":
+    case "financeControlPlaneHeader":
       return ["CONTROL_PLANE_SERVICE_TOKEN", "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"];
     case "controlPlaneOrSatellite":
       return CONTROL_PLANE_SERVICE_TOKEN_ENV_KEYS;
     case "orchestratorInternalOrControlPlane":
       return ["ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", "CONTROL_PLANE_SERVICE_TOKEN"];
+    case "licensingSeatCheck":
+      return ["ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", "SATELLITE_EVENT_SERVICE_TOKEN"];
+    case "siteConfigInternalRead":
+      return ["SATELLITE_EVENT_SERVICE_TOKEN", "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"];
     default:
       return policy satisfies never;
   }

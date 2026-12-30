@@ -1,49 +1,62 @@
 import "reflect-metadata";
 import { INestApplication } from "@nestjs/common";
-import { PATH_METADATA, METHOD_METADATA } from "@nestjs/common/constants";
-import { DiscoveryService, MetadataScanner, ModuleRef } from "@nestjs/core";
+import { RequestMethod } from "@nestjs/common/enums/request-method.enum";
+import { DiscoveryService, MetadataScanner } from "@nestjs/core";
 import { Test } from "@nestjs/testing";
 import { JwtService } from "@nestjs/jwt";
 import { AppModule } from "../../app.module";
-import { IS_PUBLIC_KEY } from "../../auth/constants";
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
-import { ServiceAuthGuard } from "../guards/service-auth.guard";
 import {
-  SERVICE_AUTH_EXCEPTION_KEY,
-  SERVICE_AUTH_KEY,
-} from "./service-auth.constants";
+  discoverHttpRoutes,
+  httpMethodName,
+  internalPathsMissingAuth,
+  serviceRoutesRequiringAuth,
+} from "./service-auth-route-discovery";
 import type { ServiceAuthPolicy } from "./service-auth-policy";
-import { envKeysForServiceAuthPolicy } from "./service-auth-policy";
+import { resetManagedSecretsForTests } from "@era/satellite-kit/secrets";
+import * as managedSecretsStore from "@era/satellite-kit/secrets/store";
+import * as serviceAuthValidate from "./service-auth-validate";
 
 describe("Service auth route discovery (AppModule)", () => {
   let app: INestApplication;
   let discovery: DiscoveryService;
   let scanner: MetadataScanner;
-  let moduleRef: ModuleRef;
 
   const financeToken = "discovery-finance-cp-token";
   const satelliteToken = "discovery-satellite-event-token";
+  const internalToken = "discovery-orch-internal-token";
+  const orgId = "00000000-0000-4000-8000-000000000001";
 
   beforeAll(async () => {
+    jest
+      .spyOn(managedSecretsStore, "ensureManagedSecretsFresh")
+      .mockResolvedValue(undefined);
+    resetManagedSecretsForTests();
+    process.env.NODE_ENV = "test";
     process.env.CONTROL_PLANE_SERVICE_TOKEN = financeToken;
     process.env.SATELLITE_EVENT_SERVICE_TOKEN = satelliteToken;
+    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = internalToken;
     process.env.ERA_JWT_SECRET = "discovery-jwt-secret-local-only";
 
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    moduleRef = moduleFixture;
     app = moduleFixture.createNestApplication();
     discovery = app.get(DiscoveryService);
     scanner = app.get(MetadataScanner);
     await app.init();
     await app.listen(0);
+    // App boot may hydrate managed secrets from Postgres; tests use fixed distinct tokens.
+    resetManagedSecretsForTests();
+    process.env.CONTROL_PLANE_SERVICE_TOKEN = financeToken;
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = satelliteToken;
+    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = internalToken;
   }, 180_000);
 
   afterAll(async () => {
     delete process.env.CONTROL_PLANE_SERVICE_TOKEN;
     delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+    delete process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN;
     await app?.close();
   });
 
@@ -53,157 +66,227 @@ describe("Service auth route discovery (AppModule)", () => {
     return `http://127.0.0.1:${port}${path}`;
   }
 
-  type RouteMeta = {
-    controller: string;
-    path: string;
-    httpMethod: string;
-    isPublic: boolean;
-    serviceAuth?: ServiceAuthPolicy;
-    serviceAuthException?: string;
-  };
+  function samplePath(path: string): string {
+    return path
+      .replace(/:key\b/g, "site.contact_email")
+      .replace(/:orgNo\b/g, "104221")
+      .replace(/:id\b/g, orgId)
+      .replace(/:channelId\b/g, orgId)
+      .replace(/:ownerUserId\b/g, orgId)
+      .replace(/:employmentId\b/g, orgId)
+      .replace(/:code\b/g, "demo");
+  }
 
-  function collectRoutes(): RouteMeta[] {
-    const routes: RouteMeta[] = [];
-    const controllers = discovery.getControllers();
-    for (const wrapper of controllers) {
-      const { instance, metatype } = wrapper;
-      if (!instance || !metatype) continue;
-      const classPublic = Reflect.getMetadata(IS_PUBLIC_KEY, metatype) === true;
-      const classPolicy = Reflect.getMetadata(SERVICE_AUTH_KEY, metatype) as
-        | ServiceAuthPolicy
-        | undefined;
-      const classException = Reflect.getMetadata(SERVICE_AUTH_EXCEPTION_KEY, metatype) as
-        | string
-        | undefined;
-      const proto = Object.getPrototypeOf(instance) as Record<string, unknown>;
-      for (const name of scanner.getAllMethodNames(proto)) {
-        const handler = proto[name];
-        if (typeof handler !== "function") continue;
-        const routePath = Reflect.getMetadata(PATH_METADATA, handler);
-        if (routePath === undefined) continue;
-        const httpMethod: number | undefined = Reflect.getMetadata(METHOD_METADATA, handler);
-        if (httpMethod === undefined) continue;
-        const controllerPath = Reflect.getMetadata(PATH_METADATA, metatype) ?? "";
-        const full = `/${[controllerPath, routePath].filter(Boolean).join("/")}`.replace(
-          /\/+/g,
-          "/",
+  function primaryToken(policy: ServiceAuthPolicy, path: string): string {
+    if (
+      path.includes("/internal/v1/quota") ||
+      path.includes("/internal/v1/referrals") ||
+      path.includes("/internal/v1/network-documents")
+    ) {
+      return financeToken;
+    }
+    switch (policy) {
+      case "satelliteEventOnly":
+      case "siteConfigInternalRead":
+        return satelliteToken;
+      case "licensingSeatCheck":
+      case "orchestratorInternalOrControlPlane":
+        return internalToken;
+      case "financeControlPlane":
+      case "financeControlPlaneHeader":
+        return financeToken;
+      default:
+        return satelliteToken;
+    }
+  }
+
+  function headersForToken(
+    token: string,
+    policy?: ServiceAuthPolicy,
+  ): Record<string, string> {
+    const h: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+    if (policy === "financeControlPlaneHeader") {
+      h["x-control-plane-service-token"] = token;
+    }
+    if (
+      policy === "controlPlaneOrSatellite" ||
+      policy === "satelliteEventOnly" ||
+      policy === "siteConfigInternalRead"
+    ) {
+      h["x-service-token"] = token;
+    }
+    return h;
+  }
+
+  function isServiceAuthRejection(status: number, body: string): boolean {
+    if (status === 403) return true;
+    if (status !== 401) return false;
+    return /service token|internal service token|Bearer token required|User access tokens|not configured|not accepted on this route/i.test(
+      body,
+    );
+  }
+
+  async function requestRoute(
+    path: string,
+    method: RequestMethod,
+    headers?: Record<string, string>,
+  ): Promise<Response> {
+    const methodName = httpMethodName(method);
+    const url = baseUrl(samplePath(path));
+    const init: RequestInit = { method: methodName, headers: headers ?? {} };
+    if (methodName === "POST" || methodName === "PUT" || methodName === "PATCH") {
+      init.body = JSON.stringify({
+        organizationId: orgId,
+        kind: "employee",
+        satelliteKey: "industry_hotel_pms",
+        billableStationCount: 0,
+        roomCount: 0,
+        bedCount: 0,
+        organizationCreatedAt: new Date().toISOString(),
+        name: "x",
+        taxId: "1234567890",
+        apiKey: "test",
+      });
+    }
+    if (methodName === "GET" && path.includes("registry-ops-codes")) {
+      return fetch(`${url}?organizationId=${orgId}`, init);
+    }
+    if (methodName === "GET" && path.includes("?")) {
+      return fetch(url, init);
+    }
+    if (methodName === "GET" && path.includes("organizationId")) {
+      return fetch(`${url}?organizationId=${orgId}`, init);
+    }
+    return fetch(url, init);
+  }
+
+  it("has no internal S2S paths without @ServiceAuth, @ServiceAuthExempt, or @ServiceAuthException", () => {
+    const routes = discoverHttpRoutes(discovery, scanner);
+    expect(internalPathsMissingAuth(routes)).toEqual([]);
+  });
+
+  it("covers every @ServiceAuth route with HTTP auth matrix", async () => {
+    const routes = serviceRoutesRequiringAuth(discoverHttpRoutes(discovery, scanner));
+    expect(routes.length).toBeGreaterThan(15);
+
+    for (const route of routes) {
+      if (!route.policy) continue;
+      const valid = primaryToken(route.policy, route.path);
+      const ok = await requestRoute(
+        route.path,
+        route.httpMethod,
+        headersForToken(valid, route.policy),
+      );
+      const okBody = await ok.text();
+      if (isServiceAuthRejection(ok.status, okBody)) {
+        throw new Error(
+          `Expected service auth pass for ${httpMethodName(route.httpMethod)} ${route.path} (${route.policy}) got ${ok.status}: ${okBody.slice(0, 200)}`,
         );
-        const isPublic =
-          Reflect.getMetadata(IS_PUBLIC_KEY, handler) === true || classPublic;
-        const serviceAuth =
-          (Reflect.getMetadata(SERVICE_AUTH_KEY, handler) as ServiceAuthPolicy | undefined) ??
-          classPolicy;
-        const serviceAuthException =
-          (Reflect.getMetadata(SERVICE_AUTH_EXCEPTION_KEY, handler) as
-            | string
-            | undefined) ?? classException;
-        routes.push({
-          controller: metatype.name,
-          path: full,
-          httpMethod: String(httpMethod),
-          isPublic,
-          serviceAuth,
-          serviceAuthException,
-        });
+      }
+
+      const missing = await requestRoute(route.path, route.httpMethod);
+      const missingBody = await missing.text();
+      expect(isServiceAuthRejection(missing.status, missingBody)).toBe(true);
+
+      const wrong = await requestRoute(
+        route.path,
+        route.httpMethod,
+        headersForToken("totally-wrong-token-value", route.policy),
+      );
+      const wrongBody = await wrong.text();
+      expect(isServiceAuthRejection(wrong.status, wrongBody)).toBe(true);
+
+      const outOfPolicy =
+        route.policy === "satelliteEventOnly"
+          ? financeToken
+          : route.policy === "financeControlPlane" ||
+              route.policy === "financeControlPlaneHeader"
+            ? satelliteToken
+            : "wrong-policy-token";
+      if (outOfPolicy !== valid) {
+        const badPolicy = await requestRoute(
+          route.path,
+          route.httpMethod,
+          headersForToken(outOfPolicy, route.policy),
+        );
+        const badPolicyBody = await badPolicy.text();
+        expect(isServiceAuthRejection(badPolicy.status, badPolicyBody)).toBe(true);
       }
     }
-    return routes;
-  }
+  }, 120_000);
 
-  function tokenForPolicy(policy: ServiceAuthPolicy): string {
-    const keys = envKeysForServiceAuthPolicy(policy);
-    if (keys.includes("SATELLITE_EVENT_SERVICE_TOKEN")) return satelliteToken;
-    return financeToken;
-  }
-
-  it("requires @ServiceAuth or documented exception on internal S2S paths", () => {
-    const internalNeedAuth = collectRoutes().filter(
-      (r) =>
-        (r.path.includes("/internal/") ||
-          r.path.startsWith("/api/v1/satellite-events")) &&
-        !r.isPublic &&
-        !r.serviceAuth &&
-        !r.serviceAuthException,
-    );
-    expect(internalNeedAuth).toEqual([]);
-  });
-
-  it("service routes reject missing bearer through global guards", async () => {
-    const samples = [
-      "/internal/v1/quota/assert",
-      "/internal/v1/referrals/attach-on-signup",
-      "/v1/internal/structure/outlets/upsert",
-      "/v1/internal/workforce/fnb/registry-ops-codes?organizationId=00000000-0000-4000-8000-000000000001",
-    ];
-    for (const path of samples) {
-      const method = path.includes("registry") || path.includes("?") ? "GET" : "POST";
-      const res = await fetch(baseUrl(path), { method });
-      expect(res.status).toBeGreaterThanOrEqual(401);
-      expect(res.status).toBeLessThan(500);
-    }
-  });
-
-  it("accepts finance token on quota assert and rejects user JWT", async () => {
+  it("rejects valid user JWT on service-only quota route", async () => {
     const jwt = app.get(JwtService);
     const userJwt = await jwt.signAsync({
       sub: "00000000-0000-4000-8000-000000000099",
       email: "owner@example.com",
-      organizationId: "00000000-0000-4000-8000-000000000001",
+      organizationId: orgId,
       role: "OWNER",
       roles: ["OWNER"],
       isOwner: true,
     });
-    const badUser = await fetch(baseUrl("/internal/v1/quota/assert"), {
+    const res = await fetch(baseUrl("/internal/v1/quota/assert"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${userJwt}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        organizationId: "00000000-0000-4000-8000-000000000001",
-        kind: "employee",
-      }),
+      body: JSON.stringify({ organizationId: orgId, kind: "employee" }),
     });
-    expect([401, 403]).toContain(badUser.status);
+    expect([401, 403]).toContain(res.status);
+  });
 
-    const ok = await fetch(baseUrl("/internal/v1/quota/assert"), {
+  it("rejects service token on user JWT route", async () => {
+    const res = await fetch(baseUrl("/v1/structure/outlets"), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${financeToken}` },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects anonymous on user JWT route", async () => {
+    const res = await fetch(baseUrl("/v1/structure/outlets"), { method: "GET" });
+    expect(res.status).toBe(401);
+  });
+
+  it("fails closed when server tokens are unset", async () => {
+    const prev = {
+      cp: process.env.CONTROL_PLANE_SERVICE_TOKEN,
+      sat: process.env.SATELLITE_EVENT_SERVICE_TOKEN,
+      internal: process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
+    };
+    delete process.env.CONTROL_PLANE_SERVICE_TOKEN;
+    delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+    delete process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN;
+
+    const res = await fetch(baseUrl("/internal/v1/quota/assert"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ organizationId: orgId, kind: "employee" }),
+    });
+    expect([401, 403]).toContain(res.status);
+
+    process.env.CONTROL_PLANE_SERVICE_TOKEN = prev.cp;
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = prev.sat;
+    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = prev.internal;
+  });
+
+  it("calls validateServiceAuthPolicy for quota (regression: spy must stay wired)", async () => {
+    const spy = jest.spyOn(serviceAuthValidate, "validateServiceAuthPolicy");
+    const res = await fetch(baseUrl("/internal/v1/quota/assert"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${financeToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        organizationId: "00000000-0000-4000-8000-000000000001",
-        kind: "employee",
-      }),
+      body: JSON.stringify({ organizationId: orgId, kind: "employee" }),
     });
-    expect(ok.status).toBeLessThan(500);
-    expect(ok.status).not.toBe(401);
-  });
-
-  it("accepts satellite token on capacity route policy", async () => {
-    const res = await fetch(baseUrl("/v1/internal/capacity/pos-stations"), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${satelliteToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        organizationId: "00000000-0000-4000-8000-000000000001",
-        satelliteKey: "fnb",
-        billableStationCount: 0,
-      }),
-    });
+    expect(spy).toHaveBeenCalled();
     expect(res.status).not.toBe(401);
-  });
-
-  it("maps each service policy to an accepting token in metadata scan", () => {
-    const serviceRoutes = collectRoutes().filter((r) => r.serviceAuth);
-    expect(serviceRoutes.length).toBeGreaterThan(10);
-    for (const route of serviceRoutes) {
-      if (!route.serviceAuth) continue;
-      const token = tokenForPolicy(route.serviceAuth);
-      expect(token.length).toBeGreaterThan(5);
-    }
+    expect(res.status).not.toBe(403);
+    spy.mockRestore();
   });
 });
