@@ -74,6 +74,7 @@ import { InternalV1CommercialOutletsUpsertController } from "./controllers/inter
 import { InternalV1KafeBootstrapOwnerController } from "./controllers/internal_v1_kafe_bootstrap-owner";
 import { InternalV1ShiftsOpenController } from "./controllers/internal_v1_shifts_open";
 import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_workforce_roles";
+import { KdsContextController } from "./controllers/kds_context";
 import { KdsLinesController } from "./controllers/kds_lines";
 import { KdsLinesLineIdController } from "./controllers/kds_lines__lineId";
 import { LaborClockController } from "./controllers/labor_clock";
@@ -235,6 +236,7 @@ import { KitApiController } from "../kit-api.controller";
     InternalV1KafeBootstrapOwnerController,
     InternalV1ShiftsOpenController,
     InternalV1WorkforceRolesController,
+    KdsContextController,
     KdsLinesController,
     KdsLinesLineIdController,
     LaborClockController,

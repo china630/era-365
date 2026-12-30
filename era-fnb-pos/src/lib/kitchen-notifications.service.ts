@@ -9,6 +9,7 @@ export async function notifyLineReady(input: {
   qty: number;
   tableCode: string | null;
   waiterLabel: string | null;
+  recipientStaffRosterId?: string | null;
 }) {
   const existing = await prisma.fnbWaiterNotification.findFirst({
     where: { organizationId: input.organizationId, lineId: input.lineId, kind: "LINE_READY" },
@@ -21,6 +22,7 @@ export async function notifyLineReady(input: {
       ticketId: input.ticketId,
       lineId: input.lineId,
       kind: "LINE_READY",
+      recipientStaffRosterId: input.recipientStaffRosterId ?? null,
       payload: {
         description: input.description,
         qty: input.qty,
@@ -55,6 +57,7 @@ export async function backfillKitchenReadyPrintJobs(organizationId: string) {
       qty: line.qty,
       tableCode: line.ticket.table?.code ?? null,
       waiterLabel: line.ticket.waiterLabel,
+      recipientStaffRosterId: line.ticket.waiterStaffRosterId,
     });
     await prisma.printJob.update({
       where: { id: job.id },

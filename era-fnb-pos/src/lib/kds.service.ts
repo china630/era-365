@@ -6,20 +6,31 @@ import { resolveOutletKitchenDeliveryMode } from "@/lib/kitchen-delivery-mode";
 const KDS_LINE_INCLUDE = {
   ticket: { include: { table: true, outlet: true } },
   modifiers: true,
+  menuItem: { select: { station: true, categoryId: true } },
 } as const;
 
-export function listKdsActiveTicketLines(outletId?: string | null) {
+export async function listKdsActiveTicketLines(outletId?: string | null) {
   const organizationId = requestOrganizationId();
-  return prisma.ticketLine.findMany({
+  const now = Date.now();
+  const rows = await prisma.ticketLine.findMany({
     where: {
       organizationId,
-      kitchenStatus: { in: ["FIRED", "IN_PREP", "DONE"] },
+      kitchenStatus: { in: ["FIRED", "IN_PREP", "DONE", "VOID"] },
       servedAt: null,
       ...(outletId ? { ticket: { outletId } } : {}),
     },
     include: KDS_LINE_INCLUDE,
     orderBy: [{ firedAt: "asc" }, { ticket: { openedAt: "asc" } }],
-    take: 200,
+    take: 250,
+  });
+  return rows.filter((line) => {
+    if (line.scheduledFireAt && line.scheduledFireAt.getTime() > now) return false;
+    if (line.kitchenStatus === "VOID") {
+      if (!line.firedAt) return false;
+      if (line.notes?.includes("kds:void-ack")) return false;
+      return true;
+    }
+    return line.kitchenStatus === "FIRED" || line.kitchenStatus === "IN_PREP" || line.kitchenStatus === "DONE";
   });
 }
 
@@ -30,7 +41,10 @@ export function findTicketLineById(lineId: string) {
   });
 }
 
-export { updateTicketLineKitchenStatus } from "@/lib/kds-line-update.service";
+export {
+  acknowledgeKdsVoidLine,
+  updateTicketLineKitchenStatus,
+} from "@/lib/kds-line-update.service";
 
 export async function kdsOutletIsScreenOnly(outletId: string): Promise<boolean> {
   const outlet = await prisma.outlet.findUnique({ where: { id: outletId } });

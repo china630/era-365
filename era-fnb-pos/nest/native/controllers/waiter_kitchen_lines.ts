@@ -6,6 +6,7 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { listWaiterKitchenLines, markLinesServed } from "@/lib/waiter-kitchen.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import { backfillKitchenReadyPrintJobs } from "@/lib/kitchen-notifications.service";
 import {
   enterFnbStaff,
@@ -40,13 +41,22 @@ export class WaiterKitchenLinesController {
         const tabRaw = typeof httpReq.query.tab === "string" ? httpReq.query.tab : "ready";
         const tab =
           tabRaw === "prep" ? "prep" : tabRaw === "active" ? "active" : ("ready" as const);
-        const waiterLabel = session?.login ?? null;
+        const courseRaw = httpReq.query.course;
+        const courseNumber =
+          typeof courseRaw === "string" && courseRaw.trim()
+            ? Math.trunc(Number(courseRaw))
+            : null;
+        const tableQuery =
+          typeof httpReq.query.table === "string" ? httpReq.query.table : null;
+        const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         const lines = await listWaiterKitchenLines({
           organizationId,
           outletId,
           scope,
-          waiterLabel,
+          waiterStaffRosterId,
           tab,
+          courseNumber: Number.isFinite(courseNumber) ? courseNumber : null,
+          tableQuery,
         });
         return sendJson(httpRes, { lines });
       });
@@ -69,7 +79,9 @@ export class WaiterKitchenLinesController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const body = z.object({ lineIds: z.array(z.string().min(1)).min(1) }).parse(httpReq.body ?? {});
         const organizationId = requestOrganizationId();
-        const served = await markLinesServed({ organizationId, lineIds: body.lineIds });
+        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        if (!outletId) return sendJson(httpRes, { error: "Outlet required" }, 400);
+        const served = await markLinesServed({ organizationId, outletId, lineIds: body.lineIds });
         return sendJson(httpRes, { served });
       });
     } catch (err) {

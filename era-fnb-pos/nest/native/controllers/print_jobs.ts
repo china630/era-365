@@ -6,7 +6,14 @@ import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { listPrintJobsForSession } from "@/lib/print-job-queue.service";
+import {
+  copyPrintJob,
+  listPrintJobsForSession,
+  redirectPrintJob,
+} from "@/lib/print-job-queue.service";
+import { requeuePrintJobForRelay } from "@/lib/print-job-relay.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
+import { recordFbAudit } from "@/lib/satellite-audit";
 import {
   enterFnbStaff,
   fnbNestSession,
@@ -35,16 +42,25 @@ export class PrintJobsController {
         const organizationId = requestOrganizationId();
         const status = typeof httpReq.query?.status === "string" ? httpReq.query.status : undefined;
         const type = typeof httpReq.query?.type === "string" ? httpReq.query.type : undefined;
+        const printerId =
+          typeof httpReq.query?.printerId === "string" ? httpReq.query.printerId : undefined;
         const unprintedOnly = httpReq.query?.unprinted === "1" || httpReq.query?.tab === "unprinted";
         const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
-        const jobs = await listPrintJobsForSession({
+        const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
+        let jobs = await listPrintJobsForSession({
           organizationId,
           outletId,
           session,
-          status: status as "QUEUED" | "PRINTED" | "FAILED" | undefined,
+          waiterStaffRosterId,
+          status: status as "QUEUED" | "PRINTED" | "FAILED" | "PRINTING" | undefined,
           type,
           unprintedOnly,
         });
+        if (printerId) {
+          jobs = jobs.filter(
+            (j) => j.fnbPrinterId === printerId || j.printerId === printerId,
+          );
+        }
         return sendJson(httpRes, { jobs });
       });
     } catch (err) {
@@ -94,18 +110,130 @@ export class PrintJobsController {
         const denied = denyUnlessAnyPermission(session, [
           PERMISSIONS.SCREEN_SALES,
           PERMISSIONS.SCREEN_KDS,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
         const existing = await prisma.printJob.findFirst({
           where: { id: httpReq.params.id, organizationId },
+          include: { ticket: true },
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
-        const job = await prisma.printJob.update({
-          where: { id: existing.id },
-          data: { status: "QUEUED", lastError: null, attempts: existing.attempts + 1 },
+        const allowed = await listPrintJobsForSession({
+          organizationId,
+          outletId,
+          session,
+          unprintedOnly: false,
+        });
+        if (!allowed.some((j) => j.id === existing.id)) {
+          return sendJson(httpRes, { error: "Forbidden" }, 403);
+        }
+        if (existing.status === "QUEUED" && existing.relayStatus === "PENDING") {
+          return sendJson(httpRes, { job: existing });
+        }
+        const retried = await requeuePrintJobForRelay(organizationId, existing.id);
+        if (!retried || "error" in retried) {
+          return sendJson(httpRes, { error: retried?.error ?? "Retry failed" }, 400);
+        }
+        return sendJson(httpRes, { job: retried.job });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
+  @Post("api/print-jobs/:id/copy")
+  @HttpCode(200)
+  async copy(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.SCREEN_SALES,
+          PERMISSIONS.SCREEN_KDS,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
+        ]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const organizationId = requestOrganizationId();
+        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const allowed = await listPrintJobsForSession({
+          organizationId,
+          outletId,
+          session,
+          unprintedOnly: false,
+        });
+        if (!allowed.some((j) => j.id === httpReq.params.id)) {
+          return sendJson(httpRes, { error: "Forbidden" }, 403);
+        }
+        const job = await copyPrintJob(organizationId, httpReq.params.id);
+        if (!job) return sendJson(httpRes, { error: "Not found" }, 404);
+        await recordFbAudit({ userId: session?.sub }, "PrintJob", job.id, "PRINT_COPY", {
+          sourceJobId: httpReq.params.id,
         });
         return sendJson(httpRes, { job });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
+  @Post("api/print-jobs/:id/redirect")
+  @HttpCode(200)
+  async redirect(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [PERMISSIONS.SCREEN_SALES]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const body = z.object({ fnbPrinterId: z.string().min(1) }).parse(httpReq.body ?? {});
+        const organizationId = requestOrganizationId();
+        const result = await redirectPrintJob(organizationId, httpReq.params.id, body.fnbPrinterId);
+        if ("error" in result) {
+          if (result.error === "NOT_FOUND") return sendJson(httpRes, { error: "Not found" }, 404);
+          return sendJson(httpRes, { error: "Printer not found" }, 404);
+        }
+        await recordFbAudit(
+          { userId: session?.sub },
+          "PrintJob",
+          result.job.id,
+          "PRINT_REDIRECT",
+          { fnbPrinterId: body.fnbPrinterId },
+        );
+        return sendJson(httpRes, { job: result.job });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
+  @Get("api/print-jobs/outlet-printers")
+  @HttpCode(200)
+  async outletPrinters(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.SCREEN_SALES,
+          PERMISSIONS.SCREEN_KDS,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
+        ]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const organizationId = requestOrganizationId();
+        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const printers = await prisma.fnbPrinter.findMany({
+          where: {
+            organizationId,
+            ...(outletId ? { outletId } : {}),
+          },
+          orderBy: { name: "asc" },
+        });
+        return sendJson(httpRes, {
+          printers: printers.map((p) => ({ id: p.id, name: p.name, kind: p.kind })),
+        });
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

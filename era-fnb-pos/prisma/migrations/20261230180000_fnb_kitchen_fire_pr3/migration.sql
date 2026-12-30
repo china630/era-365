@@ -70,3 +70,8 @@ UPDATE "outlets" AS o
 SET "kitchen_delivery_mode" = 'SCREEN'
 WHERE o."kitchen_delivery_mode" = 'UNSET'
   AND o."cap_till" = true;
+
+-- PRODUCTION_DEVIATION_PR3 (owner confirmation pending, isolated here — do not replicate elsewhere):
+-- Spec §23.3.1a would leave outlets with neither kitchen module nor active fnb_printers as UNSET until fire.
+-- For existing till outlets with zero printers at migrate time, SCREEN preserves today’s behaviour (fire marks lines only).
+-- New outlets after deploy still start UNSET and resolve at fire via inferDefaultKitchenDeliveryMode().

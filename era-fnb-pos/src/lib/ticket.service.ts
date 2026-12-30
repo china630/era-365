@@ -50,6 +50,7 @@ export type CreateTicketInput = {
   beoId?: string;
   openedByName?: string | null;
   waiterLabel?: string | null;
+  waiterStaffRosterId?: string | null;
   subtotalAzn: number;
   lines: CreateTicketLineInput[];
 };
@@ -83,6 +84,7 @@ export async function createTicketWithLines(input: CreateTicketInput) {
       beoId: input.beoId,
       openedByName: input.openedByName,
       waiterLabel: input.waiterLabel,
+      waiterStaffRosterId: input.waiterStaffRosterId,
       subtotalAzn: input.subtotalAzn,
       totalAzn: input.subtotalAzn,
       lines: { create: lines },

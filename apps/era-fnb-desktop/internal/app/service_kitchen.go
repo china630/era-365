@@ -551,6 +551,7 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 	}
 	var parsed struct {
 		Jobs []struct {
+			PrintJobID       string         `json:"printJobId"`
 			ClientPrintJobID string         `json:"clientPrintJobId"`
 			Type             string         `json:"type"`
 			Payload          map[string]any `json:"payload"`
@@ -565,13 +566,20 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 		if payloadB64 == "" || printerID == "" {
 			continue
 		}
+		ackID := job.ClientPrintJobID
+		if ackID == "" {
+			ackID = job.PrintJobID
+		}
+		if ackID == "" {
+			continue
+		}
 		if err := s.AcceptRelay(ctx, RelayJob{
-			ClientPrintJobID: job.ClientPrintJobID, PrinterID: printerID,
+			ClientPrintJobID: ackID, PrinterID: printerID,
 			PayloadB64: payloadB64, DocumentType: job.Type,
 		}); err != nil {
 			continue
 		}
-		body, _ := json.Marshal(map[string]any{"clientPrintJobId": job.ClientPrintJobID})
+		body, _ := json.Marshal(map[string]any{"clientPrintJobId": ackID})
 		if _, err := s.out.Enqueue(job.ClientPrintJobID+"-ack", "print.relayAck", string(body), s.now()); err == nil {
 			s.flushOutbox(ctx)
 		}

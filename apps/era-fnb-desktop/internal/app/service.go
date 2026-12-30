@@ -174,6 +174,7 @@ type policyDoc struct {
 	KitchenRoutes           []fbRoute `json:"kitchenRoutes"`
 	DefaultKitchenPrinterID string    `json:"defaultKitchenPrinterId"`
 	PrintRelayDeviceID      string    `json:"printRelayDeviceId"`
+	ServerOwnedKitchenPrint bool      `json:"serverOwnedKitchenPrint"`
 	KdsWarnMin              int       `json:"kdsWarnMin"`
 	KdsLateMin              int       `json:"kdsLateMin"`
 	UpdatePublicKey         string    `json:"updatePublicKey"`

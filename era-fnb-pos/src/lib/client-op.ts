@@ -55,6 +55,15 @@ export async function beginClientOp<T = unknown>(
   }
 
   if (existing) {
+    for (let i = 0; i < 75; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      const pending = await prisma.fnbClientOp.findUnique({
+        where: clientOpUniqueWhere(organizationId, trimmedId),
+      });
+      if (pending && clientOpHasStoredResponse(pending.responseJson)) {
+        return { duplicate: true, response: pending.responseJson as T };
+      }
+    }
     return { duplicate: false };
   }
 

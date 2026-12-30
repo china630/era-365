@@ -16,7 +16,10 @@ import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
 import { applyDesktopShiftOp } from "@/lib/services/fnb-desktop-shift.service";
-import { executeKitchenFire, desktopUsesServerKitchenFire } from "@/lib/kitchen-fire.service";
+import {
+  executeKitchenFire,
+  desktopUsesServerKitchenFire,
+} from "@/lib/kitchen-fire.service";
 import { updateTicketLineKitchenStatus } from "@/lib/kds-line-update.service";
 
 export type DesktopOpResult =
@@ -175,13 +178,20 @@ export async function applyDesktopOp(input: {
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
     if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return { ok: false, status: 400, body: { error: "Open ticket required" } };
     const course = kind === "ticket.fireCourse" ? Math.trunc(num(input.payload.courseNumber, 1)) : 0;
+    const device = await prisma.fnbDesktopDevice.findFirst({
+      where: { id: input.deviceId, organizationId: input.organizationId },
+      select: { appVersion: true },
+    });
+    const serverOwned = desktopUsesServerKitchenFire(device?.appVersion);
     const fire = await executeKitchenFire({
       organizationId: input.organizationId,
       ticketId: ticket.id,
       courseNumber: course > 0 ? course : undefined,
+      desktopFireAll: kind === "ticket.fire",
       idempotencyKey: input.clientOpId,
       deviceId: input.deviceId,
       source: "desktop",
+      serverOwnedKitchenPrint: serverOwned,
     });
     if (fire.blocked) {
       return { ok: false, status: 400, body: { error: fire.code, printWarnings: fire.printWarnings } };
@@ -325,7 +335,10 @@ export async function applyDesktopOp(input: {
   if (kind === "print.relayAck") {
     const clientPrintJobId = str(input.payload.clientPrintJobId);
     const existing = await prisma.printJob.findFirst({
-      where: { organizationId: input.organizationId, clientPrintJobId },
+      where: {
+        organizationId: input.organizationId,
+        OR: [{ clientPrintJobId }, { id: clientPrintJobId }],
+      },
     });
     if (!existing) return { ok: false, status: 404, body: { error: "Print job not found" } };
     await prisma.printJob.update({

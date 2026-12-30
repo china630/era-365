@@ -146,15 +146,24 @@ export async function deferTicketToHub(ticketId: string) {
   });
 }
 
+function fireIdempotencyKey(ticketId: string, suffix: string) {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return `fire:${ticketId}:${suffix}:${crypto.randomUUID()}`;
+  }
+  return `fire:${ticketId}:${suffix}:${Date.now()}`;
+}
+
 export async function fireTicket(ticketId: string) {
   return apiFetch<{ firedCount?: number; error?: string }>(`/api/tickets/${ticketId}/fire`, {
     method: "POST",
+    headers: { "Idempotency-Key": fireIdempotencyKey(ticketId, "all") },
   });
 }
 
 export async function fireTicketCourse(ticketId: string, courseNumber: number) {
   return apiFetch(`/api/tickets/${ticketId}/fire-course`, {
     method: "POST",
+    headers: { "Idempotency-Key": fireIdempotencyKey(ticketId, `c${courseNumber}`) },
     body: { courseNumber },
   });
 }

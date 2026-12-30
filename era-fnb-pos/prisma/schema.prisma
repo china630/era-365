@@ -122,6 +122,7 @@ enum PrinterKind {
 
 enum PrintJobStatus {
   QUEUED
+  PRINTING
   PRINTED
   FAILED
 }
@@ -602,6 +603,7 @@ model Ticket {
   tableId                 String?      @map("table_id")
   status                  TicketStatus @default(OPEN)
   waiterLabel             String?      @map("waiter_label")
+  waiterStaffRosterId     String?      @map("waiter_staff_roster_id")
   covers                  Int          @default(1)
   guestName               String?      @map("guest_name")
   serviceChannel          String?      @map("service_channel")
@@ -1150,11 +1152,13 @@ model FnbWaiterNotification {
   lineId         String    @map("line_id")
   kind           String    @default("LINE_READY")
   payload        Json?
+  recipientStaffRosterId String? @map("recipient_staff_roster_id")
   readAt         DateTime? @map("read_at")
   createdAt      DateTime  @default(now()) @map("created_at")
 
   @@index([organizationId, outletId, createdAt])
   @@index([lineId])
+  @@index([recipientStaffRosterId])
   @@map("fnb_waiter_notifications")
 }
 

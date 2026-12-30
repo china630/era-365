@@ -20,7 +20,7 @@
 | `/m/[slug]` | `GET /api/public/menu/[slug]` | Public QR read-only (no guest order). Outlet by `publicSlug` per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
 | `/orders` | tickets, pay, offline replay | Cashier / manager |
 | `/kds` | kds fire | `fnb_kitchen_kds` |
-| `/garson` | `GET /api/print-jobs?type=KITCHEN_READY`, PATCH print-job | Waiter board — KDS DONE → PrintJob notify (`fnb_kitchen_kds`) |
+| `/garson` | `GET /api/waiter/kitchen-lines`, `POST …/serve`, `GET /api/waiter/notifications` | Waiter board — `FnbWaiterNotification` on KDS DONE (`fnb_kitchen_kds`) |
 | `/admin/access` | `/api/admin/roles`, `…/permissions`, refresh-permissions, `GET /api/internal/v1/workforce/roles` | `admin:access_manage` + `screen:admin.access` — Variant A matrix; role code+name pushed to CP catalog |
 | `/admin/menu` | menu CRUD, `/api/menu/[id]/prices`, `/api/menu/export`, `/api/menu/suggest`, `GET /api/admin/finance-products`, `GET /api/admin/hotel-revenue-codes` | `api:menu.manage` for the menu. The revenue list and the outlet revenue code use `api:hotel.revenue_codes`. Charge order: menu category, then outlet |
 | `/admin/tables` | tables | `api:tables.manage` / `screen:admin.tables` |

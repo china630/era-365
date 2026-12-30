@@ -14,6 +14,7 @@ import {
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -81,6 +82,13 @@ export class OutletsIdKitchenDeliveryController {
           where: { id: httpReq.params.id, organizationId },
         });
         if (!outlet) return sendJson(httpRes, { error: "Not found" }, 404);
+        const sessionOutletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const perms = new Set(session?.permissions ?? []);
+        const crossOutletOk =
+          perms.has(PERMISSIONS.SCREEN_ADMIN_SETTINGS) || perms.has(PERMISSIONS.OUTLETS_MANAGE);
+        if (sessionOutletId && sessionOutletId !== outlet.id && !crossOutletOk) {
+          return sendJson(httpRes, { error: "Outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
+        }
         const [hasPrinter, hasKds] = await Promise.all([
           outletHasKitchenPrinter(outlet.id),
           orgHasKitchenModule(organizationId),

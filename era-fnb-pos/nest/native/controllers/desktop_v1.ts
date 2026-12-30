@@ -588,16 +588,44 @@ export class DesktopV1Controller {
           organizationId: row.organizationId,
           relayDeviceId: row.id,
           relayStatus: "PENDING",
-          status: "QUEUED",
+          status: { in: ["QUEUED", "PRINTING"] },
           fnbPrinterId: { not: null },
         },
         orderBy: { createdAt: "asc" },
         take: 50,
       });
+      const printable: typeof jobs = [];
+      const stuckIds: string[] = [];
+      for (const job of jobs) {
+        const payload = job.payload as Record<string, unknown> | null;
+        const b64 = payload?.payloadB64;
+        const printerId = payload?.printerId;
+        if (typeof b64 === "string" && b64.length > 0 && typeof printerId === "string" && printerId.length > 0) {
+          printable.push(job);
+        } else {
+          stuckIds.push(job.id);
+        }
+      }
+      if (stuckIds.length > 0) {
+        await prisma.printJob.updateMany({
+          where: { id: { in: stuckIds }, organizationId: row.organizationId },
+          data: {
+            status: "FAILED",
+            relayStatus: null,
+            lastError: "Missing relay payload",
+          },
+        });
+      }
+      if (printable.length > 0) {
+        await prisma.printJob.updateMany({
+          where: { id: { in: printable.map((j) => j.id) } },
+          data: { status: "PRINTING", relayStatus: "PENDING" },
+        });
+      }
       return sendJson(res, {
-        jobs: jobs.map((job) => ({
+        jobs: printable.map((job) => ({
           printJobId: job.id,
-          clientPrintJobId: job.clientPrintJobId,
+          clientPrintJobId: job.clientPrintJobId ?? job.id,
           type: job.type,
           payload: job.payload,
         })),

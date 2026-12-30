@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import FbPosNav from "@/components/FbPosNav";
 import BuffetCostSettingsPanel from "@/components/BuffetCostSettingsPanel";
+import KitchenDeliverySettingsPanel from "@/components/KitchenDeliverySettingsPanel";
 import FnbIntegrationSettingsPanel from "@/components/FnbIntegrationSettingsPanel";
 import FnbPaymentsSettingsPanel from "@/components/FnbPaymentsSettingsPanel";
 import { PERMISSIONS } from "@/lib/auth/permissions";
@@ -467,6 +468,7 @@ export default function AdminSettingsPage() {
         </tbody>
       </table>
 
+      <KitchenDeliverySettingsPanel outlets={outlets} />
       <FnbPaymentsSettingsPanel />
       <FnbIntegrationSettingsPanel />
       <BuffetCostSettingsPanel outlets={outlets} />
