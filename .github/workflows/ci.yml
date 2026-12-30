@@ -416,8 +416,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Cache shared package dist
+        uses: actions/cache@v4
+        id: shell-parity-packages-cache
+        with:
+          path: |
+            packages/era-contracts/dist
+            packages/clinic-domain/dist
+            packages/i18n-common/dist
+            packages/era-storage/dist
+            packages/era-fiscal/dist
+            packages/satellite-kit/dist
+            packages/ai-guardrails/dist
+            packages/ai-agent-memory/dist
+            packages/integrations-kit/dist
+          key: ${{ runner.os }}-shell-parity-pkgs-${{ hashFiles('packages/*/package-lock.json', 'packages/*/tsconfig.json', 'packages/*/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-shell-parity-pkgs-
       - name: Build shared packages
+        env:
+          ERA_CI_SKIP_PKG_BUILD_IF_CACHE_HIT: ${{ steps.shell-parity-packages-cache.outputs.cache-hit }}
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: shell-parity-playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-shell-parity-playwright-${{ hashFiles('package-lock.json', 'e2e/shell-parity/**/*.mjs') }}
+          restore-keys: |
+            ${{ runner.os }}-shell-parity-playwright-
       - name: Install root QA tooling
         run: npm install --no-package-lock --no-audit --no-fund
       - name: Install Chromium

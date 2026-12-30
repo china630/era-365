@@ -1,6 +1,10 @@
 
 # Superseded audits. Do not read unless a person asked.
 docs/archive/
+# Prisma client output (read prisma/schema instead; wasm compilers are binaries)
+**/database/generated/**
+**/mdm-database/generated/**
+**/*.wasm
 # Deny agent reads of secret env files (examples stay readable)
 .env
 .env.*

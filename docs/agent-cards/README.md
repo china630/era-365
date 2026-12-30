@@ -22,6 +22,14 @@ Short scope for a pinned cloud agent. The long module map is an index when it wa
 | lab-connector | apps/era-lab-connector | 9245 | [lab-connector.md](lab-connector.md) | docs/module-maps/lab-connector.md |
 | shared-packages | packages | n/a | [shared-packages.md](shared-packages.md) | docs/ECOSYSTEM_LAWS.md |
 
+## Routing
+
+1. **Start** with `docs/agent-cards/<id>.md` only — not other satellites' source trees.
+2. **Default edit surface** = card `owns` paths (`agent-scope` comment).
+3. **Cross-module** stays allowed when the task names it: paths on `shared_read_only`, `allow_with_note`, or explicit `era-orchestrator` / `packages/*` / another `era-*` app — document why in the PR.
+4. **Acceptance docs**: update only your satellite's `docs/coverage/<id>.md` plus that product's Implementation/Product-Readiness rows (rule 71). Do not read `UI-COVERAGE-BOARD.md` or alien Implementation-Matrix files whole — `rg` the capability id.
+5. **Long maps** (`docs/module-maps/...`): open the section the task names, not the full file.
+
 ## How to launch a pinned agent for a satellite
 
 At most four pinned agents run at the same time. Copy the message below, fill `<id>` and `<task>`, and send it as the first cloud-agent message. The same text is in the root `README.md`.

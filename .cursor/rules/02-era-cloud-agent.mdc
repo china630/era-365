@@ -5,24 +5,24 @@ alwaysApply: true
 
 # Cloud agent overlay
 
-Applies **only** when `echo $ERA_CLOUD_AGENT` prints `1`. On a developer PC ignore this file completely.
+Only when `ERA_CLOUD_AGENT=1`. On a developer PC, ignore this file and `AGENTS.md`.
 
-In the cloud VM these PC-only rules from `00-era-core` are relaxed:
-- You **may** commit on a branch `cursor/<satellite>-<topic>`, push it and open a PR into `dev`. Never push to `dev`/`master`, never force-push, never merge.
-- You **may** run Postgres, Redis, Prisma generate/migrate deploy against the local test DB, builds and the full scoped test suite of the package you touched. Setup: `AGENTS.md` section "Cursor Cloud specific instructions".
-- Still `--maxWorkers=2`, Playwright `--workers=1`, builds one at a time.
-- At most four pinned cloud agents run in parallel. Do not start a fifth.
-- Phase 1 has no Docker in the image (TODO phase 2). Do not add it.
+## Allowed here (PC forbids)
+- Branch `cursor/<satellite>-<topic>`, commit, push, PR (target branch per task; default `dev`, never push/merge `dev`/`master`).
+- Postgres/Redis, `prisma generate`/migrate deploy, scoped builds/tests — see `AGENTS.md`.
+- `--maxWorkers=2`, Playwright `--workers=1`, one cold `next build` at a time. Max **four** parallel pinned agents. No Docker (phase 1).
 
-Unchanged and absolute: no secrets or `.env*`, migrations create-only, no client hard-coding, i18n az/ru/en, Asia/Baku time, tenancy, satellites never import each other, `NOT RUN` is not PASS, never write "done" without the 01-era-dod report.
+## Unchanged hard stops
+Secrets, create-only Prisma, i18n, tenancy, satellite boundaries, no client hard-coding, `NOT RUN` ≠ PASS, DoD report (01).
 
-Scope: a pinned agent reads `docs/agent-cards/<its-satellite>.md` first and edits only the paths it lists.
+## Scope and routing
+1. Read `docs/agent-cards/<satellite>.md` first (`docs/agent-cards/README.md#routing`).
+2. Default edits: card `owns` paths only.
+3. **Cross-module** when the task names it: `packages/*`, `era-orchestrator`, another satellite, or paths on the card `allow_with_note` / `shared_read_only` — note it in the PR.
+4. Do not read other satellites' trees or full acceptance matrices unless closeout (rule 71) requires your product's rows.
+
+## Prisma generate (item 6)
+Run `generate` for local tests; **do not commit** noise under `**/database/generated/**` / `**/mdm-database/generated/**` (runtime CRLF, wasm). Committed client in git stays CI source; prepush restores drift.
 
 ## Token economy
-
-1. Read only your satellite's agent card plus the specific ADR or file the task names. Search with `rg` instead of reading a large doc whole. Never read `docs/archive/` unless a person asked.
-2. Keep a running change checklist in the PR description. Update the documentation chain once, at the end of the PR, not after every fix. Coverage edits go to `docs/coverage/<satellite>.md`, not the whole matrix.
-3. One task = one agent = one branch. Follow-ups go to the same agent. Batch small fixes of one satellite into one PR.
-4. Merge `dev` into your branch only on a conflict, when the task depends on code already in `dev`, or when CI or branch protection requires it.
-5. Do not re-run full test suites repeatedly. Run targeted tests while iterating, and the full suite of the package you touched once before finishing.
-6. Do not paste large command outputs or logs into context. Filter with `rg` or the tail of the failing section.
+Card + named ADR/file only; `rg` not whole docs; no `docs/archive/` unless asked; one coverage file `docs/coverage/<satellite>.md`; acceptance docs once per PR; merge `dev` only on conflict/dependency; targeted tests while iterating, full package suite once before PR.

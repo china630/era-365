@@ -7,6 +7,11 @@ cd "$ROOT"
 
 build_pkg() {
   local dir="$1"
+  local dist="packages/${dir}/dist"
+  if [ "${ERA_CI_SKIP_PKG_BUILD_IF_CACHE_HIT:-}" = "true" ] && [ -d "${dist}" ]; then
+    echo "==> skip build ${dir} (dist cache hit)"
+    return 0
+  fi
   echo "==> build ${dir}"
   (cd "packages/${dir}" && npm ci && npm run build)
 }
