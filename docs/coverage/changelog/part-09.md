@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #257 ERA acceptance closeout merge `27c89be2a` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board; jest **300** + integration **17**; **no Scaffold ✅** / rollup 🟡; Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 merge `master` @`be02e8a10` post-review: integrate PR #256 fire/print + PR #258 multi-outlet; precheck `webPrecheckPrinterConfiguredFromJob` aligned to PrintJob relay fields; VOID PIN promise return; ADR `fnb-staff-multi-outlet-access` **Accepted**. Docs conflict merge keeps #257 + #256 + #258 rows. |
 | 2026-12-30 | PR #257 review r2 `74d360076`: COVERAGE/IM/PRM/Sprint/UI board deepen (batch-op/move, precheck `printerConfigured`, outlet shift, optional void reason, unsent/PIN modals); **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 UX acceptance closeout `39ab528d5`: checklist 1–6 — COVERAGE/IM/PRM/Sprint/UI board; jest **273**; **no Scaffold ✅** / rollup 🟡; `check:acceptance` + `:strict` PASS. |

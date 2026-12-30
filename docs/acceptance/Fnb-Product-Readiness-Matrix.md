@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #257 merge `master` `27c89be2a`, checklist 1–6):** COVERAGE/IM/PRM/Sprint/UI board — FNB-WEB-PR2 + cross-ref #256 precheck / #258 outlet access on merged branch; no new SHOW screens. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #257 FNB-WEB-PR2 UX `39ab528d5`):** checklist 1–6 — zero-total close + VOID PIN + batch İkram labels; COVERAGE/IM/PRM/Sprint/UI board. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #257 FNB-WEB-PR2 post-r3 `7f4397d36`):** acceptance checklist 1–6 — COVERAGE/IM/PRM/Sprint/UI board synced; İkram/Zayi void guard + line-op UX + job precheck + classic discount row. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
@@ -110,7 +112,7 @@
 | Surface | Path | Level |
 |---------|------|-------|
 | New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
-| New web POS PR2 (FNB-WEB-PR2) | `/floor` new-mode + classic Elektra discount row · `/print/adisyon` · line/batch move/op · discount %/amount · Manager PIN keypad | 🟡 SCREEN (spec §26 PR2 r3 + post-r3 fixes; browser UAT NOT RUN; not SHOW. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR2 (FNB-WEB-PR2) | `/floor` new-mode + classic Elektra discount row · `/print/adisyon` · line/batch move/op · discount %/amount · Manager PIN keypad | 🟡 SCREEN (spec §26 PR2 r3 + post-r3 + merge `27c89be2a` #256 job precheck; browser UAT NOT RUN; not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR3 kitchen/print (FNB-WEB-PR3) | `/garson` · `/kds` · `/print-queue` · `/admin/settings` kitchen delivery | 🟡 SCREEN (spec §23; ADR Accepted 2026-12-30; `a2b6783ee` r6 merge/review pass; r5 monotonic seq + desktop outcomes; Postgres/Go proof; signed browser UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | Multi-outlet staff PR 1а (FNB-WEB-PR1A) | `/select-outlet` PIN · `PinOutletSwitch` · `/admin/roster` staff-by-outlet tab + outlets modal + bulk summary · orch workforce F&B panel | 🟡 SCREEN (spec §25.6/§27; r7 roster POST pre-write + CP rollback + backfill `cp_revision` (API); r6 orch AuthZ/revision + §27.5 exempts + reports JWT; r5/r4 UI/API; UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
