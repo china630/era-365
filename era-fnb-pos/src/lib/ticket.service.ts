@@ -1,5 +1,6 @@
 import type { Prisma, TicketLine } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { resolveMenuItemIdForPlu } from "@/lib/menu-item-plu-resolve";
 
 const openTicketListInclude = {
   table: true,
@@ -27,9 +28,14 @@ export async function listOpenHeldTickets(filters: OpenTicketListFilters) {
   });
 }
 
-export async function findMenuItemIdByPlu(plu: string): Promise<string | undefined> {
-  const menuItem = await prisma.menuItem.findFirst({ where: { plu } });
-  return menuItem?.id;
+/** ERA_OUTLET_SCOPED_PLU_V1 — organization + ticket outlet (category.outletId), not org-wide. */
+export async function findMenuItemIdByPlu(
+  organizationId: string,
+  outletId: string,
+  plu: string,
+  ticketId?: string,
+): Promise<string | undefined> {
+  return resolveMenuItemIdForPlu(plu, { organizationId, outletId, ticketId });
 }
 
 export type CreateTicketLineInput = {
@@ -60,7 +66,7 @@ export async function createTicketWithLines(input: CreateTicketInput) {
     input.lines.map(async (l) => {
       let menuItemId: string | undefined;
       if (l.menuItemPlu) {
-        menuItemId = await findMenuItemIdByPlu(l.menuItemPlu);
+        menuItemId = await findMenuItemIdByPlu(input.organizationId, input.outletId, l.menuItemPlu);
       }
       return {
         organizationId: input.organizationId,
@@ -198,10 +204,23 @@ export async function addTicketLines(
   organizationId: string,
   items: AddTicketLineInput[],
 ) {
+  const ticket = await prisma.ticket.findUnique({
+    where: { id: ticketId },
+    select: { outletId: true, organizationId: true },
+  });
+  if (!ticket) {
+    throw Object.assign(new Error("Ticket not found"), { status: 404 });
+  }
+  const ticketOrgId = ticket.organizationId || organizationId;
   for (const item of items) {
     let menuItemId: string | undefined;
     if (item.menuItemPlu) {
-      menuItemId = await findMenuItemIdByPlu(item.menuItemPlu);
+      menuItemId = await findMenuItemIdByPlu(
+        ticketOrgId,
+        ticket.outletId,
+        item.menuItemPlu,
+        ticketId,
+      );
     }
     const mods = Array.isArray(item.modifiers) ? item.modifiers : [];
     const deltaSum = mods.reduce(
@@ -386,7 +405,14 @@ export async function getTicketLinesOnly(id: string) {
 export async function setTicketDiscountPercent(ticketId: string, discountPercent: number) {
   await prisma.ticket.update({
     where: { id: ticketId },
-    data: { discountPercent },
+    data: { discountPercent, discountAzn: 0 },
+  });
+}
+
+export async function setTicketDiscountAmountAzn(ticketId: string, discountAzn: number) {
+  await prisma.ticket.update({
+    where: { id: ticketId },
+    data: { discountAzn, discountPercent: 0 },
   });
 }
 

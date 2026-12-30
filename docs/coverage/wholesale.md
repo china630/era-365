@@ -25,8 +25,14 @@ Update **this** file when a wholesale capability changes. Index: [`docs/COVERAGE
 |----|------------|-------|----------|--------|-------|
 | WS-RBAC-01 | Wholesale role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (import orders, settings, access) | OpsUI nav by grant | SatAdmin `/admin/access` (`WHOLESALE_MANAGER`) | API | UI class SCREEN; ADR wholesale-domain-permissions-and-rbac; AC-WHS-RBAC 🟡; UAT-SMOKE WS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Orders, pick lists, and waves split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
 
+## Request-scoped tenant (Nest)
+
+| ID | Capability | Doc | API | Status | Blocker |
+|----|------------|-----|-----|--------|---------|
+| WS-TENANT-REQ-01 | Per-request org bind on Nest/Express (`enterWholesaleStaff`, S2S/events, kit routes); SHARED/DEDICATED/unconfigured; fiscal sale queue drain; support BFF staff proxy; session load **500** / billing **402** without list retry | [ADR §1.1](../adr/unified-auth-and-sessions.md) | Y `nest/bridge.ts` strict ALS; `era-wholesale.json` enforce; Postgres **16** cases `wholesale-shared-auth-tenant.integration.spec.ts`; CI `wholesale-integration.yml` migrates `WHOLESALE_INTEGRATION_DATABASE_URL` (`jest.integration.global-setup.cjs`) | 🟡 | **Actors:** Doc Y · API HEADLESS · OpsUI — · SatAdmin — · OrgOwner — · SuperAdmin —. PR #268 PR11 `19f238a87`. No production SHARED enablement; fiscal cross-org discovery open (kit); refresh `sub` → kit PR #243 |
+
 ## Unified staff auth
 
 | ID | Capability | Doc | Status | Blocker |
 |----|------------|-----|--------|---------|
-| UNIFIED-AUTH-01 | Unified staff login + `era_wholesale_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `assignOrganizationUserRole` on generated PATCH; CP sync; promotion errors → **400**; `sso:no-password`; device logout `jti` | Y `/login` + SatAdmin `/admin/access` promote password; policy toast **az/ru/en** | Y workforce provision | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `f2c7c3eec`. Multi-org UAT open; not SHIPPED |
+| UNIFIED-AUTH-01 | Unified staff login + `era_wholesale_session` BFF (Orchestrator verify, UUID `sub`) | [ADR](../adr/unified-auth-and-sessions.md) | Y `assignOrganizationUserRole` on generated PATCH; CP sync; promotion errors → **400**; `sso:no-password`; device logout `jti`; **PR11:** optional staff bind without route-grant (`getSatelliteSessionForOptionalTenantBind`); two-org Postgres integration + CI (login/SSO/refresh/events/workforce/isolation) | Y `/login` + SatAdmin `/admin/access` promote password; policy toast **az/ru/en** | Y workforce provision | Y launcher SSO | — | API | **Actors:** Doc Y · OpsUI Y SCREEN · SatAdmin Y · OrgOwner Y launcher · SuperAdmin —. PR #231 `f2c7c3eec`; integration deepen PR #268. Multi-org field UAT open; not SHIPPED |

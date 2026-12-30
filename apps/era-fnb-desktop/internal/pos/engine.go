@@ -288,7 +288,7 @@ func ValidateModifiers(item CatalogItem, chosen []Modifier) error {
 	return nil
 }
 
-// FindItem looks up a dish by PLU.
+// FindItem looks up a dish by PLU in an outlet-scoped catalog snapshot from the server.
 func FindItem(cat Catalog, plu string) (CatalogItem, bool) {
 	for _, category := range cat.Categories {
 		for _, item := range category.Items {

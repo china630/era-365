@@ -8,5 +8,5 @@ export function withStaffTenant<T>(
   session: StaffSession,
   fn: () => Promise<T>,
 ): Promise<T> {
-  return runWithConstructionTenant(session, fn);
+  return runWithConstructionTenant(session, async () => await fn());
 }

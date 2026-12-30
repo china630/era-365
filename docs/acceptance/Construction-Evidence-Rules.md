@@ -24,7 +24,7 @@
 | AC-CON-EST | `con-est-negative.spec.ts` + `estimate-csv-and-sov-hint.spec.ts`; Finance `estimate-sov-seed.spec.ts` | UAT-SMOKE Wave-1 path + § Estimate — unsigned / field open → AC 🟡 |
 | AC-CON-SMETA-RATE | `con-smeta-rate-negative.spec.ts` | UAT-SMOKE Wave-1 path + § Rate engine — unsigned → AC 🟡; not Scaffold ✅ |
 | AC-CON-ACT-LINES | `progress-act-lines.spec.ts` (incl. PayApp ref) | UAT Pilot W2–W3 + Wave-1 — unsigned → AC 🟡; out of BE rollup |
-| AC-CON-TENANT | `con-tenant-shared.spec.ts` (kit extension + schema) | UAT-SMOKE § SHARED tenancy — field open → AC 🟡 |
+| AC-CON-TENANT | `con-tenant-shared.spec.ts` (kit extension + schema); `__tests__/integration/construction-shared-auth-tenant.integration.spec.ts` (two-org Postgres + Nest native routes) | UAT-SMOKE § SHARED tenancy — field open → AC 🟡 |
 
 ## Forbidden as sole proof
 

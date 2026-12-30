@@ -49,7 +49,7 @@ export class PunchListController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => listPunchListItems(id));
+    return withStaffTenant(req, session, async () => await listPunchListItems(id));
   }
 
   @Post()

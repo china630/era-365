@@ -38,9 +38,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Build shared packages
         run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
-      - name: F&B shared-auth integration
+      - name: F&B Nest native module load check
         working-directory: era-fnb-pos
         run: |
           npm ci
           npx prisma generate
-          npm run test:integration
+          npm run nest:load-check
+      - name: F&B shared-auth integration
+        working-directory: era-fnb-pos
+        run: npm run test:integration
