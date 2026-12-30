@@ -17,6 +17,7 @@ type KitchenTicket struct {
 	Course    int
 	Void      bool
 	Reprint   bool
+	Copy      bool
 	Lines     []pos.Line
 }
 
@@ -27,6 +28,9 @@ func RenderKitchen(doc KitchenTicket, widthMm int, codePage string) []byte {
 	}
 	width := cols(widthMm)
 	var b strings.Builder
+	if doc.Copy {
+		b.WriteString("KOPYA\n")
+	}
 	if doc.Reprint {
 		b.WriteString("TƏKRAR\n")
 	}
@@ -64,7 +68,6 @@ func RenderKitchen(doc KitchenTicket, widthMm int, codePage string) []byte {
 		}
 	}
 	b.WriteString(strings.Repeat("-", width) + "\n")
-	b.WriteString("əğıöüşç\n")
 	out := []byte{0x1B, '@'}
 	out = append(out, shell.Encode(b.String(), codePage)...)
 	out = append(out, '\n', 0x1D, 'V', 0x00)

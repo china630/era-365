@@ -740,7 +740,7 @@ export const api: DesktopApi = {
   },
   async checkForUpdates(): Promise<UpdateView> {
     const name = new URLSearchParams(window.location.search).get("scenario");
-    if (name === "updateAvailable") return { available: true, version: "0.1.5", status: "available", error: "" };
+    if (name === "updateAvailable") return { available: true, version: "0.2.1", status: "available", error: "" };
     return { available: false, version: "", status: "idle", error: "" };
   },
   async applyUpdate() {
