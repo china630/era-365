@@ -1,6 +1,7 @@
 import { UnauthorizedException } from "@nestjs/common";
 import {
   acceptedSecretValues,
+  getSecret,
   isManagedSecretName,
   secretMatches,
 } from "@era/satellite-kit/secrets";
@@ -38,10 +39,21 @@ export const CONTROL_PLANE_SERVICE_TOKEN_ENV_KEYS = [
   "SATELLITE_EVENT_SERVICE_TOKEN",
 ] as const;
 
+export function anyServiceTokenKeyConfigured(
+  envKeys: readonly string[],
+): boolean {
+  return envKeys.some((key) => keyIsConfigured(key));
+}
+
+export function serviceTokenMatchesAnyKey(
+  envKeys: readonly string[],
+  presented: string,
+): boolean {
+  return envKeys.some((key) => presentedMatchesKey(key, presented));
+}
+
 /**
- * Accept any configured control-plane / satellite event token.
- * Snapshot is called by industry satellites with SATELLITE_EVENT_SERVICE_TOKEN
- * and by Finance with CONTROL_PLANE_SERVICE_TOKEN — those secrets differ in prod.
+ * Accept any configured control-plane / satellite event token (fail closed).
  */
 export function assertMatchingServiceToken(
   authorization: string | undefined,
@@ -49,14 +61,10 @@ export function assertMatchingServiceToken(
   envKeys: readonly string[] = CONTROL_PLANE_SERVICE_TOKEN_ENV_KEYS,
 ): void {
   const presented = extractServiceToken(authorization, xServiceToken);
-  const configured = envKeys.some((key) => keyIsConfigured(key));
-  if (!configured) {
-    if (process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("Internal service token not configured");
-    }
-    return;
+  if (!anyServiceTokenKeyConfigured(envKeys)) {
+    throw new UnauthorizedException("Internal service token not configured");
   }
-  if (!presented || !envKeys.some((key) => presentedMatchesKey(key, presented))) {
+  if (!presented || !serviceTokenMatchesAnyKey(envKeys, presented)) {
     throw new UnauthorizedException("Invalid internal service token");
   }
 }
@@ -66,9 +74,6 @@ export function assertInternalServiceToken(
   envKey = "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
   xServiceToken?: string,
 ): void {
-  // Named secret first. CONTROL_PLANE_SERVICE_TOKEN is the same control-plane
-  // identity Finance uses for SSO org provision — accept it when the named
-  // secret is unset. Production reads that name from the snapshot only.
   const token = extractServiceToken(authorization, xServiceToken);
   if (keyIsConfigured(envKey)) {
     if (!token || !presentedMatchesKey(envKey, token)) {
@@ -76,19 +81,32 @@ export function assertInternalServiceToken(
     }
     return;
   }
-  const fallbacks =
-    process.env.NODE_ENV === "production"
-      ? ["CONTROL_PLANE_SERVICE_TOKEN"]
-      : ["CONTROL_PLANE_SERVICE_TOKEN", "SATELLITE_EVENT_SERVICE_TOKEN"];
-  const fallback = fallbacks.find((name) => keyIsConfigured(name));
+  const fallback = ["CONTROL_PLANE_SERVICE_TOKEN"].find((name) =>
+    keyIsConfigured(name),
+  );
   if (!fallback) {
-    if (process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("Internal service token not configured");
-    }
-    return;
+    throw new UnauthorizedException("Internal service token not configured");
   }
   if (!token || !presentedMatchesKey(fallback, token)) {
     throw new UnauthorizedException("Invalid internal service token");
+  }
+}
+
+/** Satellites report capacity — Bearer SATELLITE_EVENT_SERVICE_TOKEN only. */
+export function assertSatelliteEventServiceToken(
+  authorization: string | undefined,
+  xServiceToken?: string,
+): void {
+  const keys = ["SATELLITE_EVENT_SERVICE_TOKEN"] as const;
+  const presented = extractServiceToken(authorization, xServiceToken);
+  if (!anyServiceTokenKeyConfigured(keys)) {
+    throw new UnauthorizedException("Internal service token not configured");
+  }
+  const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
+  if (!presented || presented !== expected) {
+    if (!presentedMatchesKey("SATELLITE_EVENT_SERVICE_TOKEN", presented ?? "")) {
+      throw new UnauthorizedException("Invalid internal service token");
+    }
   }
 }
 

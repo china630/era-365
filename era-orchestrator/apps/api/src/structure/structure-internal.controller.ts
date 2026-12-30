@@ -2,27 +2,22 @@ import {
   BadRequestException,
   Body,
   Controller,
-  Headers,
   Post,
 } from "@nestjs/common";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { StructureService } from "./structure.service";
-import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
 
 /**
  * Satellite → CP commercial outlet register (service token).
  * Used when ops creates an outlet in-sat so billing allowlist stays in sync.
  */
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("v1/internal/structure")
 export class StructureInternalController {
   constructor(private readonly structure: StructureService) {}
 
   @Post("outlets/sync-fnb")
-  async syncFnbOutlets(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
-    @Body() body: { organizationId?: string },
-  ) {
-    assertMatchingServiceToken(authorization, xServiceToken);
+  async syncFnbOutlets(@Body() body: { organizationId?: string }) {
     const organizationId = body.organizationId?.trim() ?? "";
     if (!organizationId) {
       throw new BadRequestException("organizationId required");
@@ -32,8 +27,6 @@ export class StructureInternalController {
 
   @Post("outlets/upsert")
   async upsertOutlet(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
     @Body()
     body: {
       organizationId: string;
@@ -42,7 +35,6 @@ export class StructureInternalController {
       name: string;
     },
   ) {
-    assertMatchingServiceToken(authorization, xServiceToken);
     return this.structure.upsertOutletFromSatellite(body);
   }
 }

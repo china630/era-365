@@ -20,7 +20,8 @@
     "platform:billing-reconcile": "npx tsx scripts/billing-reconciliation.ts",
     "platform:backfill-org-profile": "npx tsx scripts/backfill-org-profile-from-finance.ts",
     "test:org-profile-backfill": "npx tsx --test scripts/lib/org-profile-backfill.spec.ts",
-    "test:api": "npm run test -w @era365/api"
+    "test:api": "npm run test -w @era365/api",
+    "check:api-app-module-graph": "node scripts/check-api-app-module-graph.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

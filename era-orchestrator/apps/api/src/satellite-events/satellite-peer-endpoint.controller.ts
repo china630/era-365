@@ -6,8 +6,7 @@ import {
   NotFoundException,
   Query,
 } from "@nestjs/common";
-import { Public } from "../auth/decorators/public.decorator";
-import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { INDUSTRY_SATELLITE_KEYS } from "../subscription/satellite-keys.constants";
 import { SatelliteEndpointRegistryService } from "./satellite-endpoint-registry.service";
 
@@ -16,7 +15,7 @@ import { SatelliteEndpointRegistryService } from "./satellite-endpoint-registry.
  * SoR = SatelliteEndpoint (+ fan-out hairpin). Auth: service token family.
  * ADR: docs/adr/satellite-peer-url-resolution.md
  */
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("v1/internal/satellites")
 export class SatellitePeerEndpointController {
   constructor(private readonly registry: SatelliteEndpointRegistryService) {}
@@ -25,12 +24,8 @@ export class SatellitePeerEndpointController {
   async peerEndpoint(
     @Query("satelliteKey") satelliteKey: string | undefined,
     @Query("organizationId") organizationIdQuery: string | undefined,
-    @Headers("authorization") authorization?: string,
-    @Headers("x-service-token") xServiceToken?: string,
     @Headers("x-organization-id") organizationIdHeader?: string,
   ) {
-    assertMatchingServiceToken(authorization, xServiceToken);
-
     const key = satelliteKey?.trim() ?? "";
     if (!key) {
       throw new BadRequestException("satelliteKey query required");

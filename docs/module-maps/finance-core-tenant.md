@@ -30,7 +30,7 @@ Guards run **before** `TenantContextInterceptor` (no Prisma tenant extension con
 | Guard | Tenant access |
 |-------|----------------|
 | `access/dispute-freeze.guard.ts` | `TenantPrismaRawService.$queryRaw(orgId, …)` on `organization_security_states` filtered by the user's `organization_id` — **not** `runWithTenantContextAsync` |
-| `auth/guards/voen-integrity.guard.ts` | `runWithTenantContextAsync` then Prisma (see FIN-TENANT-O1 for callback shape) |
+| `auth/guards/voen-integrity.guard.ts` | `runWithTenantContextAsync` then Prisma (lazy `PrismaPromise` starts inside ALS — FIN-TENANT-O1) |
 | `common/guards/quota.guard.ts` | `runWithTenantContextAsync` + quota service |
 
 ## Entry points (inventory)
@@ -47,15 +47,18 @@ Guards run **before** `TenantContextInterceptor` (no Prisma tenant extension con
 | S2S `@Public` | `/api/internal/v1/counterparties`, workforce employees/payroll, hotel-day-document, qaime-day-close, network-documents, trade-credit, industry-handoffs clinic catalog, runtime-config, organization/bind | Service token + body/header org → `runWithTenantContextAsync` |
 | Background | Bull workers (audit archive **skip**, banking sync, compliance, depreciation, payroll, satellite-event, invoice-pdf, ocr), crons (contracts, audit-chain, trade-credit meter/policy, hotel payment callback, hr reminders, vacation, fx revaluation) | Each job: payload org or iterate `Organization` table (Finance SoR for org list, not orch pool) |
 
-## Open items (documented, not fixed in PR13)
+## Callback shape (FIN-TENANT-O1 — fixed PR [#275](https://github.com/china630/era-365/pull/275))
 
-**Intended rule:** use `async () => await prisma.…` for inline Prisma inside `runWithTenantContextAsync`. Bare sync `() => prisma.model.find*(…)` returns a lazy `PrismaPromise` that often runs **after** ALS exits → `Tenant context required` (unless an outer `runWithTenantContextAsync` still holds ALS for the awaited Promise — do not rely on nesting).
+**Rule:** `runWithTenantContextAsync` runs `tenantContextStorage.run(store, async () => await fn())`, so sync `() => this.prisma.…` that returns a lazy `PrismaPromise` still **starts** inside ALS. Prefer `async () => await prisma.…` at new call sites. Regression: `apps/api/test/prisma/tenant-context-async.integration.spec.ts` (**8** Postgres cases). Contract: `tenant-context.contract.spec.ts` (**27**).
+
+**PR13 inventory (was bare lazy-Prisma before #275):** `voen-integrity.guard.ts`, Drakaris aggregate, detached hotel-payment invoice lookups, public signature/invoice scan, trade-credit guard paths — covered by integration regressions; still use explicit org in `void runWithTenantContextAsync` side-effects.
+
+## Open items
 
 | ID | Note |
 |----|------|
-| FIN-TENANT-O1 | **Known bare lazy-Prisma callbacks** (sync `() => this.prisma.…` inside `runWithTenantContextAsync`): `auth/guards/voen-integrity.guard.ts` (~line 88, `riskAudit.count`); `integrations/payment-providers/drakaris/drakaris.service.ts` (~line 120, `paymentOrder.aggregate`; ~line 217 wraps `applyTopUp`, not bare Prisma); `invoices/invoices.service.ts` (~lines 138 and 177, detached `void runWithTenantContextAsync` + `invoice.findFirst`); `signature/signature.service.ts` (~line 471, `invoice.findFirst`); `trade-credit/trade-credit.service.ts` (~line 82, `counterparty.findFirst`). Without a still-active outer ALS these fail closed; with outer request ALS they execute under the outer context — deviation from the preferred shape, not an intentional bypass. |
 | FIN-TENANT-O2 | `create`/`upsert` with explicit `organizationId` in data is intentional for onboarding transactions; callers must not use it to escape membership checks at the controller layer. |
 
 ## Caches and detached tasks (wave 3 review, no runtime change)
 
-PR13 documentation pass did **not** find Finance module-level caches (in-memory TTL maps keyed only by entity id) on the inventoried tenant paths. **Detached work:** `invoices/invoices.service.ts` fires `void runWithTenantContextAsync` for hotel payment side-effects (~138, ~177) with the bare lazy-Prisma pattern listed under FIN-TENANT-O1; callers must keep passing the correct `organizationId` because ALS may not cover the Prisma leg. New caches or background continuations must include `organizationId` in keys or re-enter `runWithTenantContextAsync` per org.
+PR13 documentation pass did **not** find Finance module-level caches (in-memory TTL maps keyed only by entity id) on the inventoried tenant paths. **Detached work:** `invoices/invoices.service.ts` fires `void runWithTenantContextAsync` for hotel payment side-effects (~138, ~177); callers must keep passing the correct `organizationId` (Prisma legs now start inside ALS per FIN-TENANT-O1). New caches or background continuations must include `organizationId` in keys or re-enter `runWithTenantContextAsync` per org.

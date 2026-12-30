@@ -101,6 +101,17 @@ describe("assertMatchingServiceToken", () => {
     ).not.toThrow();
   });
 
+  it("rejects when no service token is configured (non-production)", () => {
+    process.env.NODE_ENV = "test";
+    delete process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN;
+    delete process.env.CONTROL_PLANE_SERVICE_TOKEN;
+    delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+    resetManagedSecretsForTests();
+    expect(() => assertMatchingServiceToken("Bearer x")).toThrow(
+      UnauthorizedException,
+    );
+  });
+
   it("rejects a token that matches none of the configured secrets", () => {
     process.env.NODE_ENV = "production";
     process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = "internal-token";

@@ -24,7 +24,7 @@ func shiftService(t *testing.T, handler http.HandlerFunc) *Service {
 	}
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
-	svc, err := Open(Options{Root: root, Settings: settings, HTTP: srv.Client(), Spool: &print.FakeSpooler{}})
+	svc, err := Open(Options{Root: root, Settings: settings, HTTP: srv.Client(), Spool: &print.FakeSpooler{}, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}

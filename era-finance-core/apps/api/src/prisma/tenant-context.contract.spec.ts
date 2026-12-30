@@ -464,15 +464,12 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     expect(row?.id).toBe(deptBId);
   });
 
-  it("rejects lazy Prisma when sync callback returns an unawaited PrismaPromise (FIN-TENANT-O1)", async () => {
-    await expect(
-      runWithTenantContextAsync(
-        { organizationId: ORG_B, skipTenantFilter: false },
-        () => prisma.department.findFirst({ where: { id: deptBId } }),
-      ),
-    ).rejects.toMatchObject({
-      response: { message: "Tenant context required" },
-    });
+  it("awaits lazy Prisma when sync callback returns an unawaited PrismaPromise (FIN-TENANT-O1)", async () => {
+    const row = await runWithTenantContextAsync(
+      { organizationId: ORG_B, skipTenantFilter: false },
+      () => prisma.department.findFirst({ where: { id: deptBId } }),
+    );
+    expect(row?.id).toBe(deptBId);
   });
 
   it("parallel org reads never cross-contaminate with async await callbacks", async () => {

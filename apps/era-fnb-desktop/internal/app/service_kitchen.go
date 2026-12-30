@@ -457,6 +457,19 @@ func (s *Service) startKitchenStream() {
 	go s.readKitchenStream(stop)
 }
 
+func (s *Service) stopKitchenStreamLocked() {
+	if s.streamStop != nil {
+		close(s.streamStop)
+		s.streamStop = nil
+	}
+}
+
+func (s *Service) stopKitchenStream() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.stopKitchenStreamLocked()
+}
+
 func (s *Service) readKitchenStream(stop <-chan struct{}) {
 	for {
 		select {

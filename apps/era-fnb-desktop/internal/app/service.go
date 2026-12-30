@@ -60,7 +60,11 @@ type Snapshot struct {
 	Switches         map[string]string `json:"switches"`
 	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
-	DeviceID         string            `json:"deviceId"`
+	StaffName        string            `json:"staffName"`
+	StaffRole        string            `json:"staffRole"`
+	StaffAuthError      string `json:"staffAuthError"`
+	StaffRestorePending bool   `json:"staffRestorePending"`
+	DeviceID            string `json:"deviceId"`
 	Permissions      []string          `json:"permissions"`
 	FiscalWarning    string            `json:"fiscalWarning"`
 	ShiftFiscalNote  string            `json:"shiftFiscalNote"`
@@ -138,7 +142,13 @@ type Service struct {
 	journal         []audit.Event
 	installID       string
 	staffName       string
-	permissions     []string
+	staffRole       string
+	staffAuthError  string
+	staffSessionGen  uint64
+	appCtx           context.Context
+	staffWatchCancel context.CancelFunc
+	staffWatchWg     sync.WaitGroup
+	permissions      []string
 	floor           pos.Floor
 	catalog         pos.Catalog
 	printJobs       []PrintJobView
@@ -183,11 +193,12 @@ type policyDoc struct {
 
 // Options opens a service over an already-created layout directory.
 type Options struct {
-	Root     string
-	Settings string
-	HTTP     *http.Client
-	Spool    print.Spooler
-	Now      func() time.Time
+	Root           string
+	Settings       string
+	HTTP           *http.Client
+	Spool          print.Spooler
+	Now            func() time.Time
+	NoBackground   bool
 }
 
 // Open builds the service.
@@ -259,17 +270,62 @@ func Open(opt Options) (*Service, error) {
 		_ = json.Unmarshal([]byte(raw), &s.printJobs)
 	}
 	s.installID = s.loadInstallID()
+	s.loadPersistedConnection()
+	s.mu.Lock()
+	if dev, _ := s.secrets.Load(); dev.StaffToken != "" {
+		s.loadCachedStaffIdentityLocked()
+	}
+	s.mu.Unlock()
+	if !opt.NoBackground {
+		watchCtx, watchCancel := context.WithCancel(context.Background())
+		s.staffWatchCancel = watchCancel
+		s.appCtx = watchCtx
+		s.staffWatchWg.Add(1)
+		go func() {
+			defer s.staffWatchWg.Done()
+			s.runStaffSessionWatch(watchCtx)
+		}()
+		s.runBootstrapAsync(watchCtx)
+	}
 	return s, nil
+}
+
+func (s *Service) backgroundContext() context.Context {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.appContextLocked()
+}
+
+// appContextLocked returns the lifecycle context; caller must hold s.mu.
+func (s *Service) appContextLocked() context.Context {
+	if s.appCtx != nil {
+		return s.appCtx
+	}
+	return context.Background()
+}
+
+func (s *Service) runBootstrapAsync(ctx context.Context) {
+	if ctx == nil {
+		return
+	}
+	s.staffWatchWg.Add(1)
+	go func() {
+		defer s.staffWatchWg.Done()
+		s.bootstrapAfterOpen(ctx)
+	}()
 }
 
 // Close releases databases.
 func (s *Service) Close() {
 	s.mu.Lock()
-	if s.streamStop != nil {
-		close(s.streamStop)
-		s.streamStop = nil
-	}
+	cancel := s.staffWatchCancel
+	s.staffWatchCancel = nil
+	s.stopKitchenStreamLocked()
 	s.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	s.staffWatchWg.Wait()
 	_ = s.out.Close()
 	_ = s.cache.Close()
 }
@@ -290,6 +346,14 @@ func (s *Service) EndShift() {
 	dev, _ := s.secrets.Load()
 	dev.StaffToken = ""
 	_ = s.secrets.Save(dev)
+	s.staffSessionGen++
+	s.staffName = ""
+	s.staffRole = ""
+	s.staffAuthError = ""
+	s.permissions = nil
+	s.managerOK = false
+	s.stopKitchenStreamLocked()
+	s.clearCachedStaffIdentity()
 	s.note("info", "shift.end", "shift ended")
 }
 
@@ -345,16 +409,25 @@ func (s *Service) SetTechnicalMode(on bool) error {
 // SetManualServerURL is refused outside technician mode.
 func (s *Service) SetManualServerURL(raw string) error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if !s.settings.TechnicalMode {
+		s.mu.Unlock()
 		return errors.New("technical_mode_required")
 	}
 	if err := config.ValidateURL(raw); err != nil {
+		s.mu.Unlock()
 		return err
 	}
 	s.settings.ServerURL = strings.TrimRight(strings.TrimSpace(raw), "/")
 	s.baseURL = s.settings.ServerURL
-	return config.Save(s.settingsP, s.settings)
+	err := config.Save(s.settingsP, s.settings)
+	s.persistConnectionLocked()
+	bg := s.appContextLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.runBootstrapAsync(bg)
+	return nil
 }
 
 // ConnectOrg resolves the organisation code through the control plane.
@@ -370,30 +443,35 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 		s.mu.Lock()
 		s.orgCode = strings.TrimSpace(orgCode)
 		s.baseURL = manual
+		s.persistConnectionLocked()
+		bg := s.appContextLocked()
 		s.mu.Unlock()
+		s.runBootstrapAsync(bg)
 		return nil
 	}
 	res, err := eraapi.Resolve(ctx, s.http, cp, strings.TrimSpace(orgCode), "fnb")
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	s.orgCode = strings.TrimSpace(orgCode)
 	if res.Kind == eraapi.ResolveSuspended {
 		s.lastErrorCode = "org_suspended"
 		s.lastErrorDetail = ""
 		s.lastRetryAfter = ""
 		s.note("error", "resolve.suspended", "suspended")
+		s.mu.Unlock()
 		return errors.New("org_suspended")
 	}
 	if res.Kind == eraapi.ResolveRateLimited {
 		s.lastErrorCode = "rate_limited"
 		s.lastRetryAfter = res.RetryAfter
 		s.lastErrorDetail = ""
+		s.mu.Unlock()
 		return fmt.Errorf("rate_limited:%s", res.RetryAfter)
 	}
 	if res.Kind == eraapi.ResolveNotFound {
 		s.lastErrorCode = "org_not_found"
 		s.lastErrorDetail = ""
 		s.lastRetryAfter = ""
+		s.mu.Unlock()
 		return errors.New("org_not_found")
 	}
 	if err != nil || res.Kind != eraapi.ResolveOK {
@@ -401,6 +479,7 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 		s.lastErrorCode = "network"
 		s.lastErrorDetail = ""
 		s.lastRetryAfter = ""
+		s.mu.Unlock()
 		return errors.New("network")
 	}
 	s.baseURL = strings.TrimRight(res.BaseURL, "/")
@@ -408,6 +487,10 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 	s.lastErrorCode = ""
 	s.lastErrorDetail = ""
 	s.lastRetryAfter = ""
+	s.persistConnectionLocked()
+	bg := s.appContextLocked()
+	s.mu.Unlock()
+	s.runBootstrapAsync(bg)
 	return nil
 }
 
@@ -432,7 +515,7 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	var raw json.RawMessage
 	status, err := eraapi.PostJSONHeaders(ctx, s.http, base+"/api/auth/login", "", staffLoginRequestHeaders(), payload, &raw)
-	token, user, ok := parseStaffLoginResponse(raw)
+	token, _, ok := parseStaffLoginResponse(raw)
 	if err != nil || !ok {
 		s.mu.Lock()
 		s.lastErrorCode = "login_failed"
@@ -445,13 +528,8 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	s.lastErrorCode = ""
 	s.lastErrorDetail = ""
 	s.lastRetryAfter = ""
-	s.staffName = user.FullName
-	if s.staffName == "" {
-		s.staffName = user.Login
-	}
-	s.permissions = user.Permissions
 	dev, _ := s.secrets.Load()
-	dev.StaffToken = token
+	dev.SetupStaffToken = token
 	if err := s.secrets.Save(dev); err != nil {
 		return err
 	}
@@ -464,7 +542,7 @@ func (s *Service) Register(ctx context.Context) error {
 	s.mu.Lock()
 	base := s.baseURL
 	dev, _ := s.secrets.Load()
-	staff := dev.StaffToken
+	staff := s.registrationStaffToken()
 	install := s.installID
 	s.mu.Unlock()
 	if staff == "" {
@@ -513,7 +591,8 @@ func (s *Service) PollApproval(ctx context.Context) error {
 		Reason  string `json:"reason"`
 		Profile string `json:"profile"`
 	}
-	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register/"+dev.DeviceID, dev.StaffToken, dev.ClaimSecret, &parsed)
+	regTok := s.registrationStaffToken()
+	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register/"+dev.DeviceID, regTok, dev.ClaimSecret, &parsed)
 	if err != nil {
 		return errors.New("network")
 	}
@@ -600,6 +679,7 @@ func (s *Service) Refresh(ctx context.Context) error {
 	s.drainErrorPrintJobs(ctx)
 	s.pullRelayJobs(ctx)
 	s.startKitchenStream()
+	_ = s.RestoreStaffSession(ctx)
 	return nil
 }
 
@@ -729,11 +809,22 @@ func (s *Service) Snapshot() Snapshot {
 	if s.baseURL != "" {
 		phase = "login"
 	}
-	if dev.StaffToken != "" {
+	regTok := dev.SetupStaffToken
+	if regTok == "" {
+		regTok = dev.StaffToken
+	}
+	if regTok != "" && !strings.EqualFold(dev.Status, "ACTIVE") {
 		phase = "pending"
 	}
 	if strings.EqualFold(dev.Status, "ACTIVE") && dev.Token != "" {
-		phase = "ready"
+		switch {
+		case strings.TrimSpace(s.baseURL) == "":
+			phase = "connect"
+		case dev.StaffToken == "":
+			phase = "staff"
+		default:
+			phase = "ready"
+		}
 	}
 	if strings.EqualFold(dev.Status, "REVOKED") {
 		phase = "login"
@@ -775,6 +866,8 @@ func (s *Service) Snapshot() Snapshot {
 	if printers == nil {
 		printers = []PrinterView{}
 	}
+	staffRestorePending := phase == "ready" && dev.StaffToken != "" && strings.TrimSpace(s.baseURL) != "" &&
+		(strings.TrimSpace(s.staffName) == "" || strings.TrimSpace(s.staffRole) == "") && s.staffAuthError == ""
 	return Snapshot{
 		Version: version.Version(), Language: s.settings.Language, Phase: phase,
 		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, ErrorDetail: detail, RetryAfter: retry,
@@ -784,6 +877,8 @@ func (s *Service) Snapshot() Snapshot {
 		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
 		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
+		StaffName: s.staffName, StaffRole: s.staffRole, StaffAuthError: s.staffAuthError,
+		StaffRestorePending: staffRestorePending,
 		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
 		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
 		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,
