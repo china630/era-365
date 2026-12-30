@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 round 3 `d05873900` Acceptance checklist 1–6):** (1) COVERAGE retail/fnb/orch/shared actor rows (#259 SHARED retail refresh; F&B IT manager `id=CP`; export `STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_*`). (2) IM AC-* **🟡** — not Scaffold ✅. (3) Industry + retail PRM rollups **unchanged** (worst **🟡**). (4) Platform-Sprint-Index sync; **no** `docs/editions/*.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #243 round 3 `08ef5de9a` merge #259 + F&B IT fix):** COVERAGE retail (#259 SHARED) + orch `STAFF_MIGRATE_*` export env; F&B integration fixtures PK-aligned (10/10 `test:integration` @ `--maxWorkers=2`). AC-* **🟡**; rollups unchanged; `*.yaml` untouched. `check:acceptance` + `:strict` PASS.
 
 **Closeout (2026-12-30 PR #243 `2931ab98d` Acceptance Standard checklist 1–6):** COVERAGE actor/API notes orch/shared/clinic/fnb/hotel; IM AC-*-AUTH-UNIFIED **🟡** (ops playbooks + negatives — not Scaffold ✅); **Gate / BE / UI / Demo / Pilot rollups unchanged** (worst **🟡**); Platform-Sprint-Index sync; **no** `docs/editions/*.yaml` change. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.

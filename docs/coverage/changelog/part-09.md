@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #243 round 3 `d05873900` acceptance checklist 1–6: Industry IM/PRM/Platform-Sprint closeout; COVERAGE already on `08ef5de9a`. AC-* **🟡**; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #243 round 3 `08ef5de9a`: merge master #259 retail SHARED tenant; F&B shared-auth seed `id=controlPlaneUserId`; export `STAFF_MIGRATE_SATELLITE_DATABASE_URL_INDUSTRY_*`. AC-* **🟡**; gate/sell unchanged. |
 | 2026-12-30 | PR #243 `2931ab98d` acceptance closeout: merge `master` #254; `auth-user-id-schema.mjs`; orch export/remap hardening (no rebuild fallback; dry-run counts); hotel `tsc` exclude `scripts/ops`; COVERAGE orch/shared/clinic/fnb/hotel + Industry IM/PRM. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #254 merge `6caf248a9`: master #255 FNB-WEB-PR1 into kit PR; COVERAGE fnb UNIFIED-AUTH **#254+#255**. Industry/Fnb sprint closeout. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
