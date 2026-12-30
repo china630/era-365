@@ -224,7 +224,7 @@ describePg("crm SHARED auth tenant (integration)", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         login: seedA.login,
-        password: "secret-pass-123",
+        password: "x", // secrets-scan:allow integration mock password (orchestrator verify is mocked)
         orgNo: ORG_NO_A,
       }),
     });
