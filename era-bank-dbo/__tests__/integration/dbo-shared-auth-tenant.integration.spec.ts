@@ -93,7 +93,7 @@ describePg("bank-dbo SHARED customer tenant (integration)", () => {
 
   beforeAll(async () => {
     if (integrationDbUrl) process.env.DATABASE_URL = integrationDbUrl;
-    process.env.BANK_DBO_JWT_SECRET = "test-dbo-jwt-secret-16ch"; // secrets-scan:allow integration fixture
+    process.env.BANK_DBO_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow integration fixture
     process.env.ERA_DEV_UNLOCK_ALL_MODULES = "1";
     process.env.BANK_CORE_SERVICE_TOKEN = BANK_CORE_TOKEN;
     await bootManagedSecrets();

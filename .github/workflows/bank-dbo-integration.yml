@@ -28,7 +28,7 @@ jobs:
       BANK_DBO_INTEGRATION_DATABASE_URL: postgresql://bankdbo:bankdbo@127.0.0.1:5432/era_bank_dbo_isolated_ci?schema=public
       NODE_ENV: test
       TZ: UTC
-      BANK_DBO_JWT_SECRET: test-dbo-jwt-secret-16ch
+      BANK_DBO_JWT_SECRET: test-secret-at-least-16-chars
       ERA_DEV_UNLOCK_ALL_MODULES: "1"
       BANK_CORE_SERVICE_TOKEN: integration-bank-core-token-16ch
     steps:
