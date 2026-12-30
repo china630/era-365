@@ -23,8 +23,15 @@
 - Super-admin bypass: `skipTenantFilter: true` only when `user.isSuperAdmin` **and** path starts with `/api/admin`.
 - No context or `organizationId: null` on tenant models → `ForbiddenException("Tenant context required")`.
 - `@Public` skips JWT only; it does **not** grant a tenant.
+- **Errors:** permission, database, or billing errors end the RxJS subscription; the interceptor does **not** re-invoke the handler without tenant ALS. Finance does not retry failed handlers on `PermissionDeniedError` (satellite-kit retry pattern is out of scope).
 
-Guards that read tenant data **before** the interceptor (dispute freeze, VÖEN integrity, quota) call `runWithTenantContextAsync` with the user's org themselves.
+Guards run **before** `TenantContextInterceptor` (no Prisma tenant extension context yet):
+
+| Guard | Tenant access |
+|-------|----------------|
+| `access/dispute-freeze.guard.ts` | `TenantPrismaRawService.$queryRaw(orgId, …)` on `organization_security_states` filtered by the user's `organization_id` — **not** `runWithTenantContextAsync` |
+| `auth/guards/voen-integrity.guard.ts` | `runWithTenantContextAsync` then Prisma (see FIN-TENANT-O1 for callback shape) |
+| `common/guards/quota.guard.ts` | `runWithTenantContextAsync` + quota service |
 
 ## Entry points (inventory)
 
@@ -42,11 +49,13 @@ Guards that read tenant data **before** the interceptor (dispute freeze, VÖEN i
 
 ## Open items (documented, not fixed in PR13)
 
+**Intended rule:** use `async () => await prisma.…` for inline Prisma inside `runWithTenantContextAsync`. Bare sync `() => prisma.model.find*(…)` returns a lazy `PrismaPromise` that often runs **after** ALS exits → `Tenant context required` (unless an outer `runWithTenantContextAsync` still holds ALS for the awaited Promise — do not rely on nesting).
+
 | ID | Note |
 |----|------|
-| FIN-TENANT-O1 | **Unsafe:** sync callback `() => prisma.model.findFirst(...)` (bare lazy `PrismaPromise`) loses ALS — CI expects `ForbiddenException`. **Safe (S2S style):** `() => this.service.asyncMethod(...)` or `() => loadDept(id)` where an `async` function awaits Prisma inside the returned Promise — proven in contract test. Prefer `async () => await prisma…` for inline Prisma in new code. |
+| FIN-TENANT-O1 | **Known bare lazy-Prisma callbacks** (sync `() => this.prisma.…` inside `runWithTenantContextAsync`): `auth/guards/voen-integrity.guard.ts` (~line 88, `riskAudit.count`); `integrations/payment-providers/drakaris/drakaris.service.ts` (~line 120, `paymentOrder.aggregate`; ~line 217 wraps `applyTopUp`, not bare Prisma); `invoices/invoices.service.ts` (~lines 138 and 177, detached `void runWithTenantContextAsync` + `invoice.findFirst`); `signature/signature.service.ts` (~line 471, `invoice.findFirst`); `trade-credit/trade-credit.service.ts` (~line 82, `counterparty.findFirst`). Without a still-active outer ALS these fail closed; with outer request ALS they execute under the outer context — deviation from the preferred shape, not an intentional bypass. |
 | FIN-TENANT-O2 | `create`/`upsert` with explicit `organizationId` in data is intentional for onboarding transactions; callers must not use it to escape membership checks at the controller layer. |
 
-## Caches / detached work (review notes)
+## Caches and detached tasks (wave 3 review, no runtime change)
 
-No Finance cache key inspected for PR13 was found to carry `organizationId` without an surrounding `runWithTenantContextAsync` on the code paths named in the wave 3 brief; if a new cache spans orgs, it must include org in the key or run per-org jobs only.
+PR13 documentation pass did **not** find Finance module-level caches (in-memory TTL maps keyed only by entity id) on the inventoried tenant paths. **Detached work:** `invoices/invoices.service.ts` fires `void runWithTenantContextAsync` for hotel payment side-effects (~138, ~177) with the bare lazy-Prisma pattern listed under FIN-TENANT-O1; callers must keep passing the correct `organizationId` because ALS may not cover the Prisma leg. New caches or background continuations must include `organizationId` in keys or re-enter `runWithTenantContextAsync` per org.

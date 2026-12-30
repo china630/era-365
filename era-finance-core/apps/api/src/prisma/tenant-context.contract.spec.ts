@@ -5,6 +5,7 @@
 import { ForbiddenException } from "@nestjs/common";
 import { defer, firstValueFrom, throwError } from "rxjs";
 import type { CallHandler, ExecutionContext } from "@nestjs/common";
+import type { Prisma } from "@erafinance/database";
 import { PrismaService } from "./prisma.service";
 import { TenantContextInterceptor } from "./tenant-context.interceptor";
 import {
@@ -204,6 +205,19 @@ describe("Finance TenantContextInterceptor contract", () => {
     expect(reporting).toEqual({ organizationId: ORG_A, skipTenantFilter: false });
   });
 
+  it("does not enable skipTenantFilter for non-super-admin on /api/admin", async () => {
+    const ctx = await firstValueFrom(
+      interceptor.intercept(
+        httpContext({
+          originalUrl: "/api/admin/security-blocks",
+          user: { userId: "u1", organizationId: ORG_A, isSuperAdmin: false },
+        }),
+        deferCtx,
+      ),
+    );
+    expect(ctx).toEqual({ organizationId: ORG_A, skipTenantFilter: false });
+  });
+
   it("does not leave tenant ALS set after handler error (cold observable)", async () => {
     const failing: CallHandler = {
       handle: () =>
@@ -324,7 +338,13 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     await expect(
       runWithTenantContextAsync(
         { organizationId: null, skipTenantFilter: false },
-        () => prisma.department.findMany(),
+        async () => {
+          expect(getTenantContext()).toEqual({
+            organizationId: null,
+            skipTenantFilter: false,
+          });
+          await prisma.department.findMany();
+        },
       ),
     ).rejects.toMatchObject({
       response: { message: "Tenant context required" },
@@ -336,8 +356,7 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
       { organizationId: ORG_A, skipTenantFilter: false },
       async () =>
         prisma.department.create({
-          // Extension injects organizationId; Prisma types still require the scalar field.
-          data: { name: "Stamped dept A", organizationId: ORG_A },
+          data: { name: "Stamped dept A" } as Prisma.DepartmentUncheckedCreateInput,
         }),
     );
     expect(row.organizationId).toBe(ORG_A);
@@ -349,7 +368,7 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     );
   });
 
-  it("does not read another organization's rows (findMany)", async () => {
+  it("org A cannot read B's department (findMany)", async () => {
     const rows = await runWithTenantContextAsync(
       { organizationId: ORG_A, skipTenantFilter: false },
       async () => prisma.department.findMany({ where: { id: deptBId } }),
@@ -357,14 +376,22 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     expect(rows).toHaveLength(0);
   });
 
-  it("does not update another organization's row", async () => {
+  it("org B cannot read A's department (findMany)", async () => {
+    const rows = await runWithTenantContextAsync(
+      { organizationId: ORG_B, skipTenantFilter: false },
+      async () => prisma.department.findMany({ where: { id: deptAId } }),
+    );
+    expect(rows).toHaveLength(0);
+  });
+
+  it("org A cannot update B's department", async () => {
     await expect(
       runWithTenantContextAsync(
         { organizationId: ORG_A, skipTenantFilter: false },
         async () =>
           prisma.department.update({
             where: { id: deptBId },
-            data: { name: "Hijack B" },
+            data: { name: "Hijack B from A" },
           }),
       ),
     ).rejects.toBeTruthy();
@@ -375,7 +402,25 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     expect(stillB?.name).toBe("Dept B contract");
   });
 
-  it("does not delete another organization's row via deleteMany", async () => {
+  it("org B cannot update A's department", async () => {
+    await expect(
+      runWithTenantContextAsync(
+        { organizationId: ORG_B, skipTenantFilter: false },
+        async () =>
+          prisma.department.update({
+            where: { id: deptAId },
+            data: { name: "Hijack A from B" },
+          }),
+      ),
+    ).rejects.toBeTruthy();
+    const stillA = await runWithTenantContextAsync(
+      { organizationId: ORG_A, skipTenantFilter: false },
+      async () => prisma.department.findFirst({ where: { id: deptAId } }),
+    );
+    expect(stillA?.name).toBe("Dept A contract");
+  });
+
+  it("org A cannot delete B's department (deleteMany)", async () => {
     const result = await runWithTenantContextAsync(
       { organizationId: ORG_A, skipTenantFilter: false },
       async () => prisma.department.deleteMany({ where: { id: deptBId } }),
@@ -384,6 +429,19 @@ describe("Finance prisma tenant isolation (Postgres)", () => {
     const stillThere = await runWithTenantContextAsync(
       { organizationId: ORG_B, skipTenantFilter: false },
       async () => prisma.department.findFirst({ where: { id: deptBId } }),
+    );
+    expect(stillThere).not.toBeNull();
+  });
+
+  it("org B cannot delete A's department (deleteMany)", async () => {
+    const result = await runWithTenantContextAsync(
+      { organizationId: ORG_B, skipTenantFilter: false },
+      async () => prisma.department.deleteMany({ where: { id: deptAId } }),
+    );
+    expect(result.count).toBe(0);
+    const stillThere = await runWithTenantContextAsync(
+      { organizationId: ORG_A, skipTenantFilter: false },
+      async () => prisma.department.findFirst({ where: { id: deptAId } }),
     );
     expect(stillThere).not.toBeNull();
   });
