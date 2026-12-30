@@ -3,7 +3,9 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { findTicketById, fireAllNewLinesOnTicket, getTicketWithLinesTableOutlet } from "@/lib/ticket.service";
+import { findTicketById, getTicketWithLinesTableOutlet } from "@/lib/ticket.service";
+import { executeKitchenFire } from "@/lib/kitchen-fire.service";
+import { requestOrganizationId } from "@/lib/request-organization";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 
@@ -34,13 +36,30 @@ export class TicketsIdFireController {
         { error: "Ticket is not open for fire" }, 400);
     }
 
-    const result = await fireAllNewLinesOnTicket(id);
+    const organizationId = requestOrganizationId();
+    const idemHeader = nestHeader(httpReq, "idempotency-key");
+    const idempotencyKey = idemHeader ?? undefined;
+    const fire = await executeKitchenFire({
+      organizationId,
+      ticketId: id,
+      idempotencyKey,
+      source: "web",
+    });
+    if (fire.blocked) {
+      const status =
+        fire.code === "KITCHEN_DELIVERY_UNSET" || fire.code === "KITCHEN_PRINTER_REQUIRED"
+          ? 400
+          : 400;
+      return sendJson(httpRes, { error: fire.code, printWarnings: fire.printWarnings }, status);
+    }
 
     const updated = await getTicketWithLinesTableOutlet(id);
 
     return sendJson(httpRes, {
       ticket: updated,
-      firedCount: result.count,
+      firedCount: fire.firedCount,
+      printWarnings: fire.printWarnings,
+      deliveryMode: fire.deliveryMode,
     });
   
       });

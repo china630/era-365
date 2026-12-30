@@ -90,6 +90,9 @@ import { MenuItemsItemIdPortionsController } from "./controllers/menu_items__ite
 import { MenuModifierGroupsGroupIdImportController } from "./controllers/menu_modifier_groups__groupId_import";
 import { LaborClockSessionController } from "./controllers/labor_clock_session";
 import { PrintJobsController } from "./controllers/print_jobs";
+import { WaiterKitchenLinesController } from "./controllers/waiter_kitchen_lines";
+import { WaiterNotificationsController } from "./controllers/waiter_notifications";
+import { OutletsIdKitchenDeliveryController } from "./controllers/outlets__id_kitchen_delivery";
 import { CrmGuestsSearchController } from "./controllers/crm_guests_search";
 import { CatalogSnapshotController } from "./controllers/catalog_snapshot";
 import { AdminDesktopDevicesController, DesktopV1Controller } from "./controllers/desktop_v1";
@@ -247,6 +250,9 @@ import { KitApiController } from "../kit-api.controller";
     MenuItemsItemIdModifierGroupsController,
     MenuItemsItemIdPortionsController,
     PrintJobsController,
+    WaiterKitchenLinesController,
+    WaiterNotificationsController,
+    OutletsIdKitchenDeliveryController,
     CrmGuestsSearchController,
     CatalogSnapshotController,
     DesktopV1Controller,

@@ -6,9 +6,11 @@ import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { listPrintJobsForSession } from "@/lib/print-job-queue.service";
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -27,19 +29,21 @@ export class PrintJobsController {
           PERMISSIONS.SCREEN_SALES,
           PERMISSIONS.SCREEN_KDS,
           PERMISSIONS.TICKETS_LINES,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         const status = typeof httpReq.query?.status === "string" ? httpReq.query.status : undefined;
         const type = typeof httpReq.query?.type === "string" ? httpReq.query.type : undefined;
-        const jobs = await prisma.printJob.findMany({
-          where: {
-            organizationId,
-            ...(status ? { status: status as "QUEUED" | "PRINTED" | "FAILED" } : {}),
-            ...(type ? { type } : {}),
-          },
-          orderBy: { createdAt: "desc" },
-          take: 100,
+        const unprintedOnly = httpReq.query?.unprinted === "1" || httpReq.query?.tab === "unprinted";
+        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const jobs = await listPrintJobsForSession({
+          organizationId,
+          outletId,
+          session,
+          status: status as "QUEUED" | "PRINTED" | "FAILED" | undefined,
+          type,
+          unprintedOnly,
         });
         return sendJson(httpRes, { jobs });
       });
@@ -58,6 +62,7 @@ export class PrintJobsController {
         const denied = denyUnlessAnyPermission(session, [
           PERMISSIONS.SCREEN_SALES,
           PERMISSIONS.SCREEN_KDS,
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const body = z

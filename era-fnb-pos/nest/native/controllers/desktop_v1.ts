@@ -584,7 +584,13 @@ export class DesktopV1Controller {
   async printRelay(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
       const jobs = await prisma.printJob.findMany({
-        where: { organizationId: row.organizationId, relayDeviceId: row.id, relayStatus: "PENDING" },
+        where: {
+          organizationId: row.organizationId,
+          relayDeviceId: row.id,
+          relayStatus: "PENDING",
+          status: "QUEUED",
+          fnbPrinterId: { not: null },
+        },
         orderBy: { createdAt: "asc" },
         take: 50,
       });

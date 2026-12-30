@@ -25,7 +25,8 @@ export class KdsLinesController {
     const denied = denyUnlessPermission(session, PERMISSIONS.KDS_BUMP);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     await requireFnbSubmodule("fnb_kitchen_kds", session?.organizationId);
-    const lines = await listKdsActiveTicketLines();
+    const outletId = session?.outletId?.trim() || null;
+    const lines = await listKdsActiveTicketLines(outletId);
     return sendJson(httpRes, lines);
   
       });

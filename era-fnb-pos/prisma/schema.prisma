@@ -126,6 +126,13 @@ enum PrintJobStatus {
   FAILED
 }
 
+enum KitchenDeliveryMode {
+  UNSET
+  SCREEN
+  PRINT
+  BOTH
+}
+
 enum ShiftDayCloseStatus {
   DRAFT
   SIGNED
@@ -182,6 +189,8 @@ model Outlet {
   afterFireGoTo      String    @default("floor") @map("after_fire_go_to")
   showDishPhotos     Boolean   @default(true) @map("show_dish_photos")
   autoLockSec        Int       @default(0) @map("auto_lock_sec")
+  /// How fired kitchen orders reach the kitchen (spec §23.3).
+  kitchenDeliveryMode KitchenDeliveryMode @default(UNSET) @map("kitchen_delivery_mode")
   modifierGroups     ModifierGroup[]
   lineOpReasons      LineOpReason[]
   printers           Printer[]
@@ -679,6 +688,10 @@ model TicketLine {
   movedFromTicketId String?              @map("moved_from_ticket_id")
   clientOpId     String?                 @map("client_op_id")
   servedAt       DateTime?               @map("served_at")
+  firedAt        DateTime?               @map("fired_at")
+  inPrepAt       DateTime?               @map("in_prep_at")
+  doneAt         DateTime?               @map("done_at")
+  kitchenFireBatchId String?             @map("kitchen_fire_batch_id")
   ticket         Ticket                  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   menuItem       MenuItem?               @relation(fields: [menuItemId], references: [id])
   lineOpReason   LineOpReason?           @relation(fields: [lineOpReasonId], references: [id], onDelete: SetNull)
@@ -1113,6 +1126,36 @@ model Printer {
   @@index([outletId])
   @@index([organizationId])
   @@map("printers")
+}
+
+model KitchenFireBatch {
+  id               String              @id @default(cuid())
+  organizationId   String              @map("organization_id")
+  ticketId         String              @map("ticket_id")
+  courseNumber     Int?                @map("course_number")
+  deliveryMode     KitchenDeliveryMode @map("delivery_mode")
+  idempotencyKey   String?             @map("idempotency_key")
+  createdAt        DateTime            @default(now()) @map("created_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, ticketId])
+  @@map("kitchen_fire_batches")
+}
+
+model FnbWaiterNotification {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  outletId       String    @map("outlet_id")
+  ticketId       String    @map("ticket_id")
+  lineId         String    @map("line_id")
+  kind           String    @default("LINE_READY")
+  payload        Json?
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([organizationId, outletId, createdAt])
+  @@index([lineId])
+  @@map("fnb_waiter_notifications")
 }
 
 model PrintJob {

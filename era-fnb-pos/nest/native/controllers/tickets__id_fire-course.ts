@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { fireCourseLinesOnTicket, getTicketLinesOnly } from "@/lib/ticket.service";
+import { getTicketLinesOnly } from "@/lib/ticket.service";
+import { executeKitchenFire } from "@/lib/kitchen-fire.service";
+import { requestOrganizationId } from "@/lib/request-organization";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
@@ -34,10 +36,30 @@ export class TicketsIdFireCourseController {
       ? new Date(Date.now() + body.delayMinutes * 60_000)
       : new Date();
 
-    const result = await fireCourseLinesOnTicket(id, body.courseNumber, fireAt);
+    const organizationId = requestOrganizationId();
+    const idempotencyKey =
+      typeof httpReq.headers["idempotency-key"] === "string"
+        ? httpReq.headers["idempotency-key"]
+        : undefined;
+    const fire = await executeKitchenFire({
+      organizationId,
+      ticketId: id,
+      courseNumber: body.courseNumber,
+      fireAt,
+      idempotencyKey,
+      source: "web",
+    });
+    if (fire.blocked) {
+      return sendJson(httpRes, { error: fire.code, printWarnings: fire.printWarnings }, 400);
+    }
 
     const ticket = await getTicketLinesOnly(id);
-    return sendJson(httpRes, { ticket, firedCount: result.count, fireAt });
+    return sendJson(httpRes, {
+      ticket,
+      firedCount: fire.firedCount,
+      fireAt,
+      printWarnings: fire.printWarnings,
+    });
   
       });
     } catch (err) {

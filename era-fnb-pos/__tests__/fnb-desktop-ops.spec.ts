@@ -16,6 +16,13 @@ jest.mock("@/lib/services/fnb-desktop-pay.service", () => ({
 jest.mock("@/lib/services/fnb-desktop-shift.service", () => ({
   applyDesktopShiftOp: async () => null,
 }));
+jest.mock("@/lib/kitchen-fire.service", () => ({
+  executeKitchenFire: async () => ({ firedCount: 0, blocked: false, batchId: null, deliveryMode: "BOTH", printWarnings: [] }),
+  desktopUsesServerKitchenFire: () => false,
+}));
+jest.mock("@/lib/kds-line-update.service", () => ({
+  updateTicketLineKitchenStatus: async () => ({}),
+}));
 
 describe("desktop ops permissions", () => {
   it("rejects a ticket mutation without a staff session", async () => {
