@@ -47,10 +47,12 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; **2026-12-29** table re-review `43a0e8c60` (exact codes, route P2002, grid auto-place, saving busy); UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1 | New web POS spec PR 1 (foundation) | [~] | FNB-WEB-PR1 API/SCREEN; spec §26 + §19 partial; `fnb-web-pr1` + clock-in tests; UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; `kitchenRenderV1` relay + garson/KDS/print-queue; `kitchen-fire-relay.integration.spec.ts`; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; review `87af826a7` idempotency/auto-retry/precheck/i18n; integration + `fnb-desktop-print-relay.spec.ts`; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; auth + release CI) | [~] | FNB-DESKTOP-01 API/SCREEN; structured relay render; no PRD AC — no Scaffold ✅; UAT unsigned; exe via `fnb-desktop-release`; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-30 (PR #256 FNB-WEB-PR3 review closeout `87af826a7`):** checklist 1–6 — COVERAGE/IM/PRM/Sprint/changelog; review blockers (idempotency, §23.3.1a all outlets, auto-retry, precheck, i18n); no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #256 FNB-WEB-PR3 r2 closeout `3d9a9abb4`):** checklist 1–6 — review r2 COVERAGE/IM/PRM/Sprint/UI board; structured relay; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 

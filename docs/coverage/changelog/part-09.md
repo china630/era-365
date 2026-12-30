@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #256 review FNB-WEB-PR3 closeout (`87af826a7`): blocked-fire idempotency, migration `20261230240000`, precheck `printerConfigured`, §23.3.8 auto-retry, print-queue i18n. SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #256 r2 FNB-WEB-PR3 closeout (`3d9a9abb4`): structured kitchen relay, desktop 0.2.0, catalog v9, claim-once print-relay, follow-up migrations. SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #256 FNB-WEB-PR3 closeout (`025eb3e51`): COVERAGE actors; IM/PRM/Sprint/UI board; relay integration test; §23 UI SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #254 merge `6caf248a9`: master #255 FNB-WEB-PR1 into kit PR; COVERAGE fnb UNIFIED-AUTH **#254+#255**. Industry/Fnb sprint closeout. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |

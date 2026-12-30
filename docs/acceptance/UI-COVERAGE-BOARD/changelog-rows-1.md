@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR3 review `87af826a7` — **SCREEN**; print-queue localized error column (az/ru/en); manager screenshots mock-backed; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r2 §23 kitchen/print — **SCREEN**; structured relay, print-queue nav for `screen:waiter_kitchen`, KDS 403 no-access; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 spec PR 3 §23 kitchen/print (PR #256 closeout) — **SCREEN**; `/garson`, `/kds`, `/print-queue`, admin kitchen delivery; relay integration proof; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1 spec PR 1 new web POS foundation (PR #255 NO-GO closeout) — **SCREEN**; `/pin`, new-mode `/floor`, StaffCardSwitch login+PIN; UAT open; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
