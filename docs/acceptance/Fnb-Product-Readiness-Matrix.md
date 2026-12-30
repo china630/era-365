@@ -10,7 +10,17 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #274 FNB-WEB-PR4 round-3 `aa2821a5d`, checklist 1–6):** R3 UX/API fixes on checks/dashboard/in-house; COVERAGE `FNB-WEB-PR4` unchanged actors. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #274 FNB-WEB-PR4 acceptance `1489944ec`, checklist 1–6):** COVERAGE `FNB-WEB-PR4` actors; IM/PRM/Sprint/UI board; round-2 engineering + cloud browser UAT (SCREEN, not SHOW). **No Scaffold ✅**. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #262 review R4 `1106f5fa5` + `8f3172b90`, checklist 1–6):** CI hygiene — design-token outlet select + restore orch/finance artifacts from `master`; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #262 review R3 merge `master` `ce11c7992`):** Merge #258/#256/#257 + outlet-scoped PLU preserved; PIN + catalog snapshot scope intact. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched.
+
+**Closeout (2026-12-30 PR #262 review R2 `97c02eb3e`):** Error-handling regression fix only; COVERAGE actor wording (classic/new POS). **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #262 review R1 `1834e1243`):** Outlet-scoped till PLU + menu follow ticket/selected outlet; offline queue IDB v3; daily menu outlet picker; desktop unbound catalog preserved. COVERAGE FNB-03 (+ FNB-DESKTOP-01 catalog note); IM residual + negative index; module map + ADR hotel-revenue. **No Scaffold ✅** / not SHOW (UAT duplicate PLU unsigned). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #257 FNB-WEB-PR2 review r10, checklist 1–6):** r10 tsconfig exclude restores Next `tsc`/build; r9 behaviour unchanged. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -50,6 +60,7 @@
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r5 `3d550f538`):** r5 AuthZ deepen — PIN query-outlet guard + orch roster pending sync; no new screens. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r4 `234773878`):** Superseded for PRM narrative by r5 above.
+
 
 **Closeout (2026-12-30 PR #255 narrow `ab510bc1b`):** ADR + COVERAGE align manual open with master (no float on existing OPEN); desktop shift open PMS behaviour restored. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
