@@ -27,7 +27,7 @@
 | AC-CLI-DOCTOR-DESK | Doctor day desk (CLI-DOCTOR-DESK) | 🟡 | [ ] | CLI-DOCTOR-DESK; MED-P0-03 | **Out of BE rollup.** SCREEN; UAT open — not Scaffold ✅ |
 | AC-CLI-BOOKING | Public booking slots + notify stub (CLI-BOOKING-01) | 🟡 | [ ] | CLI-BOOKING-01; MED-P0-06/07; **PR #253** server tenant resolve when page omits org (sole pool / host); `clinic-shared-tenant-entrypoints` booking controller | **Out of BE rollup.** Public `/booking`; notify stub; UAT open — not Scaffold ✅ |
 | AC-CLI-INP | Inpatient HIS MVP foundation (CLI-INP-01) | 🟡 | [ ] | CLI-INP-01; ADR clinic-inpatient-mvp + deferred-waves | **Out of BE rollup.** PR-1/3/4 partial UI; MAR grid deferred — not Scaffold ✅ |
-| AC-CLI-PORTAL | Patient portal token session (CLI-PORTAL-V2) | 🟡 | [ ] | CLI-PORTAL-V2; ADR clinic-portal-v2 | **Out of BE rollup.** OTP/docs/pay OUT — not Scaffold ✅ |
+| AC-CLI-PORTAL | Patient portal token session (CLI-PORTAL-V2) | 🟡 | [ ] | CLI-PORTAL-V2; ADR clinic-portal-v2; **PR #253** Postgres `clinic-shared-tenant.integration.spec.ts` (`PortalSessionController`, legacy guest token, pool `PatientRef` scan) | **Out of BE rollup.** OTP/docs/pay OUT — not Scaffold ✅ |
 | AC-CLI-TELEHEALTH | Video appointments Jitsi (CLI-TELEHEALTH-01) | 🟡 | [ ] | CLI-TELEHEALTH-01; ADR clinic-telehealth-jitsi; public `/telehealth` | **Out of BE rollup.** Jitsi URL only — not Scaffold ✅ |
 | AC-CLI-INS | ITS/DMS policies + register (CLI-INS-ITS-01) | 🟡 | [ ] | CLI-INS-ITS-01; ADR clinic-its-insurance-adapters | **Out of BE rollup.** Manual gateway; API mode OUT — not Scaffold ✅ |
 | AC-CLI-RX | Prescription catalog + print (CLI-PRESCRIPTION-CAT) | 🟡 | [ ] | CLI-PRESCRIPTION-CAT | **Out of BE rollup.** SCREEN print; UAT open — not Scaffold ✅ |
