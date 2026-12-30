@@ -2,11 +2,12 @@ import { replaceStaffOutletsOnCp } from "@/lib/cp-fnb-staff-outlet.client";
 import { listAssignedStaffOutletIds } from "@/lib/staff-outlet-access.service";
 import { prisma } from "@/lib/prisma";
 
-const PENDING_SETTING_KEY = "staff_outlet_orch_pending_v1";
+/** fnbSetting.key registry id (not a credential). */
+const PENDING_ORCH_SYNC_SETTING = "staff_outlet_orch_pending_v1";
 
 async function readPendingStaffIds(organizationId: string): Promise<string[]> {
   const row = await prisma.fnbSetting.findFirst({
-    where: { organizationId, outletId: null, key: PENDING_SETTING_KEY },
+    where: { organizationId, outletId: null, key: PENDING_ORCH_SYNC_SETTING },
     select: { valueJson: true },
   });
   const raw = row?.valueJson;
@@ -18,7 +19,7 @@ async function readPendingStaffIds(organizationId: string): Promise<string[]> {
 async function writePendingStaffIds(organizationId: string, staffIds: string[]): Promise<void> {
   const unique = [...new Set(staffIds)];
   const existing = await prisma.fnbSetting.findFirst({
-    where: { organizationId, outletId: null, key: PENDING_SETTING_KEY },
+    where: { organizationId, outletId: null, key: PENDING_ORCH_SYNC_SETTING },
     select: { id: true },
   });
   if (unique.length === 0) {
@@ -32,7 +33,7 @@ async function writePendingStaffIds(organizationId: string, staffIds: string[]):
     await prisma.fnbSetting.update({ where: { id: existing.id }, data: { valueJson } });
   } else {
     await prisma.fnbSetting.create({
-      data: { organizationId, key: PENDING_SETTING_KEY, valueJson },
+      data: { organizationId, key: PENDING_ORCH_SYNC_SETTING, valueJson },
     });
   }
 }
