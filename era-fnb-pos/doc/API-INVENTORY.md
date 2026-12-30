@@ -117,7 +117,7 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | GET | `api/labor/roster` | — | zod body | unknown | `labor_roster.ts` |
 | POST | `api/labor/roster` | — | zod body | unknown | `labor_roster.ts` |
 | POST | `api/locale` | — | zod body | unknown | `locale.ts` |
-| GET | `api/menu` | till read / `includeInactive`+manage | query `outletCode` (optional filter; unknown → 404), `dailyOnly`, `includeInactive` | Floor/Elektra till with `outletCode`; admin without filter | Org-wide when `outletCode` omitted; till passes outlet |
+| GET | `api/menu` | till read / `includeInactive`+manage | query `outletCode` (optional filter; unknown → 404), `dailyOnly`, `includeInactive` | Floor/new POS till with `outletCode`; admin without filter | Org-wide when `outletCode` omitted; till passes outlet |
 | GET | `api/catalog/snapshot` | floor/orders/lines | query `outletId` (required if no session outlet cookie) | PWA offline cache | Outlet-scoped menu+tables; version `o{outletId}-c…` |
 | POST | `api/menu` | MENU_MANAGE | zod body | unknown | `menu.ts` |
 | PATCH | `api/menu/:id` | MENU_MANAGE | zod body | unknown | `menu__id.ts` |

@@ -10,7 +10,7 @@ Header honesty = **Product Readiness** rollup (not «all ✅»).
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
 **Staff access cards (2026-12-20):** FNB-CARD-01 API/SCREEN. MSR/RFID + PIN fallback. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
 **Elektra till modes (2026-12-20):** FNB-HALL-01 and FNB-DESKTOP-01 API/SCREEN. Default Elektra, Classic switchable. Shelled web pages keep the mode toggle in the left header slot. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
-**2026-12-30 (PR #262 outlet-scoped PLU review R1 `1834e1243`):** FNB-03 deepen — till PLU/menu per outlet, offline v3, Elektra ticket outlet, daily board scope, desktop 0.1.5 catalog. No Scaffold ✅. Rollup **🟡**. Gate/Pilot/`fnb.yaml` unchanged. `era-readiness-matrix` N/A.
+**2026-12-30 (PR #262 outlet-scoped PLU review R1 `1834e1243`):** FNB-03 deepen — till PLU/menu per outlet, offline v3, new POS ticket outlet, daily board scope, desktop 0.1.5 catalog. No Scaffold ✅. Rollup **🟡**. Gate/Pilot/`fnb.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #254 merge `6caf248a9` + master #255):** Kit PR branch absorbed FNB-WEB-PR1; COVERAGE UNIFIED-AUTH **#254 + #255**; IM/PRM already on master. **🟡**; Gate/Pilot/`fnb.yaml` unchanged. not Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 
