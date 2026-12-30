@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | Orchestrator PR #271 HEAD `f803dac4e` acceptance closeout (checklist 1–6): `CP-STRUCTURE-01` + `CP-WF-FNB-OUTLET-01` actor/API notes — `@Public()` on `v1/internal/structure/*` and workforce FNB internal; `structure-internal.http-guard.spec.ts` negatives; merge `master` #257. Status **API** / SCREEN — not SHOW. Gate/Pilot/edition/`platform.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-28 | PR #233 merge `master` (`bdc5a1d9d` / `0a5f8b1`): COVERAGE orch/hotel/fnb + Platform-Sprint — preserve #234–#236 and #233 actor notes; code from master merged. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #233 Acceptance closeout (`f66664c2c`): idempotent redeploy + alias preflight; COVERAGE orch/shared; Industry IM/PRM/Sprint; prod copy smoke (63 users) reported by ops; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-27 | PR #233 Acceptance closeout: prod staff migrate bundle + deploy cutover; COVERAGE orch/shared/hotel/clinic/fnb UNIFIED-AUTH actor notes; Industry IM/PRM/Sprint; AC-*-AUTH-UNIFIED **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |

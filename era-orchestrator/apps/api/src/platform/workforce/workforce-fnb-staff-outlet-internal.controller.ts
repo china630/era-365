@@ -1,7 +1,10 @@
 import { BadRequestException, Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
+import { Public } from "../../auth/decorators/public.decorator";
 import { assertMatchingServiceToken } from "../../common/utils/internal-service-token.util";
 import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.service";
 
+/** Service-token routes (F&B cp-fnb-staff-outlet.client). Skip user JWT; assert token in-handler. */
+@Public()
 @Controller("v1/internal/workforce/fnb")
 export class WorkforceFnbStaffOutletInternalController {
   constructor(private readonly outlets: WorkforceFnbStaffOutletService) {}

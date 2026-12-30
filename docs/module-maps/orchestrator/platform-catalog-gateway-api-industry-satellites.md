@@ -12,6 +12,8 @@ Auth: `Authorization: Bearer` (`SATELLITE_EVENT_SERVICE_TOKEN` or `CONTROL_PLANE
 | `GET /platform/v1/catalog/icd10` | `catalog-icd10.controller.ts` — WHO ICD-10 2019 + RU/AZ titles in-process from `@era/satellite-kit/icd10/catalog` (not data-hub; `selectable=0` = all kinds) |
 | `GET /platform/v1/workforce/policy` | `workforce-policy.controller.ts` |
 | `GET/POST /platform/v1/workforce/employments` | `workforce-employments.controller.ts` — list/detail include active `roleBindings` (⋯ Reprovision + satellite filter) |
+| `GET/PUT /platform/v1/workforce/employments/:employmentId/fnb-outlets` | `workforce-fnb-staff-outlet.controller.ts` — CP SoR for F&B multi-outlet assignments; pushes projection via `FnbStaffOutletSyncService` ([ADR fnb-staff-multi-outlet-access](../../adr/fnb-staff-multi-outlet-access.md)) |
+| `GET/POST /v1/internal/workforce/fnb/*` | `workforce-fnb-staff-outlet-internal.controller.ts` — service token: `registry-ops-codes`, `staff-outlet-access/replace`, backfill |
 | `GET/POST/PATCH /platform/v1/workforce/absences/*` | `workforce-absences.controller.ts` |
 | `GET/POST/PATCH /platform/v1/workforce/vacation-plans/*` | `workforce-vacation-plans.controller.ts` — department submit → HR approve; event `WORKFORCE_VACATION_PLAN_APPROVED` (Finance mirror HEADLESS — no local table yet) |
 | `GET/POST /platform/v1/workforce/personnel-orders/*` | hire/transfer/terminate/LEAVE_ANNUAL printable orders + templates + `POST …/templates/preview-pdf` + cancel + PDF; `GET/PATCH …/personnel-orders/settings` → `settings.workforce.requireOrderIssuedBeforeTerminate` — [ADR cp-personnel-orders](../../adr/cp-personnel-orders.md); wave 4 [evrostar-wave-4](../../runbooks/evrostar-wave-4.md) |

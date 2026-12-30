@@ -91,6 +91,7 @@ jobs:
     timeout-minutes: 25
     env:
       DATABASE_URL: postgresql://eraorch:eraorch@127.0.0.1:5432/eraorch?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:16-alpine
@@ -102,6 +103,15 @@ jobs:
           POSTGRES_DB: eraorch
         options: >-
           --health-cmd "pg_isready -U eraorch -d eraorch"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: mirror.gcr.io/library/redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -120,6 +130,7 @@ jobs:
           npm run db:migrate:deploy -w @era365/database
           npm run test:api
           npm run build
+          npm run check:api-app-module-graph
       - name: Client bundle secrets scan (orchestrator Next)
         run: |
           node scripts/check-client-bundle-secrets.mjs \
