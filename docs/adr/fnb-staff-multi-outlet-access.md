@@ -25,7 +25,7 @@
 
 - New permission `api:staff.outlets.manage` (managers in scope of their own outlet assignments; org admins with `api:outlets.manage` manage all outlets).
 - Event/SSE consumers must respect session `outletId` after switch (old outlet stream dropped client-side).
-- PR 1б desktop login (2026-12-30): `POST /api/fnb/desktop/v1/pin` accepts `{ login, pin }`; PIN verified via orchestrator (same as web); session `outletId` is the **device-bound** outlet; `GET /api/fnb/desktop/v1/staff` requires a PIN staff session with roster permissions (legacy device-only list behind org setting `desktop.legacyStaffApiEnabled`, default off). Desktop does **not** switch outlets in-session (web uses `POST /api/auth/pin/switch-outlet` with full PIN re-entry); terminal binding stays on one physical outlet.
+- PR 1б desktop login (2026-12-30): `POST /api/fnb/desktop/v1/pin` accepts `{ login, pin }`; PIN verified via orchestrator (same as web); session `outletId` is the **device-bound** outlet; `GET /api/fnb/desktop/v1/staff` requires a PIN staff session with roster permissions (legacy device-only list behind org setting `desktop.legacyStaffApiEnabled`, default off). Desktop does **not** switch outlets in-session (web uses `POST /api/auth/pin/switch-outlet` with full PIN re-entry); terminal binding stays on one physical outlet. Client persists resolved `baseURL` + org code for restart reconnect; staff session is restored then validated (`GET …/staff/session`); revocation (403 `FORBIDDEN`), missing session (401), disabled staff/outlet, or unbound terminal (400 `TERMINAL_NO_OUTLET`) ends the staff session while keeping device registration and queued ops. Staff switch warning counts only sendable unsent lines (`courseNumber > 0`; course 0 hold stays `NEW`); «Отправить и выйти» fires and prints like normal send-all, then opens switch when nothing sendable remains.
 
 ## Outlet alignment (F&B ops vs CP commercial)
 
@@ -39,11 +39,11 @@ Orchestrator **CommercialOutlet** codes and F&B **ops** `outlets.code` are relat
 
 ## Desktop login+PIN rollout (PR 1б, 2026-12-30)
 
-1. Deploy F&B server with desktop v1 pin/session/card + `desktop.legacyStaffApiEnabled` default **false**.
-2. Run read-only **`era-fnb-pos/scripts/cloud/fnb-desktop-staff-login-preflight.mjs`**: zero active `staff_rosters` without `cp_employment_id`; zero **ACTIVE** `fnb_desktop_devices` without `outlet_id`.
+1. Run read-only **`era-fnb-pos/scripts/cloud/fnb-desktop-staff-login-preflight.mjs`** on the target environment **before cutover** (must pass): zero active `staff_rosters` without `cp_employment_id`; zero **ACTIVE** `fnb_desktop_devices` without `outlet_id`. Re-run after data fixes and immediately before org-wide mode switch.
+2. Deploy F&B server with desktop v1 pin/session/card + `desktop.legacyStaffApiEnabled` default **false**.
 3. If legacy tills still need device-only `GET …/staff` + `staffId` PIN, set `desktop.legacyStaffApiEnabled` **true** temporarily per org.
-4. Ship updated **era-fnb-desktop** clients (login + PIN, card, session restore, `X-Fnb-Staff` on roster/session GET).
-5. After all field desktops are on the new client, disable legacy (`desktop.legacyStaffApiEnabled` false) **before** enabling new mode org-wide by default.
+4. Ship updated **era-fnb-desktop** clients (login + PIN, card, persisted reconnect + session restore/validation, `X-Fnb-Staff` on roster/session GET).
+5. **Cutover:** after all field desktops are on the new client and preflight is clean, disable legacy (`desktop.legacyStaffApiEnabled` false) **before** enabling new mode org-wide by default.
 
 Headers: device registration keeps `X-Fnb-Claim` (setup staff); PIN staff API uses **`X-Fnb-Staff`**.
 

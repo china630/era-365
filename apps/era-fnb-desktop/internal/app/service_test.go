@@ -78,7 +78,7 @@ func TestFlowAndQuit(t *testing.T) {
 	if err := config.Save(settingsPath, cfg); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client()})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client(), NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +181,7 @@ func TestCachedCatalogOffline(t *testing.T) {
 	if err := config.Save(settingsPath, config.Default()); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: &http.Client{}})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: &http.Client{}, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}

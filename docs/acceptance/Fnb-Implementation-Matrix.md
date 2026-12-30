@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r2):** Session revoke ends staff session (parse JSON `code` first); persisted reconnect + `service_restart_test`; race-safe session watcher; `FireUnsentItems` sends/prints course&gt;0 only (hold course 0); staff-switch UI uses fresh floor + `kitchenSend.spec.ts`; frontend `tsc`/vite build fixed (`staffName`). ADR preflight **before** cutover. **No Scaffold ✅** (no PRD AC; UAT unsigned). Negatives: `service_staff_auth_map_test.go`, `service_restart_test.go`, `service_staff_http_test.go`, `engine_test.go`, `kitchenSend.spec.ts`, `eraapi_staff_test.go`, `fnb-desktop-staff-login.spec.ts`. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r1 + acceptance checklist):** Checklist 1–6 synced. Desktop login+PIN/card + session restore; `X-Fnb-Staff` on roster/session GET (`GetJSONWithStaff`); staff switch without waiter `listStaff`; `FireAllUnsent` on «Отправить и выйти»; `FB_KITCHEN` → KDS; preflight script. **No Scaffold ✅** (no PRD AC sentence; UAT unsigned). Negatives: `service_staff_http_test.go`, `eraapi_staff_test.go`, `fnb-desktop-staff-login.spec.ts`, integration `fnb-shared-auth-tenant`. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 gitleaks hygiene `8895135a2`):** Rename `PENDING_ORCH_SYNC_SETTING` fnSetting registry id (SAST gitleaks false positive on `*_SETTING_KEY`). No Scaffold/Gate/Sell change.
@@ -152,7 +154,10 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-fnb-pos/__tests__/fnb-desktop-kitchen.spec.ts` | (no AC) FNB-DESKTOP-01 kitchen route negatives — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-desktop-shift.spec.ts` | (no AC) FNB-DESKTOP-01 X sales and drawer math — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-desktop-staff-login.spec.ts` | (no AC) FNB-DESKTOP PR 1б orchestrator PIN, legacy gate, roster — not Scaffold ✅ |
+| `apps/era-fnb-desktop/internal/app/service_restart_test.go` | (no AC) persisted reconnect + session restore — not Scaffold ✅ |
+| `apps/era-fnb-desktop/internal/app/service_staff_auth_map_test.go` | (no AC) session HTTP code mapping — not Scaffold ✅ |
 | `apps/era-fnb-desktop/internal/app/service_staff_http_test.go` | (no AC) `X-Fnb-Staff` on staff list/session — not Scaffold ✅ |
+| `apps/era-fnb-desktop/frontend/src/domain/kitchenSend.spec.ts` | (no AC) sendable unsent lines for staff switch — not Scaffold ✅ |
 | `packages/era-desktop-shell/go/eraapi/eraapi_staff_test.go` | (no AC) `GetJSONWithStaff` header — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-pos-negative.spec.ts` | AC-FNB-POS |
 | `era-fnb-pos/__tests__/fiscal-route.spec.ts` | AC-FNB-STAGE1 |

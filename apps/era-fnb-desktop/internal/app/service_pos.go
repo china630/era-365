@@ -110,13 +110,18 @@ func (s *Service) AddLine(ctx context.Context, ticketID, plu string, qty int, po
 	return s.queueOp(ctx, op)
 }
 
-// FireUnsentItems sends every NEW line on the check, including course 0 holds (staff switch).
+// FireUnsentItems sends the same lines as FireCourse(ticket, 0): all sendable NEW lines, not course-0 holds.
 func (s *Service) FireUnsentItems(ctx context.Context, ticketID string) error {
 	s.mu.Lock()
-	op, err := pos.FireAllUnsent(&s.floor, ticketID)
+	op, err := pos.Fire(&s.floor, ticketID, 0)
 	s.mu.Unlock()
 	if err != nil {
 		return err
+	}
+	if printErr := s.printKitchen(ctx, ticketID, 0, false, false); printErr != nil {
+		s.mu.Lock()
+		s.kitchenAlert = printErr.Error()
+		s.mu.Unlock()
 	}
 	return s.queueOp(ctx, op)
 }

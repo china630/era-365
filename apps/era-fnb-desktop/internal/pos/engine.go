@@ -376,31 +376,6 @@ func AddLine(f *Floor, cat Catalog, ticketID, lineID, plu string, qty int, porti
 	}}, nil
 }
 
-// FireAllUnsent marks every NEW line fired, including course 0 hold lines (staff-switch flow).
-func FireAllUnsent(f *Floor, ticketID string) (Op, error) {
-	ticket := f.ticket(ticketID)
-	if ticket == nil {
-		return Op{}, errors.New("ticket_not_open")
-	}
-	n := 0
-	for i := range ticket.Lines {
-		line := &ticket.Lines[i]
-		if line.KitchenStatus != "NEW" {
-			continue
-		}
-		line.KitchenStatus = "FIRED"
-		if line.FiredAt == "" {
-			line.FiredAt = time.Now().UTC().Format(time.RFC3339)
-		}
-		n++
-	}
-	if n == 0 {
-		return Op{}, errors.New("nothing_to_fire")
-	}
-	paint(f)
-	return Op{Kind: "ticket.fire", Payload: map[string]any{"clientTicketId": ticketID}}, nil
-}
-
 // Fire sends NEW lines of one course. Course 0 is "sonra göndər" and stays NEW.
 func Fire(f *Floor, ticketID string, course int) (Op, error) {
 	ticket := f.ticket(ticketID)

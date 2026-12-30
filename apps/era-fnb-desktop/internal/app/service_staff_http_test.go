@@ -36,7 +36,7 @@ func TestListStaffRequiresStaffHeader(t *testing.T) {
 	if err := config.Save(settingsPath, config.Default()); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client()})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client(), NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestRestoreStaffSessionRequiresStaffHeader(t *testing.T) {
 	if err := config.Save(settingsPath, config.Default()); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client()})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client(), NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,5 +123,45 @@ func TestRestoreStaffSessionRequiresStaffHeader(t *testing.T) {
 	}
 	if svc.StaffName() != "Ali" {
 		t.Fatalf("name %q", svc.StaffName())
+	}
+}
+
+func TestRestoreStaffSessionEndsOnForbiddenBody(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/fnb/desktop/v1/staff/session" {
+			http.NotFound(w, r)
+			return
+		}
+		http.Error(w, `{"error":"Forbidden","code":"FORBIDDEN"}`, http.StatusForbidden)
+	}))
+	defer srv.Close()
+
+	root := t.TempDir()
+	settingsPath := filepath.Join(root, "settings.yaml")
+	if err := config.Save(settingsPath, config.Default()); err != nil {
+		t.Fatal(err)
+	}
+	svc, err := Open(Options{Root: root, Settings: settingsPath, HTTP: srv.Client(), NoBackground: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer svc.Close()
+
+	svc.mu.Lock()
+	svc.baseURL = srv.URL
+	dev, _ := svc.secrets.Load()
+	dev.Token = "device-token"
+	dev.StaffToken = "pin-token"
+	dev.Status = "ACTIVE"
+	_ = svc.secrets.Save(dev)
+	svc.mu.Unlock()
+
+	err = svc.RestoreStaffSession(context.Background())
+	if err == nil {
+		t.Fatal("expected session end error")
+	}
+	snap := svc.Snapshot()
+	if snap.Phase != "staff" || snap.StaffAuthError != "session_expired" {
+		t.Fatalf("%+v", snap)
 	}
 }

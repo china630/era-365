@@ -142,9 +142,10 @@ type Service struct {
 	staffName       string
 	staffRole       string
 	staffAuthError  string
-	staffSessionGen uint64
-	staffWatchStop  chan struct{}
-	permissions     []string
+	staffSessionGen  uint64
+	staffWatchCancel context.CancelFunc
+	staffWatchWg     sync.WaitGroup
+	permissions      []string
 	floor           pos.Floor
 	catalog         pos.Catalog
 	printJobs       []PrintJobView
@@ -188,11 +189,12 @@ type policyDoc struct {
 
 // Options opens a service over an already-created layout directory.
 type Options struct {
-	Root     string
-	Settings string
-	HTTP     *http.Client
-	Spool    print.Spooler
-	Now      func() time.Time
+	Root           string
+	Settings       string
+	HTTP           *http.Client
+	Spool          print.Spooler
+	Now            func() time.Time
+	NoBackground   bool
 }
 
 // Open builds the service.
@@ -264,21 +266,35 @@ func Open(opt Options) (*Service, error) {
 		_ = json.Unmarshal([]byte(raw), &s.printJobs)
 	}
 	s.installID = s.loadInstallID()
-	s.staffWatchStop = make(chan struct{})
-	go s.runStaffSessionWatch()
-	go func() { _ = s.restoreStaffSession(context.Background()) }()
+	s.loadPersistedConnection()
+	if !opt.NoBackground {
+		watchCtx, watchCancel := context.WithCancel(context.Background())
+		s.staffWatchCancel = watchCancel
+		s.staffWatchWg.Add(1)
+		go func() {
+			defer s.staffWatchWg.Done()
+			s.runStaffSessionWatch(watchCtx)
+		}()
+		s.staffWatchWg.Add(1)
+		go func() {
+			defer s.staffWatchWg.Done()
+			s.bootstrapAfterOpen(context.Background())
+		}()
+	}
 	return s, nil
 }
 
 // Close releases databases.
 func (s *Service) Close() {
 	s.mu.Lock()
-	if s.staffWatchStop != nil {
-		close(s.staffWatchStop)
-		s.staffWatchStop = nil
-	}
+	cancel := s.staffWatchCancel
+	s.staffWatchCancel = nil
 	s.stopKitchenStreamLocked()
 	s.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	s.staffWatchWg.Wait()
 	_ = s.out.Close()
 	_ = s.cache.Close()
 }
@@ -370,7 +386,13 @@ func (s *Service) SetManualServerURL(raw string) error {
 	}
 	s.settings.ServerURL = strings.TrimRight(strings.TrimSpace(raw), "/")
 	s.baseURL = s.settings.ServerURL
-	return config.Save(s.settingsP, s.settings)
+	err := config.Save(s.settingsP, s.settings)
+	s.persistConnectionLocked()
+	if err != nil {
+		return err
+	}
+	go s.bootstrapAfterOpen(context.Background())
+	return nil
 }
 
 // ConnectOrg resolves the organisation code through the control plane.
@@ -386,7 +408,9 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 		s.mu.Lock()
 		s.orgCode = strings.TrimSpace(orgCode)
 		s.baseURL = manual
+		s.persistConnectionLocked()
 		s.mu.Unlock()
+		go s.bootstrapAfterOpen(context.Background())
 		return nil
 	}
 	res, err := eraapi.Resolve(ctx, s.http, cp, strings.TrimSpace(orgCode), "fnb")
@@ -424,6 +448,8 @@ func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
 	s.lastErrorCode = ""
 	s.lastErrorDetail = ""
 	s.lastRetryAfter = ""
+	s.persistConnectionLocked()
+	go s.bootstrapAfterOpen(context.Background())
 	return nil
 }
 

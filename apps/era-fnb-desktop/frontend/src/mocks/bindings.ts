@@ -55,6 +55,7 @@ const base: Snapshot = {
     "payments.allowedSplitCombos": "ALL",
   },
   outletName: "",
+  staffName: "",
   deviceId: "",
   printers: [],
   journal: [],
@@ -425,7 +426,7 @@ export const api: DesktopApi = {
   async fireUnsentItems(ticketId) {
     const ticket = ticketOf(ticketId);
     for (const line of ticket.lines) {
-      if (line.kitchenStatus === "NEW") line.kitchenStatus = "FIRED";
+      if (line.kitchenStatus === "NEW" && line.courseNumber !== 0) line.kitchenStatus = "FIRED";
     }
   },
   async syncStaffSession() {

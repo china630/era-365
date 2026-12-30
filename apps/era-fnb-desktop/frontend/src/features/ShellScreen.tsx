@@ -17,6 +17,7 @@ import { ShiftBoard } from "./ShiftBoard";
 import { ShiftStrip } from "./ShiftStrip";
 import { DevicesScreen } from "./DevicesScreen";
 import { useAccessCardWedge } from "../domain/useAccessCardWedge";
+import { ticketHasSendableUnsent } from "../domain/kitchenSend";
 
 const empty: Snapshot = {
   version: "0.1.4",
@@ -44,6 +45,7 @@ const empty: Snapshot = {
   serverOlder: false,
   switches: {},
   outletName: "",
+  staffName: "",
   deviceId: "",
 };
 
@@ -93,6 +95,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [outletPicked, setOutletPicked] = useState(false);
   const [devicesTab, setDevicesTab] = useState<"printers" | "queue" | "outbox" | "connection" | "prefs">("printers");
   const seenKds = useRef(new Set<string>());
+  const conflictDismissed = useRef(false);
 
   function mapStaffPinError(code: string) {
     switch (code) {
@@ -130,9 +133,9 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     }
   }
 
-  function openStaffSwitchFlow() {
+  function openStaffSwitchFlow(floorView: FloorView | null = floor) {
     setStaffPinError("");
-    if (ticketHasUnsentItems()) setDialog("staff.switch.unsent");
+    if (ticketHasSendableUnsent(floorView, ticketId)) setDialog("staff.switch.unsent");
     else {
       setStaffLogin("");
       setStaffPin("");
@@ -141,8 +144,8 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   }
 
   async function sendUnsentAndOpenSwitch() {
-    if (!ticketId) {
-      openStaffSwitchFlow();
+    if (!ticketId || !ticketHasSendableUnsent(floor, ticketId)) {
+      openStaffSwitchFlow(floor);
       return;
     }
     setSwitchPending(true);
@@ -151,13 +154,12 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       await api.fireUnsentItems(ticketId);
       const nextFloor = await api.getFloor();
       setFloor(nextFloor);
-      const ticket = nextFloor.tickets.find((row) => row.id === ticketId);
-      const still = ticket?.lines.some((line) => line.kitchenStatus === "NEW");
-      if (still) {
+      if (ticketHasSendableUnsent(nextFloor, ticketId)) {
         setStaffPinError(tr("staff.switch.fireFailed"));
         return;
       }
-      openStaffSwitchFlow();
+      setDialog(null);
+      openStaffSwitchFlow(nextFloor);
     } catch {
       setStaffPinError(tr("staff.error.server"));
     } finally {
@@ -186,25 +188,27 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     }
   }
 
-  function ticketHasUnsentItems(): boolean {
-    if (!floor || !ticketId) return false;
-    const ticket = floor.tickets.find((row) => row.id === ticketId);
-    if (!ticket) return false;
-    return ticket.lines.some((line) => line.kitchenStatus === "NEW");
-  }
-
-  async function reload() {
+  async function reload(opts?: { fromPoll?: boolean }) {
     const next = await api.getSnapshot();
     setSnap(next);
     setStaffName(next.staffName ?? "");
     if (next.staffAuthError === "session_expired") {
       setStaffPinError(translate(next.language, "staff.error.session"));
+      setDialog(null);
+      setTicketId("");
+      setPaying(false);
+      setKds([]);
     }
     if (next.phase === "ready") {
       const nextFloor = await api.getFloor();
       setFloor(nextFloor);
-      if (nextFloor.conflicts.length > 0) setDialog("table.conflict");
+      if (nextFloor.conflicts.length > 0 && !conflictDismissed.current && !opts?.fromPoll) {
+        setDialog("table.conflict");
+      }
       if (isKitchenUser(next)) setKds(await api.listKds());
+      else if (opts?.fromPoll) {
+        /* keep cashier floor; do not reset KDS list on poll */
+      }
       const canRoster =
         next.permissions?.includes("api:labor.roster.write") || next.permissions?.includes("api:staff.pin");
       if (canRoster) {
@@ -273,7 +277,10 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   useEffect(() => {
     if (snap.phase !== "ready") return;
     const timer = window.setInterval(() => {
-      void api.syncStaffSession().then(reload);
+      void api
+        .syncStaffSession()
+        .then(() => reload({ fromPoll: true }))
+        .catch(() => reload({ fromPoll: true }));
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [api, snap.phase]);
@@ -438,7 +445,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                   key={lang}
                   type="button"
                   className={`h-8 rounded-lg px-2 text-[12px] font-semibold ${snap.language === lang ? "bg-[#2980B9] text-white" : "bg-[#F4F5F7] text-[#34495E]"}`}
-                  onClick={() => void api.setLanguage(lang).then(reload)}
+                  onClick={() => void api.setLanguage(lang).then(() => reload())}
                 >
                   {lang.toUpperCase()}
                 </button>
@@ -488,7 +495,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 className="flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void api.connectOrg(code).then(reload).catch(() => reload());
+                  void api.connectOrg(code).then(() => reload()).catch(() => reload());
                 }}
               >
                 <h1 className="text-[18px] font-semibold">{tr("connect.title")}</h1>
@@ -508,7 +515,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 className="flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void api.login(login, password).then(reload).catch(() => reload());
+                  void api.login(login, password).then(() => reload()).catch(() => reload());
                 }}
               >
                 <h1 className="text-[18px] font-semibold">{tr("login.title")}</h1>
@@ -535,7 +542,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                     key={lang}
                     type="button"
                     className={`h-8 rounded-lg px-2 text-[12px] font-semibold ${snap.language === lang ? "bg-[#2980B9] text-white" : "bg-[#F4F5F7] text-[#34495E]"}`}
-                    onClick={() => void api.setLanguage(lang).then(reload)}
+                    onClick={() => void api.setLanguage(lang).then(() => reload())}
                   >
                     {lang.toUpperCase()}
                   </button>
@@ -863,7 +870,14 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         </Modal>
       ) : null}
       {dialog === "table.conflict" && floor ? (
-        <Modal title={tr("conflict.title")} closeLabel={tr("shell.close")} onClose={() => setDialog(null)}>
+        <Modal
+          title={tr("conflict.title")}
+          closeLabel={tr("shell.close")}
+          onClose={() => {
+            conflictDismissed.current = true;
+            setDialog(null);
+          }}
+        >
           {floor.conflicts.map((row) => (
             <p key={row.clientOpId}>{`${row.tableId}: ${row.localJson} / ${row.remoteJson}`}</p>
           ))}

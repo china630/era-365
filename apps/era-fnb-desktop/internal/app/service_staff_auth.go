@@ -18,19 +18,25 @@ func (e *staffPinError) Error() string { return e.code }
 
 var errStaffSessionTransient = errors.New("staff_session_transient")
 
-func mapStaffPinHTTP(status int, body []byte) error {
-	if status >= 500 {
-		return errStaffSessionTransient
-	}
+func parseStaffErrorCode(body []byte) string {
 	var parsed struct {
 		Error string `json:"error"`
 		Code  string `json:"code"`
 	}
 	_ = json.Unmarshal(body, &parsed)
-	code := parsed.Error
+	code := strings.TrimSpace(parsed.Code)
 	if code == "" {
-		code = parsed.Code
+		code = strings.TrimSpace(parsed.Error)
 	}
+	return code
+}
+
+// mapStaffPinHTTP maps auth errors for login/PIN attempts (not session validation).
+func mapStaffPinHTTP(status int, body []byte) error {
+	if status >= 500 {
+		return errStaffSessionTransient
+	}
+	code := parseStaffErrorCode(body)
 	switch {
 	case status == 0:
 		return errors.New("network")
@@ -47,6 +53,45 @@ func mapStaffPinHTTP(status int, body []byte) error {
 	default:
 		return &staffPinError{code: "invalid_login_or_pin"}
 	}
+}
+
+// mapStaffSessionHTTP maps GET /staff/session responses (access removal ends the session).
+func mapStaffSessionHTTP(status int, body []byte) error {
+	if status >= 500 {
+		return errStaffSessionTransient
+	}
+	code := parseStaffErrorCode(body)
+	switch {
+	case status == 0:
+		return errors.New("network")
+	case status == http.StatusUnauthorized, code == "STAFF_REQUIRED":
+		return &staffPinError{code: "session_expired"}
+	case status == http.StatusForbidden, code == "FORBIDDEN":
+		return &staffPinError{code: "session_expired"}
+	case code == "TERMINAL_NO_OUTLET", status == http.StatusBadRequest && code == "TERMINAL_NO_OUTLET":
+		return &staffPinError{code: "session_expired"}
+	default:
+		if status >= 300 {
+			return &staffPinError{code: "session_expired"}
+		}
+		return nil
+	}
+}
+
+func staffSessionEnded(err error) bool {
+	var pinErr *staffPinError
+	if !errors.As(err, &pinErr) {
+		return false
+	}
+	return pinErr.code == "session_expired"
+}
+
+func (s *Service) scheduleStaffSessionRevalidate() {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		_ = s.restoreStaffSession(ctx)
+	}()
 }
 
 func (s *Service) getDesktopJSON(
@@ -75,6 +120,9 @@ func (s *Service) getDesktopJSON(
 	defer res.Body.Close()
 	body, _ := io.ReadAll(res.Body)
 	if res.StatusCode >= 300 {
+		if staffToken != "" && (res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden) {
+			s.scheduleStaffSessionRevalidate()
+		}
 		return res.StatusCode, mapStaffPinHTTP(res.StatusCode, body)
 	}
 	if dest != nil && len(body) > 0 {
@@ -115,7 +163,44 @@ func (s *Service) postDesktopJSON(
 	defer res.Body.Close()
 	body, _ := io.ReadAll(res.Body)
 	if res.StatusCode >= 300 {
+		if staffToken != "" && (res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden) {
+			s.scheduleStaffSessionRevalidate()
+		}
 		return res.StatusCode, mapStaffPinHTTP(res.StatusCode, body)
+	}
+	if dest != nil && len(body) > 0 {
+		_ = json.Unmarshal(body, dest)
+	}
+	return res.StatusCode, nil
+}
+
+func (s *Service) getStaffSessionJSON(
+	ctx context.Context,
+	endpoint, deviceToken, staffToken string,
+	dest any,
+) (int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return 0, err
+	}
+	if deviceToken != "" {
+		req.Header.Set("Authorization", "Bearer "+deviceToken)
+	}
+	if staffToken != "" {
+		req.Header.Set("X-Fnb-Staff", staffToken)
+	}
+	client := s.http
+	if client == nil {
+		client = http.DefaultClient
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return 0, errors.New("network")
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+	if res.StatusCode >= 300 {
+		return res.StatusCode, mapStaffSessionHTTP(res.StatusCode, body)
 	}
 	if dest != nil && len(body) > 0 {
 		_ = json.Unmarshal(body, dest)
@@ -147,7 +232,11 @@ func (s *Service) clearStaffPinSessionLocked(reason string) {
 	s.permissions = nil
 	s.managerOK = false
 	s.staffAuthError = reason
+	s.remoteKds = nil
+	s.kitchenAlert = ""
+	s.policy.OutletName = ""
 	s.stopKitchenStreamLocked()
+	s.clearCachedStaffIdentity()
 }
 
 func (s *Service) applyStaffSessionLocked(name, role string, permissions []string) {
@@ -155,18 +244,18 @@ func (s *Service) applyStaffSessionLocked(name, role string, permissions []strin
 	s.staffRole = role
 	s.permissions = append([]string(nil), permissions...)
 	s.staffAuthError = ""
+	s.persistStaffIdentityLocked(name, role, permissions)
 }
 
-// runStaffSessionWatch periodically validates the PIN session while the app runs.
-func (s *Service) runStaffSessionWatch() {
+func (s *Service) runStaffSessionWatch(ctx context.Context) {
 	ticker := time.NewTicker(90 * time.Second)
 	defer ticker.Stop()
 	for {
 		select {
-		case <-s.staffWatchStop:
+		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			_ = s.restoreStaffSession(context.Background())
+			_ = s.restoreStaffSession(ctx)
 		}
 	}
 }
@@ -198,7 +287,7 @@ func (s *Service) restoreStaffSession(ctx context.Context) error {
 			Permissions []string `json:"permissions"`
 		} `json:"user"`
 	}
-	_, err := s.getDesktopJSON(ctx, base+"/api/fnb/desktop/v1/staff/session", dev.Token, staffTok, &parsed)
+	_, err := s.getStaffSessionJSON(ctx, base+"/api/fnb/desktop/v1/staff/session", dev.Token, staffTok, &parsed)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	devNow, _ := s.secrets.Load()
@@ -209,10 +298,9 @@ func (s *Service) restoreStaffSession(ctx context.Context) error {
 		if errors.Is(err, errStaffSessionTransient) || err.Error() == "network" {
 			return nil
 		}
-		var pinErr *staffPinError
-		if errors.As(err, &pinErr) && (pinErr.code == "session_expired" || pinErr.code == "forbidden") {
+		if staffSessionEnded(err) {
 			s.clearStaffPinSessionLocked("session_expired")
-			return pinErr
+			return err
 		}
 		return err
 	}
