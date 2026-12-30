@@ -4,7 +4,7 @@
 **Readiness:** [`Hotel-Product-Readiness-Matrix.md`](../Hotel-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Hotel-Implementation-Matrix.md`](../Hotel-Implementation-Matrix.md)
 
-**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 hotel SHARED tenant R3):** COVERAGE `UNIFIED-AUTH-01` — Elektraweb login `runInSatelliteTenant`, guest-request **no** org header, integration **15**, Next build exclude integration specs; AC-HOT-AUTH-UNIFIED **🟡**; `hotel.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `b28386176` hotel SHARED tenant R3):** COVERAGE `UNIFIED-AUTH-01` API actors — Elektraweb login `runInSatelliteTenant`, guest-request **no** org header, integration **15**, Next build exclude integration specs; Industry AC-HOT-AUTH-UNIFIED **🟡**; PRM rollup unchanged; `hotel.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `156ab6a9a` hotel SHARED tenant R2):** COVERAGE `UNIFIED-AUTH-01` API actors (`runInSatelliteTenant` after org-resolving helpers; Postgres integration **13**); Industry AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅); PRM rollup unchanged (Pilot open); `hotel.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
