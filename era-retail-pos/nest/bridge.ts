@@ -20,7 +20,7 @@ export async function enterRetailStaff(req: StaffRequest, res: Response): Promis
       cookies: expressCookieReader(req),
       headers: expressHeaderReader(req),
     });
-    if (!session) {
+    if (!session?.organizationId?.trim()) {
       res.status(401).json({ error: "Unauthorized" });
       return false;
     }
@@ -40,21 +40,22 @@ export function runWithRetailTenant<T>(
   session: { organizationId?: string } | null,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
-  return runWithSatelliteTenant({ organizationId }, fn);
+  const organizationId = session?.organizationId?.trim();
+  if (!organizationId) {
+    throw new Error("Unauthorized");
+  }
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  try {
-    const session = await getSatelliteSession({
-      cookies: expressCookieReader(req),
-      headers: expressHeaderReader(req),
-    });
+  const session = await getSatelliteSession({
+    cookies: expressCookieReader(req),
+    headers: expressHeaderReader(req),
+  });
+  if (session?.organizationId?.trim()) {
     return runWithRetailTenant(session, fn);
-  } catch {
-    return fn();
   }
+  return fn();
 }
 
 export function nestHeader(req: StaffRequest, name: string): string | null {

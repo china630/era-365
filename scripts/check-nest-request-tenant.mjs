@@ -53,6 +53,7 @@ export const DEFAULT_STRICT_TENANT_CALLEES = [
   "handleSatelliteStaffLogoutRequest",
   "runFnbTerminalBindAfterAuth",
   "assertFnbImportAccess",
+  "assertRetailImportAccess",
   "bootstrapKafeOwner",
   "syncCommercialOutletsBatch",
   "upsertCommercialOutletInFnb",

@@ -23,7 +23,7 @@
 
 Room charge when `shouldRouteRevenueToParent`; fiscal via `saleForSatelliteRouted`. Paid receipts store nullable `fiscalMetadata` beside `fiscalNumber`. Own-fiscal returns call kit `refund` with that JSON plus original lines. Selling prices append to `ProductPrice`.
 
-**SaaS Wave 3 request tenant:** staff login/SSO JWT `organizationId`; middleware `x-era-organization-id`; `getSatelliteSession()` (token org, active user, `requireRetailSatellite(org)`; one call per handler inside `try`); ops stamps via `requestOrganizationId()`. AC-RET-TENANT stays 🟡 — SHARED topology is not a sell claim.
+**SaaS request tenant (ADR unified-auth §1.1):** Nest `bridge.ts` `runWithRetailTenant` / `runWithStaffTenantIfPresent` (no session-error swallow); password login and SSO exchange run post-auth Prisma inside `runInSatelliteTenant`; refresh uses kit `handleSatelliteStaffRefreshRequest` ALS; S2S/integration handlers call `enterRequestTenant`; staff routes use session org ALS; pay/receipt `printChrome` reads org inside `runWithRetailTenant`. Enrolled in `scripts/nest-request-tenant/era-retail-pos.json`. Tests: `auth-login-repeated.spec.ts`, `retail-shared-auth-tenant-flow.spec.ts`. AC-RET-TENANT stays 🟡 — SHARED topology is not a sell claim.
 
 **RBAC Variant A (RET-RBAC-01):** `getSatelliteSession()` also builds `permissions` from the role row and checks the stamped API path against `api-route-permissions.ts` (unlisted → 403). Pages: middleware `authorizePage` + `page-route-permissions.ts`. A new staff route or page needs a catalog row in the same change. ADR retail-domain-permissions-and-rbac.
 
