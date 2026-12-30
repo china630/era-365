@@ -31,6 +31,28 @@ function unsignedJwt(payload: Record<string, unknown>): string {
   return `${part({ alg: "none", typ: "JWT" })}.${part(payload)}.sig`;
 }
 
+const GOTO_OPTS = { waitUntil: "domcontentloaded" as const, timeout: 120_000 };
+
+/** Chromium sometimes aborts the first navigation under mocked auth (ERR_ABORTED). */
+async function gotoDomContentLoaded(
+  page: import("@playwright/test").Page,
+  url: string,
+): Promise<void> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await page.goto(url, GOTO_OPTS);
+      return;
+    } catch (error) {
+      last = error;
+      const message = error instanceof Error ? error.message : String(error);
+      if (!message.includes("ERR_ABORTED") || attempt === 2) throw error;
+      await page.waitForTimeout(750);
+    }
+  }
+  throw last;
+}
+
 test("shell contract", async ({ browser }) => {
   test.skip(!appId || !baseURL || !appPath, "runner sets SHELL_PARITY_*");
   const app = JSON.parse(fs.readFileSync(appPath, "utf8")) as {
@@ -355,10 +377,7 @@ test("shell contract", async ({ browser }) => {
               { timeout: 20_000 },
             )
             .catch(() => undefined);
-          await page.goto(`${baseURL}${routePath}`, {
-            waitUntil: "domcontentloaded",
-            timeout: 120_000,
-          });
+          await gotoDomContentLoaded(page, `${baseURL}${routePath}`);
           await meReady;
           await page
             .waitForSelector("header, h1, aside", { timeout: 20_000 })
