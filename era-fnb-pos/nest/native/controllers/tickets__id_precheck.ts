@@ -38,11 +38,13 @@ export class TicketsIdPrecheckController {
           return sendJson(httpRes, { error: "Ticket is not open" }, 400);
         }
         const organizationId = requestOrganizationId();
-        const lines = (ticket.lines ?? []).map((line) => ({
-          name: line.description,
-          qty: line.qty,
-          amount: Math.round(Number(line.unitPriceAzn) * line.qty * 100) / 100,
-        }));
+        const lines = (ticket.lines ?? [])
+          .filter((line) => line.kitchenStatus !== "VOID")
+          .map((line) => ({
+            name: line.description,
+            qty: line.qty,
+            amount: Math.round(Number(line.unitPriceAzn) * line.qty * 100) / 100,
+          }));
         const existing = await createPrintJob({
           organizationId,
           ticketId: ticket.id,

@@ -33,6 +33,7 @@ type FiscalDevice = {
 
 export default function PosShiftPanel() {
   const t = useTranslations("shift");
+  const tf = useTranslations("floor");
   const tc = useTranslations("common");
   const [shift, setShift] = useState<OpenShift | null>(null);
   const [none, setNone] = useState(false);
@@ -331,7 +332,7 @@ export default function PosShiftPanel() {
           )}
           {shift?.stale ? (
             <p className="max-w-xs text-sm text-[#C0392B]">
-              {t("staleNotice")}
+              {canClose ? tf("shiftStaleCashier") : tf("shiftStaleWaiter")}
             </p>
           ) : null}
         </div>

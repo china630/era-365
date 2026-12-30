@@ -297,8 +297,16 @@ export async function reportPosShiftStatusBestEffort(
         setTimeout(() => reject(new Error("PMS shift report timeout")), PMS_SHIFT_REPORT_TIMEOUT_MS);
       }),
     ]);
-  } catch {
-    // Best-effort: operational shift already committed.
+  } catch (err) {
+    console.warn(
+      "fnb-pms-shift-report-best-effort-failed",
+      JSON.stringify({
+        outletCode: payload.outletCode,
+        status: payload.status,
+        shiftId: payload.shiftId ?? null,
+        message: err instanceof Error ? err.message : String(err),
+      }),
+    );
   }
 }
 

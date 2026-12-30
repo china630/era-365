@@ -7,10 +7,10 @@ import { cashDrawerForShift } from "@/lib/cash-drawer";
 import {
   countShiftCloseBlockers,
   createPosCashDrop,
-  createPosShift,
   finalizePosShiftClose,
   findOpenPosShiftForOutlet,
 } from "@/lib/shift.service";
+import { manualOpenPosShiftForOutlet } from "@/lib/open-shift";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
 import {
   createCardSettlement,
@@ -135,18 +135,44 @@ export async function applyDesktopShiftOp(input: {
     if (!outletAllowsTill(outlet)) {
       return { ok: false, status: 400, body: { error: "Outlet has no till capability", code: "OUTLET_NO_TILL" } };
     }
-    const existing = await findOpenPosShiftForOutlet(outlet.id);
-    if (existing) return { ok: true, status: 200, body: { shiftId: existing.id, reused: true } };
     const openingCash = Math.max(0, num(input.payload.openingCash, 0));
-    const shift = await createPosShift({
+    const fiscalDeviceId = str(input.payload.fiscalDeviceId) || null;
+    const bankTerminalId = str(input.payload.bankTerminalId) || null;
+    const { shift, created, floatApplied } = await manualOpenPosShiftForOutlet({
       outletId: outlet.id,
+      organizationId: input.organizationId,
+      outletCode: outlet.code,
       openingCash,
       openedBy: sessionActorName(input.session),
-      fiscalDeviceId: str(input.payload.fiscalDeviceId) || null,
-      bankTerminalId: str(input.payload.bankTerminalId) || null,
+      fiscalDeviceId,
+      bankTerminalId,
     });
-    await recordFbAudit({ userId: input.session?.sub }, "PosShift", shift.id, "OPEN", { openingCash, outletId: outlet.id });
-    return { ok: true, status: 201, body: { shiftId: shift.id, openingCash } };
+    if (!created && !floatApplied) {
+      return { ok: true, status: 200, body: { shiftId: shift.id, reused: true } };
+    }
+    if (created) {
+      await reportPosShiftStatus({
+        outletCode: outlet.code,
+        status: "OPEN",
+        shiftId: shift.id,
+      });
+    }
+    await recordFbAudit(
+      { userId: input.session?.sub },
+      "PosShift",
+      shift.id,
+      "OPEN",
+      {
+        openingCash: Number(shift.openingCash),
+        outletId: outlet.id,
+        floatAppliedToAutoShift: floatApplied,
+      },
+    );
+    return {
+      ok: true,
+      status: created ? 201 : 200,
+      body: { shiftId: shift.id, openingCash: Number(shift.openingCash), reused: !created },
+    };
   }
 
   if (kind === "shift.cashIn" || kind === "shift.cashOut") {

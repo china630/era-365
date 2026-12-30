@@ -5,7 +5,7 @@ import { z } from "zod";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
 import { closedTicketsForShiftDrawer, countOpenHeldTickets, findLatestOpenPosShift, reportFnbPosStationCapacityFireAndForget } from "@/lib/shift.service";
 import { manualOpenPosShiftForOutlet } from "@/lib/open-shift";
-import { reportPosShiftStatusBestEffort } from "@/lib/pms-bridge-client";
+import { reportPosShiftStatus } from "@/lib/pms-bridge-client";
 import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
@@ -153,7 +153,7 @@ export class ShiftsOpenController {
       }
     }
 
-    const { shift, created } = await manualOpenPosShiftForOutlet({
+    const { shift, created, floatApplied } = await manualOpenPosShiftForOutlet({
       outletId: outlet.id,
       organizationId,
       outletCode: outlet.code,
@@ -164,10 +164,26 @@ export class ShiftsOpenController {
     });
 
     if (!created) {
+      if (floatApplied) {
+        await recordFbAudit(
+          { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
+          "PosShift",
+          shift.id,
+          "OPEN",
+          {
+            outletId: outlet.id,
+            outletCode: outlet.code,
+            openingCash: body.openingCash,
+            floatAppliedToAutoShift: true,
+            fiscalDeviceId: fiscalDeviceId ?? null,
+            bankTerminalId: bankTerminalId ?? null,
+          },
+        );
+      }
       return sendJson(httpRes, shift);
     }
 
-    void reportPosShiftStatusBestEffort(
+    await reportPosShiftStatus(
       {
         outletCode: outlet.code,
         status: "OPEN",

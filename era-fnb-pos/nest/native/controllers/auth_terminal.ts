@@ -34,21 +34,24 @@ export class AuthTerminalController {
   @HttpCode(200)
   async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
     try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
-      
-
-  
-    const live = await liveTerminal({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
-    if (!live) return sendJson(httpRes, { bound: false });
-    return sendJson(httpRes, {
-      bound: true,
-      outletCode: live.outlet.code,
-      outletName: live.outlet.name,
-    });
-  
-        });
-      })();
+      const claims = readTerminalCookie(terminalCookieHeader({ headers: { get: (name: string) => nestHeader(httpReq, name) } }));
+      if (!claims) {
+        return sendJson(httpRes, { bound: false });
+      }
+      const live = await runWithSatelliteTenant({ organizationId: claims.organizationId }, async () => {
+        const outlet = await findLiveTerminalOutlet(claims.outletId, claims.organizationId);
+        if (!outlet) return null;
+        if (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= claims.boundAt) {
+          return null;
+        }
+        return { claims, outlet };
+      });
+      if (!live) return sendJson(httpRes, { bound: false });
+      return sendJson(httpRes, {
+        bound: true,
+        outletCode: live.outlet.code,
+        outletName: live.outlet.name,
+      });
     } catch (err) {
       await sendRouteError(httpRes, err);
     }

@@ -22,8 +22,9 @@ run("acceptance consistency", "node", [
   "scripts/check-acceptance-consistency.mjs",
   ...(strict ? ["--strict"] : []),
 ]);
-run("satellite raw SQL ban", "node", ["scripts/check-satellite-raw-sql.mjs"]);
 run("bridge tenant bind", "node", ["scripts/check-bridge-tenant-bind.mjs"]);
+run("nest request tenant", "node", ["scripts/check-nest-request-tenant.mjs"]);
+run("satellite raw SQL ban", "node", ["scripts/check-satellite-raw-sql.mjs"]);
 run("satellite session standard", "node", ["scripts/check-satellite-session-standard.mjs"]);
 run("mutation audit belt hooks", "node", ["scripts/check-mutation-audit-belt.mjs"]);
 run("integration audit strict", "npm", ["run", "audit:integration:strict"]);
