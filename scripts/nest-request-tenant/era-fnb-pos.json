@@ -1,0 +1,9 @@
+{
+  "enforce": true,
+  "allowlist": "era-fnb-pos-allowlist.txt",
+  "backgroundJobs": [
+    "src/lib/fiscal-sale-queue.service.ts",
+    "src/lib/public-outlet.service.ts",
+    "src/lib/kafe-org-bootstrap.ts"
+  ]
+}
