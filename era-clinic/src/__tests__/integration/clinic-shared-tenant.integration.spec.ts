@@ -53,6 +53,7 @@ import {
 } from "../../../../packages/satellite-kit/src/tenancy/runtime-config-memory";
 import { defaultGuestIdentityExpiresAt } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+import { todayBakuYmd } from "@/lib/baku-day";
 import {
   getProcedureLoadMatrix,
   invalidateProcedureLoadCache,
@@ -125,7 +126,7 @@ describe("clinic SHARED tenant integration", () => {
   });
 
   it("isolates procedure-load cache per organization", async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayBakuYmd();
     const scheduledAt = new Date(`${today}T10:00:00+04:00`);
     await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
       const patient = await prisma.patientRef.create({
