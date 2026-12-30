@@ -226,34 +226,48 @@ export async function decideManagerRequest(input: {
 
   let result: unknown;
   try {
-    result = await executeManagerRequestOperation({
-      organizationId: input.organizationId,
-      operationType: op,
-      paramsJson: request.paramsJson,
-      ticketId: request.ticketId,
-      actorStaffCode: input.deciderStaffCode,
-      approvedRequestId: request.id,
-    });
+    result = await prisma.$transaction(
+      async (tx) => {
+        const locked = await tx.fnbManagerRequest.findFirst({
+          where: { id: request.id, status: FnbManagerRequestStatus.PENDING },
+        });
+        if (!locked) {
+          throw new ManagerRequestServiceError("Request already decided", 409, "REQUEST_ALREADY_DECIDED");
+        }
+
+        const execResult = await executeManagerRequestOperation({
+          organizationId: input.organizationId,
+          operationType: op,
+          paramsJson: request.paramsJson,
+          ticketId: request.ticketId,
+          actorStaffCode: input.deciderStaffCode,
+          approvedRequestId: request.id,
+        });
+
+        const claimed = await tx.fnbManagerRequest.updateMany({
+          where: { id: request.id, status: FnbManagerRequestStatus.PENDING },
+          data: {
+            status: FnbManagerRequestStatus.APPROVED,
+            decidedByStaffRosterId: managerStaffRosterId,
+            decidedAt: new Date(),
+            confirmationMethod: input.managerConfirmation
+              ? FnbManagerConfirmationMethod.PIN_ON_SPOT
+              : FnbManagerConfirmationMethod.QUEUE,
+          },
+        });
+        if (claimed.count === 0) {
+          throw new ManagerRequestServiceError("Request already decided", 409, "REQUEST_ALREADY_DECIDED");
+        }
+        return execResult;
+      },
+      { maxWait: 10_000, timeout: 120_000 },
+    );
   } catch (err) {
+    if (err instanceof ManagerRequestServiceError) throw err;
     if (err instanceof ExecuteManagerRequestError) {
       throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
     }
     throw err;
-  }
-
-  const claimed = await prisma.fnbManagerRequest.updateMany({
-    where: { id: request.id, status: FnbManagerRequestStatus.PENDING },
-    data: {
-      status: FnbManagerRequestStatus.APPROVED,
-      decidedByStaffRosterId: managerStaffRosterId,
-      decidedAt: new Date(),
-      confirmationMethod: input.managerConfirmation
-        ? FnbManagerConfirmationMethod.PIN_ON_SPOT
-        : FnbManagerConfirmationMethod.QUEUE,
-    },
-  });
-  if (claimed.count === 0) {
-    throw new ManagerRequestServiceError("Request already decided", 409, "REQUEST_ALREADY_DECIDED");
   }
 
   await notifyManagerRequestDecision({

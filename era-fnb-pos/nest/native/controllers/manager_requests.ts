@@ -80,8 +80,21 @@ export class ManagerRequestsController {
         if (denyPinSessionCurrentOutlet(session, outletId, httpRes, sendJson)) return;
         const authorStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         const managerView = staffHasManagerQueueDeciderRole(session);
+        if (managerView) {
+          const pending = await listManagerRequests({
+            organizationId,
+            outletId,
+            tab: "pending",
+            managerView: true,
+            authorStaffRosterId,
+          });
+          const count = pending.filter((row) =>
+            staffCanDecideManagerOperation(session, row.operationType as ManagerOperationType),
+          ).length;
+          return sendJson(httpRes, { count });
+        }
         const count = await countPendingManagerRequestsForOutlet(organizationId, outletId, {
-          managerView,
+          managerView: false,
           authorStaffRosterId,
         });
         return sendJson(httpRes, { count });
