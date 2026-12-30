@@ -1,6 +1,7 @@
 /**
  * SHARED tenancy with two orgs on real Postgres through Nest controllers.
  */
+import { randomBytes } from "node:crypto";
 import { HttpException } from "@nestjs/common";
 
 const ORG_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -443,7 +444,7 @@ describe("hotel SHARED tenant integration", () => {
     const priorFlag = process.env.ELEKTRAWEB_BRIDGE_ENABLED;
     const priorJwt = process.env.AUTH_JWT_SECRET;
     process.env.ELEKTRAWEB_BRIDGE_ENABLED = "1";
-    process.env.AUTH_JWT_SECRET = "integration-auth-jwt-secret-min-16-chars";
+    process.env.AUTH_JWT_SECRET = randomBytes(32).toString("hex");
     setRuntimeConfigMemory({ deploymentTopology: "SHARED", vendorBridgesEnabled: true });
     await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
       await prisma.elektrawebBridgePolicy.upsert({
