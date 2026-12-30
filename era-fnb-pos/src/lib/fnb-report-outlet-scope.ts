@@ -47,8 +47,8 @@ export async function resolveReportOutletForSession(input: {
   if (fallback && visible.includes(fallback)) {
     return { ok: true, outletId: fallback, canPickOutlet };
   }
-  if (visible.length === 1) {
+  if (visible.length >= 1) {
     return { ok: true, outletId: visible[0]!, canPickOutlet };
   }
-  return { ok: false, error: "Select an outlet", status: 400 };
+  return { ok: false, error: "No outlet available", status: 400 };
 }

@@ -42,9 +42,16 @@ export function deriveListStatus(input: {
   status: string;
   mergedIntoTicketId: string | null;
   movedLinesFromCount: number;
+  totalAzn?: number;
 }): ChecksListStatus {
   if (input.mergedIntoTicketId) return "TRANSFERRED";
-  if (input.movedLinesFromCount > 0 && (input.status === "VOID" || input.status === "CLOSED")) {
+  const total = input.totalAzn ?? 0;
+  if (input.status === "VOID" && input.movedLinesFromCount > 0) return "TRANSFERRED";
+  if (
+    input.status === "CLOSED" &&
+    input.movedLinesFromCount > 0 &&
+    total <= 0
+  ) {
     return "TRANSFERRED";
   }
   if (input.status === "VOID") return "CANCELLED";
@@ -78,4 +85,27 @@ export function matchesChecksTab(
     default:
       return true;
   }
+}
+
+/** Calendar day strictly before `ymd` (YYYY-MM-DD), for business-day presets. */
+export function calendarDayBeforeYmd(ymd: string): string {
+  const base = Date.parse(`${ymd}T00:00:00.000Z`);
+  if (!Number.isFinite(base)) return ymd;
+  const prev = new Date(base - 86_400_000);
+  const y = prev.getUTCFullYear();
+  const m = String(prev.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(prev.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const CSV_INJECTION_PREFIX = /^[=+\-@\t\r]/;
+
+/** RFC-4180 quoting + spreadsheet formula neutralization for text cells. */
+export function formatCsvTextCell(raw: string): string {
+  let value = raw;
+  if (CSV_INJECTION_PREFIX.test(value.trimStart()) || CSV_INJECTION_PREFIX.test(value)) {
+    value = `'${value}`;
+  }
+  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
+  return value;
 }

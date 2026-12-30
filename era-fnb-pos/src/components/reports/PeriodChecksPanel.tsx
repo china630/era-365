@@ -17,6 +17,11 @@ import {
 } from "@era/satellite-kit/ui";
 import { CARD_CLASS } from "@/lib/design-system";
 import ClosedTicketActions from "@/components/ClosedTicketActions";
+import {
+  fetchOpenTickets,
+  OpenTicketsModal,
+  type OpenTicketRow,
+} from "@/components/new-mode/NewModeOpsModals";
 
 type TabId = "all" | "open" | "closed" | "discounted" | "refund" | "cancelled";
 
@@ -52,6 +57,7 @@ type Report = {
   fromYmd: string;
   toYmd: string;
   canPickOutlet?: boolean;
+  outletId?: string;
 };
 
 type OutletOpt = { value: string; label: string };
@@ -74,16 +80,35 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
   const [loadError, setLoadError] = useState(false);
   const [checkId, setCheckId] = useState<string | null>(null);
   const [checkDetail, setCheckDetail] = useState<Record<string, unknown> | null>(null);
+  const [openTicketsOpen, setOpenTicketsOpen] = useState(false);
+  const [openTicketRows, setOpenTicketRows] = useState<OpenTicketRow[]>([]);
 
   const periodInvalid = useMemo(() => {
-    if (!fromYmd || !toYmd) return true;
+    if (!fromYmd || !toYmd) return false;
     return fromYmd > toYmd;
   }, [fromYmd, toYmd]);
 
+  const paymentMethodOptions = useMemo(
+    () =>
+      [
+        "CASH",
+        "CARD",
+        "TRANSFER",
+        "ROOM",
+        "LIMIT",
+        "MIXED",
+        "IKRAM",
+        "CARI",
+      ] as const,
+    [],
+  );
+
   const queryBase = useCallback(() => {
     const p = new URLSearchParams();
-    p.set("from", fromYmd);
-    p.set("to", toYmd);
+    if (fromYmd && toYmd) {
+      p.set("from", fromYmd);
+      p.set("to", toYmd);
+    }
     p.set("tab", tab);
     p.set("page", String(page));
     if (table.trim()) p.set("table", table.trim());
@@ -95,10 +120,18 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
   }, [checkNo, fromYmd, method, outletId, page, tab, table, toYmd, waiter]);
 
   const load = useCallback(async () => {
-    if (periodInvalid || !fromYmd || !toYmd) return;
+    if (periodInvalid) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setLoadError(false);
-    const res = await fetch(`/api/checks/period?${queryBase().toString()}`);
+    const p = queryBase();
+    if (!fromYmd || !toYmd) {
+      p.delete("from");
+      p.delete("to");
+    }
+    const res = await fetch(`/api/checks/period?${p.toString()}`);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data) {
       setLoadError(true);
@@ -108,8 +141,11 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
       return;
     }
     setReport(data as Report);
-    if (data.fromYmd && !fromYmd) setFromYmd(data.fromYmd);
-    if (data.toYmd && !toYmd) setToYmd(data.toYmd);
+    if (data.fromYmd && data.fromYmd !== fromYmd) setFromYmd(data.fromYmd);
+    if (data.toYmd && data.toYmd !== toYmd) setToYmd(data.toYmd);
+    if (data.canPickOutlet && data.outletId) {
+      setOutletId((prev) => prev || String(data.outletId));
+    }
     setLoading(false);
   }, [fromYmd, periodInvalid, queryBase, t, toYmd]);
 
@@ -127,11 +163,6 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
       })
       .catch(() => null);
   }, []);
-
-  useEffect(() => {
-    if (!fromYmd && report?.fromYmd) setFromYmd(report.fromYmd);
-    if (!toYmd && report?.toYmd) setToYmd(report.toYmd);
-  }, [fromYmd, report, toYmd]);
 
   useEffect(() => {
     void load();
@@ -185,13 +216,14 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
             value={method}
             options={[
               { value: "", label: t("methodAny") },
-              { value: "CASH", label: "CASH" },
-              { value: "CARD", label: "CARD" },
-              { value: "TRANSFER", label: "TRANSFER" },
+              ...paymentMethodOptions.map((code) => ({
+                value: code,
+                label: t(`method_${code}`),
+              })),
             ]}
             onChange={(v) => setMethod(String(v ?? ""))}
           />
-          {report?.canPickOutlet && outlets.length > 1 ? (
+          {report?.canPickOutlet && outlets.length > 0 ? (
             <CatalogField
               kind="ENTITY_REF"
               label={t("outlet")}
@@ -221,7 +253,10 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
             type="button"
             className={SECONDARY_BUTTON_CLASS}
             onClick={() => {
-              window.location.href = "/floor";
+              void fetchOpenTickets().then((rows) => {
+                setOpenTicketRows(rows);
+                setOpenTicketsOpen(true);
+              });
             }}
           >
             {t("allOpen")}
@@ -264,7 +299,9 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
             <thead className="bg-[#F4F6F7] text-xs uppercase text-[#7F8C8D]">
               <tr>
                 <th className="px-2 py-2">#</th>
-                <th className="px-2 py-2">{t("colDate")}</th>
+                <th className="px-2 py-2">{t("colOutlet")}</th>
+                <th className="px-2 py-2">{t("colOpened")}</th>
+                <th className="px-2 py-2">{t("colClosed")}</th>
                 <th className="px-2 py-2">{t("colTable")}</th>
                 <th className="px-2 py-2">{t("colWaiter")}</th>
                 <th className="px-2 py-2">{t("colGuests")}</th>
@@ -283,8 +320,10 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
                   onClick={() => void openCheck(row.id)}
                 >
                   <td className="px-2 py-2">{row.dayNo ?? "—"}</td>
+                  <td className="px-2 py-2">{row.outletCode}</td>
+                  <td className="px-2 py-2 whitespace-nowrap">{bakuDateTimeDisplay(row.openedAt)}</td>
                   <td className="px-2 py-2 whitespace-nowrap">
-                    {bakuDateTimeDisplay(row.closedAt ?? row.openedAt)}
+                    {row.closedAt ? bakuDateTimeDisplay(row.closedAt) : "—"}
                   </td>
                   <td className="px-2 py-2">{row.tableCode ?? "—"}</td>
                   <td className="px-2 py-2">{row.waiterLabel ?? "—"}</td>
@@ -340,6 +379,15 @@ export default function PeriodChecksPanel({ backHref }: { backHref: string }) {
           <CheckCardBody detail={checkDetail} ticketId={checkId!} onDone={() => void openCheck(checkId!)} />
         ) : null}
       </ModalShell>
+      <OpenTicketsModal
+        open={openTicketsOpen}
+        rows={openTicketRows}
+        onClose={() => setOpenTicketsOpen(false)}
+        onSelect={(row) => {
+          setOpenTicketsOpen(false);
+          window.location.href = `/floor?ticket=${encodeURIComponent(row.id)}`;
+        }}
+      />
     </ReportsPeriodShell>
   );
 }
@@ -355,10 +403,20 @@ function CheckCardBody({
 }) {
   const t = useTranslations("checksPeriod");
   const lines = Array.isArray(detail.lines)
-    ? (detail.lines as Array<{ id: string; description: string; qty: number; unitPriceAzn: number; kitchenStatus?: string }>).filter(
-        (l) => l.kitchenStatus !== "VOID",
-      )
+    ? (detail.lines as Array<{
+        id: string;
+        description: string;
+        qty: number;
+        unitPriceAzn: number;
+        kitchenStatus?: string;
+        movedFromTicketId?: string | null;
+        modifiers?: Array<{ id: string; name: string; priceDeltaAzn?: number | string }>;
+      }>).filter((l) => l.kitchenStatus !== "VOID")
     : [];
+  const movedLines = Array.isArray(detail.movedLines)
+    ? (detail.movedLines as Array<{ id: string; description: string; qty: number }>)
+    : [];
+  const mergedInto = detail.mergedIntoTicket as { id?: string } | null | undefined;
   const payments = Array.isArray(detail.payments) ? detail.payments : [];
   const status = String(detail.status ?? "");
   const firstPay = payments.find(
@@ -367,13 +425,43 @@ function CheckCardBody({
 
   return (
     <div className="space-y-3">
-      <ul className="list-none space-y-1 p-0 text-sm">
+      <ul className="list-none space-y-2 p-0 text-sm">
         {lines.map((line) => (
           <li key={line.id}>
-            {line.description} × {line.qty} — {Number(line.unitPriceAzn).toFixed(2)} AZN
+            <span className="font-medium">
+              {line.description} × {line.qty} — {Number(line.unitPriceAzn).toFixed(2)} AZN
+            </span>
+            {line.movedFromTicketId ? (
+              <p className="m-0 text-xs text-[#7F8C8D]">{t("lineMovedFrom", { id: line.movedFromTicketId.slice(0, 8) })}</p>
+            ) : null}
+            {line.modifiers?.length ? (
+              <ul className="m-0 mt-1 list-disc pl-5 text-xs text-[#5D6D7E]">
+                {line.modifiers.map((mod) => (
+                  <li key={mod.id}>
+                    {mod.name}
+                    {mod.priceDeltaAzn != null ? ` (+${Number(mod.priceDeltaAzn).toFixed(2)})` : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>
+      {movedLines.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-semibold">{t("movedLinesTitle")}</h3>
+          <ul className="list-none p-0 text-sm text-[#7F8C8D]">
+            {movedLines.map((line) => (
+              <li key={line.id}>
+                {line.description} × {line.qty}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {mergedInto?.id ? (
+        <p className="text-sm text-[#7F8C8D]">{t("mergedInto", { id: mergedInto.id.slice(0, 8) })}</p>
+      ) : null}
       {payments.length ? (
         <div>
           <h3 className="text-sm font-semibold">{t("payments")}</h3>

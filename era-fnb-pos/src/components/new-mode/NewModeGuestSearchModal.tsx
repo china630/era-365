@@ -9,7 +9,7 @@ export type InHouseGuestRow = {
   roomNumber: string;
   guestName: string;
   allowRoomCharge: boolean;
-  blockReason?: string | null;
+  denyReason?: string | null;
 };
 
 type Props = {
@@ -18,6 +18,14 @@ type Props = {
   linkTicketId?: string | null;
   onLinked?: () => void;
 };
+
+function parseInHouseRows(data: unknown): InHouseGuestRow[] {
+  if (Array.isArray(data)) return data as InHouseGuestRow[];
+  if (data && typeof data === "object" && Array.isArray((data as { guests?: unknown }).guests)) {
+    return (data as { guests: InHouseGuestRow[] }).guests;
+  }
+  return [];
+}
 
 export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, onLinked }: Props) {
   const t = useTranslations("newMode.guestSearch");
@@ -33,12 +41,12 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
     try {
       const res = await fetch("/api/in-house");
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
+      if (!res.ok || (data && typeof data === "object" && (data as { unavailable?: boolean }).unavailable)) {
         setHotelError(true);
         setRows([]);
         return;
       }
-      setRows(Array.isArray(data) ? data : []);
+      setRows(parseInHouseRows(data));
     } finally {
       setLoading(false);
     }
@@ -55,12 +63,12 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
     try {
       const res = await fetch(`/api/in-house?query=${encodeURIComponent(q)}`);
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
+      if (!res.ok || (data && typeof data === "object" && (data as { unavailable?: boolean }).unavailable)) {
         setHotelError(true);
         setRows([]);
         return;
       }
-      setRows(Array.isArray(data) ? data : []);
+      setRows(parseInHouseRows(data));
     } finally {
       setLoading(false);
     }
@@ -70,7 +78,7 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
     if (!linkTicketId) return;
     if (!guest.allowRoomCharge) {
       showApiError({
-        error: guest.blockReason?.trim() || tf("guestRoomChargeBlocked"),
+        error: guest.denyReason?.trim() || tf("guestRoomChargeBlocked"),
       });
       return;
     }
@@ -146,7 +154,7 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
                         t("chargeAllowed")
                       ) : (
                         <span className="text-[#C0392B]">
-                          {row.blockReason?.trim() || t("chargeBlocked")}
+                          {row.denyReason?.trim() || t("chargeBlocked")}
                         </span>
                       )}
                     </td>

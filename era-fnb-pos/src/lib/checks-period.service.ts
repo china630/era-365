@@ -2,7 +2,8 @@ import type { TicketStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { businessDayBounds } from "@/lib/business-day";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { daySeqMap } from "@/lib/ticket-helpers";
+import { daySeqMapForReportRange } from "@/lib/ticket-helpers";
+import { formatCsvTextCell } from "@/lib/checks-period.pure";
 import { requestOrganizationId } from "@/lib/request-organization";
 import {
   countsAsClosedSale,
@@ -105,6 +106,7 @@ function checksListStatusFromRow(row: TicketRow): ChecksListStatus {
     status: row.status,
     mergedIntoTicketId: row.mergedIntoTicketId,
     movedLinesFromCount: row._count.movedLines,
+    totalAzn: num(row.totalAzn),
   });
 }
 
@@ -230,7 +232,14 @@ export async function checksPeriodReport(filters: ChecksPeriodFilters): Promise<
     include: ticketInclude,
   });
 
-  const dayNos = organizationId ? await daySeqMap(organizationId) : new Map<string, number>();
+  const dayNos = organizationId
+    ? await daySeqMapForReportRange(
+        organizationId,
+        filters.fromYmd,
+        filters.toYmd,
+        businessDayStart,
+      )
+    : new Map<string, number>();
 
   let mapped: RowInternal[] = tickets
     .filter((row) => rowMatchesPeriod(row as TicketRow, start, end))
@@ -309,24 +318,19 @@ export function checksPeriodToCsv(rows: ChecksPeriodRow[]): string {
       row.dayNo ?? "",
       row.openedAt,
       row.closedAt ?? "",
-      row.outletCode,
-      row.tableCode ?? "",
-      csvEscape(row.waiterLabel ?? ""),
+      formatCsvTextCell(row.outletCode),
+      formatCsvTextCell(row.tableCode ?? ""),
+      formatCsvTextCell(row.waiterLabel ?? ""),
       row.covers,
-      row.paymentMethod ?? "",
+      formatCsvTextCell(row.paymentMethod ?? ""),
       row.discountAzn.toFixed(2),
       row.totalAzn.toFixed(2),
-      row.listStatus,
-      row.fiscalStatus,
+      formatCsvTextCell(row.listStatus),
+      formatCsvTextCell(row.fiscalStatus),
     ];
     lines.push(cells.join(","));
   }
   return lines.join("\n");
-}
-
-function csvEscape(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
 }
 
 export async function checksPeriodAllRowsForExport(

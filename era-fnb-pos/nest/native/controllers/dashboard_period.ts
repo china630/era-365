@@ -88,6 +88,7 @@ export class DashboardPeriodController {
         return sendJson(httpRes, {
           ...report,
           canPickOutlet: outletResolved.canPickOutlet,
+          outletId: outletResolved.outletId,
         });
       });
     } catch (err) {

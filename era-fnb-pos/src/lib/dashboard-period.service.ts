@@ -1,7 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { deriveListStatus, countsAsClosedSale } from "@/lib/checks-period.pure";
+import {
+  calendarDayBeforeYmd,
+  deriveListStatus,
+  countsAsClosedSale,
+  formatCsvTextCell,
+} from "@/lib/checks-period.pure";
 import { bakuDateKey, bakuHourMinute } from "@era/satellite-kit/time";
 
 export type DashboardPeriodPreset = "today" | "yesterday" | "week" | "custom";
@@ -49,8 +54,7 @@ export async function resolveDashboardRange(
     return { fromYmd: today, toYmd: today, preset };
   }
   if (preset === "yesterday") {
-    const { start } = businessDayBounds(today, profile.businessDayStart);
-    const ymd = bakuDateKey(new Date(start.getTime() - 60 * 60 * 1000));
+    const ymd = calendarDayBeforeYmd(today);
     return { fromYmd: ymd, toYmd: ymd, preset };
   }
   if (preset === "week") {
@@ -103,6 +107,7 @@ export async function dashboardPeriodReport(input: {
       status: ticket.status,
       mergedIntoTicketId: ticket.mergedIntoTicketId,
       movedLinesFromCount: ticket._count.movedLines,
+      totalAzn: num(ticket.totalAzn),
     });
     return countsAsClosedSale({
       status: ticket.status,
@@ -218,25 +223,46 @@ export async function dashboardPeriodReport(input: {
 }
 
 export function dashboardPeriodToCsv(report: DashboardPeriodResult): string {
+  const c = report.cards;
   const lines: string[] = [
-    `range,${report.range.fromYmd},${report.range.toYmd}`,
-    `closedRevenueAzn,${report.cards.closedRevenueAzn}`,
-    `openTotalAzn,${report.cards.openTotalAzn}`,
-    `closedCount,${report.cards.closedCount}`,
+    "metric,value",
+    `${formatCsvTextCell("closedRevenueAzn")},${c.closedRevenueAzn.toFixed(2)}`,
+    `${formatCsvTextCell("openTotalAzn")},${c.openTotalAzn.toFixed(2)}`,
+    `${formatCsvTextCell("closedCount")},${c.closedCount}`,
+    `${formatCsvTextCell("averageCheckAzn")},${c.averageCheckAzn.toFixed(2)}`,
+    `${formatCsvTextCell("guestCount")},${c.guestCount}`,
+    `${formatCsvTextCell("averagePerGuestAzn")},${c.averagePerGuestAzn.toFixed(2)}`,
+    `${formatCsvTextCell("discountAzn")},${c.discountAzn.toFixed(2)}`,
+    `${formatCsvTextCell("refundAzn")},${c.refundAzn.toFixed(2)}`,
     "",
     "paymentMethod,count,amountAzn",
   ];
   for (const row of report.byPaymentMethod) {
-    lines.push(`${row.method},${row.count},${row.amountAzn.toFixed(2)}`);
+    lines.push(
+      `${formatCsvTextCell(row.method)},${row.count},${row.amountAzn.toFixed(2)}`,
+    );
   }
   lines.push("", "waiter,checks,guests,amountAzn");
   for (const row of report.byWaiter) {
-    lines.push(`${csvEscape(row.waiter)},${row.checks},${row.guests},${row.amountAzn.toFixed(2)}`);
+    lines.push(
+      `${formatCsvTextCell(row.waiter)},${row.checks},${row.guests},${row.amountAzn.toFixed(2)}`,
+    );
+  }
+  lines.push("", "category,qty,amountAzn");
+  for (const row of report.byCategory) {
+    lines.push(
+      `${formatCsvTextCell(row.category)},${row.qty},${row.amountAzn.toFixed(2)}`,
+    );
+  }
+  lines.push("", "dish,qty,amountAzn");
+  for (const row of report.topDishes) {
+    lines.push(
+      `${formatCsvTextCell(row.dish)},${row.qty},${row.amountAzn.toFixed(2)}`,
+    );
+  }
+  lines.push("", "hour,checks,amountAzn");
+  for (const row of report.byHour) {
+    lines.push(`${formatCsvTextCell(row.hour)},${row.checks},${row.amountAzn.toFixed(2)}`);
   }
   return lines.join("\n");
-}
-
-function csvEscape(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
 }

@@ -271,7 +271,7 @@ export class PrintJobsController {
           return;
         }
         const rosterId =
-          (await resolveSessionStaffRosterId(session!)) ??
+          (await resolveSessionStaffRosterId(organizationId, session!)) ??
           (await waiterStaffRosterIdFromSession(session));
         const statusPayload = await printQueueStatusForSession({
           organizationId,

@@ -32,7 +32,10 @@ type Report = {
   byHour: Array<{ hour: string; checks: number; amountAzn: number }>;
   range: { fromYmd: string; toYmd: string };
   canPickOutlet?: boolean;
+  outletId?: string;
 };
+
+type OutletOpt = { value: string; label: string };
 
 export default function DashboardPeriodPanel({ backHref }: { backHref: string }) {
   const t = useTranslations("dashboardPeriod");
@@ -41,6 +44,7 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
   const [fromYmd, setFromYmd] = useState("");
   const [toYmd, setToYmd] = useState("");
   const [outletId, setOutletId] = useState("");
+  const [outlets, setOutlets] = useState<OutletOpt[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -64,10 +68,30 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
       return;
     }
     setReport(data as Report);
-    if (data.range?.fromYmd) setFromYmd(data.range.fromYmd);
-    if (data.range?.toYmd) setToYmd(data.range.toYmd);
+    if (preset === "custom") {
+      if (data.range?.fromYmd && data.range.fromYmd !== fromYmd) setFromYmd(data.range.fromYmd);
+      if (data.range?.toYmd && data.range.toYmd !== toYmd) setToYmd(data.range.toYmd);
+    }
+    if (data.canPickOutlet && data.outletId) {
+      setOutletId((prev) => prev || String(data.outletId));
+    }
     setLoading(false);
   }, [fromYmd, outletId, preset, t, toYmd]);
+
+  useEffect(() => {
+    void fetch("/api/outlets")
+      .then((r) => r.json())
+      .then((data) => {
+        const list = Array.isArray(data?.outlets) ? data.outlets : [];
+        setOutlets(
+          list.map((o: { id: string; code: string; name: string }) => ({
+            value: o.id,
+            label: `${o.code} — ${o.name}`,
+          })),
+        );
+      })
+      .catch(() => null);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -119,6 +143,17 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
             <DatePicker label={t("to")} value={toYmd} placeholder={tc("datePlaceholder")} onChange={(v) => v && setToYmd(v)} />
           </div>
         ) : null}
+        {report?.canPickOutlet && outlets.length > 0 ? (
+          <div className="mt-3 max-w-md">
+            <CatalogField
+              kind="ENTITY_REF"
+              label={t("outlet")}
+              value={outletId}
+              options={outlets}
+              onChange={(v) => setOutletId(String(v ?? ""))}
+            />
+          </div>
+        ) : null}
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void load()}>
             {t("refresh")}
@@ -148,11 +183,31 @@ export default function DashboardPeriodPanel({ backHref }: { backHref: string })
               <StatCard label={t("cardDiscount")} value={`${cards.discountAzn.toFixed(2)} AZN`} />
               <StatCard label={t("cardRefund")} value={`${cards.refundAzn.toFixed(2)} AZN`} />
             </div>
-            <TableBlock title={t("byPayment")} rows={report.byPaymentMethod.map((r) => [r.method, String(r.count), r.amountAzn.toFixed(2)])} />
-            <TableBlock title={t("byWaiter")} rows={report.byWaiter.map((r) => [r.waiter, String(r.checks), String(r.guests), r.amountAzn.toFixed(2)])} />
-            <TableBlock title={t("byCategory")} rows={report.byCategory.map((r) => [r.category, String(r.qty), r.amountAzn.toFixed(2)])} />
-            <TableBlock title={t("topDishes")} rows={report.topDishes.map((r) => [r.dish, String(r.qty), r.amountAzn.toFixed(2)])} />
-            <TableBlock title={t("byHour")} rows={report.byHour.map((r) => [r.hour, String(r.checks), r.amountAzn.toFixed(2)])} />
+            <TableBlock
+              title={t("byPayment")}
+              headers={[t("colPaymentMethod"), t("colCount"), t("colAmount")]}
+              rows={report.byPaymentMethod.map((r) => [r.method, String(r.count), r.amountAzn.toFixed(2)])}
+            />
+            <TableBlock
+              title={t("byWaiter")}
+              headers={[t("colWaiter"), t("colChecks"), t("colGuests"), t("colAmount")]}
+              rows={report.byWaiter.map((r) => [r.waiter, String(r.checks), String(r.guests), r.amountAzn.toFixed(2)])}
+            />
+            <TableBlock
+              title={t("byCategory")}
+              headers={[t("colCategory"), t("colQty"), t("colAmount")]}
+              rows={report.byCategory.map((r) => [r.category, String(r.qty), r.amountAzn.toFixed(2)])}
+            />
+            <TableBlock
+              title={t("topDishes")}
+              headers={[t("colDish"), t("colQty"), t("colAmount")]}
+              rows={report.topDishes.map((r) => [r.dish, String(r.qty), r.amountAzn.toFixed(2)])}
+            />
+            <TableBlock
+              title={t("byHour")}
+              headers={[t("colHour"), t("colChecks"), t("colAmount")]}
+              rows={report.byHour.map((r) => [r.hour, String(r.checks), r.amountAzn.toFixed(2)])}
+            />
           </>
         ) : null}
       </div>
@@ -169,11 +224,28 @@ function StatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-function TableBlock({ title, rows }: { title: string; rows: string[][] }) {
+function TableBlock({
+  title,
+  headers,
+  rows,
+}: {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}) {
   if (rows.length === 0) return null;
   return (
     <DashboardTableSection title={title}>
       <table className="w-full text-sm">
+        <thead className="bg-[#F4F6F7] text-xs uppercase text-[#7F8C8D]">
+          <tr>
+            {headers.map((h) => (
+              <th key={h} className="px-2 py-2 text-left">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
           {rows.map((cells, i) => (
             <tr key={i} className="border-t border-[#EBEDF0]">
