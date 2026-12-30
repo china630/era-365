@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-30: PR #243 `bf2f12c47` — orch workforce remap CLI, refresh `sub`, CRM SSO, rehearsal closeout; migrate CI **23/23**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 NO-GO `c3c16d08a` + acceptance closeout `a5d080e83`; merge `master` `03cb0b38e` (clinic #253 + FNB-WEB-PR1 COVERAGE reconcile). AC-*-AUTH-UNIFIED **🟡**; checklist 1–6; `check:acceptance` + `:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 resume — merge `master` (#246/#250) + migrate rehearsal/e2e; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` in merge commit; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-29: PR #243 r4 — `migrate-sql-lib.mjs` industry PK SQL regen; CI `unified-auth-migrate-sql.spec.mjs`; README finance prod **2026-12-29**; COVERAGE/IM/PRM **🟡**; `check:acceptance:strict` PASS; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
