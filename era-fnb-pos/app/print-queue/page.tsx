@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import { CARD_CLASS } from "@/lib/design-system";
@@ -48,10 +49,13 @@ const JOB_TYPES = [
 
 export default function PrintQueuePage() {
   const t = useTranslations("printQueue");
+  const searchParams = useSearchParams();
   const [jobs, setJobs] = useState<PrintJobRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [tab, setTab] = useState<"unprinted" | "all">("unprinted");
+  const [tab, setTab] = useState<"unprinted" | "all">(
+    searchParams.get("tab") === "all" ? "all" : "unprinted",
+  );
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [typeFilter, setTypeFilter] = useState<string>("");
   const [printerFilter, setPrinterFilter] = useState<string>("");

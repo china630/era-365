@@ -15,6 +15,10 @@ import { requeuePrintJobForRelay } from "@/lib/print-job-relay.service";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
+  printQueueStatusForSession,
+  waiterStaffRosterIdFromSession,
+} from "@/lib/print-queue-status.service";
+import {
   enterFnbStaff,
   fnbNestSession,
   nestOutletId,
@@ -216,9 +220,18 @@ export class PrintJobsController {
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
         if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
-        const result = await redirectPrintJob(organizationId, httpReq.params.id, body.fnbPrinterId);
+        const jobOutletId = existing.ticket?.outletId ?? null;
+        const result = await redirectPrintJob(
+          organizationId,
+          httpReq.params.id,
+          body.fnbPrinterId,
+          jobOutletId,
+        );
         if ("error" in result) {
           if (result.error === "NOT_FOUND") return sendJson(httpRes, { error: "Not found" }, 404);
+          if (result.error === "OUTLET_MISMATCH") {
+            return sendJson(httpRes, { error: "Forbidden" }, 403);
+          }
           return sendJson(httpRes, { error: "Printer not found" }, 404);
         }
         await recordFbAudit(
@@ -229,6 +242,44 @@ export class PrintJobsController {
           { fnbPrinterId: body.fnbPrinterId },
         );
         return sendJson(httpRes, { job: result.job });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
+  @Get("api/print-jobs/status")
+  @HttpCode(200)
+  async status(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.SCREEN_WAITER_KITCHEN,
+          PERMISSIONS.TICKETS_LINES,
+          PERMISSIONS.SCREEN_SALES,
+          PERMISSIONS.SCREEN_KDS,
+        ]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
+        const organizationId = requestOrganizationId();
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
+        if (!outletId) return sendJson(httpRes, { error: "Outlet is required" }, 400);
+        if (session?.pin === true && (await denyPinOutletAccess(session, outletId, httpRes, sendJson))) {
+          return;
+        }
+        const rosterId =
+          (await resolveSessionStaffRosterId(session!)) ??
+          (await waiterStaffRosterIdFromSession(session));
+        const statusPayload = await printQueueStatusForSession({
+          organizationId,
+          outletId,
+          session,
+          waiterStaffRosterId: rosterId,
+        });
+        return sendJson(httpRes, statusPayload);
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

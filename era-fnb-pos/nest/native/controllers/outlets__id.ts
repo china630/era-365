@@ -26,11 +26,33 @@ const patchSchema = z.object({
   email: optionalContact,
   address: optionalContact,
   website: optionalContact,
+  publicSlug: z.string().min(2).max(64).nullable().optional(),
 });
 
 
 @Controller()
 export class OutletsIdController {
+  @Get("api/outlets/:id")
+  @HttpCode(200)
+  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterFnbStaff(httpReq, httpRes))) return;
+    try {
+      const session = await fnbNestSession(httpReq);
+      await runWithFnbTenant(session, async () => {
+        const denied = denyUnlessAnyPermission(session, [
+          PERMISSIONS.SCREEN_ADMIN_SETTINGS,
+          PERMISSIONS.OUTLET_BIND,
+        ]);
+        if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const outlet = await findOutletById(httpReq.params.id);
+        if (!outlet) return sendJson(httpRes, { error: "Outlet not found" }, 404);
+        return sendJson(httpRes, outlet);
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+
   @Patch("api/outlets/:id")
   @HttpCode(200)
   async patch_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
@@ -44,6 +66,7 @@ export class OutletsIdController {
     const denied = denyUnlessAnyPermission(session, [
       PERMISSIONS.OUTLETS_MANAGE,
       PERMISSIONS.HOTEL_REVENUE_CODES,
+      PERMISSIONS.SCREEN_ADMIN_SETTINGS,
     ]);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const { id } = httpReq.params;
@@ -51,6 +74,10 @@ export class OutletsIdController {
     if (!session) return sendJson(httpRes, { error: "Unauthorized" }, 401);
     const canManage = sessionHasFnbPermission(session, PERMISSIONS.OUTLETS_MANAGE);
     const canRevenue = sessionHasFnbPermission(session, PERMISSIONS.HOTEL_REVENUE_CODES);
+    const canAdminSettings = sessionHasFnbPermission(session, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
+    if (body.publicSlug !== undefined && !canManage && !canAdminSettings) {
+      return sendJson(httpRes, { error: "Forbidden" }, 403);
+    }
     if (
       (body.name !== undefined ||
         body.code !== undefined ||
@@ -141,6 +168,9 @@ export class OutletsIdController {
       ...(body.email !== undefined ? { email: trimOrNull(body.email) } : {}),
       ...(body.address !== undefined ? { address: trimOrNull(body.address) } : {}),
       ...(body.website !== undefined ? { website: trimOrNull(body.website) } : {}),
+      ...(body.publicSlug !== undefined
+        ? { publicSlug: body.publicSlug?.trim().toLowerCase() || null }
+        : {}),
     });
     return sendJson(httpRes, updated);
   

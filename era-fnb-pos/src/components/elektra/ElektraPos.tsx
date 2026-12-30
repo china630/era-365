@@ -30,6 +30,8 @@ import { unsentKitchenLineCount } from "@/lib/new-mode/unsent-kitchen-lines";
 import { proceedAfterUnsentChoice } from "@/lib/new-mode/unsent-leave-flow";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
 import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
+import NewModeGuestSearchModal from "@/components/new-mode/NewModeGuestSearchModal";
+import NewModePublicMenuModal from "@/components/new-mode/NewModePublicMenuModal";
 import { retryTicketFiscal } from "@/lib/api/tickets";
 import ModifierPickerModal, {
   type PickedModifier,
@@ -124,6 +126,9 @@ export default function ElektraPos() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
+  const [outletId, setOutletId] = useState<string | null>(null);
+  const [guestSearchOpen, setGuestSearchOpen] = useState(false);
+  const [publicMenuOpen, setPublicMenuOpen] = useState(false);
   const [staffName, setStaffName] = useState("");
   const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
@@ -260,6 +265,7 @@ export default function ElektraPos() {
         (row: { id: string }) => row.id === outletsData.selectedOutletId,
       );
       setOutletName(selected?.name ?? "");
+      setOutletId(selectedOutletId || null);
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
       setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
@@ -691,6 +697,24 @@ export default function ElektraPos() {
       }
       case "closedTickets":
         void navigateFromNewMode("/sales?closed=1");
+        break;
+      case "periodChecks":
+        void navigateFromNewMode("/checks/period");
+        break;
+      case "dashboard":
+        void navigateFromNewMode("/dashboard/period");
+        break;
+      case "unprintedOrders":
+        void navigateFromNewMode("/print-queue?tab=unprinted");
+        break;
+      case "hotelGuests":
+        setGuestSearchOpen(true);
+        break;
+      case "publicMenu":
+        setPublicMenuOpen(true);
+        break;
+      case "kitchenDelivery":
+        void navigateFromNewMode("/admin/settings#kitchen-delivery");
         break;
       case "garson":
         void navigateFromNewMode("/garson");
@@ -1961,6 +1985,14 @@ export default function ElektraPos() {
           if (dish) void addDish(dish, picked, portion);
         }}
       />
+
+      <NewModeGuestSearchModal
+        open={guestSearchOpen}
+        onClose={() => setGuestSearchOpen(false)}
+        linkTicketId={screen === "order" ? ticket?.id : null}
+        onLinked={() => void load()}
+      />
+      <NewModePublicMenuModal open={publicMenuOpen} onClose={() => setPublicMenuOpen(false)} outletId={outletId} />
     </div>
   );
 }
