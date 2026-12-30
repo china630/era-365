@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #273 FNB-WEB-PR5 ERA acceptance closeout `54bd916b2` (checklist 1–6): COVERAGE `FNB-WEB-PR5` actors; IM/PRM/Sprint/UI board; ADR 25.1 Proposed; jest **313**; browser UAT NOT RUN; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r10 (checklist 1–6): `tsconfig.json` exclude `fnb-nest-load-check.ts`; Next `tsc`/build restored; COVERAGE/IM/PRM/Sprint; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r9 (checklist 1–6): Nest `fire-course` boot, unsent-fire nav guard, `nest:load-check` CI, shared outlet caps; COVERAGE/IM/PRM/Sprint; jest **310**; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r8 `4a9315996` (checklist 1–6): `PinOutletSwitch` + ⋮ kitchen/print; COVERAGE/IM/PRM/Sprint/UI board; jest **306**; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
