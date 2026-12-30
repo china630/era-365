@@ -1,6 +1,7 @@
 | Date | Change |
 |------|--------|
 | 2026-12-30 | PR #257 review r2 `74d360076`: COVERAGE/IM/PRM/Sprint/UI board deepen (batch-op/move, precheck `printerConfigured`, outlet shift, optional void reason, unsent/PIN modals); **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-30 | PR #257 review r3 `e9c5199d1`: FNB-WEB-PR2 COVERAGE/IM/PRM/Sprint/UI board — tx move/op, partial qty, relay precheck, discount amount, PIN lockout; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 review remediation `42d6b81e7`: FNB-WEB-PR2 COVERAGE actors deepen (line menu, ikram/zayi, pay/cash, fiscal shift open, void reason); IM/PRM/Sprint/UI board closeout; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` sell unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #254 merge `6caf248a9`: master #255 FNB-WEB-PR1 into kit PR; COVERAGE fnb UNIFIED-AUTH **#254+#255**. Industry/Fnb sprint closeout. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #253 post-#252 merge: clinic `check:nest-request-tenant` **enforce** (`era-clinic.json`, `withLisTenant` + kit trusted handlers); restore Nest controller cases in `clinic-shared-tenant.integration.spec.ts` (portal + staff **401**). Stay 🟡. `check:acceptance` + `:strict`. |
