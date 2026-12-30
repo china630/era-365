@@ -21,6 +21,78 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
+// scripts/ops/mdm-grant-backfill-container-modules.ts
+var import_node_module = require("node:module");
+var import_node_module2 = __toESM(require("node:module"));
+var import_node_fs = require("node:fs");
+var import_node_path = require("node:path");
+var import_node_url = require("node:url");
+var import_node_module3 = require("node:module");
+var CONTAINER_KIT_PKG = "/packages/satellite-kit/package.json";
+function thisModuleFilename() {
+  if (typeof __filename !== "undefined") return __filename;
+  throw new Error("installBackfillContainerModuleLayout must run from the CJS backfill bundle");
+}
+function defaultKitPackageJson() {
+  if ((0, import_node_fs.existsSync)(CONTAINER_KIT_PKG)) return CONTAINER_KIT_PKG;
+  return (0, import_node_path.resolve)((0, import_node_path.dirname)(thisModuleFilename()), "../../../../packages/satellite-kit/package.json");
+}
+function loadPgExports(kitPackageJson) {
+  const kitRequire = (0, import_node_module.createRequire)(kitPackageJson);
+  const parentRequire = (0, import_node_module.createRequire)(thisModuleFilename());
+  try {
+    const pgPath = parentRequire.resolve("pg");
+    return { pgPath, exports: parentRequire(pgPath) };
+  } catch {
+    const pgPath = kitRequire.resolve("pg");
+    return { pgPath, exports: kitRequire("pg") };
+  }
+}
+var installed = false;
+function installBackfillContainerModuleLayout(kitPackageJson = process.env.ERA_BACKFILL_KIT_PACKAGE_JSON?.trim() || defaultKitPackageJson()) {
+  if (installed) return;
+  installed = true;
+  process.env.ERA_BACKFILL_KIT_PACKAGE_JSON = kitPackageJson;
+  const { pgPath, exports: pgExports } = loadPgExports(kitPackageJson);
+  require.cache[pgPath] = {
+    id: pgPath,
+    filename: pgPath,
+    loaded: true,
+    exports: pgExports,
+    children: [],
+    paths: []
+  };
+  const moduleWithResolve = import_node_module2.default;
+  const origResolve = moduleWithResolve._resolveFilename;
+  const kitRequire = (0, import_node_module.createRequire)(kitPackageJson);
+  moduleWithResolve._resolveFilename = function resolveFilename(request, parent, isMain, options) {
+    if (request === "pg") {
+      try {
+        return origResolve.call(this, request, parent, isMain, options);
+      } catch {
+        return kitRequire.resolve("pg");
+      }
+    }
+    return origResolve.call(this, request, parent, isMain, options);
+  };
+  const hookSource = `export async function resolve(specifier, context, nextResolve) {
+  if (specifier !== "pg") return nextResolve(specifier, context);
+  try {
+    return await nextResolve(specifier, context);
+  } catch {
+    const { createRequire } = await import("node:module");
+    const { pathToFileURL } = await import("node:url");
+    const kitRequire = createRequire(${JSON.stringify(kitPackageJson)});
+    const url = pathToFileURL(kitRequire.resolve("pg")).href;
+    return { url, shortCircuit: true, format: "commonjs" };
+  }
+}`;
+  (0, import_node_module3.register)(
+    `data:text/javascript,${encodeURIComponent(hookSource)}`,
+    (0, import_node_url.pathToFileURL)(thisModuleFilename()).href
+  );
+}
+
 // scripts/ops/mdm-grant-backfill.clinic.bundle.ts
 var import_client = require("@prisma/client");
 
@@ -55,7 +127,7 @@ function isManagedSecretName(name) {
 
 // packages/satellite-kit/src/secrets/envelope.ts
 var import_node_crypto = require("node:crypto");
-var import_node_fs = require("node:fs");
+var import_node_fs2 = require("node:fs");
 var VERSION = "v1";
 var HKDF_SALT = Buffer.from("era-secrets-hkdf-v1", "utf8");
 var HKDF_INFO = Buffer.from("era-managed-secret-v1", "utf8");
@@ -85,7 +157,7 @@ function masterKeyBytes(raw) {
 function readMasterKeyMaterial(env = process.env) {
   const file = env.ERA_SECRETS_MASTER_KEY_FILE?.trim();
   if (file) {
-    return (0, import_node_fs.readFileSync)(file, "utf8").trim();
+    return (0, import_node_fs2.readFileSync)(file, "utf8").trim();
   }
   return env.ERA_SECRETS_MASTER_KEY?.trim() ?? "";
 }
@@ -362,8 +434,8 @@ function startManagedSecretsRefresh(intervalMs = 1e4) {
   refreshTimer.unref?.();
 }
 function defaultBootSleep(ms) {
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
+  return new Promise((resolve2) => {
+    const timer = setTimeout(resolve2, ms);
     timer.unref?.();
   });
 }
@@ -700,10 +772,18 @@ function resolveMdmInternalServiceToken() {
 }
 
 // scripts/ops/mdm-grant-backfill-lib.ts
-async function initMdmBackfillRuntime() {
-  await bootManagedSecrets({ deadlineMs: 75e3, intervalMs: 2e3 });
+async function initMdmBackfillRuntime(bootOpts) {
+  await bootManagedSecrets({
+    deadlineMs: 75e3,
+    intervalMs: 2e3,
+    ...bootOpts
+  });
+  const mdmToken = resolveMdmInternalServiceToken();
+  if (!mdmToken?.trim()) {
+    throw new Error("MDM_INTERNAL_SERVICE_TOKEN unavailable from managed secrets");
+  }
   return {
-    mdmToken: resolveMdmInternalServiceToken(),
+    mdmToken,
     orchestratorBaseUrl: resolveOrchestratorBaseUrl().replace(/\/$/, "")
   };
 }
@@ -795,8 +875,52 @@ async function applyMdmPersonAccessGrantBackfill(rows, runtime) {
   return { applied, failed };
 }
 
+// scripts/ops/mdm-grant-backfill-cli.ts
+function beginBackfillProcessGuard() {
+  process.exitCode = 1;
+  const timer = setInterval(() => {
+  }, 12e4);
+  return {
+    release() {
+      clearInterval(timer);
+    }
+  };
+}
+function backfillBootOptions() {
+  return {
+    deadlineMs: 75e3,
+    intervalMs: 2e3,
+    sleep: (ms) => new Promise((resolveSleep) => {
+      setTimeout(resolveSleep, ms);
+    })
+  };
+}
+async function runManagedSecretsProbe() {
+  const guard = beginBackfillProcessGuard();
+  try {
+    await initMdmBackfillRuntime(backfillBootOptions());
+    process.exitCode = 0;
+    console.log("probe_ok managed_secrets=1");
+  } finally {
+    guard.release();
+  }
+}
+
 // scripts/ops/mdm-grant-backfill.clinic.bundle.ts
+installBackfillContainerModuleLayout();
 var apply = process.argv.includes("--apply");
+var verifyComplete = process.argv.includes("--verify-complete");
+if (process.argv.includes("--probe-managed-secrets")) {
+  void runManagedSecretsProbe().then(() => process.exit(process.exitCode ?? 1)).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+} else {
+  main().then(() => process.exit(process.exitCode ?? 1)).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
 async function discoverLocalOrganizationIds(prisma) {
   const rows = await prisma.$queryRaw`
     SELECT DISTINCT "organizationId" AS "organizationId"
@@ -817,10 +941,10 @@ async function rowsForOrg(prisma, organizationId) {
   }));
 }
 async function main() {
-  const runtime = await initMdmBackfillRuntime();
+  const guard = beginBackfillProcessGuard();
   const prisma = new import_client.PrismaClient({ log: ["error"] });
-  let exitCode = 0;
   try {
+    const runtime = await initMdmBackfillRuntime(backfillBootOptions());
     const orgs = requireLocalBackfillOrganizationIds(await discoverLocalOrganizationIds(prisma));
     let totalMissing = 0;
     let totalGranted = 0;
@@ -847,17 +971,18 @@ async function main() {
     console.log(
       `Done dryRun=${!apply} orgs=${orgs.length} total_missing_grant=${totalMissing} already_granted=${totalGranted} errors=${totalErrors} apply_failed=${totalApplyFailed}`
     );
-    if (totalErrors > 0 || totalApplyFailed > 0) exitCode = 1;
+    if (totalErrors > 0 || totalApplyFailed > 0) process.exitCode = 1;
+    else if (verifyComplete && totalMissing > 0) process.exitCode = 1;
+    else process.exitCode = 0;
     if (!apply && totalMissing > 0) {
       console.log("Re-run with --apply after review.");
     }
+  } catch (err) {
+    process.exitCode = 1;
+    throw err;
   } finally {
     await prisma.$disconnect();
+    guard.release();
   }
-  process.exit(exitCode);
 }
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
 //# sourceMappingURL=mdm-person-access-grant-backfill.cjs.map

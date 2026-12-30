@@ -7,6 +7,7 @@ import {
   bootManagedSecrets,
   setSecretStoreForTests,
   stopManagedSecretsRefreshForTests,
+  type BootManagedSecretsOptions,
   type SecretRow,
   type SecretStore,
 } from "../../packages/satellite-kit/src/secrets/store";
@@ -38,8 +39,14 @@ export type MdmBackfillRuntime = {
 };
 
 /** Load MDM token from managed secrets DB (not plaintext env). */
-export async function initMdmBackfillRuntime(): Promise<MdmBackfillRuntime> {
-  await bootManagedSecrets({ deadlineMs: 75_000, intervalMs: 2_000 });
+export async function initMdmBackfillRuntime(
+  bootOpts?: BootManagedSecretsOptions,
+): Promise<MdmBackfillRuntime> {
+  await bootManagedSecrets({
+    deadlineMs: 75_000,
+    intervalMs: 2_000,
+    ...bootOpts,
+  });
   const mdmToken = resolveMdmInternalServiceToken();
   if (!mdmToken?.trim()) {
     throw new Error("MDM_INTERNAL_SERVICE_TOKEN unavailable from managed secrets");

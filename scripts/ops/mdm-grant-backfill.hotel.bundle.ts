@@ -1,7 +1,13 @@
 /**
  * Hotel MDM grant backfill — copy into running container: /app/mdm-person-access-grant-backfill.cjs
  */
+import { installBackfillContainerModuleLayout } from "./mdm-grant-backfill-container-modules";
 import { PrismaClient } from "@prisma/client";
+import {
+  beginBackfillProcessGuard,
+  backfillBootOptions,
+  runManagedSecretsProbe,
+} from "./mdm-grant-backfill-cli";
 import {
   applyMdmPersonAccessGrantBackfill,
   initMdmBackfillRuntime,
@@ -9,23 +15,25 @@ import {
   requireLocalBackfillOrganizationIds,
 } from "./mdm-grant-backfill-lib";
 
+installBackfillContainerModuleLayout();
+
 const apply = process.argv.includes("--apply");
+const verifyComplete = process.argv.includes("--verify-complete");
 
 if (process.argv.includes("--probe-managed-secrets")) {
-  void initMdmBackfillRuntime()
-    .then((r) => {
-      console.log(`probe_ok orchestrator=${r.orchestratorBaseUrl.length > 0}`);
-      process.exit(0);
-    })
+  void runManagedSecretsProbe()
+    .then(() => process.exit(process.exitCode ?? 1))
     .catch((err) => {
       console.error(err);
       process.exit(1);
     });
 } else {
-  runBackfill().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+  runBackfill()
+    .then(() => process.exit(process.exitCode ?? 1))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 }
 
 async function discoverLocalOrganizationIds(prisma: PrismaClient): Promise<string[]> {
@@ -52,10 +60,10 @@ async function rowsForOrg(prisma: PrismaClient, organizationId: string) {
 }
 
 async function runBackfill() {
-  const runtime = await initMdmBackfillRuntime();
+  const guard = beginBackfillProcessGuard();
   const prisma = new PrismaClient({ log: ["error"] });
-  let exitCode = 0;
   try {
+    const runtime = await initMdmBackfillRuntime(backfillBootOptions());
     const orgs = requireLocalBackfillOrganizationIds(await discoverLocalOrganizationIds(prisma));
 
     let totalMissing = 0;
@@ -85,12 +93,17 @@ async function runBackfill() {
     console.log(
       `Done dryRun=${!apply} orgs=${orgs.length} total_missing_grant=${totalMissing} already_granted=${totalGranted} errors=${totalErrors} apply_failed=${totalApplyFailed}`,
     );
-    if (totalErrors > 0 || totalApplyFailed > 0) exitCode = 1;
+    if (totalErrors > 0 || totalApplyFailed > 0) process.exitCode = 1;
+    else if (verifyComplete && totalMissing > 0) process.exitCode = 1;
+    else process.exitCode = 0;
     if (!apply && totalMissing > 0) {
       console.log("Re-run with --apply after review.");
     }
+  } catch (err) {
+    process.exitCode = 1;
+    throw err;
   } finally {
     await prisma.$disconnect();
+    guard.release();
   }
-  process.exit(exitCode);
 }
