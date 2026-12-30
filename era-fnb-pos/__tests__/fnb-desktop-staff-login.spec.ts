@@ -71,6 +71,10 @@ import { assertDesktopPinStaffSession } from "@/lib/desktop-staff-session-guard"
 const ORG = "org-1";
 const OUT = "out-xud";
 
+function digitsPin(length: number): string {
+  return randomBytes(length).toString("hex").replace(/\D/g, "").padEnd(length, "8").slice(0, length);
+}
+
 function roster(partial: Record<string, unknown> = {}) {
   return {
     id: "staff-1",
@@ -88,8 +92,14 @@ function roster(partial: Record<string, unknown> = {}) {
 }
 
 describe("desktop staff PIN auth", () => {
+  let goodPin = "";
+  let badPin = "";
+
   beforeEach(() => {
     process.env.AUTH_JWT_SECRET = randomBytes(24).toString("hex");
+    goodPin = digitsPin(6);
+    badPin = digitsPin(6);
+    while (badPin === goodPin) badPin = digitsPin(6);
     jest.clearAllMocks();
   });
 
@@ -101,7 +111,7 @@ describe("desktop staff PIN auth", () => {
     const ok = await authenticateDesktopStaffPin({
       organizationId: ORG,
       deviceOutletId: OUT,
-      body: { login: "  ANAR-1983  ", pin: "1234" },
+      body: { login: "  ANAR-1983  ", pin: goodPin },
       clientIp: "127.0.0.1",
       legacyStaffIdPinEnabled: false,
     });
@@ -112,7 +122,7 @@ describe("desktop staff PIN auth", () => {
     const result = await authenticateDesktopStaffPin({
       organizationId: ORG,
       deviceOutletId: OUT,
-      body: { staffId: "staff-1", pin: "1234" },
+      body: { staffId: "staff-1", pin: goodPin },
       clientIp: "127.0.0.1",
       legacyStaffIdPinEnabled: false,
     });
@@ -123,7 +133,7 @@ describe("desktop staff PIN auth", () => {
     const result = await authenticateDesktopStaffPin({
       organizationId: ORG,
       deviceOutletId: null,
-      body: { login: "anar-1983", pin: "1234" },
+      body: { login: "anar-1983", pin: goodPin },
       clientIp: "127.0.0.1",
       legacyStaffIdPinEnabled: false,
     });
@@ -139,7 +149,7 @@ describe("desktop staff PIN auth", () => {
     const result = await authenticateDesktopStaffPin({
       organizationId: ORG,
       deviceOutletId: OUT,
-      body: { login: "anar-1983", pin: "9999" },
+      body: { login: "anar-1983", pin: badPin },
       clientIp: "127.0.0.1",
       legacyStaffIdPinEnabled: false,
     });
