@@ -4,7 +4,6 @@ import {
   getSatelliteSession,
   getSatelliteSessionForOptionalTenantBind,
 } from "@/lib/api-utils";
-import { PermissionDeniedError } from "@/lib/auth/require";
 import { authCookieName, expressCookieReader, expressHeaderReader, runWithSatelliteTenant } from "@era/satellite-kit";
 import { runWithNestHttp } from "@/lib/nest-http-context";
 import { expressCookieFromSeconds } from "./native/cookie-opts";
@@ -74,21 +73,16 @@ export async function runWithConstructionTenant<T>(
 
 /** Optional staff ALS (refresh cookie only); route-grant 403 does not bypass tenant. */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  try {
-    const session = await runWithNestHttp(req, () =>
-      getSatelliteSessionForOptionalTenantBind({
-        cookies: expressCookieReader(req),
-        headers: expressHeaderReader(req),
-      }),
-    );
-    if (session?.organizationId?.trim()) {
-      return runWithConstructionTenant(session, fn);
-    }
-    return fn();
-  } catch (err) {
-    if (err instanceof PermissionDeniedError) return fn();
-    throw err;
+  const session = await runWithNestHttp(req, () =>
+    getSatelliteSessionForOptionalTenantBind({
+      cookies: expressCookieReader(req),
+      headers: expressHeaderReader(req),
+    }),
+  );
+  if (session?.organizationId?.trim()) {
+    return runWithConstructionTenant(session, fn);
   }
+  return fn();
 }
 
 export function withConstructionPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {

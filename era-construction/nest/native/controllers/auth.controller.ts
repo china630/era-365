@@ -25,9 +25,9 @@ import {
   resolveVerifiedSsoFinanceRole,
   runInSatelliteTenant,
   satelliteRuntimeConfig,
+  signSatelliteSession,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
-import { signSatelliteSession } from "@era/satellite-kit/auth/session";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
@@ -149,6 +149,7 @@ export class AuthController {
           sessionVersion: row.sessionVersion,
           active: true,
           sessionPayload: {
+            sub,
             login: row.login,
             email: row.email ?? undefined,
             role: row.role.code,

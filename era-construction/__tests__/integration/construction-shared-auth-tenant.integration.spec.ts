@@ -10,6 +10,7 @@ import {
   upsertLoginOrgNo,
   satelliteStaffAccessCookieName,
   satelliteStaffRefreshCookieName,
+  signSatelliteRefreshToken,
 } from "@era/satellite-kit";
 import { signSatelliteSession } from "@era/satellite-kit/auth/session";
 import { clearProcessOrganizationBind } from "@era/satellite-kit/tenancy/organization-bind-runtime";
@@ -18,11 +19,14 @@ import {
   setRuntimeConfigMemory,
 } from "@era/satellite-kit/tenancy/runtime-config-memory";
 import { clearStaffSessionRevocationsForTests } from "@era/satellite-kit/auth/staff-session-revocation";
+import type { StaffSession } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { ALL_PERMISSIONS } from "@/lib/auth/permissions";
 import { AuthController } from "../../nest/native/controllers/auth.controller";
+import { ConstructionStaffGuard } from "../../nest/native/guards/staff.guard";
+import { CONSTRUCTION_SESSION_KEY } from "../../nest/native/session";
 import { ProjectsController } from "../../nest/native/controllers/projects.controller";
 import { IntegrationController } from "../../nest/native/controllers/integration.controller";
 import { InternalController } from "../../nest/native/controllers/internal.controller";
@@ -325,19 +329,53 @@ describe("construction SHARED auth tenant (integration)", () => {
     ).toBe(200);
   });
 
-  it("refresh accepts refresh-only cookie without permission-catalog 403", async () => {
+  it("refresh with refresh-only cookie issues access token that passes /api/auth/me", async () => {
     const ctl = new AuthController();
-    const wrap = nestRes();
     const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+    const invalidWrap = nestRes();
     await ctl.refresh(
       nestReq({
         method: "POST",
         path: "/api/auth/refresh",
         cookies: { [refreshName]: "not-a-valid-refresh-token" },
       }) as never,
-      wrap.res as never,
+      invalidWrap.res as never,
     );
-    expect(wrap.statusCode()).not.toBe(403);
+    expect(invalidWrap.statusCode()).not.toBe(403);
+
+    const refreshToken = await signSatelliteRefreshToken({
+      sub: CP_A,
+      organizationId: ORG_A,
+      sessionVersion: 0,
+    });
+    const refreshWrap = nestRes();
+    await ctl.refresh(
+      nestReq({
+        method: "POST",
+        path: "/api/auth/refresh",
+        headers: { "x-era-pathname": "/api/auth/refresh", "x-era-method": "POST" },
+        cookies: { [refreshName]: refreshToken },
+      }) as never,
+      refreshWrap.res as never,
+    );
+    expect(refreshWrap.statusCode()).toBe(200);
+    const newAccess = refreshWrap.cookies[accessCookieName()];
+    expect(newAccess).toBeTruthy();
+
+    const meReq = nestReq({
+      path: "/api/auth/me",
+      headers: { "x-era-pathname": "/api/auth/me", "x-era-method": "GET" },
+      cookies: { [accessCookieName()]: newAccess },
+    });
+    const guard = new ConstructionStaffGuard();
+    await guard.canActivate({
+      switchToHttp: () => ({ getRequest: () => meReq }),
+    } as never);
+    const session = (meReq as Record<string, unknown>)[CONSTRUCTION_SESSION_KEY] as StaffSession;
+    const meBody = (await ctl.me(meReq as never, session as never)) as {
+      organizationId: string;
+    };
+    expect(meBody.organizationId).toBe(ORG_A);
   });
 
   it("public/auth/S2S routes do not return permission-catalog 403 when a staff cookie is present", async () => {

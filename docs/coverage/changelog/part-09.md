@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR8 r1 ([#265](https://github.com/china630/era-365/pull/265)): `signSatelliteSession` from `@era/satellite-kit` root (Nest boot); refresh `sessionPayload.sub`; integration refresh→me; trim strict wrappers / bridge PermissionDenied bypass. |
 | 2026-12-30 | PR8 construction explicit per-request tenant (port-plan): `era-construction` Nest `bridge.ts` strict bind; `withStaffTenant` + auth/S2S/events; `check:nest-request-tenant` **enforce**; Postgres integration **8** + `construction-integration.yml`. COVERAGE `UNIFIED-AUTH-01` deepen; IM/Construction evidence — AC-CON-TENANT stays 🟡. No production SHARED enable. Gate/Pilot/`construction.yaml` untouched. |
 | 2026-12-30 | PR7 r5 @`a371fe5e5` ([#261](https://github.com/china630/era-365/pull/261)): calendar sync ERROR preservation + tests **4**; jest **306**; COVERAGE/IM/PRM closeout. AC-CRM-TENANT **🟡**. `check:acceptance` + `:strict`. |
 | 2026-12-30 | PR7 r4 @`5f679a750` ([#261](https://github.com/china630/era-365/pull/261)): drop worker org cache; pool once per tick; safe `lastError`; rebind test **2**; jest **302**; `tsc`/`build`; IM/PRM/COVERAGE closeout. AC-CRM-TENANT **🟡**. Gate/Pilot/`crm.yaml` untouched. `check:acceptance` + `:strict`. |

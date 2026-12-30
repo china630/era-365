@@ -4,8 +4,6 @@
   "strictTenantWrappers": [
     "withStaffTenant",
     "withConstructionStaffHttp",
-    "withConstructionOptionalStaffHttp",
-    "withConstructionPublicHttp",
     "handleSatelliteStaffRefreshRequest"
   ],
   "backgroundJobs": [],
