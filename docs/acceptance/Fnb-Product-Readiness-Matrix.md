@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #258 FNB-WEB-PR1A):** Multi-outlet staff SCREEN deepen — `/select-outlet` PIN, `PinOutletSwitch`, `/admin/roster` outlets, orch workforce panel; B3 alignment + deploy checklist in ADR. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #255 narrow `ab510bc1b`):** ADR + COVERAGE align manual open with master (no float on existing OPEN); desktop shift open PMS behaviour restored. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #255 final acceptance `f755eede5`):** Post-merge closeout — COVERAGE `FNB-WEB-PR1` + `FNB-DESKTOP-01` shift lock + `UNIFIED-AUTH` terminal GET tenant; IM/PRM/Sprint synced; new-mode SHIFT_STALE UI deepen. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -79,6 +81,7 @@
 | Surface | Path | Level |
 |---------|------|-------|
 | New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
+| Multi-outlet staff PR 1а (FNB-WEB-PR1A) | `/select-outlet` PIN · `PinOutletSwitch` (classic + new mode) · `/admin/roster` outlets · orch workforce F&B panel | 🟡 SCREEN (spec §25.6/§27 partial; B3 no alias; manual UI proof; §27.3/§27.5 open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
 | Admin | `/admin` | 🟡 |

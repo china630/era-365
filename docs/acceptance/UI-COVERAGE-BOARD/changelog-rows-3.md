@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR1A multi-outlet: `/select-outlet` PIN deepen, `PinOutletSwitch` modal, `/admin/roster` outlets modal, orch workforce F&B assignments panel. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-28 | Hotel HOT-FO-04 stay-slice coalesce + room-plan overdue (no new screen). **SCREEN**; AC-HOT-AMEND stays 🟡; COVERAGE API; FO SHOW rollup unchanged. Gate/Pilot/edition/`hotel.yaml` untouched. |
 | 2026-11-20 | Clinic CLI-57/58 pin jump abort: day-invariant pin miss + pin cabin jump; Saxla draft retain on network fail + `same_day` toast (extras catch too). Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
 | 2026-11-20 | Clinic CLI-58 stable rhythm: rhythm beats qty/stay end; recalc + `SERIES_RHYTHM` on illegal day move (i18n); unit matrix; UAT §2a. Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs image. |
