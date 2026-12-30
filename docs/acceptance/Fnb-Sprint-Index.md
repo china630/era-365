@@ -53,6 +53,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-30 (PR #262 review R2 `97c02eb3e` closeout):** checklist 1–6 — `api-utils` P2002/500 fallback; COVERAGE naming classic/new POS; IM/PRM notes; no Gate/Sell/`fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **2026-12-30 (PR #262 review R1 closeout):** checklist 1–6 — COVERAGE FNB-03 actors + FNB-DESKTOP-01 catalog; IM residual + negative index; PRM rollup **🟡** unchanged; Sprint note above; UI board SCREEN unchanged; no Scaffold ✅ / Gate/Pilot/Sell / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #255 narrow `ab510bc1b` closeout):** checklist 1–6 — ADR deferred float; COVERAGE/IM/PRM synced; no Gate/Sell change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
