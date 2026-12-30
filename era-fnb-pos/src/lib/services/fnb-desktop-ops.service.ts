@@ -21,6 +21,8 @@ import {
   desktopUsesServerKitchenFire,
 } from "@/lib/kitchen-fire.service";
 import { updateTicketLineKitchenStatus } from "@/lib/kds-line-update.service";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
+import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -112,6 +114,7 @@ export async function applyDesktopOp(input: {
         }
       }
     }
+    const waiterStaffRosterId = await resolveSessionStaffRosterId(input.organizationId, input.session);
     const ticket = await createTicketWithLines({
       organizationId: input.organizationId,
       outletId: input.outletId,
@@ -119,6 +122,7 @@ export async function applyDesktopOp(input: {
       covers: Math.max(1, Math.trunc(num(input.payload.covers, 1))),
       guestName: str(input.payload.guestName) || undefined,
       waiterLabel: str(input.payload.waiterLabel) || undefined,
+      waiterStaffRosterId,
       openedByName: str(input.payload.waiterLabel) || undefined,
       serviceChannel: tableId ? "DINE_IN" : "WALK_IN",
       walkInLabel: tableId ? undefined : str(input.payload.walkInLabel) || "Quick",
@@ -240,6 +244,19 @@ export async function applyDesktopOp(input: {
       return { ok: false, status: 409, body: { error: "Table already has an open check", code: "TABLE_CONFLICT", tableId } };
     }
     await moveTicketToTable(ticket.id, table.id);
+    const movedLines = await prisma.ticketLine.findMany({
+      where: {
+        ticketId: ticket.id,
+        organizationId: input.organizationId,
+        kitchenStatus: { notIn: ["NEW", "VOID"] },
+      },
+      select: { id: true },
+    });
+    await enqueueKitchenMoveChit({
+      organizationId: input.organizationId,
+      ticketId: ticket.id,
+      lineIds: movedLines.map((l) => l.id),
+    });
     await recordFbAudit({ userId: input.session?.sub }, "Ticket", ticket.id, "MOVE_TABLE", { toTableId: table.id, source: "desktop" });
     return { ok: true, status: 200, body: { ticketId: ticket.id, tableId: table.id } };
   }
@@ -343,7 +360,7 @@ export async function applyDesktopOp(input: {
     if (!existing) return { ok: false, status: 404, body: { error: "Print job not found" } };
     await prisma.printJob.update({
       where: { id: existing.id },
-      data: { relayStatus: "DONE", status: "PRINTED" },
+      data: { relayStatus: "PRINTED", status: "PRINTED" },
     });
     return { ok: true, status: 200, body: { printJobId: existing.id } };
   }

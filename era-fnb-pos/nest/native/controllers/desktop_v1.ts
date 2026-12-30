@@ -33,6 +33,7 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
 import { signSatelliteSession } from "@era/satellite-kit";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { claimQueuedRelayPrintJobs } from "@/lib/print-job-relay.service";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
 import { findPinRoleByCode } from "@/lib/fnb-roles";
@@ -583,45 +584,7 @@ export class DesktopV1Controller {
   @HttpCode(200)
   async printRelay(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     await this.withDevice(req, res, async (row) => {
-      const jobs = await prisma.printJob.findMany({
-        where: {
-          organizationId: row.organizationId,
-          relayDeviceId: row.id,
-          relayStatus: "PENDING",
-          status: { in: ["QUEUED", "PRINTING"] },
-          fnbPrinterId: { not: null },
-        },
-        orderBy: { createdAt: "asc" },
-        take: 50,
-      });
-      const printable: typeof jobs = [];
-      const stuckIds: string[] = [];
-      for (const job of jobs) {
-        const payload = job.payload as Record<string, unknown> | null;
-        const b64 = payload?.payloadB64;
-        const printerId = payload?.printerId;
-        if (typeof b64 === "string" && b64.length > 0 && typeof printerId === "string" && printerId.length > 0) {
-          printable.push(job);
-        } else {
-          stuckIds.push(job.id);
-        }
-      }
-      if (stuckIds.length > 0) {
-        await prisma.printJob.updateMany({
-          where: { id: { in: stuckIds }, organizationId: row.organizationId },
-          data: {
-            status: "FAILED",
-            relayStatus: null,
-            lastError: "Missing relay payload",
-          },
-        });
-      }
-      if (printable.length > 0) {
-        await prisma.printJob.updateMany({
-          where: { id: { in: printable.map((j) => j.id) } },
-          data: { status: "PRINTING", relayStatus: "PENDING" },
-        });
-      }
+      const printable = await claimQueuedRelayPrintJobs(row.organizationId, row.id);
       return sendJson(res, {
         jobs: printable.map((job) => ({
           printJobId: job.id,
