@@ -189,13 +189,18 @@ export async function resolveOrganizationIdFromPairCode(orgCode: string): Promis
   } catch {
     /* fall through to UUID/suffix */
   }
-  const tenants = await prisma.tenant.findMany({
-    select: { organizationId: true },
-    distinct: ["organizationId"],
-  });
-  const exact = tenants.find((t) => t.organizationId === trimmed);
-  if (exact) return exact.organizationId;
-  const suffix = tenants.filter((t) => t.organizationId.endsWith(trimmed));
-  if (suffix.length === 1) return suffix[0]!.organizationId;
+  const { findInClinicPool } = await import("@/lib/clinic-pool-tenant");
+  const exactHit = await findInClinicPool(async (organizationId) =>
+    organizationId === trimmed ? organizationId : null,
+  );
+  if (exactHit) return exactHit.value;
+
+  const suffixHits: string[] = [];
+  const { listClinicPoolOrganizationIds } = await import("@/lib/clinic-pool-tenant");
+  const pool = await listClinicPoolOrganizationIds();
+  for (const organizationId of pool) {
+    if (organizationId.endsWith(trimmed)) suffixHits.push(organizationId);
+  }
+  if (suffixHits.length === 1) return suffixHits[0]!;
   return null;
 }

@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { sendJson, withClinicHttp } from "../../bridge";
+import { sendJson, withClinicPublicHttp } from "../../bridge";
 import {
   expressCookieReader,
   expressKitHeaders,
@@ -17,7 +17,7 @@ export class AuthLogoutController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await withClinicHttp(httpReq, async () => {
+    await withClinicPublicHttp(httpReq, async () => {
       await handleSatelliteStaffLogoutRequest({
         res: httpRes,
         service: "industry_clinic",

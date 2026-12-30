@@ -53,7 +53,6 @@ import {
   getClinicHotelOrganizationId,
   resolveClinicCutoverOrgId,
 } from "@/domain/physio/clinic-cutover.service";
-import { enterSatelliteTenant } from "@era/satellite-kit";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import { procedureFitsGuestSex } from "@/domain/procedure/procedure-sex-gate";
 import {
@@ -1195,7 +1194,6 @@ export async function payAndScheduleExtras(
   }
 
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
 
   const requested = await prisma.procedureOrder.findMany({
     where: { id: { in: orderIds } },

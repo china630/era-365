@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
+import { collectFromClinicPool } from "@/lib/clinic-pool-tenant";
 
 export type PortalLabResultLine = {
   code: string;
@@ -27,10 +29,53 @@ export type PortalAppointmentSummary = {
 };
 
 export async function findPatientRefsByGlobalPersonId(globalPersonId: string) {
-  return prisma.patientRef.findMany({
-    where: { globalPersonId },
-    select: { id: true, organizationId: true, fullName: true },
-  });
+  return collectFromClinicPool(async () =>
+    prisma.patientRef.findMany({
+      where: { globalPersonId },
+      select: { id: true, organizationId: true, fullName: true },
+    }),
+  );
+}
+
+export async function listPublishedPortalLabResultsForPatients(
+  patients: Array<{ id: string; organizationId: string }>,
+): Promise<PortalLabOrderResult[]> {
+  const byOrg = new Map<string, string[]>();
+  for (const patient of patients) {
+    const list = byOrg.get(patient.organizationId) ?? [];
+    list.push(patient.id);
+    byOrg.set(patient.organizationId, list);
+  }
+  const merged: PortalLabOrderResult[] = [];
+  for (const [organizationId, patientRefIds] of byOrg) {
+    const chunk = await runWithSatelliteTenant({ organizationId }, async () =>
+      listPublishedPortalLabResults(patientRefIds),
+    );
+    merged.push(...chunk);
+  }
+  return merged.sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+}
+
+export async function listPortalAppointmentsForPatients(
+  patients: Array<{ id: string; organizationId: string }>,
+  entitledOrgs: string[],
+): Promise<PortalAppointmentSummary[]> {
+  const entitled = new Set(entitledOrgs);
+  const byOrg = new Map<string, string[]>();
+  for (const patient of patients) {
+    if (!entitled.has(patient.organizationId)) continue;
+    const list = byOrg.get(patient.organizationId) ?? [];
+    list.push(patient.id);
+    byOrg.set(patient.organizationId, list);
+  }
+  const merged: PortalAppointmentSummary[] = [];
+  for (const [organizationId, patientRefIds] of byOrg) {
+    const chunk = await runWithSatelliteTenant({ organizationId }, async () =>
+      listPortalAppointments(patientRefIds, [organizationId]),
+    );
+    merged.push(...chunk);
+  }
+  return merged.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
 }
 
 export async function listPublishedPortalLabResults(patientRefIds: string[]): Promise<PortalLabOrderResult[]> {

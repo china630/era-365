@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import {
@@ -24,7 +24,7 @@ export class IntegrationStaffProvisionController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       await ensureManagedSecretsFresh();
       const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
       const clinicAlias = getSecret("CLINIC_BRIDGE_SECRET").trim();

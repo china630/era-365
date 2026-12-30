@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@era/satellite-kit/ui";
+import { fnbCan } from "@/lib/auth/permission-check";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { CARD_CLASS, PRIMARY_BTN_CLASS } from "@/lib/design-system";
 
 type Rank = { name: string; qty: number };
@@ -22,6 +24,7 @@ export default function HomeDashboard() {
   const t = useTranslations("home");
   const [kafe, setKafe] = useState(true);
   const [hasKds, setHasKds] = useState(false);
+  const [canSales, setCanSales] = useState(false);
   const [board, setBoard] = useState<DayBoard | null>(null);
   const [error, setError] = useState("");
 
@@ -35,16 +38,25 @@ export default function HomeDashboard() {
         setHasKds(d.kitchen === true);
       })
       .catch(() => undefined);
-    void fetch("/api/dashboard/today")
-      .then(async (r) => {
-        const data = await r.json().catch(() => null);
-        if (!r.ok) {
-          setError(typeof data?.error === "string" ? data.error : t("loadFailed"));
-          return;
-        }
-        setBoard(data as DayBoard);
+
+    void fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        const sales = fnbCan(me, PERMISSIONS.SCREEN_SALES);
+        setCanSales(sales);
+        if (!sales) return;
+        return fetch("/api/dashboard/today")
+          .then(async (r) => {
+            const data = await r.json().catch(() => null);
+            if (!r.ok) {
+              setError(typeof data?.error === "string" ? data.error : t("loadFailed"));
+              return;
+            }
+            setBoard(data as DayBoard);
+          })
+          .catch(() => setError(t("loadFailed")));
       })
-      .catch(() => setError(t("loadFailed")));
+      .catch(() => undefined);
   }, [t]);
 
   return (
@@ -54,32 +66,29 @@ export default function HomeDashboard() {
       {error ? <p className="text-sm text-[#C0392B]">{error}</p> : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("openedToday")} value={board ? String(board.openedToday) : "—"} />
+        <Stat label={t("openedToday")} value={canSales && board ? String(board.openedToday) : "—"} />
         <Stat
           label={t("openNow")}
-          value={board ? String(board.openNow) : "—"}
-          href="/orders"
+          value={canSales && board ? String(board.openNow) : "—"}
+          href={canSales ? "/orders" : undefined}
         />
-        <Stat label={t("occupiedTables")} value={board ? String(board.occupiedTables) : "—"} />
+        <Stat
+          label={t("occupiedTables")}
+          value={canSales && board ? String(board.occupiedTables) : "—"}
+        />
         <Stat
           label={t("revenueToday")}
-          value={board ? `${board.revenueAzn.toFixed(2)} AZN` : "—"}
-          href="/sales"
+          value={canSales && board ? `${board.revenueAzn.toFixed(2)} AZN` : "—"}
+          href={canSales ? "/sales" : undefined}
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <RankCard
-          title={t("topDishes")}
-          rows={board?.topDishes ?? []}
-          empty={t("topEmpty")}
-        />
-        <RankCard
-          title={t("topSections")}
-          rows={board?.topSections ?? []}
-          empty={t("topEmpty")}
-        />
-      </div>
+      {canSales ? (
+        <div className="grid gap-3 lg:grid-cols-2">
+          <RankCard title={t("topDishes")} rows={board?.topDishes ?? []} empty={t("topEmpty")} />
+          <RankCard title={t("topSections")} rows={board?.topSections ?? []} empty={t("topEmpty")} />
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-3">
         <Link href="/floor" className={PRIMARY_BTN_CLASS}>

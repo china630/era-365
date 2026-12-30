@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { nestHeader, withClinicHttp } from "../../bridge";
+import { nestHeader, withClinicPublicHttp } from "../../bridge";
 import { generateMarAdministrationsForOrganization } from "@/domain/inpatient/mar-generate.service";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
@@ -13,7 +13,7 @@ export class CronInpatientMarGenerateController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
       {
         satelliteKey: "industry_clinic",

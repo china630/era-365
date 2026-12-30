@@ -1,6 +1,9 @@
 import { Controller, Get, HttpCode, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { withClinicHttp } from "../../bridge";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
+import { withClinicPublicHttp } from "../../bridge";
+import { resolvePublicBookingOrganizationId } from "@/lib/public-booking-org";
+import { expressKitHeaders } from "../../express-kit-headers";
 import { z } from "zod";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 import { listBookingAvailability } from "@/domain/appointment/booking-availability.service";
@@ -17,13 +20,17 @@ export class BookingAvailabilityController {
   @Get("api/booking/availability")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const enabled = process.env.CLINIC_PUBLIC_BOOKING_ENABLED?.trim();
       if (process.env.NODE_ENV === "production" && enabled !== "true") {
         throw new HttpException({ error: "Public booking disabled" }, 403);
       }
 
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+      const organizationId = await resolvePublicBookingOrganizationId(
+        url.searchParams.get("organizationId"),
+        expressKitHeaders(httpReq),
+      );
       const query = querySchema.parse({
         practitionerCode: url.searchParams.get("practitionerCode") ?? undefined,
         serviceCode: url.searchParams.get("serviceCode") ?? undefined,
@@ -37,12 +44,14 @@ export class BookingAvailabilityController {
         throw new HttpException({ error: "Invalid date range" }, 400);
       }
 
-      return listBookingAvailability({
-        practitionerCode: query.practitionerCode,
-        serviceCode: query.serviceCode,
-        fromYmd,
-        toYmd,
-      });
+      return runWithSatelliteTenant({ organizationId }, async () =>
+        listBookingAvailability({
+          practitionerCode: query.practitionerCode,
+          serviceCode: query.serviceCode,
+          fromYmd,
+          toYmd,
+        }),
+      );
     });
   }
 }

@@ -3,8 +3,9 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
+import { closedTicketsForShiftDrawer, countOpenHeldTickets, findLatestOpenPosShift, reportFnbPosStationCapacityFireAndForget } from "@/lib/shift.service";
+import { manualOpenPosShiftForOutlet } from "@/lib/open-shift";
 import { reportPosShiftStatus } from "@/lib/pms-bridge-client";
-import { closedTicketsForShiftDrawer, countOpenHeldTickets, createPosShift, findLatestOpenPosShift, findOpenPosShiftForOutlet, reportFnbPosStationCapacityFireAndForget } from "@/lib/shift.service";
 import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
@@ -152,24 +153,28 @@ export class ShiftsOpenController {
       }
     }
 
-    const existing = await findOpenPosShiftForOutlet(outlet.id);
-    if (existing) {
-      return sendJson(httpRes, existing);
-    }
-
-    const shift = await createPosShift({
+    const { shift, created } = await manualOpenPosShiftForOutlet({
       outletId: outlet.id,
+      organizationId,
+      outletCode: outlet.code,
       openingCash: body.openingCash,
       openedBy: sessionActorName(session),
       fiscalDeviceId: fiscalDeviceId ?? null,
       bankTerminalId: bankTerminalId ?? null,
     });
 
-    await reportPosShiftStatus({
-      outletCode: outlet.code,
-      status: "OPEN",
-      shiftId: shift.id,
-    });
+    if (!created) {
+      return sendJson(httpRes, shift);
+    }
+
+    await reportPosShiftStatus(
+      {
+        outletCode: outlet.code,
+        status: "OPEN",
+        shiftId: shift.id,
+      },
+      organizationId,
+    );
 
     await recordFbAudit(
       { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
@@ -190,7 +195,7 @@ export class ShiftsOpenController {
 
     reportFnbPosStationCapacityFireAndForget();
 
-    return sendJson(httpRes, shift, 201);
+    return sendJson(httpRes, shift, created ? 201 : 200);
   
       });
     } catch (err) {

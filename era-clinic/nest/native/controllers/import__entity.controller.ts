@@ -3,7 +3,7 @@ import type { Request } from "express";
 import {
   nestHeader,
   readNestForm,
-  withClinicHttp,
+  withClinicPublicHttp,
   clinicRoute,
   clinicBody,
 } from "../../bridge";
@@ -24,7 +24,7 @@ export class ImportEntityController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const { entity } = httpReq.params;
     const adapter = getImportAdapter(entity);
     if (!adapter) throw new HttpException({ error: `Unknown import entity: ${entity}` }, 404);

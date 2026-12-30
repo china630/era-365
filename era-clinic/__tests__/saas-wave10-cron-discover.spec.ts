@@ -20,6 +20,7 @@ jest.mock("../nest/bridge", () => ({
   nestHeader: (req: { get?: (name: string) => string | null }, name: string) =>
     req.get?.(name) ?? null,
   withClinicHttp: async (_req: unknown, fn: () => Promise<unknown>) => fn(),
+  withClinicPublicHttp: async (_req: unknown, fn: () => Promise<unknown>) => fn(),
   runWithStaffTenantIfPresent: async (_req: unknown, fn: () => Promise<unknown>) => fn(),
   sendRouteError: jest.fn(),
   sendWebResponse: jest.fn(),

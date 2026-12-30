@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, Res, HttpException } from "@nestjs/com
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { closeIdleWalkInEpisodes } from "@/lib/services/sanatorium.service";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
@@ -22,7 +22,7 @@ export class CronEpisodeWalkinCloseController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
       {
         satelliteKey: "industry_clinic",

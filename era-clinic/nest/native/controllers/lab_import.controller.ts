@@ -1,7 +1,7 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
-  withClinicHttp,
+  withClinicPublicHttp,
   clinicRoute,
   clinicBody,
 } from "../../bridge";
@@ -39,7 +39,7 @@ export class LabImportController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await assertOpsApiPermission(clinicRoute(httpReq), CLINIC_PERMISSION.API_LAB_ORDERS_WRITE);
     if (gate.error) return clinicBody(gate.error);
 

@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { isSatelliteHotelGuestCheckedIn, isSatelliteHotelGuestCheckedOut, isSatelliteHotelGuestDeparted, isSatelliteHotelGuestMoved, isSatelliteHotelRoomChanged, isSatelliteHotelSanatoriumBookingCreated, isSatelliteHotelStayProductChanged, getSatelliteEventType } from "@era/contracts";
 import { handleGuestCheckedIn, handleGuestCheckedOut, handleGuestDeparted, handleGuestMoved, handleRoomChanged, handleSanatoriumBookingCreated, handleStayProductChanged } from "@/lib/lifecycle-consumer";
@@ -18,7 +18,7 @@ export class IntegrationHotelLifecycleController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const secret = nestHeader(httpReq, "x-clinic-bridge-secret");
   const expected = getSecret("CLINIC_BRIDGE_SECRET");
   if (!expected || secret !== expected) {

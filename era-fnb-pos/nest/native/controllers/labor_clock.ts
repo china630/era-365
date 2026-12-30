@@ -1,5 +1,5 @@
 /** Lifted from nest/generated/labor_clock.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
+import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import {
@@ -8,14 +8,14 @@ import {
   pinMatches,
   upgradeStaffPinHash,
 } from "@/lib/labor-pin";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { pinSessionRosterId } from "@/lib/pin-session-roster";
+import { enterFnbStaff, fnbNestSession, runWithFnbTenant, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
   staffCode: z.string().min(1),
   pin: z.string().min(4).max(8),
   eventType: z.enum(["CLOCK_IN", "CLOCK_OUT"]).default("CLOCK_IN"),
 });
-
 
 @Controller()
 export class LaborClockController {
@@ -25,24 +25,30 @@ export class LaborClockController {
     if (!(await enterFnbStaff(httpReq, httpRes))) return;
     try {
       const session = await fnbNestSession(httpReq);
-      const web = await runWithFnbTenant(session, async () => {
+      await runWithFnbTenant(session, async () => {
+        if (!session) return sendJson(httpRes, { error: "Unauthorized" }, 401);
+        const body = bodySchema.parse(httpReq.body);
+        const staff = await findStaffRosterByStaffCode(body.staffCode);
+        if (!staff || !staff.active) return sendJson(httpRes, { error: "Staff not found" }, 404);
 
-  
-    if (!(session)) return sendJson(httpRes, { error: "Unauthorized" }, 401);
-    const body = bodySchema.parse(httpReq.body);
-    const staff = await findStaffRosterByStaffCode(body.staffCode);
-    if (!staff || !staff.active) return sendJson(httpRes, { error: "Staff not found" }, 404);
-    const match = await pinMatches(staff.pinHash, body.pin);
-    if (!match.ok) return sendJson(httpRes, { error: "Invalid PIN" }, 401);
-    if (match.upgradedHash) {
-      await upgradeStaffPinHash(staff.id, match.upgradedHash);
-    }
-    const event = await createPinClockEvent({
-      staffCode: body.staffCode,
-      eventType: body.eventType,
-    });
-    return sendJson(httpRes, event, 201);
-  
+        const sessionRosterId = pinSessionRosterId(session);
+        if (sessionRosterId && staff.id !== sessionRosterId) {
+          return sendJson(httpRes, { error: "Forbidden" }, 403);
+        }
+
+        const match = await pinMatches(staff.pinHash, body.pin);
+        if (!match.ok) return sendJson(httpRes, { error: "Invalid PIN" }, 401);
+        if (match.upgradedHash) {
+          await upgradeStaffPinHash(staff.id, match.upgradedHash);
+        }
+        const outletId = session.outletId?.trim() || staff.outletId || null;
+        const event = await createPinClockEvent({
+          staffCode: body.staffCode,
+          staffRosterId: staff.id,
+          outletId: outletId ?? undefined,
+          eventType: body.eventType,
+        });
+        return sendJson(httpRes, event, 201);
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

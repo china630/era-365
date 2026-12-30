@@ -41,17 +41,21 @@ export function getSatelliteTenantContext():
   return als.organizationId ? { organizationId: als.organizationId } : undefined;
 }
 
-export function runWithSatelliteTenant<T>(
+export async function runWithSatelliteTenant<T>(
   ctx: { organizationId?: string },
-  fn: () => T,
-): T {
+  fn: () => T | Promise<T>,
+): Promise<T> {
   const prev = als.organizationId;
   als.organizationId = ctx.organizationId?.trim() || undefined;
   try {
-    return fn();
+    return await fn();
   } finally {
     als.organizationId = prev;
   }
+}
+
+export function peekSatelliteRequestOrganizationId(): string | undefined {
+  return als.organizationId?.trim() || undefined;
 }
 
 export async function runCronForEachTenant<T>(

@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
   clinicBody,
 } from "../../bridge";
 import { z } from 'zod';
@@ -51,7 +51,7 @@ export class SanatoriumEpisodesFromStayController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       try {
     assertBridgeSecret(httpReq);
     const body = bodySchema.parse(httpReq.body);

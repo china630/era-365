@@ -105,7 +105,7 @@ describe("runFnbTerminalBindAfterAuth (SHARED — process bind cleared)", () => 
     expect(flow.kind).toBe("bound");
     if (flow.kind === "bound") {
       expect(flow.outlet.id).toBe(OUTLET);
-      expect(flow.staff).toHaveLength(1);
+      expect("staff" in flow).toBe(false);
     }
   });
 });

@@ -114,7 +114,9 @@ export class TicketsIdPayController {
     }
     limitBalanceAfter = Math.round((ceiling - used - due) * 100) / 100;
   }
-  const openShift = await requireOpenShift(ticket.outletId);
+  const openShift = await requireOpenShift(ticket.outletId, {
+    openedBy: sessionActorName(session),
+  });
 
   const settlement = await resolveTicketSettlement(ticket);
   const payBlock = payBlockedReason(settlement);

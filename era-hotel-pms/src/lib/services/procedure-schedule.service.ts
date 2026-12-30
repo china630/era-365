@@ -113,6 +113,7 @@ export async function createAppointment(input: {
     '@/lib/integration/clinic-procedure-validate'
   );
   const clinicCheck = await validateProcedureWithClinic({
+    organizationId: reservation.organizationId,
     procedureCode: service?.code ?? input.serviceId,
     startAt: input.startAt,
     endAt: input.endAt,

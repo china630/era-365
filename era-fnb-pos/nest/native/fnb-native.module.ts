@@ -131,6 +131,7 @@ import { TicketsController } from "./controllers/tickets";
 import { TicketsRoomServiceController } from "./controllers/tickets_room-service";
 import { TicketsVoidEmptyController } from "./controllers/tickets_void-empty";
 import { TicketsIdController } from "./controllers/tickets__id";
+import { TicketsIdPrecheckController } from "./controllers/tickets__id_precheck";
 import { TicketsIdDeferToHubController } from "./controllers/tickets__id_defer-to-hub";
 import { TicketsIdDiscountController } from "./controllers/tickets__id_discount";
 import { TicketsIdFireCourseController } from "./controllers/tickets__id_fire-course";
@@ -289,6 +290,7 @@ import { KitApiController } from "../kit-api.controller";
     TicketsRoomServiceController,
     TicketsVoidEmptyController,
     TicketsIdController,
+    TicketsIdPrecheckController,
     TicketsIdDeferToHubController,
     TicketsIdDiscountController,
     TicketsIdFireCourseController,

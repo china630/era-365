@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import {
   sendJson,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import {
   authenticateUnifiedIndustryStaffLogin,
@@ -30,7 +30,7 @@ export class AuthLoginController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await withClinicHttp(httpReq, async () => {
+    await withClinicPublicHttp(httpReq, async () => {
     try {
     const headers = expressKitHeaders(httpReq);
     const auth = await authenticateUnifiedIndustryStaffLogin({
@@ -127,7 +127,7 @@ export class AuthLoginController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await withClinicHttp(httpReq, async () => {
+    await withClinicPublicHttp(httpReq, async () => {
     sendJson(httpRes, describeLoginHostBinding(expressKitHeaders(httpReq)), 200); return;
 
         });

@@ -1,7 +1,7 @@
 import { Controller, HttpCode, Post, Req, Res, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { z } from "zod";
 import { importClinicOrgSlice } from "@/lib/placement-slice.service";
@@ -63,7 +63,7 @@ export class InternalV1PlacementImportSliceController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!assertServiceToken(httpReq)) return unauthorized();
     const body = bodySchema.parse(httpReq.body);
     const result = await importClinicOrgSlice({

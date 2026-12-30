@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { enterSatelliteTenant } from "@era/satellite-kit";
 import { bakuDateKey, bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
 import { ProcedureAttendanceError } from "@/domain/procedure/procedure-attendance.service";
 import {
@@ -91,7 +90,6 @@ export async function listExtrasAwaitingTicket(
   scope: ExtraListScope;
 }> {
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
   const dualRun = await isClinicElektrawebDualRun(orgId);
   const room = filter?.room?.trim() ?? "";
   const q = filter?.q?.trim() ?? "";
@@ -488,7 +486,6 @@ export async function issueExtraTickets(
     throw new ProcedureAttendanceError("No procedures selected", "INVALID_TRANSITION");
   }
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  enterSatelliteTenant({ organizationId: orgId });
   const selected = await prisma.procedureOrder.findMany({
     where: { id: { in: orderIds } },
     select: { patientRefId: true, procedureCode: true },

@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Post, Req, HttpException } from "@nestjs/com
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { runCronForEachTenant, runWithSatelliteTenant } from "@era/satellite-kit";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
@@ -39,7 +39,7 @@ export class CapacitySummaryController {
   async get_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!authorize(httpReq)) return unauthorized();
   const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
   const ref = url.searchParams.get("date");
@@ -61,7 +61,7 @@ export class CapacitySummaryController {
   async post_1(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const legacy = nestHeader(httpReq, "x-clinic-bridge-secret");
   const authorization =
     nestHeader(httpReq, "authorization") ??

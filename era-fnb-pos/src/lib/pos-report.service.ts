@@ -26,15 +26,22 @@ export async function handoverOutletAndTickets(outletId: string, start: Date, en
   return { outlet, closed };
 }
 
-export async function dashboardTodayBundle(start: Date, end: Date) {
+export async function dashboardTodayBundle(outletId: string, start: Date, end: Date) {
   const [openedToday, openNow, occupiedTables, closed] = await Promise.all([
     prisma.ticket.count({
-      where: { openedAt: { gte: start, lte: end }, status: { not: "VOID" } },
+      where: {
+        outletId,
+        openedAt: { gte: start, lte: end },
+        status: { not: "VOID" },
+      },
     }),
-    prisma.ticket.count({ where: { status: { in: ["OPEN", "HELD"] } } }),
-    prisma.posTable.count({ where: { status: "OCCUPIED" } }),
+    prisma.ticket.count({
+      where: { outletId, status: { in: ["OPEN", "HELD"] } },
+    }),
+    prisma.posTable.count({ where: { outletId, status: "OCCUPIED" } }),
     prisma.ticket.findMany({
       where: {
+        outletId,
         status: "CLOSED",
         closedAt: { gte: start, lte: end },
       },

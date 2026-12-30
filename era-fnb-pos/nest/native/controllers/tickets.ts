@@ -12,6 +12,7 @@ import { assertTicketCreateQuota } from "@/lib/fnb-quota";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
+import { sessionActorName } from "@/lib/session";
 import { requireCurrentShift } from "@/lib/open-shift";
 import { createTicketWithLines, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
@@ -95,7 +96,7 @@ export class TicketsController {
     if (!outletAllowsTill(outlet)) {
       return sendJson(httpRes, { error: "Outlet has no till capability — cannot open ticket" }, 400);
     }
-    await requireCurrentShift(outlet.id);
+    await requireCurrentShift(outlet.id, { openedBy: sessionActorName(session) });
 
     const lines = body.lines ?? [];
     for (const l of lines) {

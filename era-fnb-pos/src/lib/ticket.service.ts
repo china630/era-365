@@ -121,16 +121,19 @@ export type PatchTicketRoomGuestInput = {
   roomChargeReservationId?: string | null;
   guestName?: string | null;
   roomNumber?: string;
+  covers?: number;
 };
 
 export async function patchTicketRoomGuest(id: string, body: PatchTicketRoomGuestInput, existing: {
   roomChargeReservationId: string | null;
   guestName: string | null;
   roomNumberLabel: string | null;
+  covers?: number;
 }) {
   return prisma.ticket.update({
     where: { id },
     data: {
+      ...(body.covers !== undefined ? { covers: Math.max(1, Math.floor(body.covers)) } : {}),
       roomChargeReservationId:
         body.roomChargeReservationId !== undefined
           ? body.roomChargeReservationId || null

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requestOrganizationId } from "@/lib/request-organization";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
 import { getSchedulingSettings } from "@/domain/settings/scheduling-settings";
 import { listClinicDays } from "@/domain/planning/clinic-day";
@@ -13,15 +14,20 @@ const LIVE = ["SCHEDULED", "CHECKED_IN", "COMPLETED", "PENDING_PAY", "PROPOSED"]
 
 type CacheEntry = {
   at: number;
+  organizationId: string;
   topN: number;
   locale: string;
   matrix: ProcedureLoadMatrix;
 };
-let memoryCache: CacheEntry | null = null;
+const memoryCacheByOrg = new Map<string, CacheEntry>();
 const TTL_MS = 90_000;
 
-export function invalidateProcedureLoadCache(): void {
-  memoryCache = null;
+export function invalidateProcedureLoadCache(organizationId?: string): void {
+  if (organizationId?.trim()) {
+    memoryCacheByOrg.delete(organizationId.trim());
+    return;
+  }
+  memoryCacheByOrg.clear();
 }
 
 type SkuSeatMeta = { durationMin: number; resourceCapacitySum: number };
@@ -93,14 +99,17 @@ export async function getProcedureLoadMatrix(opts?: {
   const toYmd = opts?.toYmd ?? addBakuDays(fromYmd, horizon - 1);
   const topN = opts?.topN ?? 10;
   const locale = (opts?.locale ?? "az").trim() || "az";
+  const organizationId = requestOrganizationId();
+  const cached = memoryCacheByOrg.get(organizationId);
 
-  if (!opts?.bypassCache && memoryCache && Date.now() - memoryCache.at < TTL_MS) {
-    const m = memoryCache.matrix;
+  if (!opts?.bypassCache && cached && Date.now() - cached.at < TTL_MS) {
+    const m = cached.matrix;
     if (
       m.fromYmd === fromYmd &&
       m.toYmd === toYmd &&
-      memoryCache.topN === topN &&
-      memoryCache.locale === locale
+      cached.topN === topN &&
+      cached.locale === locale &&
+      cached.organizationId === organizationId
     ) {
       return m;
     }
@@ -239,6 +248,12 @@ export async function getProcedureLoadMatrix(opts?: {
       procedureTypeId: typeByCode.get(row.procedureCode) ?? null,
     })),
   };
-  memoryCache = { at: Date.now(), topN, locale, matrix: withTypes };
+  memoryCacheByOrg.set(organizationId, {
+    at: Date.now(),
+    organizationId,
+    topN,
+    locale,
+    matrix: withTypes,
+  });
   return withTypes;
 }

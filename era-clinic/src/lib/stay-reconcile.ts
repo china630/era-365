@@ -119,13 +119,18 @@ export async function applyClinicStaySnapshot(
 export async function reconcileClinicStayOrganization(organizationId: string) {
   const hotelOrg = await getClinicHotelOrganizationId(organizationId);
   if (!hotelOrg) return { organizationId, skipped: "hotel-not-linked" as const };
-  enterRequestTenant(hotelOrg);
   const open = await prisma.clinicalEpisode.findMany({
-    where: { status: "OPEN", patientOrigin: "IN_HOUSE", reservationId: { not: null } },
+    where: {
+      organizationId,
+      status: "OPEN",
+      patientOrigin: "IN_HOUSE",
+      reservationId: { not: null },
+    },
     select: { reservationId: true },
   });
   const leftover = await prisma.clinicalEpisode.findMany({
     where: {
+      organizationId,
       status: "CLOSED",
       patientOrigin: "IN_HOUSE",
       reservationId: { not: null },
@@ -151,7 +156,7 @@ export async function reconcileClinicStayOrganization(organizationId: string) {
   ];
   const snapshot = await fetchHotelClinicSyncSnapshot(hotelOrg, openReservationIds.slice(0, 500));
   if (!snapshot) return { organizationId, skipped: "hotel-unavailable" as const };
-  const result = await applyClinicStaySnapshot(hotelOrg, snapshot);
+  const result = await applyClinicStaySnapshot(organizationId, snapshot);
   return { organizationId, ...result };
 }
 

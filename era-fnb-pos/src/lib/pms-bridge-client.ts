@@ -279,14 +279,48 @@ export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]>
   return res.json() as Promise<InHouseGuest[]>;
 }
 
-export async function reportPosShiftStatus(payload: {
-  outletCode: string;
-  status: "OPEN" | "CLOSED";
-  shiftId?: string;
-  closedAt?: string;
-}): Promise<void> {
-  if (await isPmsStubMode()) return;
-  const hotelOrg = await resolveHotelOrganizationId();
+const PMS_SHIFT_REPORT_TIMEOUT_MS = 5_000;
+
+export async function reportPosShiftStatusBestEffort(
+  payload: {
+    outletCode: string;
+    status: "OPEN" | "CLOSED";
+    shiftId?: string;
+    closedAt?: string;
+  },
+  organizationId: string,
+): Promise<void> {
+  try {
+    await Promise.race([
+      reportPosShiftStatus(payload, organizationId),
+      new Promise<void>((_resolve, reject) => {
+        setTimeout(() => reject(new Error("PMS shift report timeout")), PMS_SHIFT_REPORT_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (err) {
+    console.warn(
+      "fnb-pms-shift-report-best-effort-failed",
+      JSON.stringify({
+        outletCode: payload.outletCode,
+        status: payload.status,
+        shiftId: payload.shiftId ?? null,
+        message: err instanceof Error ? err.message : String(err),
+      }),
+    );
+  }
+}
+
+export async function reportPosShiftStatus(
+  payload: {
+    outletCode: string;
+    status: "OPEN" | "CLOSED";
+    shiftId?: string;
+    closedAt?: string;
+  },
+  organizationId?: string,
+): Promise<void> {
+  if (await isPmsStubMode(organizationId)) return;
+  const hotelOrg = await resolveHotelOrganizationId(organizationId);
   const base = await pmsBaseUrl(hotelOrg);
   if (!base) throw new Error("Hotel PMS peer URL is not configured");
   const res = await fetch(`${base}/api/pms/pos-shift-status`, {

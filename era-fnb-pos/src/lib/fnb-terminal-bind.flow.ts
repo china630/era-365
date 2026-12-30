@@ -4,7 +4,6 @@ import { ensureSystemFnbRoles, resolveFnbEdition } from "@/lib/auth/ensure-syste
 import { ROLE_CODES } from "@/lib/auth/permissions";
 import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { listTerminalStaffRoster } from "@/lib/labor-pin";
 
 export type FnbTerminalBindAuth = Extract<UnifiedIndustryStaffLoginResult, { ok: true }>;
 
@@ -16,7 +15,7 @@ export type FnbTerminalBindFlowResult =
   | {
       kind: "bound";
       outlet: { id: string; code: string; name: string };
-      staff: Awaited<ReturnType<typeof listTerminalStaffRoster>>;
+      staff?: never;
     }
   | { kind: "error"; status: number; error: string };
 
@@ -67,11 +66,9 @@ export async function runFnbTerminalBindAfterAuth(input: {
         error: "Outlet has no till — pick a floor/café point",
       };
     }
-    const staff = await listTerminalStaffRoster(organizationId, outlet.id);
     return {
       kind: "bound",
       outlet: { id: outlet.id, code: outlet.code, name: outlet.name },
-      staff,
     };
   });
 }

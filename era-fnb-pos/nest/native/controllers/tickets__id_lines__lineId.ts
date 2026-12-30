@@ -9,6 +9,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { requireOpenShift } from "@/lib/open-shift";
+import { sessionActorName } from "@/lib/session";
 import { findTicketById, findTicketLineOnTicket, getTicketWithLinesAndTable, updateTicketLineQuantity, voidTicketLineTillCorrection } from "@/lib/ticket.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
@@ -42,7 +43,7 @@ export class TicketsIdLinesLineIdController {
     if (!["OPEN", "HELD"].includes(ticket.status)) {
       return sendJson(httpRes, { error: "Ticket is not open" }, 400);
     }
-    await requireOpenShift(ticket.outletId);
+    await requireOpenShift(ticket.outletId, { openedBy: sessionActorName(session) });
 
     const line = await findTicketLineOnTicket(id, lineId);
     if (!line || line.kitchenStatus === "VOID") {
