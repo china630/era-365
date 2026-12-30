@@ -125,6 +125,14 @@ test("shell contract", async ({ browser }) => {
         const sessionName = app.sessionCookie ?? "era_session";
         cookies.push({ name: sessionName, value: satelliteToken, domain: "127.0.0.1", path: "/" });
       }
+      if (app.id === "clinic") {
+        cookies.push({
+          name: "era_clinic_presets",
+          value: "outpatient,inpatient_day,sanatorium_clinical,wellness",
+          domain: "127.0.0.1",
+          path: "/",
+        });
+      }
       if (app.outletCookie) {
         cookies.push({
           name: "era_fb_outlet_id",
@@ -284,6 +292,27 @@ test("shell contract", async ({ browser }) => {
                 },
                 expiresAt: exp * 1000,
                 hasRefresh: true,
+              }),
+            });
+            return;
+          }
+          if (app.auth === "satellite") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                authenticated: true,
+                user: {
+                  id: "u-demo",
+                  email: me.email,
+                  organizationId: "org-demo",
+                  role: me.role,
+                  login: me.login,
+                  fullName: me.fullName,
+                  isOwner: true,
+                  permissions,
+                },
+                expiresAt: exp * 1000,
               }),
             });
             return;

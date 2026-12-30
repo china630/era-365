@@ -60,6 +60,18 @@
       "types": "./dist/auth/middleware-edge.d.ts",
       "default": "./dist/auth/middleware-edge.js"
     },
+    "./auth/session": {
+      "types": "./dist/auth/session.d.ts",
+      "default": "./dist/auth/session.js"
+    },
+    "./auth/platform-session": {
+      "types": "./dist/auth/platform-session.d.ts",
+      "default": "./dist/auth/platform-session.js"
+    },
+    "./integration/fetch-pool-organization-ids": {
+      "types": "./dist/integration/fetch-pool-organization-ids.d.ts",
+      "default": "./dist/integration/fetch-pool-organization-ids.js"
+    },
     "./auth/cookie-header": {
       "types": "./dist/auth/cookie-header.d.ts",
       "default": "./dist/auth/cookie-header.js"
