@@ -37,6 +37,7 @@ Update **this** file when a orchestrator capability changes. Index: [`docs/COVER
 | ID | Capability | OrgOwner | SuperAdmin | Status |
 |----|------------|----------|------------|--------|
 | ORCH-AUTH-UNIFIED | Unified staff auth (`era_orchestrator_session` BFF, S2S verify, kit `StaffLoginForm`) | Y single SoR; `staff_credential_class`; **STAFF→MANAGER** promotion requires complex password in same S2S call; optional `plainPassword` on upsert; prod cutover **`scripts/dist/migrate-staff-credentials-all.cjs`**; import label after row complete; **skip imported rows** on redeploy; pending cross-satellite alias preflight (login+phone; same orch user OK) | — | API | [ADR](../adr/unified-auth-and-sessions.md); [runbook](../runbooks/unified-auth-staff-credential-migration.md); PR #231; PR #233 |
+| ORCH-SERVICE-AUTH-01 | `@ServiceAuth` + global `ServiceAuthGuard` on internal S2S routes (quota, capacity, structure, MDM, …) | — | HEADLESS | API | [ADR Appendix A](../adr/unified-auth-and-sessions.md#appendix-a--orchestrator-internal-service-authentication-2026-12-30); `service-auth.discovery.spec.ts`; preflight `scripts/quota-assert-preflight.ts` |
 | ORCH-01 | Workspace launcher + SSO | Y — empty grid until Connect; Add modal discovery; Finance handoff org = CP JWT UUID | — | SHIPPED |
 | ORCH-02 | Module toggle modal (per-satellite Modules + ⚙ Settings on active cards) | Y | — | SHIPPED |
 | ORCH-03 | MDM persons write | — | Y | SHIPPED |
