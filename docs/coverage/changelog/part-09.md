@@ -1,6 +1,8 @@
 | Date | Change |
 |------|--------|
 | 2026-12-30 | PR #257 review r2 `74d360076`: COVERAGE/IM/PRM/Sprint/UI board deepen (batch-op/move, precheck `printerConfigured`, outlet shift, optional void reason, unsent/PIN modals); **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-30 | PR #257 post-r3 acceptance closeout `7f4397d36`: checklist 1–6 — COVERAGE/IM/PRM/Sprint/UI board; **no Scaffold ✅** / rollup 🟡 / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS (41 WARN). |
+| 2026-12-30 | PR #257 post-r3 fixes: İkram/Zayi no erroneous VOID; line-op dialog reset + split metadata; job-scoped precheck `printerConfigured`; classic `discountAzn` row; batch PIN → ManagerPinModal; regression tests jest **268**; browser UAT NOT RUN (DB/orch). |
 | 2026-12-30 | PR #257 review r3 `e9c5199d1`: FNB-WEB-PR2 COVERAGE/IM/PRM/Sprint/UI board — tx move/op, partial qty, relay precheck, discount amount, PIN lockout; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #257 review remediation `42d6b81e7`: FNB-WEB-PR2 COVERAGE actors deepen (line menu, ikram/zayi, pay/cash, fiscal shift open, void reason); IM/PRM/Sprint/UI board closeout; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` sell unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #254 merge `6caf248a9`: master #255 FNB-WEB-PR1 into kit PR; COVERAGE fnb UNIFIED-AUTH **#254+#255**. Industry/Fnb sprint closeout. AC-* **🟡**; gate/sell/`*.yaml` unchanged. `check:acceptance` + `:strict` PASS. |
