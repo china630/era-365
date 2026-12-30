@@ -69,6 +69,7 @@ export async function signSatelliteSession(
   if (payload.outletId) claims.outletId = payload.outletId;
 
   const sid = payload.sid?.trim() || randomUUID();
+  claims.sid = sid;
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)

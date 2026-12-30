@@ -22,6 +22,12 @@ export async function GET() {
       method: "POST",
       headers: { Cookie: `${refreshName}=${refreshToken}` },
     });
+    if (upstream.status === 503) {
+      return NextResponse.json(
+        { error: "Session revocation store unavailable" },
+        { status: 503 },
+      );
+    }
     if (upstream.ok) {
       const cookies = parseSatelliteStaffCookiesFromUpstreamHeaders(
         upstream.headers,

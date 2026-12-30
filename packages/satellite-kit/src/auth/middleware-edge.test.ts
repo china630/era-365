@@ -15,13 +15,16 @@ function request(
   token?: string,
   headers: Record<string, string> = {},
   method = "GET",
+  extraCookies: Record<string, string> = {},
 ) {
   return {
     method,
     nextUrl: { pathname, href: `http://clinic.test${pathname}` },
     cookies: {
       get(name: string) {
-        return name === COOKIE && token ? { value: token } : undefined;
+        if (name === COOKIE && token) return { value: token };
+        const extra = extraCookies[name];
+        return extra ? { value: extra } : undefined;
       },
     },
     headers: new Headers(headers),
@@ -90,6 +93,22 @@ describe("createSatelliteStaffMiddleware", () => {
     const res = await middleware(request("/visits"));
     assert.equal(res.status, 307);
     assert.equal(new URL(res.headers.get("location")!).pathname, "/login");
+  });
+
+  it("allows staff pages when access token is invalid but refresh transport cookie exists", async () => {
+    const refreshCookie = COOKIE.replace(/_session$/, "_refresh");
+    const res = await middleware(
+      request("/visits", "not-a-valid-jwt", {}, "GET", { [refreshCookie]: "refresh-value" }),
+    );
+    assert.notEqual(res.status, 307);
+  });
+
+  it("returns 503 (not 401) on staff API when access is invalid but refresh cookie exists", async () => {
+    const refreshCookie = COOKIE.replace(/_session$/, "_refresh");
+    const res = await middleware(
+      request("/api/patients", "not-a-valid-jwt", {}, "GET", { [refreshCookie]: "refresh-value" }),
+    );
+    assert.equal(res.status, 503);
   });
 
   it("sends staff pages without a session to the chosen login path", async () => {

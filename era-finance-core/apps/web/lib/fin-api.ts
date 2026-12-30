@@ -3,6 +3,10 @@ export const FIN_SESSION_MARKER = "__fin_cookie_session__";
 
 const CP_PREFIX = "/cp";
 
+export type FinRefreshOutcome = "ok" | "failed" | "unavailable";
+
+export type FinStaffSessionRecovery = "retry" | "unavailable" | "logout";
+
 type FinSessionListener = {
   onExpired?: () => void;
   onRefreshed?: () => void;
@@ -10,7 +14,7 @@ type FinSessionListener = {
 
 const sessionListeners = new Set<FinSessionListener>();
 let sessionExpiredLatch = false;
-let refreshInFlight: Promise<boolean> | null = null;
+let refreshInFlight: Promise<FinRefreshOutcome> | null = null;
 
 export function subscribeFinSession(listener: FinSessionListener): () => void {
   sessionListeners.add(listener);
@@ -27,33 +31,46 @@ export function notifyFinSessionExpired(): void {
   }
 }
 
-async function performRefresh(): Promise<boolean> {
-  if (typeof window === "undefined") return false;
+export function resetFinSessionExpiredLatchForTests(): void {
+  sessionExpiredLatch = false;
+}
+
+export async function performRefresh(): Promise<FinRefreshOutcome> {
+  if (typeof window === "undefined") return "failed";
   try {
     const res = await fetch("/api/auth/refresh", {
       method: "POST",
       credentials: "include",
     });
+    if (res.status === 503) {
+      return "unavailable";
+    }
     if (!res.ok) {
       notifyFinSessionExpired();
-      return false;
+      return "failed";
     }
     const data = (await res.json()) as { authenticated?: boolean };
     if (!data.authenticated) {
       notifyFinSessionExpired();
-      return false;
+      return "failed";
     }
     sessionExpiredLatch = false;
     for (const listener of sessionListeners) {
       listener.onRefreshed?.();
     }
-    return true;
+    return "ok";
   } catch {
-    return false;
+    return "failed";
   }
 }
 
-export async function ensureFinSession(): Promise<boolean> {
+export type EnsureFinSessionOutcome = "ok" | FinRefreshOutcome;
+
+/**
+ * Returns `ok` when the BFF reports an authenticated session without refresh.
+ * `unavailable` when revocation store / refresh path returns 503 — not a logout.
+ */
+export async function ensureFinSession(): Promise<EnsureFinSessionOutcome> {
   if (refreshInFlight) return refreshInFlight;
   refreshInFlight = (async () => {
     try {
@@ -61,13 +78,16 @@ export async function ensureFinSession(): Promise<boolean> {
         credentials: "include",
         cache: "no-store",
       });
+      if (sessionRes.status === 503) {
+        return "unavailable";
+      }
       if (sessionRes.ok) {
         const body = (await sessionRes.json()) as { authenticated?: boolean };
-        if (body.authenticated) return true;
+        if (body.authenticated) return "ok";
       }
       return performRefresh();
     } catch {
-      return false;
+      return "failed";
     }
   })().finally(() => {
     refreshInFlight = null;
@@ -75,9 +95,16 @@ export async function ensureFinSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-export async function refreshFinAccessToken(): Promise<null> {
-  await ensureFinSession();
-  return null;
+/** After a Finance API **401**, try BFF refresh once (not for CP `/cp` paths). */
+export async function recoverFinanceStaffSessionAfter401(): Promise<FinStaffSessionRecovery> {
+  const outcome = await ensureFinSession();
+  if (outcome === "ok") return "retry";
+  if (outcome === "unavailable") return "unavailable";
+  return "logout";
+}
+
+export async function refreshFinAccessToken(): Promise<FinRefreshOutcome | "ok"> {
+  return ensureFinSession();
 }
 
 export type FinFetchInit = RequestInit & {
@@ -108,8 +135,14 @@ export async function finFetch(
   if (skipAuthRetry || first.status !== 401) {
     return first;
   }
-  const refreshed = await performRefresh();
-  if (!refreshed) {
+  const outcome = await performRefresh();
+  if (outcome === "unavailable") {
+    return new Response(
+      JSON.stringify({ error: "Session revocation store unavailable" }),
+      { status: 503, headers: { "Content-Type": "application/json" } },
+    );
+  }
+  if (outcome === "failed") {
     notifyFinSessionExpired();
     return first;
   }

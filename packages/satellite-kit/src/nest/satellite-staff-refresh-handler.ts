@@ -15,7 +15,12 @@ import {
 import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/session";
 import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
 import { readCookieHeader } from "../auth/cookie-header";
-import { isStaffSessionSidRevoked } from "../auth/staff-session-revocation";
+import {
+  ensureStaffSessionRevocationRedisReadyForRefresh,
+  isStaffBearerTokenRevoked,
+  isStaffSessionSidRevoked,
+  StaffSessionRevocationRedisUnavailableError,
+} from "../auth/staff-session-revocation";
 import { runWithSatelliteTenant } from "../tenancy/satellite-tenant-context";
 
 export type StaffRefreshUserRow = {
@@ -62,12 +67,26 @@ export async function handleSatelliteStaffRefreshRequest(input: {
   }
   let refreshClaims;
   try {
+    await ensureStaffSessionRevocationRedisReadyForRefresh();
     refreshClaims = await verifySatelliteRefreshToken(token);
-    if (isStaffSessionSidRevoked(refreshClaims.sid)) {
+    const refreshRevoked = refreshClaims.sid?.trim()
+      ? await isStaffSessionSidRevoked(refreshClaims.sid, { forRefresh: true })
+      : await isStaffBearerTokenRevoked(token, { forRefresh: true });
+    if (refreshRevoked) {
       clearSatelliteStaffSessionCookies(input.res, input.service);
       return { ok: false, status: 401, body: { error: "Session revoked" } };
     }
-  } catch {
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      err.name === StaffSessionRevocationRedisUnavailableError.name
+    ) {
+      return {
+        ok: false,
+        status: 503,
+        body: { error: "Session revocation store unavailable" },
+      };
+    }
     clearSatelliteStaffSessionCookies(input.res, input.service);
     return { ok: false, status: 401, body: { error: "Invalid refresh token" } };
   }
@@ -90,15 +109,18 @@ export async function handleSatelliteStaffRefreshRequest(input: {
   const sessionVersion = user.sessionVersion ?? refreshClaims.sessionVersion ?? 0;
   const sub =
     user.sessionPayload.sub?.trim() || refreshClaims.sub?.trim() || user.id;
+  const sessionSid = refreshClaims.sid?.trim();
   const accessToken = await signSatelliteSession({
     ...user.sessionPayload,
     sub,
     sessionVersion,
+    ...(sessionSid ? { sid: sessionSid } : {}),
   });
   const refreshToken = await signSatelliteRefreshToken({
     sub: refreshClaims.sub,
     organizationId: refreshClaims.organizationId,
     sessionVersion,
+    ...(sessionSid ? { sid: sessionSid } : {}),
   });
   setSatelliteStaffSessionCookies(input.res, input.service, {
     accessToken,

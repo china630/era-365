@@ -5,7 +5,7 @@
 
 | Domain | API prefix | Models |
 |--------|------------|--------|
-| Auth / SSO | `app/api/auth/` (`login`, `sso/exchange`, `me`, `session/refresh-permissions`) | `User`, `Role` |
+| Auth / SSO | `app/api/auth/` (`login`, `sso/exchange`, `me`, `session/refresh-permissions`, `refresh` BFF **503** pass-through); Nest refresh + shared Redis revocation (`sid` on `refresh-permissions`) — ADR §3.2.1 | `User`, `Role` |
 | Access matrix (RET-RBAC-01) | `app/api/admin/roles`, `admin/roles/[code]`, `admin/roles/[code]/permissions`, `api/internal/v1/workforce/roles`, `admin/users`, `admin/user-logins`, `auth/logout`; pages `/settings/users`, `/admin/access`, `/settings/logins` (nav Hesablar) | `Role`, `User` (`cpEmploymentId`), `UserLogin`; catalog `src/lib/auth/permissions.ts`; role code+name pushed to CP |
 | Staff provision | `POST /api/integration/staff-provision` | CP `STAFF_PROVISIONED` / `STAFF_DEACTIVATED` for `industry_retail` |
 | Receipts / pay | `app/api/receipts/` | `Receipt`, lines, fiscal, room charge. Revenue key is the product, then `ProductCategory`, then the outlet |

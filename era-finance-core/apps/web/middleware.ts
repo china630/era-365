@@ -7,6 +7,7 @@ import {
   clearAccessTokenCookie,
   getAccessTokenEdgeState,
 } from "./lib/access-token-edge";
+import { FIN_REFRESH_COOKIE } from "./lib/fin-bff-cookies";
 import { ERAFINANCE_MAINTENANCE_HTML } from "./lib/maintenance-page-html";
 import { isPublicWebPath } from "./lib/public-routes";
 
@@ -64,6 +65,9 @@ export function middleware(req: NextRequest) {
 
   const rawToken = req.cookies.get(ACCESS_TOKEN_COOKIE_KEY)?.value;
   const tokenState = getAccessTokenEdgeState(rawToken);
+  const refreshCookiePresent = Boolean(req.cookies.get(FIN_REFRESH_COOKIE)?.value?.trim());
+  const deferLoginForRefresh =
+    refreshCookiePresent && (tokenState === "invalid" || tokenState === "missing");
 
   if (pathname === "/") {
     if (tokenState === "valid") {
@@ -82,6 +86,9 @@ export function middleware(req: NextRequest) {
   }
 
   if (tokenState !== "valid") {
+    if (deferLoginForRefresh) {
+      return NextResponse.next({ request: { headers: requestHeaders } });
+    }
     return redirectToLogin(req, pathname, tokenState === "invalid");
   }
 

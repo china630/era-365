@@ -12,6 +12,12 @@ import {
 export async function POST() {
   const rotated = await refreshFinanceTokensFromCookies();
   if (!rotated.ok) {
+    if (rotated.status === 503) {
+      return NextResponse.json(
+        { error: "Session revocation store unavailable" },
+        { status: 503 },
+      );
+    }
     const res = NextResponse.json(
       { authenticated: false, error: "Refresh failed" },
       { status: 401 },
