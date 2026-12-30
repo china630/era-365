@@ -4,6 +4,8 @@
 **Readiness:** [`Crm-Product-Readiness-Matrix.md`](./Crm-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Crm-Implementation-Matrix.md`](./Crm-Implementation-Matrix.md)
 
+**CRM tenant PR7 worker isolation (2026-12-30 @`1e8975d5d` / [#261](https://github.com/china630/era-365/pull/261)):** SHARED per-org try/catch (inbound/outbox/email/oauth); connection secret errors; pool cache per topology; isolation spec **6** + idle **5**; acceptance closeout. AC-CRM-TENANT stays 🟡. No Gate/Pilot/`crm.yaml` sell change. `era-readiness-matrix` N/A.
+
 **CRM tenant PR7 NO-GO fix (2026-12-30 @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** Build + orch-pool workers + nest worker scan + challenge restore; Postgres **7**; COVERAGE/IM/PRM closeout. AC-* stay 🟡. Gate/Pilot/`crm.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **CRM tenant PR7 review (2026-12-30 @`752cce28a` / [#261](https://github.com/china630/era-365/pull/261)):** Review fixes (auth cookie catalog, ICS/hook routing, SHARED per-org workers, `crm-integration.yml`, Postgres **6** + idle **5**); merged master; acceptance docs refresh. AC-CRM-TENANT / AC-CRM-AUTH-UNIFIED stay 🟡. No Scaffold ✅ / Gate / Pilot / `crm.yaml` sell change. `era-readiness-matrix` N/A.

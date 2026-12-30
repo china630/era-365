@@ -19,7 +19,7 @@
 | AC-CRM-PIPE | Pipeline + lead score + automation | ✅ | [ ] | `__tests__/crm-pipe-negative.spec.ts` | Negative: module gate 403; assign grant deny (`api:leads.assign`); stage party gate |
 | AC-CRM-PARTY | Party profile / FIN-MDM / Finance CP | ✅ | [ ] | `__tests__/crm-party-negative.spec.ts` | Negative: module gate 403; VÖEN/company/phone; import deny |
 | AC-CRM-WA | WhatsApp Business API stage hook | 🟡 | [ ] | Orch + CRM hook | External ⏸ — vendor WhatsApp; **excluded from Scaffold BE rollup** (Hotel INT) |
-| AC-CRM-TENANT | SHARED pool: `organizationId` on ops rows + per-request Nest/worker bind | 🟡 | [ ] | CP-TENANT-01; kit `listCronOrganizationIds` + `fetchPoolOrganizationIdsFromOrch` for workers (no env/DB org scan); routing `prismaRouting` for `publicId`/ICS only; `check:nest-request-tenant` enforce + worker scan; Postgres pool mock + registry-fail idle; `npm run build` era-crm; CI `crm-integration.yml` | **Excluded from Scaffold BE rollup.** Not Scaffold ✅ (no live SHARED pool / field isolation UAT) |
+| AC-CRM-TENANT | SHARED pool: `organizationId` on ops rows + per-request Nest/worker bind | 🟡 | [ ] | CP-TENANT-01; orch pool per tick (topology-scoped cache); **SHARED negative:** org A worker failure must not skip org B (`crm-worker-shared-isolation.spec.ts` **6**); per-connection bad `secretsEnc` → connection `lastError` (email/OAuth); DEDICATED errors still propagate; `prismaRouting` for `publicId`/ICS; `check:nest-request-tenant` enforce + `email.poller.ts` backgroundJobs; Postgres **7** + idle **5**; `npm run build` + jest **300**; CI `crm-integration.yml` | **Excluded from Scaffold BE rollup.** Not Scaffold ✅ (no live SHARED pool / field multi-org soak UAT) |
 | AC-CRM-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `crm-rbac` + doors/inventory; `/admin/access` entity grid; `useCan` read-only + clone/delete ModalShell; create/patch/assign/delete gated `canManage` | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 | AC-CRM-USERS | Local staff/bot users + Orch staff-provision | 🟡 | [ ] | CRM-USERS-01; `/admin/users` create/edit; DISABLED login refuse; GET list view grants; `staff-provision.spec.ts`; hotel/clinic parity | **Out of BE rollup.** SCREEN; no Scaffold ✅ without PRD negatives + UAT — not SHIPPED |
 | AC-CRM-SEL | SelectionPackage + items (post-sale) | 🟡 | [ ] | CRM-SEL-01; convert seeds OPEN package; `/leads/[id]` ModalShell add item | **Out of BE rollup.** SKU `crm_selections`; playbook SCREEN; not SHIPPED. |
@@ -56,7 +56,7 @@ Do **not** flip any of these to Scaffold ✅ without PRD wording + negative path
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
 | AC-CRM-WA | WhatsApp Business API live hook | External ⏸ | **Excluded from Scaffold BE rollup** (Wave 8; Hotel INT) |
-| AC-CRM-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | @`05d91bd04` Postgres **7** + idle **5** + `npm run build`; no field pool proof |
+| AC-CRM-TENANT | Live SHARED pool + field multi-org soak UAT | Out of BE rollup | @`1e8975d5d` automated SHARED per-org isolation + connection secret negatives; no live orch pool proof |
 | AC-CRM-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 
 ### Negative-path proof index
@@ -71,4 +71,6 @@ Do **not** flip any of these to Scaffold ✅ without PRD wording + negative path
 | `era-crm/__tests__/crm-rbac-role-name-grep.spec.ts` | AC-CRM-RBAC |
 | `era-crm/__tests__/staff-provision.spec.ts` | AC-CRM-USERS |
 | `era-crm/__tests__/integration/crm-shared-auth-tenant.integration.spec.ts` | AC-CRM-TENANT; AC-CRM-AUTH-UNIFIED |
+| `era-crm/__tests__/crm-worker-shared-isolation.spec.ts` | AC-CRM-TENANT (SHARED org A fail / org B continues) |
+| `era-crm/__tests__/integration-workers-idle.spec.ts` | AC-CRM-TENANT (pool registry fail/empty idle) |
 | `scripts/__tests__/check-nest-request-tenant.spec.mjs` (era-crm enforce) | AC-CRM-TENANT |
