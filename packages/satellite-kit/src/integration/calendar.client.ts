@@ -8,10 +8,22 @@ import type {
   CalendarDayResponse,
   CalendarDaysBulkResponse,
 } from "@era/contracts";
+import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
+import { peekSatelliteRequestOrganizationId } from "../tenancy/satellite-tenant-context";
 import {
   platformCatalogGet,
   type PlatformCatalogClientOptions,
 } from "./platform-catalog.client";
+
+/** Gate orchestrator catalog reads; default off until owner enables per deployment. */
+export function productionCalendarViaOrchestratorEnabled(): boolean {
+  const flag = process.env.ERA_PRODUCTION_CALENDAR_VIA_ORCH;
+  if (flag != null) {
+    const v = flag.trim().toLowerCase();
+    return v === "1" || v === "true" || v === "yes";
+  }
+  return false;
+}
 
 /** @deprecated Use PlatformCatalogClientOptions */
 export type CalendarClientOptions = PlatformCatalogClientOptions;
@@ -54,10 +66,29 @@ function putCachedDays(country: string, days: CalendarDayPoint[]): void {
   yearCache.set(cacheKey(country, year), { at: Date.now(), value: map });
 }
 
+/**
+ * When ERA_PRODUCTION_CALENDAR_VIA_ORCH is off, still allow reads that worked pre–PR #254:
+ * explicit `organizationId` in opts or DEDICATED process bind. Block only ALS-only SHARED paths.
+ */
+export function productionCalendarOrchestratorFetchAllowed(
+  opts?: CalendarClientOptions,
+): boolean {
+  if (productionCalendarViaOrchestratorEnabled()) return true;
+  if (opts?.organizationId?.trim()) return true;
+  if (peekSatelliteRequestOrganizationId()) return false;
+  try {
+    const { source } = resolveSatelliteOrganizationId({ allowFallback: true });
+    return source !== "fallback";
+  } catch {
+    return false;
+  }
+}
+
 async function getJson<T>(
   path: string,
   opts?: CalendarClientOptions,
 ): Promise<T | null> {
+  if (!productionCalendarOrchestratorFetchAllowed(opts)) return null;
   return platformCatalogGet<T>(path, opts);
 }
 
