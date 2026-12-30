@@ -143,6 +143,8 @@ model Outlet {
   id                 String   @id @default(cuid())
   organizationId String @map("organization_id")
   code               String
+  /// Full control-plane commercial code at last materialize (e.g. FNB-DISKO).
+  commercialRegistryCode String? @map("commercial_registry_code")
   name               String
   revenueCenterCode  String   @default("FOOD") @map("revenue_center_code")
   /// Finance warehouse name or id. Empty uses the finance default warehouse.
@@ -180,6 +182,7 @@ model Outlet {
   buffetGuestNightEntries BuffetGuestNightEntry[]
   soldOut            MenuItemSoldOut[]
   staff              StaffRoster[]
+  staffOutletAccess  StaffOutletAccess[]
   limitHolders       FnbLimitHolder[]
   publicSlug         String?  @unique @map("public_slug")
   /** PINs on this point stop working until a manager pairs the tablet again. Set on Z. */
@@ -808,12 +811,33 @@ model StaffRoster {
   accessCardBoundAt DateTime? @map("access_card_bound_at")
   createdAt      DateTime @default(now()) @map("created_at")
   outlet         Outlet?  @relation(fields: [outletId], references: [id])
+  outletAccess   StaffOutletAccess[]
 
   @@map("staff_rosters")
   @@unique([organizationId, staffCode])
   @@unique([organizationId, accessCardHash])
   @@index([organizationId])
   @@index([organizationId, accessCardHash])
+}
+
+/// CP-owned staff→outlet assignments (projection). Writes only via internal sync from orchestrator.
+model StaffOutletAccess {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  staffId        String   @map("staff_id")
+  outletId       String   @map("outlet_id")
+  isPrimary      Boolean  @default(false) @map("is_primary")
+  cpRevision     Int      @default(0) @map("cp_revision")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  staff  StaffRoster @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  outlet Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, staffId, outletId])
+  @@index([organizationId, staffId])
+  @@index([organizationId, outletId])
+  @@map("staff_outlet_access")
 }
 
 model PinClockEvent {

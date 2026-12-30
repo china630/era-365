@@ -21,6 +21,9 @@ import {
   runWithFnbTenant,
   sendJson,
   sendRouteError,
+  requireOutletScopeForSession,
+  denyPinTicketOutlet,
+  denyPinOutletAccess,
 } from "../../bridge";
 
 @Controller()
@@ -40,12 +43,14 @@ export class PrintJobsController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
         const status = typeof httpReq.query?.status === "string" ? httpReq.query.status : undefined;
         const type = typeof httpReq.query?.type === "string" ? httpReq.query.type : undefined;
         const printerId =
           typeof httpReq.query?.printerId === "string" ? httpReq.query.printerId : undefined;
         const unprintedOnly = httpReq.query?.unprinted === "1" || httpReq.query?.tab === "unprinted";
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         const waiterStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         let jobs = await listPrintJobsForSession({
           organizationId,
@@ -87,8 +92,10 @@ export class PrintJobsController {
         const organizationId = requestOrganizationId();
         const existing = await prisma.printJob.findFirst({
           where: { id: httpReq.params.id, organizationId },
+          include: { ticket: true },
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
+        if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
         const job = await prisma.printJob.update({
           where: { id: existing.id },
           data: { status: body.status },
@@ -114,12 +121,15 @@ export class PrintJobsController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         const existing = await prisma.printJob.findFirst({
           where: { id: httpReq.params.id, organizationId },
           include: { ticket: true },
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
+        if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
         const allowed = await listPrintJobsForSession({
           organizationId,
           outletId,
@@ -157,14 +167,22 @@ export class PrintJobsController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
+        const existing = await prisma.printJob.findFirst({
+          where: { id: httpReq.params.id, organizationId },
+          include: { ticket: true },
+        });
+        if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
+        if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
         const allowed = await listPrintJobsForSession({
           organizationId,
           outletId,
           session,
           unprintedOnly: false,
         });
-        if (!allowed.some((j) => j.id === httpReq.params.id)) {
+        if (!allowed.some((j) => j.id === existing.id)) {
           return sendJson(httpRes, { error: "Forbidden" }, 403);
         }
         const job = await copyPrintJob(organizationId, httpReq.params.id);
@@ -188,8 +206,16 @@ export class PrintJobsController {
       await runWithFnbTenant(session, async () => {
         const denied = denyUnlessAnyPermission(session, [PERMISSIONS.SCREEN_SALES]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
         const body = z.object({ fnbPrinterId: z.string().min(1) }).parse(httpReq.body ?? {});
         const organizationId = requestOrganizationId();
+        const existing = await prisma.printJob.findFirst({
+          where: { id: httpReq.params.id, organizationId },
+          include: { ticket: true },
+        });
+        if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
+        if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
         const result = await redirectPrintJob(organizationId, httpReq.params.id, body.fnbPrinterId);
         if ("error" in result) {
           if (result.error === "NOT_FOUND") return sendJson(httpRes, { error: "Not found" }, 404);
@@ -222,8 +248,13 @@ export class PrintJobsController {
           PERMISSIONS.SCREEN_WAITER_KITCHEN,
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
         const organizationId = requestOrganizationId();
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
+        if (session?.pin === true && (await denyPinOutletAccess(session, outletId, httpRes, sendJson))) {
+          return;
+        }
         const printers = await prisma.fnbPrinter.findMany({
           where: {
             organizationId,

@@ -22,7 +22,16 @@ export default function PinPad(props: {
     if (props.value.length >= max) return;
     props.onChange(props.value + key);
   }
+  const masked = props.value.length > 0 ? "•".repeat(props.value.length) : "";
   return (
+    <div>
+      <p
+        className="mb-2 text-center text-lg tracking-[0.35em] text-[#2C3E50] tabular-nums min-h-[1.75rem]"
+        aria-live="polite"
+        data-testid="pin-progress"
+      >
+        {masked}
+      </p>
     <div className="grid grid-cols-3 gap-2" data-testid="pin-pad">
       {KEYS.map((key) => (
         <button
@@ -35,6 +44,7 @@ export default function PinPad(props: {
           {key}
         </button>
       ))}
+    </div>
     </div>
   );
 }

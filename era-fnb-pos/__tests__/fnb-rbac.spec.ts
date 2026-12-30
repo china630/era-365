@@ -241,8 +241,8 @@ describe("fnb rbac catalog", () => {
     );
   });
 
-  it("catalog v9 grants screen:waiter_kitchen to stored waiter cashier manager owner", async () => {
-    expect(FNB_PERMISSION_CATALOG_VERSION).toBe(9);
+  it("catalog v10 merges PR3 waiter_kitchen + PR1A staff.outlets.manage on stored roles", async () => {
+    expect(FNB_PERMISSION_CATALOG_VERSION).toBe(10);
     const store = new Map<
       string,
       {
@@ -327,8 +327,11 @@ describe("fnb rbac catalog", () => {
       expect(parsePermissions(store.get(`org-9:${code}`)!.permissionsJson)).toContain(
         PERMISSIONS.SCREEN_WAITER_KITCHEN,
       );
-      expect(store.get(`org-9:${code}`)!.permissionCatalogVersion).toBe(9);
+      expect(store.get(`org-9:${code}`)!.permissionCatalogVersion).toBe(10);
     }
+    expect(parsePermissions(store.get("org-9:FB_MANAGER")!.permissionsJson)).toContain(
+      PERMISSIONS.STAFF_OUTLETS_MANAGE,
+    );
     expect(parsePermissions(store.get("org-9:FB_KITCHEN")!.permissionsJson)).not.toContain(
       PERMISSIONS.SCREEN_WAITER_KITCHEN,
     );

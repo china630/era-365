@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { dashboardTodayBundle } from "@/lib/pos-report.service";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
-import { enterFnbStaff, fnbNestSession, nestOutletId, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, fnbNestSession, nestOutletId, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, requireOutletScopeForSession } from "../../bridge";
 
 /** Café day board: current business day, closed-ticket revenue, open floor. */
 
@@ -26,7 +26,8 @@ export class DashboardTodayController {
     const denied = denyUnlessPermission(session, PERMISSIONS.SCREEN_SALES);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
-    const outletId = session.outletId?.trim() || nestOutletId(httpReq);
+    const outletId = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+    if (session!.pin === true && !outletId) return;
     if (!outletId) {
       return sendJson(httpRes, { error: "Outlet is required" }, 400);
     }

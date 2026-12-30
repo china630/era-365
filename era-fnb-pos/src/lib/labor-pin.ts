@@ -85,7 +85,7 @@ export function countActiveWaitersForOrg(organizationId: string) {
   });
 }
 
-export function upsertStaffRosterRow(data: {
+export async function upsertStaffRosterRow(data: {
   organizationId: string;
   staffCode: string;
   fullName: string;
@@ -93,9 +93,10 @@ export function upsertStaffRosterRow(data: {
   pinRole: "CASHIER" | "WAITER" | "KITCHEN" | "MANAGER";
   outletId: string;
   globalPersonId?: string;
+  cpEmploymentId?: string | null;
 }) {
   const { organizationId, staffCode, ...rest } = data;
-  return prisma.staffRoster.upsert({
+  const row = await prisma.staffRoster.upsert({
     where: {
       organizationId_staffCode: { organizationId, staffCode },
     },
@@ -111,8 +112,14 @@ export function upsertStaffRosterRow(data: {
       outletId: rest.outletId,
       globalPersonId: rest.globalPersonId,
       active: true,
+      ...(data.cpEmploymentId !== undefined ? { cpEmploymentId: data.cpEmploymentId } : {}),
     },
   });
+  const { ensureStaffOutletProjectionForRoster } = await import(
+    "@/lib/staff-outlet-access.service"
+  );
+  const projection = await ensureStaffOutletProjectionForRoster(row);
+  return { row, projection };
 }
 
 export function findStaffRosterByStaffCode(staffCode: string) {

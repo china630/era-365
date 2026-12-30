@@ -7,14 +7,27 @@ jest.mock("@era/satellite-kit", () => ({
   enterSatelliteTenant: (ctx: { organizationId?: string }) => {
     als.organizationId = ctx.organizationId;
   },
+  runWithSatelliteTenant: async (
+    ctx: { organizationId?: string },
+    fn: () => Promise<unknown>,
+  ) => {
+    als.organizationId = ctx.organizationId;
+    try {
+      return await fn();
+    } finally {
+      als.organizationId = undefined;
+    }
+  },
   resolveSatelliteTenantOrgId: () => als.organizationId ?? null,
   getSatelliteTenantContext: () =>
     als.organizationId ? { organizationId: als.organizationId } : undefined,
 }));
 
 import {
+  assertS2SOrganizationIdHeader,
   enterRequestTenant,
   requestOrganizationId,
+  runInS2SRequestTenant,
 } from "@/lib/request-organization";
 
 describe("saas wave 3 fnb request tenant", () => {
@@ -36,5 +49,26 @@ describe("saas wave 3 fnb request tenant", () => {
 
   it("rejects empty organizationId on enter", () => {
     expect(() => enterRequestTenant("  ")).toThrow(/organizationId required/);
+  });
+
+  it("runInS2SRequestTenant keeps ALS through async work", async () => {
+    const seen: string[] = [];
+    await runInS2SRequestTenant("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", async () => {
+      seen.push(requestOrganizationId());
+      await Promise.resolve();
+      seen.push(requestOrganizationId());
+    });
+    expect(seen).toEqual([
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    ]);
+  });
+
+  it("assertS2SOrganizationIdHeader rejects header/body mismatch", () => {
+    expect(() =>
+      assertS2SOrganizationIdHeader("org-a", "org-b"),
+    ).toThrow(/does not match/);
+    expect(() => assertS2SOrganizationIdHeader("org-a", "org-a")).not.toThrow();
+    expect(() => assertS2SOrganizationIdHeader("org-a", undefined)).not.toThrow();
   });
 });

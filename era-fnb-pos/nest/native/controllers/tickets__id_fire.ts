@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { findTicketById, getTicketWithLinesTableOutlet } from "@/lib/ticket.service";
 import { executeKitchenFire } from "@/lib/kitchen-fire.service";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, denyPinTicketOutlet } from "../../bridge";
 
 
 
@@ -31,6 +31,7 @@ export class TicketsIdFireController {
     if (!ticket) {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
+    if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
     if (!["OPEN", "HELD"].includes(ticket.status)) {
       return sendJson(httpRes, 
         { error: "Ticket is not open for fire" }, 400);

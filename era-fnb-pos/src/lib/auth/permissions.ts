@@ -67,6 +67,7 @@ export const PERMISSIONS = {
   SHIFTS_CLOSE: "api:shifts.close",
   LABOR_ROSTER_READ: "api:labor.roster.read",
   LABOR_ROSTER_WRITE: "api:labor.roster.write",
+  STAFF_OUTLETS_MANAGE: "api:staff.outlets.manage",
   ADMIN_DAILY_MENU: "api:admin.daily_menu",
   ADMIN_BUFFET: "api:admin.buffet",
   ADMIN_INTEGRATION: "api:admin.integration",
@@ -213,6 +214,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       PERMISSIONS.ACCESS_MANAGE,
       PERMISSIONS.STAFF_PIN,
       PERMISSIONS.OUTLET_BIND,
+      PERMISSIONS.STAFF_OUTLETS_MANAGE,
     ],
   },
 ];
@@ -470,7 +472,7 @@ export const ENTITY_ACCESS_MATRIX: {
     id: "roster",
     cells: {
       view: [PERMISSIONS.LABOR_ROSTER_READ, PERMISSIONS.SCREEN_ADMIN_ROSTER],
-      change: [PERMISSIONS.LABOR_ROSTER_WRITE],
+      change: [PERMISSIONS.LABOR_ROSTER_WRITE, PERMISSIONS.STAFF_OUTLETS_MANAGE],
       operate: [PERMISSIONS.STAFF_PIN],
     },
   },

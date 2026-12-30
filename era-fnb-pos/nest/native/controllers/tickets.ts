@@ -12,11 +12,25 @@ import { assertTicketCreateQuota } from "@/lib/fnb-quota";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
-import { sessionActorName } from "@/lib/session";
 import { requireCurrentShift } from "@/lib/open-shift";
 import { createTicketWithLines, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
-import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import {
+  enterFnbStaff,
+  nestOutletId,
+  fnbNestSession,
+  nestHeader,
+  nestQuery,
+  readNestForm,
+  rejectMissingAgency,
+  runWithFnbTenant,
+  runWithStaffTenantIfPresent,
+  sendBytes,
+  sendJson,
+  sendRouteError,
+  requireOutletScopeForSession,
+  denyPinOutletAccess,
+} from "../../bridge";
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -53,11 +67,23 @@ export class TicketsController {
   
     const denied = denyUnlessAnyPermission(session, TILL_READ_TICKETS);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
+    const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+    if (session!.pin === true && !scoped) return;
     const url = new URL(new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString());
     const beoId = url.searchParams.get("beoId");
     const serviceChannel = url.searchParams.get("serviceChannel");
     const outletIdParam = url.searchParams.get("outletId");
-    const selectedOutlet = outletIdParam ?? (nestOutletId(httpReq));
+    const selectedOutlet = outletIdParam ?? scoped ?? undefined;
+    if (session!.pin === true && outletIdParam && scoped && outletIdParam !== scoped) {
+      return sendJson(httpRes, { error: "Forbidden" }, 403);
+    }
+    if (
+      session!.pin === true &&
+      selectedOutlet &&
+      (await denyPinOutletAccess(session, selectedOutlet, httpRes, sendJson))
+    ) {
+      return;
+    }
 
     const tickets = await listOpenHeldTickets({
       ...(beoId ? { beoId } : {}),

@@ -76,17 +76,28 @@ export class OutletsController {
     const outlets = await listActiveOutlets();
     const selectedOutletId = nestOutletId(httpReq);
     const stats = await listOutletFloorStats();
+    const { listOutletsVisibleToSession } = await import("@/lib/outlet-session-scope");
+    const visibleIds = new Set(
+      await listOutletsVisibleToSession(
+        session!,
+        outlets.map((o) => o.id),
+      ),
+    );
+    const maySeeSales = (session?.permissions ?? []).includes(PERMISSIONS.SCREEN_SALES);
     return sendJson(httpRes, {
-      outlets: outlets.map((outlet) => {
+      outlets: outlets
+        .filter((outlet) => visibleIds.has(outlet.id))
+        .map((outlet) => {
         const row = stats.get(outlet.id);
         return {
           ...outlet,
           shiftOpen: row?.shiftOpen === true,
           openTables: row?.openTables ?? 0,
-          openTotalAzn: row?.openTotalAzn ?? 0,
+          openTotalAzn: maySeeSales ? (row?.openTotalAzn ?? 0) : undefined,
         };
       }),
       selectedOutletId,
+      pinSession: session?.pin === true,
     });
   
       });

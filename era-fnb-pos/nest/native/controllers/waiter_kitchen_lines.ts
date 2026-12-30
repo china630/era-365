@@ -15,6 +15,7 @@ import {
   runWithFnbTenant,
   sendJson,
   sendRouteError,
+  requireOutletScopeForSession,
 } from "../../bridge";
 
 @Controller()
@@ -34,7 +35,9 @@ export class WaiterKitchenLinesController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         await backfillKitchenReadyPrintJobs(organizationId);
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         if (!outletId) return sendJson(httpRes, { error: "Outlet required" }, 400);
         const scope =
           typeof httpReq.query.scope === "string" && httpReq.query.scope === "all" ? "all" : "mine";
@@ -79,7 +82,9 @@ export class WaiterKitchenLinesController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const body = z.object({ lineIds: z.array(z.string().min(1)).min(1) }).parse(httpReq.body ?? {});
         const organizationId = requestOrganizationId();
-        const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+        if (session?.pin === true && !scoped) return;
+        const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         if (!outletId) return sendJson(httpRes, { error: "Outlet required" }, 400);
         const served = await markLinesServed({ organizationId, outletId, lineIds: body.lineIds });
         return sendJson(httpRes, { served });
