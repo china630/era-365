@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { resolveMenuItemIdForPlu } from "@/lib/menu-item-plu-resolve";
 import { requestOrganizationId } from "@/lib/request-organization";
 
 export class FnbSoldOutError extends Error {
@@ -21,13 +22,20 @@ export function isSoldOutSchemaDrift(err: unknown): boolean {
 
 export async function assertMenuItemNotSoldOut(input: {
   outletId: string;
+  organizationId?: string;
   menuItemId?: string | null;
   plu?: string;
+  ticketId?: string;
 }): Promise<void> {
   let menuItemId = input.menuItemId ?? undefined;
   if (!menuItemId && input.plu) {
-    const item = await prisma.menuItem.findFirst({ where: { plu: input.plu } });
-    menuItemId = item?.id;
+    // ERA_OUTLET_SCOPED_PLU_V1
+    const organizationId = input.organizationId ?? requestOrganizationId();
+    menuItemId = await resolveMenuItemIdForPlu(input.plu, {
+      organizationId,
+      outletId: input.outletId,
+      ticketId: input.ticketId,
+    });
   }
   if (!menuItemId) return;
   let stop: { soldOut: boolean } | null = null;
