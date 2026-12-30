@@ -4,6 +4,8 @@
 **Readiness:** [`Clinic-Product-Readiness-Matrix.md`](../Clinic-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Clinic-Implementation-Matrix.md`](../Clinic-Implementation-Matrix.md)
 
+2026-12-30: PR #254 merge `43e0efa8e` — absorbed master #253 `a967a812`; COVERAGE UNIFIED-AUTH-01 **PR #253 + #254** row; clinic jest + `check:nest-request-tenant` enforce. IM/PRM **🟡**; Gate/Pilot/`clinic.yaml` unchanged. not Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 2026-12-30: PR #253 `31ca64e3a` checklist 1–6 after merge `master` @ `0131b98d` — clinic `check:nest-request-tenant` **enforce**; integration controllers restored; field two-org UAT still open. IM/PRM **🟡**; Gate/Pilot/`clinic.yaml` unchanged. not Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 
 2026-12-30: PR #253 `5e3beae7d` acceptance closeout (NO-GO fixes: extra-ticket ALS, Next build, procedure-validate **400**, module maps). Checklist 1–6 — COVERAGE actors; IM/Industry **🟡**; PRM rollup **🟡**; Gate/Pilot/`clinic.yaml` unchanged. not Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
