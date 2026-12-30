@@ -1,9 +1,15 @@
+import type { Prisma } from "@prisma/client";
+import type { SatelliteTransactionClient } from "@era/satellite-kit/tenancy";
 import { prisma } from "@/lib/prisma";
 import { renderKitchenEscpos } from "@/lib/escpos/render-kitchen";
 import { routeKitchenPrintJobs } from "@/lib/kitchen-print-routing";
 import { deliveryModeUsesPrint } from "@/lib/kitchen-delivery-mode.pure";
 import { resolveOutletKitchenDeliveryMode } from "@/lib/kitchen-delivery-mode";
 import { createRelayJobInTx } from "@/lib/print-job-relay.service";
+import { buildKitchenRenderV1 } from "@/lib/kitchen-render-v1";
+import { resolveKitchenPrintLocale } from "@/lib/kitchen-print-locale";
+
+type AuxTx = SatelliteTransactionClient | Prisma.TransactionClient;
 
 async function enqueueAuxChit(input: {
   organizationId: string;
@@ -36,6 +42,7 @@ async function enqueueAuxChit(input: {
   });
   if (!deliveryModeUsesPrint(deliveryMode)) return;
 
+  const locale = await resolveKitchenPrintLocale(input.organizationId, ticket.outletId);
   const { routes } = await routeKitchenPrintJobs({
     organizationId: input.organizationId,
     outletId: ticket.outletId,
@@ -49,11 +56,11 @@ async function enqueueAuxChit(input: {
     where: { organizationId: input.organizationId, outletId: ticket.outletId },
   });
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: AuxTx) => {
     for (const route of routes) {
       const routedLines = ticket.lines.filter((l) => route.lineIds.includes(l.id));
       const printer = printers.find((p) => p.id === route.fnbPrinterId);
-      const bytes = renderKitchenEscpos({
+      const renderInput = {
         tableCode: ticket.table?.code ?? null,
         waiter: ticket.waiterLabel,
         guests: ticket.covers,
@@ -65,17 +72,24 @@ async function enqueueAuxChit(input: {
         lines: routedLines,
         widthMm: printer?.widthMm ?? 80,
         codePage: printer?.codePage ?? "CP857",
+      };
+      const bytes = renderKitchenEscpos(renderInput);
+      const kitchenRenderV1 = buildKitchenRenderV1({
+        ...renderInput,
+        copies: route.copies,
+        locale,
       });
       await createRelayJobInTx(tx, {
         organizationId: input.organizationId,
         ticketId: ticket.id,
         type: input.documentType,
-        meta: { lineIds: routedLines.map((l) => l.id), aux: true },
+        meta: { lineIds: routedLines.map((l) => l.id), aux: true, locale },
         payloadB64: bytes.toString("base64"),
         printerId: route.fnbPrinterId,
         fnbPrinterId: route.fnbPrinterId,
         relayDeviceId: route.relayDeviceId,
         clientOpId: null,
+        kitchenRenderV1,
       });
     }
   });

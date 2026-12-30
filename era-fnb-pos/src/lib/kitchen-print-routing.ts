@@ -5,6 +5,7 @@ export type RoutedKitchenPrint = {
   fnbPrinterId: string;
   relayDeviceId: string | null;
   lineIds: string[];
+  copies: number;
 };
 
 type LineRow = {
@@ -18,6 +19,17 @@ type LineRow = {
   menuItem: { station: string; categoryId: string | null } | null;
 };
 
+type RouteRow = {
+  documentType: string;
+  station: string | null;
+  categoryId: string | null;
+  printerId: string;
+  copies: number;
+  hallId: string | null;
+  deviceId: string | null;
+  printer: { printRelayDeviceId: string | null } | null;
+};
+
 function documentTypeForStation(station: string): "KITCHEN_TICKET" | "BAR_TICKET" {
   const s = station.trim().toUpperCase();
   if (s === "BAR" || s.startsWith("BAR")) return "BAR_TICKET";
@@ -28,7 +40,50 @@ function routeKey(documentType: string, printerId: string) {
   return `${documentType}::${printerId}`;
 }
 
-/** One print job per printer per fire batch (spec §23.3.4). */
+function routeScore(
+  route: RouteRow,
+  documentType: string,
+  station: string,
+  categoryId: string | null,
+  hallId: string | null,
+  deviceId: string | null,
+): number {
+  if (route.documentType && route.documentType.toUpperCase() !== documentType) return 0;
+  if (route.station && route.station.toUpperCase() !== station.toUpperCase()) return 0;
+  if (route.categoryId && route.categoryId !== categoryId) return 0;
+  if (route.hallId && route.hallId !== hallId) return 0;
+  if (route.deviceId && route.deviceId !== deviceId) return 0;
+  let score = 1;
+  if (route.station) score += 2;
+  if (route.categoryId) score += 2;
+  if (route.hallId) score += 4;
+  if (route.deviceId) score += 8;
+  return score;
+}
+
+function pickRoute(
+  routes: RouteRow[],
+  documentType: string,
+  station: string,
+  categoryId: string | null,
+  hallId: string | null,
+  deviceId: string | null,
+): RouteRow | null {
+  let best = 0;
+  let picked: RouteRow | null = null;
+  for (const route of routes) {
+    const score = routeScore(route, documentType, station, categoryId, hallId, deviceId);
+    if (score > best) {
+      best = score;
+      picked = route;
+    } else if (score === best && score > 0 && picked && route.copies > picked.copies) {
+      picked = route;
+    }
+  }
+  return picked;
+}
+
+/** One print job per printer per fire batch (spec §23.3.4). Honours route copies. */
 export async function routeKitchenPrintJobs(input: {
   organizationId: string;
   outletId: string;
@@ -55,39 +110,33 @@ export async function routeKitchenPrintJobs(input: {
     const station = line.menuItem?.station ?? "MAIN";
     const categoryId = line.menuItem?.categoryId ?? null;
     const documentType = documentTypeForStation(station);
-    const match =
-      routes.find(
-        (r) =>
-          r.documentType === documentType &&
-          (r.deviceId == null || r.deviceId === input.deviceId) &&
-          (r.hallId == null || r.hallId === input.hallId) &&
-          (r.station == null || r.station === station) &&
-          (r.categoryId == null || r.categoryId === categoryId),
-      ) ??
-      routes.find(
-        (r) =>
-          r.documentType === documentType &&
-          r.station == null &&
-          r.categoryId == null &&
-          r.hallId == null &&
-          r.deviceId == null,
-      );
+    const match = pickRoute(
+      routes,
+      documentType,
+      station,
+      categoryId,
+      input.hallId,
+      input.deviceId,
+    );
     const printerId = match?.printerId ?? defaultKitchen?.id ?? null;
     if (!printerId) {
       missingPrinter = true;
       continue;
     }
     const printer = printers.find((p) => p.id === printerId) ?? match?.printer ?? defaultKitchen;
+    const copies = Math.max(1, match?.copies ?? 1);
     const key = routeKey(documentType, printerId);
     const existing = buckets.get(key);
     if (existing) {
       existing.lineIds.push(line.id);
+      if (copies > existing.copies) existing.copies = copies;
     } else {
       buckets.set(key, {
         documentType,
         fnbPrinterId: printerId,
         relayDeviceId: printer?.printRelayDeviceId ?? null,
         lineIds: [line.id],
+        copies,
       });
     }
   }

@@ -10,6 +10,8 @@ import { getTicketDetailById } from "@/lib/ticket.service";
 import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
 import { renderPrecheckEscpos } from "@/lib/escpos/render-precheck";
 import { mergeRelayPayload } from "@/lib/relay-print-payload";
+import { buildPrecheckRenderV1 } from "@/lib/kitchen-render-v1";
+import { resolveKitchenPrintLocale } from "@/lib/kitchen-print-locale";
 import { ensureClientOp } from "@/lib/client-op";
 import {
   enterFnbStaff,
@@ -64,13 +66,30 @@ export class TicketsIdPrecheckController {
                 where: { id: route.fnbPrinterId, organizationId },
               })
             : null;
+          const locale = await resolveKitchenPrintLocale(organizationId, ticket.outletId);
+          const precheckLines = lines.map((l) => ({ qty: l.qty, name: l.name, amountAzn: l.amount }));
+          const precheckRenderV1 =
+            printer && route.fnbPrinterId
+              ? buildPrecheckRenderV1({
+                  tableCode: ticket.table?.code ?? null,
+                  waiter: ticket.waiterLabel,
+                  guests: ticket.covers,
+                  lines: precheckLines,
+                  totalAzn: Number(ticket.totalAzn),
+                  reprint: false,
+                  copy: false,
+                  widthMm: printer.widthMm,
+                  codePage: printer.codePage,
+                  locale,
+                })
+              : null;
           const payloadB64 =
             printer && route.fnbPrinterId
               ? renderPrecheckEscpos({
                   tableCode: ticket.table?.code ?? null,
                   waiter: ticket.waiterLabel,
                   guests: ticket.covers,
-                  lines: lines.map((l) => ({ qty: l.qty, name: l.name, amountAzn: l.amount })),
+                  lines: precheckLines,
                   totalAzn: Number(ticket.totalAzn),
                   reprint: false,
                   copy: false,
@@ -78,13 +97,14 @@ export class TicketsIdPrecheckController {
                   codePage: printer.codePage,
                 }).toString("base64")
               : null;
-          const hasRelay = Boolean(route.fnbPrinterId && route.relayDeviceId && payloadB64);
+          const hasRelay = Boolean(route.fnbPrinterId && route.relayDeviceId && (payloadB64 || precheckRenderV1));
           const meta = {
             source: "web",
             at: new Date().toISOString(),
             covers: ticket.covers,
             totalAzn: Number(ticket.totalAzn),
             lines,
+            locale,
           };
           const created = await prisma.printJob.create({
             data: {
@@ -103,7 +123,7 @@ export class TicketsIdPrecheckController {
                   : "Precheck printer not configured",
               payload:
                 hasRelay && route.fnbPrinterId && payloadB64
-                  ? mergeRelayPayload(meta, payloadB64, route.fnbPrinterId)
+                  ? mergeRelayPayload(meta, payloadB64, route.fnbPrinterId, { precheckRenderV1 })
                   : meta,
             },
           });

@@ -19,6 +19,7 @@ export function buildKitchenTicketPayload(input: {
   ticket: TicketWithRelations;
   lines: LineWithMods[];
   copy: boolean;
+  locale?: string;
 }): Record<string, unknown> {
   return {
     batchId: input.batchId,
@@ -32,7 +33,7 @@ export function buildKitchenTicketPayload(input: {
     ticketId: input.ticket.id,
     waiter: input.ticket.waiterLabel,
     firedAt: new Date().toISOString(),
-    locale: "az",
+    locale: input.locale || "az",
     lines: input.lines.map((line) => ({
       lineId: line.id,
       qty: line.qty,

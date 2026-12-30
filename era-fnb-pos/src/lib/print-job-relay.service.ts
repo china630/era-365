@@ -1,9 +1,21 @@
 import type { Prisma } from "@prisma/client";
+import type { SatelliteTransactionClient } from "@era/satellite-kit/tenancy";
 import { prisma } from "@/lib/prisma";
 import { mergeRelayPayload } from "@/lib/relay-print-payload";
+import {
+  payloadIsRelayPrintable,
+  type KitchenRenderV1,
+  type PrecheckRenderV1,
+} from "@/lib/kitchen-render-v1";
+import { rebuildRelayPayloadForJob } from "@/lib/print-job-rebuild";
+
+type RelayTx = SatelliteTransactionClient | Prisma.TransactionClient;
+
+/** Unacked PRINTING+DELIVERED jobs older than this become FAILED (outcome unknown). */
+export const RELAY_PRINT_OUTCOME_TIMEOUT_MS = 5 * 60 * 1000;
 
 export async function createRelayJobInTx(
-  tx: Prisma.TransactionClient,
+  tx: RelayTx,
   input: {
     organizationId: string;
     ticketId: string;
@@ -14,9 +26,12 @@ export async function createRelayJobInTx(
     fnbPrinterId: string;
     relayDeviceId: string | null;
     clientOpId: string | null;
+    kitchenRenderV1?: KitchenRenderV1;
+    precheckRenderV1?: PrecheckRenderV1;
   },
 ) {
-  const hasRelay = Boolean(input.relayDeviceId && input.payloadB64);
+  const structured = Boolean(input.kitchenRenderV1 || input.precheckRenderV1);
+  const hasRelay = Boolean(input.relayDeviceId && (input.payloadB64 || structured));
   const created = await tx.printJob.create({
     data: {
       organizationId: input.organizationId,
@@ -28,11 +43,10 @@ export async function createRelayJobInTx(
       relayStatus: hasRelay ? "PENDING" : null,
       lastError: hasRelay ? null : "Printer relay not configured",
       clientOpId: input.clientOpId,
-      payload: {
-        ...input.meta,
-        payloadB64: input.payloadB64,
-        printerId: input.printerId,
-      },
+      payload: mergeRelayPayload(input.meta, input.payloadB64, input.printerId, {
+        kitchenRenderV1: input.kitchenRenderV1,
+        precheckRenderV1: input.precheckRenderV1,
+      }),
     },
   });
   await tx.printJob.update({
@@ -43,6 +57,106 @@ export async function createRelayJobInTx(
 
 const MAX_AUTO_RETRY = 3;
 
+/**
+ * Spec §23.3.8: retry up to 3 times for printer-not-responding.
+ * Unknown outcome (`print_outcome_unknown`, timeout) must not auto-retry.
+ * PR3 does not schedule this helper; callers must not enqueue unknown jobs.
+ */
+export function shouldAutoRetryPrintJob(attempts: number, lastError: string | null): boolean {
+  if (attempts >= MAX_AUTO_RETRY) return false;
+  if (!lastError) return false;
+  if (/unknown|timeout|print_outcome_unknown/i.test(lastError)) return false;
+  return true;
+}
+
+export type ClaimedRelayPrintJob = {
+  id: string;
+  clientPrintJobId: string | null;
+  type: string;
+  payload: Prisma.JsonValue;
+};
+
+/**
+ * Hand off QUEUED+PENDING jobs once. Concurrent polls claim with a conditional update
+ * so a DELIVERED/PRINTING job is never returned again.
+ */
+export async function claimQueuedRelayPrintJobs(
+  organizationId: string,
+  relayDeviceId: string,
+): Promise<ClaimedRelayPrintJob[]> {
+  await expireStaleRelayPrintJobs(organizationId, relayDeviceId);
+  const jobs = await prisma.printJob.findMany({
+    where: {
+      organizationId,
+      relayDeviceId,
+      relayStatus: "PENDING",
+      status: "QUEUED",
+      fnbPrinterId: { not: null },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 50,
+  });
+  const claimed: ClaimedRelayPrintJob[] = [];
+  const stuckIds: string[] = [];
+  for (const job of jobs) {
+    const payload = job.payload as Record<string, unknown> | null;
+    if (!payloadIsRelayPrintable(payload)) {
+      stuckIds.push(job.id);
+      continue;
+    }
+    const updated = await prisma.printJob.updateMany({
+      where: {
+        id: job.id,
+        organizationId,
+        status: "QUEUED",
+        relayStatus: "PENDING",
+      },
+      data: { status: "PRINTING", relayStatus: "DELIVERED" },
+    });
+    if (updated.count === 1) {
+      claimed.push({
+        id: job.id,
+        clientPrintJobId: job.clientPrintJobId,
+        type: job.type,
+        payload: job.payload,
+      });
+    }
+  }
+  if (stuckIds.length > 0) {
+    await prisma.printJob.updateMany({
+      where: {
+        id: { in: stuckIds },
+        organizationId,
+        status: "QUEUED",
+        relayStatus: "PENDING",
+      },
+      data: {
+        status: "FAILED",
+        relayStatus: null,
+        lastError: "Missing relay payload",
+      },
+    });
+  }
+  return claimed;
+}
+
+export async function expireStaleRelayPrintJobs(organizationId: string, relayDeviceId?: string) {
+  const cutoff = new Date(Date.now() - RELAY_PRINT_OUTCOME_TIMEOUT_MS);
+  await prisma.printJob.updateMany({
+    where: {
+      organizationId,
+      status: "PRINTING",
+      relayStatus: "DELIVERED",
+      updatedAt: { lt: cutoff },
+      ...(relayDeviceId ? { relayDeviceId } : {}),
+    },
+    data: {
+      status: "FAILED",
+      lastError: "print_outcome_unknown",
+    },
+  });
+}
+
 export async function requeuePrintJobForRelay(organizationId: string, jobId: string) {
   const existing = await prisma.printJob.findFirst({
     where: { id: jobId, organizationId },
@@ -51,24 +165,37 @@ export async function requeuePrintJobForRelay(organizationId: string, jobId: str
   if (existing.status === "PRINTED") {
     return { error: "ALREADY_PRINTED" as const };
   }
-  const payload = existing.payload as Record<string, unknown> | null;
-  const hasRelayPayload =
-    payload &&
-    typeof payload.payloadB64 === "string" &&
-    payload.payloadB64.length > 0 &&
-    typeof payload.printerId === "string" &&
-    payload.printerId.length > 0;
-  if (!hasRelayPayload) {
-    return { error: "NOT_PRINTABLE" as const };
+  if (existing.status === "PRINTING") {
+    return { error: "PRINTING" as const };
   }
-  const hasRelay = Boolean(existing.fnbPrinterId && existing.relayDeviceId);
+  let payload = existing.payload as Record<string, unknown> | null;
+  if (!payloadIsRelayPrintable(payload)) {
+    const rebuilt = await rebuildRelayPayloadForJob(organizationId, existing);
+    if (!rebuilt) {
+      return { error: "NOT_PRINTABLE" as const };
+    }
+    payload = rebuilt;
+    await prisma.printJob.update({
+      where: { id: existing.id },
+      data: { payload: rebuilt as Prisma.InputJsonValue },
+    });
+  }
+  const printer = existing.fnbPrinterId
+    ? await prisma.fnbPrinter.findFirst({
+        where: { id: existing.fnbPrinterId, organizationId },
+      })
+    : null;
+  const relayDeviceId = existing.relayDeviceId ?? printer?.printRelayDeviceId ?? null;
+  const hasRelay = Boolean(existing.fnbPrinterId && relayDeviceId && payloadIsRelayPrintable(payload));
   const job = await prisma.printJob.update({
     where: { id: existing.id },
     data: {
       status: hasRelay ? "QUEUED" : "FAILED",
       relayStatus: hasRelay ? "PENDING" : null,
+      relayDeviceId: hasRelay ? relayDeviceId : existing.relayDeviceId,
       lastError: hasRelay ? null : existing.lastError ?? "Printer relay not configured",
       attempts: existing.attempts + 1,
+      payload: payload as Prisma.InputJsonValue,
     },
     include: {
       ticket: { include: { table: true, outlet: true } },
@@ -88,8 +215,11 @@ export async function createPrintJobWithRelay(input: {
   fnbPrinterId: string;
   relayDeviceId: string | null;
   clientOpId?: string | null;
+  kitchenRenderV1?: KitchenRenderV1;
+  precheckRenderV1?: PrecheckRenderV1;
 }): Promise<Prisma.PrintJobGetPayload<{ include: { ticket: true } }>> {
-  const hasRelay = Boolean(input.relayDeviceId && input.payloadB64);
+  const structured = Boolean(input.kitchenRenderV1 || input.precheckRenderV1);
+  const hasRelay = Boolean(input.relayDeviceId && (input.payloadB64 || structured));
   const status = hasRelay ? "QUEUED" : "FAILED";
   const created = await prisma.printJob.create({
     data: {
@@ -103,7 +233,10 @@ export async function createPrintJobWithRelay(input: {
       lastError: hasRelay ? null : "Printer relay not configured",
       clientOpId: input.clientOpId ?? null,
       clientPrintJobId: null,
-      payload: mergeRelayPayload(input.meta, input.payloadB64, input.printerId) as Prisma.InputJsonValue,
+      payload: mergeRelayPayload(input.meta, input.payloadB64, input.printerId, {
+        kitchenRenderV1: input.kitchenRenderV1,
+        precheckRenderV1: input.precheckRenderV1,
+      }) as Prisma.InputJsonValue,
     },
     include: { ticket: true },
   });
@@ -112,11 +245,4 @@ export async function createPrintJobWithRelay(input: {
     data: { clientPrintJobId: created.id },
     include: { ticket: true },
   });
-}
-
-export function shouldAutoRetryPrintJob(attempts: number, lastError: string | null): boolean {
-  if (attempts >= MAX_AUTO_RETRY) return false;
-  if (!lastError) return false;
-  if (/unknown|timeout/i.test(lastError)) return false;
-  return true;
 }

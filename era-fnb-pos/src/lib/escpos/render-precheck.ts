@@ -32,6 +32,5 @@ export function renderPrecheckEscpos(input: {
   }
   parts.push(`${"-".repeat(width)}\n`);
   parts.push(padLine(width, "CƏM", input.totalAzn.toFixed(2)) + "\n");
-  parts.push("əğıöüşç\n");
   return finalizeEscPos(parts.join(""), input.codePage);
 }

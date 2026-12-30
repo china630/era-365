@@ -43,6 +43,5 @@ export function renderKitchenEscpos(input: {
     if (line.seatNo && line.seatNo > 0) parts.push(`  Qonaq ${line.seatNo}\n`);
   }
   parts.push(`${"-".repeat(width)}\n`);
-  parts.push("əğıöüşç\n");
   return finalizeEscPos(parts.join(""), input.codePage);
 }
