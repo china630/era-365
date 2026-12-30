@@ -2,15 +2,24 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { findTicketLineById, updateTicketLineKitchenStatus } from "@/lib/kds.service";
+import {
+  acknowledgeKdsVoidLine,
+  findTicketLineById,
+  updateTicketLineKitchenStatus,
+} from "@/lib/kds.service";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requireFnbSubmodule } from "@/lib/fnb-module-gate";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
-const patchSchema = z.object({
-  kitchenStatus: z.enum(["IN_PREP", "DONE"]),
-});
+const patchSchema = z.union([
+  z.object({
+    kitchenStatus: z.enum(["IN_PREP", "DONE"]),
+  }),
+  z.object({
+    voidAck: z.literal(true),
+  }),
+]);
 
 
 @Controller()
@@ -36,15 +45,24 @@ export class KdsLinesLineIdController {
     if (!line) {
       return sendJson(httpRes, { error: "Line not found" }, 404);
     }
-    if (!["FIRED", "IN_PREP"].includes(line.kitchenStatus)) {
-      return sendJson(httpRes, 
-        { error: "Line must be FIRED or IN_PREP to bump" }, 400);
+
+    if ("voidAck" in body && body.voidAck) {
+      const updated = await acknowledgeKdsVoidLine(lineId);
+      if (!updated) {
+        return sendJson(httpRes, { error: "Void line cannot be acknowledged" }, 400);
+      }
+      return sendJson(httpRes, updated);
     }
 
-    const updated = await updateTicketLineKitchenStatus(
-      lineId,
-      body.kitchenStatus,
-    );
+  if (!("kitchenStatus" in body)) {
+    return sendJson(httpRes, { error: "Invalid body" }, 400);
+  }
+
+    if (!["FIRED", "IN_PREP"].includes(line.kitchenStatus)) {
+      return sendJson(httpRes, { error: "Line must be FIRED or IN_PREP to bump" }, 400);
+    }
+
+    const updated = await updateTicketLineKitchenStatus(lineId, body.kitchenStatus);
 
     return sendJson(httpRes, updated);
   

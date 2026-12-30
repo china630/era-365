@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   SCREEN_ORDERS: "screen:orders",
   SCREEN_SALES: "screen:sales",
   SCREEN_KDS: "screen:kds",
+  SCREEN_WAITER_KITCHEN: "screen:waiter_kitchen",
   SCREEN_CALENDAR: "screen:calendar",
   SCREEN_EXECUTIVE: "screen:executive",
   SCREEN_ADMIN_MENU: "screen:admin.menu",
@@ -244,6 +245,7 @@ export function waiterPermissions(edition: FnbEdition): Permission[] {
   const base: Permission[] = [
     ...TILL_BASE,
     PERMISSIONS.TICKETS_SPLIT,
+    PERMISSIONS.SCREEN_WAITER_KITCHEN,
   ];
   if (edition === "fnb") {
     return [...base, PERMISSIONS.TICKETS_PAY, ...HOTEL_TILL_EXTRA];
@@ -258,6 +260,7 @@ export function cashierPermissions(edition: FnbEdition): Permission[] {
     PERMISSIONS.TICKETS_DISCOUNT,
     PERMISSIONS.SHIFTS_CLOSE,
     PERMISSIONS.SCREEN_SALES,
+    PERMISSIONS.SCREEN_WAITER_KITCHEN,
     PERMISSIONS.CARD_REFUND,
     PERMISSIONS.PAYMENT_OVERRIDE,
   ];
@@ -458,7 +461,7 @@ export const ENTITY_ACCESS_MATRIX: {
   {
     id: "kitchen",
     cells: {
-      view: [PERMISSIONS.SCREEN_KDS],
+      view: [PERMISSIONS.SCREEN_KDS, PERMISSIONS.SCREEN_WAITER_KITCHEN],
       operate: [PERMISSIONS.KDS_BUMP, PERMISSIONS.MENU_SOLD_OUT],
       admin: [PERMISSIONS.MENU_MANAGE, PERMISSIONS.SCREEN_ADMIN_MENU, PERMISSIONS.HOTEL_REVENUE_CODES],
     },

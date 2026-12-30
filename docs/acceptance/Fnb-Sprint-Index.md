@@ -10,8 +10,8 @@ Header honesty = **Product Readiness** rollup (not «all ✅»).
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
 **Staff access cards (2026-12-20):** FNB-CARD-01 API/SCREEN. MSR/RFID + PIN fallback. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
 **Elektra till modes (2026-12-20):** FNB-HALL-01 and FNB-DESKTOP-01 API/SCREEN. Default Elektra, Classic switchable. Shelled web pages keep the mode toggle in the left header slot. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.  
-**2026-12-30 (PR #254 merge `6caf248a9` + master #255):** Kit PR branch absorbed FNB-WEB-PR1; COVERAGE UNIFIED-AUTH **#254 + #255**; IM/PRM already on master. **🟡**; Gate/Pilot/`fnb.yaml` unchanged. not Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
-
+**FNB-WEB-PR3 (2026-12-30):** Spec PR 3 §23 kitchen fire + print — API/SCREEN. Structured relay render, desktop 0.2.0, catalog v9, claim-once print-relay. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+**2026-12-30 (PR #254 merge `6caf248a9` + master #255):** Kit PR branch absorbed FNB-WEB-PR1; COVERAGE UNIFIED-AUTH **#254 + #255**; IM/PRM already on master. **🟡**; Gate/Pilot/`fnb.yaml` unchanged. No Scaffold ✅. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 **FNB-WEB-PR1 (2026-12-30):** Spec PR 1 new web POS foundation + NO-GO remediation — API/SCREEN. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.5 (2026-12-29):** FNB-DESKTOP-01 API/SCREEN — standalone auth hotfix + Wails bindings in release CI. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.4 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after shift, X/Z, gün sonu, and update check. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
@@ -47,14 +47,31 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; Elektra default + Classic switchable; **2026-12-29** table re-review `43a0e8c60` (exact codes, route P2002, grid auto-place, saving busy); UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1 | New web POS spec PR 1 (foundation) | [~] | FNB-WEB-PR1 API/SCREEN; spec §26 + §19 partial; `fnb-web-pr1` + clock-in tests; UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `42d69643e` merge `master` #258 + PR3/#258 outlet guards + catalog v10; prior `a2b6783ee`/`f0f26b0de` relay proof; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1A | Multi-outlet staff (spec PR 1а) | [~] | FNB-WEB-PR1A r7: roster pre-write outlet guard + CP rollback; backfill `cp_revision` write-back; pending actor (no elevated on 403); r6 actor-gated orch + §27.5 scan — not SHIPPED/SHOW; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.1.5 (device, hall, payments/fiscal, kitchen print, shift/X/Z; PR 1б staff login) | [~] | FNB-DESKTOP-01 / PR #267 r2: reconnect restart, session revoke, course-0 hold on send/switch; vitest `kitchenSend` + Go race tests; UAT unsigned; exe via `fnb-desktop-release`; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: master #256 structured relay + PR #267 r2 staff session/restart/send; vitest `kitchenSend` + Go race; UAT unsigned; exe via `fnb-desktop-release`; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-30 (PR #267 merge master):** trunk #256 merged; conflicts resolved (desktop_v1 imports, COVERAGE FNB-WEB-PR3 row retained); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #267 desktop PR 1б review r2):** restart reconnect, session revoke, course-0 hold on send/switch, race tests, vitest `kitchenSend` — S-DESKTOP `[~]` unchanged; IM/PRM/Coverage/spec/ADR synced; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #267 desktop PR 1б closeout checklist):** checklist 1–6 — COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 merge master closeout `42d69643e`):** checklist 1–6 — merge PR #258; COVERAGE/IM/PRM; catalog v10; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 r6 closeout `a2b6783ee`):** checklist 1–6 — merge master; ADR Accepted; COVERAGE/IM/PRM/Sprint/UI board; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 r5 closeout `f0f26b0de`):** checklist 1–6 — monotonic relay seq + desktop outcome rules; COVERAGE/IM/PRM/Sprint/UI board; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 r4 closeout `ea771f796`):** checklist 1–6 — §23.3.8 `printer_unreachable`-only auto-retry; COVERAGE/IM/PRM/Sprint; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 FNB-WEB-PR3 review closeout `87af826a7`):** checklist 1–6 — idempotency, §23.3.1a, precheck, i18n; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 FNB-WEB-PR3 r2 closeout `3d9a9abb4`):** checklist 1–6 — review r2 COVERAGE/IM/PRM/Sprint/UI board; structured relay; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #256 FNB-WEB-PR3 closeout):** checklist 1–6 — COVERAGE/IM/PRM/Sprint/UI board; no Scaffold ✅ / Gate/Sell / `fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #258 FNB-WEB-PR1A r8 acceptance `62c99799c`):** checklist 1–6 — COVERAGE `FNB-WEB-PR1A` proof CI note; IM/PRM 🟡 unchanged; Gate/Pilot/edition/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 

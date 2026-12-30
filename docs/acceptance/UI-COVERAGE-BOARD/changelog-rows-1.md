@@ -1,6 +1,13 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #267 merge `master` (#256 kitchen/relay) + FNB-DESKTOP-01 r2 staff session — still **SCREEN**; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-DESKTOP-01 PR #267 review r2 (restart reconnect, session revoke, staff-switch send course&gt;0) — still **SCREEN**; mocked desktop shell only; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 r6 `a2b6783ee` — **SCREEN** unchanged; merge master + ADR Accepted; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 r5 `f0f26b0de` — **SCREEN** unchanged; relay seq/outcome engineering only (no new routes); UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 r4 `ea771f796` — **SCREEN**; print-queue adds `errorPrinterUnreachable` i18n; no new routes; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 review `87af826a7` — **SCREEN**; print-queue localized error column (az/ru/en); manager screenshots mock-backed; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 r2 §23 kitchen/print — **SCREEN**; structured relay, print-queue nav for `screen:waiter_kitchen`, KDS 403 no-access; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-WEB-PR3 spec PR 3 §23 kitchen/print (PR #256 closeout) — **SCREEN**; `/garson`, `/kds`, `/print-queue`, admin kitchen delivery; relay integration proof; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1 spec PR 1 new web POS foundation (PR #255 NO-GO closeout) — **SCREEN**; `/pin`, new-mode `/floor`, StaffCardSwitch login+PIN; UAT open; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-29 | Clinic CLI-57 PR #242: `PackageAssignModal` checkout-morning slot count uses real procedure `durationMin` (snapshot + catalog); same modals. `/sanatorium` care-team size callback stabilized. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/sell/`clinic.yaml` untouched. |
 | 2026-12-29 | FNB-DESKTOP-01 **0.1.5** standalone auth + release Wails bindings — still **SCREEN**; UAT open; exe via workflow; not SHOW. Gate/sell unchanged. |

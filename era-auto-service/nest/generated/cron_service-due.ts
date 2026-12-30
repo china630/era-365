@@ -5,7 +5,7 @@ import { sendNotification, createBookingSlots } from "@/integration/control-plan
 import { platformNotificationsEnabled } from "@/lib/platform-notify";
 import { nextServiceAppointmentDay } from "@/lib/production-calendar";
 import { findAgedOpenWorkOrders } from "@/lib/work-order.service";
-import { enterAutoStaff, autoNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithAutoTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { nestHeader, sendJson, sendRouteError, sendWebResponse, withAutoPublicHttp } from "../bridge";
 
 /**
  * Scan aged OPEN work orders → notify + booking slots.
@@ -15,8 +15,7 @@ import { enterAutoStaff, autoNestSession, nestHeader, nestQuery, readNestForm, r
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/cron/service-due", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withAutoPublicHttp(httpReq, async () => {
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const req = {
         url: requestUrl.toString(),
@@ -107,7 +106,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
 
     return sendJson(httpRes, { byOrganization: gate.results });
   
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

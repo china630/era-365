@@ -7,6 +7,8 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { findTicketById, findTicketLineOnTicket, listTicketLines, voidTicketLineWithReason } from "@/lib/ticket.service";
+import { requestOrganizationId } from "@/lib/request-organization";
+import { enqueueKitchenVoidChit } from "@/lib/kitchen-aux-print.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const voidSchema = z.object({
@@ -48,7 +50,14 @@ export class TicketsIdLinesLineIdVoidController {
       return sendJson(httpRes, { error: "Line already void" }, 400);
     }
 
+    const previousKitchenStatus = line.kitchenStatus;
     await voidTicketLineWithReason(lineId, body.reason);
+    await enqueueKitchenVoidChit({
+      organizationId: requestOrganizationId(),
+      ticketId: id,
+      lineId,
+      previousKitchenStatus,
+    });
 
     await recordFbAudit(
       { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },

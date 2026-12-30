@@ -564,7 +564,9 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 	}
 	var parsed struct {
 		Jobs []struct {
+			PrintJobID       string         `json:"printJobId"`
 			ClientPrintJobID string         `json:"clientPrintJobId"`
+			DeliverySeq      int            `json:"deliverySeq"`
 			Type             string         `json:"type"`
 			Payload          map[string]any `json:"payload"`
 		} `json:"jobs"`
@@ -573,22 +575,47 @@ func (s *Service) pullRelayJobs(ctx context.Context) {
 		return
 	}
 	for _, job := range parsed.Jobs {
-		payloadB64, _ := job.Payload["payloadB64"].(string)
 		printerID, _ := job.Payload["printerId"].(string)
-		if payloadB64 == "" || printerID == "" {
+		if printerID == "" {
 			continue
 		}
-		if err := s.AcceptRelay(ctx, RelayJob{
-			ClientPrintJobID: job.ClientPrintJobID, PrinterID: printerID,
-			PayloadB64: payloadB64, DocumentType: job.Type,
-		}); err != nil {
+		ackID := job.ClientPrintJobID
+		if ackID == "" {
+			ackID = job.PrintJobID
+		}
+		if ackID == "" {
 			continue
 		}
-		body, _ := json.Marshal(map[string]any{"clientPrintJobId": job.ClientPrintJobID})
-		if _, err := s.out.Enqueue(job.ClientPrintJobID+"-ack", "print.relayAck", string(body), s.now()); err == nil {
+		outcome := s.relayPrintOutcome(ctx, RelayJob{
+			ClientPrintJobID: ackID, PrinterID: printerID,
+			PayloadB64:   stringFromPayload(job.Payload, "payloadB64"),
+			DocumentType: job.Type, Payload: job.Payload,
+		})
+		seq := job.DeliverySeq
+		if seq < 1 {
+			seq = 1
+		}
+		body, _ := json.Marshal(map[string]any{
+			"clientPrintJobId": ackID,
+			"deliverySeq":      seq,
+			"outcome":          outcome,
+		})
+		ackOp := fmt.Sprintf("%s-ack-%d", ackID, seq)
+		if _, err := s.out.Enqueue(ackOp, "print.relayAck", string(body), s.now()); err == nil {
 			s.flushOutbox(ctx)
 		}
 	}
+}
+
+func (s *Service) relayPrintOutcome(ctx context.Context, job RelayJob) string {
+	err := s.acceptRelayPrint(ctx, job)
+	if err == nil {
+		return relayOutcomePrinted
+	}
+	if errors.Is(err, ErrRelayPrinterUnreachable) {
+		return relayOutcomePrinterUnreachable
+	}
+	return relayOutcomeUnknown
 }
 
 // BumpKds moves a line to IN_PREP, DONE, or served.
@@ -645,24 +672,78 @@ func (s *Service) BumpKds(ctx context.Context, lineID, status string) error {
 	return nil
 }
 
-// AcceptRelay prints a job that the sending terminal could not reach.
-func (s *Service) AcceptRelay(ctx context.Context, job RelayJob) error {
-	raw, err := base64.StdEncoding.DecodeString(job.PayloadB64)
-	if err != nil {
-		return err
+func stringFromPayload(payload map[string]any, key string) string {
+	if payload == nil {
+		return ""
 	}
+	v, _ := payload[key].(string)
+	return v
+}
+
+// AcceptRelay prints a job that the sending terminal could not reach.
+// Desktop ≥0.2 renders kitchenRenderV1 / precheckRenderV1 locally; otherwise payloadB64.
+func (s *Service) AcceptRelay(ctx context.Context, job RelayJob) error {
+	return s.acceptRelayPrint(ctx, job)
+}
+
+func (s *Service) acceptRelayPrint(ctx context.Context, job RelayJob) error {
 	s.mu.Lock()
 	printer, ok := s.printerByIDLocked(job.PrinterID)
 	s.mu.Unlock()
 	if !ok {
-		return errors.New("printer_not_found")
+		return errors.Join(ErrRelayOutcomeUnknown, errors.New("printer_not_found"))
+	}
+	width := printer.WidthMm
+	if width == 0 {
+		width = 80
+	}
+	page := printer.CodePage
+	if page == "" {
+		page = "CP857"
+	}
+	var docs [][]byte
+	if rendered, ok := fbprint.RenderRelayPayload(job.Payload, width, page); ok {
+		docs = rendered
+	} else {
+		raw, err := base64.StdEncoding.DecodeString(job.PayloadB64)
+		if err != nil {
+			return errors.Join(ErrRelayOutcomeUnknown, err)
+		}
+		if len(raw) == 0 {
+			return errors.Join(ErrRelayOutcomeUnknown, errors.New("empty_relay_payload"))
+		}
+		docs = [][]byte{raw}
 	}
 	drv := s.driverFor(printer, printer.Name)
-	_, err = s.printHub.Queue(job.PrinterID).Submit(ctx, job.ClientPrintJobID, raw, drv)
-	if err == nil {
-		s.note("info", "print.relay.done", job.ClientPrintJobID)
+	_, spoolerDrv := drv.(*print.SpoolerDriver)
+	sentAny := false
+	for i, raw := range docs {
+		jobID := job.ClientPrintJobID
+		if i > 0 {
+			jobID = fmt.Sprintf("%s-c%d", job.ClientPrintJobID, i)
+		}
+		_, err := s.printHub.Queue(job.PrinterID).Submit(ctx, jobID, raw, drv)
+		if err == nil {
+			sentAny = true
+			continue
+		}
+		submitted, _ := s.printHub.Queue(job.PrinterID).Get(jobID)
+		if sentAny || spoolerDrv {
+			return ErrRelayOutcomeUnknown
+		}
+		if errors.Is(err, print.ErrUnknown) || submitted.Status == print.StatusUnknown {
+			return ErrRelayOutcomeUnknown
+		}
+		if errors.Is(err, print.ErrNotImplemented) || submitted.Status == print.StatusError && i > 0 {
+			return ErrRelayOutcomeUnknown
+		}
+		if i == 0 && submitted.Status == print.StatusError {
+			return errors.Join(ErrRelayPrinterUnreachable, err)
+		}
+		return ErrRelayOutcomeUnknown
 	}
-	return err
+	s.note("info", "print.relay.done", job.ClientPrintJobID)
+	return nil
 }
 
 // PendingRelay returns jobs waiting for this relay terminal.

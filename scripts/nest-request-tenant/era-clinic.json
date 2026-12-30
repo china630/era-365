@@ -2,12 +2,13 @@
   "enforce": true,
   "allowlist": "era-clinic-allowlist.txt",
   "strictTenantWrappers": [
-    "withClinicPublicHttp",
     "withClinicStaffHttp",
-    "withClinicOptionalStaffHttp",
     "withClinicHttp",
     "withClinicStaff",
-    "withLisTenant"
+    "withLisTenant",
+    "handleSatelliteStaffRefreshRequest",
+    "exportClinicOrgSlice",
+    "importClinicOrgSlice"
   ],
   "backgroundJobs": [
     "src/lib/stay-reconcile.ts"
@@ -23,6 +24,6 @@
     "era-clinic/nest/kit-routes.ts#bindPostRoute"
   ],
   "trustedHandlers": [
-    "era-clinic/nest/native/controllers/events_dispatch.ts#post_0"
+    "era-clinic/nest/native/controllers/events_dispatch.controller.ts#post_0"
   ]
 }

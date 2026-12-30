@@ -59,7 +59,7 @@ test("update check notifies and manager can download", async ({ page }) => {
   await page.getByRole("tab", { name: "Cihazlar və parametrlər" }).click();
   await page.getByRole("button", { name: "Əlaqə və yeniləmə" }).click();
   await page.getByRole("button", { name: "Yeniləməni yoxla" }).click();
-  await expect(page.getByText("Yeniləmə mövcuddur: 0.1.5")).toBeVisible();
+  await expect(page.getByText("Yeniləmə mövcuddur: 0.2.1")).toBeVisible();
   await page.getByRole("button", { name: "Yeniləməni yüklə" }).click();
   await expect(page.getByText("Yeniləmə paketi yoxlanıb saxlanıldı")).toBeVisible();
   await page.screenshot({ path: "e2e/report-mocked/update-az.png" });

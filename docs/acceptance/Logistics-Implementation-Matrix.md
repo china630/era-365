@@ -9,6 +9,8 @@
 
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/log-trip-negative.spec.ts`, `log-pod-negative.spec.ts`, `log-ref-negative.spec.ts`, `log-plat-negative.spec.ts`. TENANT stays out of BE rollup.
 
+**Request tenant (2026-12-30 PR10):** Nest per-request org bind (`nest/bridge.ts`, allowlist `era-logistics.json` enforce); negatives `__tests__/integration/logistics-shared-auth-tenant.integration.spec.ts` + CI `logistics-integration.yml`. AC-LOG-TENANT stays 🟡 (no production SHARED runtime); unconfigured production behaviour preserved (health public, staff 401 without bind).
+
 **Civil date controls (2026-10-31):** `/reports/fuel` from/to are kit `DatePicker`. Query values stay `YYYY-MM-DD`. Does not reopen AC-LOG-POD Scaffold ✅. Pilot-ready stays `[ ]`.
 
 ---
@@ -21,7 +23,7 @@
 | AC-LOG-POD | POD capture + fuel reports | ✅ | [ ] | `__tests__/log-pod-negative.spec.ts` + L2 POD/fuel | Negative: POD missing recipient; POD/fuel unknown trip 404; non-positive liters |
 | AC-LOG-REF | Customs / FX / HS preview via Finance | ✅ | [ ] | `__tests__/log-ref-negative.spec.ts` + LOG-REF-01 | Negative: short HS code; missing FX from; Finance HS/FX failure → explicit 500 (not silent success) |
 | AC-LOG-PLAT | Platform add-ons on trip complete | ✅ | [ ] | `__tests__/log-plat-negative.spec.ts` + L4 hooks | Negative: events/dispatch missing/wrong token → 401; notify soft-skip when token unset |
-| AC-LOG-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension | **Excluded from Scaffold BE rollup.** Schema + filter landed; not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
+| AC-LOG-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension; CI `logistics-shared-auth-tenant.integration.spec.ts` (two-org Nest, no prod SHARED) | **Excluded from Scaffold BE rollup.** Schema + filter landed; not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
 | AC-LOG-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `logistics-rbac` + `logistics-rbac-doors` + page/API inventory + role-name grep; ADR logistics-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v2, clone + assign | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 
 **Edition / wave rollup (BE, in-scope)** = worst(TRIP, POD, REF, PLAT) → **✅**.  

@@ -1,2 +1,7 @@
 # Clerk routes that bind tenant inside domain helpers (see nest-public-routes.md).
 # Add file-level allowlist only when the scanner cannot see the strict wrapper.
+# Global readiness — migration metadata, not tenant-scoped Prisma.
+era-clinic/nest/native/controllers/health.controller.ts#ready
+# Placement migration preflight — global migration hash / disk hint only.
+era-clinic/nest/native/controllers/internal_v1_placement_preflight.controller.ts#get_0
+era-clinic/nest/native/controllers/internal_v1_placement_preflight.controller.ts#post_1

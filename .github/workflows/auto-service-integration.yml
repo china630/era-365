@@ -1,0 +1,53 @@
+name: auto-service-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  auto-shared-auth-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: auto
+          POSTGRES_PASSWORD: auto
+          POSTGRES_DB: era_auto_service_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U auto -d era_auto_service_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://auto:auto@127.0.0.1:5432/era_auto_service_ci?schema=public
+      AUTO_INTEGRATION_DATABASE_URL: postgresql://auto:auto@127.0.0.1:5432/era_auto_service_isolated_ci?schema=public
+      NODE_ENV: test
+      TZ: UTC
+      AUTH_JWT_SECRET: test-secret-at-least-16-chars
+      ERA_DEV_UNLOCK_ALL_MODULES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated integration database
+        run: |
+          psql postgresql://auto:auto@127.0.0.1:5432/era_auto_service_ci -v ON_ERROR_STOP=1 \
+            -c "SELECT 1 FROM pg_database WHERE datname = 'era_auto_service_isolated_ci'" \
+            | grep -q 1 || psql postgresql://auto:auto@127.0.0.1:5432/postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE era_auto_service_isolated_ci"
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Auto-service SHARED tenant integration (Postgres)
+        working-directory: era-auto-service
+        run: |
+          npm ci
+          npx prisma generate
+          npm run test:integration

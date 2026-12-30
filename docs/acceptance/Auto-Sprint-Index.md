@@ -6,6 +6,8 @@
 
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
 
+**Request-scoped tenant PR9 (2026-12-30):** `AS-TENANT-01` API HEADLESS (`nest/bridge.ts`, `check:nest-request-tenant` enforce, Postgres integration). Production SHARED still off; AC-AUTO-TENANT 🟡 unchanged (field two-org UAT open). No Scaffold ✅ / SHOW.
+
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
 2026-12-06: auto-service image is built; droplet recreate stays paused. Gate / Sell / `auto.yaml` unchanged.

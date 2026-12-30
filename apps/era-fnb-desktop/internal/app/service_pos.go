@@ -118,10 +118,12 @@ func (s *Service) FireUnsentItems(ctx context.Context, ticketID string) error {
 	if err != nil {
 		return err
 	}
-	if printErr := s.printKitchen(ctx, ticketID, 0, false, false); printErr != nil {
-		s.mu.Lock()
-		s.kitchenAlert = printErr.Error()
-		s.mu.Unlock()
+	if !s.policy.ServerOwnedKitchenPrint {
+		if printErr := s.printKitchen(ctx, ticketID, 0, false, false); printErr != nil {
+			s.mu.Lock()
+			s.kitchenAlert = printErr.Error()
+			s.mu.Unlock()
+		}
 	}
 	return s.queueOp(ctx, op)
 }
@@ -135,10 +137,12 @@ func (s *Service) FireCourse(ctx context.Context, ticketID string, course int) e
 	if err != nil {
 		return err
 	}
-	if printErr := s.printKitchen(ctx, ticketID, course, false, false); printErr != nil {
-		s.mu.Lock()
-		s.kitchenAlert = printErr.Error()
-		s.mu.Unlock()
+	if !s.policy.ServerOwnedKitchenPrint {
+		if printErr := s.printKitchen(ctx, ticketID, course, false, false); printErr != nil {
+			s.mu.Lock()
+			s.kitchenAlert = printErr.Error()
+			s.mu.Unlock()
+		}
 	}
 	return s.queueOp(ctx, op)
 }

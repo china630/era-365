@@ -86,10 +86,11 @@ type fbRoute struct {
 
 // RelayJob is a kitchen ticket this terminal must print for another sender.
 type RelayJob struct {
-	ClientPrintJobID string `json:"clientPrintJobId"`
-	PrinterID        string `json:"printerId"`
-	PayloadB64       string `json:"payloadB64"`
-	DocumentType     string `json:"documentType"`
+	ClientPrintJobID string         `json:"clientPrintJobId"`
+	PrinterID        string         `json:"printerId"`
+	PayloadB64       string         `json:"payloadB64"`
+	DocumentType     string         `json:"documentType"`
+	Payload          map[string]any `json:"payload,omitempty"`
 }
 
 // PaymentMethod is one tender from org payment methods.
@@ -182,6 +183,7 @@ type policyDoc struct {
 	KitchenRoutes           []fbRoute `json:"kitchenRoutes"`
 	DefaultKitchenPrinterID string    `json:"defaultKitchenPrinterId"`
 	PrintRelayDeviceID      string    `json:"printRelayDeviceId"`
+	ServerOwnedKitchenPrint bool      `json:"serverOwnedKitchenPrint"`
 	KdsWarnMin              int       `json:"kdsWarnMin"`
 	KdsLateMin              int       `json:"kdsLateMin"`
 	UpdatePublicKey         string    `json:"updatePublicKey"`
