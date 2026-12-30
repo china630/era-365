@@ -36,6 +36,8 @@ type Props = {
   serviceChannel?: string | null;
   /** Optional: after «Böl və ödə» — parent should reload tickets. */
   onSplit?: () => void;
+  /** New mode: quick cash amount chips and change hint (14.5). */
+  showCashQuickButtons?: boolean;
 };
 
 type SplitMode = "TAM" | "EQUAL" | "BY_SEAT" | "BY_PRODUCT" | "AMOUNT";
@@ -55,8 +57,10 @@ export default function TicketPaymentsPanel({
   guestCount = 1,
   serviceChannel = null,
   onSplit,
+  showCashQuickButtons = false,
 }: Props) {
   const t = useTranslations("orders");
+  const tf = useTranslations("floor");
   const tc = useTranslations("common");
   const [payments, setPayments] = useState<TicketPaymentRow[]>([]);
   const [amount, setAmount] = useState("");
@@ -467,15 +471,40 @@ export default function TicketPaymentsPanel({
         />
       </label>
       {method === "CASH" ? (
-        <label className="block text-xs text-[#7F8C8D]">
-          {t("cashReceived")}
-          <input
-            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
-            value={cashTendered}
-            onChange={(e) => setCashTendered(e.target.value)}
-            inputMode="decimal"
-          />
-        </label>
+        <>
+          <label className="block text-xs text-[#7F8C8D]">
+            {t("cashReceived")}
+            <input
+              className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+              value={cashTendered}
+              onChange={(e) => setCashTendered(e.target.value)}
+              inputMode="decimal"
+            />
+          </label>
+          {showCashQuickButtons ? (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {[remaining, 5, 10, 20, 50, 100]
+                .filter((v, i, arr) => v > 0 && arr.indexOf(v) === i)
+                .map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className="rounded border border-[#D5DADF] px-2 py-1 text-xs font-semibold"
+                    onClick={() => setCashTendered(v.toFixed(2))}
+                  >
+                    {v.toFixed(0)}
+                  </button>
+                ))}
+            </div>
+          ) : null}
+          {showCashQuickButtons && Number(cashTendered) > Number(amount || remaining) ? (
+            <p className="m-0 text-xs text-[#1E8449]">
+              {tf("changeDue", {
+                amount: (Number(cashTendered) - Number(amount || remaining)).toFixed(2),
+              })}
+            </p>
+          ) : null}
+        </>
       ) : null}
       {method === "CARD" ? (
         <>

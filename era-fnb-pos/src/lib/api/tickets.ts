@@ -186,9 +186,42 @@ export async function moveTicketLine(
 export async function lineOp(
   ticketId: string,
   lineId: string,
-  body: { op: "VOID" | "IKRAM" | "ZAY"; reasonId: string; managerPin?: string },
+  body: {
+    op: "VOID" | "IKRAM" | "ZAY";
+    reasonId: string;
+    managerPin?: string;
+    qty?: number;
+  },
 ) {
   return apiFetch(`/api/tickets/${ticketId}/lines/${lineId}/op`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function batchLineOp(
+  ticketId: string,
+  body: {
+    managerPin?: string;
+    items: Array<{
+      lineId: string;
+      op: "VOID" | "IKRAM" | "ZAY";
+      reasonId?: string;
+      qty?: number;
+    }>;
+  },
+) {
+  return apiFetch(`/api/tickets/${ticketId}/lines/batch-op`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function batchMoveLines(
+  ticketId: string,
+  body: { lineIds: string[]; targetTicketId?: string; targetTableId?: string },
+) {
+  return apiFetch(`/api/tickets/${ticketId}/lines/batch-move`, {
     method: "POST",
     body,
   });

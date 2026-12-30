@@ -386,7 +386,14 @@ export async function getTicketLinesOnly(id: string) {
 export async function setTicketDiscountPercent(ticketId: string, discountPercent: number) {
   await prisma.ticket.update({
     where: { id: ticketId },
-    data: { discountPercent },
+    data: { discountPercent, discountAzn: 0 },
+  });
+}
+
+export async function setTicketDiscountAmountAzn(ticketId: string, discountAzn: number) {
+  await prisma.ticket.update({
+    where: { id: ticketId },
+    data: { discountAzn, discountPercent: 0 },
   });
 }
 

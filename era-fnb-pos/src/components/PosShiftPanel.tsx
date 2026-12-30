@@ -22,6 +22,7 @@ type OpenShift = {
   drawer?: CashDrawerView;
   till?: { cash: number; card: number; transfer: number; openChecks: number };
   outlet: { code: string; name: string };
+  canRaiseAutoOpeningCash?: boolean;
 };
 
 type FiscalDevice = {
@@ -33,6 +34,7 @@ type FiscalDevice = {
 
 export default function PosShiftPanel() {
   const t = useTranslations("shift");
+  const tNewShift = useTranslations("newMode.shift");
   const tf = useTranslations("floor");
   const tc = useTranslations("common");
   const [shift, setShift] = useState<OpenShift | null>(null);
@@ -55,6 +57,7 @@ export default function PosShiftPanel() {
   const [dropModal, setDropModal] = useState(false);
   const [dropAmount, setDropAmount] = useState("");
   const [dropNote, setDropNote] = useState("");
+  const [raiseCash, setRaiseCash] = useState("");
   const [canClose, setCanClose] = useState(false);
   const [canSales, setCanSales] = useState(false);
   const ts = useTranslations("sales");
@@ -148,6 +151,31 @@ export default function PosShiftPanel() {
     }
     setOpenModal(false);
     showSuccess(t("opened"));
+    window.dispatchEvent(new Event("era-fnb-shift-refresh"));
+    await load();
+  }
+
+  async function raiseOpeningFloat() {
+    const amount = Number(raiseCash);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showApiError({ error: t("float") });
+      return;
+    }
+    setBusy(true);
+    const res = await fetch("/api/shifts/open", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ openingCash: amount }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) {
+      showApiError(data, t("openFailed"));
+      return;
+    }
+    setRaiseCash("");
+    showSuccess(t("opened"));
+    window.dispatchEvent(new Event("era-fnb-shift-refresh"));
     await load();
   }
 
@@ -281,6 +309,27 @@ export default function PosShiftPanel() {
                   </p>
                 </div>
               </div>
+              {shift.canRaiseAutoOpeningCash ? (
+                <div className="mt-2 flex flex-wrap items-end gap-2 border-t border-[#ECF0F1] pt-2">
+                  <label className="text-xs text-[#7F8C8D]">
+                    {t("float")}
+                    <input
+                      className={`${MODAL_INPUT_CLASS} mt-1 w-28`}
+                      value={raiseCash}
+                      onChange={(e) => setRaiseCash(e.target.value)}
+                      inputMode="decimal"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="rounded bg-[#2980B9] px-3 py-2 text-xs font-semibold text-white"
+                    disabled={busy}
+                    onClick={() => void raiseOpeningFloat()}
+                  >
+                    {tNewShift("saveFloat")}
+                  </button>
+                </div>
+              ) : null}
             </>
           ) : (
             <p className="text-sm text-[#7F8C8D]">{t("noShift")}</p>

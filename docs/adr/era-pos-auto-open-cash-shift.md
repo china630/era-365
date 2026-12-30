@@ -32,6 +32,6 @@ A **manager-bound terminal** defines the till outlet via `POST /api/auth/termina
 - Manual shift open remains for managers/cashiers who need a non-zero opening float before sales.
 - New satellites should reuse the same pattern rather than requiring a separate shift open step before the first ticket.
 
-## Deferred (manual float on existing OPEN)
+## Manual float on existing auto OPEN (PR 2 web POS)
 
-When an auto-opened shift (`openingCash` 0) already exists, `POST /api/shifts/open` returns that row **unchanged** (same as pre-auto-open behaviour). Updating opening cash on an existing OPEN shift when the manager supplies a float is **deferred** to a follow-up change.
+When an auto-opened shift (`openingCash` 0, audit `OPEN` with `automatic: true`) already exists, `POST /api/shifts/open` with `openingCash > 0` updates that row once and records `OPENING_CASH_SET`. Other OPEN rows or shifts that already have a non-zero float are left unchanged.
