@@ -80,6 +80,10 @@ export async function syncOpenTasksToCalendars(): Promise<number> {
         http: createHttpClient(),
         log: console,
       };
+      if (!tasks.length) {
+        continue;
+      }
+      let taskFailed = false;
       for (const task of tasks) {
         if (!task.dueAt) continue;
         const startIso = task.dueAt.toISOString();
@@ -107,13 +111,7 @@ export async function syncOpenTasksToCalendars(): Promise<number> {
             synced += 1;
           }
         } catch {
-          await prisma.integrationConnection.update({
-            where: { id: connection.id },
-            data: {
-              lastError: CONNECTION_LAST_ERROR.CALENDAR_SYNC_FAILED,
-              status: "ERROR",
-            },
-          });
+          taskFailed = true;
         }
       }
       await prisma.integrationConnection.update({
@@ -121,8 +119,12 @@ export async function syncOpenTasksToCalendars(): Promise<number> {
         data: {
           routingJson: JSON.stringify(routing),
           lastEventAt: new Date(),
-          status: "ACTIVE",
-          lastError: null,
+          ...(taskFailed
+            ? {
+                status: "ERROR",
+                lastError: CONNECTION_LAST_ERROR.CALENDAR_SYNC_FAILED,
+              }
+            : { status: "ACTIVE", lastError: null }),
         },
       });
     } catch {
