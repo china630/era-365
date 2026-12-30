@@ -1,6 +1,6 @@
 # ADR: F&B staff on multiple outlets (spec 25.6)
 
-**Status:** Proposed (2026-12-30)  
+**Status:** Accepted (2026-12-30)  
 **Context:** `StaffRoster.outletId` allowed only one ops outlet per PIN/card/desktop session. Multi-property staff (e.g. two cafés in one org) need the same login and PIN on several outlets without duplicating roster rows. Terminal binding stays on one physical outlet; PIN sessions may switch among assigned outlets with PIN re-entry.
 
 **Related:** [commercial-outlet-registry.md](./commercial-outlet-registry.md), [cp-workforce-satellite-provision-sync.md](./cp-workforce-satellite-provision-sync.md), [unified-auth-and-sessions.md](./unified-auth-and-sessions.md), [docs/products/era-fnb-pos-web-ui-spec.md](../products/era-fnb-pos-web-ui-spec.md) §27
