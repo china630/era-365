@@ -47,6 +47,27 @@ describe("reservation webhook secret", () => {
     expect(reservationWebhookAuthorized("legacy-webhook-test-secret")).toBe(false);
   });
 
+  it("accepts POS_BRIDGE_SECRET when FNB_POS_WEBHOOK_SECRET is unset", () => {
+    process.env.NODE_ENV = "test";
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "POS_BRIDGE_SECRET",
+          {
+            value: "bridge-shared-secret",
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
+    delete process.env.FNB_POS_WEBHOOK_SECRET;
+    delete process.env.FB_POS_WEBHOOK_SECRET;
+    process.env.NODE_ENV = "production";
+    expect(reservationWebhookAuthorized("bridge-shared-secret")).toBe(true);
+  });
+
   it("fails closed in production when the snapshot and env are empty", () => {
     process.env.NODE_ENV = "production";
     process.env.FNB_POS_WEBHOOK_SECRET = "env-must-not-win";

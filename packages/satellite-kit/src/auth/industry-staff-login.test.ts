@@ -52,6 +52,18 @@ describe("industry staff login prefix", () => {
     }
   });
 
+  it("returns 400 for whitespace-only password", async () => {
+    const opened = await openStaffLogin({
+      request: post({ login: "reception", password: "   ", orgNo: "178260" }),
+      isShared: true,
+    });
+    assert.equal(opened.ok, false);
+    if (!opened.ok) {
+      assert.equal(opened.status, 400);
+      assert.equal(opened.code, "STAFF_LOGIN_INVALID_BODY");
+    }
+  });
+
   it("does not query users when orgNo is missing", async () => {
     let called = false;
     const prisma = {

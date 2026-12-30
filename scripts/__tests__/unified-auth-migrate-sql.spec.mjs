@@ -72,6 +72,58 @@ describe(
       : "integration runs in CI (postgres service) or with UNIFIED_AUTH_MIGRATE_DATABASE_URL",
   },
   () => {
+    it("clinic migrate is no-op when PK already matches control_plane_user_id", async () => {
+      const cfg = SATELLITES.find((c) => c.slug === "industry_clinic");
+      assert.ok(cfg);
+      const schema = "ua_mig_clinic_aligned";
+      const pkgDir = path.join(root, cfg.packageDir);
+      const migrateSqlPath = path.join(unifiedAuthDir, cfg.file);
+      const admin = new Client({ connectionString: adminUrl });
+      await admin.connect();
+      await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+      await admin.query(`CREATE SCHEMA ${schema}`);
+      const base = adminUrl.split("?")[0];
+      const dbUrl = `${base}?schema=${schema}`;
+      const env = { ...process.env, DATABASE_URL: dbUrl };
+      try {
+        const schemaPath = path.join(root, cfg.schema);
+        const ddl = execSync(
+          `npx prisma migrate diff --from-empty --to-schema-datamodel ${schemaPath} --script`,
+          { cwd: prismaCliDir, env, encoding: "utf8", timeout: 300_000 },
+        );
+        const run = new Client({ connectionString: dbUrl });
+        await run.connect();
+        await run.query(`SET search_path TO ${schema}`);
+        await run.query(ddl);
+        const orchId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+        const orgId = "org-clinic-already-aligned";
+        const roleId = "cmigraterole001";
+        await run.query(
+          `INSERT INTO "Role" (id, "organizationId", code, name, "permissionsJson", "updatedAt")
+           VALUES ($1, $2, 'ADMIN', 'Admin', '[]', NOW())`,
+          [roleId, orgId],
+        );
+        await run.query(
+          `INSERT INTO "User" (id, "organizationId", login, "fullName", "passwordHash", "roleId", control_plane_user_id, "updatedAt")
+           VALUES ($1::uuid, $2, 'aligned', 'Aligned', 'x', $3, $1::uuid, NOW())`,
+          [orchId, orgId, roleId],
+        );
+        const sql = fs.readFileSync(migrateSqlPath, "utf8");
+        await run.query(sql);
+        await run.query(sql);
+        const mismatch = await run.query(
+          `SELECT COUNT(*)::int AS n FROM "User" u
+           WHERE u.control_plane_user_id IS NOT NULL
+             AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text`,
+        );
+        assert.equal(mismatch.rows[0].n, 0);
+        await run.end();
+      } finally {
+        await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+        await admin.end();
+      }
+    });
+
     for (const cfg of SATELLITES) {
       it(
         `applies ${cfg.file} on prisma schema (empty + seeded)`,

@@ -6,6 +6,15 @@ let legacyWebhookWarned = false;
  * Current name is the managed secret FNB_POS_WEBHOOK_SECRET.
  * FB_POS_WEBHOOK_SECRET is a deprecated fallback outside production.
  */
+function resolvePosBridgeSecret(): string | null {
+  try {
+    const bridge = getSecret("POS_BRIDGE_SECRET").trim();
+    return bridge || null;
+  } catch {
+    return null;
+  }
+}
+
 export function resolveFnbPosWebhookSecret(): string | null {
   let current = "";
   try {
@@ -14,6 +23,8 @@ export function resolveFnbPosWebhookSecret(): string | null {
     current = "";
   }
   if (current) return current;
+  const bridge = resolvePosBridgeSecret();
+  if (bridge) return bridge;
   if (process.env.NODE_ENV === "production") return null;
   const legacy = process.env.FB_POS_WEBHOOK_SECRET?.trim();
   if (legacy) {

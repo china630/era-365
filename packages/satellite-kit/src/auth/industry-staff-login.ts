@@ -11,8 +11,8 @@ import type { KitHeaderSource } from "../http/kit-call";
 import { staffLoginInvalidBodyError } from "./staff-login-validation";
 
 const bodySchema = z.object({
-  login: z.string().min(1),
-  password: z.string().min(1),
+  login: z.string().trim().min(1),
+  password: z.string().trim().min(1),
   /** Required unless the host already names the organization. */
   orgNo: z.string().regex(ORG_NO_RE).optional(),
 });
