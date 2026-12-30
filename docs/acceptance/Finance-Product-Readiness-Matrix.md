@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 1 `783b2b79b`):** Shared Redis staff session revocation (Finance BE + BFF) — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 PR #243 r3):** Finance user-id migrate SQL **removed** from unified-auth playbook (audit HMAC chain); owner separate procedure pending — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` **`auth.organizationIdLabel`** i18n audit (CI monorepo build) — **no** Gate/Demo/Pilot/Edition/Sell change. Rollup **unchanged** (worst Demo ❌). `finance.yaml` untouched. `era-readiness-matrix` N/A.
