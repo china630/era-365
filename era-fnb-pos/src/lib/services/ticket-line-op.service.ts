@@ -1,10 +1,16 @@
 import { TicketLineOp } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { closeEmptySourceTicketInTx, recalculateTicketTotals } from "@/lib/ticket-helpers";
+import {
+  closeEmptySourceTicketInTx,
+  recalculateTicketTotals,
+  ticketHasNonVoidKitchenLines,
+} from "@/lib/ticket-helpers";
 import { verifyManagerPin } from "@/lib/services/ticket-payments.service";
-import { isBillableTicketLine } from "@/lib/ticket-line-billing";
 import { findTicketById, findTicketLineOnTicket, listTicketLines } from "@/lib/ticket.service";
-import { applyLineOpWithOptionalQty } from "@/lib/services/ticket-line-partial-op";
+import {
+  applyLineOpWithOptionalQty,
+  InvalidLineOpQtyError,
+} from "@/lib/services/ticket-line-partial-op";
 import type { VerifiedManager } from "@/lib/manager-pin-verify";
 
 export class TicketLineOpError extends Error {
@@ -92,9 +98,11 @@ export async function applyTicketLineOp(
   const op = input.op as TicketLineOp;
   const now = new Date();
 
+  try {
   await prisma.$transaction(async (tx) => {
     const liveLine = await tx.ticketLine.findFirst({
       where: { id: lineId, ticketId, organizationId },
+      include: { modifiers: true },
     });
     if (!liveLine || liveLine.kitchenStatus === "VOID") {
       throw new TicketLineOpError("Line not found", 404, "LINE_NOT_FOUND");
@@ -126,21 +134,24 @@ export async function applyTicketLineOp(
     });
 
     await recalculateTicketTotals(ticketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
-    if (op === "VOID") {
-      await closeEmptySourceTicketInTx(tx as import("@/lib/prisma-tx").TicketCloseTx, organizationId, ticketId);
-    }
+    await closeEmptySourceTicketInTx(tx as import("@/lib/prisma-tx").TicketCloseTx, organizationId, ticketId);
   });
+  } catch (err) {
+    if (err instanceof InvalidLineOpQtyError) {
+      throw new TicketLineOpError("Invalid quantity", 400, "INVALID_QTY");
+    }
+    throw err;
+  }
 
   const lines = await listTicketLines(ticketId);
-  const liveLines = lines.filter((l) => isBillableTicketLine(l));
-  const liveCount = liveLines.length;
+  const kitchenLive = ticketHasNonVoidKitchenLines(lines);
 
   return {
     ticketId,
     lineId,
     op,
     lines,
-    ...(liveCount === 0 ? { ticketVoided: true } : {}),
+    ...(!kitchenLive ? { ticketVoided: true } : {}),
   } as {
     ticketId: string;
     lineId: string;
@@ -189,10 +200,12 @@ export async function applyTicketLineOpsBatch(
     manager = await verifyManagerPinWithLockout(organizationId, managerPin);
   }
 
+  try {
   await prisma.$transaction(async (tx) => {
     for (const item of items) {
       const line = await tx.ticketLine.findFirst({
         where: { id: item.lineId, ticketId, organizationId },
+        include: { modifiers: true },
       });
       if (!line || line.kitchenStatus === "VOID") {
         throw new TicketLineOpError("Line not found", 404, "LINE_NOT_FOUND");
@@ -245,15 +258,21 @@ export async function applyTicketLineOpsBatch(
     await recalculateTicketTotals(ticketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
     await closeEmptySourceTicketInTx(tx as import("@/lib/prisma-tx").TicketCloseTx, organizationId, ticketId);
   });
+  } catch (err) {
+    if (err instanceof InvalidLineOpQtyError) {
+      throw new TicketLineOpError("Invalid quantity", 400, "INVALID_QTY");
+    }
+    throw err;
+  }
 
   const lines = await listTicketLines(ticketId);
-  const liveCount = lines.filter((l) => isBillableTicketLine(l)).length;
+  const kitchenLive = ticketHasNonVoidKitchenLines(lines);
 
   return {
     ticketId,
     count: items.length,
     lines,
-    ...(liveCount === 0 ? { ticketVoided: true } : {}),
+    ...(!kitchenLive ? { ticketVoided: true } : {}),
     ...(manager ? { manager } : {}),
   };
 }

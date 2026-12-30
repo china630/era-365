@@ -85,6 +85,7 @@ type TicketView = {
   dayNo?: number | null;
   totalAzn?: string | number;
   discountPercent?: string | number | null;
+  discountAzn?: string | number | null;
   serviceAzn?: string | number | null;
   covers?: number | null;
   openedAt?: string | null;
@@ -807,7 +808,11 @@ export default function ElektraPos() {
   const covers = Math.max(1, Number(ticket?.covers) || 1);
   const subtotal = liveLines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
   const discountPct = Number(ticket?.discountPercent) || 0;
-  const discountAzn = Math.round(subtotal * discountPct) / 100;
+  const storedDiscountAzn = Number(ticket?.discountAzn) || 0;
+  const discountAzn =
+    storedDiscountAzn > 0 && discountPct <= 0
+      ? Math.min(subtotal, storedDiscountAzn)
+      : Math.round(subtotal * discountPct) / 100;
   const serviceAzn = Number(ticket?.serviceAzn) || 0;
   const grand = Number(ticket?.totalAzn) || Math.max(0, subtotal - discountAzn + serviceAzn);
   const freeTables = tables

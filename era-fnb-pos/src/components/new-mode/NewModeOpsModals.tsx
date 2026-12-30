@@ -11,6 +11,7 @@ import {
   showSuccess,
 } from "@era/satellite-kit/ui";
 import { useTranslations } from "next-intl";
+import { FnbApiError } from "@/lib/api/client";
 import { batchLineOp, batchMoveLines, mergeTickets } from "@/lib/api/tickets";
 import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
 import { useModalEscape } from "@/components/new-mode/use-modal-escape";
@@ -727,12 +728,19 @@ export function IkramZayiModal({
       onClose();
       onDone();
     } catch (err) {
-      const code = (err as { code?: string })?.code;
-      if (code === "MANAGER_PIN_REQUIRED") {
+      const apiCode =
+        err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
+      if (apiCode === "MANAGER_PIN_REQUIRED") {
         setPinOpen(true);
         return;
       }
-      showApiError(err as { error?: string }, tc("failed"));
+      if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
+        throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
+      }
+      showApiError(
+        err instanceof FnbApiError ? err.body : (err as { error?: string }),
+        tc("failed"),
+      );
     } finally {
       onBusyChange?.(false);
     }

@@ -93,12 +93,102 @@ describe("ticket batch move / op helpers", () => {
     await expect(outletPrecheckHasRelayDelivery("org", "out")).resolves.toBe(true);
   });
 
+  it("webPrecheckPrinterConfiguredFromJob is false without relay on the job", async () => {
+    const { webPrecheckPrinterConfiguredFromJob } = await import("@/lib/precheck-printer");
+    expect(webPrecheckPrinterConfiguredFromJob({})).toBe(false);
+    expect(
+      webPrecheckPrinterConfiguredFromJob({ relayDeviceId: "r1", relayStatus: null }),
+    ).toBe(false);
+  });
+
+  it("webPrecheckPrinterConfiguredFromJob is true when job has relay delivery fields", async () => {
+    const { webPrecheckPrinterConfiguredFromJob } = await import("@/lib/precheck-printer");
+    expect(
+      webPrecheckPrinterConfiguredFromJob({ relayDeviceId: "relay-1", relayStatus: "QUEUED" }),
+    ).toBe(true);
+  });
+
+  it("closeEmptySourceTicketInTx keeps ticket open when only İkram line remains", async () => {
+    const { closeEmptySourceTicketInTx } = await import("@/lib/ticket-helpers");
+    const tx = {
+      ticket: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: "t1",
+          status: "OPEN",
+          tableId: "tbl1",
+          lines: [{ kitchenStatus: "SENT" }],
+        }),
+        update: jest.fn(),
+      },
+      posTable: { updateMany: jest.fn() },
+    };
+    const closed = await closeEmptySourceTicketInTx(tx as never, "org", "t1");
+    expect(closed).toBe(false);
+    expect(tx.ticket.update).not.toHaveBeenCalled();
+  });
+
+  it("closeEmptySourceTicketInTx voids when every line is VOID", async () => {
+    const { closeEmptySourceTicketInTx } = await import("@/lib/ticket-helpers");
+    const tx = {
+      ticket: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: "t1",
+          status: "OPEN",
+          tableId: "tbl1",
+          lines: [{ kitchenStatus: "VOID" }, { kitchenStatus: "VOID" }],
+        }),
+        update: jest.fn().mockResolvedValue({}),
+      },
+      posTable: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+    };
+    const closed = await closeEmptySourceTicketInTx(tx as never, "org", "t1");
+    expect(closed).toBe(true);
+    expect(tx.ticket.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "VOID" }),
+      }),
+    );
+  });
+
+  it("applyLineOpWithOptionalQty rejects invalid qty", async () => {
+    const { applyLineOpWithOptionalQty, InvalidLineOpQtyError } = await import(
+      "@/lib/services/ticket-line-partial-op"
+    );
+    const line = {
+      id: "l1",
+      ticketId: "t1",
+      organizationId: "org",
+      description: "Tea",
+      qty: 3,
+      unitPriceAzn: "2",
+      kitchenStatus: "SENT",
+      menuItemId: null,
+      seatNo: null,
+      notes: null,
+      firedAt: null,
+    };
+    const tx = { ticketLine: { update: jest.fn(), create: jest.fn() } };
+    await expect(
+      applyLineOpWithOptionalQty(tx as never, line, 0, () => ({
+        lineOp: "VOID",
+        lineOpReasonId: null,
+        lineOpBy: "w1",
+        lineOpAt: new Date(),
+        kitchenStatus: "VOID",
+      })),
+    ).rejects.toBeInstanceOf(InvalidLineOpQtyError);
+  });
+
   it("applyLineOpWithOptionalQty splits line for partial void qty", async () => {
     const { applyLineOpWithOptionalQty } = await import("@/lib/services/ticket-line-partial-op");
     const tx = {
       ticketLine: {
         update: jest.fn().mockResolvedValue({}),
         create: jest.fn().mockResolvedValue({ id: "split-1" }),
+      },
+      ticketLineModifier: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockResolvedValue({}),
       },
     };
     const line = {

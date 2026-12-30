@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ModalShell,
   MODAL_INPUT_CLASS,
@@ -49,16 +49,25 @@ export default function LineOpConfirmModal({
 }: Props) {
   const t = useTranslations("newMode.lines");
   const tc = useTranslations("common");
-  const filtered = reasons.filter((r) => r.kind === op || (op === "VOID" && r.kind === "VOID"));
+  const filtered = useMemo(
+    () =>
+      reasons.filter(
+        (r) => r.kind === op || r.kind === "ANY" || (op === "VOID" && r.kind === "VOID"),
+      ),
+    [reasons, op],
+  );
   const [qty, setQty] = useState(maxQty);
   const [reasonId, setReasonId] = useState("");
 
   useEffect(() => {
     if (!open) return;
     setQty(maxQty);
-    const first = filtered[0];
-    setReasonId(first?.id ?? "");
-  }, [open, maxQty, filtered]);
+    const first =
+      reasons.find(
+        (r) => r.kind === op || r.kind === "ANY" || (op === "VOID" && r.kind === "VOID"),
+      )?.id ?? "";
+    setReasonId(first);
+  }, [open, op, lineLabel, maxQty, reasons]);
 
   useModalEscape(open, onClose);
 

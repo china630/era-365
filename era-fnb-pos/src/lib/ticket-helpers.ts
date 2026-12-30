@@ -57,7 +57,14 @@ export async function releaseTableForTicket(
   });
 }
 
-/** Close source check without sale when no billable lines remain (e.g. after line move). */
+/** True when the check still has at least one kitchen-live line (İkram/Zayi lines count as live). */
+export function ticketHasNonVoidKitchenLines(
+  lines: Array<{ kitchenStatus: string }>,
+): boolean {
+  return lines.some((line) => line.kitchenStatus !== "VOID");
+}
+
+/** Close source check without sale when every line is VOID (e.g. after move removed all live lines). */
 export async function closeEmptySourceTicketInTx(
   tx: TicketCloseTx,
   organizationId: string,
@@ -65,11 +72,10 @@ export async function closeEmptySourceTicketInTx(
 ): Promise<boolean> {
   const ticket = await tx.ticket.findFirst({
     where: { id: ticketId, organizationId },
-    include: { lines: { select: { kitchenStatus: true, lineOp: true } } },
+    include: { lines: { select: { kitchenStatus: true } } },
   });
   if (!ticket || !["OPEN", "HELD"].includes(ticket.status)) return false;
-  const live = ticket.lines.some((line) => isBillableTicketLine(line));
-  if (live) return false;
+  if (ticketHasNonVoidKitchenLines(ticket.lines)) return false;
   await tx.ticket.update({
     where: { id: ticketId },
     data: { status: "VOID", closedAt: new Date() },

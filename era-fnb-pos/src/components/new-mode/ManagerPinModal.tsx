@@ -5,6 +5,7 @@ import {
   ModalShell,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  showApiError,
 } from "@era/satellite-kit/ui";
 import { useTranslations } from "next-intl";
 import PinPad from "@/components/access-card/PinPad";
@@ -55,6 +56,7 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
       const code = (err as { code?: string })?.code;
       if (code === "PIN_LOCKED") {
         setPin("");
+        showApiError({ error: t("tooManyAttempts") });
         onClose();
         return;
       }
@@ -63,6 +65,7 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
       setPin("");
       setShowInvalid(true);
       if (nextFails >= PIN_FAIL_LIMIT) {
+        showApiError({ error: t("tooManyAttempts") });
         onClose();
       }
     }
