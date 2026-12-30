@@ -11,7 +11,9 @@ import { findOpenTicketInOrg } from "@/lib/ticket.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
+  denyPinSessionCurrentOutlet,
   denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
@@ -46,6 +48,7 @@ export class TicketsIdMergeController {
         const target = await findOpenTicketInOrg(targetTicketId, organizationId);
         if (!target) return sendJson(httpRes, { error: "Open ticket required" }, 400);
         if (await denyPinTicketOutlet(session, target, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, target.outletId, httpRes, sendJson)) return;
         await assertTicketHasNoPendingManagerRequests(organizationId, targetTicketId);
         const auth = await resolveOperationAuthorization({
           session,
@@ -84,6 +87,14 @@ export class TicketsIdMergeController {
         }
       });
     } catch (err) {
+      if (isManagerPinError(err)) {
+        const session = await fnbNestSession(httpReq);
+        return sendManagerPinJson(httpRes, sendJson, err, {
+          userId: session?.sub,
+          ticketId: httpReq.params.id,
+          operation: "MERGE_TABLES",
+        });
+      }
       if (err instanceof ManagerRequestGuardError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
       }

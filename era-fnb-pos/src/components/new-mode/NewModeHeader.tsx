@@ -34,6 +34,8 @@ type Props = {
   onShiftRefresh?: () => void;
   /** Order screen: unsent-kitchen prompt before PIN outlet switch; return false to cancel. */
   onBeforePinOutletSwitch?: () => Promise<boolean>;
+  pendingManagerCount?: number;
+  onNotificationNavigate?: (href: string) => void;
 };
 
 export default function NewModeHeader({
@@ -56,6 +58,8 @@ export default function NewModeHeader({
   onMenuAction,
   onShiftRefresh,
   onBeforePinOutletSwitch,
+  pendingManagerCount,
+  onNotificationNavigate,
 }: Props) {
   const t = useTranslations("newMode.header");
   const canOpenShiftPanel = mayCloseShift || maySales;
@@ -123,9 +127,15 @@ export default function NewModeHeader({
         />
         <OfflineStatusChip />
         <NewModeClock />
-        <NewModeNotificationBell outletId={outletId} />
+        <NewModeNotificationBell outletId={outletId} onNavigate={onNotificationNavigate} />
         <NewModeLocaleButton ariaLabel={t("language")} />
-        <NewModeOverflowMenu me={me} hotelMode={hotelMode} screen={screen} onAction={onMenuAction} />
+        <NewModeOverflowMenu
+          me={me}
+          hotelMode={hotelMode}
+          screen={screen}
+          pendingManagerCount={pendingManagerCount}
+          onAction={onMenuAction}
+        />
       </div>
     </header>
   );

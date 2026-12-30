@@ -9,7 +9,9 @@ import { assertTicketHasNoPendingManagerRequests } from "@/lib/services/manager-
 import { ManagerRequestGuardError } from "@/lib/services/manager-request-guards.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { z } from "zod";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
+  denyPinSessionCurrentOutlet,
   denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
@@ -47,6 +49,7 @@ export class TicketsIdVoidController {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
     if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
+    if (denyPinSessionCurrentOutlet(session, ticket.outletId, httpRes, sendJson)) return;
     if (!["OPEN", "HELD"].includes(ticket.status)) {
       return sendJson(httpRes, { error: "Ticket is not open" }, 400);
     }
@@ -86,6 +89,14 @@ export class TicketsIdVoidController {
   
       });
     } catch (err) {
+      if (isManagerPinError(err)) {
+        const session = await fnbNestSession(httpReq);
+        return sendManagerPinJson(httpRes, sendJson, err, {
+          userId: session?.sub,
+          ticketId: httpReq.params.id,
+          operation: "VOID_CHECK",
+        });
+      }
       if (err instanceof ManagerRequestGuardError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
       }

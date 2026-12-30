@@ -36,7 +36,12 @@ export async function executeManagerRequestOperation(input: {
   paramsJson: Prisma.JsonValue;
   ticketId: string;
   actorStaffCode: string;
+  approvedRequestId?: string;
 }): Promise<unknown> {
+  const lineOpOpts = {
+    skipManagerPinVerification: true,
+    exceptRequestId: input.approvedRequestId,
+  };
   const params =
     input.paramsJson && typeof input.paramsJson === "object" && !Array.isArray(input.paramsJson)
       ? (input.paramsJson as Record<string, unknown>)
@@ -50,6 +55,7 @@ export async function executeManagerRequestOperation(input: {
         op: "VOID",
         reasonId: typeof params.reasonId === "string" ? params.reasonId : undefined,
         qty: typeof params.qty === "number" ? params.qty : undefined,
+        ...lineOpOpts,
       });
     }
     case "IKRAM": {
@@ -58,6 +64,7 @@ export async function executeManagerRequestOperation(input: {
         op: "IKRAM",
         reasonId: typeof params.reasonId === "string" ? params.reasonId : undefined,
         qty: typeof params.qty === "number" ? params.qty : undefined,
+        ...lineOpOpts,
       });
     }
     case "ZAYI": {
@@ -66,6 +73,7 @@ export async function executeManagerRequestOperation(input: {
         op: "ZAY",
         reasonId: typeof params.reasonId === "string" ? params.reasonId : undefined,
         qty: typeof params.qty === "number" ? params.qty : undefined,
+        ...lineOpOpts,
       });
     }
     case "VOID_CHECK": {

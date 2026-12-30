@@ -55,6 +55,8 @@ export async function assertNoBlockingManagerRequests(input: {
   organizationId: string;
   ticketId: string;
   lineIds?: string[];
+  /** When executing an approved request, ignore that pending row. */
+  exceptRequestId?: string;
 }): Promise<void> {
   await expireStaleManagerRequestsForOrg(input.organizationId);
   const pending = await prisma.fnbManagerRequest.findMany({
@@ -62,10 +64,19 @@ export async function assertNoBlockingManagerRequests(input: {
       organizationId: input.organizationId,
       ticketId: input.ticketId,
       status: { in: ACTIVE_STATUSES },
+      ...(input.exceptRequestId ? { NOT: { id: input.exceptRequestId } } : {}),
     },
     select: { id: true, operationType: true, paramsJson: true },
   });
   if (pending.length === 0) return;
+
+  if (!input.lineIds?.length) {
+    throw new ManagerRequestGuardError(
+      "Check has pending manager requests",
+      409,
+      "MANAGER_REQUEST_PENDING",
+    );
+  }
 
   const wholeCheck = pending.some((row) =>
     ["VOID_CHECK", "MOVE_TABLE", "MERGE_TABLES", "DISCOUNT"].includes(row.operationType),
@@ -78,7 +89,6 @@ export async function assertNoBlockingManagerRequests(input: {
     );
   }
 
-  if (!input.lineIds?.length) return;
   const blocked = new Set<string>();
   for (const row of pending) {
     const ids = affectedLineIdsFromParams(row.paramsJson, row.operationType as ManagerOperationType);

@@ -6,6 +6,8 @@ import {
   ticketHasNonVoidKitchenLines,
 } from "@/lib/ticket-helpers";
 import { verifyManagerPin } from "@/lib/services/ticket-payments.service";
+import type { VerifiedManagerForOperation } from "@/lib/services/manager-verify-for-operation.service";
+import { assertNoBlockingManagerRequests } from "@/lib/services/manager-request-guards.service";
 import { findTicketById, findTicketLineOnTicket, listTicketLines } from "@/lib/ticket.service";
 import {
   applyLineOpWithOptionalQty,
@@ -32,6 +34,7 @@ export type ApplyLineOpInput = {
   qty?: number;
   /** Controller already verified manager login + PIN. */
   skipManagerPinVerification?: boolean;
+  exceptRequestId?: string;
 };
 
 async function resolveLineOpReason(
@@ -91,6 +94,7 @@ export async function applyTicketLineOp(
     organizationId,
     ticketId,
     lineIds: [lineId],
+    exceptRequestId: input.exceptRequestId,
   });
 
   const line = await findTicketLineOnTicket(ticketId, lineId);
@@ -184,13 +188,13 @@ export async function applyTicketLineOpsBatch(
   organizationId: string,
   actorStaffCode: string,
   items: BatchLineOpItem[],
-  managerPin?: string,
+  batchAuth?: { verifiedManager?: VerifiedManagerForOperation; skipManagerPin?: boolean },
 ): Promise<{
   ticketId: string;
   count: number;
   lines: Awaited<ReturnType<typeof listTicketLines>>;
   ticketVoided?: boolean;
-  manager?: VerifiedManager;
+  manager?: VerifiedManagerForOperation;
 }> {
   if (items.length === 0) {
     throw new TicketLineOpError("No lines", 400, "EMPTY_BATCH");
@@ -204,12 +208,15 @@ export async function applyTicketLineOpsBatch(
     throw new TicketLineOpError("Ticket is not open", 400, "TICKET_CLOSED");
   }
 
+  await assertNoBlockingManagerRequests({
+    organizationId,
+    ticketId,
+    lineIds: items.map((item) => item.lineId),
+  });
+
   const needsPin = items.some((item) => item.op === "IKRAM" || item.op === "ZAY");
-  let manager: VerifiedManager | undefined;
-  if (needsPin) {
-    const { verifyManagerPinWithLockout } = await import("@/lib/manager-pin-verify");
-    manager = await verifyManagerPinWithLockout(organizationId, managerPin);
-  }
+  const manager = batchAuth?.verifiedManager;
+  const skipPin = batchAuth?.skipManagerPin === true;
 
   try {
   await prisma.$transaction(async (tx) => {
@@ -230,10 +237,11 @@ export async function applyTicketLineOpsBatch(
         tx as import("@/lib/prisma-tx").LineOpReasonDb,
       );
 
-      if (reason?.requiresManager) {
+      const lineNeedsPin =
+        reason?.requiresManager === true || item.op === "IKRAM" || item.op === "ZAY";
+      if (lineNeedsPin && !skipPin) {
         if (!manager) {
-          const { verifyManagerPinWithLockout } = await import("@/lib/manager-pin-verify");
-          manager = await verifyManagerPinWithLockout(organizationId, managerPin);
+          throw new TicketLineOpError("Manager confirmation required", 403, "MANAGER_CONFIRMATION_REQUIRED");
         }
       }
 

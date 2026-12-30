@@ -82,7 +82,7 @@ export class TicketsIdPayController {
     if (err instanceof ManagerRequestGuardError) {
       return sendJson(
         httpRes,
-        { error: "Check has pending manager requests", code: "MANAGER_REQUEST_PENDING" },
+        { error: "По чеку есть запросы менеджеру", code: "MANAGER_REQUEST_PENDING" },
         409,
       );
     }

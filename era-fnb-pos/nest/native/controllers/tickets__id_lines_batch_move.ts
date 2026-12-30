@@ -11,6 +11,11 @@ import { moveTicketLinesBatch } from "@/lib/services/ticket-merge.service";
 import { TicketMoveError } from "@/lib/services/ticket-move-error";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
+  assertNoBlockingManagerRequests,
+  ManagerRequestGuardError,
+} from "@/lib/services/manager-request-guards.service";
+import {
+  denyPinSessionCurrentOutlet,
   enterFnbStaff,
   fnbNestSession,
   nestHeader,
@@ -51,8 +56,21 @@ export class TicketsIdLinesBatchMoveController {
         if (!ticketOutletMatches(ticket, sessionOutletId)) {
           return sendJson(httpRes, { error: "Ticket outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
         }
+        if (denyPinSessionCurrentOutlet(session, ticket.outletId, httpRes, sendJson)) return;
 
         const body = batchMoveSchema.parse(httpReq.body ?? {});
+        try {
+          await assertNoBlockingManagerRequests({
+            organizationId,
+            ticketId: sourceTicketId,
+            lineIds: body.lineIds,
+          });
+        } catch (err) {
+          if (err instanceof ManagerRequestGuardError) {
+            return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+          }
+          throw err;
+        }
         try {
           const result = await moveTicketLinesBatch(
             organizationId,

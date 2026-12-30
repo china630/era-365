@@ -10,17 +10,13 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
-import { FnbApiError } from "@/lib/api/client";
 import { lineOp } from "@/lib/api/tickets";
 import type { OpenTicketRow } from "@/components/new-mode/NewModeOpsModals";
 import LineOpConfirmModal, {
   type LineOpConfirmPayload,
 } from "@/components/new-mode/LineOpConfirmModal";
-import ManagerPinModal from "@/components/new-mode/ManagerPinModal";
-import {
-  lineOpNeedsManagerPinFromError,
-  lineOpNeedsManagerPinUpfront,
-} from "@/lib/new-mode/line-op-manager-pin";
+import { useManagerApproval } from "@/components/new-mode/ManagerApprovalProvider";
+import type { ManagerOperationType } from "@/lib/manager-operation-types";
 
 export type OrderLine = {
   id: string;
@@ -52,6 +48,7 @@ type Props = {
   reasons: ReasonRow[];
   openTickets: OpenTicketRow[];
   ticketId: string;
+  pendingApproval?: boolean;
   onReload: () => void;
   onQty?: (line: OrderLine, qty: number) => Promise<void>;
   onMenuOpen?: () => void;
@@ -67,20 +64,21 @@ export default function NewModeLineRow({
   canIkram,
   reasons,
   ticketId,
+  pendingApproval,
   onReload,
   onQty,
   onMenuOpen,
   onMoveLine,
 }: Props) {
   const t = useTranslations("newMode.lines");
+  const ta = useTranslations("newMode.approval");
   const tc = useTranslations("common");
+  const approval = useManagerApproval();
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [opModal, setOpModal] = useState<"VOID" | "IKRAM" | "ZAY" | null>(null);
-  const [pinOpen, setPinOpen] = useState(false);
-  const [pendingOp, setPendingOp] = useState<LineOpConfirmPayload | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fired = Boolean(line.kitchenStatus && line.kitchenStatus !== "NEW");
   const unfired = !line.kitchenStatus || line.kitchenStatus === "NEW";
@@ -100,36 +98,47 @@ export default function NewModeLineRow({
     return () => window.removeEventListener("mousedown", close);
   }, [menuOpen]);
 
-  async function applyLineOp(
-    payload: LineOpConfirmPayload,
-    manager?: string | { login: string; pin: string },
-  ) {
+  function managerOpType(payload: LineOpConfirmPayload): ManagerOperationType {
+    if (payload.op === "IKRAM") return "IKRAM";
+    if (payload.op === "ZAY") return "ZAYI";
+    return "VOID_LINE";
+  }
+
+  async function applyLineOp(payload: LineOpConfirmPayload) {
+    const operationType = managerOpType(payload);
+    const hasPermission =
+      payload.op === "IKRAM" ? canIkram : canVoid;
+    const operationLabel =
+      payload.op === "IKRAM"
+        ? t("ikram")
+        : payload.op === "ZAY"
+          ? t("zayi")
+          : t("voidLine");
     setBusy(true);
     try {
-      await lineOp(ticketId, line.id, {
-        op: payload.op,
-        reasonId: payload.reasonId,
-        qty: payload.qty,
-        ...(typeof manager === "string" && manager ? { managerPin: manager } : {}),
-        ...(typeof manager === "object" ? { managerConfirmation: manager } : {}),
+      await approval.runProtected({
+        operationType,
+        operationLabel,
+        ticketId,
+        hasPermission,
+        queueParams: {
+          lineId: line.id,
+          reasonId: payload.reasonId,
+          qty: payload.qty,
+        },
+        execute: async (confirmation) => {
+          await lineOp(ticketId, line.id, {
+            op: payload.op,
+            reasonId: payload.reasonId,
+            qty: payload.qty,
+            ...(confirmation ? { managerConfirmation: confirmation } : {}),
+          });
+          showSuccess(t("opOk"));
+          onReload();
+        },
+        onQueued: () => onReload(),
+        onSuccess: () => undefined,
       });
-      showSuccess(t("opOk"));
-      onReload();
-    } catch (err) {
-      if (lineOpNeedsManagerPinFromError(err)) {
-        setPendingOp(payload);
-        setPinOpen(true);
-        return;
-      }
-      const apiCode =
-        err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
-      if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
-        throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
-      }
-      showApiError(
-        err instanceof FnbApiError ? err.body : (err as { error?: string }),
-        tc("failed"),
-      );
     } finally {
       setBusy(false);
       setOpModal(null);
@@ -204,6 +213,11 @@ export default function NewModeLineRow({
         {opTag ? (
           <span className="ml-1 rounded bg-[#F9E79F] px-1 text-[0.625rem] font-semibold text-[#7D6608]">
             {opTag}
+          </span>
+        ) : null}
+        {pendingApproval ? (
+          <span className="ml-1 rounded bg-[#EBF5FB] px-1 text-[0.625rem] font-semibold text-[#2980B9]">
+            {ta("linePending")}
           </span>
         ) : null}
       </span>
@@ -348,27 +362,7 @@ export default function NewModeLineRow({
         busy={busy}
         onClose={() => setOpModal(null)}
         onConfirm={(payload) => {
-          const reason = reasons.find((r) => r.id === payload.reasonId);
-          if (lineOpNeedsManagerPinUpfront(payload.op, reason)) {
-            setPendingOp(payload);
-            setPinOpen(true);
-            setOpModal(null);
-            return;
-          }
           void applyLineOp(payload);
-        }}
-      />
-
-      <ManagerPinModal
-        open={pinOpen}
-        busy={busy}
-        onClose={() => {
-          setPinOpen(false);
-          setPendingOp(null);
-        }}
-        onSubmit={async (value) => {
-          if (!pendingOp) return;
-          return applyLineOp(pendingOp, value);
         }}
       />
 

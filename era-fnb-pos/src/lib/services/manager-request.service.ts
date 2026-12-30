@@ -224,6 +224,23 @@ export async function decideManagerRequest(input: {
     throw new ManagerRequestServiceError(valid.error ?? "Request stale", 409, "REQUEST_STALE");
   }
 
+  let result: unknown;
+  try {
+    result = await executeManagerRequestOperation({
+      organizationId: input.organizationId,
+      operationType: op,
+      paramsJson: request.paramsJson,
+      ticketId: request.ticketId,
+      actorStaffCode: input.deciderStaffCode,
+      approvedRequestId: request.id,
+    });
+  } catch (err) {
+    if (err instanceof ExecuteManagerRequestError) {
+      throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
+    }
+    throw err;
+  }
+
   const claimed = await prisma.fnbManagerRequest.updateMany({
     where: { id: request.id, status: FnbManagerRequestStatus.PENDING },
     data: {
@@ -237,26 +254,6 @@ export async function decideManagerRequest(input: {
   });
   if (claimed.count === 0) {
     throw new ManagerRequestServiceError("Request already decided", 409, "REQUEST_ALREADY_DECIDED");
-  }
-
-  let result: unknown;
-  try {
-    result = await executeManagerRequestOperation({
-      organizationId: input.organizationId,
-      operationType: op,
-      paramsJson: request.paramsJson,
-      ticketId: request.ticketId,
-      actorStaffCode: input.deciderStaffCode,
-    });
-  } catch (err) {
-    await prisma.fnbManagerRequest.update({
-      where: { id: request.id },
-      data: { status: FnbManagerRequestStatus.STALE },
-    });
-    if (err instanceof ExecuteManagerRequestError) {
-      throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
-    }
-    throw err;
   }
 
   await notifyManagerRequestDecision({
@@ -279,6 +276,12 @@ export async function decideManagerRequest(input: {
       operationType: request.operationType,
       authorStaffRosterId: request.authorStaffRosterId,
       decidedByStaffRosterId: managerStaffRosterId,
+      confirmingManagerStaffRosterId: managerStaffRosterId,
+      confirmationMethod: input.managerConfirmation
+        ? FnbManagerConfirmationMethod.PIN_ON_SPOT
+        : FnbManagerConfirmationMethod.QUEUE,
+      before: request.snapshotJson,
+      after: result,
     },
   );
 
@@ -288,6 +291,7 @@ export async function decideManagerRequest(input: {
 export async function countPendingManagerRequestsForOutlet(
   organizationId: string,
   outletId: string,
+  scope?: { managerView: boolean; authorStaffRosterId?: string | null },
 ): Promise<number> {
   await expireStaleManagerRequestsForOrg(organizationId);
   return prisma.fnbManagerRequest.count({
@@ -295,6 +299,9 @@ export async function countPendingManagerRequestsForOutlet(
       organizationId,
       sourceOutletId: outletId,
       status: FnbManagerRequestStatus.PENDING,
+      ...(scope && !scope.managerView && scope.authorStaffRosterId
+        ? { authorStaffRosterId: scope.authorStaffRosterId }
+        : {}),
     },
   });
 }

@@ -13,7 +13,7 @@ import {
   applyTicketLineOp,
   TicketLineOpError,
 } from "@/lib/services/ticket-line-op.service";
-import { ManagerPinError } from "@/lib/services/ticket-payments.service";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import { ManagerRequestGuardError } from "@/lib/services/manager-request-guards.service";
 import type { ManagerOperationType } from "@/lib/manager-operation-types";
 import {
@@ -64,20 +64,6 @@ export class TicketsIdLinesLineIdOpController {
         }
         if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
 
-        const line = await findTicketLineOnTicket(id, lineId);
-        const fired = line && line.kitchenStatus !== "NEW";
-        if (
-          fired &&
-          body.op === "VOID" &&
-          (!session || !sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID))
-        ) {
-          return sendJson(
-            httpRes,
-            { error: "Fired line requires void permission", code: "FNB_FIRED_LINE" },
-            403,
-          );
-        }
-
         let reasonRequiresManager = false;
         if (body.reasonId?.trim()) {
           const reason = await prisma.lineOpReason.findFirst({
@@ -110,6 +96,21 @@ export class TicketsIdLinesLineIdOpController {
 
         const actor = sessionActorName(session) ?? session?.sub?.trim() ?? "staff";
 
+        const line = await findTicketLineOnTicket(id, lineId);
+        const fired = line && line.kitchenStatus !== "NEW";
+        if (
+          fired &&
+          body.op === "VOID" &&
+          auth.mode === "self" &&
+          (!session || !sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID))
+        ) {
+          return sendJson(
+            httpRes,
+            { error: "Fired line requires void permission", code: "FNB_FIRED_LINE" },
+            403,
+          );
+        }
+
         const result = await applyTicketLineOp(id, lineId, organizationId, actor, {
           ...body,
           skipManagerPinVerification: auth.mode === "manager_pin",
@@ -136,9 +137,13 @@ export class TicketsIdLinesLineIdOpController {
         return sendJson(httpRes, result);
       });
     } catch (err) {
-      if (err instanceof ManagerPinError) {
-        const status = err.code === "PIN_LOCKED" ? 429 : 401;
-        return sendJson(httpRes, { error: err.message, code: err.code }, status);
+      if (isManagerPinError(err)) {
+        const session = await fnbNestSession(httpReq);
+        return sendManagerPinJson(httpRes, sendJson, err, {
+          userId: session?.sub,
+          ticketId: httpReq.params.id,
+          operation: "LINE_OP",
+        });
       }
       if (err instanceof ManagerRequestGuardError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);

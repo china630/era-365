@@ -165,10 +165,14 @@ export async function fireTicketCourse(ticketId: string, courseNumber: number) {
   });
 }
 
-export async function mergeTickets(targetTicketId: string, sourceTicketId: string) {
+export async function mergeTickets(
+  targetTicketId: string,
+  sourceTicketId: string,
+  managerConfirmation?: { login: string; pin: string },
+) {
   return apiFetch(`/api/tickets/${targetTicketId}/merge`, {
     method: "POST",
-    body: { sourceTicketId },
+    body: { sourceTicketId, ...(managerConfirmation ? { managerConfirmation } : {}) },
   });
 }
 
@@ -204,6 +208,7 @@ export async function batchLineOp(
   ticketId: string,
   body: {
     managerPin?: string;
+    managerConfirmation?: { login: string; pin: string };
     items: Array<{
       lineId: string;
       op: "VOID" | "IKRAM" | "ZAY";

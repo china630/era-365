@@ -12,7 +12,9 @@ import { recordFbAudit } from "@/lib/satellite-audit";
 import { findOpenTicketInOrg, findPosTableInOutlet, moveTicketToTable } from "@/lib/ticket.service";
 import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
 import { prisma } from "@/lib/prisma";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
+  denyPinSessionCurrentOutlet,
   denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
@@ -58,6 +60,7 @@ export class TicketsIdMoveController {
       return sendJson(httpRes, { error: "Open ticket required" }, 400);
     }
     if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
+    if (denyPinSessionCurrentOutlet(session, ticket.outletId, httpRes, sendJson)) return;
     await assertTicketHasNoPendingManagerRequests(organizationId, id);
     const auth = await resolveOperationAuthorization({
       session,
@@ -100,6 +103,14 @@ export class TicketsIdMoveController {
   
       });
     } catch (err) {
+      if (isManagerPinError(err)) {
+        const session = await fnbNestSession(httpReq);
+        return sendManagerPinJson(httpRes, sendJson, err, {
+          userId: session?.sub,
+          ticketId: httpReq.params.id,
+          operation: "MOVE_TABLE",
+        });
+      }
       if (err instanceof ManagerRequestGuardError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
       }

@@ -4,9 +4,10 @@ import { z } from "zod";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { isManagerOperationType } from "@/lib/manager-operation-types";
 import { verifyManagerForOperation } from "@/lib/services/manager-verify-for-operation.service";
-import { ManagerPinError } from "@/lib/services/ticket-payment-route-error";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
   denyPinOutletAccess,
+  denyPinSessionCurrentOutlet,
   enterFnbStaff,
   fnbNestSession,
   nestOutletId,
@@ -42,6 +43,7 @@ export class ManagerVerifyController {
         const outletId = body.outletId?.trim() || scoped || session?.outletId?.trim() || nestOutletId(httpReq);
         if (!outletId) return sendJson(httpRes, { error: "OUTLET_REQUIRED" }, 400);
         if (await denyPinOutletAccess(session, outletId, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, outletId, httpRes, sendJson)) return;
         try {
           const manager = await verifyManagerForOperation({
             organizationId,
@@ -59,8 +61,11 @@ export class ManagerVerifyController {
             },
           });
         } catch (err) {
-          if (err instanceof ManagerPinError) {
-            return sendJson(httpRes, { error: err.message, code: err.code }, 400);
+          if (isManagerPinError(err)) {
+            return sendManagerPinJson(httpRes, sendJson, err, {
+              userId: session?.sub,
+              operation: body.operationType,
+            });
           }
           throw err;
         }

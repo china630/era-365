@@ -1,8 +1,6 @@
 import { Controller, Get, HttpCode, Param, Patch, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { PERMISSIONS } from "@/lib/auth/permissions";
-import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import {
@@ -21,7 +19,13 @@ import {
 } from "@/lib/services/manager-request.service";
 import { ManagerRequestGuardError } from "@/lib/services/manager-request-guards.service";
 import {
+  staffCanDecideManagerOperation,
+  staffHasManagerQueueDeciderRole,
+} from "@/lib/manager-queue-session";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
+import {
   denyPinOutletAccess,
+  denyPinSessionCurrentOutlet,
   enterFnbStaff,
   fnbNestSession,
   nestOutletId,
@@ -73,7 +77,13 @@ export class ManagerRequestsController {
         const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq);
         if (!outletId) return sendJson(httpRes, { count: 0 });
         if (await denyPinOutletAccess(session, outletId, httpRes, sendJson)) return;
-        const count = await countPendingManagerRequestsForOutlet(organizationId, outletId);
+        if (denyPinSessionCurrentOutlet(session, outletId, httpRes, sendJson)) return;
+        const authorStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
+        const managerView = staffHasManagerQueueDeciderRole(session);
+        const count = await countPendingManagerRequestsForOutlet(organizationId, outletId, {
+          managerView,
+          authorStaffRosterId,
+        });
         return sendJson(httpRes, { count });
       });
     } catch (err) {
@@ -97,13 +107,8 @@ export class ManagerRequestsController {
         const tabNorm =
           tab === "approved" || tab === "rejected" || tab === "closed" ? tab : "pending";
         const authorStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
-        const perms = session?.permissions ?? [];
-        const managerView =
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID) ||
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_MOVE) ||
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_DISCOUNT) ||
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_IKRAM);
-        const rows = await listManagerRequests({
+        const managerView = staffHasManagerQueueDeciderRole(session);
+        let rows = await listManagerRequests({
           organizationId,
           outletId: outletId ?? null,
           tab: tabNorm,
@@ -113,6 +118,11 @@ export class ManagerRequestsController {
           waiterStaffRosterId:
             typeof httpReq.query.waiterId === "string" ? httpReq.query.waiterId : null,
         });
+        if (managerView) {
+          rows = rows.filter((row) =>
+            staffCanDecideManagerOperation(session, row.operationType as ManagerOperationType),
+          );
+        }
         return sendJson(httpRes, { requests: rows });
       });
     } catch (err) {
@@ -131,11 +141,12 @@ export class ManagerRequestsController {
         const row = await getManagerRequest(organizationId, httpReq.params.id);
         if (!row) return sendJson(httpRes, { error: "Not found" }, 404);
         if (await denyPinOutletAccess(session, row.sourceOutletId, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, row.sourceOutletId, httpRes, sendJson)) return;
         const authorStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
-        const managerView =
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID) ||
-          sessionHasFnbPermission(session, PERMISSIONS.TICKETS_MOVE);
-        if (!managerView && row.authorStaffRosterId !== authorStaffRosterId) {
+        const managerView = staffHasManagerQueueDeciderRole(session);
+        const canSee =
+          managerView && staffCanDecideManagerOperation(session, row.operationType as ManagerOperationType);
+        if (!canSee && row.authorStaffRosterId !== authorStaffRosterId) {
           return sendJson(httpRes, { error: "Not found" }, 404);
         }
         return sendJson(httpRes, { request: row });
@@ -164,6 +175,7 @@ export class ManagerRequestsController {
           return sendJson(httpRes, { error: "Ticket not found" }, 404);
         }
         if (await denyPinOutletAccess(session, ticket.outletId, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, ticket.outletId, httpRes, sendJson)) return;
         try {
           const created = await createManagerRequest({
             organizationId,
@@ -197,6 +209,12 @@ export class ManagerRequestsController {
         const organizationId = requestOrganizationId();
         const authorStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         if (!authorStaffRosterId) return sendJson(httpRes, { error: "Forbidden" }, 403);
+        const existingWithdraw = await getManagerRequest(organizationId, httpReq.params.id);
+        if (!existingWithdraw) return sendJson(httpRes, { error: "Not found" }, 404);
+        if (await denyPinOutletAccess(session, existingWithdraw.sourceOutletId, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, existingWithdraw.sourceOutletId, httpRes, sendJson)) {
+          return;
+        }
         try {
           await withdrawManagerRequest({
             organizationId,
@@ -230,6 +248,7 @@ export class ManagerRequestsController {
         const existing = await getManagerRequest(organizationId, httpReq.params.id);
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
         if (await denyPinOutletAccess(session, existing.sourceOutletId, httpRes, sendJson)) return;
+        if (denyPinSessionCurrentOutlet(session, existing.sourceOutletId, httpRes, sendJson)) return;
         if (!isManagerOperationType(existing.operationType)) {
           return sendJson(httpRes, { error: "Invalid operation" }, 400);
         }
@@ -256,6 +275,13 @@ export class ManagerRequestsController {
           });
           return sendJson(httpRes, result);
         } catch (err) {
+          if (isManagerPinError(err)) {
+            return sendManagerPinJson(httpRes, sendJson, err, {
+              userId: session?.sub,
+              ticketId: existing.ticketId,
+              operation: existing.operationType,
+            });
+          }
           if (err instanceof ManagerRequestServiceError) {
             return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
           }
@@ -263,6 +289,9 @@ export class ManagerRequestsController {
         }
       });
     } catch (err) {
+      if (isManagerPinError(err)) {
+        return sendManagerPinJson(httpRes, sendJson, err);
+      }
       await sendRouteError(httpRes, err);
     }
   }

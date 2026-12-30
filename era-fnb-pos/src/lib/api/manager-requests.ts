@@ -15,8 +15,15 @@ export async function createManagerRequest(input: {
   });
 }
 
-export async function fetchManagerRequests(tab: string) {
-  return apiFetch<{ requests: unknown[] }>(`/api/manager-requests?tab=${encodeURIComponent(tab)}`);
+export async function fetchManagerRequests(query: {
+  tab: string;
+  operationType?: string;
+  waiterId?: string;
+}) {
+  const q = new URLSearchParams({ tab: query.tab });
+  if (query.operationType?.trim()) q.set("operationType", query.operationType.trim());
+  if (query.waiterId?.trim()) q.set("waiterId", query.waiterId.trim());
+  return apiFetch<{ requests: unknown[] }>(`/api/manager-requests?${q.toString()}`);
 }
 
 export async function fetchManagerRequest(id: string) {

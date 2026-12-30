@@ -41,14 +41,21 @@ type Props = {
   me: { role?: string; permissions?: string[]; pin?: boolean } | null;
   hotelMode: boolean;
   screen: "hall" | "order";
+  pendingManagerCount?: number;
   onAction: (action: NewModeMenuAction) => void;
 };
 
-type Item = { id: NewModeMenuAction; label: string };
+type Item = { id: NewModeMenuAction; label: string; badge?: number };
 
 type Group = { title: string; items: Item[] };
 
-export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }: Props) {
+export default function NewModeOverflowMenu({
+  me,
+  hotelMode,
+  screen,
+  pendingManagerCount = 0,
+  onAction,
+}: Props) {
   const t = useTranslations("newMode.menu");
   const tm = useTranslations("newMode.managerRequests");
   const ta = useTranslations("newMode.approval");
@@ -82,6 +89,13 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
       sales.push({ id: "ikramZayi", label: withNeed(t("ikramZayi"), fnbCan(me, PERMISSIONS.TICKETS_IKRAM)) });
       sales.push({ id: "discount", label: withNeed(t("discount"), canDiscount) });
     }
+    if (screen === "hall" || screen === "order") {
+      sales.push({
+        id: "managerRequests",
+        label: tm("menu"),
+        badge: pendingManagerCount > 0 ? pendingManagerCount : undefined,
+      });
+    }
     if (screen === "order") {
       sales.push({ id: "precheck", label: t("precheck") });
     }
@@ -94,10 +108,6 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
       }
     }
 
-    lists.push({
-      id: "managerRequests",
-      label: tm("menu"),
-    });
     lists.push({ id: "openTickets", label: t("openTickets") });
     if (canSales) lists.push({ id: "closedTickets", label: t("closedTickets") });
 
@@ -127,7 +137,7 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
     if (settings.length) out.push({ title: t("groupSettings"), items: settings });
     if (system.length) out.push({ title: t("groupSystem"), items: system });
     return out;
-  }, [hotelMode, me, navProfile, screen, t]);
+  }, [hotelMode, me, navProfile, pendingManagerCount, screen, t, tm]);
 
   useEffect(() => {
     if (!open) return;
@@ -168,13 +178,18 @@ export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }:
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="flex h-11 w-full items-center px-3 text-left text-sm font-medium hover:bg-[#F4F6F7]"
+                      className="flex h-11 w-full items-center justify-between gap-2 px-3 text-left text-sm font-medium hover:bg-[#F4F6F7]"
                       onClick={() => {
                         setOpen(false);
                         onAction(item.id);
                       }}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {item.badge ? (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C0392B] px-1 text-xs font-bold text-white">
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      ) : null}
                     </button>
                   </li>
                 ))}

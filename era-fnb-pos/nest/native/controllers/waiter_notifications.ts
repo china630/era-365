@@ -2,8 +2,8 @@ import { Controller, Get, HttpCode, Patch, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
-import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { staffHasManagerQueueDeciderRole } from "@/lib/manager-queue-session";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import {
@@ -36,11 +36,7 @@ export class WaiterNotificationsController {
         const organizationId = requestOrganizationId();
         const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
-        const managerInbox =
-          session &&
-          (sessionHasFnbPermission(session, PERMISSIONS.TICKETS_VOID) ||
-            sessionHasFnbPermission(session, PERMISSIONS.TICKETS_MOVE) ||
-            sessionHasFnbPermission(session, PERMISSIONS.TICKETS_DISCOUNT));
+        const managerInbox = staffHasManagerQueueDeciderRole(session);
         const rows = await prisma.fnbWaiterNotification.findMany({
           where: {
             organizationId,
@@ -82,8 +78,16 @@ export class WaiterNotificationsController {
         if (session?.pin === true && !scoped) return;
         const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         if (!recipientStaffRosterId) return sendJson(httpRes, { error: "Not found" }, 404);
+        const managerInbox = staffHasManagerQueueDeciderRole(session);
         const existing = await prisma.fnbWaiterNotification.findFirst({
-          where: { id: httpReq.params.id, organizationId, recipientStaffRosterId },
+          where: {
+            id: httpReq.params.id,
+            organizationId,
+            OR: [
+              { recipientStaffRosterId },
+              ...(managerInbox ? [{ kind: "MANAGER_REQUEST", recipientStaffRosterId: null }] : []),
+            ],
+          },
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
         if (await denyPinOutletAccess(session, existing.outletId, httpRes, sendJson)) return;
@@ -117,12 +121,16 @@ export class WaiterNotificationsController {
         const outletId = scoped ?? session?.outletId?.trim() ?? nestOutletId(httpReq) ?? null;
         const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         if (!recipientStaffRosterId) return sendJson(httpRes, { ok: true });
+        const managerInbox = staffHasManagerQueueDeciderRole(session);
         await prisma.fnbWaiterNotification.updateMany({
           where: {
             organizationId,
             ...(outletId ? { outletId } : {}),
-            recipientStaffRosterId,
             readAt: null,
+            OR: [
+              { recipientStaffRosterId },
+              ...(managerInbox ? [{ kind: "MANAGER_REQUEST", recipientStaffRosterId: null }] : []),
+            ],
           },
           data: { readAt: new Date() },
         });

@@ -17,7 +17,9 @@ import {
   setTicketDiscountPercent,
 } from "@/lib/ticket.service";
 import { isBillableTicketLine } from "@/lib/ticket-line-billing";
+import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
+  denyPinSessionCurrentOutlet,
   denyPinTicketOutlet,
   enterFnbStaff,
   fnbNestSession,
@@ -65,6 +67,7 @@ export class TicketsIdDiscountController {
       return sendJson(httpRes, { error: "Ticket not found" }, 404);
     }
     if (await denyPinTicketOutlet(session, ticket, httpRes, sendJson)) return;
+    if (denyPinSessionCurrentOutlet(session, ticket.outletId, httpRes, sendJson)) return;
     if (!["OPEN", "HELD"].includes(ticket.status)) {
       return sendJson(httpRes, { error: "Ticket is closed" }, 400);
     }
@@ -125,6 +128,14 @@ export class TicketsIdDiscountController {
     return sendJson(httpRes, updated);
       });
     } catch (err) {
+      if (isManagerPinError(err)) {
+        const session = await fnbNestSession(httpReq);
+        return sendManagerPinJson(httpRes, sendJson, err, {
+          userId: session?.sub,
+          ticketId: httpReq.params.id,
+          operation: "DISCOUNT",
+        });
+      }
       if (err instanceof ManagerRequestGuardError) {
         return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
       }

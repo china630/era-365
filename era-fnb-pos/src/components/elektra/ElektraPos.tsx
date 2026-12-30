@@ -1,11 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchManagerRequests, fetchPendingManagerRequestCount } from "@/lib/api/manager-requests";
+import {
+  pendingLineIdsForTicket,
+  type ManagerRequestRowLike,
+} from "@/lib/new-mode/manager-approval-pending";
 import { useLocale, useTranslations } from "next-intl";
 import { ModalShell, SECONDARY_BUTTON_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import NewModeHeader from "@/components/new-mode/NewModeHeader";
+import { ManagerApprovalProvider } from "@/components/new-mode/ManagerApprovalProvider";
 import {
   DiscountModal,
   fetchOpenTickets,
@@ -97,6 +103,8 @@ type TicketView = {
   openedAt?: string | null;
   waiterLabel?: string | null;
   table?: { code?: string; name?: string | null } | null;
+  outletId?: string;
+  outlet?: { id: string; code: string; name?: string | null } | null;
   lines?: TicketLine[];
   status?: string;
 };
@@ -116,6 +124,7 @@ export default function ElektraPos() {
   const tUnsent = useTranslations("newMode.unsent");
   const tHall = useTranslations("newMode.hall");
   const tTables = useTranslations("admin.tables");
+  const tOutlet = useTranslations("selectOutlet");
   const floor = useTranslations("floor");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -124,12 +133,15 @@ export default function ElektraPos() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
-  const [outletId, setOutletId] = useState<string | undefined>(undefined);
+  const [selectedOutletId, setSelectedOutletId] = useState("");
+  const [selectedOutletCode, setSelectedOutletCode] = useState("");
   const [staffName, setStaffName] = useState("");
   const [pinSession, setPinSession] = useState(false);
   const [canManageTables, setCanManageTables] = useState(false);
   const [canPay, setCanPay] = useState(true);
   const [canVoid, setCanVoid] = useState(false);
+  const [canMove, setCanMove] = useState(false);
+  const [canDiscount, setCanDiscount] = useState(false);
   const [canIkram, setCanIkram] = useState(false);
   const [fiscalRoute, setFiscalRoute] = useState<string | null>(null);
   const [lineReasons, setLineReasons] = useState<
@@ -143,6 +155,8 @@ export default function ElektraPos() {
     pin?: boolean;
   } | null>(null);
   const [hotelMode, setHotelMode] = useState(false);
+  const [pendingManagerCount, setPendingManagerCount] = useState(0);
+  const [pendingManagerRows, setPendingManagerRows] = useState<ManagerRequestRowLike[]>([]);
   const [scope, setScope] = useState<"all" | "mine" | "open">("all");
   const [hallTicketScope, setHallTicketScope] = useState<"all" | "mine">("mine");
   const [online, setOnline] = useState(true);
@@ -204,45 +218,67 @@ export default function ElektraPos() {
   const unsentResolver = useRef<((choice: UnsentChoice) => void) | null>(null);
   const pr2Blocked = !online;
 
+  const reloadMenuForOutlet = useCallback(async (outletId: string, code: string) => {
+    const [menuRes, soldRes] = await Promise.all([
+      fetch(`/api/menu?outletCode=${encodeURIComponent(code)}`),
+      fetch(`/api/menu/sold-out?outletId=${encodeURIComponent(outletId)}`),
+    ]);
+    const menuData = await menuRes.json().catch(() => []);
+    const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
+    const cats: MenuCategory[] = Array.isArray(menuData)
+      ? menuData.filter(
+          (cat: MenuCategory) => cat.outletId != null && cat.outletId === outletId,
+        )
+      : [];
+    setCategories(cats);
+    setSoldOut(
+      new Set(
+        (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
+          (row: { menuItemId: string }) => row.menuItemId,
+        ),
+      ),
+    );
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, soldRes, meRes, editionRes, grantsRes, fiscalRes, catalogRes] =
-        await Promise.all([
+      const outletsRes = await fetch("/api/outlets");
+      const outletsData = await outletsRes.json().catch(() => ({}));
+      const selectedOutletId =
+        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : "";
+      const selectedOutlet = (outletsData.outlets ?? []).find(
+        (row: { id: string; code?: string }) => row.id === selectedOutletId,
+      ) as { id: string; code?: string; name?: string } | undefined;
+      const outletCode = typeof selectedOutlet?.code === "string" ? selectedOutlet.code : "";
+      const catalogUrl = selectedOutletId
+        ? `/api/catalog/snapshot?outletId=${encodeURIComponent(selectedOutletId)}`
+        : "/api/catalog/snapshot";
+
+      const [tablesRes, meRes, editionRes, grantsRes, fiscalRes, catalogRes] = await Promise.all([
         fetch("/api/tables"),
-        fetch("/api/menu"),
-        fetch("/api/outlets"),
-        fetch("/api/menu/sold-out"),
         fetch("/api/auth/me"),
         fetch("/api/edition"),
         fetch("/api/shifts/open"),
         fetch("/api/admin/fiscal-context"),
-        fetch("/api/catalog/snapshot"),
+        fetch(catalogUrl),
       ]);
       const tablesData = await tablesRes.json().catch(() => []);
-      const menuData = await menuRes.json().catch(() => []);
-      const outletsData = await outletsRes.json().catch(() => ({}));
-      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const edition = editionRes.ok ? await editionRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       setTables(Array.isArray(tablesData) ? tablesData : []);
-      const selectedOutletId =
-        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : "";
-      const cats: MenuCategory[] = Array.isArray(menuData)
-        ? menuData
-            .filter((cat: MenuCategory) => !selectedOutletId || !cat.outletId || cat.outletId === selectedOutletId)
-            .map((cat: MenuCategory) => ({
-              id: cat.id,
-              name: cat.name,
-              outletId: cat.outletId,
-              items: cat.items ?? [],
-            }))
-        : [];
-      setCategories(cats);
+      if (selectedOutletId && outletCode) {
+        await reloadMenuForOutlet(selectedOutletId, outletCode);
+      } else {
+        setCategories([]);
+        setSoldOut(new Set());
+      }
       setMe(me);
       setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
       setCanVoid(fnbCan(me, PERMISSIONS.TICKETS_VOID));
+      setCanMove(fnbCan(me, PERMISSIONS.TICKETS_MOVE));
+      setCanDiscount(fnbCan(me, PERMISSIONS.TICKETS_DISCOUNT));
       setCanIkram(fnbCan(me, PERMISSIONS.TICKETS_IKRAM));
       const fiscalCtx = fiscalRes.ok ? await fiscalRes.json().catch(() => null) : null;
       if (typeof fiscalCtx?.fiscalRoute === "string") setFiscalRoute(fiscalCtx.fiscalRoute);
@@ -250,20 +286,9 @@ export default function ElektraPos() {
       if (Array.isArray(catalog?.reasons)) setLineReasons(catalog.reasons);
       setMayCloseShift(grantsRes.ok && grants?.mayClose === true);
       setMaySales(grantsRes.ok && grants?.maySales === true);
-      setSoldOut(
-        new Set(
-          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
-            (row: { menuItemId: string }) => row.menuItemId,
-          ),
-        ),
-      );
-      const selected = (outletsData.outlets ?? []).find(
-        (row: { id: string }) => row.id === outletsData.selectedOutletId,
-      );
-      setOutletName(selected?.name ?? "");
-      setOutletId(
-        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : undefined,
-      );
+      setOutletName(selectedOutlet?.name ?? "");
+      setSelectedOutletId(selectedOutletId);
+      setSelectedOutletCode(outletCode);
       setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
       setPinSession(me?.pin === true);
       setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
@@ -273,7 +298,7 @@ export default function ElektraPos() {
     } finally {
       setLoading(false);
     }
-  }, [tc]);
+  }, [reloadMenuForOutlet, tc]);
 
   useEffect(() => {
     void load();
@@ -368,10 +393,14 @@ export default function ElektraPos() {
   }
 
   async function openTicket(body: Record<string, unknown>, nextCaption: string, nextHall: string) {
+    if (!selectedOutletCode) {
+      showApiError({ error: tOutlet("empty") }, tc("failed"));
+      return;
+    }
     const res = await fetch("/api/tickets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ outletCode: selectedOutletCode, ...body }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -385,7 +414,14 @@ export default function ElektraPos() {
     setPaying(false);
     setScreen("order");
     window.dispatchEvent(new Event("era-fnb-shift-refresh"));
-    await load();
+    const ticketOutletId = (data as TicketView).outletId ?? (data as TicketView).outlet?.id;
+    const ticketOutletCode = (data as TicketView).outlet?.code;
+    if (ticketOutletId && ticketOutletCode) {
+      await reloadMenuForOutlet(ticketOutletId, ticketOutletCode);
+    }
+    const tablesRes = await fetch("/api/tables");
+    const tablesData = await tablesRes.json().catch(() => []);
+    if (Array.isArray(tablesData)) setTables(tablesData);
   }
 
   async function focusTicket(id: string, nextCaption: string, nextHall: string): Promise<TicketView | null> {
@@ -402,6 +438,11 @@ export default function ElektraPos() {
     setGuestFilter(0);
     setPaying(false);
     setScreen("order");
+    const ticketOutletId = view.outletId ?? view.outlet?.id;
+    const ticketOutletCode = view.outlet?.code;
+    if (ticketOutletId && ticketOutletCode) {
+      await reloadMenuForOutlet(ticketOutletId, ticketOutletCode);
+    }
     return view;
   }
 
@@ -751,6 +792,7 @@ export default function ElektraPos() {
         window.dispatchEvent(new Event("era-fnb-shift-refresh"));
         break;
       case "switchStaff":
+        window.dispatchEvent(new Event("era-fnb-staff-switch"));
         window.location.href = "/pin";
         break;
       case "logout":
@@ -863,6 +905,38 @@ export default function ElektraPos() {
     .filter((tbl) => !tbl.currentTicketId && tbl.status !== "OCCUPIED")
     .map((tbl) => ({ id: tbl.id, code: tbl.code, name: tbl.name }));
 
+  const pendingTicketIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const row of pendingManagerRows) {
+      if (row.status === "PENDING") set.add(row.ticketId);
+    }
+    return set;
+  }, [pendingManagerRows]);
+
+  const pendingLineIds = useMemo(
+    () => (ticket?.id ? pendingLineIdsForTicket(pendingManagerRows, ticket.id) : new Set<string>()),
+    [pendingManagerRows, ticket?.id],
+  );
+
+  const refreshPendingManager = useCallback(async () => {
+    try {
+      const [countRes, listRes] = await Promise.all([
+        fetchPendingManagerRequestCount(),
+        fetchManagerRequests({ tab: "pending" }),
+      ]);
+      setPendingManagerCount(countRes.data.count ?? 0);
+      setPendingManagerRows((listRes.data.requests as ManagerRequestRowLike[]) ?? []);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshPendingManager();
+    const id = window.setInterval(() => void refreshPendingManager(), 15_000);
+    return () => window.clearInterval(id);
+  }, [refreshPendingManager]);
+
   const unsentLabels =
     unsentUi?.variant === "precheck"
       ? { send: tUnsent("precheckSend"), skip: tUnsent("precheckSkip"), cancel: tUnsent("cancel") }
@@ -871,6 +945,7 @@ export default function ElektraPos() {
         : { send: tUnsent("paySend"), skip: tUnsent("paySkip"), cancel: tUnsent("cancel") };
 
   return (
+    <ManagerApprovalProvider>
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#EBEDF0]">
       {pr2Blocked ? (
         <div className="shrink-0 bg-[#F9E79F] px-3 py-1.5 text-center text-xs font-semibold text-[#7D6608]">
@@ -880,7 +955,7 @@ export default function ElektraPos() {
       <NewModeHeader
         staffName={staffName}
         outletName={outletName}
-        outletId={outletId}
+        outletId={selectedOutletId || undefined}
         pinSession={pinSession}
         screen={screen}
         me={me}
@@ -929,6 +1004,8 @@ export default function ElektraPos() {
         onMenuAction={(action) => void handleMenuAction(action)}
         onShiftRefresh={() => void load()}
         onBeforePinOutletSwitch={beforePinOutletSwitch}
+        pendingManagerCount={pendingManagerCount}
+        onNotificationNavigate={(href) => void navigateFromNewMode(href)}
       />
 
       {screen === "hall" ? (
@@ -1097,6 +1174,8 @@ export default function ElektraPos() {
                 const tone = elektraTableTone(table);
                 const occupied = tone !== "free" && tone !== "reserved";
                 const renaming = renameTableId === table.id;
+                const tablePending =
+                  table.currentTicketId != null && pendingTicketIds.has(table.currentTicketId);
                 return (
                   <button
                     key={table.id}
@@ -1122,8 +1201,13 @@ export default function ElektraPos() {
                       }
                       setGuestPick(table);
                     }}
-                    className={`flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
+                    className={`relative flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
                   >
+                    {tablePending ? (
+                      <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E74C3C] px-0.5 text-[0.5625rem] font-bold text-white">
+                        !
+                      </span>
+                    ) : null}
                     {renaming ? (
                       <div className="flex w-full flex-col gap-1 p-1" onClick={(e) => e.stopPropagation()}>
                         <input
@@ -1406,6 +1490,7 @@ export default function ElektraPos() {
                         reasons={lineReasons}
                         openTickets={openTickets}
                         ticketId={ticket!.id}
+                        pendingApproval={pendingLineIds.has(line.id)}
                         onMenuOpen={() => void fetchOpenTickets().then(setOpenTickets)}
                         onMoveLine={(lineId) => {
                           setMoveLinesPreselect([lineId]);
@@ -1415,6 +1500,7 @@ export default function ElektraPos() {
                           const res = await fetch(`/api/tickets/${ticket!.id}`);
                           const data = await res.json().catch(() => null);
                           if (data) setTicket(data);
+                          void refreshPendingManager();
                         }}
                       />
                     ))}
@@ -1431,6 +1517,7 @@ export default function ElektraPos() {
                         reasons={lineReasons}
                         openTickets={openTickets}
                         ticketId={ticket!.id}
+                        pendingApproval={pendingLineIds.has(line.id)}
                         onQty={changeQty}
                         onMenuOpen={() => void fetchOpenTickets().then(setOpenTickets)}
                         onMoveLine={(lineId) => {
@@ -1441,6 +1528,7 @@ export default function ElektraPos() {
                           const res = await fetch(`/api/tickets/${ticket!.id}`);
                           const data = await res.json().catch(() => null);
                           if (data) setTicket(data);
+                          void refreshPendingManager();
                         }}
                       />
                     ))}
@@ -1663,6 +1751,7 @@ export default function ElektraPos() {
         ticketId={moveTicketId ?? ticket?.id ?? null}
         fromTableCode={caption}
         busy={opsBusy}
+        hasPermission={canMove}
         onClose={() => setMoveOpen(false)}
         onMoved={() => void load()}
         onBusyChange={setOpsBusy}
@@ -1673,6 +1762,7 @@ export default function ElektraPos() {
         sources={openTickets}
         sourceId={mergeSourceId}
         busy={opsBusy}
+        hasPermission={canMove}
         onSourceId={setMergeSourceId}
         onClose={() => setMergeOpen(false)}
         onMerged={() => void load()}
@@ -1682,6 +1772,7 @@ export default function ElektraPos() {
         open={voidOpen}
         ticketId={voidTicketId ?? ticket?.id ?? null}
         busy={opsBusy}
+        hasPermission={canVoid}
         onClose={() => setVoidOpen(false)}
         onVoided={() => {
           setScreen("hall");
@@ -1695,6 +1786,7 @@ export default function ElektraPos() {
         ticketId={discountTicketId ?? ticket?.id ?? null}
         value={discountPctInput}
         busy={opsBusy}
+        hasPermission={canDiscount}
         onValue={setDiscountPctInput}
         onClose={() => setDiscountOpen(false)}
         onSaved={async () => {
@@ -1735,6 +1827,8 @@ export default function ElektraPos() {
         ticketId={ticket?.id ?? null}
         lines={ticket?.lines ?? []}
         busy={opsBusy}
+        hasIkramPermission={canIkram}
+        hasVoidPermission={canVoid}
         onClose={() => setIkramOpen(false)}
         onBusyChange={setOpsBusy}
         onDone={async () => {
@@ -1972,5 +2066,6 @@ export default function ElektraPos() {
         }}
       />
     </div>
+    </ManagerApprovalProvider>
   );
 }
