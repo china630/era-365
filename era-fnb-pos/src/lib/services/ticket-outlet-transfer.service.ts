@@ -30,10 +30,12 @@ import { ensureClientOp } from "@/lib/client-op";
 const PAYMENT_BLOCK_MSG =
   "Check already has payment or fiscal document. Cross-outlet transfer is not available.";
 
+type TicketTransferGuardDb = Pick<typeof prisma, "ticket" | "ticketPayment"> | PrismaTx;
+
 async function assertTicketsTransferable(
   organizationId: string,
   ticketIds: string[],
-  db: Pick<typeof prisma, "ticket" | "ticketPayment"> = prisma,
+  db: TicketTransferGuardDb = prisma,
 ): Promise<void> {
   for (const ticketId of ticketIds) {
     const ticket = await db.ticket.findFirst({

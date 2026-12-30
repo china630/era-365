@@ -25,7 +25,11 @@ type Props = {
   onTargetOutletId: (id: string) => void;
   onForeignTablesLoaded?: (tables: TableRow[]) => void;
   onForeignOpenTicketsLoaded?: (
-    rows: Array<{ id: string; table?: { code?: string } | null }>,
+    rows: Array<{
+      id: string;
+      totalAzn?: string | number;
+      table?: { code?: string; name?: string | null } | null;
+    }>,
   ) => void;
 };
 
