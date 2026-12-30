@@ -2,7 +2,7 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout (2026-12-30 PR #243 resume + master merge):** Merged `master` (#246/#250): `runWithSatelliteTenant`, PIN orch verify, `platformUserId`; retained transitional `id OR controlPlaneUserId` + clinic/finance migrate no-op when aligned; rehearsal + e2e in CI migrate spec — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` in merge commit. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #243 resume + master merge):** Merged `master` (#246/#250); transitional OR-match; migrate CI **22/22** + clinic aligned no-op; login trim → **400**; hotel internal subscription snapshot; F&B webhook bridge header aligned — **no** Gate / BE / UI / Demo / Pilot / Edition / Sell change (worst **🟡**). `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 PR #250 `943d1b027` F&B reference tenant):** COVERAGE `UNIFIED-AUTH-01` / FNB-AUD-01 / FNB-CARD-01; IM AC-FNB **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
