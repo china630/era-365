@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import {
   ModalFooter,
   ModalShell,
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -128,7 +129,7 @@ export default function NewModePublicMenuModal({ open, onClose, outletId }: Prop
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase text-[#7F8C8D]">{t("slugLabel")}</label>
             <input
-              className="h-12 w-full rounded-lg border border-[#D5DADF] px-3 text-sm"
+              className={`${MODAL_INPUT_CLASS} w-full`}
               value={slugDraft}
               onChange={(e) => {
                 setConfirmChange(false);

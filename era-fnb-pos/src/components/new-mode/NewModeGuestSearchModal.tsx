@@ -2,7 +2,13 @@
 
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ModalShell, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, showApiError } from "@era/satellite-kit/ui";
+import {
+  ModalShell,
+  MODAL_INPUT_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  showApiError,
+} from "@era/satellite-kit/ui";
 
 export type InHouseGuestRow = {
   reservationId: string;
@@ -106,7 +112,7 @@ export default function NewModeGuestSearchModal({ open, onClose, linkTicketId, o
         <div className="flex gap-2">
           <input
             type="search"
-            className="h-12 min-w-0 flex-1 rounded-lg border border-[#D5DADF] px-3 text-sm"
+            className={`${MODAL_INPUT_CLASS} min-w-0 flex-1`}
             placeholder={t("queryPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
