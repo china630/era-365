@@ -3,6 +3,7 @@ import type { Request } from "express";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { withClinicPublicHttp } from "../../bridge";
 import { resolvePublicBookingOrganizationId } from "@/lib/public-booking-org";
+import { expressKitHeaders } from "../../express-kit-headers";
 import { z } from "zod";
 
 import { createBookingAppointment } from "@era/satellite-kit";
@@ -53,7 +54,10 @@ export class BookingAppointmentsController {
       typeof (httpReq.body as { organizationId?: unknown }).organizationId === "string"
         ? (httpReq.body as { organizationId: string }).organizationId
         : undefined;
-    const organizationId = resolvePublicBookingOrganizationId(bodyOrg);
+    const organizationId = await resolvePublicBookingOrganizationId(
+      bodyOrg,
+      expressKitHeaders(httpReq),
+    );
 
     return runWithSatelliteTenant({ organizationId }, async () => {
     if (await electiveDayDenied(new Date(body.scheduledAt))) {

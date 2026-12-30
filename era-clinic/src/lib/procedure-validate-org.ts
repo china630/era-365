@@ -1,23 +1,17 @@
-import { HttpException } from "@nestjs/common";
-import {
-  resolveSatelliteOrganizationId,
-  satelliteRuntimeConfig,
-} from "@era/satellite-kit";
+import type { KitHeaderSource } from "@era/satellite-kit";
+import { resolveClinicPoolOrganizationId } from "@/lib/resolve-clinic-pool-org";
 
-export function resolveProcedureValidateOrganizationId(
+/**
+ * Hotel S2S and other internal callers: body/header org preferred; when omitted and
+ * exactly one org is enabled in the pool, use it (Nafta SHARED compat — temporary).
+ */
+export async function resolveProcedureValidateOrganizationId(
   bodyOrg: string | undefined,
   headerOrg: string | null,
-): string {
-  const explicit = bodyOrg?.trim() || headerOrg?.trim();
-  if (explicit) return explicit;
-  const shared = satelliteRuntimeConfig().deploymentTopology === "SHARED";
-  if (shared) {
-    throw new HttpException({ error: "organizationId required in SHARED mode" }, 400);
-  }
-  const resolved = resolveSatelliteOrganizationId({ allowFallback: true });
-  const organizationId = resolved.organizationId?.trim();
-  if (!organizationId) {
-    throw new HttpException({ error: "organizationId unavailable" }, 503);
-  }
-  return organizationId;
+  headers?: KitHeaderSource,
+): Promise<string> {
+  return resolveClinicPoolOrganizationId({
+    organizationId: bodyOrg?.trim() || headerOrg?.trim() || undefined,
+    headers,
+  });
 }

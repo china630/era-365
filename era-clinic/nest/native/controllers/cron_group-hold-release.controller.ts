@@ -1,6 +1,6 @@
 import { Controller, HttpCode, HttpException, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { nestHeader, withClinicHttp } from "../../bridge";
+import { nestHeader, withClinicPublicHttp } from "../../bridge";
 import { releaseDueGroupHolds } from "@/domain/planning/group-hold.service";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
@@ -11,7 +11,7 @@ export class CronGroupHoldReleaseController {
   @Post("api/cron/group-hold-release")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
         {
           satelliteKey: "industry_clinic",

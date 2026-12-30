@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { runCronForEachTenant } from "@era/satellite-kit";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
@@ -18,7 +18,7 @@ export class CronCatalogSyncController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
     {
       satelliteKey: "industry_clinic",

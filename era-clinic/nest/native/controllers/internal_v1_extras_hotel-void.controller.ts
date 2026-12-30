@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { z } from "zod";
 import { getSecret } from "@era/satellite-kit/secrets";
@@ -37,7 +37,7 @@ export class InternalV1ExtrasHotelVoidController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       if (!assertServiceToken(httpReq)) throw new HttpException({ error: "Unauthorized" }, 401);
     const body = schema.parse(httpReq.body);
     if (!body.externalTicketId && !body.orderId) {

@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import { nestHeader, withClinicHttp } from "../../bridge";
+import { nestHeader, withClinicPublicHttp } from "../../bridge";
 import { flushConsumptionOutbox } from "@/domain/procedure/procedure-consumption-outbox";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
@@ -10,7 +10,7 @@ export class CronConsumptionOutboxFlushController {
   @Post("api/cron/consumption-outbox-flush")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
         {
           satelliteKey: "industry_clinic",

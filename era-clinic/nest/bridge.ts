@@ -76,6 +76,7 @@ function isStaffGuardUnauthorized(err: unknown): boolean {
   );
 }
 
+/** Optional staff ALS (refresh cookie only, no access session). */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
   try {
     await clinicStaffGuard.canActivate({
@@ -89,9 +90,33 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
   return runWithClinicTenant(session, () => runWithBoundClinicSession(session as never, fn));
 }
 
-/** Public Nest route: no staff session required (portal, health, auth exchange). */
+export function withClinicOptionalStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+}
+
+/** Public Nest route: no staff session required. */
 export function withClinicPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
   return runWithNestHttp(req, fn);
+}
+
+/** Staff session required; errors other than 401 propagate (no tenant bypass). */
+export async function withClinicStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, async () => {
+    try {
+      await clinicStaffGuard.canActivate({
+        switchToHttp: () => ({ getRequest: () => req }),
+      } as never);
+    } catch (err) {
+      if (isStaffGuardUnauthorized(err)) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
+      throw err;
+    }
+    const session = await clinicNestSession(req);
+    return runWithClinicTenant(session, () =>
+      runWithBoundClinicSession(session as never, async () => await fn()),
+    );
+  });
 }
 
 export function nestQuery(req: StaffRequest): URLSearchParams {
@@ -203,11 +228,9 @@ export function withClinicStaff<T>(
   );
 }
 
-/** Public route: Nest frame, staff tenant when a session cookie is present. */
+/** Staff-only Nest handlers (see docs/module-maps/clinic/nest-public-routes.md for exceptions). */
 export function withClinicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  // Nest has no next/headers — getSatelliteSession() needs the Express cookie jar
-  // via nestHttpFrame (same pattern as CRM/logistics bridges).
-  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+  return withClinicStaffHttp(req, fn);
 }
 
 /** Turn a ClinicJson into a Nest return or HttpException. Status 200 yields the body. */

@@ -1,7 +1,7 @@
 import { Controller, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import {
-  withClinicHttp,
+  withClinicPublicHttp,
   clinicRoute,
   clinicBody,
 } from "../../bridge";
@@ -18,7 +18,7 @@ export class CatalogSyncController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const guard = await assertClinicAdminRoute(clinicRoute(httpReq));
     if (guard.error) return clinicBody(guard.error);
     const organizationId = requestOrganizationId();

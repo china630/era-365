@@ -1,6 +1,6 @@
 ## Integration
 
-**Tenancy (SHARED):** Nest handlers open ALS once per request via `withClinicStaff` / `runWithSatelliteTenant` / `runInRequestTenant` ([unified-auth §1.1](../../adr/unified-auth-and-sessions.md)). `withClinicHttp` only treats **401** as “no staff session”; billing/DB errors propagate. Public routes without staff cookies: `withClinicPublicHttp` (health, auth/login, portal, public booking when enabled). Pool lookups (guest portal patient refs, LIS pair-code UUID/suffix) scan the orch registry via `listClinicPoolOrganizationIds`, not the process bind.
+**Tenancy (SHARED):** Nest staff handlers use `withClinicHttp` (= strict staff session). Anonymous execution is limited to [nest-public-routes.md](./nest-public-routes.md). ALS opens via `runWithSatelliteTenant` / `runInRequestTenant`. Nafta runs **SHARED** with one org in the pool and no process bind: callers without `organizationId` use that sole pool member (temporary compat — hotel procedure-validate, public booking). Pool list is cached; orch outage reuses stale cache for portal/LIS. Header: `x-era-organization-id` (capacity GET).
 
 | Route | Auth |
 |-------|------|
@@ -41,6 +41,6 @@
 | `/api/procedures/[id]/no-show` | session NURSE — burns quota + may charge folio |
 | `/api/sanatorium/resources/available-slots` | session RECEPTION — free inventory (exhausted omitted) |
 | `/api/capacity/summary` | public + `serviceApiPrefixes` in middleware; bridge secret — GET remaining%/risk/`bookingAllowed`/`guestEqMode` for the caller's `x-era-organization-id` (400 without it; hotel proxy sends its session org); thresholds from Tenant (guest-eq mode default off); POST `runCronForEachTenant` (orch pool registry) → `byOrganization` |
-| `POST /api/internal/v1/procedure-validate` | Bearer `SATELLITE_EVENT_SERVICE_TOKEN` / `CLINIC_INTERNAL_SERVICE_TOKEN` — compatibility check; `organizationId` in body or `X-Organization-Id` **required in SHARED** (single-org DEDICATED may omit and use process bind). Does not return success on validation errors |
+| `POST /api/internal/v1/procedure-validate` | Bearer `SATELLITE_EVENT_SERVICE_TOKEN` / `CLINIC_INTERNAL_SERVICE_TOKEN` — compatibility check; prefer `organizationId` in body or `x-era-organization-id`. In SHARED with **one** pool org, omitting both uses that org (Nafta compat — temporary). Multi-org pools return **400** without org. Does not return success on validation errors |
 | `GET /api/portal/session` | guest token query param — pool scan for `PatientRef` by `globalPersonId`; module gate per entitled org |
 | `POST /api/booking/appointments`, `GET /api/booking/availability` | public when `CLINIC_PUBLIC_BOOKING_ENABLED=true` (prod); `organizationId` in body/query **required in SHARED** |

@@ -4,7 +4,7 @@ import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit";
 import { CLINIC_SATELLITE_KEY } from "@/lib/clinic-satellite-key";
 import { prisma } from "@/lib/prisma";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
-import { sendJson, withClinicHttp } from "../../bridge";
+import { sendJson, withClinicOptionalStaffHttp } from "../../bridge";
 @Controller()
 export class AuthRefreshController {
   @Post("api/auth/refresh")
@@ -13,7 +13,7 @@ export class AuthRefreshController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await withClinicHttp(httpReq, async () => {
+    await withClinicOptionalStaffHttp(httpReq, async () => {
       const out = await handleSatelliteStaffRefreshRequest({
         req: httpReq,
         res: httpRes,

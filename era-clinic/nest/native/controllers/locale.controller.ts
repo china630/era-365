@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import {
   sendJson,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { z } from "zod";
 import { ERA_I18N_COOKIE, eraLocaleCookieOptions, isLocale } from "@era/i18n-common";
@@ -19,7 +19,7 @@ export class LocaleController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await withClinicHttp(httpReq, async () => {
+    await withClinicPublicHttp(httpReq, async () => {
 
 
   // audit-exempt: cookie locale preference (kit DEFAULT_MUTATION_AUDIT_EXEMPT_PREFIXES /api/locale)

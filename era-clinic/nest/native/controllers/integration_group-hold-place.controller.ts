@@ -1,7 +1,7 @@
 import { Controller, HttpCode, HttpException, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
-import { clinicBody, nestHeader, withClinicHttp } from "../../bridge";
+import { clinicBody, nestHeader, withClinicPublicHttp } from "../../bridge";
 import { handleRouteError } from "@/lib/api-utils";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { placeGroupMembers } from "@/domain/planning/group-hold.service";
@@ -35,7 +35,7 @@ export class IntegrationGroupHoldPlaceController {
   @Post("api/integration/group-hold/place")
   @HttpCode(200)
   async post(@Req() httpReq: Request) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       try {
         assertBridgeSecret(httpReq);
         const body = bodySchema.parse(httpReq.body);

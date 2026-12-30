@@ -3,6 +3,7 @@ import type { Request } from "express";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { withClinicPublicHttp } from "../../bridge";
 import { resolvePublicBookingOrganizationId } from "@/lib/public-booking-org";
+import { expressKitHeaders } from "../../express-kit-headers";
 import { z } from "zod";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 import { listBookingAvailability } from "@/domain/appointment/booking-availability.service";
@@ -26,8 +27,9 @@ export class BookingAvailabilityController {
       }
 
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-      const organizationId = resolvePublicBookingOrganizationId(
+      const organizationId = await resolvePublicBookingOrganizationId(
         url.searchParams.get("organizationId"),
+        expressKitHeaders(httpReq),
       );
       const query = querySchema.parse({
         practitionerCode: url.searchParams.get("practitionerCode") ?? undefined,

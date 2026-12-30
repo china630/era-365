@@ -1,5 +1,5 @@
 import { HttpException } from "@nestjs/common";
-import { runWithStaffTenantIfPresent } from "../nest/bridge";
+import { runWithStaffTenantIfPresent, withClinicHttp } from "../nest/bridge";
 
 const activate = jest.fn();
 
@@ -42,5 +42,10 @@ describe("clinic bridge tenant guard", () => {
     await expect(
       runWithStaffTenantIfPresent(req, async () => "public"),
     ).rejects.toThrow("database unavailable");
+  });
+
+  it("withClinicHttp returns 401 without staff session", async () => {
+    activate.mockRejectedValue(new HttpException("Unauthorized", 401));
+    await expect(withClinicHttp(req, async () => "staff")).rejects.toMatchObject({ status: 401 });
   });
 });
