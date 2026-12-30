@@ -1,12 +1,12 @@
 import { Controller, HttpCode, Post, Req, HttpException } from "@nestjs/common";
 import type { Request } from "express";
-import {
-  withClinicHttp,
-} from "../../bridge";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
+import { withClinicPublicHttp } from "../../bridge";
+import { resolvePublicBookingOrganizationId } from "@/lib/public-booking-org";
+import { expressKitHeaders } from "../../express-kit-headers";
 import { z } from "zod";
 
 import { createBookingAppointment } from "@era/satellite-kit";
-import { requestOrganizationId } from "@/lib/request-organization";
 import {
   detectSchedulingConflict,
   resolveAppointmentDurationMinutes,
@@ -39,7 +39,7 @@ export class BookingAppointmentsController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       try {
     const enabled = process.env.CLINIC_PUBLIC_BOOKING_ENABLED?.trim();
     if (process.env.NODE_ENV === "production" && enabled !== "true") {
@@ -47,30 +47,34 @@ export class BookingAppointmentsController {
     }
 
     const body = schema.parse(httpReq.body);
+    const bodyOrg =
+      typeof httpReq.body === "object" &&
+      httpReq.body &&
+      "organizationId" in httpReq.body &&
+      typeof (httpReq.body as { organizationId?: unknown }).organizationId === "string"
+        ? (httpReq.body as { organizationId: string }).organizationId
+        : undefined;
+    const organizationId = await resolvePublicBookingOrganizationId(
+      bodyOrg,
+      expressKitHeaders(httpReq),
+    );
+
+    return runWithSatelliteTenant({ organizationId }, async () => {
     if (await electiveDayDenied(new Date(body.scheduledAt))) {
       throw new HttpException({ error: "Clinic is closed on this date", code: "CLOSED_DAY" }, 409);
     }
-    let orgId: string | undefined;
-    try {
-      const id = requestOrganizationId();
-      orgId = id === "demo-org" ? undefined : id;
-    } catch {
-      orgId = undefined;
-    }
 
-    if (orgId) {
-      await createBookingAppointment(
-        {
-          resourceKey: `clinic:${body.practitionerCode}`,
-          customerRef: body.customerRef,
-          customerName: body.customerName,
-          customerPhone: body.customerPhone,
-          scheduledAt: body.scheduledAt,
-          metadata: { source: "clinic_web_booking" },
-        },
-        { organizationId: orgId },
-      ).catch(() => null);
-    }
+    await createBookingAppointment(
+      {
+        resourceKey: `clinic:${body.practitionerCode}`,
+        customerRef: body.customerRef,
+        customerName: body.customerName,
+        customerPhone: body.customerPhone,
+        scheduledAt: body.scheduledAt,
+        metadata: { source: "clinic_web_booking" },
+      },
+      { organizationId },
+    ).catch(() => null);
 
     const practitioner = await findPractitionerByCode(body.practitionerCode);
     if (!practitioner) {
@@ -104,7 +108,6 @@ export class BookingAppointmentsController {
     }
 
     // Pending patient stub — no MDM link from public path
-    const organizationId = requestOrganizationId();
     const patient = await findOrCreateBookingPatientStub({
       organizationId,
       refCode: body.customerRef,
@@ -122,12 +125,12 @@ export class BookingAppointmentsController {
     });
 
     throw new HttpException({ appointment }, 201);
-  } catch (err) {
-    if (err instanceof HttpException) throw err;
-    const msg = err instanceof Error ? err.message : "booking failed";
-    throw new HttpException({ error: msg }, 400);
-  }
-
-        });
+    });
+      } catch (err) {
+        if (err instanceof HttpException) throw err;
+        const msg = err instanceof Error ? err.message : "booking failed";
+        throw new HttpException({ error: msg }, 400);
+      }
+    });
   }
 }

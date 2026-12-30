@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, Res, HttpException } from "@nestjs/com
 import type { Request } from "express";
 import {
   nestHeader,
-  withClinicHttp,
+  withClinicPublicHttp,
 } from "../../bridge";
 import { sweepNoShowScheduled, sweepUnpaidMissed } from "@/domain/procedure/procedure-day-close.service";
 import { isNoShowNightSweepEnabled } from "@/domain/procedure/no-show-night-sweep";
@@ -17,7 +17,7 @@ export class CronProcedureNoShowSweepController {
   async post_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
       {
         satelliteKey: "industry_clinic",

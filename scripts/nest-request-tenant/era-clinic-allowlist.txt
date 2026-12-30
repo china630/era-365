@@ -1,0 +1,2 @@
+# Clerk routes that bind tenant inside domain helpers (see nest-public-routes.md).
+# Add file-level allowlist only when the scanner cannot see the strict wrapper.

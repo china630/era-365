@@ -1,0 +1,21 @@
+# era-clinic Nest routes without staff session
+
+Staff handlers use `withClinicHttp` (= `withClinicStaffHttp`): **401** when `era_clinic_session` is missing. Only the routes below may run without staff ALS. Service auth (Bearer bridge secret, satellite event token, LIS connector token, cron secret) is separate.
+
+| Area | Wrapper | Examples |
+|------|---------|----------|
+| Health | `withClinicPublicHttp` | `GET /api/health`, `GET /api/health/ready` |
+| Staff auth entry | `withClinicPublicHttp` | `POST/GET /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/sso/exchange` |
+| Refresh (refresh cookie only) | `withClinicOptionalStaffHttp` | `POST /api/auth/refresh` |
+| Guest portal | `withClinicPublicHttp` | `GET /api/portal/session?token=` |
+| Public booking (when enabled) | `withClinicPublicHttp` | `GET /api/booking/availability`, `POST /api/booking/appointments` |
+| Hotel / placement S2S | `withClinicPublicHttp` + `runInRequestTenant` / body org | `POST /api/integration/*`, `POST /api/internal/v1/placement/*`, `POST /api/internal/v1/procedure-validate`, `GET/POST /api/internal/v1/stay-procedures`, … |
+| Cron | `withClinicPublicHttp` + `runCronForEachTenant` | `POST /api/cron/*` |
+| Capacity bridge | `withClinicPublicHttp` + `x-clinic-bridge-secret` | `GET/POST /api/capacity/summary` (`x-era-organization-id` on GET) |
+| Satellite events ingress | `withClinicPublicHttp` | `POST /api/events/dispatch` |
+| Locale cookie | `withClinicPublicHttp` | `POST /api/locale` |
+| Catalog / import / lab import | `withClinicPublicHttp` wrapper + **staff session** inside (`assertClinicAdminRoute`, `assertClinicImportAccess`, `assertOpsApiPermission`) | `POST /api/catalog/sync`, `GET/POST /api/import*`, `POST /api/lab/import` |
+| LIS connector edge | *(no staff wrapper — connector HMAC)* | `POST /api/lis/v1/*` (pairing, heartbeat, results) |
+| Kit platform routes | `runWithStaffTenantIfPresent` in `nest/kit-routes.ts` | billing-status, runtime-config, organization/bind, support BFF |
+
+Nurse tablet and staff mobile clients use `POST /api/auth/login` (staff session), not a separate anonymous PIN route.

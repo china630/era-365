@@ -11,6 +11,7 @@ function clinicServiceToken(): string {
 }
 
 export async function validateProcedureWithClinic(input: {
+  organizationId: string;
   procedureCode: string;
   startAt: Date;
   endAt: Date;
@@ -27,7 +28,13 @@ export async function validateProcedureWithClinic(input: {
         Authorization: `Bearer ${TOKEN}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        organizationId: input.organizationId,
+        procedureCode: input.procedureCode,
+        startAt: input.startAt,
+        endAt: input.endAt,
+        existing: input.existing,
+      }),
     });
     if (!res.ok) {
       return { ok: true, violations: [] };

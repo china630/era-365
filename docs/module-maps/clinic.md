@@ -21,6 +21,7 @@ Architecture: [doc/ARCHITECTURE.md](../../doc/ARCHITECTURE.md) · ADR: [clinic-p
 | Preset `inpatient_day` | [preset-inpatient-day.md](./clinic/preset-inpatient-day.md) (0.5 KB) |
 | SatAdmin (`CLINIC_ADMIN` / `BUSINESS_OWNER` / platform super-admin) | [satadmin-clinic-admin-business-owner-platform-su.md](./clinic/satadmin-clinic-admin-business-owner-platform-su.md) (13.9 KB) |
 | Integration | [integration.md](./clinic/integration.md) (8.5 KB) |
+| Nest public routes (no staff session) | [nest-public-routes.md](./clinic/nest-public-routes.md) |
 | UI geometry smoke | [ui-geometry-smoke.md](./clinic/ui-geometry-smoke.md) (0.6 KB) |
 | Preset gating | [preset-gating.md](./clinic/preset-gating.md) (0.2 KB) |
 | Print / diagnostic catalog extensions | [print-diagnostic-catalog-extensions.md](./clinic/print-diagnostic-catalog-extensions.md) (11.7 KB) |

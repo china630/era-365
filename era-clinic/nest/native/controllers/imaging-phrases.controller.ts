@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Req } from "@nestjs/common";
 import type { Request } from "express";
 import {
-  withClinicHttp,
+  withClinicPublicHttp,
   clinicRoute,
   clinicBody,
 } from "../../bridge";
@@ -16,7 +16,7 @@ export class ImagingPhrasesController {
   async get_0(
     @Req() httpReq: Request,
   ) {
-    return withClinicHttp(httpReq, async () => {
+    return withClinicPublicHttp(httpReq, async () => {
       const gate = await assertOpsApiPermission(clinicRoute(httpReq));
     if (gate.error) return clinicBody(gate.error);
 

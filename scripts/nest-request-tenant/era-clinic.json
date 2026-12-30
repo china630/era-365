@@ -1,0 +1,28 @@
+{
+  "enforce": true,
+  "allowlist": "era-clinic-allowlist.txt",
+  "strictTenantWrappers": [
+    "withClinicPublicHttp",
+    "withClinicStaffHttp",
+    "withClinicOptionalStaffHttp",
+    "withClinicHttp",
+    "withClinicStaff",
+    "withLisTenant"
+  ],
+  "backgroundJobs": [
+    "src/lib/stay-reconcile.ts"
+  ],
+  "trustedKitSendHandlers": [
+    "era-clinic/nest/kit-routes.ts#platformLinks",
+    "era-clinic/nest/kit-routes.ts#billing",
+    "era-clinic/nest/kit-routes.ts#supportBffGet",
+    "era-clinic/nest/kit-routes.ts#supportBffPost",
+    "era-clinic/nest/kit-routes.ts#runtimeGet",
+    "era-clinic/nest/kit-routes.ts#runtimePost",
+    "era-clinic/nest/kit-routes.ts#bindGet",
+    "era-clinic/nest/kit-routes.ts#bindPostRoute"
+  ],
+  "trustedHandlers": [
+    "era-clinic/nest/native/controllers/events_dispatch.ts#post_0"
+  ]
+}

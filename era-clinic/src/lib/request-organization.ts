@@ -1,6 +1,7 @@
 import {
   enterSatelliteTenant,
   resolveSatelliteTenantOrgId,
+  runWithSatelliteTenant,
 } from "@era/satellite-kit";
 
 /**
@@ -15,9 +16,22 @@ export function requestOrganizationId(): string {
   return id;
 }
 
-/** Bind ALS for the rest of this S2S / lifecycle call chain. */
+/**
+ * Bind ALS for the rest of this S2S / lifecycle call chain.
+ * Prefer `runInRequestTenant` when the body awaits Prisma (SHARED-safe).
+ */
 export function enterRequestTenant(organizationId: string): void {
   const trimmed = organizationId.trim();
   if (!trimmed) throw new Error("organizationId required");
   enterSatelliteTenant({ organizationId: trimmed });
+}
+
+/** Request-scoped tenant with `async () => await …` inside ALS (unified-auth §1.1). */
+export function runInRequestTenant<T>(
+  organizationId: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const trimmed = organizationId.trim();
+  if (!trimmed) throw new Error("organizationId required");
+  return runWithSatelliteTenant({ organizationId: trimmed }, async () => await fn());
 }

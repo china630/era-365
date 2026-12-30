@@ -1,9 +1,8 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { HttpException } from "@nestjs/common";
 import {
   SatelliteStaffSessionGuard,
   SATELLITE_STAFF_SESSION,
-  type SatelliteNestRequest,
 } from "@era/satellite-kit/nest";
 import { handleRouteError } from "@/lib/api-utils";
 import {
@@ -16,10 +15,8 @@ import { runWithBoundClinicSession } from "@/lib/api-utils";
 import { runWithNestHttp } from "@/lib/nest-http-context";
 import { ClinicJson } from "@/lib/clinic-json";
 
-type StaffRequest = SatelliteNestRequest & {
-  originalUrl?: string;
-  params?: Record<string, string>;
-  body?: unknown;
+/** Express Request plus the session the staff guard writes. */
+type StaffRequest = Request & {
   [SATELLITE_STAFF_SESSION]?: {
     session: { organizationId: string };
     user: ClinicSessionUser;
@@ -64,19 +61,55 @@ export async function runWithClinicTenant<T>(
 ): Promise<T> {
   const organizationId = session.organizationId?.trim();
   if (!organizationId) throw new Error("Unauthorized");
-  return runWithSatelliteTenant({ organizationId }, fn);
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
+function isStaffGuardUnauthorized(err: unknown): boolean {
+  if (err == null || typeof err !== "object" || !("getStatus" in err)) return false;
+  return (err as HttpException).getStatus() === 401;
+}
+
+/** Optional staff ALS (refresh cookie only, no access session). */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
   try {
     await clinicStaffGuard.canActivate({
       switchToHttp: () => ({ getRequest: () => req }),
     } as never);
-  } catch {
-    return fn();
+  } catch (err) {
+    if (isStaffGuardUnauthorized(err)) return fn();
+    throw err;
   }
   const session = await clinicNestSession(req);
   return runWithClinicTenant(session, () => runWithBoundClinicSession(session as never, fn));
+}
+
+export function withClinicOptionalStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+}
+
+/** Public Nest route: no staff session required. */
+export function withClinicPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
+}
+
+/** Staff session required; errors other than 401 propagate (no tenant bypass). */
+export async function withClinicStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, async () => {
+    try {
+      await clinicStaffGuard.canActivate({
+        switchToHttp: () => ({ getRequest: () => req }),
+      } as never);
+    } catch (err) {
+      if (isStaffGuardUnauthorized(err)) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
+      throw err;
+    }
+    const session = await clinicNestSession(req);
+    return runWithClinicTenant(session, () =>
+      runWithBoundClinicSession(session as never, async () => await fn()),
+    );
+  });
 }
 
 export function nestQuery(req: StaffRequest): URLSearchParams {
@@ -184,20 +217,23 @@ export function withClinicStaff<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
   return runWithClinicTenant(session, () =>
-    runWithBoundClinicSession(session as never, fn),
+    runWithBoundClinicSession(session as never, async () => await fn()),
   );
 }
 
-/** Public route: Nest frame, staff tenant when a session cookie is present. */
+/** Staff-only Nest handlers (see docs/module-maps/clinic/nest-public-routes.md for exceptions). */
 export function withClinicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  // Nest has no next/headers — getSatelliteSession() needs the Express cookie jar
-  // via nestHttpFrame (same pattern as CRM/logistics bridges).
-  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+  return withClinicStaffHttp(req, fn);
 }
 
 /** Turn a ClinicJson into a Nest return or HttpException. Status 200 yields the body. */
 export function clinicBody(value: ClinicJson): unknown {
-  if (value.status !== 200) throw new HttpException(value.body, value.status);
+  if (value.status !== 200) {
+    throw new HttpException(
+      value.body as string | Record<string, unknown>,
+      value.status,
+    );
+  }
   return value.body;
 }
 
