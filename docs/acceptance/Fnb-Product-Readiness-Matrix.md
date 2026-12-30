@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #267 desktop PR 1б review r2):** Restart/session revoke/staff-switch send rules + docs; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #267 desktop PR 1б review r2 + acceptance checklist 1–6):** COVERAGE/UI board/Sprint synced; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup worst-layer **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A (no DELIVERY % / engineering API rollup change).
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r8 acceptance `62c99799c`):** Checklist 1–6 — test/CI hygiene only; rollup **🟡** unchanged. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -106,7 +106,7 @@
 | Staff cədvəl (FNB-CEDVEL-01) | `/admin/cedvel` (last before Settings) | SCREEN / 🟡 — WEEK_PERSON click-cell + week chrome; settings collapsed; PIN `StaffRoster` separate; UAT open — not SHOW. Does not move Gate, Demo, Pilot, or Sell |
 | Staff access cards (FNB-CARD-01) | `/pin` · `/admin/roster` · desktop till | SCREEN / 🟡 — card swipe + PIN pad; bind/rebind/revoke; HMAC + last4 only; UAT open — not SHOW. Does not move Gate, Demo, Pilot, or Sell |
 | Nafta hall (FNB-HALL-01) | `/floor` · `/orders` · `/reports/journal` · `/reports/x` · `/admin/limits` | SCREEN / 🟡 — Elektra default till (outlet cards, chessboard, order) plus switchable Classic 3-column; shelled pages keep the mode toggle in the left header slot; precheck and paid slip, floor room charge, colored journal, X/handover print. UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged |
-| Desktop devices (FNB-DESKTOP-01) | `/admin/desktop-devices` · desktop shell (mocked Playwright, not a web till) | SCREEN / 🟡 — **0.1.5** + PR 1б staff login+PIN/card (orchestrator), session restore, `X-Fnb-Staff`; hall **новый**/классический; preflight script. UAT unsigned. Exe via `fnb-desktop-release`. Not SHOW. Does not move Gate, Demo, Pilot, or Sell |
+| Desktop devices (FNB-DESKTOP-01) | `/admin/desktop-devices` · desktop shell (mocked Playwright, not a web till) | SCREEN / 🟡 — **0.1.5** + PR 1б (PR #267 r2): login+PIN/card, persisted reconnect, session revoke validation, staff-switch send (course&gt;0), `X-Fnb-Staff`; hall **новый**/классический; read-only preflight before cutover. UAT unsigned. Exe via `fnb-desktop-release`. Not SHOW. Does not move Gate, Demo, Pilot, or Sell |
 | Stage1 pay/fiscal (FNB-STAGE1-01) | `/floor` · `/orders` TicketPaymentsPanel · `/garson` · `/sales` closed-check · `/admin/settings` Ödəniş · `/admin/fiscal-status` · `/admin/menu` modifiers/portions · `/reports/day-close` · `/reports/x` · `/print/adisyon/[id]` · hotel `/front-cash/pending` | SCREEN / 🟡 — residual engineering closed; UAT-FNB-STAGE1 unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged |
 
 Admin modal CRUD is in place for menu, tables, settings (incl. create outlet), daily-menu board, and buffet planner (submenu + composition/copy/spawn); RBAC matrix is SCREEN engineering — sell/show remains 🟡 until live sign-off.
