@@ -31,4 +31,35 @@ describe("WorkforceFnbStaffOutletService", () => {
       }),
     );
   });
+
+  it("replace rejects when orchestrator revision is newer than F&B client snapshot", async () => {
+    const prisma = {
+      workforceFnbStaffOutletAccess: {
+        aggregate: jest
+          .fn()
+          .mockResolvedValueOnce({ _max: { revision: 8 } })
+          .mockResolvedValueOnce({ _max: { revision: 8 } }),
+        deleteMany: jest.fn(),
+        create: jest.fn(),
+      },
+      workforceEmployment: {
+        findFirst: jest.fn(),
+      },
+      commercialOutlet: {
+        findMany: jest.fn(),
+      },
+      $transaction: jest.fn(),
+    };
+    const sync = { pushAssignments: jest.fn() };
+    const svc = new WorkforceFnbStaffOutletService(prisma as never, sync as never);
+    await expect(
+      svc.replaceForEmployment(
+        "org",
+        "emp1",
+        { outletCodes: ["X"] },
+        { elevated: true },
+        5,
+      ),
+    ).rejects.toMatchObject({ message: "ORCH_REVISION_NEWER" });
+  });
 });

@@ -168,14 +168,47 @@ export async function describeStaffOutletRegistryAlignment(
   }));
 }
 
+export type RosterOutletProjectionMeta = {
+  assignmentsChanged: boolean;
+  fnbMaxCpRevision: number;
+};
+
+export async function maxStaffOutletFnbCpRevision(
+  organizationId: string,
+  staffId: string,
+): Promise<number> {
+  const agg = await prisma.staffOutletAccess.aggregate({
+    where: { organizationId, staffId },
+    _max: { cpRevision: true },
+  });
+  return agg._max.cpRevision ?? 0;
+}
+
+async function staffOutletAssignmentFingerprint(
+  organizationId: string,
+  staffId: string,
+): Promise<string> {
+  const rows = await prisma.staffOutletAccess.findMany({
+    where: { organizationId, staffId },
+    select: { outletId: true, isPrimary: true },
+    orderBy: [{ outletId: "asc" }],
+  });
+  return JSON.stringify(rows.map((r) => ({ o: r.outletId, p: r.isPrimary })));
+}
+
 /** Dual write during transition: ensure projection row exists for roster primary outlet. */
 export async function ensureStaffOutletProjectionForRoster(staff: {
   id: string;
   organizationId: string;
   outletId: string | null;
   cpEmploymentId: string | null;
-}): Promise<void> {
-  if (!staff.outletId) return;
+}): Promise<RosterOutletProjectionMeta> {
+  const emptyMeta = async (): Promise<RosterOutletProjectionMeta> => ({
+    assignmentsChanged: false,
+    fnbMaxCpRevision: await maxStaffOutletFnbCpRevision(staff.organizationId, staff.id),
+  });
+  if (!staff.outletId) return emptyMeta();
+  const before = await staffOutletAssignmentFingerprint(staff.organizationId, staff.id);
   await prisma.$transaction(async (tx) => {
     await tx.staffOutletAccess.updateMany({
       where: { organizationId: staff.organizationId, staffId: staff.id },
@@ -199,13 +232,12 @@ export async function ensureStaffOutletProjectionForRoster(staff: {
       update: { isPrimary: true },
     });
   });
-  const { syncStaffOutletAssignmentsToOrchestratorQuiet } = await import(
-    "@/lib/staff-outlet-orch-notify.service"
-  );
-  void syncStaffOutletAssignmentsToOrchestratorQuiet(
-    staff.organizationId,
-    staff.id,
-  ).catch(() => undefined);
+  const after = await staffOutletAssignmentFingerprint(staff.organizationId, staff.id);
+  const fnbMaxCpRevision = await maxStaffOutletFnbCpRevision(staff.organizationId, staff.id);
+  return {
+    assignmentsChanged: before !== after,
+    fnbMaxCpRevision,
+  };
 }
 
 /** Idempotent CP → F&B projection. Replaces all rows per staff present in payload. */

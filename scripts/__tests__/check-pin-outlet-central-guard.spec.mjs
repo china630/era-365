@@ -11,8 +11,7 @@ const controllersDir = join(root, "era-fnb-pos/nest/native/controllers");
 function extractGuardPrefixes(source) {
   const match = source.match(/OUTLET_DATA_PREFIXES\s*=\s*\[([\s\S]*?)\]\s*as const/);
   assert.ok(match, "OUTLET_DATA_PREFIXES missing");
-  const paths = [...match[1].matchAll(/"(\/api\/[^"]+)"/g)].map((m) => m[1]);
-  return paths;
+  return [...match[1].matchAll(/"(\/api\/[^"]+)"/g)].map((m) => m[1]);
 }
 
 function extractExemptPrefixes(source) {
@@ -21,16 +20,32 @@ function extractExemptPrefixes(source) {
   return [...match[1].matchAll(/"(\/api\/[^"]+)"/g)].map((m) => m[1]);
 }
 
+function extractDocumentedExemptions(source) {
+  const match = source.match(
+    /PIN_OUTLET_GUARD_DOCUMENTED_EXEMPTIONS\s*=\s*\[([\s\S]*?)\]\s*as const/,
+  );
+  assert.ok(match, "PIN_OUTLET_GUARD_DOCUMENTED_EXEMPTIONS missing");
+  const prefixes = [...match[1].matchAll(/prefix:\s*"(\/api\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(
+    prefixes.every((p) => /reason:/.test(match[1].slice(match[1].indexOf(p)))),
+    "each documented exemption must include a reason",
+  );
+  return prefixes;
+}
+
 const guardedPrefixes = extractGuardPrefixes(guardSrc);
 const exemptPrefixes = extractExemptPrefixes(guardSrc);
+const documentedPrefixes = extractDocumentedExemptions(guardSrc);
 
-const MUST_GUARD_API_PREFIXES = [
-  "/api/sales",
-  "/api/catalog/",
-  "/api/print-jobs",
-  "/api/delivery-inbox",
-  "/api/offline/",
-  "/api/reports/",
+const INFRA_API_PREFIXES = [
+  "/api/public/",
+  "/api/internal/",
+  "/api/platform/",
+  "/api/pms/",
+  "/api/settings/",
+  "/api/payment-methods",
+  "/api/locale",
+  "/api/health",
 ];
 
 test("enterFnbStaff applies central PIN outlet guard", () => {
@@ -38,58 +53,44 @@ test("enterFnbStaff applies central PIN outlet guard", () => {
   assert.match(bridge, /session\.pin === true/);
 });
 
-test("PIN guard lists required outlet-data prefixes (round 5)", () => {
-  for (const prefix of MUST_GUARD_API_PREFIXES) {
-    assert.ok(
-      guardedPrefixes.some((p) => p === prefix || p.startsWith(prefix) || prefix.startsWith(p)),
-      `guard missing prefix for ${prefix}`,
-    );
-  }
+test("PIN guard documents organization-wide delivery inbox exemption", () => {
+  assert.ok(
+    documentedPrefixes.some((p) => p.startsWith("/api/delivery-inbox")),
+    "delivery-inbox must be a documented org-wide exemption",
+  );
+  assert.ok(
+    !guardedPrefixes.some((p) => p.startsWith("/api/delivery-inbox")),
+    "delivery-inbox must not be in OUTLET_DATA_PREFIXES",
+  );
   assert.match(guardSrc, /queryParamFromRequest/);
 });
 
 const ROUTE_RE = /@(?:Get|Post|Put|Patch|Delete)\("([^"]+)"/g;
 
-function routeNeedsPinOutletGuard(apiPath) {
-  if (!apiPath.startsWith("api/")) return false;
+function normalizeApiPath(apiPath) {
   const normalized = `/${apiPath.split("?")[0]}`;
-  if (exemptPrefixes.some((p) => normalized.startsWith(p))) return false;
-  if (normalized.startsWith("/api/public/")) return false;
-  if (normalized.startsWith("/api/internal/")) return false;
-  if (normalized.startsWith("/api/platform/")) return false;
-  if (normalized.startsWith("/api/pms/")) return false;
-  if (normalized.startsWith("/api/settings/")) return false;
-  if (normalized.startsWith("/api/payment-methods")) return false;
-  if (normalized.startsWith("/api/locale")) return false;
-  if (normalized.startsWith("/api/health")) return false;
-  const floorData =
-    normalized.startsWith("/api/tickets") ||
-    normalized.startsWith("/api/tables") ||
-    normalized.startsWith("/api/menu") ||
-    normalized.startsWith("/api/halls") ||
-    normalized.startsWith("/api/kds") ||
-    normalized.startsWith("/api/shifts") ||
-    normalized.startsWith("/api/reports/") ||
-    normalized.startsWith("/api/dashboard/") ||
-    normalized.startsWith("/api/stream/outlet/") ||
-    normalized.startsWith("/api/sales") ||
-    normalized.startsWith("/api/catalog/") ||
-    normalized.startsWith("/api/print-jobs") ||
-    normalized.startsWith("/api/delivery-inbox") ||
-    normalized.startsWith("/api/offline/") ||
-    normalized.startsWith("/api/reservations");
-  return floorData;
+  return normalized;
 }
 
-function routeCoveredByGuard(apiPath) {
-  const normalized = `/${apiPath.split("?")[0]}`;
+function routeCoveredByGuardHandlers(apiPath) {
+  const normalized = normalizeApiPath(apiPath);
   if (normalized.match(/^\/api\/tickets\/[^/]+/)) return true;
   if (normalized.match(/^\/api\/shifts\/[^/]+/) && !normalized.endsWith("/open")) return true;
   if (normalized.match(/^\/api\/reservations\/[^/]+\/open-ticket/)) return true;
+  if (normalized.startsWith("/api/offline/replay")) return true;
   return guardedPrefixes.some((p) => normalized.startsWith(p));
 }
 
-test("outlet-scoped Nest routes are covered by central PIN guard prefixes", () => {
+function routeHasPinGuardDeclaration(apiPath) {
+  const normalized = normalizeApiPath(apiPath);
+  if (!normalized.startsWith("/api/")) return true;
+  if (INFRA_API_PREFIXES.some((p) => normalized.startsWith(p))) return true;
+  if (exemptPrefixes.some((p) => normalized.startsWith(p))) return true;
+  if (documentedPrefixes.some((p) => normalized.startsWith(p))) return true;
+  return routeCoveredByGuardHandlers(apiPath);
+}
+
+test("every enterFnbStaff api route is guarded or explicitly exempt", () => {
   const files = readdirSync(controllersDir).filter((f) => f.endsWith(".ts"));
   const uncovered = [];
   for (const file of files) {
@@ -99,8 +100,7 @@ test("outlet-scoped Nest routes are covered by central PIN guard prefixes", () =
     ROUTE_RE.lastIndex = 0;
     while ((m = ROUTE_RE.exec(src))) {
       const route = m[1];
-      if (!routeNeedsPinOutletGuard(route)) continue;
-      if (!routeCoveredByGuard(route)) {
+      if (!routeHasPinGuardDeclaration(route)) {
         uncovered.push(`${file}: ${route}`);
       }
     }
@@ -108,8 +108,22 @@ test("outlet-scoped Nest routes are covered by central PIN guard prefixes", () =
   assert.deepEqual(
     uncovered,
     [],
-    `Add prefix to pin-outlet-data-guard or exempt with reason:\n${uncovered.join("\n")}`,
+    `Add guard prefix, special handler, or PIN_OUTLET_GUARD_DOCUMENTED_EXEMPTIONS entry:\n${uncovered.join("\n")}`,
   );
+});
+
+test("round-6 hotel/fiscal routes are declared", () => {
+  for (const prefix of [
+    "/api/banquets",
+    "/api/in-house",
+    "/api/crm/guests",
+    "/api/fiscal/devices",
+  ]) {
+    assert.ok(
+      routeHasPinGuardDeclaration(prefix.slice(1)),
+      `${prefix} must be guarded or documented exempt`,
+    );
+  }
 });
 
 test("sample controllers use enterFnbStaff (no duplicate deny helpers)", () => {

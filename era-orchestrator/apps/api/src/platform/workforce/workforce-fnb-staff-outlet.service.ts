@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -171,9 +172,21 @@ export class WorkforceFnbStaffOutletService {
     employmentId: string,
     input: FnbOutletAssignmentInput,
     actor: FnbReplaceActor | null,
+    clientFnbRevision?: number,
   ) {
     if (!actor?.elevated && !actor?.actorUserId && !actor?.actorEmploymentId) {
       throw new ForbiddenException("Actor context required for staff-outlet replace");
+    }
+
+    if (clientFnbRevision != null && Number.isFinite(clientFnbRevision)) {
+      const orchMaxRow = await this.prisma.workforceFnbStaffOutletAccess.aggregate({
+        where: { organizationId, employmentId },
+        _max: { revision: true },
+      });
+      const orchMax = orchMaxRow._max.revision ?? 0;
+      if (orchMax > clientFnbRevision) {
+        throw new ConflictException("ORCH_REVISION_NEWER");
+      }
     }
 
     const managedOutletCodes = await this.assertActorMayEditTarget(

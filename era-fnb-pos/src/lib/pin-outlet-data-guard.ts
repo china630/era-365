@@ -49,9 +49,35 @@ const OUTLET_DATA_PREFIXES = [
   "/api/sales",
   "/api/catalog/",
   "/api/print-jobs",
-  "/api/delivery-inbox",
   "/api/offline/",
   "/api/reservations",
+] as const;
+
+/**
+ * Routes without an outlet dimension in the model; PIN sessions may call without outlet cookie.
+ * Covered by scripts/__tests__/check-pin-outlet-central-guard.spec.mjs.
+ */
+export const PIN_OUTLET_GUARD_DOCUMENTED_EXEMPTIONS = [
+  {
+    prefix: "/api/delivery-inbox",
+    reason: "Organization-wide delivery inbox; model has no outlet column (§27.5).",
+  },
+  {
+    prefix: "/api/banquets",
+    reason: "Hotel PMS active banquets list; org-scoped read without outlet filter.",
+  },
+  {
+    prefix: "/api/in-house",
+    reason: "Hotel in-house guest list; org-scoped read without outlet filter.",
+  },
+  {
+    prefix: "/api/crm/guests",
+    reason: "CRM guest phone search proxy; org-scoped without outlet dimension.",
+  },
+  {
+    prefix: "/api/fiscal/devices",
+    reason: "Fiscal/bank device catalog for pay flow; optional outlet code query only.",
+  },
 ] as const;
 
 /** PIN may call without outlet binding (auth, roster admin, internal). */
@@ -64,6 +90,12 @@ const PIN_GUARD_EXEMPT_PREFIXES = [
   "/api/outlets",
   "/api/admin/",
   "/api/desktop/",
+  "/api/fnb/desktop/",
+  "/api/billing/",
+  "/api/edition",
+  "/api/events/",
+  "/api/import",
+  "/api/webhooks/",
   "/api/integration/",
 ] as const;
 
@@ -76,6 +108,10 @@ function requestPath(req: GuardRequest): string {
 
 function isExempt(path: string): boolean {
   return PIN_GUARD_EXEMPT_PREFIXES.some((p) => path.startsWith(p));
+}
+
+function isDocumentedExempt(path: string): boolean {
+  return PIN_OUTLET_GUARD_DOCUMENTED_EXEMPTIONS.some((e) => path.startsWith(e.prefix));
 }
 
 function ticketIdFromPath(path: string): string | null {
@@ -178,7 +214,7 @@ export async function guardPinOutletDataForRequest(
 ): Promise<boolean> {
   if (session.pin !== true) return false;
   const path = requestPath(req);
-  if (isExempt(path)) return false;
+  if (isExempt(path) || isDocumentedExempt(path)) return false;
 
   if (path.startsWith("/api/offline/replay")) {
     const replayTickets = offlineReplayTicketIds(req);

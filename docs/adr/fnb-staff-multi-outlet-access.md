@@ -14,7 +14,10 @@
 | Legacy mirror | `StaffRoster.outletId` remains the **primary** outlet mirror, updated whenever projection sync runs. |
 | Access check | `hasStaffOutletAccess(organizationId, staffRosterId, outletId)` is the single gate for PIN/card login, switch-outlet, and outlet-scoped ticket/data reads for PIN sessions. |
 | Terminal | `POST /api/outlets/select` stays **403** for PIN sessions (no terminal rebind). PIN switch uses `POST /api/auth/pin/switch-outlet` with **full PIN re-entry**. |
-| Management | Editable from orchestrator workforce employment UI and F&B `/admin/roster`; F&B API calls orchestrator first, then CP pushes projection (no local-only writes). |
+| Management | Editable from orchestrator workforce employment UI and F&B `/admin/roster`; labor outlet APIs call orchestrator first with actor context, then CP pushes projection (no local-only writes). |
+| Roster PIN save | `POST /api/labor/roster` may update local projection mirror only; orchestrator replace runs **only** when the assignment fingerprint changes **and** the caller holds `api:staff.outlets.manage` (orchestrator actor/manager-scope rules apply — no blind `elevated` from roster save). |
+| Orch retry | Pending per-staff sync stores F&B max `cpRevision` at queue time; flush skips replace when orchestrator reports `ORCH_REVISION_NEWER`. |
+| PIN guard §27.5 | Delivery inbox is organization-wide (no outlet column). Banquets, in-house, CRM guest search, and fiscal device list are documented PIN exemptions without outlet cookie. Reports X/journal/handover fall back to JWT outlet when cookie absent. |
 | Migration | Idempotent backfill: one primary `staff_outlet_access` row per existing `staff_rosters.outlet_id`; orchestrator backfill can import F&B export via internal API. |
 
 ## Consequences

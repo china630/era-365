@@ -9,6 +9,7 @@ import { requireFnbSubmodule } from "@/lib/fnb-module-gate";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
+import { tryOrchestratorSyncAfterRosterSave } from "@/lib/staff-outlet-roster-orch-sync";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
@@ -75,7 +76,7 @@ export class LaborRosterController {
           `Waiter PIN pack full (${cap}). Buy another +19 pack.` }, 402);
       }
     }
-    const row = await upsertStaffRosterRow({
+    const { row, projection } = await upsertStaffRosterRow({
       organizationId,
       staffCode: body.staffCode,
       fullName: body.fullName,
@@ -84,6 +85,7 @@ export class LaborRosterController {
       outletId: body.outletId,
       globalPersonId: body.globalPersonId,
     });
+    await tryOrchestratorSyncAfterRosterSave(session, row.id, projection);
     return sendJson(httpRes, {
       id: row.id,
       staffCode: row.staffCode,

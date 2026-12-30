@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-30 PR #258 gitleaks hygiene `8895135a2`):** Rename `PENDING_ORCH_SYNC_SETTING` fnSetting registry id (SAST gitleaks false positive on `*_SETTING_KEY`). No Scaffold/Gate/Sell change.
 
+**Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r6):** Review r6: roster POST orch sync **only** with `api:staff.outlets.manage` + real actor (no blind `elevated` from roster path); push **only when** outlet assignment fingerprint changes; pending queue stores **fnbRevisionAtQueue** + flush skips `ORCH_REVISION_NEWER`; §27.5 documented exemptions (delivery-inbox org-wide, banquets/in-house/crm/fiscal) + full Nest route scan; reports x/journal/handover **JWT outlet** fallback; orch `clientFnbRevision` on internal replace. **No Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched. Full F&B + orch workforce tests PASS.
+
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r5 `3d550f538`):** Review r5: PIN guard honors **query/body/stream `outletId`** (reports bypass fix); prefixes sales/catalog/print/delivery/offline/reservations + PIN-scoped reads; static Nest route scan; bulk **disabled** codes in CP replace; roster `ensureStaffOutletProjection` → **full-set** orch sync + pending queue (not single-outlet wipe); orch `UserRole.OWNER` + backfill `cpRevision` batch typing. Negatives: query-outlet 403, `OUTLET_REQUIRED`, orch-down pending. **No Scaffold ✅** (UAT unsigned). AC-FNB-LABOR ✅ unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r4 `234773878`):** Review r3/r4 + prod SHARED materialize: backfill ALS per org; idempotent orch backfill; bulk actor + disabled assignments; §27.3.2–3 roster outlet tab; central PIN outlet guard + static test; open-check staff warning + confirm; `runInS2SRequestTenant` on `commercial-outlets/upsert|sync`; orch `structure-internal` `assertMatchingServiceToken`; orch integration job + Postgres service in CI. Negatives: org-unbound backfill, header/body org mismatch, actor required, orch revision newer, PIN guard on ticket/outlet routes. **No Scaffold ✅** (UAT unsigned; Playwright roster not run). AC-FNB-LABOR ✅ unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -125,9 +127,9 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-orchestrator/.../workforce-fnb-staff-outlet.integration.spec.ts` | FNB-WEB-PR1A orch backfill skip NAFTANI, actor/`elevated` replace — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/integration/commercial-outlets-upsert.shared.integration.spec.ts` | FNB-09 / FNB-WEB-PR1A SHARED materialize upsert with stale process bind — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/staff-outlet-orchestrator-backfill.spec.ts` | FNB-WEB-PR1A unscoped org discovery for backfill worker — not Scaffold ✅ |
-| `scripts/__tests__/check-pin-outlet-central-guard.spec.mjs` | FNB-WEB-PR1A central guard + **uncovered Nest route scan** (r5) — not Scaffold ✅ |
+| `scripts/__tests__/check-pin-outlet-central-guard.spec.mjs` | FNB-WEB-PR1A central guard + **all enterFnbStaff routes** guarded or documented exempt (r6) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pin-outlet-data-guard.spec.ts` | FNB-WEB-PR1A query `outletId` deny + catalog `OUTLET_REQUIRED` — not Scaffold ✅ |
-| `era-fnb-pos/__tests__/staff-outlet-orch-notify.spec.ts` | FNB-WEB-PR1A roster full-set orch sync + pending on CP down — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/staff-outlet-orch-notify.spec.ts` | FNB-WEB-PR1A orch sync actor/revision + pending `fnbRevisionAtQueue` / ORCH_REVISION_NEWER — not Scaffold ✅ |
 | `era-orchestrator/.../structure-internal.controller.spec.ts` | FNB-09 managed-secret token on structure internal — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-outlet-commercial-resolve.spec.ts` | FNB-WEB-PR1A unmapped ops/commercial resolve (no silent alias) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |

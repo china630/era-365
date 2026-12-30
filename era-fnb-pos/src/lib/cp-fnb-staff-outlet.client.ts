@@ -26,9 +26,12 @@ export async function replaceStaffOutletsOnCp(input: {
   outletCodes: string[];
   primaryOutletCode?: string | null;
   actorEmploymentId?: string | null;
+  actorUserId?: string | null;
   organizationId?: string;
   /** Org admin / outlets.manage bypass — internal replace requires actor or elevated. */
   elevated?: boolean;
+  /** F&B projection max cpRevision; skip replace when orchestrator is newer. */
+  clientFnbRevision?: number;
 }): Promise<void> {
   const organizationId = input.organizationId?.trim() || requestOrganizationId();
   const base = orchBase();
@@ -53,13 +56,18 @@ export async function replaceStaffOutletsOnCp(input: {
         primaryOutletCode: input.primaryOutletCode
           ? fnbOpsCodeFromCommercialCode(input.primaryOutletCode)
           : undefined,
+        actorUserId: input.actorUserId ?? undefined,
         actorEmploymentId: input.actorEmploymentId ?? undefined,
         elevated: input.elevated === true ? true : undefined,
+        clientFnbRevision: input.clientFnbRevision,
       }),
     },
   );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 409 && text.includes("ORCH_REVISION_NEWER")) {
+      throw new Error("ORCH_REVISION_NEWER");
+    }
     throw new Error(`CP staff-outlet replace ${res.status} ${text.slice(0, 160)}`);
   }
 }

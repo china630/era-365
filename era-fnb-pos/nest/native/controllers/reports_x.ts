@@ -6,6 +6,7 @@ import { todayBakuYmd } from "@era/satellite-kit/time";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { buildXReport } from "@/lib/nafta-x-report";
+import { sessionResolvedOutletId } from "@/lib/outlet-session-scope";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const querySchema = z.object({
@@ -33,7 +34,7 @@ export class ReportsXController {
       outletId: url.searchParams.get("outletId") ?? undefined,
       date: url.searchParams.get("date") ?? undefined,
     });
-    const outletId = q.outletId ?? (nestOutletId(httpReq));
+    const outletId = q.outletId ?? sessionResolvedOutletId(session, nestOutletId(httpReq));
     if (!outletId) return sendJson(httpRes, { error: "Select an outlet" }, 400);
     const report = await buildXReport(outletId, q.date ?? todayBakuYmd());
     if (!report) return sendJson(httpRes, { error: "Outlet not found" }, 404);

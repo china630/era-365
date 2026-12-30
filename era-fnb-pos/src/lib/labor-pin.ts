@@ -118,8 +118,8 @@ export async function upsertStaffRosterRow(data: {
   const { ensureStaffOutletProjectionForRoster } = await import(
     "@/lib/staff-outlet-access.service"
   );
-  await ensureStaffOutletProjectionForRoster(row);
-  return row;
+  const projection = await ensureStaffOutletProjectionForRoster(row);
+  return { row, projection };
 }
 
 export function findStaffRosterByStaffCode(staffCode: string) {

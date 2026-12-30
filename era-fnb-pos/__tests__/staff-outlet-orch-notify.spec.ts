@@ -1,6 +1,8 @@
 const listAssignedMock = jest.fn();
+const maxRevMock = jest.fn();
 jest.mock("@/lib/staff-outlet-access.service", () => ({
   listAssignedStaffOutletIds: (...args: unknown[]) => listAssignedMock(...args),
+  maxStaffOutletFnbCpRevision: (...args: unknown[]) => maxRevMock(...args),
 }));
 
 const replaceMock = jest.fn();
@@ -22,6 +24,7 @@ jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 
 import {
   markStaffOutletOrchestratorPending,
+  syncStaffOutletAssignmentsToOrchestrator,
   syncStaffOutletAssignmentsToOrchestratorQuiet,
 } from "@/lib/staff-outlet-orch-notify.service";
 
@@ -30,9 +33,10 @@ describe("staff-outlet-orch-notify", () => {
     jest.clearAllMocks();
     prismaMock.fnbSetting.findFirst.mockResolvedValue(null);
     prismaMock.fnbSetting.create.mockResolvedValue({});
+    maxRevMock.mockResolvedValue(2);
   });
 
-  it("pushes full assigned set including disabled outlets", async () => {
+  it("pushes full assigned set with actor context and client revision", async () => {
     prismaMock.staffRoster.findFirst.mockResolvedValue({
       id: "s1",
       cpEmploymentId: "emp-1",
@@ -46,18 +50,23 @@ describe("staff-outlet-orch-notify", () => {
     ]);
     replaceMock.mockResolvedValue(undefined);
 
-    const result = await syncStaffOutletAssignmentsToOrchestratorQuiet("org-1", "s1");
+    const result = await syncStaffOutletAssignmentsToOrchestrator("org-1", "s1", {
+      actorEmploymentId: "actor-emp",
+      fnbClientRevision: 2,
+    });
     expect(result.ok).toBe(true);
     expect(replaceMock).toHaveBeenCalledWith(
       expect.objectContaining({
         outletCodes: ["TA1", "TA2"],
         primaryOutletCode: "TA1",
-        elevated: true,
+        actorEmploymentId: "actor-emp",
+        clientFnbRevision: 2,
       }),
     );
+    expect(replaceMock.mock.calls[0]?.[0]?.elevated).not.toBe(true);
   });
 
-  it("marks pending when orchestrator is unavailable", async () => {
+  it("marks pending with revision when orchestrator is unavailable", async () => {
     prismaMock.staffRoster.findFirst.mockResolvedValue({
       id: "s1",
       cpEmploymentId: "emp-1",
@@ -68,9 +77,33 @@ describe("staff-outlet-orch-notify", () => {
     prismaMock.outlet.findMany.mockResolvedValue([{ id: "o1", code: "TA1", active: true }]);
     replaceMock.mockRejectedValue(new Error("ORCHESTRATOR_UNAVAILABLE"));
 
-    const result = await syncStaffOutletAssignmentsToOrchestratorQuiet("org-1", "s1");
+    const result = await syncStaffOutletAssignmentsToOrchestrator("org-1", "s1", {
+      elevated: true,
+      fnbClientRevision: 5,
+    });
     expect(result.ok).toBe(false);
-    await markStaffOutletOrchestratorPending("org-1", "s1");
+    await markStaffOutletOrchestratorPending("org-1", "s1", 5);
     expect(prismaMock.fnbSetting.create).toHaveBeenCalled();
+  });
+
+  it("drops pending when orchestrator revision is newer", async () => {
+    prismaMock.staffRoster.findFirst.mockResolvedValue({
+      id: "s1",
+      cpEmploymentId: "emp-1",
+      outletId: "o1",
+      organizationId: "org-1",
+    });
+    listAssignedMock.mockResolvedValue(["o1"]);
+    prismaMock.outlet.findMany.mockResolvedValue([{ id: "o1", code: "TA1", active: true }]);
+    replaceMock.mockRejectedValue(new Error("ORCH_REVISION_NEWER"));
+    prismaMock.fnbSetting.findFirst.mockResolvedValue({
+      id: "setting-1",
+      valueJson: { entries: [{ staffId: "s1", fnbRevisionAtQueue: 2 }] },
+    });
+    prismaMock.fnbSetting.delete.mockResolvedValue({});
+
+    const result = await syncStaffOutletAssignmentsToOrchestratorQuiet("org-1", "s1");
+    expect(result.ok).toBe(true);
+    expect(prismaMock.fnbSetting.delete).toHaveBeenCalled();
   });
 });
