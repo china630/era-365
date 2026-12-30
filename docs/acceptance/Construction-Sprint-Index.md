@@ -4,6 +4,8 @@
 **Readiness:** [`Construction-Product-Readiness-Matrix.md`](./Construction-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Construction-Implementation-Matrix.md`](./Construction-Implementation-Matrix.md)
 
+**PR8 merge master (@`fe9dec4e7`, 2026-12-30):** Synced `origin/master` after review; SSOT unchanged (AC-CON-* **🟡**); `check:acceptance` + `:strict` PASS. Gate / `construction.yaml` **unchanged**.
+
 **PR8 request tenant ([#265](https://github.com/china630/era-365/pull/265) r1 `d36ddaf9f`, 2026-12-30):** Construction explicit per-request Nest tenant + Postgres integration (**8**). `UNIFIED-AUTH-01` / AC-CON-TENANT / AC-CON-AUTH-UNIFIED stay 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No SHOW / Scaffold ✅ on tenancy. Gate / Pilot / `construction.yaml` **unchanged**. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
 
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
