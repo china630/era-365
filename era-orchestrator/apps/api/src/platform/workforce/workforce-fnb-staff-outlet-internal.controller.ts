@@ -1,28 +1,15 @@
-import { BadRequestException, Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
-import { Public } from "../../auth/decorators/public.decorator";
-import { assertMatchingServiceToken } from "../../common/utils/internal-service-token.util";
+import { BadRequestException, Body, Controller, Get, Post, Query } from "@nestjs/common";
+import { ServiceAuth } from "../../common/auth/service-auth.decorator";
 import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.service";
 
-/** Service-token routes (F&B cp-fnb-staff-outlet.client). Skip user JWT; assert token in-handler. */
-@Public()
+/** Service-token routes (F&B cp-fnb-staff-outlet.client). */
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("v1/internal/workforce/fnb")
 export class WorkforceFnbStaffOutletInternalController {
   constructor(private readonly outlets: WorkforceFnbStaffOutletService) {}
 
-  private assertServiceToken(
-    authorization: string | undefined,
-    xServiceToken: string | undefined,
-  ): void {
-    assertMatchingServiceToken(authorization, xServiceToken);
-  }
-
   @Get("registry-ops-codes")
-  async registryOpsCodes(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
-    @Query("organizationId") organizationIdRaw: string | undefined,
-  ) {
-    this.assertServiceToken(authorization, xServiceToken);
+  async registryOpsCodes(@Query("organizationId") organizationIdRaw: string | undefined) {
     const organizationId = organizationIdRaw?.trim() ?? "";
     if (!organizationId) throw new BadRequestException("organizationId required");
     const codes = await this.outlets.listRegistryOpsCodes(organizationId);
@@ -31,8 +18,6 @@ export class WorkforceFnbStaffOutletInternalController {
 
   @Post("staff-outlet-access/replace")
   async replace(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
     @Body()
     body: {
       organizationId?: string;
@@ -45,7 +30,6 @@ export class WorkforceFnbStaffOutletInternalController {
       clientFnbRevision?: number;
     },
   ) {
-    this.assertServiceToken(authorization, xServiceToken);
     const organizationId = body.organizationId?.trim() ?? "";
     const employmentId = body.employmentId?.trim() ?? "";
     if (!organizationId || !employmentId) {
@@ -69,8 +53,6 @@ export class WorkforceFnbStaffOutletInternalController {
 
   @Post("staff-outlet-access/backfill")
   async backfill(
-    @Headers("authorization") authorization: string | undefined,
-    @Headers("x-service-token") xServiceToken: string | undefined,
     @Body()
     body: {
       organizationId?: string;
@@ -82,7 +64,6 @@ export class WorkforceFnbStaffOutletInternalController {
       }>;
     },
   ) {
-    this.assertServiceToken(authorization, xServiceToken);
     const organizationId = body.organizationId?.trim() ?? "";
     if (!organizationId) throw new BadRequestException("organizationId required");
     return this.outlets.backfillFromFnbExport(organizationId, body.rows ?? []);

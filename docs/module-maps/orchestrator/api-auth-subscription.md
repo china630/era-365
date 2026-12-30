@@ -30,7 +30,10 @@
 | `POST /v1/structure/satellites/:key/suspend` | `structure.controller.ts` — owner kill sat (`suspendedAt` + endpoint disable) |
 | `GET/POST /v1/structure/outlets` | `structure.controller.ts` — commercial outlet list/create |
 | `PATCH/DELETE /v1/structure/outlets/:id` | `structure.controller.ts` — outlet update/retire |
-| `POST /internal/v1/structure/outlets/upsert` | `structure-internal.controller.ts` — F&B/retail register commercial outlet (service token) |
+| `POST /internal/v1/structure/outlets/upsert` | `structure-internal.controller.ts` — F&B/retail register commercial outlet (`@ServiceAuth("controlPlaneOrSatellite")`) |
+| `POST /internal/v1/licensing/seats/check` | `licensing-seats.controller.ts` — hotel PMS seat check (`@ServiceAuth("licensingSeatCheck")`; `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` or satellite event token) |
+| `GET /v1/internal/site-config/:key` | `internal-site-config.controller.ts` — S2S site config read (`@ServiceAuth("siteConfigInternalRead")`; fail closed) |
+| `POST /platform/reference-data/validate-key` | `reference-data.controller.ts` — Finance entitlement key validate (`@ServiceAuth("financeControlPlaneHeader")`; `x-control-plane-service-token` or Bearer) |
 | `GET/PATCH /v1/admin/organizations/:id/channels` | `admin-channels.controller.ts` — SA integration channels |
 | `POST /v1/admin/organizations/:id/channels/resync` | `admin-channels.controller.ts` — SA recompute PLATFORM edges (+ children) |
 | `POST /v1/admin/channels/resync-all` | `AdminChannelsBatchController` — lab/staging backfill all orgs |

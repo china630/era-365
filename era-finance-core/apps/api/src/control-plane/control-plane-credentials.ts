@@ -1,8 +1,5 @@
 import type { ConfigService } from "@nestjs/config";
-import {
-  resolveOrchestratorBaseUrl,
-  resolveSatelliteEventServiceToken,
-} from "@era/satellite-kit";
+import { resolveOrchestratorBaseUrl } from "@era/satellite-kit";
 import { getSecret, secretSource } from "@era/satellite-kit/secrets";
 
 /**
@@ -26,9 +23,6 @@ export function resolveControlPlaneServiceToken(
     }
     return token;
   }
-  const fromKit = resolveSatelliteEventServiceToken();
-  if (fromKit) return fromKit;
-
   if (config) {
     return (
       config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ||

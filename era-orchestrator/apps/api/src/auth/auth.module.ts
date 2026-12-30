@@ -2,6 +2,7 @@ import { Global, Module, forwardRef } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
+import { ServiceAuthGuard } from "../common/guards/service-auth.guard";
 import { MdmModule } from "../mdm/mdm.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { resolveJwtSecret } from "../security/jwt-secret.util";
@@ -37,6 +38,7 @@ import { WellKnownController } from "./well-known.controller";
     AuthService,
     HandoffTicketStore,
     JwtAuthGuard,
+    ServiceAuthGuard,
     AuthRateLimitService,
     AuthRateLimitGuard,
     AuthRateLimitInterceptor,
@@ -45,6 +47,7 @@ import { WellKnownController } from "./well-known.controller";
     AuthService,
     JwtModule,
     JwtAuthGuard,
+    ServiceAuthGuard,
     AuthRateLimitService,
     AuthRateLimitGuard,
     AuthRateLimitInterceptor,

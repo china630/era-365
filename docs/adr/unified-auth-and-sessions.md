@@ -225,3 +225,23 @@ Agency and buyer passwords may remain in Orchestrator portal account tables unti
 - Finance handoff: `era-finance-core/apps/web` `/auth/cp-handoff`, `era-orchestrator/apps/web/lib/open-finance.ts`
 - Cookie helper: `packages/satellite-kit/src/auth/session.ts` (`authCookieName`)
 - Support widget: `packages/satellite-kit/src/ui/SupportChatWidget.tsx`
+
+## Appendix A — Orchestrator internal service authentication (2026-12-30)
+
+**Status:** Accepted (implementation on `cursor/orchestrator-unified-service-auth-*`)
+
+### Problem
+
+`JwtAuthGuard` is global. Service callers send machine bearer tokens, not staff JWTs. `@Public()` alone skipped user-JWT parsing without enforcing service tokens on some routes (referrals, quota).
+
+### Decision
+
+- `@ServiceAuth(<policy>)` on service-only controllers or handlers, enforced by global `ServiceAuthGuard` together with `JwtAuthGuard`.
+- Policies: `satelliteEventOnly`; `financeControlPlane` (Finance `CONTROL_PLANE_SERVICE_TOKEN` + `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` alias — includes `POST /internal/v1/network-documents/deliver`, same credential as quota/referrals); `financeControlPlaneHeader` (reference-data validate-key: Bearer or `x-control-plane-service-token`); `controlPlaneOrSatellite`; `orchestratorInternalOrControlPlane` (holdings); `licensingSeatCheck` (`ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` with managed-secret rotation, else `SATELLITE_EVENT_SERVICE_TOKEN`); `siteConfigInternalRead` (satellite token in production; satellite or internal in non-prod).
+- Fail closed in every environment when required server tokens are unset (local dev must set service tokens — cloud profile `build` / `.env.example` names).
+- Service-only routes reject verified user JWTs with **403**. `@ServiceAuthExempt()` on a handler opts out of class-level `@ServiceAuth` only (MDM `GET /internal/v1/mdm/health`).
+- Documented mixed routes use `@ServiceAuthException(reason)` (buyer-portal invite/revoke, attendance device tokens, Traefik maintenance forward-auth). Agency-portal hotel invite uses `@ServiceAuth("satelliteEventOnly")` on the route.
+- Finance non-production uses `CONTROL_PLANE_SERVICE_TOKEN` (and documented aliases), not satellite event tokens, for quota/referrals/network-documents.
+- Owner (2026-12-30): enable orchestrator quota assert and capacity reporting with this auth; orchestrator is the single writer of billable usage for Finance operations — Finance duplicate `BillingMeterService` recording on invoice/WhatsApp/OCR assert paths was removed.
+- Preflight (repo root, read-only Postgres): `source scripts/cloud/era-env.sh build && npx tsx era-orchestrator/scripts/quota-assert-preflight.ts`
+- **Finance usage readers (2026-12-30):** Removing duplicate Finance `BillingMeterService.recordUsage` on invoice/OCR/WhatsApp quota assert does not affect trade-credit metering — Finance `trade-credit-meter.service.ts` and `billing-settlement.service.ts` still read Finance-local `accumulatedBalance` / `UsageMeterEvent` for buyer/enrich paths. Orchestrator remains SoR for CP quota meters touched by satellite/Finance assert APIs.
