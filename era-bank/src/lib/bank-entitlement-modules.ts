@@ -1,4 +1,8 @@
-import { hasActiveModule, satelliteOrganizationId } from "@era/satellite-kit";
+import {
+  getSatelliteTenantContext,
+  hasActiveModule,
+  satelliteOrganizationId,
+} from "@era/satellite-kit";
 import { loadBankSubscriptionSnapshot } from "@/lib/engine-client";
 
 export const BANKING_MODULES = [
@@ -16,12 +20,14 @@ export const BANKING_MODULES = [
 
 /** Banking modules the ops nav may show for this org. Gate-only or empty snapshot exposes all L2 modules. */
 export async function bankActiveModules(): Promise<string[]> {
-  let bankOrgId = "";
-  try {
-    const id = satelliteOrganizationId();
-    bankOrgId = id === "demo-org" ? "" : id;
-  } catch {
-    bankOrgId = "";
+  let bankOrgId = getSatelliteTenantContext()?.organizationId?.trim() ?? "";
+  if (!bankOrgId) {
+    try {
+      const id = satelliteOrganizationId();
+      bankOrgId = id === "demo-org" ? "" : id;
+    } catch {
+      bankOrgId = "";
+    }
   }
 
   if (!bankOrgId || process.env.NODE_ENV !== "production") {

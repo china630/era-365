@@ -63,10 +63,21 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-WEB-PR3 | New web POS spec PR 3 (§23 kitchen/print) | [~] | FNB-WEB-PR3 API/SCREEN; ADR Accepted 2026-12-30; `42d69643e` merge `master` #258 + PR3/#258 outlet guards + catalog v10; prior `a2b6783ee`/`f0f26b0de` relay proof; browser UAT open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR5 | New web POS spec PR 5 (§21 approvals / ADR 25.1) | [~] | FNB-WEB-PR5 API/SCREEN; PR #273 through `8ed04e79f` — queue + three-button UI + integration; browser UAT / 19.13 **NOT RUN** — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 | S-WEB-PR1A | Multi-outlet staff (spec PR 1а) | [~] | FNB-WEB-PR1A r7: roster pre-write outlet guard + CP rollback; backfill `cp_revision` write-back; pending actor (no elevated on 403); r6 actor-gated orch + §27.5 scan — not SHIPPED/SHOW; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; auth + release CI) | [~] | FNB-DESKTOP-01 API/SCREEN; structured relay render; `f0f26b0de` r5 `relayPrintOutcome` + `service_relay_pull_test.go`; no PRD AC — no Scaffold ✅; UAT unsigned; exe via `fnb-desktop-release`; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.2.0 (device, hall, payments/fiscal, kitchen print/relay, shift/X/Z; PR 1б staff login PR #267) | [~] | FNB-DESKTOP-01: PR #267 r5 staff restore + trunk #257/#262 on branch; catalog #262 + new-mode web on merged API; jest **336** + integration **17**; vitest restore + Go race; UAT unsigned; no Scaffold ✅; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-30 (PR #267 merge master `f92806a2b`):** absorbed trunk #257 FNB-WEB-PR2 + #262 outlet PLU + prior #256/#258; COVERAGE union; doc conflicts merged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A; `fnb.yaml` untouched.
+
+**2026-12-30 (PR #267 desktop PR 1б review r5 B1 + checklist 1–6):** COVERAGE/IM/PRM/Sprint/UI board; stable restore poll; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A; `fnb.yaml` untouched.
+
+**2026-12-30 (PR #267 desktop PR 1б review r4 B1 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01 r4; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #267 desktop PR 1б review r3 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #267 desktop PR 1б review r2):** restart reconnect, session revoke, course-0 hold on send/switch, race tests, vitest `kitchenSend` — S-DESKTOP `[~]` unchanged; IM/PRM/Coverage/spec/ADR synced; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-30 (PR #267 desktop PR 1б closeout checklist):** checklist 1–6 — COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #262 review R4 `1106f5fa5` closeout):** checklist 1–6 — restore `master` finance lock + orch Prisma generated; `8f3172b90` design tokens; COVERAGE/IM/PRM sync; no Gate/Sell/`fnb.yaml`; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
