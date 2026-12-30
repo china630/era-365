@@ -4,11 +4,15 @@ import {
 } from "@era/satellite-kit/tenancy/boot";
 import { satelliteRuntimeConfig } from "@era/satellite-kit";
 import { peekCrmIntegrationsKek } from "@/lib/integrations/crm-kek";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+import {
+  lastCrmWorkerPoolRegistryFailed,
+  listCrmIntegrationWorkerOrganizationIds,
+} from "@/lib/integrations/worker-tenant";
 
 export type IntegrationWorkerBlocker = "organization_unbound" | "kek_unconfigured";
 
 const warned = new Set<IntegrationWorkerBlocker>();
+let warnedSharedPool = false;
 
 /**
  * Inbound, outbox, IMAP, and OAuth workers share one process.
@@ -31,6 +35,20 @@ export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
     throw err;
   }
   return null;
+}
+
+export function warnSharedPoolRegistryIdle(poolRegistryFailed: boolean): void {
+  if (warnedSharedPool) return;
+  warnedSharedPool = true;
+  if (poolRegistryFailed) {
+    console.warn(
+      "[crm-workers] SHARED: orchestrator pool registry failed or is unreachable; inbound, outbox, email-poller, and oauth-renew idle until registry responds.",
+    );
+    return;
+  }
+  console.warn(
+    "[crm-workers] SHARED: orchestrator pool registry returned no enabled organizations for industry_crm; workers idle until orgs are entitled.",
+  );
 }
 
 export function warnIntegrationWorkersIdle(blocker: IntegrationWorkerBlocker): void {
@@ -57,7 +75,11 @@ export async function runIntegrationWorkerTick(
   }
   const orgIds = await listCrmIntegrationWorkerOrganizationIds();
   if (!orgIds.length) {
-    warnIntegrationWorkersIdle("organization_unbound");
+    if (satelliteRuntimeConfig().deploymentTopology === "SHARED") {
+      warnSharedPoolRegistryIdle(lastCrmWorkerPoolRegistryFailed());
+    } else {
+      warnIntegrationWorkersIdle("organization_unbound");
+    }
     return "idle";
   }
   await work();
@@ -66,4 +88,5 @@ export async function runIntegrationWorkerTick(
 
 export function resetIntegrationWorkerReadinessForTests(): void {
   warned.clear();
+  warnedSharedPool = false;
 }

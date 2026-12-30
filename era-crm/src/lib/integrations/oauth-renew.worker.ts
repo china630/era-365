@@ -5,19 +5,29 @@ import { renewExpiringOAuthTokens } from "@/lib/integrations/oauth-google-ms.ser
 import { syncOpenTasksToCalendars } from "@/lib/integrations/calendar-sync.service";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  listCrmIntegrationWorkerOrganizationIds,
+  logCrmIntegrationWorkerOrgFailure,
+} from "@/lib/integrations/worker-tenant";
 
 let started = false;
 
 async function renewOAuthForEachOrganization(): Promise<void> {
   const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
   for (const organizationId of orgIds) {
-    await runWithSatelliteTenant({ organizationId }, async () => {
-      const n = await renewExpiringOAuthTokens();
-      if (n) console.log("[oauth-renew] refreshed", n);
-      const c = await syncOpenTasksToCalendars();
-      if (c) console.log("[calendar-sync] upserted", c);
-    });
+    try {
+      await runWithSatelliteTenant({ organizationId }, async () => {
+        const n = await renewExpiringOAuthTokens();
+        if (n) console.log("[oauth-renew] refreshed", n);
+        const c = await syncOpenTasksToCalendars();
+        if (c) console.log("[calendar-sync] upserted", c);
+      });
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("oauth-renew", organizationId, err);
+    }
   }
 }
 

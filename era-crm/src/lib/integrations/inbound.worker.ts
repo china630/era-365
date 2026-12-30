@@ -15,15 +15,25 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  listCrmIntegrationWorkerOrganizationIds,
+  logCrmIntegrationWorkerOrgFailure,
+} from "@/lib/integrations/worker-tenant";
 
 export async function processInboundBatch(limit = 25): Promise<number> {
   const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
   let sum = 0;
   for (const organizationId of orgIds) {
-    sum += await runWithSatelliteTenant({ organizationId }, () =>
-      processInboundBatchInTenant(limit),
-    );
+    try {
+      sum += await runWithSatelliteTenant({ organizationId }, () =>
+        processInboundBatchInTenant(limit),
+      );
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("inbound", organizationId, err);
+    }
   }
   return sum;
 }

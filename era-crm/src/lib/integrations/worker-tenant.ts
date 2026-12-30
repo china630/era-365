@@ -6,19 +6,67 @@ import {
 } from "@era/satellite-kit";
 import { resolveSatelliteOrganizationId } from "@era/satellite-kit/tenancy/boot";
 
+type OrgListCache = {
+  ids: string[];
+  poolRegistryFailed: boolean;
+  at: number;
+  deploymentTopology: string;
+};
+
+let orgListCache: OrgListCache | null = null;
+const ORG_LIST_CACHE_MS = 60_000;
+
+export function resetCrmWorkerOrganizationListCacheForTests(): void {
+  orgListCache = null;
+}
+
+export function lastCrmWorkerPoolRegistryFailed(): boolean {
+  return orgListCache?.poolRegistryFailed === true;
+}
+
+/** True when SHARED workers should catch errors per org and continue. */
+export function crmIntegrationWorkersUseSharedIsolation(): boolean {
+  return satelliteRuntimeConfig().deploymentTopology === "SHARED";
+}
+
+export function logCrmIntegrationWorkerOrgFailure(
+  workerName: string,
+  organizationId: string,
+  err: unknown,
+): void {
+  const msg = err instanceof Error ? err.message : String(err);
+  console.error(`[crm-workers] ${workerName} organizationId=${organizationId} ${msg}`);
+}
+
 /** Kit SHARED cron org list (orchestrator pool only — no env override, no DB scan). */
-export async function listCrmIntegrationWorkerOrganizationIds(): Promise<string[]> {
+export async function listCrmIntegrationWorkerOrganizationIds(options?: {
+  bypassCache?: boolean;
+}): Promise<string[]> {
   const topo = satelliteRuntimeConfig().deploymentTopology;
+  if (
+    !options?.bypassCache &&
+    orgListCache &&
+    orgListCache.deploymentTopology === topo &&
+    Date.now() - orgListCache.at < ORG_LIST_CACHE_MS
+  ) {
+    return orgListCache.ids;
+  }
+
   if (topo !== "SHARED") {
     const { organizationId } = resolveSatelliteOrganizationId();
     const id = organizationId?.trim();
-    return id ? [id] : [];
+    const ids = id ? [id] : [];
+    orgListCache = { ids, poolRegistryFailed: false, at: Date.now(), deploymentTopology: topo };
+    return ids;
   }
   try {
-    return await listCronOrganizationIds(() =>
+    const ids = await listCronOrganizationIds(() =>
       fetchPoolOrganizationIdsFromOrch({ satelliteKey: "industry_crm" }),
     );
+    orgListCache = { ids, poolRegistryFailed: false, at: Date.now(), deploymentTopology: topo };
+    return ids;
   } catch {
+    orgListCache = { ids: [], poolRegistryFailed: true, at: Date.now(), deploymentTopology: topo };
     return [];
   }
 }

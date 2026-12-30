@@ -8,7 +8,11 @@ import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
 import type { NormalizedEvent } from "@era/integrations-kit";
 import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  listCrmIntegrationWorkerOrganizationIds,
+  logCrmIntegrationWorkerOrgFailure,
+} from "@/lib/integrations/worker-tenant";
 
 const SEEN_KEY = "imapUidCursor";
 const UID_VALIDITY_KEY = "imapUidValidity";
@@ -62,8 +66,19 @@ export async function pollEmailConnections(): Promise<number> {
   });
   let applied = 0;
   for (const connection of connections) {
-    const secrets = resolveSecrets(connection);
-    const config = JSON.parse(connection.configJson || "{}") as Record<string, string>;
+    let secrets: Record<string, string>;
+    let config: Record<string, string>;
+    try {
+      secrets = resolveSecrets(connection);
+      config = JSON.parse(connection.configJson || "{}") as Record<string, string>;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await prisma.integrationConnection.update({
+        where: { id: connection.id },
+        data: { lastError: message.slice(0, 1000), status: "ERROR" },
+      });
+      continue;
+    }
     const host = String(config.imapHost ?? "");
     const user = String(config.username ?? secrets.username ?? "");
     const pass = String(secrets.password ?? "");
@@ -169,8 +184,14 @@ let loopStarted = false;
 
 async function pollEmailForEachOrganization(): Promise<void> {
   const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
   for (const organizationId of orgIds) {
-    await runWithSatelliteTenant({ organizationId }, () => pollEmailConnections());
+    try {
+      await runWithSatelliteTenant({ organizationId }, () => pollEmailConnections());
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("email-poller", organizationId, err);
+    }
   }
 }
 

@@ -18,17 +18,27 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
-import { listCrmIntegrationWorkerOrganizationIds } from "@/lib/integrations/worker-tenant";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  listCrmIntegrationWorkerOrganizationIds,
+  logCrmIntegrationWorkerOrgFailure,
+} from "@/lib/integrations/worker-tenant";
 
 const MAX_ATTEMPTS = 6;
 
 export async function processOutboxBatch(limit = 20): Promise<number> {
   const orgIds = await listCrmIntegrationWorkerOrganizationIds();
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
   let sum = 0;
   for (const organizationId of orgIds) {
-    sum += await runWithSatelliteTenant({ organizationId }, () =>
-      processOutboxBatchInTenant(limit),
-    );
+    try {
+      sum += await runWithSatelliteTenant({ organizationId }, () =>
+        processOutboxBatchInTenant(limit),
+      );
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("outbox", organizationId, err);
+    }
   }
   return sum;
 }

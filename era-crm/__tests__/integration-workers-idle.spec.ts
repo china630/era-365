@@ -39,6 +39,7 @@ import { runInboundWorkerTick } from "@/lib/integrations/inbound.worker";
 import { runOauthRenewTick } from "@/lib/integrations/oauth-renew.worker";
 import { runOutboxWorkerTick } from "@/lib/integrations/outbox.worker";
 import { resetIntegrationWorkerReadinessForTests } from "@/lib/integrations/worker-readiness";
+import { resetCrmWorkerOrganizationListCacheForTests } from "@/lib/integrations/worker-tenant";
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     inboundEvent: { findMany: jest.fn() },
@@ -83,6 +84,7 @@ beforeEach(() => {
   resetCrmIntegrationsKekMemoryForTests();
   delete process.env.CRM_INTEGRATIONS_KEK;
   runtimeTopo.deploymentTopology = "DEDICATED";
+  resetCrmWorkerOrganizationListCacheForTests();
   resetIntegrationWorkerReadinessForTests();
   for (const fn of findManyMocks()) {
     fn.mockReset();
@@ -203,6 +205,7 @@ describe("CRM integration workers when the process is not configured", () => {
   it("idles in SHARED when pool registry fails or returns no orgs", async () => {
     runtimeTopo.deploymentTopology = "SHARED";
     clearProcessOrganizationBind();
+    resetCrmWorkerOrganizationListCacheForTests();
     process.env.CRM_INTEGRATIONS_KEK = randomBytes(32).toString("base64");
     const kit = jest.requireMock("@era/satellite-kit") as {
       fetchPoolOrganizationIdsFromOrch: jest.Mock;
@@ -213,6 +216,7 @@ describe("CRM integration workers when the process is not configured", () => {
       const first = await tickAll();
       expect(first).toEqual(["idle", "idle", "idle", "idle"]);
       expect(prisma.integrationOutbox.findMany).not.toHaveBeenCalled();
+      resetCrmWorkerOrganizationListCacheForTests();
       kit.fetchPoolOrganizationIdsFromOrch.mockResolvedValueOnce([]);
       const second = await tickAll();
       expect(second).toEqual(["idle", "idle", "idle", "idle"]);

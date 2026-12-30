@@ -210,7 +210,17 @@ export async function renewExpiringOAuthTokens(): Promise<number> {
   const http = createHttpClient();
   let n = 0;
   for (const row of rows) {
-    const secrets = resolveSecrets(row);
+    let secrets: Record<string, string>;
+    try {
+      secrets = resolveSecrets(row);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await prisma.integrationConnection.update({
+        where: { id: row.id },
+        data: { lastError: message.slice(0, 1000), status: "ERROR" },
+      });
+      continue;
+    }
     const refresh = secrets.refreshToken;
     if (!refresh) continue;
     try {
