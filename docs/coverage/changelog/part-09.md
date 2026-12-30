@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #243 round 6: `npm run test:bff-logout` in CI packages job; self-contained legacy-CUID Postgres IT (F&B + retail); clinic refresh drops `withClinicOptionalStaffHttp` (#263). |
 | 2026-12-30 | PR #243 round 5: CUID-safe `prismaStaffUserSubOrControlPlane`; kit `forwardSatelliteStaffLogoutToNest` on industry BFFs; merge #263/#264/#266 tenant; F&B `tickets__id_fire-course` duplicate `const ticket` fix. |
 | 2026-12-30 | PR #243 round 4 `d072462b9` acceptance checklist 1–6: Industry IM/PRM/Platform-Sprint + shared COVERAGE; hotel/crm rows on merge commits. AC-* **🟡**; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | Clinic nest-request-tenant tighten (#263): `era-clinic.json`; `runWithClinicTenant` on import/catalog/imaging/lab; Postgres integration **14**; COVERAGE/IM — stay **🟡**. |

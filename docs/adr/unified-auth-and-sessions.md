@@ -159,9 +159,9 @@ Staff session JWT (all eleven) embeds at minimum:
 7. **Cookies:** browsers get `era_<service>_session` only. **F&B shared terminals:** manager activates the device (`POST /api/auth/terminal`). **After** activation (`era_fnb_terminal` / terminal cookie valid for the outlet), ordinary `POST /api/auth/login` accepts waiter **numeric PIN** for non-manager roles (same body as the industry login form); **before** activation it returns `TERMINAL_REQUIRED` and does not accept PIN-like passwords. `POST /api/auth/pin` remains an optional dedicated terminal waiter path. Manager roles and permission bypass users may use complex passwords on `POST /api/auth/login` without a terminal cookie. **Deferred TD:** manager-bound device gate for nurse/lab tablets and other satellites (documented; F&B only in this wave).
 8. **Maintenance window:** force logout all staff sessions (acceptable one-time).
 9. **BFF logout (industry satellites):** Next `POST /api/auth/logout` must forward **access and refresh** cookies (and legacy contour where applicable) to Nest so `finishSatelliteStaffLogout` revokes refresh `jti` even when access JWT is expired — use `forwardSatelliteStaffLogoutToNest` in `@era/satellite-kit`. **Finance core** uses a separate Nest JWT stack (see finance auth ADR); replay-after-logout there may need an explicit refresh-revocation design if not yet wired.
-9. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
-10. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
-11. **Decommission:** drop `_auth_user_id_map` after sign-off.
+10. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
+11. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
+12. **Decommission:** drop `_auth_user_id_map` after sign-off.
 
 No dual-read of cuid + uuid in session JWTs after cutover.
 
