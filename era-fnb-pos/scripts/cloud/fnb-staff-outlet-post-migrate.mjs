@@ -6,11 +6,6 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-function opsFromCommercial(raw) {
-  const t = raw.trim().toUpperCase();
-  return t.startsWith("FNB-") ? t.slice(4) : t;
-}
-
 async function exportOrg(organizationId) {
   const rows = await prisma.staffOutletAccess.findMany({
     where: { organizationId },
@@ -56,8 +51,8 @@ async function main() {
     "",
   );
   const token =
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || // managed-secrets-env:allow deploy operator env, not prod process
+    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() || // managed-secrets-env:allow deploy operator env, not prod process
     "";
   if (!base || !token) {
     console.log("skip orchestrator staff-outlet backfill (no ORCHESTRATOR_URL or service token)");
