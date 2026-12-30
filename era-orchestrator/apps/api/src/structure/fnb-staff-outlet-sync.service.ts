@@ -44,6 +44,7 @@ export class FnbStaffOutletSyncService {
     organizationId: string;
     revision: number;
     assignments: FnbStaffOutletSyncAssignment[];
+    registryOpsCodes?: string[];
   }): Promise<void> {
     if (input.assignments.length === 0) return;
     const token = this.serviceToken();
@@ -67,6 +68,7 @@ export class FnbStaffOutletSyncService {
         organizationId: input.organizationId,
         revision: input.revision,
         assignments: input.assignments,
+        registryOpsCodes: input.registryOpsCodes ?? [],
       }),
       signal: AbortSignal.timeout(
         Number(process.env.SATELLITE_FANOUT_TIMEOUT_MS ?? 15_000),

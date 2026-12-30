@@ -85,6 +85,16 @@ export async function requireOutletScopeForSession(
 }
 
 /** Call on outlet-scoped data reads/mutations when an outlet id is known (PIN assignment check). */
+export async function denyPinTicketOutlet(
+  session: SatelliteStaffSessionPayload | null | undefined,
+  ticket: { outletId: string } | null | undefined,
+  httpRes: { status: (n: number) => unknown },
+  sendJson: (res: unknown, body: unknown, status?: number) => unknown,
+): Promise<boolean> {
+  if (!ticket) return false;
+  return denyPinOutletAccess(session, ticket.outletId, httpRes, sendJson);
+}
+
 export async function denyPinOutletAccess(
   session: SatelliteStaffSessionPayload | null | undefined,
   outletId: string | null | undefined,

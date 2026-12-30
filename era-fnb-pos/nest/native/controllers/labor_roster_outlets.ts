@@ -10,9 +10,11 @@ import {
   listActiveStaffOutletIds,
 } from "@/lib/staff-outlet-access.service";
 import {
-  managedOutletCodesForSessionStaff,
+  fetchCpFnbRegistryOpsCodes,
   replaceStaffOutletsOnCp,
 } from "@/lib/cp-fnb-staff-outlet.client";
+import { findUserWithRoleById } from "@/lib/fnb-auth.service";
+import { PERMISSIONS as P } from "@/lib/auth/permissions";
 import { listActiveOutlets } from "@/lib/outlet.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
@@ -73,9 +75,11 @@ export class LaborRosterOutletsController {
 
         const assignedIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
         const outlets = await listActiveOutlets();
+        const registryOpsCodes = await fetchCpFnbRegistryOpsCodes(staff.organizationId);
         const registryAlignment = await describeStaffOutletRegistryAlignment(
           staff.organizationId,
           staff.id,
+          registryOpsCodes,
         );
         const fnbOnlyAssignments = registryAlignment.filter(
           (r) => r.fnbOnly && assignedIds.includes(r.outletId),
@@ -94,6 +98,7 @@ export class LaborRosterOutletsController {
             active: o.active,
             commercialRegistryCode: o.commercialRegistryCode,
           })),
+          syncStatusPath: "/api/labor/staff-outlets/sync-status",
         });
       });
     } catch (err) {
@@ -153,6 +158,31 @@ export class LaborRosterOutletsController {
           if (!actorEmploymentId) {
             return sendJson(httpRes, { error: "Forbidden" }, 403);
           }
+          const targetUser = await prisma.user.findFirst({
+            where: { cpEmploymentId: staff.cpEmploymentId, organizationId: staff.organizationId },
+            select: { id: true },
+          });
+          if (targetUser) {
+            const withRole = await findUserWithRoleById(targetUser.id, staff.organizationId);
+            if (withRole) {
+              let perms: string[] = [];
+              try {
+                perms = JSON.parse(withRole.role.permissionsJson ?? "[]") as string[];
+              } catch {
+                perms = [];
+              }
+              if (
+                withRole.role.code === "BUSINESS_OWNER" ||
+                perms.includes(P.OUTLETS_MANAGE)
+              ) {
+                return sendJson(
+                  httpRes,
+                  { error: "Cannot change outlet assignments for an admin" },
+                  403,
+                );
+              }
+            }
+          }
         }
 
         const outlets = await prisma.outlet.findMany({
@@ -173,6 +203,25 @@ export class LaborRosterOutletsController {
           return sendJson(httpRes, { error: "Primary outlet not found" }, 404);
         }
 
+        const beforeIds = await listActiveStaffOutletIds(staff.organizationId, staff.id);
+        const removedIds = beforeIds.filter((id) => !body.outletIds.includes(id));
+        if (removedIds.length > 0) {
+          const openChecks = await prisma.ticket.count({
+            where: {
+              organizationId: staff.organizationId,
+              outletId: { in: removedIds },
+              status: "OPEN",
+            },
+          });
+          if (openChecks > 0) {
+            return sendJson(
+              httpRes,
+              { error: "OPEN_CHECKS_AT_REMOVED_OUTLET", openChecks },
+              409,
+            );
+          }
+        }
+
         await replaceStaffOutletsOnCp({
           employmentId: staff.cpEmploymentId,
           outletCodes: codes,
@@ -185,7 +234,12 @@ export class LaborRosterOutletsController {
           "StaffRoster",
           staff.id,
           "STAFF_OUTLETS_UPDATE",
-          { outletIds: body.outletIds, primaryOutletId: primary.id },
+          {
+            added: body.outletIds.filter((id) => !beforeIds.includes(id)),
+            removed: removedIds,
+            primaryOutletId: primary.id,
+            outletIds: body.outletIds,
+          },
         );
 
         const refreshed = await prisma.staffRoster.findFirst({

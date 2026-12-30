@@ -34,7 +34,11 @@ export default function StaffRosterPage() {
   const [error, setError] = useState("");
   const [bindId, setBindId] = useState<string | null>(null);
   const [outletsStaffId, setOutletsStaffId] = useState<string | null>(null);
-  const [outletChoices, setOutletChoices] = useState<{ id: string; name: string }[]>([]);
+  const [outletChoices, setOutletChoices] = useState<
+    { id: string; name: string; active?: boolean }[]
+  >([]);
+  const [outletSearch, setOutletSearch] = useState("");
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [selectedOutletIds, setSelectedOutletIds] = useState<string[]>([]);
   const [primaryOutletId, setPrimaryOutletId] = useState<string | null>(null);
   const [fnbOnlyAssignments, setFnbOnlyAssignments] = useState<
@@ -55,6 +59,12 @@ export default function StaffRosterPage() {
 
   useEffect(() => {
     void load();
+    void fetch("/api/labor/staff-outlets/sync-status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { lastError?: string | null } | null) =>
+        setSyncError(s?.lastError?.trim() || null),
+      )
+      .catch(() => undefined);
   }, [load]);
 
   async function bindCard(payload: string) {
@@ -100,7 +110,7 @@ export default function StaffRosterPage() {
     try {
       const res = await fetch(`/api/labor/roster/${staffId}/outlets`);
       const body = (await res.json().catch(() => null)) as {
-        outlets?: { id: string; name: string }[];
+        outlets?: { id: string; name: string; active?: boolean }[];
         assignedOutletIds?: string[];
         primaryOutletId?: string | null;
         fnbOnlyAssignments?: Array<{ code: string; name: string }>;
@@ -117,6 +127,7 @@ export default function StaffRosterPage() {
           ? body.fnbOnlyAssignments.map((r) => ({ code: r.code, name: r.name }))
           : [],
       );
+      setOutletSearch("");
       setOutletsStaffId(staffId);
     } finally {
       setBusy(false);
@@ -170,6 +181,22 @@ export default function StaffRosterPage() {
     <div className="space-y-4">
       <PageHeader title={t("title")} />
       {error ? <p className="text-sm text-[#C0392B]">{error}</p> : null}
+      {syncError ? (
+        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+          {t("outletsSyncStatus")}: {syncError}{" "}
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() =>
+              void fetch("/api/labor/staff-outlets/sync-retry", { method: "POST" }).then(() =>
+                setSyncError(null),
+              )
+            }
+          >
+            {t("outletsSyncRetry")}
+          </button>
+        </p>
+      ) : null}
       <div className={DATA_TABLE_SHELL_CLASS}>
         <table className={DATA_TABLE_CLASS}>
           <thead>
@@ -265,15 +292,30 @@ export default function StaffRosterPage() {
             })}
           </p>
         ) : null}
+        <input
+          type="search"
+          className="mb-3 w-full rounded-lg border border-[#D5DADF] px-3 py-2 text-sm"
+          placeholder={t("outletsSearch")}
+          value={outletSearch}
+          onChange={(e) => setOutletSearch(e.target.value)}
+        />
         <ul className="max-h-64 space-y-2 overflow-y-auto">
-          {outletChoices.map((o) => {
+          {outletChoices
+            .filter((o) => {
+              const q = outletSearch.trim().toLowerCase();
+              if (!q) return true;
+              return o.name.toLowerCase().includes(q) || o.id.toLowerCase().includes(q);
+            })
+            .map((o) => {
             const checked = selectedOutletIds.includes(o.id);
+            const inactiveAssigned = o.active === false && checked;
             return (
               <li key={o.id} className="flex items-center gap-2 text-sm">
                 <input
                   id={`outlet-${o.id}`}
                   type="checkbox"
                   checked={checked}
+                  disabled={o.active === false && !checked}
                   onChange={() => {
                     setSelectedOutletIds((prev) =>
                       checked ? prev.filter((id) => id !== o.id) : [...prev, o.id],
@@ -283,27 +325,41 @@ export default function StaffRosterPage() {
                 />
                 <label htmlFor={`outlet-${o.id}`} className="flex-1 cursor-pointer">
                   {o.name}
+                  {inactiveAssigned ? (
+                    <span className="ml-1 text-xs text-[#C0392B]">({t("outletsDisabled")})</span>
+                  ) : null}
                 </label>
+                <span className="text-xs text-[#7F8C8D]">{t("outletsPrimary")}</span>
                 <input
                   type="radio"
                   name="primary-outlet"
                   checked={primaryOutletId === o.id}
                   disabled={!checked}
                   onChange={() => setPrimaryOutletId(o.id)}
-                  aria-label={o.name}
+                  aria-label={`${t("outletsPrimary")}: ${o.name}`}
                 />
               </li>
             );
           })}
         </ul>
-        <button
-          type="button"
-          className={`${PRIMARY_BUTTON_CLASS} mt-4`}
-          disabled={busy || selectedOutletIds.length === 0}
-          onClick={() => void saveOutlets()}
-        >
-          {t("outletsSave")}
-        </button>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            className={`${SECONDARY_BUTTON_CLASS} flex-1`}
+            disabled={busy}
+            onClick={() => setOutletsStaffId(null)}
+          >
+            {t("outletsCancel")}
+          </button>
+          <button
+            type="button"
+            className={`${PRIMARY_BUTTON_CLASS} flex-1`}
+            disabled={busy || selectedOutletIds.length === 0}
+            onClick={() => void saveOutlets()}
+          >
+            {t("outletsSave")}
+          </button>
+        </div>
       </ModalShell>
     </div>
   );

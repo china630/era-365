@@ -63,6 +63,46 @@ export class WorkforceFnbStaffOutletService {
     }));
   }
 
+  async listRegistryOpsCodes(organizationId: string): Promise<string[]> {
+    const outlets = await this.prisma.commercialOutlet.findMany({
+      where: {
+        organizationId,
+        satelliteKey: SATELLITE_KEY_FNB,
+        status: CommercialOutletStatus.ACTIVE,
+      },
+      select: { code: true },
+    });
+    return [...new Set(outlets.map((o) => this.normalizeCode(o.code)))];
+  }
+
+  private async employmentHasOutletsManage(
+    organizationId: string,
+    employmentId: string,
+  ): Promise<boolean> {
+    const employment = await this.prisma.workforceEmployment.findFirst({
+      where: { id: employmentId, organizationId },
+      select: { platformUserId: true },
+    });
+    if (!employment?.platformUserId) return false;
+    const membership = await this.prisma.organizationMembership.findFirst({
+      where: {
+        organizationId,
+        userId: employment.platformUserId,
+        deletedAt: null,
+      },
+      include: { organizationRole: true },
+    });
+    if (!membership) return false;
+    if (membership.role === "BUSINESS_OWNER") return true;
+    const raw = membership.organizationRole?.permissionsJson ?? "[]";
+    try {
+      const perms = JSON.parse(raw) as string[];
+      return perms.includes("api:outlets.manage");
+    } catch {
+      return false;
+    }
+  }
+
   async listEditorForEmployment(organizationId: string, employmentId: string) {
     const outlets = await this.prisma.commercialOutlet.findMany({
       where: {
@@ -118,6 +158,9 @@ export class WorkforceFnbStaffOutletService {
       where: { id: employmentId, organizationId },
     });
     if (!employment) throw new NotFoundException("Employment not found");
+    if (managed && (await this.employmentHasOutletsManage(organizationId, employmentId))) {
+      throw new ForbiddenException("Cannot change outlet assignments for an organization admin");
+    }
     return managed;
   }
 
@@ -206,10 +249,12 @@ export class WorkforceFnbStaffOutletService {
       };
     });
 
+    const registryOpsCodes = await this.listRegistryOpsCodes(organizationId);
     await this.sync.pushAssignments({
       organizationId,
       revision,
       assignments,
+      registryOpsCodes,
     });
 
     return this.listForEmployment(organizationId, employmentId);

@@ -6,6 +6,7 @@ const prismaMock = {
     deleteMany: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn(),
     findFirstOrThrow: jest.fn(),
   },
   staffRoster: {
@@ -84,6 +85,8 @@ describe("staff-outlet-access", () => {
       { id: "o1", code: "KAFE", active: true },
     ]);
     prismaMock.staffOutletAccess.findFirst.mockResolvedValue(null);
+    prismaMock.staffOutletAccess.findMany.mockResolvedValue([]);
+    prismaMock.staffOutletAccess.updateMany.mockResolvedValue({ count: 0 });
     prismaMock.staffOutletAccess.update.mockResolvedValue({ id: "row1" });
 
     const result = await applyStaffOutletAccessSync({

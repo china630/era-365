@@ -9,6 +9,7 @@ type MeOutlets = {
   pin?: boolean;
   outletSwitchEnabled?: boolean;
   outletName?: string | null;
+  outletId?: string | null;
   assignedOutlets?: Array<{ id: string; name: string }>;
 };
 
@@ -45,8 +46,13 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
     );
   }
 
+  const currentOutletId = me?.outletId?.trim() ?? null;
+  const switchTargetIsCurrent = Boolean(
+    targetId && currentOutletId && targetId === currentOutletId,
+  );
+
   async function confirmSwitch() {
-    if (!targetId || pin.length < 4) return;
+    if (!targetId || pin.length < 4 || switchTargetIsCurrent) return;
     setBusy(true);
     try {
       const res = await fetch("/api/auth/pin/switch-outlet", {
@@ -75,7 +81,9 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
         onClick={() => {
           setOpen(true);
           setPin("");
-          setTargetId(me.assignedOutlets?.[0]?.id ?? null);
+          const firstOther =
+            me.assignedOutlets?.find((o) => o.id !== currentOutletId)?.id ?? null;
+          setTargetId(firstOther);
         }}
       >
         {label}
@@ -85,19 +93,24 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
           <div className="w-full max-w-md rounded-xl bg-white p-4 shadow-lg">
             <p className="text-sm font-semibold text-[#2C3E50]">{t("pinSwitchTitle")}</p>
             <ul className="my-3 max-h-40 space-y-1 overflow-y-auto">
-              {(me.assignedOutlets ?? []).map((o) => (
+              {(me.assignedOutlets ?? []).map((o) => {
+                const isCurrent = o.id === currentOutletId;
+                return (
                 <li key={o.id}>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
+                  <label className={`flex items-center gap-2 text-sm ${isCurrent ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
                     <input
                       type="radio"
                       name="pin-switch-outlet"
                       checked={targetId === o.id}
+                      disabled={isCurrent}
                       onChange={() => setTargetId(o.id)}
                     />
                     {o.name}
+                    {isCurrent ? ` (${t("pinSwitchCurrent")})` : ""}
                   </label>
                 </li>
-              ))}
+              );
+              })}
             </ul>
             <PinPad value={pin} onChange={setPin} disabled={busy} />
             <div className="mt-3 flex gap-2">
@@ -112,7 +125,7 @@ export default function PinOutletSwitch({ className = "" }: { className?: string
               <button
                 type="button"
                 className="flex-1 rounded-lg bg-[#2980B9] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                disabled={busy || pin.length < 4 || !targetId}
+                disabled={busy || pin.length < 4 || !targetId || switchTargetIsCurrent}
                 onClick={() => void confirmSwitch()}
               >
                 {t("pinSwitchConfirm")}

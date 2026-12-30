@@ -180,9 +180,11 @@ export default function SelectOutletPage() {
                     </p>
                     <p className="text-sm">{outlet.shiftOpen ? elektra("shiftOpen") : elektra("shiftClosed")}</p>
                     <p className="text-sm">{elektra("openTables", { count: outlet.openTables ?? 0 })}</p>
-                    <p className="text-sm font-semibold tabular-nums">
-                      {elektra("openTotal", { amount: (outlet.openTotalAzn ?? 0).toFixed(2) })}
-                    </p>
+                    {outlet.openTotalAzn != null ? (
+                      <p className="text-sm font-semibold tabular-nums">
+                        {elektra("openTotal", { amount: Number(outlet.openTotalAzn).toFixed(2) })}
+                      </p>
+                    ) : null}
                   </div>
                 </button>
               );

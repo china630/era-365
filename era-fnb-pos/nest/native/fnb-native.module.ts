@@ -83,6 +83,8 @@ import { LaborClockController } from "./controllers/labor_clock";
 import { LaborRosterController } from "./controllers/labor_roster";
 import { LaborRosterCardController } from "./controllers/labor_roster_card";
 import { LaborRosterOutletsController } from "./controllers/labor_roster_outlets";
+import { LaborStaffOutletSyncController } from "./controllers/labor_staff_outlet_sync";
+import { LaborOutletStaffController } from "./controllers/labor_outlet_staff";
 import { LocaleController } from "./controllers/locale";
 import { MenuController } from "./controllers/menu";
 import { MenuModifierGroupsController } from "./controllers/menu_modifier-groups";
@@ -245,6 +247,8 @@ import { KitApiController } from "../kit-api.controller";
     LaborClockSessionController,
     LaborRosterController,
     LaborRosterOutletsController,
+    LaborStaffOutletSyncController,
+    LaborOutletStaffController,
     LaborRosterCardController,
     LocaleController,
     MenuModifierGroupsController,

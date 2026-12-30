@@ -27,6 +27,7 @@ const bodySchema = z.object({
       }),
     )
     .default([]),
+  registryOpsCodes: z.array(z.string()).optional(),
 });
 
 @Controller()

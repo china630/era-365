@@ -26,8 +26,9 @@ export async function replaceStaffOutletsOnCp(input: {
   outletCodes: string[];
   primaryOutletCode?: string | null;
   actorEmploymentId?: string | null;
+  organizationId?: string;
 }): Promise<void> {
-  const organizationId = requestOrganizationId();
+  const organizationId = input.organizationId?.trim() || requestOrganizationId();
   const base = orchBase();
   const token = serviceToken();
   if (!base || !token) {
@@ -58,6 +59,25 @@ export async function replaceStaffOutletsOnCp(input: {
     const text = await res.text().catch(() => "");
     throw new Error(`CP staff-outlet replace ${res.status} ${text.slice(0, 160)}`);
   }
+}
+
+export async function fetchCpFnbRegistryOpsCodes(organizationId: string): Promise<string[]> {
+  const base = orchBase();
+  const token = serviceToken();
+  if (!base || !token) return [];
+  const res = await fetch(
+    `${base}/v1/internal/workforce/fnb/registry-ops-codes?organizationId=${encodeURIComponent(organizationId)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "x-service-token": token,
+      },
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+  if (!res.ok) return [];
+  const body = (await res.json()) as { codes?: string[] };
+  return Array.isArray(body.codes) ? body.codes : [];
 }
 
 export async function managedOutletCodesForSessionStaff(

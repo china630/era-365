@@ -85,6 +85,14 @@ async function main() {
   } catch (err) {
     console.error("[fnb-pos] fiscal sale queue drain timer skipped", err);
   }
+  try {
+    const { startStaffOutletOrchestratorBackfillWorker } = await import(
+      "@/lib/staff-outlet-orchestrator-backfill.service"
+    );
+    startStaffOutletOrchestratorBackfillWorker();
+  } catch (err) {
+    console.error("[fnb-pos] staff-outlet orchestrator backfill worker skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.FNB_NEST_PORT ?? 13202);
   await app.listen(port, "127.0.0.1");
   console.log(`fnb nest http://127.0.0.1:${port}`);

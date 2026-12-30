@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Headers, Post } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
 import { assertMatchingServiceToken } from "../../common/utils/internal-service-token.util";
 import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.service";
 
@@ -11,6 +11,19 @@ export class WorkforceFnbStaffOutletInternalController {
     xServiceToken: string | undefined,
   ): void {
     assertMatchingServiceToken(authorization, xServiceToken);
+  }
+
+  @Get("registry-ops-codes")
+  async registryOpsCodes(
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-service-token") xServiceToken: string | undefined,
+    @Query("organizationId") organizationIdRaw: string | undefined,
+  ) {
+    this.assertServiceToken(authorization, xServiceToken);
+    const organizationId = organizationIdRaw?.trim() ?? "";
+    if (!organizationId) throw new BadRequestException("organizationId required");
+    const codes = await this.outlets.listRegistryOpsCodes(organizationId);
+    return { codes };
   }
 
   @Post("staff-outlet-access/replace")
