@@ -31,6 +31,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
 
     const token = await signSatelliteSession({
       sub: fresh.sub,
+      sid: fresh.sid,
       login: fresh.login,
       email: fresh.email,
       role: fresh.role,

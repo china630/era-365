@@ -20,7 +20,10 @@ import {
   type SatelliteSessionPayload,
 } from "./session";
 import { assertLiveSessionVersion } from "./satellite-staff-refresh";
-import { isStaffSessionSidRevoked } from "./staff-session-revocation";
+import {
+  isStaffBearerTokenRevoked,
+  isStaffSessionSidRevoked,
+} from "./staff-session-revocation";
 
 /** A verified staff session: the org is always present. */
 export type SatelliteStaffSessionPayload = SatelliteSessionPayload & { organizationId: string };
@@ -80,7 +83,9 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
     return null;
   }
 
-  if (isStaffSessionSidRevoked(payload.sid)) return null;
+  if (payload.sid?.trim()) {
+    if (await isStaffSessionSidRevoked(payload.sid)) return null;
+  } else if (await isStaffBearerTokenRevoked(token)) return null;
 
   const organizationId = payload.organizationId?.trim();
   if (!organizationId) return null;

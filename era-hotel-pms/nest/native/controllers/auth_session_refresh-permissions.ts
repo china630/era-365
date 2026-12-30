@@ -38,6 +38,7 @@ export class AuthSessionRefreshPermissionsController {
       const sessionVersion = user.sessionVersion ?? 0;
       const accessToken = await signSatelliteSession({
         sub: session.sub,
+        sid: session.sid,
         login: session.login || user.login,
         role: user.role.code,
         fullName: session.fullName || user.fullName,
@@ -55,6 +56,7 @@ export class AuthSessionRefreshPermissionsController {
           sub: session.sub,
           organizationId: session.organizationId,
           sessionVersion,
+          ...(session.sid?.trim() ? { sid: session.sid.trim() } : {}),
         });
       }
       setSatelliteStaffSessionCookies(httpRes, SAT_STAFF_SERVICE, {

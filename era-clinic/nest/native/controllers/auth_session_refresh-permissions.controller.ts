@@ -35,6 +35,7 @@ export class AuthSessionRefreshPermissionsController {
     const permissions = session.permissions ?? [];
     const token = await signSatelliteSession({
       sub: session.sub,
+      sid: session.sid,
       login: session.login,
       email: session.email,
       role: session.role,

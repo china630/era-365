@@ -35,12 +35,19 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import type { AuthUser } from "./types/auth-user";
 import { ControlPlaneClient } from "../control-plane/control-plane.client";
 import {
+  FINANCE_STAFF_ACCESS_COOKIE,
   FINANCE_STAFF_REFRESH_COOKIE,
   clearFinanceStaffSessionCookies,
   setFinanceCpProxyCookies,
   setFinanceStaffSessionCookies,
   stripStaffTokensFromLoginBody,
 } from "./auth-staff-cookies";
+import {
+  financeExtensionRefreshTokenFromRequest,
+  financeStaffAccessTokenFromRequest,
+  financeStaffBearerFromRequest,
+  financeStaffRefreshTokenFromRequest,
+} from "./finance-staff-request-tokens";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -180,7 +187,18 @@ export class AuthController {
   @Public()
   @Post("extension/logout")
   @ApiOperation({ summary: "Clear extension refresh cookie (refresh_token_ext)" })
-  extensionLogout(@Res({ passthrough: true }) res: Response) {
+  async extensionLogout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const accessToken = financeStaffBearerFromRequest(req);
+    const refreshToken = financeExtensionRefreshTokenFromRequest(req);
+    if (accessToken || refreshToken) {
+      await this.auth.logoutExtensionStaffSession({
+        accessToken,
+        refreshToken,
+      });
+    }
     this.auth.clearExtensionRefreshCookie(res);
     return { ok: true };
   }
@@ -201,11 +219,18 @@ export class AuthController {
     return stripStaffTokensFromLoginBody(out);
   }
 
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @Public()
   @Post("logout")
-  @ApiOperation({ summary: "Очистить refresh cookie (access можно отбросить на клиенте)" })
-  logout(@Res({ passthrough: true }) res: Response) {
+  @ApiOperation({
+    summary:
+      "Revoke current staff session (access may be expired; refresh cookie is enough)",
+  })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const accessToken = financeStaffAccessTokenFromRequest(req);
+    const refreshToken = financeStaffRefreshTokenFromRequest(req);
+    if (accessToken || refreshToken) {
+      await this.auth.logoutStaffSession({ accessToken, refreshToken });
+    }
     clearFinanceStaffSessionCookies(res);
     this.auth.clearRefreshCookie(res);
     return { ok: true };
@@ -264,6 +289,7 @@ export class AuthController {
       user.userId,
       dto.organizationId,
       authorization,
+      user.sessionSid,
     );
     this.applyStaffSessionCookies(res, out);
     return stripStaffTokensFromLoginBody(out);
