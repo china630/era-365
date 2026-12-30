@@ -5,8 +5,10 @@ import {
   authCookieName,
   enterSatelliteTenant,
   orchestratorStaffAuthClientFromEnv,
+  resolveLinkedStaffUserByCpEmployment,
+  rosterPinSessionPrincipal,
   signSatelliteSession,
-  verifyStaffCredentialsWithOrchestrator,
+  verifyRosterPinWithOrchestrator,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
@@ -84,22 +86,18 @@ export class AuthPinController {
     if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
       return sendJson(httpRes, { error: "PIN_LOCKED" }, 429);
     }
-    const linkedUser = await prisma.user.findFirst({
-      where: { organizationId: terminal.organizationId, login: staff.staffCode },
-      select: { id: true, controlPlaneUserId: true },
+    const linkedUser = await resolveLinkedStaffUserByCpEmployment(
+      prisma,
+      terminal.organizationId,
+      staff.cpEmploymentId,
+    );
+    const client = orchestratorStaffAuthClientFromEnv();
+    const pinOk = await verifyRosterPinWithOrchestrator({
+      client,
+      organizationId: terminal.organizationId,
+      linkedUser,
+      pin: body.pin,
     });
-    let pinOk = false;
-    try {
-      const client = orchestratorStaffAuthClientFromEnv();
-      await verifyStaffCredentialsWithOrchestrator(client, {
-        organizationId: terminal.organizationId,
-        identifier: staff.staffCode,
-        password: body.pin,
-      });
-      pinOk = true;
-    } catch {
-      pinOk = false;
-    }
     if (!pinOk) {
       const fails = staff.pinFailCount + 1;
       await recordStaffPinFailure(
@@ -111,8 +109,11 @@ export class AuthPinController {
     }
 
     await clearStaffPinFailures(staff.id);
-    const sessionSub =
-      linkedUser?.controlPlaneUserId ?? linkedUser?.id ?? staff.id;
+    const { sessionSub, sessionLogin } = rosterPinSessionPrincipal({
+      rosterStaffId: staff.id,
+      rosterStaffCode: staff.staffCode,
+      linkedUser,
+    });
 
     const roleCode = pinRoleToCode(staff.pinRole);
     const role = await findPinRoleByCode(terminal.organizationId, roleCode);
@@ -122,7 +123,7 @@ export class AuthPinController {
 
     const token = await signSatelliteSession({
       sub: sessionSub,
-      login: staff.staffCode,
+      login: sessionLogin,
       role: roleCode,
       fullName: staff.fullName,
       organizationId: terminal.organizationId,
@@ -136,7 +137,7 @@ export class AuthPinController {
     return sendJson(httpRes, {
       user: {
         id: staff.id,
-        login: staff.staffCode,
+        login: sessionLogin,
         fullName: staff.fullName,
         role: roleCode,
         organizationId: terminal.organizationId,

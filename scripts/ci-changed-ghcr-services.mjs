@@ -39,6 +39,7 @@ export const GHCR_MATRIX = [
   { service: "bank-core", dockerfile: "era-bank-core/Dockerfile", satellite_dir: "", satellite_port: "" },
   { service: "bank", dockerfile: "docker/Dockerfile.satellite", satellite_dir: "era-bank", satellite_port: "3210" },
   { service: "bank-dbo", dockerfile: "docker/Dockerfile.satellite", satellite_dir: "era-bank-dbo", satellite_port: "3211" },
+  { service: "era-maintenance", dockerfile: "era-maintenance/Dockerfile", satellite_dir: "", satellite_port: "" },
 ];
 
 const ALL_SERVICES = GHCR_MATRIX.map((row) => row.service);
@@ -91,6 +92,8 @@ function isForceAll(file) {
   // Copied into every satellite image — must rebuild all GHCR satellites.
   if (file === "docker/scripts/satellite-entrypoint.sh") return true;
   if (file === "docker/scripts/satellite-serve.sh") return true;
+  if (file.startsWith("era-maintenance/")) return true;
+  if (file.startsWith("traefik/")) return true;
   if (file === ".github/workflows/build-images.yml") return true;
   if (file === "scripts/ci-changed-ghcr-services.mjs") return true;
   return false;

@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/fnb-permission.service";
 import { effectiveRolePermissions, isSystemFnbRoleCode } from "@/lib/auth/permissions";
 import { requireFnbSatellite } from "@/lib/fnb-module-gate";
+import { enterRequestTenant } from "@/lib/request-organization";
 import { prisma } from "@/lib/prisma";
 
 export function sessionActorName(
@@ -94,6 +95,8 @@ export async function getSatelliteSession(explicit?: {
   });
   if (!staff) return null;
   const { session, user } = staff;
+  // ALS from readSatelliteStaffSession does not survive further awaits / return to the handler.
+  enterRequestTenant(session.organizationId);
   await requireFnbSatellite(session.organizationId);
 
   if (user.role) {

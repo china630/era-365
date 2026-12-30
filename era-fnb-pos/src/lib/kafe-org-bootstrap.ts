@@ -1,12 +1,10 @@
-import { hashPassword } from "@era/satellite-kit";
+import { hashPassword, runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import {
   ensureSystemFnbRoles,
   resolveFnbEdition,
 } from "@/lib/auth/ensure-system-fnb-roles";
 import { upsertFnbOrgSnapshot } from "@/lib/fnb-org-profile";
-import { enterRequestTenant } from "@/lib/request-organization";
-
 export type KafeOwnerBootstrapInput = {
   organizationId: string;
   email: string;
@@ -29,8 +27,7 @@ export async function ensureKafeOpsSkeleton(input: {
   activeModules?: string[];
 }): Promise<{ outletId: string }> {
   const organizationId = input.organizationId.trim();
-  enterRequestTenant(organizationId);
-
+  return runWithSatelliteTenant({ organizationId }, async () => {
   const activeModules = modulesForKafe(input.activeModules ?? []);
   await upsertFnbOrgSnapshot(organizationId, {
     edition: "kafe",
@@ -73,6 +70,7 @@ export async function ensureKafeOpsSkeleton(input: {
   });
 
   return { outletId: outlet.id };
+  });
 }
 
 /** Local owner password (not PIN). Login + email both resolve at F&B /login. */
@@ -86,6 +84,7 @@ export async function bootstrapKafeOwner(
     throw new Error("organizationId, email and password (min 8) are required");
   }
 
+  return runWithSatelliteTenant({ organizationId }, async () => {
   await ensureKafeOpsSkeleton({
     organizationId,
     cafeName: input.cafeName,
@@ -132,4 +131,5 @@ export async function bootstrapKafeOwner(
   }
 
   return { login };
+  });
 }

@@ -115,6 +115,7 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
               misses: result.misses,
               unplaced: result.unplaced,
               unmoved: result.unmoved,
+              placedLaterWarnings: (result as { placedLaterWarnings?: unknown }).placedLaterWarnings,
             }),
           },
         );

@@ -20,6 +20,7 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
+  showWarning,
 } from "@era/satellite-kit/ui";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
@@ -44,6 +45,7 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import { mergeUnseatedLedgerMisses } from "@/lib/package-assign-unseated-ledger";
+import { placedLaterWarningToastText } from "@/lib/placed-later-warnings";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 import {
   defaultSaxlaDialogStart,
@@ -237,6 +239,7 @@ type CommitPlan = Plan & {
   }>;
   seatOrderIds?: string[];
   seatingContinued?: boolean;
+  placedLaterWarnings?: unknown;
 };
 
 async function postJson(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: CommitPlan }> {
@@ -868,6 +871,10 @@ export function PackageAssignV3Modal({
         if (key) touched.add(key);
       }
       publishSeatOutcome(requested, seatMisses, unplaced, touched);
+      const placedLaterToast = placedLaterWarningToastText(result.data?.placedLaterWarnings, (key, values) =>
+        t(key, values),
+      );
+      if (placedLaterToast) showWarning(placedLaterToast);
       await preview(request);
       await refreshAssign();
       onSaved();

@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-29 | Clinic CLI-57 PR #242: `PackageAssignModal` checkout-morning slot count uses real procedure `durationMin` (snapshot + catalog); same modals. `/sanatorium` care-team size callback stabilized. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/sell/`clinic.yaml` untouched. |
 | 2026-12-29 | FNB-DESKTOP-01 **0.1.5** standalone auth + release Wails bindings — still **SCREEN**; UAT open; exe via workflow; not SHOW. Gate/sell unchanged. |
 | 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root (`12.8px`) merged to `master` with support/terms/calc retail fixes; `lint:no-text-px`. No screen appeared or vanished. Not SHOW. Gate/sell yaml untouched. |
 | 2026-12-26 | Industry PR #227 **re-audit** (`efb227011`): RSC cookie + `/api/auth/me` OR lookup; `/login` + `/sso/callback` unchanged **SCREEN**; COVERAGE **API**; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](../Industry-Unified-Auth-Implementation-Matrix.md)). Not SHOW. Gate/Pilot/edition yaml untouched. |
@@ -150,6 +151,7 @@
 | 2026-11-11 | Guest product polish: HOT-GUEST-APP-01…10 phone shell deepen **SCREEN** (not SHOW). Trip-phase Today + auth/lists/i18n. AC stay 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-12 | Guest chrome + exchange: HOT-GUEST-APP-01/09 overlay Back + TabBar; Nest tenancy import. Stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-13 | Guest stay surface: Today stay/board/folio/transfers; Trip laundry + tours. HOT-GUEST-APP-01/04/10 stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
+| 2026-12-29 | FNB table create re-review `43a0e8c60` — exact typed codes, route-only `TABLE_DUPLICATE`, approved single-POST grid cell, admin save `busy`; autonumber/bulk unchanged **SCREEN** deepen; UAT FB-HALL-01 / UAT-SMOKE §7 unsigned; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-HALL-01 and FNB-DESKTOP-01 Elektra default till (outlet cards, chessboard, order) with Classic switchable — still **SCREEN**; UAT open; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.4 shift, X/Z, gün sonu, and update check on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.3 kitchen routing, print queue, and KDS on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |

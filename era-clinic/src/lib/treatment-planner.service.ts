@@ -41,6 +41,10 @@ import {
   type ScanOrder,
   type ScanStaff,
 } from "@/lib/procedure-slot-scan";
+import {
+  buildPlacedLaterWarningsFromPlanned,
+  type PlacedLaterWarning,
+} from "@/lib/placed-later-warnings";
 function bakuWallTime(ref: Date, hour: number, minute = 0): Date {
   const hh = String(hour).padStart(2, "0");
   const mm = String(minute).padStart(2, "0");
@@ -224,6 +228,8 @@ export type PlaceConfirmedResult = {
   /** Procedure names whose type has no resolvable LOCATION/EQUIPMENT resource. */
   missingCabinNames: string[];
   failures: PlacementFailure[];
+  /** Seated on a later day than where the scan started; earlier days carry scan reasons. */
+  placedLaterWarnings?: PlacedLaterWarning[];
 };
 
 export type CabinScanBag = {
@@ -873,11 +879,13 @@ export async function placeConfirmedProcedures(
     );
   }
 
+  const placedLaterWarnings = buildPlacedLaterWarningsFromPlanned(scanned.planned);
   return {
     placed: written.length,
     placedIds: written,
     missingCabinNames,
     failures,
+    ...(placedLaterWarnings.length > 0 ? { placedLaterWarnings } : {}),
   };
 }
 

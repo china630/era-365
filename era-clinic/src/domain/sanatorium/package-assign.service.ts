@@ -18,6 +18,7 @@ import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium
 import { requestOrganizationId } from "@/lib/request-organization";
 import { type CabinScanBag } from "@/lib/treatment-planner.service";
 import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { mergePlacedLaterWarnings, type PlacedLaterWarning } from "@/lib/placed-later-warnings";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import {
   releaseProcedureOccupancy,
@@ -859,6 +860,10 @@ export async function getPackageAssignSnapshot(
   courseStarted: boolean;
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
+  /** Present only on checkout civil day — slot window before departure for stay adds. */
+  checkoutMorningStayCap: import("@/domain/sanatorium/checkout-morning-stay-cap").CheckoutMorningStayCapCtx | null;
+  /** Procedure code → duration (min) for checkout-morning slot cap (same fallback as server). */
+  procedureDurationMinByCode: Record<string, number>;
   seatingBudgetMs: number;
   dayStartHour: number;
   dayEndHour: number;
@@ -909,6 +914,8 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        checkoutMorningStayCap: null,
+        procedureDurationMinByCode: {},
         seatingBudgetMs,
         ...snapshotSaxla,
       };
@@ -978,6 +985,8 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        checkoutMorningStayCap: null,
+        procedureDurationMinByCode: {},
         seatingBudgetMs,
         ...snapshotSaxla,
       };
@@ -1061,9 +1070,16 @@ export async function getPackageAssignSnapshot(
 
   const balanceCodes = instance.procedureLines.map((l) => l.procedureCode);
 
+  const { resolveCheckoutMorningDurationMin } = await import(
+    "@/domain/sanatorium/checkout-morning-stay-cap.pure"
+  );
   const types = await prisma.procedureType.findMany({
-    select: { code: true, name: true, needsSite: true, active: true },
+    select: { code: true, name: true, needsSite: true, active: true, durationMin: true },
   });
+  const procedureDurationMinByCode: Record<string, number> = {};
+  for (const row of types) {
+    procedureDurationMinByCode[row.code] = resolveCheckoutMorningDurationMin(row.durationMin);
+  }
   const { loadCatalogDisplayNameMap } = await import(
     "@/domain/catalog/catalog-display-name.service"
   );
@@ -1427,6 +1443,13 @@ export async function getPackageAssignSnapshot(
   const daySeriesCodes = [...(await daySeriesProcedureCodes())];
   const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
   const staySeatMax = await countRemainingStayWorkingDays(episodeId);
+  const { loadCheckoutMorningStayCapCtx } = await import(
+    "@/domain/sanatorium/checkout-morning-stay-cap"
+  );
+  const checkoutMorningStayCap = await loadCheckoutMorningStayCapCtx(
+    instance.endsOn,
+    stayPlan.closedDays,
+  );
 
   return {
     balances: quotaBalances,
@@ -1452,6 +1475,8 @@ export async function getPackageAssignSnapshot(
     daySeriesCodes,
     courseStarted: orders.length > 0 || paidLive > 0,
     staySeatMax,
+    checkoutMorningStayCap,
+    procedureDurationMinByCode,
     seatingBudgetMs,
     ...snapshotSaxla,
   };
@@ -2074,6 +2099,7 @@ export async function assignPackageProcedures(
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
   seatingDeadlineMs?: number;
+  placedLaterWarnings?: PlacedLaterWarning[];
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
@@ -2479,6 +2505,7 @@ export async function assignPackageProcedures(
     schedulingMode?: "OPEN" | "FIXED";
     days?: UnplacedDayVerdict[];
   }> = [];
+  const placedLaterWarnings: PlacedLaterWarning[] = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
   const { pinOpenAttendanceOrders } = await import(
@@ -2641,6 +2668,9 @@ export async function assignPackageProcedures(
         cabinBag,
       });
       if (placement.seatingContinued) cabinBag.seatingContinued = true;
+      if (placement.placedLaterWarnings?.length) {
+        placedLaterWarnings.push(...placement.placedLaterWarnings);
+      }
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       misses.push(
         ...placement.failures.map((row) => ({
@@ -2689,6 +2719,9 @@ export async function assignPackageProcedures(
         cabinBag,
       });
       if (placement.seatingContinued) cabinBag.seatingContinued = true;
+      if (placement.placedLaterWarnings?.length) {
+        placedLaterWarnings.push(...placement.placedLaterWarnings);
+      }
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       placedIds.push(...placement.placedIds);
       misses.push(
@@ -2814,6 +2847,7 @@ export async function assignPackageProcedures(
     daysByProcedure: collectMissDaysByProcedure(misses),
   });
 
+  const mergedLaterWarnings = mergePlacedLaterWarnings(placedLaterWarnings);
   return {
     placed,
     softWarn,
@@ -2825,6 +2859,7 @@ export async function assignPackageProcedures(
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(mergedLaterWarnings.length > 0 ? { placedLaterWarnings: mergedLaterWarnings } : {}),
     ...(cabinBag.seatingContinued ? { seatingContinued: true as const } : {}),
     seatingBudgetMs: cabinBag.seatingBudgetMs,
     seatingDeadlineMs: cabinBag.deadlineMs,
@@ -4282,6 +4317,7 @@ export async function assignPackageMenuLines(
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
   seatingDeadlineMs?: number;
+  placedLaterWarnings?: PlacedLaterWarning[];
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));
@@ -4354,6 +4390,7 @@ export async function assignPackageMenuLines(
   let seatingDeadlineMs: number | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
   const unplaced: UnplacedPackageLine[] = [];
+  let placedLaterWarnings: PlacedLaterWarning[] = [];
   if (studies.length > 0) await preflightPackageStudies(episodeId, studies);
   if (procedures.length > 0) {
     const result = await assignPackageProcedures(episodeId, procedures, {
@@ -4373,6 +4410,9 @@ export async function assignPackageMenuLines(
     if (result.misses) misses.push(...result.misses);
     if (result.seatMisses) seatMisses.push(...result.seatMisses);
     if (result.unplaced) unplaced.push(...result.unplaced);
+    if (result.placedLaterWarnings?.length) {
+      placedLaterWarnings.push(...result.placedLaterWarnings);
+    }
   }
   if (studies.length > 0) {
     placed += await assignPackageStudies(episodeId, studies);
@@ -4391,6 +4431,9 @@ export async function assignPackageMenuLines(
     ...(seatingContinued ? { seatingContinued } : {}),
     ...(seatingBudgetMs != null ? { seatingBudgetMs } : {}),
     ...(seatingDeadlineMs != null ? { seatingDeadlineMs } : {}),
+    ...(placedLaterWarnings.length > 0
+      ? { placedLaterWarnings: mergePlacedLaterWarnings(placedLaterWarnings) }
+      : {}),
   };
 }
 

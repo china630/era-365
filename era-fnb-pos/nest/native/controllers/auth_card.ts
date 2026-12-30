@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, enterSatelliteTenant } from "@era/satellite-kit";
+import { authCookieName, runWithSatelliteTenant } from "@era/satellite-kit";
 import { z } from "zod";
 import { authenticateStaffAccessCard } from "@/lib/access-card/service";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
@@ -33,37 +33,48 @@ export class AuthCardController {
           "unknown";
         assertPinLoginQuota(ip);
 
-        enterSatelliteTenant({ organizationId: terminal.organizationId });
-        const outlet = await findOutletForPinLogin(terminal.outletId, terminal.organizationId);
-        if (
-          !outlet ||
-          (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
-        ) {
-          return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
-        }
+        return runWithSatelliteTenant(
+          { organizationId: terminal.organizationId },
+          async () => {
+            const outlet = await findOutletForPinLogin(
+              terminal.outletId,
+              terminal.organizationId,
+            );
+            if (
+              !outlet ||
+              (outlet.terminalRevokedAt &&
+                outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
+            ) {
+              return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+            }
 
-        const auth = await authenticateStaffAccessCard({
-          organizationId: terminal.organizationId,
-          outletId: outlet.id,
-          payload: body.card,
-        });
-        if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
+            const auth = await authenticateStaffAccessCard({
+              organizationId: terminal.organizationId,
+              outletId: outlet.id,
+              payload: body.card,
+            });
+            if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
 
-        const minted = await mintStaffPinSession({
-          staff: auth.staff,
-          organizationId: terminal.organizationId,
-        });
-        await recordFbAudit(
-          { userId: auth.staff.id, request: { headers: { get: (name) => nestHeader(httpReq, name) } } },
-          "StaffRoster",
-          auth.staff.id,
-          "ACCESS_CARD_LOGIN",
-          { last4: auth.staff.accessCardLast4 ?? null },
+            const minted = await mintStaffPinSession({
+              staff: auth.staff,
+              organizationId: terminal.organizationId,
+            });
+            await recordFbAudit(
+              {
+                userId: auth.staff.id,
+                request: { headers: { get: (name) => nestHeader(httpReq, name) } },
+              },
+              "StaffRoster",
+              auth.staff.id,
+              "ACCESS_CARD_LOGIN",
+              { last4: auth.staff.accessCardLast4 ?? null },
+            );
+            const boundOutletId = auth.staff.outletId || outlet.id;
+            cookieSeconds(httpRes, authCookieName(), minted.token, 60 * 60 * 8);
+            cookieSeconds(httpRes, OUTLET_COOKIE, boundOutletId, 60 * 60 * 24 * 30);
+            return sendJson(httpRes, { user: minted.user, token: minted.token });
+          },
         );
-        const boundOutletId = auth.staff.outletId || outlet.id;
-        cookieSeconds(httpRes, authCookieName(), minted.token, 60 * 60 * 8);
-        cookieSeconds(httpRes, OUTLET_COOKIE, boundOutletId, 60 * 60 * 24 * 30);
-        return sendJson(httpRes, { user: minted.user, token: minted.token });
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

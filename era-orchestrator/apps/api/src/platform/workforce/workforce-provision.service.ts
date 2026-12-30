@@ -623,6 +623,13 @@ export class WorkforceProvisionService {
             `staff credential sync conflicts employment=${employmentId}: ${sync.conflicts.join("; ")}`,
           );
         }
+        if (sync.platformUserId) {
+          await this.prisma.workforceEmployment.update({
+            where: { id: employmentId },
+            data: { platformUserId: sync.platformUserId },
+          });
+          employment.platformUserId = sync.platformUserId;
+        }
       }
     }
 
@@ -1070,6 +1077,9 @@ export class WorkforceProvisionService {
         fullName: args.fullName,
         pinHash,
         login,
+        ...(args.employment.platformUserId
+          ? { platformUserId: args.employment.platformUserId }
+          : {}),
         positionTitle: args.position.name,
         orgUnitName: args.employment.orgUnit.name,
         roleBindingId: args.binding.id,

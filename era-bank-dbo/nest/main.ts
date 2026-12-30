@@ -31,6 +31,20 @@ async function main() {
   );
   const http = app.getHttpAdapter().getInstance();
   http.use(express.json({ limit: "2mb" }));
+  try {
+    const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
+    const result = await onSatelliteBoot({ prisma });
+    if (result.organizationId) {
+      console.info(
+        `[bank-dbo] nest organization bind hydrated source=${result.source} org=${result.organizationId}`,
+      );
+    } else {
+      console.warn("[bank-dbo] nest organization bind not set at boot (Sync or env required in production)");
+    }
+  } catch (err) {
+    console.error("[bank-dbo] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
+  }
   const publicApi = ["/api/health", "/api/auth", "/api/public/platform-links"];
   http.use((req: { originalUrl?: string; url?: string; headers: Record<string, unknown> }, res: { status: (code: number) => { json: (body: unknown) => void } }, next: () => void) => {
     const pathname = String(req.originalUrl ?? req.url ?? "").split("?")[0];

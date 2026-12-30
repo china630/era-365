@@ -22,7 +22,7 @@ import {
   mergeLoginHostnamesForOrg,
   type LoginHostnameSyncRow,
 } from "./login-hostname-persist";
-import { enterSatelliteTenant } from "./satellite-tenant-context";
+import { enterSatelliteTenant, runWithSatelliteTenant } from "./satellite-tenant-context";
 import { kitJson, kitResultToNext, type KitHttpResult } from "./organization-bind";
 import type { KitHeaderSource } from "../http/kit-call";
 import { setOrgAuditExemptPrefixes } from "../audit/audit-exempt-org-cache";
@@ -342,12 +342,15 @@ export function createRuntimeConfigHandlers(opts: RuntimeConfigHandlerOptions = 
       });
     }
     if (body.organizationId && opts.onSharedOrgSnapshot) {
-      await opts.onSharedOrgSnapshot(body.organizationId, {
-        edition: body.edition,
-        activeModules: body.activeModules,
-        hotelModules: body.hotelModules,
-        orgProfile,
-      });
+      const snapOrg = body.organizationId;
+      await runWithSatelliteTenant({ organizationId: snapOrg }, async () =>
+        opts.onSharedOrgSnapshot!(snapOrg, {
+          edition: body.edition,
+          activeModules: body.activeModules,
+          hotelModules: body.hotelModules,
+          orgProfile,
+        }),
+      );
     }
     const cfg = await applySatelliteRuntimeConfig({
       config: patch,

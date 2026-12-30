@@ -124,6 +124,10 @@ The first save asks the start day and hour in its own dialog. Default start roun
 
 Checkout morning stays one question for package and paid misses. A paid miss is held until the guest answers. No-show burns the package quota for both cabin and open attendance when the clinic switch is on (default). Turning it off leaves the balance.
 
+## Amendment (2026-12-29) — civil close is a wall-clock bound
+
+`evaluateCandidateSlot` in `procedure-slot-scan` compares the full procedure end timestamp (`slotEnd`) to the closing wall time on the **same** Baku civil day (`dayClose` from `windowForDay` / noon checkout). End strictly after `dayClose`, or on a later calendar day, is `no_slot`. End exactly at `dayClose` stays allowed. Lunch, guest rest, and `rest_before_close` rules are unchanged.
+
 ## Out of scope
 
 - Implementing the Prisma fields in the same change as this ADR.

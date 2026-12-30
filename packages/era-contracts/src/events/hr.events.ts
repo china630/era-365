@@ -26,6 +26,8 @@ export const staffProvisionedPayloadSchema = z.object({
     .regex(/^[a-f0-9]{32}:[a-f0-9]{128}$/i)
     .optional(),
   login: z.string().optional(),
+  /** Orchestrator `User.id` — required for satellite `control_plane_user_id` when only `pinHash` is sent. */
+  platformUserId: z.string().uuid().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
   positionTitle: z.string().optional(),

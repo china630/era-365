@@ -11,6 +11,11 @@ x-ghcr-image: &ghcr-image
   pull_policy: always
 
 services:
+  era-maintenance:
+    <<: *ghcr-image
+    build: !reset null
+    image: ${GHCR_IMAGE_PREFIX}/era-maintenance:${IMAGE_TAG}
+
   orchestrator:
     <<: *ghcr-image
     build: !reset null

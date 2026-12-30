@@ -16,6 +16,7 @@
     "db:seed:buffet-demo": "tsx prisma/seed-buffet-demo.ts",
     "db:studio": "prisma studio",
     "test": "jest --ci",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=2",
     "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
     "front": "node scripts/fnb-front.mjs",
     "check:i18n-keys": "node scripts/check-fnb-i18n-keys.mjs"

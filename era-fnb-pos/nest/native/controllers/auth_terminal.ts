@@ -1,19 +1,16 @@
 /** Lifted from nest/generated/auth_terminal.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
+import { Controller, Get, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import {
   authCookieName,
-  enterSatelliteTenant,
   expressCookieReader,
   expressKitHeaders,
   handleSatelliteStaffLogoutRequest,
+  runWithSatelliteTenant,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
-import { authenticateFnbStaffLogin, ensureFnbSystemRoles, findLiveTerminalOutlet, findOutletForTerminalBind, findUserWithRoleById, listTillCapableOutlets } from "@/lib/fnb-auth.service";
-import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
-import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
-import { ROLE_CODES } from "@/lib/auth/permissions";
-import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
+import { authenticateFnbStaffLogin, findLiveTerminalOutlet } from "@/lib/fnb-auth.service";
+import { runFnbTerminalBindAfterAuth } from "@/lib/fnb-terminal-bind.flow";
 import { listTerminalStaffRoster } from "@/lib/labor-pin";
 import { readTerminalCookie, signTerminalCookie, TERMINAL_COOKIE, TERMINAL_MAX_MS, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
@@ -21,16 +18,14 @@ import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rej
 async function liveTerminal(request: { headers: { get(name: string): string | null } }) {
   const claims = readTerminalCookie(terminalCookieHeader(request));
   if (!claims) return null;
-  enterSatelliteTenant({ organizationId: claims.organizationId });
-  const outlet = await findLiveTerminalOutlet(
-    claims.outletId,
-    claims.organizationId,
-  );
-  if (!outlet) return null;
-  if (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= claims.boundAt) {
-    return null;
-  }
-  return { claims, outlet };
+  return runWithSatelliteTenant({ organizationId: claims.organizationId }, async () => {
+    const outlet = await findLiveTerminalOutlet(claims.outletId, claims.organizationId);
+    if (!outlet) return null;
+    if (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= claims.boundAt) {
+      return null;
+    }
+    return { claims, outlet };
+  });
 }
 
 
@@ -47,9 +42,10 @@ export class AuthTerminalController {
   
     const live = await liveTerminal({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
     if (!live) return sendJson(httpRes, { bound: false });
-    const staff = await listTerminalStaffRoster(
-      live.claims.organizationId,
-      live.outlet.id,
+    const staff = await runWithSatelliteTenant(
+      { organizationId: live.claims.organizationId },
+      async () =>
+        await listTerminalStaffRoster(live.claims.organizationId, live.outlet.id),
     );
     return sendJson(httpRes, {
       bound: true,
@@ -85,41 +81,20 @@ export class AuthTerminalController {
       body: raw,
     });
     if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
-    const user = auth.user;
-    const organizationId = auth.organizationId;
-    const profile = await getFnbOrgProfile(organizationId);
-    const edition = resolveFnbEdition(profile.edition);
-    await ensureFnbSystemRoles(organizationId, edition);
-    const refreshed = await findUserWithRoleById(auth.user.id);
-    if (!refreshed || refreshed.status !== "ACTIVE") {
-      return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+    const flow = await runFnbTerminalBindAfterAuth({ auth, outletId });
+    if (flow.kind === "error") {
+      return sendJson(httpRes, { error: flow.error }, flow.status);
     }
-    const bypass = hasFnbPermissionBypass({
-      login: refreshed.login,
-      email: refreshed.email ?? undefined,
-      role: refreshed.role.code,
-      isOwner: false,
-    });
-    const manager = refreshed.role.code === ROLE_CODES.MANAGER;
-    if (!bypass && !manager) {
-      return sendJson(httpRes, { error: "TERMINAL_BIND_DENIED" }, 403);
+    if (flow.kind === "needOutlet") {
+      return sendJson(httpRes, { needOutlet: true, outlets: flow.outlets });
     }
-    if (!outletId) {
-      const outlets = await listTillCapableOutlets(organizationId);
-      return sendJson(httpRes, { needOutlet: true, outlets });
-    }
-    const outlet = await findOutletForTerminalBind(outletId, organizationId);
-    if (!outlet) return sendJson(httpRes, { error: "Outlet not found" }, 404);
-    if (outlet.capTill === false) {
-      return sendJson(httpRes, { error: "Outlet has no till — pick a floor/café point" }, 400);
-    }
+  const organizationId = auth.organizationId;
     const boundAt = Date.now();
     const token = signTerminalCookie({
       organizationId,
-      outletId: outlet.id,
+      outletId: flow.outlet.id,
       boundAt,
     });
-    const staff = await listTerminalStaffRoster(organizationId, outlet.id);
     await handleSatelliteStaffLogoutRequest({
       res: httpRes,
       service: SAT_STAFF_SERVICE,
@@ -130,9 +105,9 @@ export class AuthTerminalController {
     cookieSeconds(httpRes, TERMINAL_COOKIE, token, Math.floor(TERMINAL_MAX_MS / 1000));
     return sendJson(httpRes, {
       bound: true,
-      outletCode: outlet.code,
-      outletName: outlet.name,
-      staff,
+      outletCode: flow.outlet.code,
+      outletName: flow.outlet.name,
+      staff: flow.staff,
     });
   
         });

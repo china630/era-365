@@ -44,19 +44,18 @@ export function runWithFnbTenant<T>(
   if (!organizationId) {
     throw new Error("Unauthorized");
   }
-  return runWithSatelliteTenant({ organizationId }, fn);
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  try {
-    const session = await getSatelliteSession({
-      cookies: expressCookieReader(req),
-      headers: expressHeaderReader(req),
-    });
+  const session = await getSatelliteSession({
+    cookies: expressCookieReader(req),
+    headers: expressHeaderReader(req),
+  });
+  if (session?.organizationId?.trim()) {
     return runWithFnbTenant(session, fn);
-  } catch {
-    return fn();
   }
+  return fn();
 }
 
 export function nestOutletId(req: StaffRequest): string | undefined {

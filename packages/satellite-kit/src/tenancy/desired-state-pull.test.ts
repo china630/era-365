@@ -169,6 +169,47 @@ describe("desired-state-pull", () => {
     assert.deepEqual(hooked[0].modules, ["industry_fnb_pos", "fnb_buffet_planner"]);
   });
 
+  it("onSharedOrgSnapshot sees tenant ALS when SHARED cleared process bind", async () => {
+    const orgId = "00000000-0000-4000-8000-0000000000ab";
+    setRuntimeOrganizationId(orgId);
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "real-satellite-event-token-xyz";
+    process.env.ERA_SATELLITE_KEY = "industry_fnb_pos";
+    process.env.ORCHESTRATOR_URL = "http://orch.test:4000";
+
+    const seenTenant: string[] = [];
+    const result = await pullDesiredStateOnce({
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            organizationId: orgId,
+            satelliteKey: "industry_fnb_pos",
+            generatedAt: new Date().toISOString(),
+            config: {
+              organizationId: orgId,
+              deploymentTopology: "SHARED",
+              activeModules: ["industry_fnb_pos"],
+              edition: "kafe",
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      onSharedOrgSnapshot: async (organizationId) => {
+        const { resolveSatelliteTenantOrgId } = await import(
+          "./satellite-tenant-context.js"
+        );
+        seenTenant.push(organizationId);
+        seenTenant.push(resolveSatelliteTenantOrgId());
+      },
+    });
+
+    assert.equal(result.status, "applied");
+    assert.equal(seenTenant.length, 2);
+    assert.equal(seenTenant[0], orgId);
+    assert.equal(seenTenant[1], orgId);
+    assert.equal(satelliteRuntimeConfig().deploymentTopology, "SHARED");
+    assert.equal(satelliteRuntimeConfig().organizationId, undefined);
+  });
+
   it("returns unchanged on second identical pull", async () => {
     const orgId = "00000000-0000-4000-8000-000000000088";
     setRuntimeOrganizationId(orgId);

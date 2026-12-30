@@ -17,6 +17,7 @@ Canonical reference for domains, ports, repo folders, billing slugs, and environ
 | 2 | Finance ERP | `era-finance-core` | `finance-web` | `finance-core` | 3100 | `https://finance-core.era-365.online/` |
 | 3 | Finance API | `era-finance-core` | `finance-core` | `finance-api` ‡ | 4100 | `https://finance-api.era-365.online/` |
 | — | Orchestrator API | `era-orchestrator` | `orchestrator` | `api` | 4000 | `https://api.era-365.online/` |
+| — | Edge maintenance page (internal) | `era-maintenance` | `era-maintenance` | — | 8080 | Traefik routes here when overlay enabled; not a public hostname |
 | 4 | ERA Data Hub | `era-data-hub` | `data-hub` | `data` | 4200 | `https://data.era-365.online/` |
 | 5 | Bank Core (API) | `era-bank-core` | `bank-core` | `bank-api` | 4300 | `https://bank-api.era-365.online/` |
 

@@ -12,6 +12,7 @@ describe("WorkforceProvisionService.reprovision", () => {
     id: EMP,
     globalPersonId: "11111111-1111-4111-8111-111111111111",
     financeEmployeeId: null,
+    platformUserId: "00000000-0000-4000-8000-000000000010",
     satelliteStaffLogin: "emp-08e0a901",
     satelliteStaffPin: null,
     // secrets-scan:allow synthetic scrypt-shaped hash vector (not a real secret)
@@ -24,6 +25,9 @@ describe("WorkforceProvisionService.reprovision", () => {
   };
 
   const prisma = {
+    user: {
+      findUnique: jest.fn().mockResolvedValue({ staffCredentialClass: "MANAGER" }),
+    },
     workforceEmployment: {
       findFirst: jest.fn(),
       update: jest.fn(),
@@ -163,6 +167,9 @@ describe("WorkforceProvisionService.reprovision", () => {
       /^[a-f0-9]{32}:[a-f0-9]{128}$/i,
     );
     expect(provisioned?.[0]?.payload?.pin).toBeUndefined();
+    expect(provisioned?.[0]?.payload?.platformUserId).toBe(
+      "00000000-0000-4000-8000-000000000010",
+    );
   });
 
   it("reprovisions without cpSaved when no login/pin override", async () => {

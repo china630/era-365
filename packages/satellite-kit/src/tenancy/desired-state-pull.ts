@@ -18,6 +18,7 @@ import {
   clearProcessOrganizationBind,
   getRuntimeOrganizationId,
 } from "./organization-bind-runtime";
+import { runWithSatelliteTenant } from "./satellite-tenant-context";
 
 const DESIRED_STATE_PATH = "/v1/internal/satellites/desired-state";
 
@@ -324,11 +325,13 @@ export async function pullDesiredStateOnce(
           ? (configRaw.hotelModules as Record<string, boolean>)
           : undefined;
       try {
-        await opts.onSharedOrgSnapshot(snapOrg, {
-          edition,
-          activeModules,
-          hotelModules,
-        });
+        await runWithSatelliteTenant({ organizationId: snapOrg }, async () =>
+          opts.onSharedOrgSnapshot!(snapOrg, {
+            edition,
+            activeModules,
+            hotelModules,
+          }),
+        );
       } catch (hookErr) {
         console.warn(
           "[desired-state] onSharedOrgSnapshot failed",

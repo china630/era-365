@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { showApiError } from "@era/satellite-kit/ui";
 
 type TableCard = {
   id: string;
@@ -22,6 +23,7 @@ export default function HallGridPage() {
   const [filter, setFilter] = useState<"all" | "open" | "mine">("all");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [creating, setCreating] = useState(false);
 
   async function reload() {
     const res = await fetch("/api/tables");
@@ -38,17 +40,39 @@ export default function HallGridPage() {
 
   async function createTable(e: FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/tables", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, name: code }),
-    });
-    if (!res.ok) {
-      setError(t("managerOnly"));
-      return;
+    if (creating) return;
+    setCreating(true);
+    setError("");
+    const trimmed = code.trim();
+    const payload =
+      trimmed.length > 0 ? { code: trimmed, name: trimmed } : {};
+    try {
+      const res = await fetch("/api/tables", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        if (res.status === 403 || res.status === 401) {
+          setError(t("managerOnly"));
+          return;
+        }
+        if (data?.code === "TABLE_DUPLICATE") {
+          setError(t("tableDuplicate", { code: String(data.tableCode ?? trimmed) }));
+          return;
+        }
+        showApiError(data, t("tableCreateFailed"));
+        return;
+      }
+      if (data && typeof data === "object" && "id" in data) {
+        setTables((prev) => [...prev, data as TableCard]);
+      }
+      setCode("");
+      await reload();
+    } finally {
+      setCreating(false);
     }
-    setCode("");
-    await reload();
   }
 
   const visible = tables.filter((table) => {
@@ -67,7 +91,13 @@ export default function HallGridPage() {
         ))}
         <form onSubmit={createTable} className="ml-auto flex gap-2">
           <input className="rounded border px-2 py-1 text-sm" placeholder={t("newTable")} value={code} onChange={(e) => setCode(e.target.value)} />
-          <button className="rounded border px-2 py-1 text-sm" type="submit">{t("add")}</button>
+          <button
+            className="rounded border px-2 py-1 text-sm disabled:opacity-50"
+            type="submit"
+            disabled={creating}
+          >
+            {creating ? t("adding") : t("add")}
+          </button>
         </form>
       </div>
       {error ? <p className="text-sm">{error}</p> : null}

@@ -554,6 +554,7 @@ export async function commitPackageAssignV3(
     }> = [];
     let unplaced: UnplacedPackageLine[] = [];
     let seatOrderIds: string[] = [];
+    let placedLaterWarnings: import("@/lib/placed-later-warnings").PlacedLaterWarning[] | undefined;
     if (idsToSeat.length > 0) {
       const { assertPackageAssignStart } = await import("@/domain/sanatorium/assign-line-guard");
       if (createdIds.length > 0) await assertPackageAssignStart(episodeId, startAt);
@@ -574,6 +575,9 @@ export async function commitPackageAssignV3(
         scheduleBefore: episode?.programInstance?.endsOn ?? undefined,
       });
       seatingContinued = placement.seatingContinued;
+      if (placement.placedLaterWarnings?.length) {
+        placedLaterWarnings = placement.placedLaterWarnings;
+      }
       const placedSet = new Set(placement.placedIds);
       seatOrderIds = idsToSeat.filter((id) => !placedSet.has(id));
       const nameByCode = new Map(board.catalog.map((row) => [row.code, row.name]));
@@ -622,6 +626,7 @@ export async function commitPackageAssignV3(
       startHm: auditRemembered,
       searchHour: Number.isFinite(searchHour) ? searchHour : null,
       searchHm: auditSearch,
+      ...(placedLaterWarnings?.length ? { placedLaterWarnings } : {}),
     });
     return {
       ...plan,
@@ -630,6 +635,7 @@ export async function commitPackageAssignV3(
       ...(seatMisses.length > 0 ? { seatMisses } : {}),
       ...(unplaced.length > 0 ? { unplaced } : {}),
       ...(seatOrderIds.length > 0 ? { seatOrderIds } : {}),
+      ...(placedLaterWarnings?.length ? { placedLaterWarnings } : {}),
     };
   });
 }

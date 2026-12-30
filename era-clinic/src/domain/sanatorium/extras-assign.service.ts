@@ -241,6 +241,7 @@ export async function prescribeExtras(
     reason: string;
     ymd?: string;
   }>;
+  placedLaterWarnings?: import("@/lib/placed-later-warnings").PlacedLaterWarning[];
   seatingBudgetMs?: number;
   seatingContinued?: true;
 }> {
@@ -408,6 +409,7 @@ export async function prescribeExtras(
     }
   }
   let seatingContinued = false;
+  const placedLaterWarnings: import("@/lib/placed-later-warnings").PlacedLaterWarning[] = [];
   const seatingBudgetMs =
     opts?.cabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
   const baseCabinBag =
@@ -440,10 +442,13 @@ export async function prescribeExtras(
       .filter((row) => row.schedulingMode === "OPEN")
       .map((row) => row.id);
     if (fixedIds.length > 0) {
-      const held = await seatUnpaidExtras(fixedIds, searchStart, cabinBagForSeat);
+      const seatResult = await seatUnpaidExtras(fixedIds, searchStart, cabinBagForSeat);
       if (cabinBagForSeat.seatingContinued) seatingContinued = true;
+      if (seatResult.placedLaterWarnings?.length) {
+        placedLaterWarnings.push(...seatResult.placedLaterWarnings);
+      }
       misses.push(
-        ...held.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
+        ...seatResult.misses.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
       );
     }
     // OPEN = day-bucket across stay (no cabin). Pay keeps the pin; nurse seats on arrival.
@@ -467,6 +472,8 @@ export async function prescribeExtras(
       /* optional cache */
     }
   }
+  const { mergePlacedLaterWarnings } = await import("@/lib/placed-later-warnings");
+  const mergedLater = mergePlacedLaterWarnings(placedLaterWarnings);
   return {
     orderIds: ids.filter((id) => !missedIds.has(id)),
     labOrderIds,
@@ -474,6 +481,7 @@ export async function prescribeExtras(
     misses,
     seatingBudgetMs: cabinBagForSeat.seatingBudgetMs,
     ...(seatingContinued ? { seatingContinued: true as const } : {}),
+    ...(mergedLater.length > 0 ? { placedLaterWarnings: mergedLater } : {}),
   };
 }
 
@@ -567,16 +575,17 @@ async function seatUnpaidExtras(
   ids: string[],
   startAt: Date,
   sharedCabinBag?: Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">,
-): Promise<
-  Array<{
+): Promise<{
+  misses: Array<{
     orderId: string;
     procedureCode: string;
     procedureName: string;
     reason: string;
     ymd?: string;
     hitAttemptCap?: boolean;
-  }>
-> {
+  }>;
+  placedLaterWarnings?: import("@/lib/placed-later-warnings").PlacedLaterWarning[];
+}> {
   await prisma.procedureOrder.updateMany({
     where: { id: { in: ids }, status: { in: ["PENDING_PAY", "PROPOSED"] } },
     data: { status: "PROPOSED" },
@@ -591,6 +600,7 @@ async function seatUnpaidExtras(
     ymd?: string;
     hitAttemptCap?: boolean;
   }> = [];
+  let placedLaterWarnings: import("@/lib/placed-later-warnings").PlacedLaterWarning[] | undefined;
   try {
     const seatingBudgetMs =
       sharedCabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
@@ -605,6 +615,9 @@ async function seatUnpaidExtras(
     });
     if (placement.seatingContinued) {
       cabinBag.seatingContinued = true;
+    }
+    if (placement.placedLaterWarnings?.length) {
+      placedLaterWarnings = placement.placedLaterWarnings;
     }
     reported = placement.failures.map((row) => ({
       orderId: row.orderId,
@@ -673,7 +686,10 @@ async function seatUnpaidExtras(
       }
     }
   }
-  return reported;
+  return {
+    misses: reported,
+    ...(placedLaterWarnings?.length ? { placedLaterWarnings } : {}),
+  };
 }
 
 /**

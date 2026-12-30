@@ -37,6 +37,7 @@ import { ChannelsModule } from "./channels/channels.module";
 import { CommsModule } from "./comms/comms.module";
 import { DocumentsModule } from "./documents/documents.module";
 import { SupportModule } from "./support/support.module";
+import { MaintenanceModule } from "./maintenance/maintenance.module";
 import { LocaleController } from "./locale/locale.controller";
 
 @Module({
@@ -84,6 +85,7 @@ import { LocaleController } from "./locale/locale.controller";
     CommsModule,
     DocumentsModule,
     SupportModule,
+    MaintenanceModule,
   ],
   controllers: [AppController, LocaleController],
   providers: [

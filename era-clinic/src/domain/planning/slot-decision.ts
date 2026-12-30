@@ -72,6 +72,7 @@ export const SLOT_REASON_MESSAGE: Record<PlacementFailureReason, string> = {
   rest_before_close:
     "Not enough time before closing after the guest rest interval on a short working day",
   no_slot: "Selected time is outside working hours",
+  outside_hours: "Selected time is outside working hours",
   past: "Cannot reschedule into the past",
   not_scheduled: "Only a scheduled procedure can be moved",
   anamnesis: "Anamnesis is required before assigning or confirming procedures",

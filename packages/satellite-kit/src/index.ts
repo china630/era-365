@@ -114,6 +114,7 @@ export {
 } from "./tenancy/resolve-peer-satellite-url";
 export {
   runWithSatelliteTenant,
+  runInSatelliteTenant,
   enterSatelliteTenant,
   getSatelliteTenantContext,
   resolveSatelliteTenantOrgId,
@@ -250,6 +251,12 @@ export {
   staffLoginFailureJsonBody,
   staffLoginInvalidBodyError,
 } from "./auth/staff-login-validation";
+export {
+  resolveLinkedStaffUserByCpEmployment,
+  rosterPinSessionPrincipal,
+  verifyRosterPinWithOrchestrator,
+  type LinkedStaffUserRow,
+} from "./auth/roster-orchestrator-staff-link";
 export {
   assignUserRoleWithStaffCredentialSync,
   rethrowStaffCredentialSyncError,

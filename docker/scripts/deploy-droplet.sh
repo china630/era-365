@@ -179,10 +179,12 @@ if [ -z "$services" ]; then
     dump_critical_logs
     exit 1
   fi
-  # Traefik file provider bind-mount: git/rsync can replace dynamic.yml inode while
-  # the container still holds the old file — restart remounts (apex≠app redirect loop).
+  # Traefik: maintenance-overlay.yml is merged via directory provider (watch:true) — no restart
+  # needed for overlay-only changes. Restart once when static traefik.yml or volume mounts change
+  # (e.g. first cutover to traefik/dynamic/ directory). Legacy: single-file dynamic.yml inode
+  # remount after git/rsync may still need this restart.
   if docker ps --format '{{.Names}}' | grep -qx era-traefik; then
-    echo "==> remount Traefik dynamic.yml (restart era-traefik)"
+    echo "==> remount Traefik config bind-mount (restart era-traefik)"
     docker restart era-traefik
     sleep 2
   fi
@@ -214,7 +216,7 @@ else
   fi
   if echo " $services " | grep -q " traefik " || [ -z "${services:-}" ]; then
     if docker ps --format '{{.Names}}' | grep -qx era-traefik; then
-      echo "==> remount Traefik dynamic.yml (restart era-traefik)"
+      echo "==> remount Traefik config bind-mount (restart era-traefik)"
       docker restart era-traefik
       sleep 2
     fi

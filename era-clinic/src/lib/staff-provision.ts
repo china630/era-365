@@ -243,26 +243,27 @@ export async function handleStaffProvisionEvent(event: unknown) {
       });
       previousRoleCode = prevRole?.code;
     }
+    const platformUserId = p.platformUserId?.trim();
     let controlPlaneUserId: string | undefined =
-      resolved.mode === "update"
-        ? existingControlPlaneUserIdForProvision(resolved.existing)
-        : undefined;
+      platformUserId ||
+      (resolved.mode === "update"
+        ? existingControlPlaneUserIdForProvision(resolved.existing) ??
+          resolved.existing?.controlPlaneUserId ??
+          undefined
+        : undefined);
     let sessionVersion: number | undefined;
-    if (plainPin || resolved.mode === "update") {
-      const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
-        organizationId,
-        login,
-        nextRoleCode: role.code,
-        mode: resolved.mode,
-        existingControlPlaneUserId: controlPlaneUserId,
-        previousRoleCode,
-        plainPin,
-      });
-      controlPlaneUserId = cpSync.controlPlaneUserId ?? controlPlaneUserId;
-      sessionVersion = cpSync.sessionVersion;
-    } else {
-      throw new StaffPinRequiredError();
-    }
+    const cpSync = await applyStaffProvisionOrchestratorCredentialSync({
+      organizationId,
+      login,
+      nextRoleCode: role.code,
+      mode: resolved.mode,
+      platformUserId,
+      existingControlPlaneUserId: controlPlaneUserId,
+      previousRoleCode,
+      plainPin,
+    });
+    controlPlaneUserId = cpSync.controlPlaneUserId ?? controlPlaneUserId;
+    sessionVersion = cpSync.sessionVersion;
 
     const { userId, controlPlaneUserId: orchUserId } = resolveStaffProvisionUserKeys({
       mode: resolved.mode,

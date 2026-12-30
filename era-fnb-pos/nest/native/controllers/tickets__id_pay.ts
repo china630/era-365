@@ -215,6 +215,7 @@ export class TicketsIdPayController {
 
   const printChrome = resolveFnbPrintContacts(
     outletToPrintOverlay(ticket.outlet),
+    organizationId,
   );
 
   await recordFbAudit(

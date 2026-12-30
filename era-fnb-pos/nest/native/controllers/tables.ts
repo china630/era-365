@@ -2,7 +2,19 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { createPosTable, findPosHallInOutlet, listOpenHeldTicketsWithTables, listPosTablesForFloor } from "@/lib/hall.service";
+import {
+  createPosTable,
+  findPosHallInOutlet,
+  listOpenHeldTicketsWithTables,
+  listPosTableCodesForOutlet,
+  listPosTableLayoutsForHall,
+  listPosTablesForFloor,
+  outletPosTableCodesConflict,
+  resolvePosTableCreateFields,
+} from "@/lib/hall.service";
+import { allocateGridPositions, POS_TABLE_DEFAULT_SIZE } from "@/lib/pos-table-code";
+import { TABLE_DUPLICATE_CODE } from "@/lib/pos-table-errors";
+import { describeTableRouteError } from "@/lib/pos-table-route-error";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
 import { prisma } from "@/lib/prisma";
@@ -14,8 +26,8 @@ import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, rea
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
-  code: z.string().min(1),
-  name: z.string().min(1),
+  code: z.string().optional(),
+  name: z.string().optional(),
   seats: z.number().int().positive().optional(),
   zone: z.string().nullable().optional(),
   hallId: z.string().nullable().optional(),
@@ -105,23 +117,49 @@ export class TablesController {
     const body = createSchema.parse(httpReq.body);
     const organizationId = requestOrganizationId();
     const outlet = await resolveOpsOutlet(body.outletCode);
-    if (body.hallId) {
-      const hall = await findPosHallInOutlet(body.hallId, outlet.id);
+    const hallId = body.hallId ?? null;
+    if (hallId) {
+      const hall = await findPosHallInOutlet(hallId, outlet.id);
       if (!hall) return sendJson(httpRes, { error: "Hall not found" }, 404);
     }
+    const { code, name } = await resolvePosTableCreateFields(outlet.id, {
+      code: body.code,
+      name: body.name,
+    });
+    const codeRows = await listPosTableCodesForOutlet(outlet.id);
+    const outletCodes = codeRows.map((row) => row.code);
+    if (outletPosTableCodesConflict(outletCodes, code)) {
+      return sendJson(
+        httpRes,
+        { error: "Table code already exists", code: TABLE_DUPLICATE_CODE, tableCode: code },
+        409,
+      );
+    }
+    const layout = await listPosTableLayoutsForHall(outlet.id, hallId);
+    const layoutBoxes = layout.map((row) => ({
+      posX: row.posX,
+      posY: row.posY,
+      width: row.width ?? POS_TABLE_DEFAULT_SIZE.width,
+      height: row.height ?? POS_TABLE_DEFAULT_SIZE.height,
+    }));
+    const [grid] = allocateGridPositions(layoutBoxes, 1);
     const table = await createPosTable({
       organizationId,
       outletId: outlet.id,
-      code: body.code,
-      name: body.name,
+      code,
+      name,
       seats: body.seats ?? 4,
       zone: body.zone ?? null,
-      hallId: body.hallId ?? null,
+      hallId,
+      posX: grid?.posX ?? 0,
+      posY: grid?.posY ?? 0,
     });
     return sendJson(httpRes, table, 201);
   
       });
     } catch (err) {
+      const tableErr = describeTableRouteError(err);
+      if (tableErr) return sendJson(httpRes, tableErr.body, tableErr.status);
       await sendRouteError(httpRes, err);
     }
   }

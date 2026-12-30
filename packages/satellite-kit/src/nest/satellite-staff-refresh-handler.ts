@@ -16,6 +16,7 @@ import { signSatelliteSession, type SatelliteSessionPayload } from "../auth/sess
 import { stripSatelliteStaffTokensFromBody } from "../auth/strip-satellite-staff-tokens";
 import { readCookieHeader } from "../auth/cookie-header";
 import { isStaffSessionSidRevoked } from "../auth/staff-session-revocation";
+import { runWithSatelliteTenant } from "../tenancy/satellite-tenant-context";
 
 export type StaffRefreshUserRow = {
   id: string;
@@ -68,10 +69,12 @@ export async function handleSatelliteStaffRefreshRequest(input: {
     clearSatelliteStaffSessionCookies(input.res, input.service);
     return { ok: false, status: 401, body: { error: "Invalid refresh token" } };
   }
-  const user = await input.loadUserForRefresh(
-    refreshClaims.sub,
-    refreshClaims.organizationId,
-  );
+  const organizationId = refreshClaims.organizationId?.trim() || null;
+  const user = organizationId
+    ? await runWithSatelliteTenant({ organizationId }, async () =>
+        await input.loadUserForRefresh(refreshClaims.sub, organizationId),
+      )
+    : await input.loadUserForRefresh(refreshClaims.sub, refreshClaims.organizationId);
   if (!user?.active) {
     clearSatelliteStaffSessionCookies(input.res, input.service);
     return { ok: false, status: 401, body: { error: "User not found" } };

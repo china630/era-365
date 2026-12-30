@@ -168,6 +168,7 @@ export function packageAssignMissReasonText(
   if (reason === "rest_before_close") return t("packageAssignMissRestBeforeClose");
   if (reason === "patient_rest") return t("packageAssignMissPatientRest");
   if (reason === "no_slot") return t("packageAssignMissNoSlot");
+  if (reason === "outside_hours") return t("packageAssignMissOutsideHours");
   if (reason === "anamnesis") return t("packageAssignMissAnamnesis");
   if (reason === "no_mode") return t("packageAssignMissNoBathMode");
   if (reason === "bath_rest") return t("packageAssignMissBathRest");

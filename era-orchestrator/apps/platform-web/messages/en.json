@@ -238,6 +238,32 @@
       "colOrg": "Organization ID",
       "colCreated": "When"
     },
+    "maintenance": {
+      "title": "Maintenance",
+      "subtitle": "Edge maintenance page and per-satellite Traefik toggles. Platform console stays up when global mode is on.",
+      "loading": "Loading…",
+      "messageAz": "Message (AZ)",
+      "messageRu": "Message (RU)",
+      "messageEn": "Message (EN)",
+      "estimatedEnd": "Estimated end (local, ISO or empty)",
+      "scopesTitle": "Scopes",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "bypass": "Issue bypass cookie (12h)",
+      "bypassDone": "Bypass cookie set in this browser",
+      "scopes": {
+        "global": "Global (all public hosts)",
+        "clinic": "Clinic",
+        "hotel": "Hotel PMS",
+        "fnb": "F&B POS",
+        "finance": "Finance",
+        "crm": "CRM",
+        "hr": "HR (finance host)",
+        "warehouse": "Warehouse (logistics)",
+        "procurement": "Procurement (wholesale)"
+      }
+    },
     "billing": {
       "title": "Billing configuration",
       "subtitle": "Pricing catalog, quotas, and commercial packages.",
@@ -1105,6 +1131,7 @@
     "platformMdmDedup": "Similar people",
     "platformReference": "Reference data",
     "platformEarlyAccess": "Early access",
+    "platformMaintenance": "Maintenance",
     "platformSecurity": "Security",
     "platformSupport": "Support",
     "platformChannex": "Channex",

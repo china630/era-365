@@ -1,4 +1,5 @@
 import type { UnplacedDayVerdict, UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
+import type { PlacedLaterWarning } from "@/lib/placed-later-warnings";
 
 export type PackageAssignAuditMiss = {
   ymd?: string;
@@ -35,6 +36,7 @@ export function packageAssignAuditPayload(input: {
   searchHm?: string | null;
   staffPrefCount?: number;
   seatMisses?: unknown[];
+  placedLaterWarnings?: PlacedLaterWarning[];
 }): Record<string, unknown> {
   const misses = input.misses ?? [];
   return {
@@ -68,6 +70,20 @@ export function packageAssignAuditPayload(input: {
       })),
     })),
     ...(input.seatMisses ? { seatMisses: input.seatMisses } : {}),
+    ...((input.placedLaterWarnings ?? []).length > 0
+      ? {
+          placedLaterWarnings: (input.placedLaterWarnings ?? []).map((row) => ({
+            code: row.code,
+            name: row.name,
+            placedAt: row.placedAt,
+            skippedDays: row.skippedDays.map((day) => ({
+              date: day.date,
+              ...(day.to ? { to: day.to } : {}),
+              reason: day.reason,
+            })),
+          })),
+        }
+      : {}),
     unplaced: (input.unplaced ?? []).map((row) => ({
       procedureCode: row.procedureCode,
       qty: row.qty,
