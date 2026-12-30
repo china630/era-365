@@ -52,6 +52,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-30 (PR #267 desktop PR 1б closeout checklist):** checklist 1–6 — COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
 **2026-12-30 (PR #258 FNB-WEB-PR1A r8 acceptance `62c99799c`):** checklist 1–6 — COVERAGE `FNB-WEB-PR1A` proof CI note; IM/PRM 🟡 unchanged; Gate/Pilot/edition/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #258 FNB-WEB-PR1A r7 acceptance `2e465e181`):** checklist 1–6 — COVERAGE `fnb.md` FNB-WEB-PR1A API/OpsUI actors; IM/PRM 🟡 (no Scaffold ✅); UI board r7 changelog; Gate/Pilot/edition/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
