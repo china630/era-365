@@ -147,10 +147,7 @@ export async function deferTicketToHub(ticketId: string) {
 }
 
 function fireIdempotencyKey(ticketId: string, suffix: string) {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return `fire:${ticketId}:${suffix}:${crypto.randomUUID()}`;
-  }
-  return `fire:${ticketId}:${suffix}:${Date.now()}`;
+  return `fire:${ticketId}:${suffix}`;
 }
 
 export async function fireTicket(ticketId: string) {

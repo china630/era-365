@@ -1,4 +1,5 @@
 import type { KitchenDeliveryMode, Prisma } from "@prisma/client";
+import { assertTenantRawOrganizationId } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { completeClientOp, beginClientOp } from "@/lib/client-op";
 import { deliveryModeUsesPrint, deliveryModeUsesScreen } from "@/lib/kitchen-delivery-mode.pure";
@@ -8,6 +9,8 @@ import { buildKitchenTicketPayload } from "@/lib/kitchen-ticket-payload";
 import { renderKitchenEscpos } from "@/lib/escpos/render-kitchen";
 import { desktopUsesServerKitchenFire } from "@/lib/kitchen-fire.pure";
 import { createRelayJobInTx } from "@/lib/print-job-relay.service";
+import { buildKitchenRenderV1 } from "@/lib/kitchen-render-v1";
+import { resolveKitchenPrintLocale } from "@/lib/kitchen-print-locale";
 
 export type KitchenFireResult = {
   firedCount: number;
@@ -53,6 +56,10 @@ function lineFilter(
   return true;
 }
 
+function derivedFireKey(idem: string, lineIds: string[]): string {
+  return `${idem}:${[...lineIds].sort().join(",")}`;
+}
+
 async function fireResultFromBatch(
   organizationId: string,
   batchId: string,
@@ -68,6 +75,21 @@ async function fireResultFromBatch(
     printWarnings: [],
     blocked: false,
   };
+}
+
+async function findFireBatch(organizationId: string, idem: string, lineIds: string[]) {
+  const derived = lineIds.length > 0 ? derivedFireKey(idem, lineIds) : null;
+  return prisma.kitchenFireBatch.findFirst({
+    where: {
+      organizationId,
+      OR: [
+        { idempotencyKey: idem },
+        ...(derived ? [{ idempotencyKey: derived }] : []),
+        { idempotencyKey: { startsWith: `${idem}:` } },
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 export async function executeKitchenFire(input: {
@@ -87,17 +109,6 @@ export async function executeKitchenFire(input: {
   const legacyDesktop =
     input.source === "desktop" && !(input.serverOwnedKitchenPrint ?? false);
 
-  if (idem) {
-    const batchHit = await prisma.kitchenFireBatch.findFirst({
-      where: { organizationId: input.organizationId, idempotencyKey: idem },
-    });
-    if (batchHit) {
-      return fireResultFromBatch(input.organizationId, batchHit.id, batchHit.deliveryMode);
-    }
-    const begun = await beginClientOp<KitchenFireResult>(input.organizationId, idem, endpoint);
-    if (begun.duplicate) return begun.response;
-  }
-
   const ticket = await prisma.ticket.findFirst({
     where: { id: input.ticketId, organizationId: input.organizationId },
     include: TICKET_INCLUDE,
@@ -113,6 +124,41 @@ export async function executeKitchenFire(input: {
     };
     if (idem) await completeClientOp(input.organizationId, idem, endpoint, fail);
     return fail;
+  }
+
+  const course = input.courseNumber && input.courseNumber > 0 ? input.courseNumber : null;
+  const previewLines = ticket.lines.filter((line) =>
+    lineFilter(line, course, at, {
+      source: input.source,
+      desktopFireAll: input.desktopFireAll,
+    }),
+  );
+  const previewIds = previewLines.map((l) => l.id);
+  const effectiveIdem = idem && previewIds.length > 0 ? derivedFireKey(idem, previewIds) : idem;
+
+  if (idem) {
+    const batchHit = await findFireBatch(input.organizationId, idem, previewIds);
+    if (batchHit && previewIds.length === 0) {
+      return fireResultFromBatch(input.organizationId, batchHit.id, batchHit.deliveryMode);
+    }
+    if (batchHit && previewIds.length > 0) {
+      const sameSet = await prisma.ticketLine.count({
+        where: {
+          organizationId: input.organizationId,
+          kitchenFireBatchId: batchHit.id,
+          id: { in: previewIds },
+        },
+      });
+      if (sameSet === previewIds.length) {
+        return fireResultFromBatch(input.organizationId, batchHit.id, batchHit.deliveryMode);
+      }
+    }
+    const begun = await beginClientOp<KitchenFireResult>(
+      input.organizationId,
+      effectiveIdem ?? idem,
+      endpoint,
+    );
+    if (begun.duplicate) return begun.response;
   }
 
   const deliveryMode = await resolveOutletKitchenDeliveryMode({
@@ -131,18 +177,30 @@ export async function executeKitchenFire(input: {
       blocked: true,
       code: "KITCHEN_DELIVERY_UNSET",
     };
-    if (idem) await completeClientOp(input.organizationId, idem, endpoint, fail);
+    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, fail);
     return fail;
   }
 
-  const course = input.courseNumber && input.courseNumber > 0 ? input.courseNumber : null;
   const shouldCreateServerPrint =
     deliveryModeUsesPrint(deliveryMode) && !legacyDesktop;
+  const locale = shouldCreateServerPrint
+    ? await resolveKitchenPrintLocale(input.organizationId, ticket.outletId)
+    : "az";
 
+  type FireTicket = NonNullable<typeof ticket>;
   const txResult = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT id FROM tickets WHERE id = ${ticket.id} AND organization_id = ${input.organizationId} FOR UPDATE`;
+    const orgId = assertTenantRawOrganizationId(input.organizationId);
+    await tx.$executeRaw`SELECT id FROM tickets WHERE id = ${ticket.id} AND organization_id = ${orgId} FOR UPDATE`;
 
-    const freshLines = ticket.lines.filter((line) =>
+    const locked = (await tx.ticket.findFirst({
+      where: { id: ticket.id, organizationId: input.organizationId },
+      include: TICKET_INCLUDE,
+    })) as FireTicket | null;
+    if (!locked) {
+      return { kind: "empty" as const, deliveryMode };
+    }
+
+    const freshLines = locked.lines.filter((line) =>
       lineFilter(line, course, at, {
         source: input.source,
         desktopFireAll: input.desktopFireAll,
@@ -155,11 +213,11 @@ export async function executeKitchenFire(input: {
 
     const { routes, missingPrinter } = await routeKitchenPrintJobs({
       organizationId: input.organizationId,
-      outletId: ticket.outletId,
-      ticketId: ticket.id,
-      tableId: ticket.tableId,
-      hallId: ticket.table?.hallId ?? null,
-      deviceId: input.deviceId ?? ticket.deviceId,
+      outletId: locked.outletId,
+      ticketId: locked.id,
+      tableId: locked.tableId,
+      hallId: locked.table?.hallId ?? null,
+      deviceId: input.deviceId ?? locked.deviceId,
       lines: freshLines,
     });
 
@@ -167,13 +225,16 @@ export async function executeKitchenFire(input: {
       return { kind: "blocked" as const, deliveryMode, code: "KITCHEN_PRINTER_REQUIRED" };
     }
 
+    const batchKey =
+      idem && freshLines.length > 0 ? derivedFireKey(idem, freshLines.map((l) => l.id)) : idem || null;
+
     const batch = await tx.kitchenFireBatch.create({
       data: {
         organizationId: input.organizationId,
-        ticketId: ticket.id,
+        ticketId: locked.id,
         courseNumber: course,
         deliveryMode,
-        idempotencyKey: idem || null,
+        idempotencyKey: batchKey,
       },
     });
 
@@ -193,26 +254,42 @@ export async function executeKitchenFire(input: {
       return { kind: "empty" as const, deliveryMode };
     }
 
-    const printers = shouldCreateServerPrint
-      ? await tx.fnbPrinter.findMany({
-          where: { organizationId: input.organizationId, outletId: ticket.outletId },
-        })
-      : [];
+    const printedLines = (await tx.ticketLine.findMany({
+      where: {
+        organizationId: input.organizationId,
+        kitchenFireBatchId: batch.id,
+      },
+      include: {
+        menuItem: { select: { station: true, categoryId: true, name: true } },
+        modifiers: true,
+      },
+    })) as FireTicket["lines"];
+
+    const printers = (
+      shouldCreateServerPrint
+        ? await tx.fnbPrinter.findMany({
+            where: { organizationId: input.organizationId, outletId: locked.outletId },
+          })
+        : []
+    ) as Array<{ id: string; widthMm: number; codePage: string }>;
 
     type FnbPrinterRow = (typeof printers)[number];
 
     if (shouldCreateServerPrint) {
+      const printedIds = new Set(printedLines.map((l) => l.id));
+      const printLines = freshLines.filter((l) => printedIds.has(l.id));
       const routedIds = new Set(routes.flatMap((r) => r.lineIds));
       for (const route of routes) {
-        const routedLines = freshLines.filter((l) => route.lineIds.includes(l.id));
+        const routedLines = printLines.filter((l) => route.lineIds.includes(l.id));
+        if (routedLines.length === 0) continue;
         const printer: FnbPrinterRow | undefined = printers.find(
           (p: FnbPrinterRow) => p.id === route.fnbPrinterId,
         );
         const station = routedLines[0]?.menuItem?.station ?? "MAIN";
-        const bytes = renderKitchenEscpos({
-          tableCode: ticket.table?.code ?? null,
-          waiter: ticket.waiterLabel,
-          guests: ticket.covers,
+        const renderInput = {
+          tableCode: locked.table?.code ?? null,
+          waiter: locked.waiterLabel,
+          guests: locked.covers,
           station,
           course: course ?? 0,
           void: false,
@@ -221,33 +298,41 @@ export async function executeKitchenFire(input: {
           lines: routedLines,
           widthMm: printer?.widthMm ?? 80,
           codePage: printer?.codePage ?? "CP857",
+        };
+        const bytes = renderKitchenEscpos(renderInput);
+        const kitchenRenderV1 = buildKitchenRenderV1({
+          ...renderInput,
+          copies: route.copies,
+          locale,
         });
         const meta = buildKitchenTicketPayload({
           batchId: batch.id,
           deliveryMode,
           source: input.source,
-          ticket,
+          ticket: locked,
           lines: routedLines,
           copy: false,
+          locale,
         });
-        await createRelayJobInTx(tx as unknown as import("@prisma/client").Prisma.TransactionClient, {
+        await createRelayJobInTx(tx, {
           organizationId: input.organizationId,
-          ticketId: ticket.id,
+          ticketId: locked.id,
           type: route.documentType,
-          meta,
+          meta: { ...meta, lineIds: routedLines.map((l) => l.id) },
           payloadB64: bytes.toString("base64"),
           printerId: route.fnbPrinterId,
           fnbPrinterId: route.fnbPrinterId,
           relayDeviceId: route.relayDeviceId,
           clientOpId: idem ? `${idem}:${route.documentType}:${route.fnbPrinterId}` : null,
+          kitchenRenderV1,
         });
       }
-      const unrouted = freshLines.filter((l) => !routedIds.has(l.id));
+      const unrouted = printLines.filter((l) => !routedIds.has(l.id));
       if (unrouted.length > 0 && (deliveryMode === "BOTH" || deliveryMode === "PRINT")) {
         await tx.printJob.create({
           data: {
             organizationId: input.organizationId,
-            ticketId: ticket.id,
+            ticketId: locked.id,
             type: "KITCHEN_TICKET",
             status: "FAILED",
             lastError: "Printer not configured",
@@ -278,7 +363,7 @@ export async function executeKitchenFire(input: {
       blocked: true,
       code: txResult.code,
     };
-    if (idem) await completeClientOp(input.organizationId, idem, endpoint, fail);
+    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, fail);
     return fail;
   }
 
@@ -290,7 +375,7 @@ export async function executeKitchenFire(input: {
       printWarnings: [],
       blocked: false,
     };
-    if (idem) await completeClientOp(input.organizationId, idem, endpoint, empty);
+    if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, empty);
     return empty;
   }
 
@@ -306,7 +391,7 @@ export async function executeKitchenFire(input: {
     printWarnings,
     blocked: false,
   };
-  if (idem) await completeClientOp(input.organizationId, idem, endpoint, ok);
+  if (effectiveIdem) await completeClientOp(input.organizationId, effectiveIdem, endpoint, ok);
   return ok;
 }
 

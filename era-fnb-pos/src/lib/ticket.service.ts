@@ -313,6 +313,8 @@ export async function splitLinesToNewTicket(
     covers: number;
     guestName: string | null;
     openedByName: string | null;
+    waiterLabel?: string | null;
+    waiterStaffRosterId?: string | null;
   },
   lineIds: string[],
   organizationIdFallback: string,
@@ -327,6 +329,8 @@ export async function splitLinesToNewTicket(
         covers: source.covers,
         guestName: source.guestName,
         openedByName: source.openedByName ?? openedByName,
+        waiterLabel: source.waiterLabel ?? null,
+        waiterStaffRosterId: source.waiterStaffRosterId ?? null,
         discountPercent: 0,
         subtotalAzn: 0,
         totalAzn: 0,
@@ -458,6 +462,7 @@ export async function createRoomServiceTicket(
   openedByName: string | null,
   lines: RoomServiceLineInput[],
   subtotalAzn: number,
+  waiterStaffRosterId?: string | null,
 ) {
   return prisma.ticket.create({
     data: {
@@ -467,6 +472,7 @@ export async function createRoomServiceTicket(
       guestName,
       roomChargeReservationId: null,
       openedByName,
+      waiterStaffRosterId: waiterStaffRosterId ?? null,
       subtotalAzn,
       totalAzn: subtotalAzn,
       lines: {
