@@ -22,7 +22,7 @@ import { requestOrganizationId } from "@/lib/request-organization";
 import { denyUnlessPermission, denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { TILL_READ_TABLES } from "@/lib/auth/read-permission-sets";
-import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, requireOutletScopeForSession } from "../../bridge";
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -48,7 +48,9 @@ export class TablesController {
   
     const denied = denyUnlessAnyPermission(session, TILL_READ_TABLES);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
-    const selectedOutletId = nestOutletId(httpReq);
+    const scoped = await requireOutletScopeForSession(session!, httpReq, httpRes, sendJson);
+    if (!scoped) return;
+    const selectedOutletId = scoped;
     const tables = await listPosTablesForFloor(selectedOutletId);
     const openTickets = await attachDayNos(await listOpenHeldTicketsWithTables(selectedOutletId));
     const openTicketIds = openTickets.map((row) => row.id);

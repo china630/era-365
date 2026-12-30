@@ -1340,6 +1340,10 @@
     "empty": "Aktiv nöqtə yoxdur — Parametrlərdə yaradın.",
     "loadFailed": "Nöqtələri yükləmək mümkün olmadı",
     "selectFailed": "Nöqtə seçmək mümkün olmadı",
+    "pinSwitchTitle": "Nöqtəni dəyişmək üçün PIN daxil edin",
+    "pinSwitchConfirm": "Dəyiş",
+    "pinSwitchCancel": "Ləğv et",
+    "pinSwitchFailed": "Nöqtəni dəyişmək mümkün olmadı",
     "shape": {
       "cafe": "Kafe",
       "restaurant": "Restoran",
@@ -1585,6 +1589,10 @@
     "invalidCard": "Kart oxunmadı",
     "bindFailed": "Kart bağlanmadı",
     "revokeFailed": "Kart ayrılmadı",
-    "loadFailed": "Personal yüklənmədi"
+    "loadFailed": "Personal yüklənmədi",
+    "outlets": "Giriş nöqtələri",
+    "outletsSave": "Nöqtələri saxla",
+    "outletsSaved": "Nöqtə girişi yeniləndi",
+    "outletsSaveFailed": "Nöqtələr saxlanmadı"
   }
 }

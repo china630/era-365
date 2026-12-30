@@ -103,7 +103,13 @@ export class AuthPinController {
         }
         const staff = resolved.staff;
 
-        if (staff.outletId !== outlet.id) {
+        const { hasStaffOutletAccess } = await import("@/lib/staff-outlet-access.service");
+        const outletAllowed = await hasStaffOutletAccess(
+          terminal.organizationId,
+          staff.id,
+          outlet.id,
+        );
+        if (!outletAllowed) {
           const denied = await denyInvalidPin(staff, body.pin);
           const authErr = pinAuthError(denied.locked);
           return sendJson(httpRes, { error: authErr.error }, authErr.status);

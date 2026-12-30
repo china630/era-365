@@ -356,9 +356,17 @@ export class DesktopV1Controller {
       const pinValue = str(body.pin);
       if (!staffId || pinValue.length < 4) return sendJson(res, { error: "Invalid PIN" }, 401);
       const staff = await findActiveStaffByIdForOrg(staffId, row.organizationId);
-      if (!staff || (row.outletId && staff.outletId !== row.outletId)) {
+      if (!staff) {
         await pinMatches(null, pinValue);
         return sendJson(res, { error: "Invalid PIN" }, 401);
+      }
+      if (row.outletId) {
+        const { hasStaffOutletAccess } = await import("@/lib/staff-outlet-access.service");
+        const allowed = await hasStaffOutletAccess(row.organizationId, staff.id, row.outletId);
+        if (!allowed) {
+          await pinMatches(null, pinValue);
+          return sendJson(res, { error: "Invalid PIN" }, 401);
+        }
       }
       if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
         return sendJson(res, { error: "PIN_LOCKED" }, 429);
@@ -385,7 +393,7 @@ export class DesktopV1Controller {
         organizationId: row.organizationId,
         permissions,
         pin: true,
-        outletId: staff.outletId ?? undefined,
+        outletId: row.outletId ?? staff.outletId ?? undefined,
       });
       return sendJson(res, {
         token,

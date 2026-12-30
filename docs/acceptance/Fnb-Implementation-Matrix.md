@@ -108,6 +108,7 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `era-fnb-pos/__tests__/pin-clock-in.spec.ts` | FNB-WEB-PR1 §16.2.1 roster/outlet clock — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/staff-roster-login.spec.ts` | FNB-WEB-PR1 login resolver — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/integration/fnb-shared-auth-tenant.integration.spec.ts` | FNB-WEB-PR1 SHARED tenant terminal/PIN (two orgs) — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/staff-outlet-access.spec.ts` | FNB-WEB-PR1A CP projection sync + `hasStaffOutletAccess` — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-code.spec.ts` | (no AC) FNB-03 / FNB-HALL-01 table code families + grid bbox — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-create.spec.ts` | (no AC) autonumber, bulk skip, exact manual dup, table-route vs global P2002 — not Scaffold ✅ |

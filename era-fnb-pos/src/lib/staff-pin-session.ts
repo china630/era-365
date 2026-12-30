@@ -21,6 +21,8 @@ export async function mintStaffPinSession(input: {
     cpEmploymentId?: string | null;
   };
   organizationId: string;
+  /** Active PIN session outlet (terminal or switched); falls back to staff.outletId. */
+  sessionOutletId?: string | null;
 }) {
   await clearStaffPinFailures(input.staff.id);
   const profile = await getFnbOrgProfile(input.organizationId);
@@ -41,6 +43,8 @@ export async function mintStaffPinSession(input: {
     rosterStaffCode: input.staff.staffCode,
     linkedUser,
   });
+  const sessionOutletId =
+    input.sessionOutletId?.trim() || input.staff.outletId?.trim() || undefined;
   const token = await signSatelliteSession({
     sub: sessionSub,
     login: sessionLogin,
@@ -49,7 +53,7 @@ export async function mintStaffPinSession(input: {
     organizationId: input.organizationId,
     permissions,
     pin: true,
-    outletId: input.staff.outletId ?? undefined,
+    outletId: sessionOutletId,
   });
   return {
     token,
@@ -61,7 +65,7 @@ export async function mintStaffPinSession(input: {
       fullName: input.staff.fullName,
       role: roleCode,
       organizationId: input.organizationId,
-      outletId: input.staff.outletId,
+      outletId: sessionOutletId ?? null,
       pin: true as const,
       permissions,
     },

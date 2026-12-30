@@ -58,6 +58,28 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
   return fn();
 }
 
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { assertPinSessionOutletAccess, sessionResolvedOutletId } from "@/lib/outlet-session-scope";
+
+export async function requireOutletScopeForSession(
+  session: SatelliteStaffSessionPayload,
+  httpReq: StaffRequest,
+  httpRes: { status: (n: number) => unknown },
+  sendJson: (res: unknown, body: unknown, status?: number) => unknown,
+): Promise<string | null> {
+  const outletId = sessionResolvedOutletId(session, nestOutletId(httpReq));
+  if (!outletId) {
+    sendJson(httpRes, { error: "OUTLET_REQUIRED" }, 400);
+    return null;
+  }
+  const denied = await assertPinSessionOutletAccess(session, outletId);
+  if (denied) {
+    sendJson(httpRes, { error: denied.error }, denied.status);
+    return null;
+  }
+  return outletId;
+}
+
 export function nestOutletId(req: StaffRequest): string | undefined {
   const header = nestHeader(req, "cookie");
   if (!header) return undefined;

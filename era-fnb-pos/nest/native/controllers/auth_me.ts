@@ -11,6 +11,7 @@ import { findActiveOutletForMe, findUserWithRoleBySub } from "@/lib/fnb-auth.ser
 import { permissionsForRoleCode } from "@/lib/auth/fnb-permission.service";
 import { getEffectiveBuffetCostForOutlet } from "@/lib/buffet-cost-settings.service";
 import { capabilitiesFromOutletRow } from "@/lib/outlet-capabilities";
+import { prisma } from "@/lib/prisma";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 function sameModuleSet(a: readonly string[], b: readonly string[]): boolean {
@@ -132,6 +133,24 @@ export class AuthMeController {
       }
     }
 
+    let assignedOutlets: Array<{ id: string; code: string; name: string; isPrimary: boolean }> =
+      [];
+    if (session.pin === true && session.sub && organizationId) {
+      const { listActiveStaffOutletIds } = await import("@/lib/staff-outlet-access.service");
+      const ids = await listActiveStaffOutletIds(organizationId, session.sub);
+      if (ids.length > 0) {
+        const rows = await prisma.outlet.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, code: true, name: true },
+        });
+        const primaryId = selectedOutlet?.id ?? outletId;
+        assignedOutlets = rows.map((r) => ({
+          ...r,
+          isPrimary: r.id === primaryId || (ids.length === 1 && r.id === ids[0]),
+        }));
+      }
+    }
+
     return sendJson(httpRes, {
       id: session.sub,
       login,
@@ -144,6 +163,8 @@ export class AuthMeController {
       pin: session.pin === true,
       outletId: selectedOutlet?.id ?? outletId,
       selectedOutlet,
+      assignedOutlets,
+      outletSwitchEnabled: session.pin === true && assignedOutlets.length > 1,
       isOwner: session.isOwner === true || role === "BUSINESS_OWNER",
       edition,
       enabledPresets,

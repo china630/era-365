@@ -33,6 +33,10 @@ export default function StaffRosterPage() {
   const [rows, setRows] = useState<RosterRow[]>([]);
   const [error, setError] = useState("");
   const [bindId, setBindId] = useState<string | null>(null);
+  const [outletsStaffId, setOutletsStaffId] = useState<string | null>(null);
+  const [outletChoices, setOutletChoices] = useState<{ id: string; name: string }[]>([]);
+  const [selectedOutletIds, setSelectedOutletIds] = useState<string[]>([]);
+  const [primaryOutletId, setPrimaryOutletId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [capture, setCapture] = useState("");
 
@@ -87,6 +91,54 @@ export default function StaffRosterPage() {
       void bindCard(payload);
     },
   });
+
+  async function openOutlets(staffId: string) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/labor/roster/${staffId}/outlets`);
+      const body = (await res.json().catch(() => null)) as {
+        outlets?: { id: string; name: string }[];
+        assignedOutletIds?: string[];
+        primaryOutletId?: string | null;
+      } | null;
+      if (!res.ok || !body) {
+        showApiError(body, t("outletsSaveFailed"));
+        return;
+      }
+      setOutletChoices(Array.isArray(body.outlets) ? body.outlets : []);
+      setSelectedOutletIds(Array.isArray(body.assignedOutletIds) ? body.assignedOutletIds : []);
+      setPrimaryOutletId(body.primaryOutletId?.trim() || null);
+      setOutletsStaffId(staffId);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveOutlets() {
+    if (!outletsStaffId || selectedOutletIds.length === 0) return;
+    setBusy(true);
+    try {
+      const primary = primaryOutletId && selectedOutletIds.includes(primaryOutletId)
+        ? primaryOutletId
+        : selectedOutletIds[0];
+      const res = await fetch(`/api/labor/roster/${outletsStaffId}/outlets`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outletIds: selectedOutletIds, primaryOutletId: primary }),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        showApiError(body, t("outletsSaveFailed"));
+        return;
+      }
+      setOutletsStaffId(null);
+      setCapture(t("outletsSaved"));
+      window.setTimeout(() => setCapture(""), 2500);
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function revoke(id: string) {
     setBusy(true);
@@ -156,6 +208,14 @@ export default function StaffRosterPage() {
                         {t("revoke")}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className={SECONDARY_BUTTON_CLASS}
+                      disabled={busy}
+                      onClick={() => void openOutlets(row.id)}
+                    >
+                      {t("outlets")}
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -163,6 +223,11 @@ export default function StaffRosterPage() {
           </tbody>
         </table>
       </div>
+      {capture && !bindId ? (
+        <p className="text-sm text-[#27AE60]" role="status">
+          {capture}
+        </p>
+      ) : null}
       <ModalShell
         open={Boolean(bindId)}
         title={t("bindTitle")}
@@ -175,7 +240,52 @@ export default function StaffRosterPage() {
         <p className="mt-2 text-sm font-medium text-[#2980B9]" data-testid="card-bind-ready">
           {t("bindHint")}
         </p>
-        {capture ? <p className="mt-2 text-sm text-[#7F8C8D]">{capture}</p> : null}
+        {capture && bindId ? <p className="mt-2 text-sm text-[#7F8C8D]">{capture}</p> : null}
+      </ModalShell>
+      <ModalShell
+        open={Boolean(outletsStaffId)}
+        title={t("outlets")}
+        onClose={() => setOutletsStaffId(null)}
+      >
+        <ul className="max-h-64 space-y-2 overflow-y-auto">
+          {outletChoices.map((o) => {
+            const checked = selectedOutletIds.includes(o.id);
+            return (
+              <li key={o.id} className="flex items-center gap-2 text-sm">
+                <input
+                  id={`outlet-${o.id}`}
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => {
+                    setSelectedOutletIds((prev) =>
+                      checked ? prev.filter((id) => id !== o.id) : [...prev, o.id],
+                    );
+                    if (!checked) setPrimaryOutletId((p) => p ?? o.id);
+                  }}
+                />
+                <label htmlFor={`outlet-${o.id}`} className="flex-1 cursor-pointer">
+                  {o.name}
+                </label>
+                <input
+                  type="radio"
+                  name="primary-outlet"
+                  checked={primaryOutletId === o.id}
+                  disabled={!checked}
+                  onChange={() => setPrimaryOutletId(o.id)}
+                  aria-label={o.name}
+                />
+              </li>
+            );
+          })}
+        </ul>
+        <button
+          type="button"
+          className={`${PRIMARY_BUTTON_CLASS} mt-4`}
+          disabled={busy || selectedOutletIds.length === 0}
+          onClick={() => void saveOutlets()}
+        >
+          {t("outletsSave")}
+        </button>
       </ModalShell>
     </div>
   );

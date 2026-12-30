@@ -40,6 +40,9 @@ export default function SelectOutletPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [staffName, setStaffName] = useState("");
+  const [pinSession, setPinSession] = useState(false);
+  const [pinModalOutlet, setPinModalOutlet] = useState<OutletRow | null>(null);
+  const [switchPin, setSwitchPin] = useState("");
 
   const load = useCallback(() => {
     setLoadError("");
@@ -66,6 +69,11 @@ export default function SelectOutletPage() {
   }, [t]);
 
   async function pick(outlet: OutletRow) {
+    if (pinSession) {
+      setPinModalOutlet(outlet);
+      setSwitchPin("");
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/outlets/select", {
@@ -85,18 +93,45 @@ export default function SelectOutletPage() {
     }
   }
 
-  useEffect(() => {
-    void fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((me) => {
-        if (typeof me?.fullName === "string") setStaffName(me.fullName);
-      })
-      .catch(() => undefined);
-    void load().then((rows) => {
-      if (rows.length === 1 && mode === "classic") {
-        void pick(rows[0]!);
+  async function confirmPinSwitch() {
+    if (!pinModalOutlet || switchPin.length < 4) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/pin/switch-outlet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outletId: pinModalOutlet.id, pin: switchPin }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        showApiError(data, t("pinSwitchFailed"));
+        return;
       }
-    });
+      const caps = capabilitiesFromOutletRow(pinModalOutlet);
+      window.location.href = homePathForCapabilities(caps);
+    } finally {
+      setBusy(false);
+      setPinModalOutlet(null);
+    }
+  }
+
+  useEffect(() => {
+    void (async () => {
+      const me = await fetch("/api/auth/me")
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+      if (typeof me?.fullName === "string") setStaffName(me.fullName);
+      const isPin = me?.pin === true;
+      if (isPin) setPinSession(true);
+      const rows = await load();
+      if (isPin && Array.isArray(me?.assignedOutlets) && me.assignedOutlets.length === 1) {
+        window.location.href = "/floor";
+        return;
+      }
+      if (rows.length === 1 && mode === "classic" && !isPin) {
+        await pick(rows[0]!);
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-pick once on mount
   }, [load, mode]);
 
@@ -155,6 +190,39 @@ export default function SelectOutletPage() {
             })}
           </div>
         </main>
+        {pinModalOutlet ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-sm rounded-xl bg-white p-4 shadow-lg">
+              <p className="mb-2 text-sm font-semibold text-[#2C3E50]">{t("pinSwitchTitle")}</p>
+              <p className="mb-3 text-xs text-[#7F8C8D]">{pinModalOutlet.name}</p>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                className="mb-3 w-full rounded-lg border border-[#D5DADF] px-3 py-2 text-center tracking-widest"
+                value={switchPin}
+                onChange={(e) => setSwitchPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="flex-1 rounded-lg border border-[#D5DADF] px-3 py-2 text-sm"
+                  onClick={() => setPinModalOutlet(null)}
+                >
+                  {t("pinSwitchCancel")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || switchPin.length < 4}
+                  className={`${PRIMARY_BUTTON_CLASS} flex-1`}
+                  onClick={() => void confirmPinSwitch()}
+                >
+                  {t("pinSwitchConfirm")}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -202,6 +270,39 @@ export default function SelectOutletPage() {
           );
         })}
       </div>
+      {pinModalOutlet ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-white p-4 shadow-lg">
+            <p className="mb-2 text-sm font-semibold text-[#2C3E50]">{t("pinSwitchTitle")}</p>
+            <p className="mb-3 text-xs text-[#7F8C8D]">{pinModalOutlet.name}</p>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              className="mb-3 w-full rounded-lg border border-[#D5DADF] px-3 py-2 text-center tracking-widest"
+              value={switchPin}
+              onChange={(e) => setSwitchPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="flex-1 rounded-lg border border-[#D5DADF] px-3 py-2 text-sm"
+                onClick={() => setPinModalOutlet(null)}
+              >
+                {t("pinSwitchCancel")}
+              </button>
+              <button
+                type="button"
+                disabled={busy || switchPin.length < 4}
+                className={`${PRIMARY_BUTTON_CLASS} flex-1`}
+                onClick={() => void confirmPinSwitch()}
+              >
+                {t("pinSwitchConfirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </AuthPublicShell>
   );
 }

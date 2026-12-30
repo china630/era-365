@@ -65,6 +65,7 @@ export class AuthCardController {
             const minted = await mintStaffPinSession({
               staff: auth.staff,
               organizationId: terminal.organizationId,
+              sessionOutletId: outlet.id,
             });
             await recordFbAudit(
               {
