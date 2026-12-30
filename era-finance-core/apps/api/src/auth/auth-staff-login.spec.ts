@@ -6,6 +6,24 @@ import { UserRole } from "@erafinance/database";
 import { AuthService } from "./auth.service";
 
 describe("AuthService unified staff login", () => {
+  const prevRedisUrl = process.env.REDIS_URL;
+  const prevStaffRevocationRedis = process.env.STAFF_SESSION_REVOCATION_REDIS_URL;
+
+  beforeEach(() => {
+    delete process.env.REDIS_URL;
+    delete process.env.STAFF_SESSION_REVOCATION_REDIS_URL;
+  });
+
+  afterEach(() => {
+    if (prevRedisUrl === undefined) delete process.env.REDIS_URL;
+    else process.env.REDIS_URL = prevRedisUrl;
+    if (prevStaffRevocationRedis === undefined) {
+      delete process.env.STAFF_SESSION_REVOCATION_REDIS_URL;
+    } else {
+      process.env.STAFF_SESSION_REVOCATION_REDIS_URL = prevStaffRevocationRedis;
+    }
+  });
+
   const orchUserId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const orgId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
   const testJwtSecret = crypto.randomBytes(32).toString("hex");

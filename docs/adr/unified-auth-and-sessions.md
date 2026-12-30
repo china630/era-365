@@ -119,6 +119,16 @@ Staff session JWT (all eleven) embeds at minimum:
 - `financeRole` — when entitled (OWNER, ADMIN, ACCOUNTANT, …)
 - `permissions[]` — satellite catalog keys (Variant A, unchanged)
 - `sessionVersion` — orchestrator-driven invalidation (password reset / force change)
+- `sid` — per-device session id (`jti` on access/refresh); stable across refresh rotation within one login
+
+#### 3.2.1 Per-device logout and shared Redis revocation (2026-12-30)
+
+- **Store:** one shared revocation list in Redis for **Finance** and **all industry satellites** (`@era/satellite-kit` `staff-session-revocation`). Keys: `era:staff:sess-rev:{sid}` and legacy `era:staff:tok-rev:{sha256(rawJwt)}`. TTL matches token expiry.
+- **Env:** set the **same** `STAFF_SESSION_REVOCATION_REDIS_URL` (preferred; falls back to `REDIS_URL`) on every API replica. Compose anchor `x-satellite-control-plane-env` wires it to `redis://…/0` by default. Finance keeps `REDIS_URL` for BullMQ but **must** set `STAFF_SESSION_REVOCATION_REDIS_URL` to the shared DB.
+- **Logout:** revokes the **session** (`sid`), so replayed access **and** refresh (including pre-rotation tokens) fail. Does **not** bump `sessionVersion` (other devices stay signed in).
+- **Legacy tokens** (no `sid`): logout writes a fingerprint of the raw JWT; access checks honor it until expiry.
+- **Redis down:** refuse **refresh** with **503** (do not clear cookies); ordinary **access** requests proceed (fail-open) with process-local fallback from logout on that replica; log once per process.
+- **Tests / local dev:** in-memory when no Redis URL; unit tests opt into Redis with `STAFF_SESSION_REVOCATION_REDIS=1`.
 
 **Multi-org:**
 
@@ -158,7 +168,7 @@ Staff session JWT (all eleven) embeds at minimum:
 6. **Finance login:** same industry form as satellites — six-digit **org code** (device-local persistence), login/phone/email, password/PIN; `orgNo` resolves to org UUID before `verify-credentials` (disambiguates duplicate logins across orgs). Device-local **recent login** datalist (`erafinance_login_recent_emails`) is preserved on the Finance `/login` page.
 7. **Cookies:** browsers get `era_<service>_session` only. **F&B shared terminals:** manager activates the device (`POST /api/auth/terminal`). **After** activation (`era_fnb_terminal` / terminal cookie valid for the outlet), ordinary `POST /api/auth/login` accepts waiter **numeric PIN** for non-manager roles (same body as the industry login form); **before** activation it returns `TERMINAL_REQUIRED` and does not accept PIN-like passwords. `POST /api/auth/pin` remains an optional dedicated terminal waiter path. Manager roles and permission bypass users may use complex passwords on `POST /api/auth/login` without a terminal cookie. **Deferred TD:** manager-bound device gate for nurse/lab tablets and other satellites (documented; F&B only in this wave).
 8. **Maintenance window:** force logout all staff sessions (acceptable one-time).
-9. **BFF logout (industry satellites):** Next `POST /api/auth/logout` must forward **access and refresh** cookies (and legacy contour where applicable) to Nest so `finishSatelliteStaffLogout` revokes refresh `jti` even when access JWT is expired — use `forwardSatelliteStaffLogoutToNest` in `@era/satellite-kit`. **Finance core** uses a separate Nest JWT stack (see finance auth ADR); replay-after-logout there may need an explicit refresh-revocation design if not yet wired.
+9. **BFF logout:** Next `POST /api/auth/logout` forwards **access and refresh** cookies to Nest (`forwardSatelliteStaffLogoutToNest` / Finance BFF Cookie header) so `finishSatelliteStaffLogout` / `logoutStaffSession` can revoke the session even when access JWT is expired.
 10. **Apply:** `UPDATE` all FK columns using map; `ALTER` `User.id` / `OpsUser.id` to UUID type; add `controlPlaneUserId` if not sole PK.
 11. **Integrity:** `NOT EXISTS` orphan FK checks; spot-check `cpEmploymentId` rows; run satellite jest auth specs.
 12. **Decommission:** drop `_auth_user_id_map` after sign-off.

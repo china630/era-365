@@ -7,7 +7,9 @@ import { ExtractJwt, Strategy } from "passport-jwt";
 import { staffSessionCookieName } from "@era/contracts";
 import { cachedSecret } from "@era/satellite-kit/secrets";
 import { AuthService } from "../auth.service";
-import { FINANCE_STAFF_ACCESS_COOKIE } from "../auth-staff-cookies";
+import {
+  FINANCE_STAFF_ACCESS_COOKIE,
+} from "../auth-staff-cookies";
 
 export type AccessTokenPayload = {
   sub: string;
@@ -17,6 +19,8 @@ export type AccessTokenPayload = {
   permissions?: string[];
   isOwner?: boolean;
   sessionVersion?: number;
+  sid?: string;
+  jti?: string;
   /** Browser extension access tokens (POST /auth/extension/refresh). */
   aud?: string;
 };
@@ -25,9 +29,12 @@ const STAFF_COOKIE =
   process.env.FINANCE_AUTH_COOKIE_NAME?.trim() ||
   staffSessionCookieName("finance_core");
 
-function staffSessionFromCookie(req: Request): string | null {
+function staffAccessTokenFromRequest(req: Request): string | null {
   const cookies = req.cookies as Record<string, string | undefined> | undefined;
-  const raw = cookies?.[FINANCE_STAFF_ACCESS_COOKIE] ?? cookies?.[STAFF_COOKIE];
+  const raw =
+    cookies?.[FINANCE_STAFF_ACCESS_COOKIE] ??
+    cookies?.[STAFF_COOKIE] ??
+    ExtractJwt.fromAuthHeaderAsBearerToken()(req);
   return raw?.trim() || null;
 }
 
@@ -40,9 +47,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         ExtractJwt.fromAuthHeaderAsBearerToken(),
-        (req: Request) => staffSessionFromCookie(req),
+        (req: Request) => staffAccessTokenFromRequest(req),
       ]),
       ignoreExpiration: false,
+      passReqToCallback: true,
       secretOrKeyProvider: (_request, _rawJwtToken, done) => {
         try {
           done(null, cachedSecret("ERA_JWT_SECRET", process.env, config));
@@ -53,7 +61,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
     });
   }
 
-  validate(payload: AccessTokenPayload) {
-    return this.auth.validateUserForJwtPayload(payload);
+  validate(req: Request, payload: AccessTokenPayload) {
+    const token = staffAccessTokenFromRequest(req);
+    return this.auth.validateUserForJwtPayload(payload, token ?? undefined);
   }
 }

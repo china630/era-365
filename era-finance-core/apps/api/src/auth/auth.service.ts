@@ -5,8 +5,10 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { randomUUID } from "crypto";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import {
@@ -26,9 +28,14 @@ import {
   sessionHasAnyCpPermission,
 } from "@era/contracts";
 import {
+  ensureStaffSessionRevocationRedisReadyForRefresh,
   consumeSsoSignatureOnce,
+  isStaffSessionRawTokenRevoked,
+  isStaffSessionSidRevoked,
   resolveVerifiedSsoFinanceRole,
+  revokeStaffSessionTokens,
   ssoExchangeBodySchema,
+  StaffSessionRevocationRedisUnavailableError,
 } from "@era/satellite-kit";
 import { ZodError } from "zod";
 import * as bcrypt from "bcrypt";
@@ -145,6 +152,52 @@ export class AuthService {
       this.config.get<string>("EXT_REFRESH_SECRET") ??
       this.config.getOrThrow<string>("ERA_JWT_SECRET")
     );
+  }
+
+  private sessionSidFromPayload(
+    payload: Record<string, unknown>,
+  ): string | undefined {
+    const sid = payload.sid;
+    const jti = payload.jti;
+    if (typeof sid === "string" && sid.trim()) return sid.trim();
+    if (typeof jti === "string" && jti.trim()) return jti.trim();
+    return undefined;
+  }
+
+  private async assertFinanceRefreshAllowed(
+    rawToken: string,
+    payload: Record<string, unknown>,
+  ): Promise<void> {
+    try {
+      await ensureStaffSessionRevocationRedisReadyForRefresh();
+      const sid = this.sessionSidFromPayload(payload);
+      if (sid && (await isStaffSessionSidRevoked(sid, { forRefresh: true }))) {
+        throw new UnauthorizedException("Session revoked");
+      }
+      if (await isStaffSessionRawTokenRevoked(rawToken, { forRefresh: true })) {
+        throw new UnauthorizedException("Session revoked");
+      }
+    } catch (e) {
+      if (
+        e instanceof Error &&
+        e.name === "StaffSessionRevocationRedisUnavailableError"
+      ) {
+        throw new ServiceUnavailableException(
+          "Session revocation store unavailable",
+        );
+      }
+      throw e;
+    }
+  }
+
+  async logoutStaffSession(input: {
+    accessToken?: string | null;
+    refreshToken?: string | null;
+  }): Promise<void> {
+    await revokeStaffSessionTokens({
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken,
+    });
   }
 
   private async findOrganizationByTaxIdForLookup(normalizedTaxId: string) {
@@ -1139,6 +1192,8 @@ export class AuthService {
       typ?: string;
       organizationId?: string | null;
       sessionVersion?: number;
+      sid?: string;
+      jti?: string;
     };
     try {
       payload = await this.jwt.verifyAsync(refreshToken, {
@@ -1150,6 +1205,8 @@ export class AuthService {
     if (payload.typ !== "refresh") {
       throw new UnauthorizedException("Invalid refresh token");
     }
+    await this.assertFinanceRefreshAllowed(refreshToken, payload);
+    const sessionSid = this.sessionSidFromPayload(payload);
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
@@ -1180,6 +1237,7 @@ export class AuthService {
         user.id,
         orgIdFromPayload,
         liveVersion,
+        sessionSid,
       );
       const orgs = await this.listOrganizationsForUser(user.id);
       return {
@@ -1198,6 +1256,7 @@ export class AuthService {
         user.id,
         first.organizationId,
         liveVersion,
+        sessionSid,
       );
       const orgs = await this.listOrganizationsForUser(user.id);
       return {
@@ -1207,7 +1266,7 @@ export class AuthService {
       };
     }
 
-    const tokens = await this.signTokenPairWithoutOrg(user.id, liveVersion);
+    const tokens = await this.signTokenPairWithoutOrg(user.id, liveVersion, sessionSid);
     const orgs = await this.listOrganizationsForUser(user.id);
     return {
       ...tokens,
@@ -1606,26 +1665,39 @@ export class AuthService {
   private async signTokenPairWithoutOrg(
     userId: string,
     sessionVersion?: number,
+    existingSessionSid?: string,
   ) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
     const version = sessionVersion ?? user.sessionVersion ?? 0;
-    const accessToken = await this.jwt.signAsync({
-      sub: user.id,
-      email: user.email,
-      organizationId: null,
-      role: null,
-      roles: [],
-      permissions: [],
-      isOwner: false,
-      sessionVersion: version,
-    });
+    const sid = existingSessionSid?.trim() || randomUUID();
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: user.id,
+        email: user.email,
+        organizationId: null,
+        role: null,
+        roles: [],
+        permissions: [],
+        isOwner: false,
+        sessionVersion: version,
+        sid,
+      },
+      { jwtid: sid },
+    );
     const refreshToken = await this.jwt.signAsync(
-      { sub: user.id, typ: "refresh", organizationId: null, sessionVersion: version },
+      {
+        sub: user.id,
+        typ: "refresh",
+        organizationId: null,
+        sessionVersion: version,
+        sid,
+      },
       {
         secret: this.refreshSecret,
         expiresIn: (this.config.get<string>("JWT_REFRESH_EXPIRES") ?? "7d") as any,
+        jwtid: sid,
       },
     );
     return { accessToken, refreshToken };
@@ -1635,6 +1707,7 @@ export class AuthService {
     userId: string,
     organizationId: string,
     sessionVersion?: number,
+    existingSessionSid?: string,
   ) {
     const m = await this.prisma.organizationMembership.findUnique({
       where: {
@@ -1650,55 +1723,75 @@ export class AuthService {
     const version = sessionVersion ?? user.sessionVersion ?? 0;
     const role = m.role;
     const permissions = defaultPermissionsForCpRole(String(role));
-    const accessToken = await this.jwt.signAsync({
-      sub: user.id,
-      email: user.email,
-      organizationId,
-      role,
-      roles: [String(role)],
-      financeRole: role,
-      permissions,
-      isOwner: m.role === UserRole.OWNER,
-      sessionVersion: version,
-    });
+    const sid = existingSessionSid?.trim() || randomUUID();
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: user.id,
+        email: user.email,
+        organizationId,
+        role,
+        roles: [String(role)],
+        financeRole: role,
+        permissions,
+        isOwner: m.role === UserRole.OWNER,
+        sessionVersion: version,
+        sid,
+      },
+      { jwtid: sid },
+    );
     const refreshToken = await this.jwt.signAsync(
       {
         sub: user.id,
         typ: "refresh",
         organizationId,
         sessionVersion: version,
+        sid,
       },
       {
         secret: this.refreshSecret,
         expiresIn: (this.config.get<string>("JWT_REFRESH_EXPIRES") ?? "7d") as any,
+        jwtid: sid,
       },
     );
     return { accessToken, refreshToken };
   }
 
-  private async signExtensionTokenPairWithoutOrg(userId: string) {
+  private async signExtensionTokenPairWithoutOrg(
+    userId: string,
+    existingSessionSid?: string,
+  ) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
-    const accessToken = await this.jwt.signAsync({
-      sub: user.id,
-      email: user.email,
-      organizationId: null,
-      role: null,
-      aud: "extension",
-    });
+    const sid = existingSessionSid?.trim() || randomUUID();
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: user.id,
+        email: user.email,
+        organizationId: null,
+        role: null,
+        aud: "extension",
+        sid,
+      },
+      { jwtid: sid },
+    );
     const refreshToken = await this.jwt.signAsync(
-      { sub: user.id, typ: "refresh-ext", organizationId: null },
+      { sub: user.id, typ: "refresh-ext", organizationId: null, sid },
       {
         secret: this.extRefreshSecret,
         expiresIn: (this.config.get<string>("EXT_REFRESH_EXPIRES") ??
           "1d") as any,
+        jwtid: sid,
       },
     );
     return { accessToken, refreshToken };
   }
 
-  private async signExtensionTokenPair(userId: string, organizationId: string) {
+  private async signExtensionTokenPair(
+    userId: string,
+    organizationId: string,
+    existingSessionSid?: string,
+  ) {
     const m = await this.prisma.organizationMembership.findUnique({
       where: {
         userId_organizationId: { userId, organizationId },
@@ -1710,21 +1803,27 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
-    const accessToken = await this.jwt.signAsync({
-      sub: user.id,
-      email: user.email,
-      organizationId,
-      role: m.role,
-      permissions: defaultPermissionsForCpRole(String(m.role)),
-      isOwner: m.role === UserRole.OWNER,
-      aud: "extension",
-    });
+    const sid = existingSessionSid?.trim() || randomUUID();
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: user.id,
+        email: user.email,
+        organizationId,
+        role: m.role,
+        permissions: defaultPermissionsForCpRole(String(m.role)),
+        isOwner: m.role === UserRole.OWNER,
+        aud: "extension",
+        sid,
+      },
+      { jwtid: sid },
+    );
     const refreshToken = await this.jwt.signAsync(
-      { sub: user.id, typ: "refresh-ext", organizationId },
+      { sub: user.id, typ: "refresh-ext", organizationId, sid },
       {
         secret: this.extRefreshSecret,
         expiresIn: (this.config.get<string>("EXT_REFRESH_EXPIRES") ??
           "1d") as any,
+        jwtid: sid,
       },
     );
     return { accessToken, refreshToken };
@@ -1933,15 +2032,30 @@ export class AuthService {
     };
   }
 
-  async validateUserForJwtPayload(payload: {
-    sub: string;
-    email: string;
-    organizationId: string | null;
-    role: UserRole | null;
-    permissions?: string[];
-    isOwner?: boolean;
-    sessionVersion?: number;
-  }): Promise<AuthUser> {
+  async validateUserForJwtPayload(
+    payload: {
+      sub: string;
+      email: string;
+      organizationId: string | null;
+      role: UserRole | null;
+      permissions?: string[];
+      isOwner?: boolean;
+      sessionVersion?: number;
+      sid?: string;
+      jti?: string;
+    },
+    rawAccessToken?: string,
+  ): Promise<AuthUser> {
+    if (rawAccessToken?.trim()) {
+      if (await isStaffSessionRawTokenRevoked(rawAccessToken.trim())) {
+        throw new UnauthorizedException("Session revoked");
+      }
+    } else {
+      const sid = this.sessionSidFromPayload(payload as Record<string, unknown>);
+      if (sid && (await isStaffSessionSidRevoked(sid))) {
+        throw new UnauthorizedException("Session revoked");
+      }
+    }
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });

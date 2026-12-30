@@ -35,6 +35,7 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import type { AuthUser } from "./types/auth-user";
 import { ControlPlaneClient } from "../control-plane/control-plane.client";
 import {
+  FINANCE_STAFF_ACCESS_COOKIE,
   FINANCE_STAFF_REFRESH_COOKIE,
   clearFinanceStaffSessionCookies,
   setFinanceCpProxyCookies,
@@ -201,11 +202,30 @@ export class AuthController {
     return stripStaffTokensFromLoginBody(out);
   }
 
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @Public()
   @Post("logout")
-  @ApiOperation({ summary: "Очистить refresh cookie (access можно отбросить на клиенте)" })
-  logout(@Res({ passthrough: true }) res: Response) {
+  @ApiOperation({
+    summary:
+      "Revoke current staff session (access may be expired; refresh cookie is enough)",
+  })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const cookies = req.cookies as Record<string, string | undefined> | undefined;
+    const authHeader = req.headers.authorization;
+    const bearer =
+      typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+        ? authHeader.slice("Bearer ".length).trim()
+        : undefined;
+    const accessToken =
+      bearer ||
+      cookies?.[FINANCE_STAFF_ACCESS_COOKIE]?.trim() ||
+      undefined;
+    const refreshToken =
+      cookies?.[FINANCE_STAFF_REFRESH_COOKIE]?.trim() ||
+      (cookies?.refresh_token as string | undefined)?.trim() ||
+      undefined;
+    if (accessToken || refreshToken) {
+      await this.auth.logoutStaffSession({ accessToken, refreshToken });
+    }
     clearFinanceStaffSessionCookies(res);
     this.auth.clearRefreshCookie(res);
     return { ok: true };
