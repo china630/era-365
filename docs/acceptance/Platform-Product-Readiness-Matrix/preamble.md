@@ -9,6 +9,8 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-30 orchestrator PR #271 HEAD `e586f17a4`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Orch boot + internal F&B service-token routing is API/CI only — no new screen, no Pilot/sell lift. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-29 edge maintenance, PR #244 HEAD `19c2d90d7`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Sell unchanged. Re-review GO; runbook-only rollback fix — no readiness lift. Rollup **🟡**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-28 desktop root rem scale, NAFTA → `master`):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Global rem density is not a new screen; UI-COVERAGE-BOARD classes unchanged (no SHOW). Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.

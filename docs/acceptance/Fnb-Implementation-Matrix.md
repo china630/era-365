@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 orchestrator PR #271 `e586f17a4`, orch side of FNB-WEB-PR1A):** No F&B app diff — orchestrator only: compiled boot cycle fix + `v1/internal/workforce/fnb/*` `@Public()` service-token routing. Tracker row (no AC) unchanged 🟡; **no Scaffold ✅**; does not reopen AC-FNB-LABOR ✅. Gate/Pilot/`fnb.yaml` untouched. COVERAGE `fnb.md` + `orchestrator.md` CP-WF-FNB-OUTLET-01. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #256 merge master `42d69643e`, checklist 1–6):** Merge `origin/master` `91a8b154` (PR #258 FNB-WEB-PR1A on trunk). Conflict resolution kept PR3 `listPrintJobsForSession` + applied #258 PIN outlet guards on fire/waiter/print Nest routes; RBAC catalog **v10** merges `screen:waiter_kitchen` + `staff.outlets.manage`. Migrations `staff_outlet_access` + `outlet_commercial_registry_code` deploy on integration baseline. Negatives: PIN `OUTLET_REQUIRED` / ticket outlet 403 on cross-outlet fire/print/waiter. **No Scaffold ✅** (engineering merge — UAT unsigned). BE rollup unchanged ✅. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #256 r6 `a2b6783ee`, checklist 1–6):** Review `review-256-r6` pass; merge `master` `efe7c0358` (#260/#261); ADR `era-fnb-server-kitchen-fire` **Accepted** (2026-12-30). **No Scaffold ✅** (UAT unsigned). BE rollup unchanged ✅. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

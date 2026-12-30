@@ -8,6 +8,8 @@
 | `era-orchestrator/apps/api/src/billing/billing-satellite-notify.spec.ts` | AC-CP-CHANNELS (module-change best-effort channel sync) |
 | `reports/platform-channels-harden-signoff.md` | AC-CP-CHANNELS lab evidence (human UAT still open) |
 | `era-orchestrator/apps/api/src/structure/cp-structure-negative.spec.ts` | AC-CP-HOME / Structure (owner/member/foreign outlet) |
+| `era-orchestrator/apps/api/src/platform/workforce/workforce-fnb-staff-outlet-internal.http-guard.spec.ts` | CP-WF-FNB-OUTLET-01 / FNB-WEB-PR1A orch internal (global JwtAuthGuard + service token; not Scaffold ✅) |
+| `era-orchestrator/scripts/check-api-app-module-graph.mjs` | CP-STRUCTURE-01 / orch CI (compiled AppModule boot; cycle guard; not Scaffold ✅) |
 | `era-orchestrator/apps/api/src/comms/comms-negative.spec.ts` | AC-CP-HOME / Comms (empty recipients 400; cross-org recipient 403; non-participant 403) |
 | `era-orchestrator/apps/api/src/admin/cp-cfg-negative.spec.ts` | AC-CP-CFG (folklore omit; self `publicBaseUrl` ≠ orch public) |
 | `era-orchestrator/apps/api/src/billing/billing-toggle-tier.spec.ts` | AC-CP-BILL (TIER_3 toggle allowed; fnb_* pass-through) |
