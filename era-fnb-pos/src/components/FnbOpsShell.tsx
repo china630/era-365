@@ -39,6 +39,7 @@ import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
 import StaffCardSwitchHost from "@/components/access-card/StaffCardSwitchHost";
+import PinOutletSwitch from "@/components/PinOutletSwitch";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
@@ -465,7 +466,12 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
-      headerLeft={<PosUiModeToggle compact />}
+      headerLeft={
+        <div className="flex items-center gap-2">
+          <PosUiModeToggle compact />
+          <PinOutletSwitch />
+        </div>
+      }
       profile={
         <HeaderProfileMenu
           displayName={personName}

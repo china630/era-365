@@ -14,6 +14,7 @@ import {
   runWithFnbTenant,
   sendJson,
   sendRouteError,
+  requireOutletScopeForSession,
 } from "../../bridge";
 
 @Controller()
@@ -27,10 +28,13 @@ export class TicketsIdPrecheckController {
       await runWithFnbTenant(session, async () => {
         const denied = denyUnlessPermission(session, PERMISSIONS.TICKETS_OPEN);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
+        const sessionOutletId = session
+          ? await requireOutletScopeForSession(session, httpReq, httpRes, sendJson)
+          : null;
+        if (!sessionOutletId) return;
         const { id } = httpReq.params;
         const ticket = await getTicketDetailById(id);
         if (!ticket) return sendJson(httpRes, { error: "Ticket not found" }, 404);
-        const sessionOutletId = session?.outletId?.trim() || nestOutletId(httpReq);
         if (!ticketOutletMatches(ticket, sessionOutletId)) {
           return sendJson(httpRes, { error: "Ticket outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
         }

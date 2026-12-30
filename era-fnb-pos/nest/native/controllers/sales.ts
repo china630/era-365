@@ -3,8 +3,16 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { pinGuardSessionOutletId } from "@/lib/pin-outlet-data-guard";
 import { saleReportForScope } from "@/lib/sales-report";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import {
+  enterFnbStaff,
+  fnbNestSession,
+  nestOutletId,
+  runWithFnbTenant,
+  sendJson,
+  sendRouteError,
+} from "../../bridge";
 
 
 
@@ -32,7 +40,18 @@ export class SalesController {
       methodRaw === "CASH" || methodRaw === "CARD" || methodRaw === "TRANSFER" ? methodRaw : undefined;
     const date = url.searchParams.get("date") ?? undefined;
     const shiftId = url.searchParams.get("shiftId") ?? undefined;
-    return sendJson(httpRes, await saleReportForScope(scope, { date, channel, method, shiftId }));
+    const pinOutletId =
+      session?.pin === true ? pinGuardSessionOutletId(session, nestOutletId(httpReq)) : undefined;
+    return sendJson(
+      httpRes,
+      await saleReportForScope(scope, {
+        date,
+        channel,
+        method,
+        shiftId,
+        outletId: pinOutletId ?? undefined,
+      }),
+    );
   
       });
     } catch (err) {

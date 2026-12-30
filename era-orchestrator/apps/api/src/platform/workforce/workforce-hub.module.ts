@@ -130,6 +130,10 @@ import { WorkforceHrSettingsService } from "./workforce-hr-settings.service";
 import { WorkforceHrSettingsController } from "./workforce-hr-settings.controller";
 import { WorkforceJobsController } from "./workforce-jobs.controller";
 import { WorkforceJobsService } from "./workforce-jobs.service";
+import { StructureModule } from "../../structure/structure.module";
+import { WorkforceFnbStaffOutletController } from "./workforce-fnb-staff-outlet.controller";
+import { WorkforceFnbStaffOutletInternalController } from "./workforce-fnb-staff-outlet-internal.controller";
+import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.service";
 
 @Module({
 
@@ -150,6 +154,8 @@ import { WorkforceJobsService } from "./workforce-jobs.service";
     CatalogGatewayModule,
 
     forwardRef(() => QuotaModule),
+
+    StructureModule,
 
   ],
 
@@ -208,6 +214,10 @@ import { WorkforceJobsService } from "./workforce-jobs.service";
     WorkforceFitnessController,
     WorkforceHrSettingsController,
     WorkforceJobsController,
+
+    WorkforceFnbStaffOutletController,
+
+    WorkforceFnbStaffOutletInternalController,
 
   ],
 
@@ -277,6 +287,8 @@ import { WorkforceJobsService } from "./workforce-jobs.service";
     WorkforceApprovalService,
     WorkforceHrSettingsService,
     WorkforceJobsService,
+
+    WorkforceFnbStaffOutletService,
 
   ],
 

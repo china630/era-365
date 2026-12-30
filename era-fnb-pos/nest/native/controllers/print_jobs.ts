@@ -6,9 +6,11 @@ import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { pinGuardSessionOutletId } from "@/lib/pin-outlet-data-guard";
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -30,11 +32,16 @@ export class PrintJobsController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const pinOutletId =
+          session?.pin === true
+            ? pinGuardSessionOutletId(session, nestOutletId(httpReq))
+            : null;
         const status = typeof httpReq.query?.status === "string" ? httpReq.query.status : undefined;
         const type = typeof httpReq.query?.type === "string" ? httpReq.query.type : undefined;
         const jobs = await prisma.printJob.findMany({
           where: {
             organizationId,
+            ...(pinOutletId ? { ticket: { outletId: pinOutletId } } : {}),
             ...(status ? { status: status as "QUEUED" | "PRINTED" | "FAILED" } : {}),
             ...(type ? { type } : {}),
           },

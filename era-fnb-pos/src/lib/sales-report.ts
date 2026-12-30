@@ -140,13 +140,18 @@ export async function saleReportForScope(
     channel?: "TAKEAWAY" | "DINE_IN";
     method?: "CASH" | "CARD" | "TRANSFER";
     shiftId?: string;
+    outletId?: string;
   },
 ): Promise<SaleReport> {
   const channel = filters?.channel;
   const method = filters?.method;
+  const outletId = filters?.outletId?.trim() || undefined;
   if (scope === "shift") {
     const shift = await prisma.posShift.findFirst({
-      where: { status: "OPEN" },
+      where: {
+        status: "OPEN",
+        ...(outletId ? { outletId } : {}),
+      },
       include: { outlet: true },
       orderBy: { openedAt: "desc" },
     });
@@ -181,11 +186,13 @@ export async function saleReportForScope(
     channel,
     method,
     shiftId: filters?.shiftId,
+    outletId,
   });
   const overlapping = await prisma.posShift.findMany({
     where: {
       openedAt: { lte: end },
       OR: [{ closedAt: null }, { closedAt: { gte: start } }],
+      ...(outletId ? { outletId } : {}),
     },
     include: { outlet: true },
     orderBy: { openedAt: "desc" },

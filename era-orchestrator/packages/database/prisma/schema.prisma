@@ -353,10 +353,32 @@ model CommercialOutlet {
   createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime               @updatedAt @map("updated_at")
   organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fnbStaffOutletAccess WorkforceFnbStaffOutletAccess[]
 
   @@unique([organizationId, satelliteKey, code])
   @@index([organizationId, satelliteKey])
   @@map("commercial_outlets")
+}
+
+/// F&B staff access to commercial outlets (SoR). Projected to era-fnb-pos `staff_outlet_access`.
+model WorkforceFnbStaffOutletAccess {
+  id                 String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  employmentId       String   @map("employment_id") @db.Uuid
+  commercialOutletId String   @map("commercial_outlet_id") @db.Uuid
+  isPrimary          Boolean  @default(false) @map("is_primary")
+  revision           Int      @default(0)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdByUserId    String?  @map("created_by_user_id") @db.Uuid
+
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment       WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  commercialOutlet CommercialOutlet   @relation(fields: [commercialOutletId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, employmentId, commercialOutletId])
+  @@index([organizationId, employmentId])
+  @@map("workforce_fnb_staff_outlet_access")
 }
 
 model UsageMeterEvent {
@@ -1370,6 +1392,7 @@ model WorkforceEmployment {
   absences                   WorkforceAbsence[]
   managedOrgUnits            OrgUnit[]                 @relation("OrgUnitManager")
   roleBindings               WorkforceRoleBinding[]
+  fnbStaffOutletAccess       WorkforceFnbStaffOutletAccess[]
   manualGrants               WorkforceManualGrant[]
   seatAllocation             WorkforceSeatAllocation?
   timesheetEntries           WorkforceTimesheetEntry[]
@@ -2321,6 +2344,7 @@ model Organization {
   placementBatches   PlacementBatch[]
   satelliteEntitlements OrganizationSatelliteEntitlement[]
   commercialOutlets              CommercialOutlet[]
+  fnbStaffOutletAccess           WorkforceFnbStaffOutletAccess[]
   moduleGraces                   OrganizationModuleGrace[]
   channelsFrom                   OrganizationSatelliteChannel[] @relation("ChannelFromOrg")
   channelsTo                     OrganizationSatelliteChannel[] @relation("ChannelToOrg")

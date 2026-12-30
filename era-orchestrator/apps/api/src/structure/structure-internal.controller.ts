@@ -4,10 +4,9 @@ import {
   Controller,
   Headers,
   Post,
-  UnauthorizedException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { StructureService } from "./structure.service";
+import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
 
 /**
  * Satellite → CP commercial outlet register (service token).
@@ -15,21 +14,7 @@ import { StructureService } from "./structure.service";
  */
 @Controller("v1/internal/structure")
 export class StructureInternalController {
-  constructor(
-    private readonly structure: StructureService,
-    private readonly config: ConfigService,
-  ) {}
-
-  private assertServiceToken(header: string | undefined): void {
-    const expected =
-      this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim() ||
-      this.config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ||
-      "";
-    const got = header?.replace(/^Bearer\s+/i, "").trim() ?? "";
-    if (!expected || !got || got !== expected) {
-      throw new UnauthorizedException("Service token required");
-    }
-  }
+  constructor(private readonly structure: StructureService) {}
 
   @Post("outlets/sync-fnb")
   async syncFnbOutlets(
@@ -37,7 +22,7 @@ export class StructureInternalController {
     @Headers("x-service-token") xServiceToken: string | undefined,
     @Body() body: { organizationId?: string },
   ) {
-    this.assertServiceToken(authorization || xServiceToken);
+    assertMatchingServiceToken(authorization, xServiceToken);
     const organizationId = body.organizationId?.trim() ?? "";
     if (!organizationId) {
       throw new BadRequestException("organizationId required");
@@ -57,7 +42,7 @@ export class StructureInternalController {
       name: string;
     },
   ) {
-    this.assertServiceToken(authorization || xServiceToken);
+    assertMatchingServiceToken(authorization, xServiceToken);
     return this.structure.upsertOutletFromSatellite(body);
   }
 }

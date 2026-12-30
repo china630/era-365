@@ -44,11 +44,13 @@ export async function upsertCommercialOutletInFnb(input: CommercialOutletSyncInp
   const shape = shapeHintForOpsCode(code);
   const caps = defaultCapabilitiesForShape(shape);
 
+  const registryCode = input.code.trim().toUpperCase();
   return prisma.outlet.upsert({
     where: { organizationId_code: { organizationId, code } },
     create: {
       organizationId,
       code,
+      commercialRegistryCode: registryCode,
       name,
       active,
       capTill: caps.till,
@@ -59,6 +61,7 @@ export async function upsertCommercialOutletInFnb(input: CommercialOutletSyncInp
     update: {
       name,
       active,
+      commercialRegistryCode: registryCode,
     },
   });
 }
