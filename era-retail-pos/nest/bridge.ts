@@ -1,7 +1,8 @@
 import type { Response } from "express";
 import { describeRouteError } from "@/lib/api-utils";
 import { getSatelliteSession } from "@/lib/api-utils";
-import { expressCookieReader, expressHeaderReader, runWithSatelliteTenant } from "@era/satellite-kit";
+import { runWithNestHttp } from "@/lib/nest-http-context";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 
 type StaffRequest = {
   originalUrl?: string;
@@ -16,16 +17,15 @@ type StaffRequest = {
 
 export async function enterRetailStaff(req: StaffRequest, res: Response): Promise<boolean> {
   try {
-    const session = await getSatelliteSession({
-      cookies: expressCookieReader(req),
-      headers: expressHeaderReader(req),
+    return await runWithNestHttp(req, async () => {
+      const session = await getSatelliteSession();
+      if (!session?.organizationId?.trim()) {
+        res.status(401).json({ error: "Unauthorized" });
+        return false;
+      }
+      req.__retailSession = session;
+      return true;
     });
-    if (!session?.organizationId?.trim()) {
-      res.status(401).json({ error: "Unauthorized" });
-      return false;
-    }
-    req.__retailSession = session;
-    return true;
   } catch (err) {
     await sendRouteError(res, err);
     return false;
@@ -48,14 +48,22 @@ export function runWithRetailTenant<T>(
 }
 
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  const session = await getSatelliteSession({
-    cookies: expressCookieReader(req),
-    headers: expressHeaderReader(req),
+  return runWithNestHttp(req, async () => {
+    let session: Awaited<ReturnType<typeof getSatelliteSession>> = null;
+    try {
+      session = await getSatelliteSession(undefined, { skipApiRouteGrant: true });
+    } catch (err) {
+      const described = describeRouteError(err);
+      if (described.status === 401) {
+        return fn();
+      }
+      throw err;
+    }
+    if (session?.organizationId?.trim()) {
+      return runWithRetailTenant(session, fn);
+    }
+    return fn();
   });
-  if (session?.organizationId?.trim()) {
-    return runWithRetailTenant(session, fn);
-  }
-  return fn();
 }
 
 export function nestHeader(req: StaffRequest, name: string): string | null {

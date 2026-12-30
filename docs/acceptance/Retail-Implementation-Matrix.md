@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout (2026-12-30 PR6 retail SHARED Nest request tenant):** Explicit ALS on password login (`runInSatelliteTenant` after `authenticateUnifiedIndustryStaffLogin`), SSO exchange, bridge session handling (no swallow), events dispatch header fix; `check:nest-request-tenant` **enforce** `era-retail-pos.json`. Negatives: `auth-login-repeated.spec.ts` (back-to-back login with prior session cookie), `retail-shared-auth-tenant-flow.spec.ts`. **AC-RET-TENANT stays 🟡** (jest only; no field two-org UAT). Gate/Pilot/`retail.yaml` untouched. `check:acceptance` N/A until human runs.
+**Closeout (2026-12-30 PR6 retail SHARED Nest request tenant, review follow-up):** Optional Nest wrapper skips API route-grant on public/S2S paths (`skipApiRouteGrant`) while binding tenant; `runWithNestHttp` for import/staff; print chrome uses request org; in-house PMS always sends `x-era-organization-id`; Postgres integration `retail-shared-auth-tenant.integration.spec.ts` with real `era_retail_session` cookies. **AC-RET-TENANT stays 🟡** (integration + unit; no field two-org UAT).
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. AC-RET-FISCAL stays External/STUB. Prisma `FiscalSaleQueue` + background drain + receipt completion on own-fiscal pay. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
 
