@@ -31,22 +31,24 @@ function unsignedJwt(payload: Record<string, unknown>): string {
   return `${part({ alg: "none", typ: "JWT" })}.${part(payload)}.sig`;
 }
 
-const GOTO_OPTS = { waitUntil: "domcontentloaded" as const, timeout: 120_000 };
-
 /** Chromium sometimes aborts the first navigation under mocked auth (ERR_ABORTED). */
 async function gotoDomContentLoaded(
   page: import("@playwright/test").Page,
   url: string,
 ): Promise<void> {
+  const timeouts = [60_000, 30_000, 30_000];
   let last: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < timeouts.length; attempt += 1) {
     try {
-      await page.goto(url, GOTO_OPTS);
+      await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: timeouts[attempt],
+      });
       return;
     } catch (error) {
       last = error;
       const message = error instanceof Error ? error.message : String(error);
-      if (!message.includes("ERR_ABORTED") || attempt === 2) throw error;
+      if (!message.includes("ERR_ABORTED") || attempt === timeouts.length - 1) throw error;
       await page.waitForTimeout(750);
     }
   }
