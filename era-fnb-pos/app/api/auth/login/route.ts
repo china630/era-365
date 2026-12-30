@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  describeLoginHostBinding,
   parseSatelliteStaffCookiesFromUpstreamHeaders,
   wantsStaffLoginTokenInBody,
 } from "@era/satellite-kit";
@@ -12,6 +13,21 @@ import {
   sessionUserFromSatelliteAccessToken,
 } from "@era/satellite-kit";
 import { satNestApiUrl } from "@/lib/sat-bff-server";
+
+export async function GET(req: NextRequest) {
+  const upstream = await fetch(satNestApiUrl("/api/auth/login"), {
+    method: "GET",
+    headers: { cookie: req.headers.get("cookie") ?? "" },
+  });
+  const text = await upstream.text();
+  if (upstream.ok) {
+    return new NextResponse(text, {
+      status: upstream.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  return NextResponse.json(describeLoginHostBinding(req));
+}
 
 export async function POST(req: NextRequest) {
   let body: unknown;

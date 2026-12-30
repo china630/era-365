@@ -170,6 +170,7 @@ export default function FloorPanel() {
   const [mayLimit, setMayLimit] = useState(false);
   const [mayIkram, setMayIkram] = useState(false);
   const [mayMove, setMayMove] = useState(false);
+  const [mayCloseShift, setMayCloseShift] = useState(false);
   const [bankTerminalId, setBankTerminalId] = useState<string | null>(null);
   const [tableScope, setTableScope] = useState<"all" | "mine" | "open">("all");
   const [holders, setHolders] = useState<Array<{ id: string; displayName: string; availableAzn: number }>>([]);
@@ -333,6 +334,7 @@ export default function FloorPanel() {
       setMayLimit(fnbCan(me, PERMISSIONS.TICKETS_LIMIT));
       setMayIkram(fnbCan(me, PERMISSIONS.TICKETS_IKRAM));
       setMayMove(fnbCan(me, PERMISSIONS.TICKETS_MOVE));
+      setMayCloseShift(grants?.mayClose === true || fnbCan(me, PERMISSIONS.SHIFTS_CLOSE));
       setActorName(typeof me?.fullName === "string" ? me.fullName : "");
       setBankTerminalId(typeof grants?.bankTerminalId === "string" ? grants.bankTerminalId : null);
       const outletRows = (outletsData?.outlets ?? []) as Array<{ id: string; hallMode?: boolean }>;
@@ -554,7 +556,8 @@ export default function FloorPanel() {
       return;
     }
     if (data.code === "SHIFT_STALE") {
-      showApiError({ error: t("shiftStale") });
+      const msg = mayCloseShift ? t("shiftStaleCashier") : t("shiftStaleWaiter");
+      showApiError({ error: msg });
       return;
     }
     const err = data.error?.trim() ?? "";

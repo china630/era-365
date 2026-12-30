@@ -7,6 +7,23 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #255 narrow `ab510bc1b`):** Removed manual float patch on existing OPEN (return unchanged, ADR deferred section); desktop `shift.open` keeps lock without sync PMS; docs use **new mode** in PR-added rows only. **No Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #255 final `f755eede5` + merge `master`):** Merged `master` (`check:nest-request-tenant` enforce). `GET /api/auth/terminal` → `runWithSatelliteTenant` from terminal cookie. Manual shift open **awaits** `reportPosShiftStatus` on new OPEN; auto-open stays best-effort + log; existing OPEN unchanged (float deferred per ADR). Desktop `shift.open` lock, no sync PMS. `clock-session` roster/outlet; precheck excludes VOID; new-mode SHIFT_STALE role copy (`shift-gate-errors.ts`). Full fnb jest 249 tests. **No Scaffold ✅**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #255 FNB-WEB-PR1 — foundation + NO-GO `71abbf4bf`):** FNB-WEB-PR1 API/SCREEN (spec `docs/products/era-fnb-pos-web-ui-spec.md` §26 PR 1). Auto-open: advisory lock, **commit shift in tx**, PMS status report **after** commit (`reportPosShiftStatusBestEffort`, timeout); manual `POST /api/shifts/open` shares lock + **P2002** → existing OPEN (no 500). Web PIN **`login` + `pin` only** (no terminal staff list / no web `staffId`; desktop v1 pin untouched); `StaffCardSwitch` login+PIN+card; ambiguous login → `INVALID_LOGIN_OR_PIN`; lockout copy §6.3.4. Clock-in §16.2.1: `PinClockEvent.staffRosterId` + `outletId`; PIN session `/api/labor/clock` restricted to own roster. SHIFT_STALE §13.1.3 (+ Z when `mayClose`). Ticket outlet guard on covers/precheck. `GET /api/auth/login` BFF; `GET /api/dashboard/today` + UI require `screen:sales`. ADR [era-pos-auto-open-cash-shift](../adr/era-pos-auto-open-cash-shift.md) §18.4. **No Scaffold ✅** (engineering wave — UAT unsigned). Proof: `__tests__/fnb-web-pr1.spec.ts`, `pin-clock-in.spec.ts`, `staff-roster-login.spec.ts`, `integration/fnb-shared-auth-tenant.integration.spec.ts` (two-org Postgres), COVERAGE `FNB-WEB-PR1` + `ROW_IDS.txt`. Spec §19 partial — see tracker below. BE rollup unchanged. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Spec §19 (PR 1 scope) — manual / UAT tracker**
+
+| # | Criterion (abbrev.) | PR 1 | Proof |
+|---|---------------------|------|-------|
+| 19.1 | Login + PIN, no staff list; no 405/404 clock/403 fiscal badge | Partial API/SCREEN | Web `auth/pin` login+pin; `StaffCardSwitch` same; negatives in `fnb-web-pr1.spec.ts`; fiscal badge gated |
+| 19.4 | Auto-open shift on first table action | API | `ensureOpenPosShiftForOutlet`; PMS after commit; race/P2002 in `fnb-web-pr1.spec.ts` |
+| 19.6 | Precheck persists + print job | API | Outlet guard; `tickets__id_precheck` + `covers` PATCH |
+| 13.1.3 / 16.2.1 | SHIFT_STALE copy + clock-in roster/outlet | Partial API/SCREEN | `shift-gate-errors.ts` + Floor/Orders/PosShift/new mode; `clock-session` roster/outlet; `pin-clock-in.spec.ts` |
+| 19.17 | Dashboard 403 without `screen:sales` | API | `dashboard_today.ts` + `HomeDashboard` guard |
+| 19.2–19.3, 19.5, 19.7–19.16, 19.18–19.19 | Later PRs | — | Not claimed in PR 1 |
+
 **Closeout (2026-12-29 table create re-review `43a0e8c60`):** FNB-03 deepen + FNB-HALL-01 API/SCREEN. Exact typed outlet codes; `TABLE_DUPLICATE` only on table Nest routes (`describeTableRouteError`); other `P2002` → 500 (master). Owner-approved single-create grid auto-place vs legacy `(0,0)`. Admin modal save `busy` contract tests. **No Scaffold ✅** (bugfix / no PRD AC). Proof: `pos-table-create.spec.ts`, `pos-table-single-grid.spec.ts`, `tables-admin-saving.spec.ts`, `pos-table-code.spec.ts`. UAT FB-HALL-01 / UAT-SMOKE §7 unsigned. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-29 desktop 0.1.5 auth + release build):** FNB-DESKTOP-01 stays API/SCREEN. Hotfix: standalone login header + BFF token return; `wails3 generate bindings` before prod Vite (PR #236 plugin). No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Proof: Go `login_parse_test.go` / `service_test.go`; `__tests__/fnb-bff-login-standalone.spec.ts`. UAT unsigned. Windows exe = release workflow (not field-signed here). BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
@@ -74,6 +91,7 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | (no TENANT AC) | SHARED F&B pool | Out of BE rollup | Wave 3 request tenant code; topology note only — not an AC this edition |
 | AC-FNB-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 | (no AC) | Edition / hall preset / hotel mode split + owner upgrade (FNB-09 / FNB-10) | Out of BE rollup | API: unit tests `fnb-rbac.spec.ts` (edition resolve, preset clamp, metered kitchen; `hotelMode=false` on `fnb` stays `fnb`), orch `fnb-edition.service.spec.ts` + `kafe-foundation.spec.ts`; UAT step open |
+| (no AC) | New web POS PR 1 (FNB-WEB-PR1) | Out of BE rollup | Spec §26 PR1 engineering partial; **no Scaffold ✅** (UAT open). Proof: `fnb-web-pr1.spec.ts`, `pin-clock-in.spec.ts`, integration two-org; ADR auto-open. Remainder §19 → PR 2+ |
 | (no AC) | Windows desktop 0.1.5 (FNB-DESKTOP-01) | Out of BE rollup | Same 2.1–2.4 scope as 0.1.4 plus **0.1.5** standalone auth (`login_parse_test.go`, `fnb-bff-login-standalone.spec.ts`) and release `wails3 generate bindings`. Hall Elektra/Classic unchanged. Negatives in `fnb-desktop-*` pos specs + Go tests. No PRD AC. UAT unsigned. Exe = release workflow only. **No Scaffold ✅**. Does not darken BE ✅ |
 | (no AC) | Nafta hall till (FNB-HALL-01) | Out of BE rollup | `hallMode`, limit/ikram/move grants, fired-line void grant, two slip copies (day number, last 8, precheck, floor room charge), manager journal colors, X + handover. `/floor` defaults to Elektra; Classic stays switchable. Mode proof: `__tests__/pos-ui-mode.spec.ts`. **2026-12-29** table create re-review: autonumber; exact typed codes; route-scoped `TABLE_DUPLICATE`; approved single-POST grid placement; Elektra + `/floor/hall` + admin — **no Scaffold ✅** (bugfix deepen, not PRD AC). UAT FB-HALL-01 unsigned. Open: ikram vs house-use, void-closed binding, Naftani a-la-carte |
 | (no AC) | Outlet capabilities + Elektra gate (FNB-09 deepen) | Out of BE rollup | Caps/shape on Outlet; `/select-outlet` with **visible API load errors**; **CP→F&B outlet materialize (3А)** (`commercial-outlets/upsert|sync`; CP delete → ops `active: false`; backfill skips retired `RESTAURANT` per row); SHARED bridge requires JWT org on staff APIs; kill invent `RESTAURANT`; Settings DELETE; nav `when` caps; negative: `OUTLET_RETIRED` / `OUTLET_NO_TILL`. Proof: `commercial-outlet-materialize.spec.ts`, `structure-delete-outlet.spec.ts`. **No Scaffold ✅** — UAT FB-OUTLET-01 open. ADR fnb-outlet-capabilities-and-gate · commercial-outlet-registry |
@@ -86,6 +104,10 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 
 | Suite | AC |
 |-------|----|
+| `era-fnb-pos/__tests__/fnb-web-pr1.spec.ts` | FNB-WEB-PR1 auto-open race, PMS mock, dashboard 403, precheck outlet, pin schema — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/pin-clock-in.spec.ts` | FNB-WEB-PR1 §16.2.1 roster/outlet clock — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/staff-roster-login.spec.ts` | FNB-WEB-PR1 login resolver — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/integration/fnb-shared-auth-tenant.integration.spec.ts` | FNB-WEB-PR1 SHARED tenant terminal/PIN (two orgs) — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` | (no AC) FNB-HALL-01 Elektra default + Classic kept — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-code.spec.ts` | (no AC) FNB-03 / FNB-HALL-01 table code families + grid bbox — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/pos-table-create.spec.ts` | (no AC) autonumber, bulk skip, exact manual dup, table-route vs global P2002 — not Scaffold ✅ |

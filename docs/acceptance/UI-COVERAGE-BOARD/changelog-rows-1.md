@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR1 spec PR 1 new web POS foundation (PR #255 NO-GO closeout) — **SCREEN**; `/pin`, new-mode `/floor`, StaffCardSwitch login+PIN; UAT open; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-29 | Clinic CLI-57 PR #242: `PackageAssignModal` checkout-morning slot count uses real procedure `durationMin` (snapshot + catalog); same modals. `/sanatorium` care-team size callback stabilized. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/sell/`clinic.yaml` untouched. |
 | 2026-12-29 | FNB-DESKTOP-01 **0.1.5** standalone auth + release Wails bindings — still **SCREEN**; UAT open; exe via workflow; not SHOW. Gate/sell unchanged. |
 | 2026-12-28 | CP-UI-SHELL-02 desktop 80% `html` rem root (`12.8px`) merged to `master` with support/terms/calc retail fixes; `lint:no-text-px`. No screen appeared or vanished. Not SHOW. Gate/sell yaml untouched. |

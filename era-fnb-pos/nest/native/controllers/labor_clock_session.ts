@@ -9,6 +9,7 @@ import {
 import {
   enterFnbStaff,
   fnbNestSession,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -37,8 +38,15 @@ export class LaborClockSessionController {
         if (!staff || !staff.active) {
           return sendJson(httpRes, { skipped: true, reason: "NO_ROSTER" });
         }
+        const outletId =
+          session.outletId?.trim() ||
+          nestOutletId(httpReq) ||
+          staff.outletId?.trim() ||
+          undefined;
         const event = await createPinClockEvent({
           staffCode: session.login,
+          staffRosterId: staff.id,
+          outletId,
           eventType: body.eventType,
         });
         return sendJson(httpRes, { event }, 201);

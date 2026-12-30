@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { authCookieName, runWithSatelliteTenant } from "@era/satellite-kit";
 import { z } from "zod";
 import { authenticateStaffAccessCard } from "@/lib/access-card/service";
+import { ensurePinClockInForStaff } from "@/lib/pin-clock-in";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { assertPinLoginQuota } from "@/lib/fnb-quota";
@@ -55,6 +56,12 @@ export class AuthCardController {
             });
             if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
 
+            await ensurePinClockInForStaff({
+              organizationId: terminal.organizationId,
+              staffRosterId: auth.staff.id,
+              staffCode: auth.staff.staffCode,
+              outletId: outlet.id,
+            });
             const minted = await mintStaffPinSession({
               staff: auth.staff,
               organizationId: terminal.organizationId,
@@ -69,7 +76,7 @@ export class AuthCardController {
               "ACCESS_CARD_LOGIN",
               { last4: auth.staff.accessCardLast4 ?? null },
             );
-            const boundOutletId = auth.staff.outletId || outlet.id;
+            const boundOutletId = outlet.id;
             cookieSeconds(httpRes, authCookieName(), minted.token, 60 * 60 * 8);
             cookieSeconds(httpRes, OUTLET_COOKIE, boundOutletId, 60 * 60 * 24 * 30);
             return sendJson(httpRes, { user: minted.user, token: minted.token });

@@ -7,6 +7,7 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { assertMenuItemNotSoldOut } from "@/lib/fnb-sold-out";
 import { requireOpenShift } from "@/lib/open-shift";
+import { sessionActorName } from "@/lib/session";
 import { addTicketLines, findMenuItemIdByPlu, findTicketById, listTicketLines } from "@/lib/ticket.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
@@ -57,7 +58,7 @@ export class TicketsIdLinesController {
     return sendJson(httpRes, 
       { error: "Ticket is not open for new lines" }, 400);
   }
-  await requireOpenShift(ticket.outletId);
+  await requireOpenShift(ticket.outletId, { openedBy: sessionActorName(session) });
 
   const parsed = createSchema.parse(httpReq.body);
   const items = Array.isArray(parsed) ? parsed : [parsed];

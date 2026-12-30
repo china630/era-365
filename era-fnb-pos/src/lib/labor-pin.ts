@@ -123,9 +123,18 @@ export function findStaffRosterByStaffCode(staffCode: string) {
 
 export function createPinClockEvent(data: {
   staffCode: string;
+  staffRosterId?: string;
+  outletId?: string;
   eventType: "CLOCK_IN" | "CLOCK_OUT";
 }) {
-  return prisma.pinClockEvent.create({ data });
+  return prisma.pinClockEvent.create({
+    data: {
+      staffCode: data.staffCode,
+      staffRosterId: data.staffRosterId ?? null,
+      outletId: data.outletId ?? null,
+      eventType: data.eventType,
+    },
+  });
 }
 
 export function findActiveStaffByIdForOrg(staffId: string, organizationId: string) {
