@@ -12,6 +12,7 @@ import {
   FnbSubmoduleInactiveError,
 } from "@/lib/fnb-module-gate";
 import { FnbSoldOutError } from "@/lib/fnb-sold-out";
+import { FnbPluWrongOutletError } from "@/lib/menu-item-plu-resolve";
 import { FnbWaiterNoPayError } from "@/lib/fnb-roles";
 import { ShiftRequiredError, ShiftStaleError } from "@/lib/open-shift";
 export function jsonOk<T>(data: T, status = 200) {
@@ -71,6 +72,12 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   if (err instanceof FnbSoldOutError) {
     return { status: 409, body: { error: err.message, code: err.code, plu: err.plu } };
   }
+  if (err instanceof FnbPluWrongOutletError) {
+    return {
+      status: err.status,
+      body: { error: err.message, code: err.code, plu: err.plu, ticketOutletId: err.ticketOutletId },
+    };
+  }
   if (err instanceof FnbWaiterNoPayError) {
     return { status: 403, body: { error: err.message, code: err.code } };
   }
@@ -91,6 +98,16 @@ export function describeRouteError(err: unknown): RouteErrorResult {
     const code = typeof codeRaw === "string" ? codeRaw : "";
     if (code === "OUTLET_RETIRED" || code === "OUTLET_REQUIRED" || code === "OUTLET_NO_TILL") {
       return { status: 400, body: { error: err.message, code } };
+    }
+    if (
+      code === "DAILY_MENU_ITEM_OUTLET" ||
+      code === "PLU_WRONG_OUTLET" ||
+      code === "TABLE_OUTLET_MISMATCH"
+    ) {
+      const statusRaw = (err as unknown as { status?: unknown }).status;
+      const status =
+        typeof statusRaw === "number" && statusRaw >= 400 && statusRaw < 600 ? statusRaw : 400;
+      return { status, body: { error: err.message, code } };
     }
     return { status: 500, body: { error: err.message } };
   }

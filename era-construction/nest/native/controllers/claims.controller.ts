@@ -44,7 +44,7 @@ export class ClaimsController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => listSubcontractorClaims(id));
+    return withStaffTenant(req, session, async () => await listSubcontractorClaims(id));
   }
 
   @Post()

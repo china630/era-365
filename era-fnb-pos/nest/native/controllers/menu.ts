@@ -44,6 +44,7 @@ export class MenuController {
     const url = new URL(new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString());
     const dailyOnly = url.searchParams.get("dailyOnly") === "true";
     const outletCodeParam = url.searchParams.get("outletCode");
+    const outletCodeRequested = url.searchParams.has("outletCode");
     const includeInactive = url.searchParams.get("includeInactive") === "true";
     if (
       includeInactive &&
@@ -65,13 +66,23 @@ export class MenuController {
       return sendJson(httpRes, { error: "Forbidden: includeInactive requires api:menu.manage" }, 403);
     }
 
-    const categories = await listMenuCategoriesWithItems(includeInactive);
+    let outletIdFilter: string | undefined;
+    let scopedOutlet: Awaited<ReturnType<typeof findOpsOutlet>> = null;
+    if (outletCodeRequested) {
+      scopedOutlet = await findOpsOutlet(outletCodeParam);
+      if (!scopedOutlet) {
+        return sendJson(httpRes, { error: "Outlet not found" }, 404);
+      }
+      outletIdFilter = scopedOutlet.id;
+    }
+
+    const categories = await listMenuCategoriesWithItems(includeInactive, outletIdFilter);
 
     if (!dailyOnly) {
       return sendJson(httpRes, categories);
     }
 
-    const outlet = await findOpsOutlet(outletCodeParam);
+    const outlet = scopedOutlet ?? (await findOpsOutlet(outletCodeParam));
     if (!outlet) return sendJson(httpRes, categories);
 
     const boardDate = bakuCivilUtcDate(todayBakuYmd());

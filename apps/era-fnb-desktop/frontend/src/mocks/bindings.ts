@@ -55,6 +55,7 @@ const base: Snapshot = {
     "payments.allowedSplitCombos": "ALL",
   },
   outletName: "",
+  staffName: "",
   deviceId: "",
   printers: [],
   journal: [],
@@ -346,8 +347,11 @@ export const api: DesktopApi = {
   async login() {
     state = { ...state, phase: "pending" };
   },
+  async staffPinLogin(_login, _pin) {
+    state = { ...state, phase: "ready", staffName: "Ali", permissions: ["api:tickets.open"] };
+  },
   async endShift() {
-    state = { ...state, phase: "login" };
+    state = { ...state, phase: "staff", staffName: "" };
   },
   async beginQuit() {
     state = { ...state, errorCode: "quit_confirmed" };
@@ -418,6 +422,15 @@ export const api: DesktopApi = {
       modifiers: mods,
     });
     retotal(ticket);
+  },
+  async fireUnsentItems(ticketId) {
+    const ticket = ticketOf(ticketId);
+    for (const line of ticket.lines) {
+      if (line.kitchenStatus === "NEW" && line.courseNumber !== 0) line.kitchenStatus = "FIRED";
+    }
+  },
+  async syncStaffSession() {
+    return;
   },
   async fireCourse(ticketId, course) {
     const ticket = ticketOf(ticketId);
@@ -525,8 +538,8 @@ export const api: DesktopApi = {
   async revokeStaffCard() {
     return;
   },
-  async unlockManagerPin(_staffId, pin) {
-    if (pin !== "2468") throw new Error("pin_failed");
+  async unlockManagerPin(_login, pin) {
+    if (pin !== "2468") throw new Error("invalid_login_or_pin");
   },
   async listPaymentMethods() {
     return state.paymentMethods ?? [];

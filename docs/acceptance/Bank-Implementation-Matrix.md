@@ -8,6 +8,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #269 / PR12 wave3 bank request tenant):** Nest per-request org bind (`era-bank/nest/bridge.ts` `withBankStaffHttp`, post-login `runInSatelliteTenant`, engine proxy ALS from verified session); `scripts/nest-request-tenant/era-bank.json` **enforce** total=0; negatives `era-bank/__tests__/integration/bank-shared-auth-tenant.integration.spec.ts` (**10**, split `DATABASE_URL` vs `BANK_INTEGRATION_DATABASE_URL` via global-setup) + CI `bank-integration.yml`. COVERAGE `UNIFIED-AUTH-01` / `BANK-TENANT-REQ-01`. **AC-BANK-TENANT stays 🟡** (no production SHARED pool / field two-org UAT); **AC-BNK-RBAC** unchanged. Unconfigured production preserved (health public; staff without org **401**). Open kit **#243** refresh `sub`. No new Scaffold ✅. Pilot field [ ]. `bank.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 DBO Nest boot):** No new Scaffold ✅. The bank-dbo Nest process awaits `bootManagedSecrets` before `NestFactory.create`. The satellite image copies a root `lib/` into the Nest runtime so `@/lib/prisma` resolves. There is no PRD sentence and no HTTP negative for that load order. AC-BNK-CORE and AC-BNK-DBO-H2H stay Scaffold ✅ and are not reopened. BANK-DBO-OTP-01 stays STUB. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 OTP pepper seed):** No new Scaffold ✅. Seed generates `BANK_DBO_OTP_PEPPER` when `era-bank-core` has none. `otpPepper()` still returns 503 before insert when the pepper is missing or shorter than 16 characters, so an empty pepper writes no `dbo_otp_challenges` row. Pending rows expire in 5 minutes. AC-BNK-CORE stays Scaffold ✅ and is not reopened. BANK-DBO-OTP-01 stays STUB. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
@@ -62,7 +64,7 @@
 | AC-BNK-AML-RTF | AML case + fraud score lab | ✅ | [ ] | aml cases + `/aml/fraud/score` | Ops `/aml/cases`; live feed BLOCKED |
 | AC-BNK-DBO-H2H | DBO H2H + OB consent API | ✅ | [ ] | dbo-ops; OB consent ≤90d; **P1-8** ASAN via `createAsanSimaAdapter` / `BANK_ASAN_MODE` (stub default); single-use binding | ASAN live YC-E3 — partner complete rejects without `verified`+FIN. Does not reopen Scaffold ✅ |
 | AC-BNK-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `bank-rbac` + `entity-matrix` + page inventory + role-name grep; ADR bank-domain-permissions-and-rbac; `/admin/access` entity grid | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
-| AC-BANK-TENANT | `organizationId` + kit Prisma filter on bank / dbo / core rows | 🟡 | [ ] | CP-TENANT-01; B7 schema+migration+mergeWhere tests; fail-closed unbound | **Excluded from Scaffold BE rollup.** Ops `orgNo` login + engine `X-Organization-Id` ALS landed (code). Remaining = live SHARED pool + field isolation UAT (same as hotel/clinic TENANT). Not a bank-only ban. |
+| AC-BANK-TENANT | `organizationId` + kit Prisma filter on bank / dbo / core rows | 🟡 | [ ] | CP-TENANT-01; B7 schema+migration+mergeWhere tests; **PR12** era-bank Nest strict tenant + Postgres two-org integration (**10**); `check:nest-request-tenant` era-bank enforce; production SHARED **not** enabled | **Excluded from Scaffold BE rollup.** Ops `orgNo` login + per-request ALS + engine `X-Organization-Id` from verified session (code). Remaining = live SHARED pool + field isolation UAT (same as hotel/clinic TENANT). Not a bank-only ban. |
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-BANK-TENANT and AC-BNK-RBAC).  
 AC-BANK-TENANT is 🟡 (schema+filter) and stays **out of Scaffold BE rollup** until a live SHARED pool + field isolation UAT — **same bar as AC-HOT-TENANT / AC-CLI-TENANT**.  
@@ -102,4 +104,5 @@ BE tracker: [Bank-BE-Roadmap.md](./Bank-BE-Roadmap.md).
 | `era-bank/__tests__/bank-rbac.spec.ts` | AC-BNK-RBAC |
 | `era-bank/__tests__/bank-page-route-inventory.spec.ts` | AC-BNK-RBAC |
 | `era-bank/__tests__/bank-rbac-holes.spec.ts` | AC-BNK-RBAC |
+| `era-bank/__tests__/integration/bank-shared-auth-tenant.integration.spec.ts` | AC-BANK-TENANT (PR12 Nest / SHARED-ready code; not Scaffold ✅) |
 | pending SHARED-pool field UAT | AC-BANK-TENANT |

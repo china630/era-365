@@ -1,0 +1,21 @@
+{
+  "enforce": true,
+  "allowlist": "era-construction-allowlist.txt",
+  "strictTenantWrappers": [
+    "withStaffTenant",
+    "withConstructionStaffHttp",
+    "handleSatelliteStaffRefreshRequest"
+  ],
+  "backgroundJobs": [],
+  "trustedKitSendHandlers": [
+    "era-construction/nest/kit-api.controller.ts#platformLinks",
+    "era-construction/nest/kit-api.controller.ts#billing",
+    "era-construction/nest/kit-api.controller.ts#supportBffGet",
+    "era-construction/nest/kit-api.controller.ts#supportBffPost",
+    "era-construction/nest/kit-api.controller.ts#runtimeGet",
+    "era-construction/nest/kit-api.controller.ts#runtimePost",
+    "era-construction/nest/kit-api.controller.ts#bindGet",
+    "era-construction/nest/kit-api.controller.ts#bindPost"
+  ],
+  "trustedHandlers": []
+}

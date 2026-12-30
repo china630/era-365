@@ -1,6 +1,9 @@
 import type { Response } from "express";
 import { handleRouteError } from "@/lib/api-utils";
-import { getSatelliteSession } from "@/lib/api-utils";
+import {
+  getSatelliteSession,
+  getSatelliteSessionForOptionalTenantBind,
+} from "@/lib/api-utils";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { runWithNestHttp } from "@/lib/nest-http-context";
 
@@ -20,7 +23,7 @@ type StaffRequest = {
 export async function enterWholesaleStaff(req: StaffRequest, res: Response): Promise<boolean> {
   try {
     const session = await runWithNestHttp(req, () => getSatelliteSession());
-    if (!session) {
+    if (!session?.organizationId?.trim()) {
       res.status(401).json({ error: "Unauthorized" });
       return false;
     }
@@ -33,25 +36,42 @@ export async function enterWholesaleStaff(req: StaffRequest, res: Response): Pro
 }
 
 export async function wholesaleNestSession(req: StaffRequest) {
-  return req.__wholesaleSession ?? null;
+  const session = req.__wholesaleSession;
+  if (!session) {
+    const loaded = await runWithNestHttp(req, () => getSatelliteSession());
+    if (!loaded?.organizationId?.trim()) throw new Error("Unauthorized");
+    return loaded;
+  }
+  return session;
 }
 
-export function runWithWholesaleTenant<T>(
+export async function runWithWholesaleTenant<T>(
   session: { organizationId?: string } | null,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
-  return runWithSatelliteTenant({ organizationId }, fn);
+  const organizationId = session?.organizationId?.trim();
+  if (!organizationId) throw new Error("Unauthorized");
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
+/** Optional staff tenant bind on public/auth/S2S routes; errors propagate (no tenant bypass). */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
-  try {
-    const session = await runWithNestHttp(req, () => getSatelliteSession());
+  const session = await runWithNestHttp(req, () => getSatelliteSessionForOptionalTenantBind());
+  if (session?.organizationId?.trim()) {
     return runWithWholesaleTenant(session, fn);
-  } catch {
-    return fn();
   }
+  return fn();
+}
+
+export function withWholesalePublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
+}
+
+export function withWholesaleOptionalStaffHttp<T>(
+  req: StaffRequest,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
 }
 
 export function nestHeader(req: StaffRequest, name: string): string | null {
@@ -84,6 +104,7 @@ export function sendBytes(res: Response, body: Buffer, headers: Record<string, s
 }
 
 export async function sendRouteError(res: Response, err: unknown): Promise<void> {
+  if (res.headersSent) return;
   const next = handleRouteError(err);
   res.status(next.status).json(await next.json());
 }

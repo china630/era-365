@@ -142,6 +142,8 @@ export default function FloorPanel() {
   const [openChips, setOpenChips] = useState<OpenChip[]>([]);
   const [outlets, setOutlets] = useState<Outlet[]>([]);
   const [selectedOutletId, setSelectedOutletId] = useState<string>("");
+  const [ticketMenuOutletId, setTicketMenuOutletId] = useState<string | null>(null);
+  const menuFetchGen = useRef(0);
   const [banquets, setBanquets] = useState<BanquetEvent[]>([]);
   const [selectedBeoId, setSelectedBeoId] = useState("");
   const [ticketCovers, setTicketCovers] = useState(1);
@@ -193,6 +195,8 @@ export default function FloorPanel() {
 
   const selectedOutlet = outlets.find((o) => o.id === selectedOutletId) ?? null;
   const outletCode = selectedOutlet?.code ?? "";
+  const menuOutletId = activeTicketId && ticketMenuOutletId ? ticketMenuOutletId : selectedOutletId;
+  const menuOutletCode = outlets.find((o) => o.id === menuOutletId)?.code ?? "";
 
   const applyTicket = useCallback(
     (data: {
@@ -210,10 +214,13 @@ export default function FloorPanel() {
       guestName?: string | null;
       roomChargeReservationId?: string | null;
       roomNumberLabel?: string | null;
+      outletId?: string | null;
+      outlet?: { id: string; code?: string; name?: string | null } | null;
     }, caption?: string) => {
       if (data.status === "CLOSED") setReadOnly(true);
       else if (data.status === "OPEN" || data.status === "HELD") setReadOnly(false);
       if (data.released || data.status === "VOID") {
+        setTicketMenuOutletId(null);
         setActiveTicketId(null);
         setDraft(null);
         setTicketLines([]);
@@ -227,6 +234,10 @@ export default function FloorPanel() {
         return;
       }
       if (typeof data.id === "string") setActiveTicketId(data.id);
+      const resolvedTicketOutlet = data.outletId ?? data.outlet?.id;
+      if (typeof resolvedTicketOutlet === "string" && resolvedTicketOutlet) {
+        setTicketMenuOutletId(resolvedTicketOutlet);
+      }
       const lines = liveLines(Array.isArray(data.lines) ? data.lines : []);
       setTicketLines(lines);
       setTicketTotal(Number(data.totalAzn) || 0);
@@ -296,27 +307,90 @@ export default function FloorPanel() {
     return chips;
   }, []);
 
+  const loadOutletMenu = useCallback(
+    async (outletId: string, code: string, gen: number, signal?: AbortSignal) => {
+      const menuUrl = code
+        ? `/api/menu?outletCode=${encodeURIComponent(code)}`
+        : "/api/menu";
+      const soldUrl = outletId
+        ? `/api/menu/sold-out?outletId=${encodeURIComponent(outletId)}`
+        : "/api/menu/sold-out";
+      const [menuRes, soldRes] = await Promise.all([
+        fetch(menuUrl, { signal }),
+        fetch(soldUrl, { signal }),
+      ]);
+      const menuData = await menuRes.json().catch(() => null);
+      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
+      if (gen !== menuFetchGen.current) return;
+      const cats: MenuCategory[] = Array.isArray(menuData)
+        ? menuData
+            .filter(
+              (cat: { outletId?: string | null }) =>
+                !outletId || !cat.outletId || cat.outletId === outletId,
+            )
+            .map(
+              (cat: {
+                id: string;
+                name: string;
+                revenueCode?: string | null;
+                items?: MenuItem[];
+              }) => ({
+                id: cat.id,
+                name: cat.name,
+                revenueCode: cat.revenueCode ?? null,
+                items: cat.items ?? [],
+              }),
+            )
+        : [];
+      setMenuCategories(cats);
+      setActiveCategoryId((prev) =>
+        prev && cats.some((c) => c.id === prev) ? prev : (cats[0]?.id ?? ""),
+      );
+      if (gen !== menuFetchGen.current) return;
+      setSoldOutIds(
+        new Set(
+          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
+            (r: { menuItemId: string }) => r.menuItemId,
+          ),
+        ),
+      );
+    },
+    [],
+  );
+
   const load = useCallback(async (opts?: { silent?: boolean }) => {
+    const loadGen = ++menuFetchGen.current;
     if (!opts?.silent) setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, editionRes, soldRes, meRes, grantsRes, fiscalCtxRes] =
-        await Promise.all([
+      const outletsRes = await fetch("/api/outlets");
+      const outletsData = await outletsRes.json().catch(() => ({}));
+      const rawListEarly = Array.isArray(outletsData.outlets)
+        ? (outletsData.outlets as Outlet[])
+        : [];
+      const outletListEarly = rawListEarly.filter((o) => capabilitiesFromOutletRow(o).till);
+      const preferredIdEarly =
+        (typeof outletsData.selectedOutletId === "string" &&
+        outletListEarly.some((o) => o.id === outletsData.selectedOutletId)
+          ? outletsData.selectedOutletId
+          : null) ??
+        outletListEarly.find((o) => o.code === "KAFE")?.id ??
+        outletListEarly.find((o) => o.code === "NAFTANI")?.id ??
+        outletListEarly[0]?.id ??
+        "";
+      const preferredCode =
+        outletListEarly.find((o) => o.id === preferredIdEarly)?.code ?? "";
+
+      const [tablesRes, editionRes, meRes, grantsRes, fiscalCtxRes] = await Promise.all([
           fetch("/api/tables"),
-          fetch("/api/menu"),
-          fetch("/api/outlets"),
           fetch("/api/edition"),
-          fetch("/api/menu/sold-out"),
           fetch("/api/auth/me"),
           fetch("/api/shifts/open"),
           fetch("/api/admin/fiscal-context"),
         ]);
       const tablesData = await tablesRes.json().catch(() => null);
-      const menuData = await menuRes.json().catch(() => null);
-      const outletsData = await outletsRes.json().catch(() => ({}));
       const editionData = editionRes.ok
         ? await editionRes.json().catch(() => null)
         : null;
-      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       if (fiscalCtxRes.ok) {
@@ -356,13 +430,6 @@ export default function FloorPanel() {
       if (!tablesRes.ok) {
         showApiError(tablesData, tc("failed"));
       }
-      setSoldOutIds(
-        new Set(
-          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
-            (r: { menuItemId: string }) => r.menuItemId,
-          ),
-        ),
-      );
       let banquetsData: BanquetEvent[] = [];
       let tableRows = Array.isArray(tablesData) ? tablesData : [];
       if (hotel) {
@@ -377,25 +444,6 @@ export default function FloorPanel() {
       }
 
       setTables(tableRows);
-      const cats: MenuCategory[] = Array.isArray(menuData)
-        ? menuData.map(
-            (cat: {
-              id: string;
-              name: string;
-              revenueCode?: string | null;
-              items?: MenuItem[];
-            }) => ({
-              id: cat.id,
-              name: cat.name,
-              revenueCode: cat.revenueCode ?? null,
-              items: cat.items ?? [],
-            }),
-          )
-        : [];
-      setMenuCategories(cats);
-      setActiveCategoryId((prev) =>
-        prev && cats.some((c) => c.id === prev) ? prev : (cats[0]?.id ?? ""),
-      );
 
       const rawList = Array.isArray(outletsData.outlets)
         ? (outletsData.outlets as Outlet[])
@@ -412,6 +460,9 @@ export default function FloorPanel() {
         outletList[0]?.id ??
         "";
       setSelectedOutletId(preferredId);
+      if (loadGen === menuFetchGen.current && preferredId && preferredCode) {
+        await loadOutletMenu(preferredId, preferredCode, loadGen);
+      }
 
       setBanquets(Array.isArray(banquetsData) ? banquetsData : []);
       setSelectedBeoId((prev) => {
@@ -438,7 +489,7 @@ export default function FloorPanel() {
     } finally {
       setLoading(false);
     }
-  }, [loadChips, t, tc]);
+  }, [loadChips, loadOutletMenu, t, tc]);
 
   useEffect(() => {
     void load();
@@ -447,6 +498,21 @@ export default function FloorPanel() {
   useOutletStream(selectedOutletId || undefined, () => {
     void load({ silent: true });
   });
+
+  useEffect(() => {
+    if (!menuOutletId || !menuOutletCode) {
+      setMenuCategories([]);
+      setActiveCategoryId("");
+      setSoldOutIds(new Set());
+      return;
+    }
+    const gen = ++menuFetchGen.current;
+    setMenuCategories([]);
+    setActiveCategoryId("");
+    const ac = new AbortController();
+    void loadOutletMenu(menuOutletId, menuOutletCode, gen, ac.signal).catch(() => undefined);
+    return () => ac.abort();
+  }, [menuOutletId, menuOutletCode, loadOutletMenu]);
 
   useEffect(() => {
     void fetch("/api/payment-methods")
@@ -463,6 +529,9 @@ export default function FloorPanel() {
   }, []);
 
   async function selectOutlet(outletId: string) {
+    ++menuFetchGen.current;
+    setMenuCategories([]);
+    setActiveCategoryId("");
     setSelectedOutletId(outletId);
     setOutletSaving(true);
     try {
@@ -477,6 +546,10 @@ export default function FloorPanel() {
         return;
       }
       const row = outlets.find((o) => o.id === outletId);
+      if (row?.code) {
+        const gen = ++menuFetchGen.current;
+        await loadOutletMenu(outletId, row.code, gen);
+      }
       const caps = data?.capabilities
         ? (data.capabilities as ReturnType<typeof capabilitiesFromOutletRow>)
         : row
@@ -653,7 +726,7 @@ export default function FloorPanel() {
     if (draft?.kind === "table") {
       await createWithLine(
         item,
-        { outletCode, tableId: draft.tableId, serviceChannel: "DINE_IN", covers: 1 },
+        { outletCode: menuOutletCode || outletCode, tableId: draft.tableId, serviceChannel: "DINE_IN", covers: 1 },
         draft.code,
       );
       return;
@@ -661,7 +734,7 @@ export default function FloorPanel() {
     if (draft?.kind === "takeaway") {
       await createWithLine(
         item,
-        { outletCode, serviceChannel: "TAKEAWAY", walkInLabel: t("takeaway") },
+        { outletCode: menuOutletCode || outletCode, serviceChannel: "TAKEAWAY", walkInLabel: t("takeaway") },
         t("takeaway"),
       );
       return;

@@ -31,7 +31,7 @@ export class ScaffoldController {
     @Param("id") id: string,
     @Query("role") role?: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listParties(id, role));
+    return withStaffTenant(req, session, async () => await depth.listParties(id, role));
   }
 
   @Post("parties")
@@ -73,7 +73,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listPhases(id));
+    return withStaffTenant(req, session, async () => await depth.listPhases(id));
   }
 
   @Post("phases")
@@ -115,7 +115,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listLocations(id));
+    return withStaffTenant(req, session, async () => await depth.listLocations(id));
   }
 
   @Post("locations")
@@ -153,7 +153,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listRfis(id));
+    return withStaffTenant(req, session, async () => await depth.listRfis(id));
   }
 
   @Post("rfis")
@@ -207,7 +207,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listSubmittals(id));
+    return withStaffTenant(req, session, async () => await depth.listSubmittals(id));
   }
 
   @Post("submittals")
@@ -250,7 +250,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listInspections(id));
+    return withStaffTenant(req, session, async () => await depth.listInspections(id));
   }
 
   @Post("inspections")
@@ -290,7 +290,7 @@ export class ScaffoldController {
     @Staff() session: StaffSession,
     @Param("id") id: string,
   ) {
-    return withStaffTenant(req, session, () => depth.listChangeRequests(id));
+    return withStaffTenant(req, session, async () => await depth.listChangeRequests(id));
   }
 
   @Post("change-requests")

@@ -39,7 +39,7 @@ const createSchema = z.object({
 export class MaterialsController {
   @Get()
   list(@Req() req: ConstructionRequest, @Staff() session: StaffSession) {
-    return withStaffTenant(req, session, () => listMaterialRequisitions());
+    return withStaffTenant(req, session, async () => await listMaterialRequisitions());
   }
 
   @Post()

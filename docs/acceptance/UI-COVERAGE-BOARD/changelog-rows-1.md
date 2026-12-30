@@ -1,5 +1,10 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-DESKTOP-01 PR #267 review r5 B1 (stable restore poll loop; backoff honored) — still **SCREEN**; mocked shell; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-DESKTOP-01 PR #267 review r4 B1 (restore poll, Retry/EndShift, connect without persisted URL) — still **SCREEN**; mocked shell; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-DESKTOP-01 PR #267 review r3 (staff restore gate, bootstrap session, postStaff revalidation) — still **SCREEN**; mocked shell; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | PR #267 merge `master` (#256 kitchen/relay) + FNB-DESKTOP-01 r2 staff session — still **SCREEN**; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
+| 2026-12-30 | FNB-DESKTOP-01 PR #267 review r2 (restart reconnect, session revoke, staff-switch send course&gt;0) — still **SCREEN**; mocked desktop shell only; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r6 `a2b6783ee` — **SCREEN** unchanged; merge master + ADR Accepted; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r5 `f0f26b0de` — **SCREEN** unchanged; relay seq/outcome engineering only (no new routes); UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r4 `ea771f796` — **SCREEN**; print-queue adds `errorPrinterUnreachable` i18n; no new routes; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |

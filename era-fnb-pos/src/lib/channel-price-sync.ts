@@ -14,17 +14,21 @@ export async function syncFnbChannelPrices(organizationId: string): Promise<numb
   for (const item of found.items) {
     const price = item.unitPrice;
     if (price == null || !Number.isFinite(price)) continue;
-    const dish = await prisma.menuItem.findFirst({
-      where: { financeSku: item.sku },
+    const dishes = await prisma.menuItem.findMany({
+      where: { organizationId, financeSku: item.sku },
       select: { id: true, priceAzn: true },
     });
-    if (!dish || Number(dish.priceAzn) === price) continue;
-    await prisma.menuItem.update({
-      where: { id: dish.id },
-      data: { priceAzn: price },
-    });
-    await recordMenuItemPrice(prisma, dish.id, price, { reason: "finance-channel" });
-    updated += 1;
+    for (const dish of dishes) {
+      if (Number(dish.priceAzn) === price) continue;
+      await prisma.$transaction(async (tx) => {
+        await tx.menuItem.update({
+          where: { id: dish.id },
+          data: { priceAzn: price },
+        });
+        await recordMenuItemPrice(tx, dish.id, price, { reason: "finance-channel" });
+      });
+      updated += 1;
+    }
   }
   return updated;
 }

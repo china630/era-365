@@ -27,7 +27,8 @@
 - Internal F&B workforce routes (`v1/internal/workforce/fnb/*`) use `@ServiceAuth("controlPlaneOrSatellite")` with global `ServiceAuthGuard` (and `JwtAuthGuard` skip) — F&B `SATELLITE_EVENT_SERVICE_TOKEN` bearer is not parsed as a user JWT; token rotation uses `@era/satellite-kit/secrets`.
 - New permission `api:staff.outlets.manage` (managers in scope of their own outlet assignments; org admins with `api:outlets.manage` manage all outlets).
 - Event/SSE consumers must respect session `outletId` after switch (old outlet stream dropped client-side).
-- PR 1б desktop login will reuse the same access service.
+- PR 1б desktop login (2026-12-30, r4–r5 restore UX): while staff identity is unvalidated after restart, the UI polls `syncStaffSession` with backoff and on `online` (single loop; `reload` via ref so shell re-renders do not restart polling), then offers **Retry** / **Sign in again** (EndShift, keeps device binding and queued ops). Upgrade without persisted `deviceConnection` shows **connect** org, not an endless restore spinner. Empty display names fall back to role; missing name+role ends the session.
+- PR 1б desktop login (2026-12-30): `POST /api/fnb/desktop/v1/pin` accepts `{ login, pin }`; PIN verified via orchestrator (same as web); session `outletId` is the **device-bound** outlet; `GET /api/fnb/desktop/v1/staff` requires a PIN staff session with roster permissions (legacy device-only list behind org setting `desktop.legacyStaffApiEnabled`, default off). Desktop does **not** switch outlets in-session (web uses `POST /api/auth/pin/switch-outlet` with full PIN re-entry); terminal binding stays on one physical outlet. Client persists resolved `baseURL` + org code for restart reconnect; on startup **`GET …/staff/session` runs even when policy/catalog refresh fails**; cached display identity is used only on network/5xx session responses for the same saved token and cleared on logout, `EndShift`, or revocation. UI blocks hall/checks/payments until staff identity is known after restart; 429 on session check is transient (session kept). Any staff-scoped HTTP **401/403** (desktop JSON or ticket `postStaff` ops) schedules session revalidation; permission-only denials do not clear the session. Revocation (403 `FORBIDDEN`), missing session (401), disabled staff/outlet, or unbound terminal (400 `TERMINAL_NO_OUTLET`) ends the staff session while keeping device registration and queued ops. Staff switch warning counts only sendable unsent lines (`courseNumber > 0`; course 0 hold stays `NEW`); «Отправить и выйти» uses the same fire path as send-all — **no extra LAN kitchen print when `serverOwnedKitchenPrint` is on** (server relay); legacy clients keep LAN print + relay fallback. Then opens switch when nothing sendable remains.
 
 ## Outlet alignment (F&B ops vs CP commercial)
 
@@ -38,6 +39,16 @@ Orchestrator **CommercialOutlet** codes and F&B **ops** `outlets.code` are relat
 | Staff assigned on F&B ops outlet with no CP row | Keep assignments; show warning in F&B roster UI and in deploy backfill logs (`F&B_OPS_ONLY`). |
 | CP assignment sync cannot resolve commercial code | Report `unmapped` per row; do not wipe other assignments; scoped delete only for outlets explicitly targeted by this sync payload. |
 | CP-only commercial outlet (no F&B ops row yet) | Shown in orchestrator workforce editor; materialize creates ops row (no auto-create from staff UI). |
+
+## Desktop login+PIN rollout (PR 1б, 2026-12-30)
+
+1. Run read-only **`era-fnb-pos/scripts/cloud/fnb-desktop-staff-login-preflight.mjs`** on the target environment **before cutover** (must pass): zero active `staff_rosters` without `cp_employment_id`; zero **ACTIVE** `fnb_desktop_devices` without `outlet_id`. Re-run after data fixes and immediately before org-wide mode switch.
+2. Deploy F&B server with desktop v1 pin/session/card + `desktop.legacyStaffApiEnabled` default **false**.
+3. If legacy tills still need device-only `GET …/staff` + `staffId` PIN, set `desktop.legacyStaffApiEnabled` **true** temporarily per org.
+4. Ship updated **era-fnb-desktop** clients (login + PIN, card, persisted reconnect + session restore/validation, `X-Fnb-Staff` on roster/session GET).
+5. **Cutover:** after all field desktops are on the new client and preflight is clean, disable legacy (`desktop.legacyStaffApiEnabled` false) **before** enabling new mode org-wide by default.
+
+Headers: device registration keeps `X-Fnb-Claim` (setup staff); PIN staff API uses **`X-Fnb-Staff`**.
 
 ## Deploy checklist (27.6)
 

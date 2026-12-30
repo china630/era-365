@@ -19,7 +19,7 @@ func openFloorService(t *testing.T, spool print.Spooler) *Service {
 	if err := config.Save(settingsPath, config.Default()); err != nil {
 		t.Fatal(err)
 	}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +127,7 @@ func TestUnknownPrintSurvivesRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	spool := &print.FakeSpooler{Printers: []string{"Adisyon"}, FailWith: print.ErrUnknown}
-	svc, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool})
+	svc, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestUnknownPrintSurvivesRestart(t *testing.T) {
 		t.Fatalf("print %v", err)
 	}
 	svc.Close()
-	again, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool})
+	again, err := Open(Options{Root: root, Settings: settingsPath, Spool: spool, NoBackground: true})
 	if err != nil {
 		t.Fatal(err)
 	}

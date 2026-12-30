@@ -10,10 +10,12 @@ import {
   verifySatelliteSession,
 } from "@era/satellite-kit";
 import { cookies, headers } from "next/headers";
+import { nestHttpFrame } from "@/lib/nest-http-context";
 import { getSecret } from "@era/satellite-kit/secrets";
 
-const ENGINE_BASE =
-  process.env.ERA_BANK_CORE_URL?.replace(/\/$/, "") ?? "http://localhost:4300";
+function engineBaseUrl(): string {
+  return process.env.ERA_BANK_CORE_URL?.replace(/\/$/, "") ?? "http://localhost:4300";
+}
 
 function serviceToken(): string {
   try {
@@ -32,17 +34,10 @@ function processBindBankOrgId(): string {
   }
 }
 
-/** Request tenant first (JWT / ALS / middleware), process bind only for appliance. */
+/** Request tenant first (ALS / verified staff session), process bind only for appliance. */
 async function requestBankOrgId(): Promise<string> {
   const als = getSatelliteTenantContext()?.organizationId?.trim();
   if (als) return als;
-  try {
-    const headerStore = await headers();
-    const fromHeader = headerStore.get("x-era-organization-id")?.trim();
-    if (fromHeader) return fromHeader;
-  } catch {
-    /* headers() unavailable outside a request */
-  }
   const jwt = await resolveUserJwt();
   if (jwt) {
     try {
@@ -158,8 +153,17 @@ export async function assertBankingEntitlement(
 }
 
 async function resolveUserJwt(): Promise<string | undefined> {
-  const cookieStore = await cookies();
-  const headerStore = await headers();
+  let cookieStore: Awaited<ReturnType<typeof cookies>>;
+  let headerStore: Awaited<ReturnType<typeof headers>>;
+  try {
+    cookieStore = await cookies();
+    headerStore = await headers();
+  } catch {
+    const frame = nestHttpFrame();
+    if (!frame) return undefined;
+    cookieStore = frame.cookies as Awaited<ReturnType<typeof cookies>>;
+    headerStore = frame.headers as Awaited<ReturnType<typeof headers>>;
+  }
   return (
     getBearerOrCookieToken(cookieStore, headerStore, authCookieName()) ??
     undefined
@@ -191,7 +195,7 @@ export async function forwardToBankCore(
 
   const userJwt = input.userJwt ?? (await resolveUserJwt());
   const url = new URL(
-    `${ENGINE_BASE}${input.path.startsWith("/") ? input.path : `/${input.path}`}`,
+    `${engineBaseUrl()}${input.path.startsWith("/") ? input.path : `/${input.path}`}`,
   );
   if (input.searchParams) {
     input.searchParams.forEach((value, key) => {
