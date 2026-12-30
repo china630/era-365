@@ -6,7 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-30: PR #243 merge `master` #254 + export/remap hardening (no rebuild fallback; hotel `tsc` exclude `scripts/ops`); migrate CI; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 `2931ab98d` Acceptance checklist 1–6 — COVERAGE/Industry IM/PRM closeout; `check:acceptance` + `:strict` PASS; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
+2026-12-30: PR #243 merge `master` #254 + export/remap hardening (no rebuild fallback; hotel `tsc` exclude `scripts/ops`); migrate CI **24/24**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 `bf2f12c47` — orch workforce remap CLI, refresh `sub`, CRM SSO, rehearsal closeout; migrate CI **23/23**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
 2026-12-30: PR #254 merge `6caf248a9` — master #255 FNB-WEB-PR1 + merged fnb UNIFIED-AUTH; Industry closeout; **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-30: PR #254 merge `43e0efa8e` — master #253 clinic tenant + kit rows; Industry/clinic closeout; **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.  
