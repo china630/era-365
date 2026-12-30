@@ -72,10 +72,10 @@ export default function LineOpConfirmModal({
         <label className="mt-3 block text-sm">
           {t("opQty")}
           <input
+            className={`${MODAL_INPUT_CLASS} mt-1 w-24`}
             type="number"
             min={1}
             max={maxQty}
-            className={`${MODAL_INPUT_CLASS} mt-1 w-24`}
             value={qty}
             onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value) || 1)))}
           />

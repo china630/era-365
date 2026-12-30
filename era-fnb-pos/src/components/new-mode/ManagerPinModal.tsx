@@ -35,10 +35,10 @@ export default function ManagerPinModal({ open, title, busy, onClose, onSubmit }
       <label className="text-sm">
         {t("managerPinPrompt")}
         <input
+          className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
           type="password"
           inputMode="numeric"
           autoComplete="off"
-          className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
           value={pin}
           onChange={(e) => setPin(e.target.value)}
           onKeyDown={(e) => {

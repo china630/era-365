@@ -27,7 +27,7 @@ describe("fnb-web-pr2", () => {
   });
 
   it("shouldOpenBrowserPrecheck skips when print job queued or printer configured", () => {
-    expect(shouldOpenBrowserPrecheck({ printJobId: "pj1" })).toBe(false);
+    expect(shouldOpenBrowserPrecheck({ printJobId: "pj1" })).toBe(true);
     expect(shouldOpenBrowserPrecheck({ queued: true })).toBe(false);
     expect(shouldOpenBrowserPrecheck({ printerConfigured: true })).toBe(false);
     expect(shouldOpenBrowserPrecheck({ printerConfigured: false })).toBe(true);

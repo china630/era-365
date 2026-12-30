@@ -8,7 +8,6 @@ export function shouldOpenBrowserPrecheck(
   payload: PrecheckPrintPayload | null | undefined,
 ): boolean {
   if (payload?.printerConfigured === true) return false;
-  if (payload?.printJobId) return false;
   if (payload?.queued === true) return false;
   return true;
 }
