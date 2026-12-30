@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 round 3 `08ef5de9a` merge #259 + F&B IT fix):** COVERAGE retail (#259 SHARED) + orch `STAFF_MIGRATE_*` export env; F&B integration fixtures PK-aligned (10/10 `test:integration` @ `--maxWorkers=2`). AC-* **🟡**; rollups unchanged; `*.yaml` untouched. `check:acceptance` + `:strict` PASS.
+
 **Closeout (2026-12-30 PR #243 `2931ab98d` Acceptance Standard checklist 1–6):** COVERAGE actor/API notes orch/shared/clinic/fnb/hotel; IM AC-*-AUTH-UNIFIED **🟡** (ops playbooks + negatives — not Scaffold ✅); **Gate / BE / UI / Demo / Pilot rollups unchanged** (worst **🟡**); Platform-Sprint-Index sync; **no** `docs/editions/*.yaml` change. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #243 post-merge — orch export/remap hardening):** Prisma-accurate export tables; remove `--rebuild-from-satellite`; dry-run `wouldUpdate` counts; `HOTEL_PMS_DATABASE_URL` slug lookup; hotel Docker excludes `scripts/ops` from `tsc`; secrets-scan on post-migrate IT. COVERAGE/IM merge with #254; AC-* **🟡**; gate/sell/`*.yaml` untouched.
