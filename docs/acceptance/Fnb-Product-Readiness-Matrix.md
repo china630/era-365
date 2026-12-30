@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #267 desktop PR 1б review r3, checklist 1–6):** **1)** COVERAGE `FNB-DESKTOP-01` r3 actors (`docs/coverage/fnb.md`). **2)** IM **no Scaffold ✅**. **3)** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup worst-layer **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN** (not SHOW); `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #267 merge `master` + r2, checklist 1–6):** Trunk #256 kitchen/relay on `master` merged into PR #267; COVERAGE `FNB-DESKTOP-01` + `FNB-WEB-PR3`; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #267 desktop PR 1б review r2 + acceptance checklist 1–6):** COVERAGE/UI board/Sprint synced; **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup worst-layer **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A (no DELIVERY % / engineering API rollup change).

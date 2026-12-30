@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-DESKTOP-01 PR #267 review r3 (staff restore gate, bootstrap session, postStaff revalidation) — still **SCREEN**; mocked shell; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | PR #267 merge `master` (#256 kitchen/relay) + FNB-DESKTOP-01 r2 staff session — still **SCREEN**; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-DESKTOP-01 PR #267 review r2 (restart reconnect, session revoke, staff-switch send course&gt;0) — still **SCREEN**; mocked desktop shell only; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR3 r6 `a2b6783ee` — **SCREEN** unchanged; merge master + ADR Accepted; UAT unsigned; not SHOW. Gate/sell/`fnb.yaml` unchanged. |
