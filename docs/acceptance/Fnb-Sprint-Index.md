@@ -66,6 +66,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 
+**2026-12-30 (PR #262 review R3 merge `ce11c7992` closeout):** merge `origin/master` into #262 — tickets/catalog_snapshot + new POS scoped menu; jest **330** + `nest:load-check`; no Gate/Sell change.
+
 **2026-12-30 (PR #262 review R2 `97c02eb3e` closeout):** checklist 1–6 — `api-utils` P2002/500 fallback; COVERAGE naming classic/new POS; IM/PRM notes; no Gate/Sell/`fnb.yaml` change; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #262 review R1 closeout):** checklist 1–6 — COVERAGE FNB-03 actors + FNB-DESKTOP-01 catalog; IM residual + negative index; PRM rollup **🟡** unchanged; Sprint note above; UI board SCREEN unchanged; no Scaffold ✅ / Gate/Pilot/Sell / `fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
