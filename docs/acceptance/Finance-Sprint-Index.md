@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Sell: do not claim GA — many FIN-* API-only  
+**Finance PR13 review (2026-12-30, [#270](https://github.com/china630/era-365/pull/270) `77981abf6`):** `lint-cursor-rules` via `finance.mdc`; contract **27**; FIN-TENANT-O1 inventory. AC-FIN-AUTH-UNIFIED 🟡. Gate/sell unchanged.
+
 **Finance tenant contract PR13 (2026-12-30):** `finance-core-tenant.md`, `tenant-context.contract.spec.ts`, CI `finance-tenant-contract.yml`; COVERAGE `FIN-TENANT-01` API. AC-FIN-AUTH-UNIFIED 🟡 unchanged. No runtime port. Gate/sell/`finance.yaml` untouched.
 
 **Unified auth PR5 (2026-12-26, PR #230):** Finance support via `/cp` only; `fin-cp-proxy` `finance_core` on support create; org-switch chat reset. UNIFIED-AUTH-01 API/actors deepen; AC-FIN-AUTH-UNIFIED 🟡 unchanged. No Scaffold ✅ / SHOW. Gate / sell / `finance.yaml` untouched. `era-readiness-matrix` N/A.  

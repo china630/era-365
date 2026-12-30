@@ -5,6 +5,8 @@
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
 **Proof (shared):** `e2e/unified-auth/satellite-staff-session.spec.mjs`; `packages/satellite-kit` `unified-auth-session-guards.test.ts`, `satellite-staff-refresh-handler.test.ts`, `front-proxy-staff-auth.test.ts`
 
+**Closeout (2026-12-30 Finance PR13 review [#270](https://github.com/china630/era-365/pull/270)):** Contract **27** + FIN-TENANT-O1 doc; `lint-cursor-rules` fix. **AC-FIN-AUTH-UNIFIED stays 🟡**. Gate / `*.yaml` unchanged. `check:acceptance:strict` PASS.
+
 **Closeout (2026-12-30 Finance PR13 wave 3 tenant contract):** Docs `finance-core-tenant.md` + ADR Finance bullet; CI `finance-tenant-contract.yml` + Postgres `tenant-context.contract.spec.ts`. Finance **not** in `check:nest-request-tenant`. **AC-FIN-AUTH-UNIFIED stays 🟡** — no field multi-org UAT. Gate / Pilot / `*.yaml` **unchanged**.
 
 **Closeout (2026-12-30 PR #260 `b28386176` hotel SHARED tenant R3):** Elektraweb bridge **`POST …/login`** — user/grant/policy/token inside **`runInSatelliteTenant(login org)`** after staff auth; **`POST /api/service/guest-request`** — **`roomNumber`** only on SHARED (**no** unauthenticated org header); Next `tsconfig` excludes `src/__tests__/integration` (build/typecheck); Postgres integration **15** (+ login success, + guest header rejected). **AC-HOT-AUTH-UNIFIED 🟡** — no field multi-org UAT. Gate / Pilot / `*.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

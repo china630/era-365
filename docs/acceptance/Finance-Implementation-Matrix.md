@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 Finance PR13 review [#270](https://github.com/china630/era-365/pull/270) `77981abf6`):** Tenant map + `finance.mdc` canon lint; `tenant-context.contract.spec.ts` **27** (bidirectional Postgres isolation, stamp-create, non–super-admin `/api/admin`). Documented FIN-TENANT-O1 production lazy-Prisma callbacks — **no** runtime fix. **AC-FIN-AUTH-UNIFIED stays 🟡** (HEADLESS contract only, no field multi-org UAT → not Scaffold ✅). Gate/Pilot/`finance.yaml` untouched. `check:acceptance:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` uses `auth.organizationIdLabel` only — **`npm run i18n:audit`** PASS (fixes CI monorepo build). **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `auth.loginId` **az/ru/en** (`@erafinance/i18n` generated); orch alternate credential verify path unchanged on Finance BE. **AC-FIN-AUTH-UNIFIED** **🟡**. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
@@ -122,6 +124,7 @@ Do not call this table «product readiness».
 | `era-finance-core/apps/web/__tests__/fin-bff-session.spec.ts` | AC-FIN-AUTH-UNIFIED (out of BE rollup) |
 | `era-finance-core/apps/web/app/api/auth/sso/exchange/route.ts` | AC-FIN-AUTH-UNIFIED (BFF SSO ingress) |
 | `e2e/unified-auth/finance-session.spec.mjs` | AC-FIN-AUTH-UNIFIED (cookie name smoke) |
+| `era-finance-core/apps/api/src/prisma/tenant-context.contract.spec.ts` | COVERAGE FIN-TENANT-01; AC-FIN-AUTH-UNIFIED tenant contract (HEADLESS, out of BE rollup) |
 | `era-finance-core/apps/api/__tests__/fin-cfg-negative.spec.ts` | AC-FIN-CFG |
 | `era-finance-core/apps/api/__tests__/fin-hr-negative.spec.ts` | AC-FIN-HR |
 | `era-finance-core/apps/api/__tests__/fin-tax-negative.spec.ts` | AC-FIN-TAX |
