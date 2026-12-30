@@ -1,6 +1,7 @@
 import { USER_KEY, ORGS_KEY } from "./session-keys";
 import { isPublicWebPath } from "./public-routes";
 import { parseApiErrorPayload } from "./api-error-text";
+import { recoverFinanceStaffSessionAfter401 } from "./fin-api";
 
 /**
  * В браузере — относительный origin (`/api/...`), чтобы запросы шли через Next rewrites на бэкенд.
@@ -150,8 +151,9 @@ export function apiFetch(
       credentials: "include",
     });
 
-  return run({ ...init, headers }).then(async (res) => {
-    const method = (init.method ?? "GET").toUpperCase();
+  const attempt = async (requestInit: RequestInit): Promise<Response> => {
+    const res = await run(requestInit);
+    const method = (requestInit.method ?? init.method ?? "GET").toUpperCase();
     const normalizedPath = pathname.replace(/\/+$/, "") || pathname;
     const isAuthLoginPost =
       method === "POST" &&
@@ -161,12 +163,30 @@ export function apiFetch(
       method === "POST" &&
       (normalizedPath === "/api/auth/cp-provision" ||
         normalizedPath.endsWith("/api/auth/cp-provision"));
+    const isAuthRefreshPost =
+      method === "POST" &&
+      (normalizedPath === "/api/auth/refresh" ||
+        normalizedPath.endsWith("/api/auth/refresh"));
+    const isAuthSessionGet =
+      method === "GET" &&
+      (normalizedPath === "/api/auth/session" ||
+        normalizedPath.endsWith("/api/auth/session"));
 
     if (res.status === 401 && typeof window !== "undefined") {
       if (isAuthLoginPost || isCpProvisionPost) {
         sessionStorage.removeItem(USER_KEY);
         sessionStorage.removeItem(ORGS_KEY);
-      } else if (!isCp) {
+      } else if (!isCp && !isAuthRefreshPost && !isAuthSessionGet) {
+        const recovery = await recoverFinanceStaffSessionAfter401();
+        if (recovery === "retry") {
+          return attempt(requestInit);
+        }
+        if (recovery === "unavailable") {
+          return new Response(
+            JSON.stringify({ error: "Session store temporarily unavailable" }),
+            { status: 503, headers: { "Content-Type": "application/json" } },
+          );
+        }
         clearFinanceSessionAndRedirectToLogin();
       }
     }
@@ -234,7 +254,9 @@ export function apiFetch(
       void emitApiErrorToast(res);
     }
     return res;
-  });
+  };
+
+  return attempt({ ...init, headers });
 }
 
 /**

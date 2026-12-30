@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -61,6 +62,9 @@ const DEFAULT_ACCESS_FLAGS: SessionAccessFlags = {
   canViewHoldingReports: false,
   permissions: [],
 };
+
+const SESSION_UNAVAILABLE_RETRY_MS = 5_000;
+const SESSION_UNAVAILABLE_MAX_RETRIES = 12;
 
 type SessionUserPayload = {
   id: string;
@@ -157,6 +161,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ...FALLBACK_CURRENCY_CODES,
   ]);
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const sessionRetryCountRef = useRef(0);
+
+  function restoreUserFromSessionStorage(): AuthUser | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = sessionStorage.getItem(USER_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthUser;
+      return parsed?.id ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
 
   const applyProfileCache = useCallback(
     (profile: {
@@ -178,21 +196,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hydrateFromSession = useCallback(async () => {
     const session = await fetchFinanceBffSession();
     if (session.sessionStoreUnavailable) {
-      if (session.user) {
-        setToken(FIN_SESSION_MARKER);
-        setUser(mergeSessionUser(session.user));
-        try {
-          const u = sessionStorage.getItem(USER_KEY);
-          if (u) {
-            const orgs = sessionStorage.getItem(ORGS_KEY);
-            if (orgs) setOrganizations(JSON.parse(orgs) as OrgSummary[]);
-          }
-        } catch {
-          /* keep existing React state */
-        }
+      setSessionUnavailable(true);
+      setToken(FIN_SESSION_MARKER);
+      setUser((prev) => prev ?? restoreUserFromSessionStorage() ?? (session.user ? mergeSessionUser(session.user) : null));
+      try {
+        const orgs = sessionStorage.getItem(ORGS_KEY);
+        if (orgs) setOrganizations(JSON.parse(orgs) as OrgSummary[]);
+        const a = sessionStorage.getItem(ACCESS_FLAGS_KEY);
+        if (a) setAccess({ ...DEFAULT_ACCESS_FLAGS, ...JSON.parse(a) });
+      } catch {
+        /* keep existing React state */
       }
-      return Boolean(session.user);
+      return true;
     }
+    setSessionUnavailable(false);
+    sessionRetryCountRef.current = 0;
     if (!session.authenticated || !session.user) {
       setToken(null);
       setUser(null);
@@ -247,6 +265,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [hydrateFromSession]);
 
+  useEffect(() => {
+    if (!sessionUnavailable) return;
+    const id = window.setInterval(() => {
+      if (sessionRetryCountRef.current >= SESSION_UNAVAILABLE_MAX_RETRIES) {
+        window.clearInterval(id);
+        return;
+      }
+      sessionRetryCountRef.current += 1;
+      void hydrateFromSession();
+    }, SESSION_UNAVAILABLE_RETRY_MS);
+    return () => window.clearInterval(id);
+  }, [sessionUnavailable, hydrateFromSession]);
+
   const login = useCallback(
     (nextUser: AuthUser, orgs: OrgSummary[], flags?: SessionAccessFlags) => {
       const nextFlags = flags ?? DEFAULT_ACCESS_FLAGS;
@@ -273,6 +304,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccess(DEFAULT_ACCESS_FLAGS);
     setCurrencyCodes([...FALLBACK_CURRENCY_CODES]);
     setSessionExpiresAt(null);
+    setSessionUnavailable(false);
+    sessionRetryCountRef.current = 0;
     try {
       window.location.replace("/login");
     } catch {

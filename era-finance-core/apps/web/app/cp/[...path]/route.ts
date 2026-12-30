@@ -38,6 +38,12 @@ async function proxy(req: NextRequest, pathSegments: string[]) {
       applyCpRefreshedTokensToResponse(wrapped, rotated);
       return wrapped;
     }
+    if (rotated.status === 503) {
+      return NextResponse.json(
+        { error: "Session revocation store unavailable" },
+        { status: 503 },
+      );
+    }
   }
   return response;
 }
