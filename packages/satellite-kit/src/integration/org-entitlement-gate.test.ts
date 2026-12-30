@@ -492,6 +492,25 @@ describe("runCronForEachTenant", () => {
     assert.deepEqual(seen, [orgA, orgB]);
   });
 
+  it("SHARED: continues remaining orgs when one org work throws", async () => {
+    await setTopology("SHARED");
+    process.env.ERA_DEV_UNLOCK_ALL_MODULES = "1";
+    const gate = await runCronForEachTenant(
+      { fetchPoolOrganizationIds: async () => [orgA, orgB] },
+      async (organizationId) => {
+        if (organizationId === orgA) throw new Error("CronOrgAFailed");
+        return { organizationId };
+      },
+    );
+    assert.equal(gate.ok, true);
+    if (!gate.ok) return;
+    assert.equal(gate.results.length, 1);
+    assert.deepEqual(gate.results[0], { organizationId: orgB });
+    assert.equal(gate.orgFailures.length, 1);
+    assert.equal(gate.orgFailures[0]?.organizationId, orgA);
+    assert.equal(gate.orgFailures[0]?.reason, "Error");
+  });
+
   it("SHARED: no listed org has the module → 403, work never starts", async () => {
     delete process.env.ERA_DEV_UNLOCK_ALL_MODULES;
     await applySatelliteRuntimeConfig({

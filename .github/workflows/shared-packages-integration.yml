@@ -1,0 +1,51 @@
+name: shared-packages-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  fiscal-queue-tenant-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: kit
+          POSTGRES_PASSWORD: kit
+          POSTGRES_DB: era_kit_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kit -d era_kit_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      SATELLITE_KIT_FISCAL_QUEUE_INTEGRATION_DATABASE_URL: postgresql://kit:kit@127.0.0.1:5432/era_kit_fiscal_queue_ci?schema=public
+      NODE_ENV: test
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated integration database
+        run: |
+          PGPASSWORD=kit psql -h 127.0.0.1 -U kit -d era_kit_ci -c \
+            "SELECT 1 FROM pg_database WHERE datname = 'era_kit_fiscal_queue_ci'" | grep -q 1 || \
+          PGPASSWORD=kit psql -h 127.0.0.1 -U kit -d era_kit_ci -c \
+            "CREATE DATABASE era_kit_fiscal_queue_ci OWNER kit;"
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Fiscal queue two-org Postgres integration
+        working-directory: packages/satellite-kit
+        run: |
+          npm ci
+          npm run build
+          npx prisma --version
+          node --test --test-concurrency=1 __tests__/integration/fiscal-queue-tenant.integration.test.mjs

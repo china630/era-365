@@ -3,49 +3,29 @@ import { describe, it } from "node:test";
 import { createPrismaFiscalSaleQueueStore } from "./prisma-fiscal-sale-queue.js";
 
 describe("createPrismaFiscalSaleQueueStore backlog discovery", () => {
-  it("uses discoverDelegate for listBacklogDrainTargets without tenant context", async () => {
-    const tenantScopedFindMany = async () => {
-      throw new Error("SatelliteOrganizationUnboundError");
-    };
-    const discoverRows = [
-      { organizationId: "org-a", fiscalDeviceId: "kkm-1" },
-      { organizationId: "org-b", fiscalDeviceId: "kkm-2" },
-    ];
-    const discoverFindMany = async (args: unknown) => {
+  it("listBacklogDrainTargetsForOrganization filters by org and device", async () => {
+    const orgA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const findMany = async (args: unknown) => {
       const query = args as {
-        where?: unknown;
+        where?: { organizationId?: string; status?: { in: string[] } };
         distinct?: string[];
-        select?: { organizationId?: boolean; fiscalDeviceId?: boolean };
       };
-      assert.deepEqual(query.distinct, ["organizationId", "fiscalDeviceId"]);
-      return discoverRows;
+      assert.equal(query.where?.organizationId, orgA);
+      assert.deepEqual(query.distinct, ["fiscalDeviceId"]);
+      return [{ organizationId: orgA, fiscalDeviceId: "kkm-a" }];
     };
-    const store = createPrismaFiscalSaleQueueStore(
-      { findMany: tenantScopedFindMany } as never,
-      {
-        discoverDelegate: { findMany: discoverFindMany } as never,
-      },
-    );
-    const targets = await store.listBacklogDrainTargets();
-    assert.deepEqual(targets, discoverRows);
+    const store = createPrismaFiscalSaleQueueStore({ findMany } as never);
+    const targets = await store.listBacklogDrainTargetsForOrganization(orgA);
+    assert.deepEqual(targets, [{ organizationId: orgA, fiscalDeviceId: "kkm-a" }]);
   });
 
-  it("defers discoverDelegate factory until listBacklogDrainTargets runs", async () => {
-    let constructed = 0;
-    const store = createPrismaFiscalSaleQueueStore(
-      { findMany: async () => [] } as never,
-      {
-        discoverDelegate: () => {
-          constructed += 1;
-          return {
-            findMany: async () => [{ organizationId: "org-a", fiscalDeviceId: "kkm-1" }],
-          } as never;
-        },
+  it("returns empty when organizationId is blank", async () => {
+    const store = createPrismaFiscalSaleQueueStore({
+      findMany: async () => {
+        throw new Error("should not query");
       },
-    );
-    assert.equal(constructed, 0);
-    const targets = await store.listBacklogDrainTargets();
-    assert.equal(constructed, 1);
-    assert.deepEqual(targets, [{ organizationId: "org-a", fiscalDeviceId: "kkm-1" }]);
+    } as never);
+    const targets = await store.listBacklogDrainTargetsForOrganization("  ");
+    assert.deepEqual(targets, []);
   });
 });

@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import {
   setFiscalSaleQueueStore,
   setFiscalSaleQueueCompletionHandler,
   startFiscalSaleQueueBackgroundDrain,
 } from "@era/fiscal";
-import { runWithSatelliteTenant } from "@era/satellite-kit";
+import { createFiscalSaleQueueDrainContext, fetchPoolOrganizationIdsFromOrch } from "@era/satellite-kit";
 import { createPrismaFiscalSaleQueueStore } from "@era/satellite-kit/integration/prisma-fiscal-sale-queue";
 import { prisma } from "@/lib/prisma";
 import { applyRetailFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue-completion";
@@ -12,23 +11,13 @@ import { applyRetailFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue-co
 let registered = false;
 let drainStarted = false;
 
-/** Bare client — no tenant extension — for backlog discovery on the drain timer. */
-let discoverPrisma: PrismaClient | undefined;
-
-function fiscalSaleQueueDiscoverDelegate() {
-  if (!discoverPrisma) {
-    discoverPrisma = new PrismaClient({ log: ["error"] });
-  }
-  return discoverPrisma.fiscalSaleQueue;
+function fetchRetailPoolOrganizationIds(): Promise<string[]> {
+  return fetchPoolOrganizationIdsFromOrch({ satelliteKey: "industry_retail" });
 }
 
 export function ensureRetailFiscalSaleQueueStore(): void {
   if (registered) return;
-  setFiscalSaleQueueStore(
-    createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue, {
-      discoverDelegate: fiscalSaleQueueDiscoverDelegate,
-    }),
-  );
+  setFiscalSaleQueueStore(createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue));
   setFiscalSaleQueueCompletionHandler((ctx) => applyRetailFiscalSaleQueueCompletion(ctx));
   registered = true;
 }
@@ -37,10 +26,9 @@ export function startRetailFiscalSaleQueueBackgroundDrain(): void {
   ensureRetailFiscalSaleQueueStore();
   if (drainStarted) return;
   startFiscalSaleQueueBackgroundDrain({
-    drainContext: {
-      runInOrganization: (organizationId, fn) =>
-        Promise.resolve(runWithSatelliteTenant({ organizationId }, fn)),
-    },
+    drainContext: createFiscalSaleQueueDrainContext({
+      fetchPoolOrganizationIds: fetchRetailPoolOrganizationIds,
+    }),
   });
   drainStarted = true;
 }

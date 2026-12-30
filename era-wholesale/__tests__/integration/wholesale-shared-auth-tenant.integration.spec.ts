@@ -1,7 +1,7 @@
 /**
  * SHARED tenancy with cleared process bind, two orgs on Postgres, Nest generated routes.
  * PIN tablet login: N/A — no separate wholesale staff PIN route.
- * Fiscal queue drain cross-org discovery: open item (see docs/adr/era-fiscal-kkm-kit.md).
+ * Fiscal queue drain: per-org orch list + tenant-scoped backlog (kit; see docs/adr/era-fiscal-kkm-kit.md).
  */
 import express from "express";
 import http from "node:http";

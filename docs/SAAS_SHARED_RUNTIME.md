@@ -36,7 +36,9 @@ Finance already request-tenants via Nest ALS (`TenantContextInterceptor` → `te
 
 ## Multi-org cron (Waves 4 + 10 + isolation eng)
 
-`runCronForEachTenant`: cron secret → org list → per-org module check (`requireSatelliteModule` with that org) → per-org `runWithSatelliteTenant`. Orgs without the module are skipped; 403 `module_inactive` only when no listed org is entitled. Cron JSON returns `byOrganization[]`.
+`runCronForEachTenant`: cron secret → org list → per-org module check (`requireSatelliteModule` with that org) → per-org `runWithSatelliteTenant`. Orgs without the module are skipped; 403 `module_inactive` only when no listed org is entitled. Cron JSON returns `byOrganization[]`. One org throwing does not abort the rest; failures are logged and returned in `orgFailures[]`.
+
+**Fiscal sale queue background drain** reuses the same org list (`createFiscalSaleQueueDrainContext` → `listCronOrganizationIds`). Backlog discovery runs inside each org’s tenant (`listBacklogDrainTargetsForOrganization`); no bare Prisma client or cross-pool `findMany`. Registry failure / empty list → no drain work.
 
 Org list lives once in the kit (`listCronOrganizationIds`):
 

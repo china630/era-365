@@ -121,7 +121,10 @@ export {
   startFiscalSaleQueueBackgroundDrain,
   stopFiscalSaleQueueBackgroundDrainForTests,
   setFiscalSaleQueueDrainContextForTests,
+  peekFiscalSaleQueueLastDrainSummary,
   type FiscalSaleQueueDrainContext,
+  type FiscalSaleQueueDrainSummary,
+  type FiscalSaleQueueDrainOrgFailure,
 } from "./queue-drain";
 
 export {

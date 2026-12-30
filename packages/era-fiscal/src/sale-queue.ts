@@ -86,13 +86,12 @@ export interface FiscalSaleQueueStore {
   lastPrevDocNumber(fiscalDeviceId: string): Promise<string | undefined>;
   rememberPrevDocNumber(fiscalDeviceId: string, documentNumber: string): Promise<void>;
   listWaitingForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
-  /** Devices with at least one PENDING or WAITING_REGISTER row. */
-  listDevicesWithBacklog(): Promise<string[]>;
-  /**
-   * Org-scoped device keys with backlog. Uses an unscoped delegate when the
-   * store is Prisma-backed so background drain can run without request tenant.
-   */
-  listBacklogDrainTargets(): Promise<FiscalSaleQueueDrainTarget[]>;
+  /** Devices with backlog for one org (tenant-scoped Prisma / explicit filter). */
+  listDevicesWithBacklogForOrganization(organizationId: string): Promise<string[]>;
+  /** Distinct device keys with backlog for one org inside tenant context. */
+  listBacklogDrainTargetsForOrganization(
+    organizationId: string,
+  ): Promise<FiscalSaleQueueDrainTarget[]>;
   /** Backlog rows for one device (PENDING + WAITING_REGISTER), oldest first. */
   listBacklogForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
 }
@@ -186,14 +185,17 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
           (r.status === "WAITING_REGISTER" || r.status === "PENDING"),
       );
     },
-    async listDevicesWithBacklog() {
-      const targets = await this.listBacklogDrainTargets();
+    async listDevicesWithBacklogForOrganization(organizationId: string) {
+      const targets = await this.listBacklogDrainTargetsForOrganization(organizationId);
       return [...new Set(targets.map((t) => t.fiscalDeviceId))];
     },
-    async listBacklogDrainTargets() {
+    async listBacklogDrainTargetsForOrganization(organizationId: string) {
+      const org = organizationId.trim();
+      if (!org) return [];
       const keys = new Set<string>();
       const targets: FiscalSaleQueueDrainTarget[] = [];
       for (const row of byKey.values()) {
+        if (row.organizationId !== org) continue;
         if (
           row.status !== "PENDING" &&
           row.status !== "WAITING_REGISTER" &&
