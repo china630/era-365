@@ -5,7 +5,17 @@ import { useTranslations } from "next-intl";
 import { showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
-import PosUiModeToggle from "@/components/PosUiModeToggle";
+import NewModeHeader from "@/components/new-mode/NewModeHeader";
+import {
+  DiscountModal,
+  fetchOpenTickets,
+  MergeTablesModal,
+  MoveTableModal,
+  OpenTicketsModal,
+  VoidTicketModal,
+  type OpenTicketRow,
+} from "@/components/new-mode/NewModeOpsModals";
+import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import ModifierPickerModal, {
   type PickedModifier,
   type PickedPortion,
@@ -42,6 +52,8 @@ type MenuItem = {
   priceAzn: string | number;
   imageUrl?: string | null;
   categoryId?: string;
+  isFavorite?: boolean;
+  favoriteRank?: number | null;
 };
 
 type MenuCategory = { id: string; name: string; outletId?: string; items: MenuItem[] };
@@ -95,6 +107,12 @@ export default function ElektraPos() {
   const [canManageTables, setCanManageTables] = useState(false);
   const [canPay, setCanPay] = useState(true);
   const [mayCloseShift, setMayCloseShift] = useState(false);
+  const [maySales, setMaySales] = useState(false);
+  const [me, setMe] = useState<{
+    role?: string;
+    permissions?: string[];
+    pin?: boolean;
+  } | null>(null);
   const [hotelMode, setHotelMode] = useState(false);
   const [scope, setScope] = useState<"all" | "mine" | "open">("all");
   const [hallId, setHallId] = useState("");
@@ -102,6 +120,7 @@ export default function ElektraPos() {
   const [dense, setDense] = useState(true);
   const [photosOn, setPhotosOn] = useState(true);
   const [guestPick, setGuestPick] = useState<Table | null>(null);
+  const [coversEdit, setCoversEdit] = useState(false);
   const [customGuests, setCustomGuests] = useState("9");
   const [ticket, setTicket] = useState<TicketView | null>(null);
   const [caption, setCaption] = useState("");
@@ -114,6 +133,23 @@ export default function ElektraPos() {
   const [modifierDish, setModifierDish] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [addingTable, setAddingTable] = useState(false);
+  const [newTableName, setNewTableName] = useState("");
+  const [newTableDraft, setNewTableDraft] = useState(false);
+  const [renameTableId, setRenameTableId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [editTables, setEditTables] = useState(false);
+  const [openTickets, setOpenTickets] = useState<OpenTicketRow[]>([]);
+  const [openTicketsOpen, setOpenTicketsOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [moveTicketId, setMoveTicketId] = useState<string | null>(null);
+  const [voidTicketId, setVoidTicketId] = useState<string | null>(null);
+  const [discountTicketId, setDiscountTicketId] = useState<string | null>(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeSourceId, setMergeSourceId] = useState("");
+  const [voidOpen, setVoidOpen] = useState(false);
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [discountPctInput, setDiscountPctInput] = useState("0");
+  const [opsBusy, setOpsBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -148,8 +184,10 @@ export default function ElektraPos() {
             }))
         : [];
       setCategories(cats);
+      setMe(me);
       setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
       setMayCloseShift(grantsRes.ok && grants?.mayClose === true);
+      setMaySales(grantsRes.ok && grants?.maySales === true);
       setSoldOut(
         new Set(
           (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
@@ -175,6 +213,12 @@ export default function ElektraPos() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (screen !== "hall") return;
+    const id = window.setInterval(() => void load(), 15_000);
+    return () => window.clearInterval(id);
+  }, [load, screen]);
 
   const halls = useMemo(() => {
     const map = new Map<string, string>();
@@ -267,6 +311,7 @@ export default function ElektraPos() {
       return;
     }
     showSuccess(t("precheckDone"));
+    window.open(`/print/adisyon/${ticket.id}`, "_blank", "noopener,noreferrer");
     if (screen === "hall") await load();
   }
 
@@ -386,12 +431,17 @@ export default function ElektraPos() {
 
   async function addTable() {
     if (addingTable) return;
+    const name = newTableName.trim();
+    if (!name) {
+      showApiError({ error: t("tableNameRequired") });
+      return;
+    }
     setAddingTable(true);
     try {
       const res = await fetch("/api/tables", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seats: 4 }),
+        body: JSON.stringify({ seats: 4, name, ...(hallId ? { hallId } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -405,9 +455,123 @@ export default function ElektraPos() {
         }
         return;
       }
+      setNewTableName("");
+      setNewTableDraft(false);
       await load();
     } finally {
       setAddingTable(false);
+    }
+  }
+
+  async function saveTableRename(tableId: string) {
+    const name = renameValue.trim();
+    const res = await fetch(`/api/tables/${tableId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name || null }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      apiFailed(data);
+      return;
+    }
+    setRenameTableId(null);
+    await load();
+  }
+
+  async function resolveTicketIdForOps(): Promise<string | null> {
+    if (ticket?.id) return ticket.id;
+    const rows = await fetchOpenTickets();
+    if (rows.length === 1) return rows[0].id;
+    setOpenTickets(rows);
+    setOpenTicketsOpen(true);
+    return null;
+  }
+
+  async function handleMenuAction(action: import("@/components/new-mode/NewModeOverflowMenu").NewModeMenuAction) {
+    switch (action) {
+      case "openTickets": {
+        const rows = await fetchOpenTickets();
+        setOpenTickets(rows);
+        setOpenTicketsOpen(true);
+        break;
+      }
+      case "closedTickets":
+        window.location.href = "/sales?closed=1";
+        break;
+      case "moveTable": {
+        const id = await resolveTicketIdForOps();
+        if (id) {
+          setMoveTicketId(id);
+          setMoveOpen(true);
+        }
+        break;
+      }
+      case "mergeTables": {
+        const id = ticket?.id ?? (await resolveTicketIdForOps());
+        if (!id) break;
+        setMergeOpen(true);
+        setOpenTickets(await fetchOpenTickets());
+        setTicket((prev) => prev ?? ({ id } as TicketView));
+        break;
+      }
+      case "voidTicket": {
+        const id = await resolveTicketIdForOps();
+        if (id) {
+          setVoidTicketId(id);
+          setVoidOpen(true);
+        }
+        break;
+      }
+      case "discount": {
+        const id = await resolveTicketIdForOps();
+        if (id) {
+          setDiscountTicketId(id);
+          setDiscountOpen(true);
+        }
+        break;
+      }
+      case "precheck":
+        void printPrecheck();
+        break;
+      case "cashPanel":
+        window.dispatchEvent(new Event("era-fnb-open-cash-panel"));
+        break;
+      case "refresh":
+        await load();
+        break;
+      case "switchStaff":
+        window.location.href = "/pin";
+        break;
+      case "logout":
+        void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
+          window.location.href = me?.pin ? "/pin" : "/login";
+        });
+        break;
+      case "directoriesMenu":
+        window.location.href = "/admin/menu";
+        break;
+      case "directoriesTables":
+        window.location.href = "/admin/tables";
+        break;
+      case "directoriesRoster":
+        window.location.href = "/admin/roster";
+        break;
+      case "directoriesAccess":
+        window.location.href = "/admin/access";
+        break;
+      case "printers":
+        window.location.href = "/admin/printers";
+        break;
+      case "settings":
+        window.location.href = "/admin/settings";
+        break;
+      case "ikramZayi":
+      case "moveLines":
+        showApiError({ error: t("comingSoon") });
+        break;
+      default:
+        break;
     }
   }
 
@@ -419,19 +583,35 @@ export default function ElektraPos() {
     const key = line.menuItemId || line.description;
     qtyByItem.set(key, (qtyByItem.get(key) ?? 0) + line.qty);
   }
-  const dishes = categories.flatMap((cat) => {
-    if (categoryId !== "all" && categoryId !== "fast" && cat.id !== categoryId) return [];
-    if (categoryId === "fast" && cat.id !== categories[0]?.id) return [];
+  const favoriteItems = categories
+    .flatMap((cat) => cat.items.map((item) => ({ ...item, categoryName: cat.name })))
+    .filter((item) => item.isFavorite)
+    .sort((a, b) => (a.favoriteRank ?? 0) - (b.favoriteRank ?? 0));
+  const showFast = favoriteItems.length > 0;
+
+  const dishes = (
+    categoryId === "fast"
+      ? favoriteItems
+      : categories.flatMap((cat) => {
+          if (categoryId !== "all" && cat.id !== categoryId) return [];
+          return cat.items.map((item) => ({ ...item, categoryName: cat.name }));
+        })
+  ).filter((item) => {
     const needle = menuQuery.trim().toLowerCase();
-    return cat.items
-      .filter(
-        (item) =>
-          !needle ||
-          item.name.toLowerCase().includes(needle) ||
-          item.plu.toLowerCase().includes(needle),
-      )
-      .map((item) => ({ ...item, categoryName: cat.name }));
+    if (!needle) return true;
+    return item.name.toLowerCase().includes(needle) || item.plu.toLowerCase().includes(needle);
   });
+
+  const dishSearchCatalog: DishSearchRow[] = categories.flatMap((cat) =>
+    cat.items.map((item) => ({
+      id: item.id,
+      plu: item.plu,
+      name: item.name,
+      priceAzn: item.priceAzn,
+      categoryName: cat.name,
+      soldOut: soldOut.has(item.id),
+    })),
+  );
   const covers = Math.max(1, Number(ticket?.covers) || 1);
   const subtotal = liveLines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
   const discountPct = Number(ticket?.discountPercent) || 0;
@@ -441,33 +621,63 @@ export default function ElektraPos() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#EBEDF0]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#D5DADF] bg-white px-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="text-base font-semibold text-[#2980B9]">ERA F&B</span>
-          {staffName ? (
-            <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">{staffName}</span>
-          ) : null}
-          {pinSession ? (
-            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
-              {outletName || t("pickOutlet")}
-            </span>
-          ) : (
-            <button
-              type="button"
-              className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
-              onClick={() => {
-                window.location.href = "/select-outlet";
-              }}
-            >
-              {outletName || t("pickOutlet")}
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <PosUiModeToggle compact />
-          <span className="text-xs text-[#1E8449]">{t("online")}</span>
-        </div>
-      </header>
+      <NewModeHeader
+        staffName={staffName}
+        outletName={outletName}
+        pinSession={pinSession}
+        screen={screen}
+        me={me}
+        hotelMode={hotelMode}
+        mayCloseShift={mayCloseShift}
+        maySales={maySales}
+        dishes={dishSearchCatalog}
+        orderSearchQuery={menuQuery}
+        newLinesCount={newLines.length}
+        onBackHall={
+          screen === "order"
+            ? () => {
+                setScreen("hall");
+                setTicket(null);
+                void load();
+              }
+            : undefined
+        }
+        onOrderSearch={setMenuQuery}
+        onDishPick={(dish) => {
+          if (dish.soldOut) {
+            showApiError({ error: floor("soldOut") });
+            return;
+          }
+          if (screen === "order" && ticket) {
+            const menuItem = categories.flatMap((c) => c.items).find((i) => i.id === dish.id);
+            if (menuItem) void addDish(menuItem);
+            return;
+          }
+          void fetchOpenTickets().then(async (rows) => {
+            if (rows.length === 0) {
+              showApiError({ error: t("dishNoOpenTables") });
+              return;
+            }
+            if (rows.length === 1) {
+              await focusTicket(rows[0].id, rows[0].table?.code ?? "—", "");
+              const menuItem = categories.flatMap((c) => c.items).find((i) => i.id === dish.id);
+              if (menuItem) void addDish(menuItem);
+              return;
+            }
+            setOpenTickets(rows);
+            setOpenTicketsOpen(true);
+          });
+        }}
+        onSiparis={() => {
+          if (screen === "hall") {
+            void handleMenuAction("openTickets");
+            return;
+          }
+          void sendKitchen();
+        }}
+        onMenuAction={(action) => void handleMenuAction(action)}
+        onShiftRefresh={() => void load()}
+      />
 
       {screen === "hall" ? (
         <>
@@ -494,18 +704,20 @@ export default function ElektraPos() {
               >
                 {t("allZones")}
               </button>
-              {halls.map((hall) => (
-                <button
-                  key={hall.id}
-                  type="button"
-                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                    hallId === hall.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
-                  }`}
-                  onClick={() => setHallId(hall.id)}
-                >
-                  {hall.name}
-                </button>
-              ))}
+              {halls.length > 0
+                ? halls.map((hall) => (
+                    <button
+                      key={hall.id}
+                      type="button"
+                      className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                        hallId === hall.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                      }`}
+                      onClick={() => setHallId(hall.id)}
+                    >
+                      {hall.name}
+                    </button>
+                  ))
+                : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -516,19 +728,53 @@ export default function ElektraPos() {
                 placeholder={t("searchTable")}
               />
               {canManageTables ? (
-                <button
-                  type="button"
-                  className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white disabled:opacity-50"
-                  disabled={addingTable}
-                  onClick={() => void addTable()}
-                >
-                  {addingTable ? t("addingTable") : t("newTable")}
-                </button>
-              ) : (
-                <button type="button" disabled title={t("newTableDenied")} className="h-9 rounded-lg border px-3 text-xs opacity-50">
-                  {t("newTable")}
-                </button>
-              )}
+                <>
+                  <button
+                    type="button"
+                    className={`h-9 rounded-lg px-3 text-xs font-semibold ${editTables ? "bg-[#34495E] text-white" : "border border-[#D5DADF] bg-white"}`}
+                    onClick={() => setEditTables((v) => !v)}
+                  >
+                    {t("editTables")}
+                  </button>
+                  {newTableDraft ? (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <input
+                        className={`${MODAL_INPUT_CLASS} w-40`}
+                        value={newTableName}
+                        maxLength={40}
+                        placeholder={t("tableNamePlaceholder")}
+                        onChange={(e) => setNewTableName(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="h-9 w-9 rounded-lg bg-[#2980B9] text-white"
+                        disabled={addingTable}
+                        onClick={() => void addTable()}
+                      >
+                        ✓
+                      </button>
+                      <button
+                        type="button"
+                        className="h-9 w-9 rounded-lg border"
+                        onClick={() => {
+                          setNewTableDraft(false);
+                          setNewTableName("");
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white"
+                      onClick={() => setNewTableDraft(true)}
+                    >
+                      {t("newTable")}
+                    </button>
+                  )}
+                </>
+              ) : null}
               <button
                 type="button"
                 className="h-9 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
@@ -569,29 +815,63 @@ export default function ElektraPos() {
             <div
               className={`grid gap-1.5 ${
                 dense
-                  ? "grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10"
+                  ? "grid-cols-4 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-6"
                   : "grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8"
               }`}
             >
               {visibleTables.map((table) => {
                 const tone = elektraTableTone(table);
                 const occupied = tone !== "free" && tone !== "reserved";
+                const renaming = renameTableId === table.id;
                 return (
                   <button
                     key={table.id}
                     type="button"
                     aria-label={table.code}
                     onClick={() => {
+                      if (editTables && canManageTables) {
+                        setRenameTableId(table.id);
+                        setRenameValue(table.name || table.code);
+                        return;
+                      }
                       if (table.currentTicketId) {
                         void focusTicket(table.currentTicketId, table.code, table.hall?.name ?? "");
                         return;
                       }
-                      if (tone === "reserved") return;
+                      if (tone === "reserved") {
+                        showApiError({ error: t("reservedToast") });
+                        return;
+                      }
                       setGuestPick(table);
                     }}
                     className={`flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
                   >
-                    {occupied ? (
+                    {renaming ? (
+                      <div className="flex w-full flex-col gap-1 p-1" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          className={`${MODAL_INPUT_CLASS} text-xs`}
+                          value={renameValue}
+                          maxLength={40}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                        />
+                        <div className="flex justify-center gap-1">
+                          <button
+                            type="button"
+                            className="h-7 w-7 rounded bg-[#2980B9] text-white"
+                            onClick={() => void saveTableRename(table.id)}
+                          >
+                            ✓
+                          </button>
+                          <button
+                            type="button"
+                            className="h-7 w-7 rounded border"
+                            onClick={() => setRenameTableId(null)}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ) : occupied ? (
                       <>
                         <span className="text-sm font-bold leading-4">{table.code}</span>
                         <span className="text-[0.625rem] leading-3 opacity-90">
@@ -658,11 +938,7 @@ export default function ElektraPos() {
             <button
               type="button"
               className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold"
-              onClick={() => {
-                const next = covers >= 8 ? 1 : covers + 1;
-                setTicket((prev) => (prev ? { ...prev, covers: next } : prev));
-                void persistCovers(next);
-              }}
+              onClick={() => setCoversEdit(true)}
             >
               {t("guests", { count: covers })}
             </button>
@@ -688,15 +964,17 @@ export default function ElektraPos() {
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[15%_minmax(0,55%)_30%]">
             <aside className="flex gap-1 overflow-x-auto border-r border-[#D5DADF] bg-white p-2 lg:flex-col lg:overflow-y-auto">
-              <button
-                type="button"
-                className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
-                  categoryId === "fast" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
-                }`}
-                onClick={() => setCategoryId("fast")}
-              >
-                {t("fast")}
-              </button>
+              {showFast ? (
+                <button
+                  type="button"
+                  className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
+                    categoryId === "fast" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
+                  }`}
+                  onClick={() => setCategoryId("fast")}
+                >
+                  {t("fast")}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
@@ -912,17 +1190,29 @@ export default function ElektraPos() {
         </div>
       )}
 
-      {guestPick ? (
+      {guestPick || coversEdit ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#34495E]/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-lg">
-            <h2 className="mb-3 text-base font-semibold">{t("guestPick", { table: guestPick.code })}</h2>
+            <h2 className="mb-3 text-base font-semibold">
+              {coversEdit
+                ? t("guestPick", { table: caption })
+                : t("guestPick", { table: guestPick?.code ?? "" })}
+            </h2>
             <div className="grid grid-cols-4 gap-2">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
                 <button
                   key={count}
                   type="button"
                   className="h-12 rounded-lg bg-[#EAF3FB] text-base font-semibold text-[#2980B9]"
-                  onClick={() => void startTable(guestPick, count)}
+                  onClick={() => {
+                    if (coversEdit) {
+                      setTicket((prev) => (prev ? { ...prev, covers: count } : prev));
+                      void persistCovers(count);
+                      setCoversEdit(false);
+                      return;
+                    }
+                    if (guestPick) void startTable(guestPick, count);
+                  }}
                 >
                   {count}
                 </button>
@@ -940,17 +1230,87 @@ export default function ElektraPos() {
               <button
                 type="button"
                 className="h-10 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-                onClick={() => void startTable(guestPick, Math.max(1, Number(customGuests) || 1))}
+                onClick={() => {
+                  const n = Math.max(1, Number(customGuests) || 1);
+                  if (coversEdit) {
+                    setTicket((prev) => (prev ? { ...prev, covers: n } : prev));
+                    void persistCovers(n);
+                    setCoversEdit(false);
+                    return;
+                  }
+                  if (guestPick) void startTable(guestPick, n);
+                }}
               >
-                {t("startTable")}
+                {coversEdit ? tc("save") : t("startTable")}
               </button>
             </div>
-            <button type="button" className="mt-3 text-sm text-[#7F8C8D]" onClick={() => setGuestPick(null)}>
+            <button
+              type="button"
+              className="mt-3 text-sm text-[#7F8C8D]"
+              onClick={() => {
+                setGuestPick(null);
+                setCoversEdit(false);
+              }}
+            >
               {tc("cancel")}
             </button>
           </div>
         </div>
       ) : null}
+
+      <OpenTicketsModal
+        open={openTicketsOpen}
+        rows={openTickets}
+        onClose={() => setOpenTicketsOpen(false)}
+        onSelect={(row) => {
+          setOpenTicketsOpen(false);
+          void focusTicket(row.id, row.table?.code ?? "—", "");
+        }}
+      />
+      <MoveTableModal
+        open={moveOpen}
+        tables={tables}
+        ticketId={moveTicketId ?? ticket?.id ?? null}
+        busy={opsBusy}
+        onClose={() => setMoveOpen(false)}
+        onMoved={() => void load()}
+      />
+      <MergeTablesModal
+        open={mergeOpen}
+        targetId={ticket?.id ?? null}
+        sources={openTickets}
+        sourceId={mergeSourceId}
+        busy={opsBusy}
+        onSourceId={setMergeSourceId}
+        onClose={() => setMergeOpen(false)}
+        onMerged={() => void load()}
+      />
+      <VoidTicketModal
+        open={voidOpen}
+        ticketId={voidTicketId ?? ticket?.id ?? null}
+        busy={opsBusy}
+        onClose={() => setVoidOpen(false)}
+        onVoided={() => {
+          setScreen("hall");
+          setTicket(null);
+          void load();
+        }}
+      />
+      <DiscountModal
+        open={discountOpen}
+        ticketId={discountTicketId ?? ticket?.id ?? null}
+        value={discountPctInput}
+        busy={opsBusy}
+        onValue={setDiscountPctInput}
+        onClose={() => setDiscountOpen(false)}
+        onSaved={async () => {
+          if (ticket?.id) {
+            const res = await fetch(`/api/tickets/${ticket.id}`);
+            const data = await res.json().catch(() => null);
+            if (data) setTicket(data);
+          }
+        }}
+      />
 
       <ModifierPickerModal
         open={modifierDish != null}

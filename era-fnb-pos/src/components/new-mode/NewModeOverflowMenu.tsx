@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { MoreVertical } from "lucide-react";
+import { fnbCan } from "@/lib/auth/permission-check";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
+export type NewModeMenuAction =
+  | "moveTable"
+  | "mergeTables"
+  | "moveLines"
+  | "voidTicket"
+  | "ikramZayi"
+  | "discount"
+  | "precheck"
+  | "openTickets"
+  | "closedTickets"
+  | "cashPanel"
+  | "refresh"
+  | "switchStaff"
+  | "logout"
+  | "directoriesMenu"
+  | "directoriesTables"
+  | "directoriesRoster"
+  | "directoriesAccess"
+  | "settings"
+  | "printers";
+
+type Props = {
+  me: { role?: string; permissions?: string[]; pin?: boolean } | null;
+  hotelMode: boolean;
+  screen: "hall" | "order";
+  onAction: (action: NewModeMenuAction) => void;
+};
+
+type Item = { id: NewModeMenuAction; label: string };
+
+type Group = { title: string; items: Item[] };
+
+export default function NewModeOverflowMenu({ me, hotelMode, screen, onAction }: Props) {
+  const t = useTranslations("newMode.menu");
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const groups = useMemo(() => {
+    const sales: Item[] = [];
+    const lists: Item[] = [];
+    const settings: Item[] = [];
+    const system: Item[] = [];
+
+    const canMove = fnbCan(me, PERMISSIONS.TICKETS_MOVE);
+    const canLines = fnbCan(me, PERMISSIONS.TICKETS_LINES);
+    const canVoid = fnbCan(me, PERMISSIONS.TICKETS_VOID);
+    const canDiscount = fnbCan(me, PERMISSIONS.TICKETS_DISCOUNT);
+    const canSales = fnbCan(me, PERMISSIONS.SCREEN_SALES);
+    const canCloseShift = fnbCan(me, PERMISSIONS.SHIFTS_CLOSE);
+    const canAdmin = fnbCan(me, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
+
+    if (screen === "hall" || screen === "order") {
+      if (canMove) sales.push({ id: "moveTable", label: t("moveTable") });
+      if (canMove) sales.push({ id: "mergeTables", label: t("mergeTables") });
+      if (canLines) sales.push({ id: "moveLines", label: t("moveLines") });
+      if (canVoid) sales.push({ id: "voidTicket", label: t("voidTicket") });
+      sales.push({ id: "ikramZayi", label: t("ikramZayi") });
+      if (canDiscount) sales.push({ id: "discount", label: t("discount") });
+    }
+    if (screen === "order") {
+      sales.push({ id: "precheck", label: t("precheck") });
+    }
+
+    lists.push({ id: "openTickets", label: t("openTickets") });
+    if (canSales) lists.push({ id: "closedTickets", label: t("closedTickets") });
+
+    if (canCloseShift || canSales) {
+      sales.push({ id: "cashPanel", label: t("cashPanel") });
+    }
+
+    if (canAdmin) {
+      settings.push({ id: "directoriesMenu", label: t("dirMenu") });
+      settings.push({ id: "directoriesTables", label: t("dirTables") });
+      settings.push({ id: "directoriesRoster", label: t("dirRoster") });
+      settings.push({ id: "directoriesAccess", label: t("dirAccess") });
+      settings.push({ id: "printers", label: t("printers") });
+      settings.push({ id: "settings", label: t("settings") });
+    }
+
+    system.push({ id: "refresh", label: t("refresh") });
+    system.push({ id: "switchStaff", label: t("switchStaff") });
+    system.push({ id: "logout", label: t("logout") });
+
+    const out: Group[] = [];
+    if (sales.length) out.push({ title: t("groupSales"), items: sales });
+    if (lists.length) out.push({ title: t("groupLists"), items: lists });
+    if (settings.length) out.push({ title: t("groupSettings"), items: settings });
+    if (system.length) out.push({ title: t("groupSystem"), items: system });
+    return out;
+  }, [hotelMode, me, screen, t]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#D5DADF] bg-white"
+        aria-label={t("aria")}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <MoreVertical className="h-5 w-5 text-[#34495E]" />
+      </button>
+      {open ? (
+        <div className="absolute right-0 top-full z-50 mt-1 max-h-[min(70vh,28rem)] w-[17.5rem] overflow-y-auto rounded-lg border border-[#D5DADF] bg-white py-2 shadow-lg">
+          {groups.map((group) => (
+            <div key={group.title} className="border-b border-[#EBEDF0] px-2 pb-2 last:border-0">
+              <p className="px-2 py-1 text-[0.625rem] font-bold uppercase tracking-wide text-[#7F8C8D]">
+                {group.title}
+              </p>
+              <ul className="list-none p-0">
+                {group.items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="flex h-11 w-full items-center px-3 text-left text-sm font-medium hover:bg-[#F4F6F7]"
+                      onClick={() => {
+                        setOpen(false);
+                        onAction(item.id);
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p className="px-3 pt-2 text-[0.625rem] text-[#95A5A6]">{t("footerDate", { date: new Date().toLocaleDateString("az-AZ") })}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,122 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import OfflineStatusChip from "@/components/OfflineStatusChip";
+import NewModeClock from "@/components/new-mode/NewModeClock";
+import NewModeDishSearch from "@/components/new-mode/NewModeDishSearch";
+import type { DishSearchRow } from "@/lib/new-mode/dish-search";
+import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
+import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
+import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
+
+export type { DishSearchRow };
+
+type Props = {
+  staffName: string;
+  outletName: string;
+  pinSession: boolean;
+  screen: "hall" | "order";
+  me: { role?: string; permissions?: string[]; pin?: boolean } | null;
+  hotelMode: boolean;
+  mayCloseShift: boolean;
+  maySales: boolean;
+  dishes: DishSearchRow[];
+  orderSearchQuery: string;
+  newLinesCount: number;
+  onBackHall?: () => void;
+  onOrderSearch: (q: string) => void;
+  onDishPick: (dish: DishSearchRow) => void;
+  onSiparis: () => void;
+  onMenuAction: (action: NewModeMenuAction) => void;
+  onShiftRefresh?: () => void;
+};
+
+export default function NewModeHeader({
+  staffName,
+  outletName,
+  pinSession,
+  screen,
+  me,
+  hotelMode,
+  mayCloseShift,
+  maySales,
+  dishes,
+  orderSearchQuery,
+  newLinesCount,
+  onBackHall,
+  onOrderSearch,
+  onDishPick,
+  onSiparis,
+  onMenuAction,
+  onShiftRefresh,
+}: Props) {
+  const t = useTranslations("newMode.header");
+  const canOpenShiftPanel = mayCloseShift || maySales;
+
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-[#D5DADF] bg-white px-3">
+      <div className="flex min-w-0 items-center gap-2">
+        {screen === "order" && onBackHall ? (
+          <button
+            type="button"
+            className="h-9 shrink-0 rounded-lg bg-[#2980B9] px-2 text-xs font-semibold text-white"
+            onClick={onBackHall}
+          >
+            {t("backHall")}
+          </button>
+        ) : null}
+        <span className="shrink-0 text-base font-semibold text-[#2980B9]">{t("brand")}</span>
+        {staffName ? (
+          <span className="hidden rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold sm:inline">
+            {staffName}
+          </span>
+        ) : null}
+        {pinSession ? (
+          <span className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
+            {outletName || t("pickOutlet")}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
+            onClick={() => {
+              window.location.href = "/select-outlet";
+            }}
+          >
+            {outletName || t("pickOutlet")}
+          </button>
+        )}
+      </div>
+
+      <NewModeDishSearch
+        dishes={dishes}
+        compact
+        orderMode={screen === "order"}
+        onFilterOrder={screen === "order" ? onOrderSearch : undefined}
+        onPick={onDishPick}
+      />
+
+      <button
+        type="button"
+        className="hidden h-11 shrink-0 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white disabled:opacity-40 md:inline-flex"
+        disabled={screen === "order" && newLinesCount < 1}
+        onClick={onSiparis}
+      >
+        {screen === "hall" ? t("siparisOpen") : t("siparisFire", { count: newLinesCount })}
+      </button>
+
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <NewModeShiftBar
+          canOpenShiftPanel={canOpenShiftPanel}
+          mayClose={mayCloseShift}
+          maySales={maySales}
+          onShiftChange={onShiftRefresh}
+        />
+        <OfflineStatusChip />
+        <NewModeClock />
+        <NewModeLocaleButton ariaLabel={t("language")} />
+        <NewModeOverflowMenu me={me} hotelMode={hotelMode} screen={screen} onAction={onMenuAction} />
+      </div>
+    </header>
+  );
+}

@@ -164,7 +164,16 @@ export class ShiftsOpenController {
     });
 
     if (!created) {
-      return sendJson(httpRes, shift);
+      const { applyOpeningCashToAutoShift } = await import("@/lib/open-shift");
+      const raised = await applyOpeningCashToAutoShift({
+        shiftId: shift.id,
+        outletId: outlet.id,
+        organizationId,
+        openingCash: body.openingCash,
+        actorId: session?.sub ?? null,
+      });
+      const outShift = raised.updated && raised.shift ? raised.shift : shift;
+      return sendJson(httpRes, outShift);
     }
 
     await reportPosShiftStatus(
