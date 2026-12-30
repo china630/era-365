@@ -1,13 +1,6 @@
 import { dboPaths, engineDboFetch, engineDboJson } from "@/lib/engine-dbo-client";
 import { requireCustomerSession } from "@/lib/api-utils";
-import {
-  nestHeader,
-  runWithNestHttp,
-  runWithStaffTenantIfPresent,
-  sendJson,
-  sendRouteError,
-  sendWebResponse,
-} from "../bridge";
+import { withDboCustomerHttp, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 export function register(http: {
   get: Function;
@@ -18,15 +11,13 @@ export function register(http: {
 }) {
   http.get("/api/loans", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
           const auth = await requireCustomerSession();
           if (auth instanceof Response) return auth;
           const data = await engineDboFetch(dboPaths.loans, {
             customerJwt: auth.session.customerJwt ?? undefined,
           });
           return sendJson(httpRes, data);
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
@@ -36,8 +27,7 @@ export function register(http: {
 
   http.get("/api/loans/:id", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
           const auth = await requireCustomerSession();
           if (auth instanceof Response) return auth;
           const id = String(httpReq.params?.id ?? "");
@@ -45,7 +35,6 @@ export function register(http: {
             customerJwt: auth.session.customerJwt ?? undefined,
           });
           return sendJson(httpRes, data);
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
@@ -55,8 +44,7 @@ export function register(http: {
 
   http.post("/api/loans/:id/prepay", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
           const auth = await requireCustomerSession();
           if (auth instanceof Response) return auth;
           const id = String(httpReq.params?.id ?? "");
@@ -67,7 +55,6 @@ export function register(http: {
             { customerJwt: auth.session.customerJwt ?? undefined },
           );
           return sendJson(httpRes, data);
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

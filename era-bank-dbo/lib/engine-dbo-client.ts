@@ -1,4 +1,8 @@
-import { getSatelliteTenantContext, satelliteOrganizationId } from "@era/satellite-kit";
+import {
+  getSatelliteTenantContext,
+  satelliteOrganizationId,
+  satelliteRuntimeConfig,
+} from "@era/satellite-kit";
 import { getSecret } from "@era/satellite-kit/secrets";
 
 export type EngineDboError = {
@@ -57,17 +61,18 @@ export async function engineDboFetch<T = unknown>(
     Authorization: `Bearer ${serviceToken()}`,
     ...options.headers,
   };
-  const orgId =
-    headers["X-Organization-Id"]?.trim() ||
-    getSatelliteTenantContext()?.organizationId?.trim() ||
-    (() => {
-      try {
-        const id = satelliteOrganizationId();
-        return id === "demo-org" ? "" : id;
-      } catch {
-        return "";
-      }
-    })();
+  const isShared = satelliteRuntimeConfig().deploymentTopology === "SHARED";
+  const alsOrg = getSatelliteTenantContext()?.organizationId?.trim() ?? "";
+  const processOrg = (() => {
+    if (isShared) return "";
+    try {
+      const id = satelliteOrganizationId();
+      return id === "demo-org" ? "" : id;
+    } catch {
+      return "";
+    }
+  })();
+  const orgId = headers["X-Organization-Id"]?.trim() || alsOrg || processOrg;
   if (orgId) {
     headers["X-Organization-Id"] = orgId;
   }

@@ -31,6 +31,7 @@ describe("BANK_DBO_JWT_SECRET", () => {
         sessionId: "s1",
         customerId: "c1",
         channel: "RETAIL",
+        organizationId: "00000000-0000-4000-8000-000000000001",
         exp: Math.floor(Date.now() / 1000) + 60,
       }),
     ).rejects.toThrow(/BANK_DBO_JWT_SECRET/);
@@ -57,6 +58,7 @@ describe("BANK_DBO_JWT_SECRET", () => {
         sessionId: "s1",
         customerId: "c1",
         channel: "RETAIL",
+        organizationId: "00000000-0000-4000-8000-000000000001",
         exp: Math.floor(Date.now() / 1000) + 60,
       }),
     ).rejects.toThrow(/must not be a placeholder/);
@@ -80,16 +82,19 @@ describe("BANK_DBO_JWT_SECRET", () => {
     );
     delete process.env.DBO_JWT_SECRET;
     const exp = Math.floor(Date.now() / 1000) + 60;
+    const orgId = "00000000-0000-4000-8000-000000000002";
     const token = await signDboSessionCookie({
       sessionId: "s1",
       customerId: "c1",
       channel: "CORPORATE",
+      organizationId: orgId,
       exp,
     });
     await expect(verifyDboSessionCookie(token)).resolves.toMatchObject({
       sessionId: "s1",
       customerId: "c1",
       channel: "CORPORATE",
+      organizationId: orgId,
       exp,
     });
   });
