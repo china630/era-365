@@ -2,7 +2,7 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
-**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `1982ff2ca3`):** (1) COVERAGE **r3** on shared/finance/retail/fnb UNIFIED + PLATFORM actors. (2) IM AC-* **🟡**. (3) Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` rollups **unchanged** (worst **🟡**). (4) Sprint-Index preamble; **no** `*.yaml` sell/gate change. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `5f5847832`):** (1) COVERAGE **r3** on shared/finance/retail/fnb UNIFIED + PLATFORM actors. (2) IM AC-* **🟡**. (3) Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` rollups **unchanged** (worst **🟡**). (4) Sprint-Index preamble; **no** `*.yaml` sell/gate change. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

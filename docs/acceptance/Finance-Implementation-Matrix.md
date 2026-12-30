@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `1982ff2ca3`):** (1) COVERAGE `finance.md` UNIFIED-AUTH-01 + `shared.md` PLATFORM **r3** actor rows; merge union `FIN-TENANT-01`; index `docs/COVERAGE_MATRIX.md`. (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅ (field browser matrix open). (3) Finance PRM rollup **unchanged** (worst Demo ❌). (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A. Negatives: `fin-api-session-unavailable`, `api-client-503-recovery`, browser unavailable spec.
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 `5f5847832`):** (1) COVERAGE `finance.md` UNIFIED-AUTH-01 + `shared.md` PLATFORM **r3** actor rows; merge union `FIN-TENANT-01`; index `docs/COVERAGE_MATRIX.md`. (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅ (field browser matrix open). (3) Finance PRM rollup **unchanged** (worst Demo ❌). (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A. Negatives: `fin-api-session-unavailable`, `api-client-503-recovery`, browser unavailable spec.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** (1) COVERAGE `finance.md` / `shared.md` **r2** actor notes (client **503**, extension logout ADR); index `docs/COVERAGE_MATRIX.md`. (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅ (field browser matrix open). (3) Finance PRM rollup **unchanged**. (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
 
