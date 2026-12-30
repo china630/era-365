@@ -45,6 +45,7 @@ import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
+import { capsFromProfile, type OutletCapFlags as CapFlags } from "@/lib/outlet-cap-flags";
 
 const LINK_SCREENS: Record<string, Permission> = {
   "/": PERMISSIONS.SCREEN_HOME,
@@ -86,25 +87,6 @@ type ShellLink = OpsNavCondition & {
   icon: typeof LayoutDashboard;
   children?: ShellLink[];
 };
-
-type CapFlags = { till: boolean; tables: boolean; buffetPlanner: boolean };
-
-function capsFromProfile(profile: OpsNavProfile | null): CapFlags {
-  const raw = profile?.raw?.selectedOutlet;
-  const c =
-    raw && typeof raw === "object" && !Array.isArray(raw)
-      ? (raw as { capabilities?: CapFlags }).capabilities
-      : null;
-  if (c && typeof c === "object") {
-    return {
-      till: c.till !== false,
-      tables: c.tables !== false,
-      buffetPlanner: c.buffetPlanner === true,
-    };
-  }
-  // No selected outlet yet — show union until gate picks one.
-  return { till: true, tables: true, buffetPlanner: true };
-}
 
 /** Catalog order. Several enabled halls give the union of their screens. */
 function buildShellLinks(caps: CapFlags): ShellLink[] {
@@ -401,7 +383,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     pathname === "/login" ||
     pathname === "/pin" ||
     pathname === "/select-outlet" ||
-    pathname.startsWith("/m/");
+    pathname.startsWith("/m/") ||
+    pathname.startsWith("/print/");
   if (bare || elektraFloor) {
     return <>{children}</>;
   }

@@ -65,12 +65,19 @@ export class TicketsIdLinesController {
 
   for (const item of items) {
     if (item.menuItemPlu) {
-      const menuItemId = await findMenuItemIdByPlu(item.menuItemPlu);
+      const menuItemId = await findMenuItemIdByPlu(
+        ticket.organizationId,
+        ticket.outletId,
+        item.menuItemPlu,
+        ticket.id,
+      );
       if (menuItemId) {
         await assertMenuItemNotSoldOut({
           outletId: ticket.outletId,
+          organizationId: ticket.organizationId,
           menuItemId,
           plu: item.menuItemPlu,
+          ticketId: ticket.id,
         });
       }
     }

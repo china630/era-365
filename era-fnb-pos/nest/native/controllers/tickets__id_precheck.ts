@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
+import { webPrecheckPrinterConfiguredFromJob } from "@/lib/precheck-printer";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolvePrecheckPrinter } from "@/lib/precheck-print-routing";
 import { getTicketDetailById } from "@/lib/ticket.service";
@@ -138,8 +139,8 @@ export class TicketsIdPrecheckController {
           return {
             ticketId: ticket.id,
             printJobId: created.id,
-            /** True only when precheck is queued for relay delivery (#257 opens browser when false). */
-            printerConfigured: hasRelay,
+            /** True only when this request queued relay delivery (#256 fields on PrintJob). */
+            printerConfigured: webPrecheckPrinterConfiguredFromJob(created),
             replayed: false,
           };
         });

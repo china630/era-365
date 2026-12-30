@@ -249,6 +249,8 @@ export class TicketsIdPayController {
         receiptId: fiscal.receiptId,
         qrPayload: fiscal.qrPayload,
         driver: fiscal.driver,
+        skipped: fiscal.skipped,
+        skipReason: fiscal.skipReason,
       },
       /** Org profile + outlet overlay for guest check / KKM stub header. */
       printChrome,
