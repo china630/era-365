@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { assertPosBridgeOrPermission } from '@/lib/pos-bridge-auth';
 import { queryOccupancySeries } from '@/lib/services/reports/monthly-daily-analysis.report';
@@ -14,7 +14,7 @@ export class PmsBuffetGuestNightsController {
   @Get("api/pms/buffet-guest-nights")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
     const request = {
       url: requestUrl.toString(),

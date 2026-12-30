@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { hotelNestSession, runWithStaffTenantIfPresent, nestHeader, readNestForm } from "../../bridge";
+import { hotelNestSession, withHotelPublicHttp, nestHeader, readNestForm } from "../../bridge";
 import { getImportAdapter } from '@/lib/import/adapters';
 import { assertHotelImportAccess } from '@/lib/import/auth';
 import { runImport, runImportBuffers, runFilelessImport } from '@/lib/import/run-import';
@@ -12,7 +12,7 @@ export class ImportEntityController {
   @Post("api/import/:entity")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
 
 

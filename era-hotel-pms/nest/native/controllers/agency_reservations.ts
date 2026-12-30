@@ -10,7 +10,7 @@ import {
   listAgencyContracts,
   listAgencyOwnReservations,
 } from "@/lib/services/agency-portal.service";
-import { nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, withHotelPublicHttp } from "../../bridge";
 
 const quoteSchema = z.object({
   salesContractId: z.string().uuid(),
@@ -64,7 +64,7 @@ export class AgencyReservationsController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(agencyReaders(httpReq));
       const [contracts, reservations] = await Promise.all([
         listAgencyContracts(session.agencyId),
@@ -87,7 +87,7 @@ export class AgencyReservationsController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(agencyReaders(httpReq));
       const action = requestUrl.searchParams.get("action") ?? "create";
       const body = httpReq.body == null || httpReq.body === "" ? {} : httpReq.body;

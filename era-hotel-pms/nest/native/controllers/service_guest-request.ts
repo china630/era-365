@@ -2,7 +2,7 @@ import { Controller, HttpCode, HttpException, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
 import { createServiceRequest, findRoomIdByNumber } from "@/lib/services/service-work-order.service";
-import { runWithStaffTenantIfPresent } from "../../bridge";
+import { withHotelPublicHttp } from "../../bridge";
 
 const bodySchema = z.object({
   title: z.string().min(1).max(200),
@@ -18,7 +18,7 @@ export class ServiceGuestRequestController {
   @Post("api/service/guest-request")
   @HttpCode(201)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const expected = process.env.SERVICE_GUEST_TOKEN?.trim();
       const body = bodySchema.parse(httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
       if (expected && body.token !== expected) {

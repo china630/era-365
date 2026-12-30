@@ -1,0 +1,34 @@
+{
+  "enforce": true,
+  "allowlist": "era-hotel-pms-allowlist.txt",
+  "strictTenantWrappers": [
+    "withHotelPublicHttp",
+    "withHotelStaffHttp",
+    "withHotelOptionalStaffHttp",
+    "withHotelTenant",
+    "withKey",
+    "withOpenApiAdminTenant",
+    "withServiceTaskTenant",
+    "requireAgencyPortalSession",
+    "resolveIbeTenant",
+    "importHotelOrgSlice",
+    "exportHotelOrgSlice"
+  ],
+  "backgroundJobs": [
+    "src/lib/fiscal-sale-queue.service.ts",
+    "src/lib/infotour-auto-release-schedule.ts",
+    "src/lib/channel/channel-ari-drain-schedule.ts",
+    "src/lib/integration/clinic-lifecycle-outbox.ts",
+    "src/lib/open-api/webhook-drain-schedule.ts"
+  ],
+  "trustedKitSendHandlers": [
+    "era-hotel-pms/nest/kit-api.controller.ts#platformLinks",
+    "era-hotel-pms/nest/kit-api.controller.ts#billing",
+    "era-hotel-pms/nest/kit-api.controller.ts#supportBffGet",
+    "era-hotel-pms/nest/kit-api.controller.ts#supportBffPost",
+    "era-hotel-pms/nest/kit-api.controller.ts#runtimeGet",
+    "era-hotel-pms/nest/kit-api.controller.ts#runtimePost",
+    "era-hotel-pms/nest/kit-api.controller.ts#bindGet",
+    "era-hotel-pms/nest/kit-api.controller.ts#bindPost"
+  ]
+}

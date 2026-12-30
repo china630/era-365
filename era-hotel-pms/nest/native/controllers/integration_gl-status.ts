@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { applyFiscalGlPostedStatus } from '@/lib/services/hotel-integration-status.service';
 import { getSecret } from "@era/satellite-kit/secrets";
@@ -18,7 +18,7 @@ export class IntegrationGlStatusController {
   @Post("api/integration/gl-status")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   

@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { authenticateBridgeRequest } from "@/lib/integration/elektraweb-bridge/auth";
 import { ackElektrawebOutbox } from "@/lib/integration/elektraweb-bridge/outbox.service";
@@ -15,7 +15,7 @@ export class IntegrationsElektrawebBridgeOutboxIdAckController {
   @Post("api/integrations/elektraweb-bridge/outbox/:id/ack")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   

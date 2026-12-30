@@ -184,6 +184,10 @@ export function runWithSatelliteTenant<T>(
   }
 }
 
+export function runInSatelliteTenant<T>(organizationId: string, fn: () => T): T {
+  return runWithSatelliteTenant({ organizationId }, fn);
+}
+
 /** Test helper: clear enterWith store between cases. */
 export function resetSatelliteTenantAlsForTests(): void {
   als.organizationId = undefined;

@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { applyE6FiscalStatusChanged } from '@/lib/services/fiscal-document.service';
@@ -27,7 +27,7 @@ export class IntegrationErpInboundController {
   @Post("api/integration/erp/inbound")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   

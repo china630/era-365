@@ -13,7 +13,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { upsertElektrawebBridgePolicy } from "@/lib/integration/elektraweb-bridge/config";
 import { replaceFiscalDeviceMirror } from "@/lib/fiscal-device-mirror";
-import { runWithStaffTenantIfPresent, sendRouteError } from "./bridge";
+import { withHotelOptionalStaffHttp, sendRouteError } from "./bridge";
 
 const runtimeConfig = createRuntimeConfigHandlers({
   getPrisma: () => prisma,
@@ -86,7 +86,7 @@ function supportBffSend(req: Request, res: Response) {
 
 async function send(httpReq: Request, httpRes: Response, run: () => Promise<KitHttpResult>) {
   try {
-    const result = await runWithStaffTenantIfPresent(httpReq, run);
+    const result = await withHotelOptionalStaffHttp(httpReq, run);
     if (!result || typeof result !== "object" || !("status" in result)) return;
     if (result.headers) {
       for (const [key, value] of Object.entries(result.headers)) httpRes.setHeader(key, value);

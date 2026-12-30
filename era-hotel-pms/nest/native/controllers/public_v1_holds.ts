@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createIbeHold, ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant } from "@/lib/channel/ibe.service";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
 import { serialize } from "@/lib/serialize";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 const bodySchema = z.object({
   roomTypeId: z.string().uuid(),
@@ -29,7 +29,7 @@ export class PublicV1HoldsController {
   @Post("api/public/v1/holds")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       let origins: string[] = [];
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });

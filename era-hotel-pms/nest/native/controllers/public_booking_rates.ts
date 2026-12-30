@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent } from "../../bridge";
+import { withHotelPublicHttp } from "../../bridge";
 /**
  * Legacy B2C rates dump — not org-scoped.
  * Prefer GET /api/public/v1/availability with IBE publishable key.
@@ -11,7 +11,7 @@ export class PublicBookingRatesController {
   @Get("api/public/booking/rates")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   throw new HttpException({

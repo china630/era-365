@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { enterSatelliteTenant } from "@era/satellite-kit";
 import { authenticateBridgeRequest } from "@/lib/integration/elektraweb-bridge/auth";
@@ -24,7 +24,7 @@ export class IntegrationsElektrawebBridgeOutboxController {
   @Get("api/integrations/elektraweb-bridge/outbox")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
@@ -53,7 +53,7 @@ export class IntegrationsElektrawebBridgeOutboxController {
   @Post("api/integrations/elektraweb-bridge/outbox")
   @HttpCode(201)
   async post_1(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   try {

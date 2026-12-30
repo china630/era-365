@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { authenticateBridgeRequest } from '@/lib/integration/elektraweb-bridge/auth';
 import { bridgeEnvelopeSchema, ingestElektrawebBridgeEnvelope } from '@/lib/integration/elektraweb-bridge/ingest';
@@ -13,7 +13,7 @@ export class IntegrationsElektrawebBridgeController {
   @Post("api/integrations/elektraweb-bridge")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   try {

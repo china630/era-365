@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant, searchIbeAvailability } from "@/lib/channel/ibe.service";
 import { todayBakuYmd } from "@era/satellite-kit/time";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 @Controller()
 export class PublicV1AvailabilityController {
@@ -19,7 +19,7 @@ export class PublicV1AvailabilityController {
   @HttpCode(200)
   async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       let origins: string[] = [];
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });

@@ -6,7 +6,7 @@ import { assertPosBridgeOrPermission } from "@/lib/pos-bridge-auth";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { createPendingCharge } from "@/lib/services/settlement-hub.service";
 import { enterSatelliteTenant, satelliteRuntimeConfig } from "@era/satellite-kit";
-import { nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, withHotelPublicHttp } from "../../bridge";
 
 const schema = z
   .object({
@@ -40,7 +40,7 @@ export class SettlementPendingController {
   @Post("api/settlement/pending")
   @HttpCode(200)
   post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       await assertPosBridgeOrPermission(
         {
           headers: { get: (name: string) => nestHeader(httpReq, name) },
@@ -79,7 +79,7 @@ export class SettlementPendingController {
   @HttpCode(200)
   get_1(@Req() httpReq: Request) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       await assertPosBridgeOrPermission(
         {
           headers: { get: (name: string) => nestHeader(httpReq, name) },

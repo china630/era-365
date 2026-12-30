@@ -1,6 +1,7 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { runInSatelliteTenant } from "@era/satellite-kit";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { applyCityLedgerPaymentFromFinance } from '@/lib/services/city-ledger-gate.service';
 import { getSecret } from "@era/satellite-kit/secrets";
@@ -23,7 +24,7 @@ export class InternalV1CityLedgerPaymentAppliedController {
   @Post("api/internal/v1/city-ledger/payment-applied")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
@@ -34,8 +35,14 @@ export class InternalV1CityLedgerPaymentAppliedController {
     }
 
     const body = bodySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
+    const organizationId = nestHeader(httpReq, "x-era-organization-id")?.trim() ?? "";
+    if (!organizationId) {
+      throw new HttpException({ error: "organizationId required" }, 400);
+    }
 
-    const result = await applyCityLedgerPaymentFromFinance(body);
+    const result = await runInSatelliteTenant(organizationId, async () =>
+      applyCityLedgerPaymentFromFinance(body),
+    );
     if (result === null) {
       throw new HttpException({ error: 'Folio not found' }, 404);
     }

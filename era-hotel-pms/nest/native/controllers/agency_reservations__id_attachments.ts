@@ -5,7 +5,7 @@ import { serialize } from "@/lib/serialize";
 import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from "@/lib/auth/agency-session";
 import { findAgencyOwnedReservation } from "@/lib/services/agency-portal.service";
 import { uploadReservationAttachmentFile } from "@/lib/services/reservation-attachments.service";
-import { nestHeader, readNestForm, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, readNestForm, withHotelPublicHttp } from "../../bridge";
 
 /**
  * Agency uploads optional passport scan for own reservation.
@@ -41,7 +41,7 @@ export class AgencyReservationsIdAttachmentsController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(
         agencyReadersFromHeaderMap({
           cookieHeader: typeof httpReq.headers.cookie === "string" ? httpReq.headers.cookie : null,

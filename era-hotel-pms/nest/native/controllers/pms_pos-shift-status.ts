@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Put, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { getPosShiftStatus, reportPosShiftStatus } from '@/lib/services/pms-bridge.service';
@@ -21,7 +21,7 @@ export class PmsPosShiftStatusController {
   @Get("api/pms/pos-shift-status")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
@@ -33,7 +33,7 @@ export class PmsPosShiftStatusController {
   @Put("api/pms/pos-shift-status")
   @HttpCode(204)
   async put_1(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   

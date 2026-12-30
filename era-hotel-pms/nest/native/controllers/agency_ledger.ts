@@ -5,7 +5,7 @@ import { todayBakuYmd } from "@era/satellite-kit/time";
 import { serialize } from "@/lib/serialize";
 import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from "@/lib/auth/agency-session";
 import { getAgencyLedger } from "@/lib/services/agency-ledger.service";
-import { nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, withHotelPublicHttp } from "../../bridge";
 
 /**
  * Agency portal City Ledger statement (read-only).
@@ -42,7 +42,7 @@ export class AgencyLedgerController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(
         agencyReadersFromHeaderMap({
           cookieHeader: typeof httpReq.headers.cookie === "string" ? httpReq.headers.cookie : null,
