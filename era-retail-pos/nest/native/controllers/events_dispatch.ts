@@ -29,7 +29,9 @@ export class EventsDispatchController {
     return sendJson(httpRes, { ok: false, error: authz.error }, ( { status: authz.status }).status ?? 200);
   }
 
-  const organizationId = organizationIdOnIncomingRequest(req);
+  const organizationId = organizationIdOnIncomingRequest({
+    headers: { get: (name: string) => nestHeader(httpReq, name) },
+  });
   if (!organizationId) {
     return sendJson(httpRes, 
       { ok: false, error: "organizationId is not bound on this request" }, 400);

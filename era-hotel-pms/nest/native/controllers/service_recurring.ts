@@ -10,7 +10,7 @@ import {
   listRecurringServiceSchedules,
   runDueRecurringSchedules,
 } from "@/lib/services/service-work-order.service";
-import { nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, withHotelPublicHttp } from "../../bridge";
 import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
@@ -66,7 +66,7 @@ export class ServiceRecurringController {
   @Put("api/service/recurring")
   @HttpCode(200)
   async put_2(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const legacy = nestHeader(httpReq, "x-service-cron-secret");
       const authorization = nestHeader(httpReq, "authorization") ?? (legacy ? `Bearer ${legacy}` : null);
 

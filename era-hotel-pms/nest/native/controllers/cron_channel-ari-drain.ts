@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { drainAriQueueForOrg } from "@/lib/channel/channel-ari-queue.service";
 import { fetchHotelPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 /** Drain ChannelAriJob queue per org (Channex ARI rate limit). */
 
@@ -12,7 +12,7 @@ export class CronChannelAriDrainController {
   @Post("api/cron/channel-ari-drain")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
         {
           satelliteKey: "industry_hotel_pms",

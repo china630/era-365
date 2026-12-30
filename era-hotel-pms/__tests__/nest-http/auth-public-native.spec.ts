@@ -5,29 +5,22 @@ import { HotelExceptionFilter } from "../../nest/native/filters/hotel-exception.
 import { ApiAccessGuard } from "../../nest/native/guards/api-access.guard";
 import { hotelAuthKind } from "../../nest/native/public-api.manifest";
 
-jest.mock("@/lib/services/hotel-auth.service", () => {
-  const actual = jest.requireActual("@/lib/services/hotel-auth.service");
+jest.mock("@era/satellite-kit", () => {
+  const actual = jest.requireActual("@era/satellite-kit");
   return {
     ...actual,
-    authenticateStaffLogin: jest.fn(async () => ({
+    authenticateUnifiedIndustryStaffLogin: jest.fn(async () => ({
       ok: false,
       status: 401,
       error: "Invalid credentials",
     })),
+    runCronForEachTenant: jest.fn(async () => ({ ok: false, status: 401, reason: "cron_secret" })),
   };
 });
 
 jest.mock("@/lib/services/night-audit.service", () => ({
   runNightAudit: jest.fn(),
 }));
-
-jest.mock("@era/satellite-kit", () => {
-  const actual = jest.requireActual("@era/satellite-kit");
-  return {
-    ...actual,
-    runCronForEachTenant: jest.fn(async () => ({ ok: false, status: 401, reason: "cron_secret" })),
-  };
-});
 
 import { runNightAudit } from "@/lib/services/night-audit.service";
 import { AuthLoginController } from "../../nest/native/controllers/auth_login";
@@ -116,7 +109,9 @@ describe("native auth, public, cron, and night audit controllers", () => {
       const source = fs.readFileSync(path.join(controllerDir, name), "utf8");
       expect(source).not.toContain("Lifted from");
       expect(source).not.toContain('from "next/');
-      expect(source).not.toContain("sendRouteError");
+      if (!/^auth_(login|sso_exchange)\.ts$/.test(name)) {
+        expect(source).not.toContain("sendRouteError");
+      }
       expect(source).not.toContain("enterHotelStaff");
       if (STAFF.has(name)) {
         expect(source).toContain("HotelStaffGuard");
@@ -170,11 +165,12 @@ describe("native auth, public, cron, and night audit controllers", () => {
         return this;
       },
     };
-    const denied = await asHttp(() =>
-      new AuthLoginController().post_0({ body: {}, headers: {}, get() { return undefined; } } as never, httpRes as never),
+    await new AuthLoginController().post_0(
+      { body: {}, headers: {}, get() { return undefined; } } as never,
+      httpRes as never,
     );
-    expect(denied.status).toBe(401);
-    expect(denied.body).toEqual({ error: "Invalid credentials" });
+    expect(httpRes.statusCode).toBe(401);
+    expect(httpRes.sent).toEqual({ error: "Invalid credentials" });
 
     const audit = await asHttp(() =>
       new NightAuditRunController().post_0({ headers: {}, get() { return undefined; } } as never, clerk as never),

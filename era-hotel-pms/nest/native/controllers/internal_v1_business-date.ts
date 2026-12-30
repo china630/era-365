@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { assertEnvServiceToken } from "@era/satellite-kit";
 import { getCurrentBusinessDate } from "@/lib/services/business-date.service";
@@ -12,7 +12,7 @@ export class InternalV1BusinessDateController {
   @Get("api/internal/v1/business-date")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       try {
         const gate = assertEnvServiceToken({
           expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN"],

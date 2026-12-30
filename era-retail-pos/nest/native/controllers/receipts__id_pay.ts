@@ -48,6 +48,7 @@ export class ReceiptsIdPayController {
     if (receipt.status === "PAID" || receipt.status === "PENDING_HUB") {
       const printChrome = resolveRetailPrintContacts(
         outletToPrintOverlay(receipt.outlet),
+        requestOrganizationId(),
       );
       return sendJson(httpRes, { ...receipt, printChrome });
     }
@@ -148,6 +149,7 @@ export class ReceiptsIdPayController {
       });
       const printChrome = resolveRetailPrintContacts(
         outletToPrintOverlay(receipt.outlet),
+        requestOrganizationId(),
       );
       return sendJson(httpRes, { ...deferred, printChrome });
     } else if (isFiscalPaymentMethod(body.paymentMethod) && !shouldFiscalizeOnParent(mode)) {
@@ -323,6 +325,7 @@ export class ReceiptsIdPayController {
 
     const printChrome = resolveRetailPrintContacts(
       outletToPrintOverlay(receipt.outlet),
+      requestOrganizationId(),
     );
     return sendJson(httpRes, { ...paid, printChrome });
   

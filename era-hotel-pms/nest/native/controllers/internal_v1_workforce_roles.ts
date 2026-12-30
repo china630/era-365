@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceRolesForBridge } from "@/lib/services/workforce-role-sync.service";
 import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
@@ -12,7 +12,7 @@ export class InternalV1WorkforceRolesController {
   @Get("api/internal/v1/workforce/roles")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
   await ensureManagedSecretsFresh();
   const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";

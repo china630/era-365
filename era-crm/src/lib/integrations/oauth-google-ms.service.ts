@@ -5,6 +5,7 @@
 import { createHttpClient, encryptSecretsJson } from "@era/integrations-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
+import { CONNECTION_LAST_ERROR } from "@/lib/integrations/connection-last-error";
 
 type Provider = "google" | "microsoft";
 
@@ -210,7 +211,19 @@ export async function renewExpiringOAuthTokens(): Promise<number> {
   const http = createHttpClient();
   let n = 0;
   for (const row of rows) {
-    const secrets = resolveSecrets(row);
+    let secrets: Record<string, string>;
+    try {
+      secrets = resolveSecrets(row);
+    } catch {
+      await prisma.integrationConnection.update({
+        where: { id: row.id },
+        data: {
+          lastError: CONNECTION_LAST_ERROR.INVALID_SECRETS,
+          status: "ERROR",
+        },
+      });
+      continue;
+    }
     const refresh = secrets.refreshToken;
     if (!refresh) continue;
     try {
@@ -283,11 +296,11 @@ export async function renewExpiringOAuthTokens(): Promise<number> {
         });
         n += 1;
       }
-    } catch (err) {
+    } catch {
       await prisma.integrationConnection.update({
         where: { id: row.id },
         data: {
-          lastError: err instanceof Error ? err.message : String(err),
+          lastError: CONNECTION_LAST_ERROR.OAUTH_RENEW_FAILED,
           status: "ERROR",
         },
       });

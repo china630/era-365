@@ -1,7 +1,8 @@
 import { Controller, Get, HttpCode, HttpException, Post, Req, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
-import { agencyAuthCookieName, getBearerOrCookieToken } from "@era/satellite-kit";
+import { agencyAuthCookieName, getBearerOrCookieToken, runInSatelliteTenant } from "@era/satellite-kit";
+import { requireHotelModule } from "@/lib/hotel-module-gate";
 import { serialize } from "@/lib/serialize";
 import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from "@/lib/auth/agency-session";
 import {
@@ -10,7 +11,7 @@ import {
   listAgencyContracts,
   listAgencyOwnReservations,
 } from "@/lib/services/agency-portal.service";
-import { nestHeader, runWithStaffTenantIfPresent } from "../../bridge";
+import { nestHeader, withHotelPublicHttp } from "../../bridge";
 
 const quoteSchema = z.object({
   salesContractId: z.string().uuid(),
@@ -64,18 +65,21 @@ export class AgencyReservationsController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(agencyReaders(httpReq));
-      const [contracts, reservations] = await Promise.all([
-        listAgencyContracts(session.agencyId),
-        listAgencyOwnReservations(session.agencyId),
-      ]);
-      return serialize({
-        agencyId: session.agencyId,
-        agencyCode: session.agencyCode,
-        email: session.email,
-        contracts,
-        reservations,
+      return runInSatelliteTenant(session.organizationId, async () => {
+        await requireHotelModule("hotel_agency_portal", session.organizationId);
+        const [contracts, reservations] = await Promise.all([
+          listAgencyContracts(session.agencyId),
+          listAgencyOwnReservations(session.agencyId),
+        ]);
+        return serialize({
+          agencyId: session.agencyId,
+          agencyCode: session.agencyCode,
+          email: session.email,
+          contracts,
+          reservations,
+        });
       });
     });
   }
@@ -87,43 +91,45 @@ export class AgencyReservationsController {
     if (agencyCredentialMissing(httpReq)) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const session = await requireAgencyPortalSession(agencyReaders(httpReq));
-      const action = requestUrl.searchParams.get("action") ?? "create";
-      const body = httpReq.body == null || httpReq.body === "" ? {} : httpReq.body;
+      return runInSatelliteTenant(session.organizationId, async () => {
+        await requireHotelModule("hotel_agency_portal", session.organizationId);
+        const action = requestUrl.searchParams.get("action") ?? "create";
+        const body = httpReq.body == null || httpReq.body === "" ? {} : httpReq.body;
 
-      if (action === "quote") {
-        const input = quoteSchema.parse(body);
-        const result = await agencyQuoteAvailability({
+        if (action === "quote") {
+          const input = quoteSchema.parse(body);
+          const result = await agencyQuoteAvailability({
+            agencyId: session.agencyId,
+            salesContractId: input.salesContractId,
+            roomTypeId: input.roomTypeId,
+            checkInDate: new Date(input.checkInDate),
+            checkOutDate: new Date(input.checkOutDate),
+          });
+          return serialize(result);
+        }
+
+        const input = createSchema.parse(body);
+        const reservation = await createAgencyPortalReservation({
           agencyId: session.agencyId,
           salesContractId: input.salesContractId,
           roomTypeId: input.roomTypeId,
           checkInDate: new Date(input.checkInDate),
           checkOutDate: new Date(input.checkOutDate),
+          guest: {
+            fullName: input.guestFullName,
+            phone: input.guestPhone,
+            email: input.guestEmail,
+            nationality: input.guestNationality,
+          },
+          adults: input.adults,
+          bookerEmail: session.email,
+          externalRef: input.externalRef,
+          audit: { userId: session.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
         });
-        return serialize(result);
-      }
-
-      const input = createSchema.parse(body);
-      // Force agencyId from session — never trust client agencyId
-      const reservation = await createAgencyPortalReservation({
-        agencyId: session.agencyId,
-        salesContractId: input.salesContractId,
-        roomTypeId: input.roomTypeId,
-        checkInDate: new Date(input.checkInDate),
-        checkOutDate: new Date(input.checkOutDate),
-        guest: {
-          fullName: input.guestFullName,
-          phone: input.guestPhone,
-          email: input.guestEmail,
-          nationality: input.guestNationality,
-        },
-        adults: input.adults,
-        bookerEmail: session.email,
-        externalRef: input.externalRef,
-        audit: { userId: session.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
+        throw new HttpException(serialize(reservation), 201);
       });
-      throw new HttpException(serialize(reservation), 201);
     });
   }
 }

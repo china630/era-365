@@ -3,6 +3,9 @@ class SignJWT {
   setProtectedHeader() {
     return this;
   }
+  setSubject() {
+    return this;
+  }
   setIssuedAt() {
     return this;
   }
@@ -10,11 +13,23 @@ class SignJWT {
     return this;
   }
   async sign() {
-    return "test-token";
+    return "ew-bridge-integration-token";
   }
 }
 
-async function jwtVerify() {
+async function jwtVerify(token) {
+  if (token === "ew-bridge-integration-token") {
+    return {
+      payload: {
+        purpose: "elektraweb-bridge",
+        organizationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        elektrawebHotelId: 42,
+        role: "bridge",
+        login: "bridge",
+        sub: "bridge-s2s",
+      },
+    };
+  }
   throw new Error("invalid token");
 }
 

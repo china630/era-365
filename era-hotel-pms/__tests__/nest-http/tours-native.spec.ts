@@ -58,11 +58,18 @@ const POS_BRIDGE = new Set([
   "pos_room-charge.ts",
 ]);
 
-function httpReq(init?: { body?: unknown; url?: string; authorization?: string; bridge?: string }) {
+function httpReq(init?: {
+  body?: unknown;
+  url?: string;
+  authorization?: string;
+  bridge?: string;
+  organizationId?: string;
+}) {
   const url = init?.url ?? "/api/tours/bookings/booking-1/pay";
   const headers: Record<string, string> = {};
   if (init?.authorization) headers.authorization = init.authorization;
   if (init?.bridge) headers["x-pos-bridge-secret"] = init.bridge;
+  if (init?.organizationId) headers["x-era-organization-id"] = init.organizationId;
   return {
     body: init?.body,
     params: { id: "booking-1" },
@@ -138,7 +145,7 @@ describe("native tour, POS, PMS, and procedure controllers", () => {
       expect(source).not.toContain("sendRouteError");
       if (POS_BRIDGE.has(name)) {
         expect(source).not.toContain("HotelStaffGuard");
-        expect(source).toContain("runWithStaffTenantIfPresent");
+        expect(source).toContain("withHotelPublicHttp");
         expect(source).toContain("assertPosBridgeOrPermission");
       } else {
         expect(source).toContain("HotelStaffGuard");
@@ -176,6 +183,7 @@ describe("native tour, POS, PMS, and procedure controllers", () => {
         httpReq({
           url: "/api/pos/room-charge",
           bridge: "bridge-test",
+          organizationId: ORG,
           body: {
             reservationId: "11111111-1111-4111-8111-111111111112",
             revenueCode: "FB",

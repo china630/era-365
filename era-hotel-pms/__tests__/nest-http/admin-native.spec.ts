@@ -246,7 +246,7 @@ describe("native admin controllers", () => {
 
   it("keeps retired contract pricing at 410 and rejects a bad email-cron secret", async () => {
     const pricing = new AdminContractPricingController();
-    const retired = await asHttp(() => pricing.get_0());
+    const retired = await asHttp(() => pricing.get_0(httpReq({ url: "/api/admin/contract-pricing" }) as never));
     expect(retired.status).toBe(410);
     expect(retired.body).toEqual({ error: "Contract pricing API retired", hint: "use SalesContract" });
 

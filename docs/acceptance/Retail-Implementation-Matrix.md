@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR6 retail SHARED Nest request tenant, review follow-up):** Optional Nest wrapper skips API route-grant on public/S2S paths (`skipApiRouteGrant`) while binding tenant; `runWithNestHttp` for import/staff; print chrome uses request org; in-house PMS always sends `x-era-organization-id`; Postgres integration `retail-shared-auth-tenant.integration.spec.ts` with real `era_retail_session` cookies. **AC-RET-TENANT stays 🟡** (integration + unit; no field two-org UAT).
+
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. AC-RET-FISCAL stays External/STUB. Prisma `FiscalSaleQueue` + background drain + receipt completion on own-fiscal pay. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; retail unchanged. AC-RET-FISCAL STUB. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
@@ -27,7 +29,7 @@
 | AC-RET-POS | POS + promos + customer | ✅ | [ ] | `__tests__/ret-pos-negative.spec.ts` | Negative: module gate 403; PAID void / promo / line-void; apparel variant |
 | AC-RET-STOCK | Mobile stock / replenishment / SRM | ✅ | [ ] | `__tests__/ret-stock-negative.spec.ts` | Negative: module gate 403; empty write-off lines |
 | AC-RET-FISCAL | Offline queue / fiscal KKM / marketplace | 🟡 | [ ] | M8–M10 stubs where applicable | Explicit stub — **excluded from Scaffold BE rollup** (External ⏸; Hotel INT) |
-| AC-RET-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension; Wave 3 login/JWT/`enterSatelliteTenant` | **Excluded from Scaffold BE rollup.** Schema + request tenant code landed; still not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
+| AC-RET-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension; Nest tenant on login/SSO/bridge; `nest-request-tenant` enforce; unit + Postgres `retail-shared-auth-tenant.integration.spec.ts` | **Excluded from Scaffold BE rollup.** Jest + integration on SHARED; still not Scaffold ✅ (no field two-org UAT) |
 | AC-RET-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `retail-rbac` + `retail-rbac-doors` + page/API inventory + role-name grep; ADR retail-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v2, clone + assign | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 
 **Edition / wave rollup (BE only)** = worst(POS, STOCK) → **✅**.  
@@ -55,3 +57,5 @@ Do not call this table «product readiness».
 | `era-retail-pos/__tests__/retail-rbac-inventory.spec.ts` | AC-RET-RBAC |
 | `era-retail-pos/__tests__/retail-rbac-role-name-grep.spec.ts` | AC-RET-RBAC |
 | `era-retail-pos/__tests__/staff-provision.spec.ts` | RET-STAFF-01 (create, STAFF→CASHIER, unknown role, login taken, deactivate) |
+| `era-retail-pos/__tests__/auth-login-repeated.spec.ts` | AC-RET-TENANT / UNIFIED-AUTH-01 (post-auth ALS) |
+| `era-retail-pos/__tests__/integration/retail-shared-auth-tenant.integration.spec.ts` | AC-RET-TENANT / UNIFIED-AUTH-01 (two-org Postgres, staff cookie on public routes) |

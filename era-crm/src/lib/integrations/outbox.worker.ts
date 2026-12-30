@@ -8,6 +8,7 @@ import {
   createHttpClient,
   decryptSecretsJson,
 } from "@era/integrations-kit";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import type { MessagingAdapter, TelephonyAdapter } from "@era/integrations-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
@@ -17,10 +18,36 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  logCrmIntegrationWorkerOrgFailure,
+  resolveCrmIntegrationWorkerOrganizations,
+} from "@/lib/integrations/worker-tenant";
 
 const MAX_ATTEMPTS = 6;
 
-export async function processOutboxBatch(limit = 20): Promise<number> {
+export async function processOutboxBatch(
+  limit = 20,
+  orgIds?: string[],
+): Promise<number> {
+  const ids =
+    orgIds ?? (await resolveCrmIntegrationWorkerOrganizations()).orgIds;
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
+  let sum = 0;
+  for (const organizationId of ids) {
+    try {
+      sum += await runWithSatelliteTenant({ organizationId }, () =>
+        processOutboxBatchInTenant(limit),
+      );
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("outbox", organizationId, err);
+    }
+  }
+  return sum;
+}
+
+async function processOutboxBatchInTenant(limit = 20): Promise<number> {
   const rows = await prisma.integrationOutbox.findMany({
     where: { status: "PENDING", nextAttemptAt: { lte: new Date() } },
     orderBy: { nextAttemptAt: "asc" },
@@ -172,7 +199,7 @@ export async function purgeInboundRawBodies(): Promise<number> {
 let loopStarted = false;
 
 export function runOutboxWorkerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => processOutboxBatch(25));
+  return runIntegrationWorkerTick((orgIds) => processOutboxBatch(25, orgIds));
 }
 
 export function startOutboxWorkerLoop(intervalMs = 2000): void {

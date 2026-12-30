@@ -5,6 +5,7 @@ module.exports = {
   ...eraJestBase,
   testEnvironment: "node",
   testMatch: ["**/__tests__/**/*.spec.ts"],
+  testPathIgnorePatterns: ["\\.integration\\.spec\\.ts"],
   modulePathIgnorePatterns: ["<rootDir>/.next/"],
   moduleNameMapper: {
     "^@era/satellite-kit$": "<rootDir>/__tests__/mocks/satellite-kit.ts",

@@ -1,6 +1,8 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { runInSatelliteTenant } from "@era/satellite-kit";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
+import { resolveOrganizationIdForFiscalDocument } from "@/lib/pool-tenant-resolve";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { applyE6FiscalStatusChanged } from '@/lib/services/fiscal-document.service';
@@ -27,7 +29,7 @@ export class IntegrationErpInboundController {
   @Post("api/integration/erp/inbound")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
@@ -35,7 +37,11 @@ export class IntegrationErpInboundController {
       throw new HttpException({ error: 'Unauthorized' }, 401);
     }
     const body = e6Schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
-    const doc = await applyE6FiscalStatusChanged(body);
+    const organizationId = await resolveOrganizationIdForFiscalDocument({ invoiceRef: body.invoiceRef });
+    if (!organizationId) {
+      throw new HttpException({ error: "Fiscal document not found" }, 404);
+    }
+    const doc = await runInSatelliteTenant(organizationId, async () => applyE6FiscalStatusChanged(body));
     return serialize({ applied: true, document: doc });
     });
   }

@@ -1,0 +1,7 @@
+{
+  "enforce": true,
+  "allowlist": "era-crm-allowlist.txt",
+  "strictTenantWrappers": ["withCrmStaffHttp"],
+  "backgroundJobs": ["src/lib/integrations/email.poller.ts"],
+  "trustedHandlers": []
+}

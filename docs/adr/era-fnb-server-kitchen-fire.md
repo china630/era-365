@@ -2,7 +2,7 @@
 
 ## Status
 
-**Proposed** — owner confirmation before merge (spec §25.5).
+**Accepted** (2026-12-30) — owner approved; spec §25.5 satisfied.
 
 ## Context
 
