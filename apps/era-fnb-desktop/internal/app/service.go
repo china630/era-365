@@ -61,6 +61,8 @@ type Snapshot struct {
 	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
 	StaffName        string            `json:"staffName"`
+	StaffRole        string            `json:"staffRole"`
+	StaffAuthError   string            `json:"staffAuthError"`
 	DeviceID         string            `json:"deviceId"`
 	Permissions      []string          `json:"permissions"`
 	FiscalWarning    string            `json:"fiscalWarning"`
@@ -138,6 +140,10 @@ type Service struct {
 	journal         []audit.Event
 	installID       string
 	staffName       string
+	staffRole       string
+	staffAuthError  string
+	staffSessionGen uint64
+	staffWatchStop  chan struct{}
 	permissions     []string
 	floor           pos.Floor
 	catalog         pos.Catalog
@@ -258,16 +264,20 @@ func Open(opt Options) (*Service, error) {
 		_ = json.Unmarshal([]byte(raw), &s.printJobs)
 	}
 	s.installID = s.loadInstallID()
+	s.staffWatchStop = make(chan struct{})
+	go s.runStaffSessionWatch()
+	go func() { _ = s.restoreStaffSession(context.Background()) }()
 	return s, nil
 }
 
 // Close releases databases.
 func (s *Service) Close() {
 	s.mu.Lock()
-	if s.streamStop != nil {
-		close(s.streamStop)
-		s.streamStop = nil
+	if s.staffWatchStop != nil {
+		close(s.staffWatchStop)
+		s.staffWatchStop = nil
 	}
+	s.stopKitchenStreamLocked()
 	s.mu.Unlock()
 	_ = s.out.Close()
 	_ = s.cache.Close()
@@ -289,9 +299,13 @@ func (s *Service) EndShift() {
 	dev, _ := s.secrets.Load()
 	dev.StaffToken = ""
 	_ = s.secrets.Save(dev)
+	s.staffSessionGen++
 	s.staffName = ""
+	s.staffRole = ""
+	s.staffAuthError = ""
 	s.permissions = nil
 	s.managerOK = false
+	s.stopKitchenStreamLocked()
 	s.note("info", "shift.end", "shift ended")
 }
 
@@ -790,7 +804,8 @@ func (s *Service) Snapshot() Snapshot {
 		Outbox: n, PolicyAt: s.policyAt, Fiscal: fiscal, PrintersReady: ready,
 		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
-		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName, StaffName: s.staffName,
+		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
+		StaffName: s.staffName, StaffRole: s.staffRole, StaffAuthError: s.staffAuthError,
 		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
 		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
 		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,

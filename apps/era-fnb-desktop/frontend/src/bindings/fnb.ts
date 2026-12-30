@@ -17,6 +17,8 @@ type GoService = {
   QuickCheck: () => Promise<string>;
   AddLine: (ticketId: string, plu: string, qty: number, portionPrice: number, modifiersJson: string, notes: string, seat: number, course: number) => Promise<void>;
   FireCourse: (ticketId: string, course: number) => Promise<void>;
+  FireUnsentItems: (ticketId: string) => Promise<void>;
+  SyncStaffSession: () => Promise<void>;
   VoidLine: (ticketId: string, lineId: string, reason: string) => Promise<void>;
   Discount: (ticketId: string, percent: number) => Promise<void>;
   MoveTable: (ticketId: string, tableId: string) => Promise<void>;
@@ -91,6 +93,8 @@ export const api: DesktopApi = {
   addLine: (ticketId, plu, qty, portionPrice, modifiersJson, notes, seat, course) =>
     service().AddLine(ticketId, plu, qty, portionPrice, modifiersJson, notes, seat, course),
   fireCourse: (ticketId, course) => service().FireCourse(ticketId, course),
+  fireUnsentItems: (ticketId) => service().FireUnsentItems(ticketId),
+  syncStaffSession: () => service().SyncStaffSession(),
   voidLine: (ticketId, lineId, reason) => service().VoidLine(ticketId, lineId, reason),
   discount: (ticketId, percent) => service().Discount(ticketId, percent),
   moveTable: (ticketId, tableId) => service().MoveTable(ticketId, tableId),

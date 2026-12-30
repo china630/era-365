@@ -165,6 +165,8 @@ export type Snapshot = {
   switches: Record<string, string>;
   outletName: string;
   staffName: string;
+  staffRole?: string;
+  staffAuthError?: string;
   deviceId: string;
   printers?: PrinterView[];
   journal?: { code: string; count: number; message: string }[];
@@ -197,6 +199,8 @@ export type DesktopApi = {
   quickCheck: () => Promise<string>;
   addLine: (ticketId: string, plu: string, qty: number, portionPrice: number, modifiersJson: string, notes: string, seat: number, course: number) => Promise<void>;
   fireCourse: (ticketId: string, course: number) => Promise<void>;
+  fireUnsentItems: (ticketId: string) => Promise<void>;
+  syncStaffSession: () => Promise<void>;
   voidLine: (ticketId: string, lineId: string, reason: string) => Promise<void>;
   discount: (ticketId: string, percent: number) => Promise<void>;
   moveTable: (ticketId: string, tableId: string) => Promise<void>;

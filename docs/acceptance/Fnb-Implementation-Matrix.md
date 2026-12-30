@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r1):** Desktop login+PIN/card + session restore; `X-Fnb-Staff` on roster/session GET (`GetJSONWithStaff`); staff switch without waiter `listStaff`; `FireAllUnsent` on «Отправить и выйти»; `FB_KITCHEN` → KDS; preflight script. Negatives: Go header tests, `fnb-desktop-staff-login.spec.ts`, integration `fnb-shared-auth-tenant` PASS after `prisma generate`. **No Scaffold ✅** (UAT unsigned; no Windows exe here). Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #258 gitleaks hygiene `8895135a2`):** Rename `PENDING_ORCH_SYNC_SETTING` fnSetting registry id (SAST gitleaks false positive on `*_SETTING_KEY`). No Scaffold/Gate/Sell change.
 
 **Closeout (2026-12-30 PR #258 FNB-WEB-PR1A r8 acceptance `62c99799c`):** Checklist 1–6 — COVERAGE proof note on `FNB-WEB-PR1A`; IM negative index unchanged scope; **no Scaffold ✅** / Gate/Pilot/edition/`fnb.yaml` unchanged. CI hygiene only: `labor-roster-outlet.integration.spec.ts` avoids gitleaks generic-api-key + `secrets:scan` PIN literals (no app change). `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.

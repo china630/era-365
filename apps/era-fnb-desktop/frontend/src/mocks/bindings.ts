@@ -422,6 +422,15 @@ export const api: DesktopApi = {
     });
     retotal(ticket);
   },
+  async fireUnsentItems(ticketId) {
+    const ticket = ticketOf(ticketId);
+    for (const line of ticket.lines) {
+      if (line.kitchenStatus === "NEW") line.kitchenStatus = "FIRED";
+    }
+  },
+  async syncStaffSession() {
+    return;
+  },
   async fireCourse(ticketId, course) {
     const ticket = ticketOf(ticketId);
     for (const line of ticket.lines) {

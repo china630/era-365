@@ -110,6 +110,17 @@ func (s *Service) AddLine(ctx context.Context, ticketID, plu string, qty int, po
 	return s.queueOp(ctx, op)
 }
 
+// FireUnsentItems sends every NEW line on the check, including course 0 holds (staff switch).
+func (s *Service) FireUnsentItems(ctx context.Context, ticketID string) error {
+	s.mu.Lock()
+	op, err := pos.FireAllUnsent(&s.floor, ticketID)
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	return s.queueOp(ctx, op)
+}
+
 // FireCourse sends one course. Course 0 fires every course except held lines.
 // Kitchen tickets print on the LAN even when the cloud is offline.
 func (s *Service) FireCourse(ctx context.Context, ticketID string, course int) error {
@@ -318,6 +329,7 @@ func (s *Service) SwitchWaiterCard(ctx context.Context, card string) error {
 		Token string `json:"token"`
 		User  struct {
 			FullName    string   `json:"fullName"`
+			Role        string   `json:"role"`
 			Permissions []string `json:"permissions"`
 		} `json:"user"`
 	}
@@ -327,11 +339,13 @@ func (s *Service) SwitchWaiterCard(ctx context.Context, card string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.staffSessionGen++
 	dev, _ = s.secrets.Load()
 	dev.StaffToken = parsed.Token
-	s.staffName = parsed.User.FullName
-	s.permissions = parsed.User.Permissions
-	return s.secrets.Save(dev)
+	_ = s.secrets.Save(dev)
+	s.applyStaffSessionLocked(parsed.User.FullName, parsed.User.Role, parsed.User.Permissions)
+	s.managerOK = false
+	return nil
 }
 
 // BindStaffCard binds or rebinds an access card. Manager staff session required.
@@ -387,7 +401,7 @@ func (s *Service) ListStaff(ctx context.Context) ([]StaffRow, error) {
 	var parsed struct {
 		Staff []StaffRow `json:"staff"`
 	}
-	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/staff", dev.Token, dev.StaffToken, &parsed)
+	_, err := eraapi.GetJSONWithStaff(ctx, s.http, base+"/api/fnb/desktop/v1/staff", dev.Token, dev.StaffToken, &parsed)
 	if err != nil {
 		return nil, err
 	}

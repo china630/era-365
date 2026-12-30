@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button, Field, Input, SubmitButton } from "./primitives";
 
 type Props = {
@@ -48,7 +47,7 @@ export function StaffPinLoginForm({
           aria-label={loginLabel}
           value={login}
           maxLength={80}
-          autoComplete="username"
+          autoComplete="off"
           onChange={(e) => onLoginChange(e.target.value)}
         />
       </Field>
@@ -72,7 +71,7 @@ export function StaffPinLoginForm({
         />
       </Field>
       <p className="text-[13px] font-medium text-[#2980B9]">{cardHint}</p>
-      <motionKeypad onDigit={appendDigit} onBack={backspace} onOk={() => canSubmit && onSubmit()} />
+      <PinKeypad onDigit={appendDigit} onBack={backspace} onOk={() => canSubmit && onSubmit()} />
       <SubmitButton disabled={!canSubmit} onClick={onSubmit}>
         {submitLabel}
       </SubmitButton>
@@ -80,7 +79,7 @@ export function StaffPinLoginForm({
   );
 }
 
-function motionKeypad({
+function PinKeypad({
   onDigit,
   onBack,
   onOk,

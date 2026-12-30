@@ -37,6 +37,16 @@ Orchestrator **CommercialOutlet** codes and F&B **ops** `outlets.code` are relat
 | CP assignment sync cannot resolve commercial code | Report `unmapped` per row; do not wipe other assignments; scoped delete only for outlets explicitly targeted by this sync payload. |
 | CP-only commercial outlet (no F&B ops row yet) | Shown in orchestrator workforce editor; materialize creates ops row (no auto-create from staff UI). |
 
+## Desktop login+PIN rollout (PR 1б, 2026-12-30)
+
+1. Deploy F&B server with desktop v1 pin/session/card + `desktop.legacyStaffApiEnabled` default **false**.
+2. Run read-only **`era-fnb-pos/scripts/cloud/fnb-desktop-staff-login-preflight.mjs`**: zero active `staff_rosters` without `cp_employment_id`; zero **ACTIVE** `fnb_desktop_devices` without `outlet_id`.
+3. If legacy tills still need device-only `GET …/staff` + `staffId` PIN, set `desktop.legacyStaffApiEnabled` **true** temporarily per org.
+4. Ship updated **era-fnb-desktop** clients (login + PIN, card, session restore, `X-Fnb-Staff` on roster/session GET).
+5. After all field desktops are on the new client, disable legacy (`desktop.legacyStaffApiEnabled` false) **before** enabling new mode org-wide by default.
+
+Headers: device registration keeps `X-Fnb-Claim` (setup staff); PIN staff API uses **`X-Fnb-Staff`**.
+
 ## Deploy checklist (27.6)
 
 1. Apply F&B migration `staff_outlet_access` + orchestrator `workforce_fnb_staff_outlet_access` (create-only migrations).
