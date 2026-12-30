@@ -55,6 +55,8 @@ Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-30 (PR #267 merge master):** trunk #256 merged; conflicts resolved (desktop_v1 imports, COVERAGE FNB-WEB-PR3 row retained); `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
+**2026-12-30 (PR #267 desktop PR 1б review r5 B1):** restore polling stable ref; vitest hook + backoff component tests; docs sync; `check:acceptance` PASS.
+
 **2026-12-30 (PR #267 desktop PR 1б review r4 B1 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01 r4; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 
 **2026-12-30 (PR #267 desktop PR 1б review r3 + checklist 1–6):** COVERAGE `fnb.md` FNB-DESKTOP-01; IM 🟡 no Scaffold ✅; PRM rollup 🟡; UI board SCREEN; Sprint S-DESKTOP `[~]`; `fnb.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r5 B1):** restore poll stable `reload` ref + backoff honored; vitest `useStaffRestorePolling.spec.ts`, `shellRestoreBackoff.spec.tsx`. **r4 B1 + checklist 1–6:**
+
 **Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r4 B1 + checklist 1–6):** **1)** `docs/coverage/fnb.md` `FNB-DESKTOP-01` r4 actors; index `COVERAGE_MATRIX.md` → fnb only. **2)** IM 🟡 **no Scaffold ✅** (engineering B1, UAT unsigned). **3)** PRM Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A. Restore polling/Retry/EndShift; connect-without-URL; name fallback. Negatives: `service_restore_round4_test.go`, `shellRestoreRetry.spec.tsx`.
 
 **Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r3 + acceptance checklist 1–6):** **1)** `docs/coverage/fnb.md` `FNB-DESKTOP-01` actors/proof r3; index `COVERAGE_MATRIX.md` → fnb file only. **2)** IM 🟡 **no Scaffold ✅** (no PRD AC sentence; engineering negatives only). **3)** PRM Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A. Engineering: session validation independent of policy/catalog; UI `staffRestorePending`; `postStaff` revalidation; session 429 transient; bootstrap lifecycle; `FireUnsentItems` → `FireCourse(0)` + LAN skip when `serverOwnedKitchenPrint`.
@@ -185,6 +187,8 @@ AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and 
 | `apps/era-fnb-desktop/frontend/src/domain/staffSession.spec.ts` | (no AC) PR #267 r3 restore gate helpers — not Scaffold ✅ |
 | `apps/era-fnb-desktop/frontend/src/features/shellRestore.spec.tsx` | (no AC) PR #267 r3 cook restore UI gate — not Scaffold ✅ |
 | `apps/era-fnb-desktop/internal/app/service_restore_round4_test.go` | (no AC) PR #267 r4 restore stuck/offline/429/connect — not Scaffold ✅ |
+| `apps/era-fnb-desktop/frontend/src/domain/useStaffRestorePolling.spec.ts` | (no AC) PR #267 r5 restore backoff + unmount — not Scaffold ✅ |
+| `apps/era-fnb-desktop/frontend/src/features/shellRestoreBackoff.spec.tsx` | (no AC) PR #267 r5 no sync storm under real timers — not Scaffold ✅ |
 | `apps/era-fnb-desktop/frontend/src/features/shellRestoreRetry.spec.tsx` | (no AC) PR #267 r4 restore poll + EndShift — not Scaffold ✅ |
 | `apps/era-fnb-desktop/internal/app/service_staff_auth_map_test.go` | (no AC) session HTTP code mapping + r3 session 429 transient — not Scaffold ✅ |
 | `apps/era-fnb-desktop/internal/app/service_staff_http_test.go` | (no AC) `X-Fnb-Staff` on staff list/session — not Scaffold ✅ |

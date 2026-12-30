@@ -15,7 +15,10 @@ export function useStaffRestorePolling(
   const [restoreBusy, setRestoreBusy] = useState(false);
   const attemptRef = useRef(0);
   const syncInFlight = useRef(false);
+  const deferredSyncRef = useRef(false);
   const reloadGen = useRef(0);
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
   const onRestoredRef = useRef(onRestored);
   onRestoredRef.current = onRestored;
 
@@ -30,7 +33,7 @@ export function useStaffRestorePolling(
         /* transient */
       }
       const gen = ++reloadGen.current;
-      await reload({ fromPoll: true });
+      await reloadRef.current({ fromPoll: true });
       if (gen !== reloadGen.current) return;
       const next = await api.getSnapshot();
       if (gen !== reloadGen.current) return;
@@ -44,8 +47,17 @@ export function useStaffRestorePolling(
     } finally {
       syncInFlight.current = false;
       setRestoreBusy(false);
+      if (deferredSyncRef.current) {
+        deferredSyncRef.current = false;
+        queueMicrotask(() => {
+          void runRestoreSyncRef.current();
+        });
+      }
     }
-  }, [api, reload]);
+  }, [api]);
+
+  const runRestoreSyncRef = useRef(runRestoreSync);
+  runRestoreSyncRef.current = runRestoreSync;
 
   useEffect(() => {
     if (!staffRestorePending(snap)) {
@@ -55,36 +67,50 @@ export function useStaffRestorePolling(
     }
 
     let cancelled = false;
+    let waitTimer: ReturnType<typeof setTimeout> | undefined;
+
     const slow = window.setTimeout(() => {
       if (!cancelled) setShowRestoreActions(true);
     }, RESTORE_ACTIONS_DELAY_MS);
 
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        waitTimer = window.setTimeout(() => {
+          waitTimer = undefined;
+          resolve();
+        }, ms);
+      });
+
     const loop = async () => {
       while (!cancelled) {
-        await runRestoreSync();
+        await runRestoreSyncRef.current();
         if (cancelled) break;
         const next = await api.getSnapshot();
+        if (cancelled) break;
         if (!staffRestorePending(next)) break;
         const wait = nextRestorePollMs(attemptRef.current);
         attemptRef.current += 1;
-        await new Promise<void>((resolve) => {
-          window.setTimeout(() => resolve(), wait);
-        });
+        await sleep(wait);
       }
     };
     void loop();
 
     const onOnline = () => {
+      if (cancelled) return;
       attemptRef.current = 0;
-      void runRestoreSync();
+      if (syncInFlight.current) deferredSyncRef.current = true;
+      else void runRestoreSyncRef.current();
     };
     window.addEventListener("online", onOnline);
     return () => {
       cancelled = true;
+      deferredSyncRef.current = false;
+      reloadGen.current += 1;
       window.clearTimeout(slow);
+      if (waitTimer !== undefined) window.clearTimeout(waitTimer);
       window.removeEventListener("online", onOnline);
     };
-  }, [api, runRestoreSync, snap.phase, snap.staffRestorePending, snap.staffName, snap.staffRole, snap.baseURL]);
+  }, [api, snap.phase, snap.staffRestorePending, snap.staffName, snap.staffRole, snap.baseURL]);
 
   return { showRestoreActions, restoreBusy, retryRestore: runRestoreSync };
 }
