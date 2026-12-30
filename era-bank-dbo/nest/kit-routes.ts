@@ -5,7 +5,7 @@ import {
   platformLinksGet,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
-import { runWithNestHttp, runWithStaffTenantIfPresent, sendRouteError, sendWebResponse } from "./bridge";
+import { runWithNestHttp, withDboCustomerHttp, sendRouteError, sendWebResponse } from "./bridge";
 
 const runtimeConfig = createRuntimeConfigHandlers({
   getPrisma: () => prisma,
@@ -39,9 +39,7 @@ function mount(
 ) {
   http[method](path, async (httpReq: ExpressRequest, httpRes: ExpressResponse) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () =>
-        runWithStaffTenantIfPresent(httpReq, async () => handler(webRequest(httpReq))),
-      );
+      const web = await withDboCustomerHttp(httpReq, async () => handler(webRequest(httpReq)));
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
       await sendRouteError(httpRes, err);

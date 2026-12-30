@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { startAsanChallenge } from "@/lib/asan-stub.adapter";
 import { enterDboTenant, readDboAuthJson, resolveDboChannelTenant } from "@/lib/dbo-channel-tenant";
-import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, withDboCustomerHttp, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 const schema = z.object({
   identifier: z.string().min(1),
@@ -11,8 +11,7 @@ const schema = z.object({
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/asan/challenge", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const request = {
         url: requestUrl.toString(),
@@ -36,8 +35,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
     const body = schema.parse(parsed.raw);
     const challenge = startAsanChallenge(body.identifier, body.channel);
     return sendJson(httpRes, challenge);
-  
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

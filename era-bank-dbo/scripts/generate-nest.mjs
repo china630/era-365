@@ -387,11 +387,9 @@ for (const file of files) {
         if (!staff) {
           return `  http.${handler.method}(${JSON.stringify(pathname)}, async (httpReq, httpRes) => {
     try {
-${agencyGate}      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+${agencyGate}      const web = await withDboCustomerHttp(httpReq, async () => {
 ${shim}
 ${body}
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
@@ -421,7 +419,7 @@ ${body}
       .join("\n");
     const head = headParts(source, found);
     const text = `${head.imports}
-import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, withDboCustomerHttp, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 ${head.prelude}
 

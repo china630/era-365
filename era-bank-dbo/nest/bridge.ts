@@ -25,20 +25,41 @@ export async function dboNestSession(): Promise<null> {
 }
 
 export function runWithDboTenant<T>(
-  session: { organizationId?: string } | null,
+  organizationId: string | null | undefined,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const organizationId = session?.organizationId;
-  if (!organizationId) return fn();
-  return runWithSatelliteTenant({ organizationId }, fn);
+  const org = organizationId?.trim();
+  if (!org) throw new Error("Unauthorized");
+  return runWithSatelliteTenant({ organizationId: org }, async () => await fn());
 }
 
-export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+async function loadDboCustomerSession(req: StaffRequest) {
+  const token = await getSessionTokenFromRequest();
+  if (!token) return null;
+  return resolveCustomerSession(token);
+}
+
+/**
+ * Customer Nest routes: bind ALS from the signed customer session when present;
+ * public auth routes may enter tenant inside the handler (enterDboTenant).
+ */
+export async function withDboCustomerHttp<T>(
+  req: StaffRequest,
+  fn: () => Promise<T>,
+): Promise<T> {
   return runWithNestHttp(req, async () => {
-    const token = await getSessionTokenFromRequest();
-    const session = token ? await resolveCustomerSession(token) : null;
-    return runWithDboTenant(session, fn);
+    const session = await loadDboCustomerSession(req);
+    const org = session?.organizationId?.trim();
+    if (org) {
+      return runWithDboTenant(org, fn);
+    }
+    return fn();
   });
+}
+
+/** Kit refresh / optional session bind only — must not swallow missing-org DB work on protected routes. */
+export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return withDboCustomerHttp(req, fn);
 }
 
 export function nestHeader(req: StaffRequest, name: string): string | null {

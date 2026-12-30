@@ -1,14 +1,13 @@
 import { listPendingSignRequests } from "@/lib/customer-session";
 import { requireCustomerSession } from "@/lib/api-utils";
-import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, withDboCustomerHttp, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.get("/api/payments/sign-requests", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const request = {
         url: requestUrl.toString(),
@@ -25,8 +24,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
 
     const items = await listPendingSignRequests(auth.session.customerId);
     return sendJson(httpRes, { items });
-  
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

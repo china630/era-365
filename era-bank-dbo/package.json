@@ -13,6 +13,7 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:seed:demo": "npx tsx prisma/seed-demo.ts",
     "test": "jest --ci --passWithNoTests",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=1",
     "nest:generate": "node scripts/generate-nest.mjs",
     "nest": "tsx nest/main.ts",
     "front": "node scripts/dbo-front.mjs"

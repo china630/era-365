@@ -1,9 +1,6 @@
 import { cookies } from "next/headers";
-import {
-  authCookieName,
-  hasPlatformCapability,
-  verifySatelliteSession,
-} from "@era/satellite-kit";
+import { hasPlatformCapability } from "@era/satellite-kit/auth/platform-session";
+import { authCookieName, verifySatelliteSession } from "@era/satellite-kit/auth/session";
 import { ClinicHomeClient } from "@/components/ClinicHomeClient";
 
 async function canViewExecutive(): Promise<boolean> {

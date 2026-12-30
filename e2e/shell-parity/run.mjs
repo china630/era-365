@@ -63,6 +63,8 @@ function dummyEnv(secret) {
     SATELLITE_EVENT_SERVICE_TOKEN: service,
     CONTROL_PLANE_SERVICE_TOKEN: service,
     DATABASE_URL: "postgresql://era:era@127.0.0.1:5432/era_shell_parity",
+    REDIS_URL: "",
+    STAFF_SESSION_REVOCATION_REDIS_URL: "",
     ORCHESTRATOR_URL: "http://127.0.0.1:9",
     ORCHESTRATOR_EVENT_URL: "http://127.0.0.1:9",
     CONTROL_PLANE_URL: "http://127.0.0.1:9",
@@ -95,9 +97,23 @@ function ensureInstall(app) {
   }
 }
 
-async function signSession(secret, cwd) {
-  const require = createRequire(path.join(root, cwd, "package.json"));
-  const josePath = require.resolve("jose");
+function resolveJosePath(appCwd) {
+  const candidates = [
+    path.join(root, appCwd, "package.json"),
+    path.join(root, "packages/satellite-kit/package.json"),
+  ];
+  for (const pkgJson of candidates) {
+    try {
+      return createRequire(pkgJson).resolve("jose");
+    } catch {
+      // try next (e.g. era-fnb-pos has no direct jose; satellite-kit does after ci-build-packages)
+    }
+  }
+  throw new Error("Cannot find module 'jose' for shell-parity session signing");
+}
+
+async function signSession(secret, appCwd, permissions = []) {
+  const josePath = resolveJosePath(appCwd);
   const { SignJWT } = await import(pathToFileURL(josePath).href);
   return new SignJWT({
     login: "owner",
@@ -107,6 +123,7 @@ async function signSession(secret, cwd) {
     organizationId: "org-demo",
     roles: ["OrgOwner"],
     isOwner: true,
+    permissions,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("u-demo")
@@ -132,6 +149,24 @@ function waitForHttp(port, child) {
     };
     tick();
   });
+}
+
+async function warmAppRoutes(app, sessionToken) {
+  if (!sessionToken || app.auth !== "satellite") return;
+  const sessionName = app.sessionCookie ?? "era_session";
+  const cookie = `${sessionName}=${sessionToken}`;
+  for (const routePath of app.routes) {
+    try {
+      await fetch(`http://127.0.0.1:${app.port}${routePath}`, {
+        redirect: "manual",
+        headers: { Cookie: cookie },
+        signal: AbortSignal.timeout(180_000),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`==> warm ${app.id}${routePath}: ${message}`);
+    }
+  }
 }
 
 function startServer(app, secret) {
@@ -188,15 +223,16 @@ async function main() {
   const secret = crypto.randomBytes(32).toString("hex");
   fs.mkdirSync(allowDir, { recursive: true });
   fs.mkdirSync(metricsDir, { recursive: true });
-  let session = "";
   const summaries = [];
   let failed = 0;
   for (const app of selected) {
     ensureInstall(app);
-    if (app.auth === "satellite" && !session) session = await signSession(secret, app.cwd);
+    const perms = scrapePerms(app.cwd);
+    const session =
+      app.auth === "satellite" ? await signSession(secret, app.cwd, perms) : "";
     const permsFile = path.join(artifacts, `perms-${app.id}.json`);
     fs.mkdirSync(artifacts, { recursive: true });
-    fs.writeFileSync(permsFile, JSON.stringify(scrapePerms(app.cwd)));
+    fs.writeFileSync(permsFile, JSON.stringify(perms));
     const appFile = path.join(artifacts, `app-${app.id}.json`);
     fs.writeFileSync(appFile, JSON.stringify(app));
     const allowFile = path.join(allowDir, `${app.id}.json`);
@@ -206,6 +242,7 @@ async function main() {
     let status = 1;
     try {
       await waitForHttp(app.port, child);
+      await warmAppRoutes(app, session);
       status = runPlaywright(
         {
           SHELL_PARITY_APP: app.id,

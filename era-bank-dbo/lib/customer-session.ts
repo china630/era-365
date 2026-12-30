@@ -6,6 +6,7 @@ import {
   type DboChannel,
   type DboSessionPayload,
 } from "@/lib/dbo-session-cookie";
+import { getSatelliteTenantContext, runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 
 export {
@@ -29,10 +30,15 @@ export type CreateCustomerSessionInput = {
 };
 
 export async function createCustomerSession(input: CreateCustomerSessionInput) {
+  const organizationId = getSatelliteTenantContext()?.organizationId?.trim();
+  if (!organizationId) {
+    throw new Error("Tenant context required to create customer session");
+  }
   const ttlMinutes = input.ttlMinutes ?? 60 * 4;
   const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
   const session = await prisma.customerSession.create({
     data: {
+      organizationId,
       customerId: input.customerId,
       globalPersonId: input.globalPersonId ?? null,
       channel: input.channel,
@@ -45,6 +51,7 @@ export async function createCustomerSession(input: CreateCustomerSessionInput) {
     sessionId: session.id,
     customerId: session.customerId,
     channel: session.channel as DboChannel,
+    organizationId,
     exp: Math.floor(expiresAt.getTime() / 1000),
   });
   return { session, cookieToken, maxAge: ttlMinutes * 60 };
@@ -53,11 +60,14 @@ export async function createCustomerSession(input: CreateCustomerSessionInput) {
 export async function resolveCustomerSession(token: string | null | undefined) {
   if (!token) return null;
   const payload = await verifyDboSessionCookie(token);
-  if (!payload) return null;
-  const session = await prisma.customerSession.findUnique({ where: { id: payload.sessionId } });
-  if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
-  if (session.customerId !== payload.customerId) return null;
-  return session;
+  if (!payload?.organizationId) return null;
+  return runWithSatelliteTenant({ organizationId: payload.organizationId }, async () => {
+    const session = await prisma.customerSession.findUnique({ where: { id: payload.sessionId } });
+    if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
+    if (session.customerId !== payload.customerId) return null;
+    if (session.organizationId !== payload.organizationId) return null;
+    return session;
+  });
 }
 
 export async function revokeCustomerSession(sessionId: string) {

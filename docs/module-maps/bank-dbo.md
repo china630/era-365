@@ -7,6 +7,8 @@
 
 Port **3211**. Customer channel — not ops SSO. BFF only; balances from engine.
 
+**SaaS request tenant (PR14b):** org from Host / lab `orgNo` on auth (`enterDboTenant`); signed customer cookie carries `organizationId`; Nest `withDboCustomerHttp` + `runWithDboTenant` (fail-closed); `requireCustomerSession` / `createCustomerSession` stamp channel rows under ALS; engine proxy drops process bind on SHARED. `npm run check:nest-request-tenant` **enforce**. Postgres two-org integration `dbo-shared-auth-tenant.integration.spec.ts` + `bank-dbo-integration.yml`. No cron/workers in this satellite.
+
 ## Public
 
 | Path | UI |

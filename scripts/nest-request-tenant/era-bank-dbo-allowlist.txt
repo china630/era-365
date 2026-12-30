@@ -1,0 +1,9 @@
+# Public health — no Prisma tenant work.
+era-bank-dbo/nest/generated/health.ts#http_0
+# Kit desired-state / bind / platform links — service token + kit ALS inside handler.
+era-bank-dbo/nest/kit-routes.ts#mount_0
+era-bank-dbo/nest/kit-routes.ts#mount_1
+era-bank-dbo/nest/kit-routes.ts#mount_2
+era-bank-dbo/nest/kit-routes.ts#mount_3
+era-bank-dbo/nest/kit-routes.ts#mount_4
+era-bank-dbo/nest/kit-routes.ts#mount_5

@@ -1,5 +1,7 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR14b bank-dbo tenant bind+verify: enforce guard; integration **8** + forgery unit + `nest-generated-tenant.spec.ts`; Playwright lab DEDICATED+SHARED; acceptance closeout (IM/PRM/Sprint). COVERAGE `DBO-TENANT-01`. AC-BANK-TENANT 🟡. `check:acceptance` + `:strict` PASS. Gate/Pilot/`bank-dbo.yaml` untouched. |
+| 2026-12-30 | PR #273 merged `master` `6125f74cf` (checklist 1–6 post-merge): COVERAGE FNB-WEB-PR5 trunk note; IM/PRM/Sprint; jest **352** + integration **41** on `master`; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 verify `3e5c0dced` (checklist 1–6): SSOT CI **30/30** + jest **352** / integration **41** reaffirmed on head `1f87deba7`; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `1f87deba7` (checklist 1–6): merge master #274+#243; COVERAGE PR4/PR5 + UNIFIED-AUTH actors; period check `managerRequestHistory`; jest **352** + integration **41**; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 FNB-WEB-PR5 closeout `e501fd372` (checklist 1–6): COVERAGE/IM/PRM/Sprint/UI board; jest **342** + integration **23**; real orch browser E2E; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
