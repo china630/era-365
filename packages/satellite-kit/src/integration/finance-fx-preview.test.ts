@@ -18,8 +18,10 @@ describe("financeFxPreview organization scope", () => {
     delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
   });
 
+  const FX_TOKEN = "fx-test-service-token-16ch"; // secrets-scan:allow test fixture S2S token
+
   beforeEach(() => {
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "fx-test-service-token-16";
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = FX_TOKEN;
   });
 
   it("uses request ALS org only — not process bind when peek is set", async () => {

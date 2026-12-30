@@ -1,21 +1,31 @@
 /**
- * Hotel MDM PersonAccessGrant backfill — production bundle entry (node scripts/ops/dist/mdm-person-access-grant-backfill.cjs).
+ * Hotel MDM grant backfill — copy into running container: /app/mdm-person-access-grant-backfill.cjs
  */
 import { PrismaClient } from "@prisma/client";
 import {
   applyMdmPersonAccessGrantBackfill,
+  initMdmBackfillRuntime,
   planMdmPersonAccessGrantBackfill,
-  resolveBackfillOrganizationIds,
+  requireLocalBackfillOrganizationIds,
 } from "./mdm-grant-backfill-lib";
 
 const apply = process.argv.includes("--apply");
 
-function hotelPublicBaseUrl(): string {
-  return (
-    process.env.ERA_PUBLIC_BASE_URL?.trim() ||
-    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    ""
-  ).replace(/\/$/, "");
+if (process.argv.includes("--probe-managed-secrets")) {
+  void initMdmBackfillRuntime()
+    .then((r) => {
+      console.log(`probe_ok orchestrator=${r.orchestratorBaseUrl.length > 0}`);
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+} else {
+  runBackfill().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }
 
 async function discoverLocalOrganizationIds(prisma: PrismaClient): Promise<string[]> {
@@ -41,17 +51,12 @@ async function rowsForOrg(prisma: PrismaClient, organizationId: string) {
     }));
 }
 
-async function main() {
-  const prisma = new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
+async function runBackfill() {
+  const runtime = await initMdmBackfillRuntime();
+  const prisma = new PrismaClient({ log: ["error"] });
   let exitCode = 0;
   try {
-    const orgs = await resolveBackfillOrganizationIds({
-      satelliteKey: "industry_hotel_pms",
-      publicBaseUrl: hotelPublicBaseUrl(),
-      discoverLocalOrganizationIds: () => discoverLocalOrganizationIds(prisma),
-    });
+    const orgs = requireLocalBackfillOrganizationIds(await discoverLocalOrganizationIds(prisma));
 
     let totalMissing = 0;
     let totalGranted = 0;
@@ -60,7 +65,7 @@ async function main() {
 
     for (const organizationId of orgs) {
       const rows = await rowsForOrg(prisma, organizationId);
-      const plan = await planMdmPersonAccessGrantBackfill(rows);
+      const plan = await planMdmPersonAccessGrantBackfill(rows, runtime);
       totalGranted += plan.alreadyGranted;
       totalMissing += plan.missing.length;
       totalErrors += plan.errors.length;
@@ -71,7 +76,7 @@ async function main() {
         console.warn(`[${organizationId}] sample error:`, plan.errors[0]?.message);
       }
       if (apply && plan.missing.length) {
-        const result = await applyMdmPersonAccessGrantBackfill(plan.missing);
+        const result = await applyMdmPersonAccessGrantBackfill(plan.missing, runtime);
         console.log(`[${organizationId}] applied=${result.applied} failed=${result.failed}`);
         totalApplyFailed += result.failed;
       }
@@ -82,15 +87,10 @@ async function main() {
     );
     if (totalErrors > 0 || totalApplyFailed > 0) exitCode = 1;
     if (!apply && totalMissing > 0) {
-      console.log("Re-run with --apply to upsert PersonAccessGrant rows via orchestrator MDM.");
+      console.log("Re-run with --apply after review.");
     }
   } finally {
     await prisma.$disconnect();
   }
   process.exit(exitCode);
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});

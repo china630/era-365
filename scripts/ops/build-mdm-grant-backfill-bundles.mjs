@@ -40,6 +40,7 @@ for (const t of targets) {
       "--format=cjs",
       "--packages=external",
       "--external:@prisma/client",
+      "--external:pg",
       `--outfile=${outfile}`,
       "--sourcemap",
     ],

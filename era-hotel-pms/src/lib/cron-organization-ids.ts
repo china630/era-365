@@ -1,9 +1,4 @@
 import { fetchPoolOrganizationIdsFromOrch } from "@era/satellite-kit";
-import { discoverHotelOrganizationIdsFromGuests } from "@/lib/mdm-linked-organization-ids";
-
-function mergeOrgIds(...lists: string[][]): string[] {
-  return [...new Set(lists.flat().map((s) => s.trim()).filter(Boolean))];
-}
 
 /** Public base URL of this hotel process (matches SatelliteEndpoint.baseUrl on orch). */
 export function hotelPublicBaseUrl(): string {
@@ -15,14 +10,10 @@ export function hotelPublicBaseUrl(): string {
   ).replace(/\/$/, "");
 }
 
-/** Orch SoR pool members plus local MDM-linked guest orgs (registry miss-safe). */
-export async function fetchHotelPoolOrganizationIds(): Promise<string[]> {
-  const [fromOrch, fromDb] = await Promise.all([
-    fetchPoolOrganizationIdsFromOrch({
-      satelliteKey: "industry_hotel_pms",
-      baseUrl: hotelPublicBaseUrl(),
-    }).catch(() => [] as string[]),
-    discoverHotelOrganizationIdsFromGuests(),
-  ]);
-  return mergeOrgIds(fromOrch, fromDb);
+/** Orch SoR pool members for this hotel process URL. */
+export function fetchHotelPoolOrganizationIds(): Promise<string[]> {
+  return fetchPoolOrganizationIdsFromOrch({
+    satelliteKey: "industry_hotel_pms",
+    baseUrl: hotelPublicBaseUrl(),
+  });
 }

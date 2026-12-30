@@ -36,7 +36,6 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/package.json ./package.json
-COPY scripts/ops/dist/mdm-person-access-grant-backfill.cjs /app/scripts/ops/mdm-person-access-grant-backfill.cjs
 COPY scripts/docker-entrypoint.sh /app/scripts/docker-entrypoint.sh
 RUN chmod +x /app/scripts/docker-entrypoint.sh
 RUN mkdir -p /app/data/hotel-logos && chown -R nextjs:nodejs /app/data

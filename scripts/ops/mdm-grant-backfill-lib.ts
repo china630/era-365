@@ -1,7 +1,23 @@
 /**
- * Standalone MDM PersonAccessGrant backfill helpers (bundled for production containers).
- * Uses orchestrator MDM HTTP only — no satellite-kit import (avoids managed-secret throws on load).
+ * MDM PersonAccessGrant backfill — orchestrator MDM HTTP + managed secrets (same as app).
  */
+
+import { randomBytes } from "node:crypto";
+import {
+  bootManagedSecrets,
+  setSecretStoreForTests,
+  stopManagedSecretsRefreshForTests,
+  type SecretRow,
+  type SecretStore,
+} from "../../packages/satellite-kit/src/secrets/store";
+import {
+  encryptManagedSecret,
+  masterKeyBytes,
+} from "../../packages/satellite-kit/src/secrets/envelope";
+import {
+  resolveMdmInternalServiceToken,
+  resolveOrchestratorBaseUrl,
+} from "../../packages/satellite-kit/src/tenancy/resolve-orchestrator-url";
 
 export type MdmGrantRow = {
   organizationId: string;
@@ -16,30 +32,32 @@ export type MdmBackfillPlan = {
   errors: Array<{ row: MdmGrantRow; message: string }>;
 };
 
-function orchBaseUrl(): string {
-  const raw =
-    process.env.ORCHESTRATOR_URL?.trim() ||
-    process.env.ERA_ORCHESTRATOR_URL?.trim() ||
-    process.env.CONTROL_PLANE_URL?.trim() ||
-    "";
-  if (!raw) throw new Error("ORCHESTRATOR_URL (or ERA_ORCHESTRATOR_URL) is required");
-  return raw.replace(/\/$/, "");
+export type MdmBackfillRuntime = {
+  mdmToken: string;
+  orchestratorBaseUrl: string;
+};
+
+/** Load MDM token from managed secrets DB (not plaintext env). */
+export async function initMdmBackfillRuntime(): Promise<MdmBackfillRuntime> {
+  await bootManagedSecrets({ deadlineMs: 75_000, intervalMs: 2_000 });
+  const mdmToken = resolveMdmInternalServiceToken();
+  if (!mdmToken?.trim()) {
+    throw new Error("MDM_INTERNAL_SERVICE_TOKEN unavailable from managed secrets");
+  }
+  return {
+    mdmToken,
+    orchestratorBaseUrl: resolveOrchestratorBaseUrl().replace(/\/$/, ""),
+  };
 }
 
-export function requireMdmServiceToken(): string {
-  const t = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim();
-  if (!t) {
-    throw new Error("MDM_INTERNAL_SERVICE_TOKEN is required");
+export function requireLocalBackfillOrganizationIds(ids: string[]): string[] {
+  const unique = [...new Set(ids.map((s) => s.trim()).filter(Boolean))];
+  if (!unique.length) {
+    throw new Error(
+      "No organizationId values from local MDM-linked rows (DISTINCT query returned zero)",
+    );
   }
-  return t;
-}
-
-export function requireSatelliteEventToken(): string {
-  const t = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
-  if (!t) {
-    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required for pool registry");
-  }
-  return t;
+  return unique;
 }
 
 function mdmHeaders(token: string): Record<string, string> {
@@ -50,89 +68,6 @@ function mdmHeaders(token: string): Record<string, string> {
   };
 }
 
-/** SHARED pool registry (optional — failures are ignored when local DB org list is non-empty). */
-export async function fetchPoolRegistryOrganizationIds(input: {
-  satelliteKey: string;
-  publicBaseUrl: string;
-}): Promise<string[]> {
-  const orch = orchBaseUrl();
-  const token = requireSatelliteEventToken();
-  const baseUrl = input.publicBaseUrl.replace(/\/$/, "");
-  if (!baseUrl) {
-    throw new Error("ERA_PUBLIC_BASE_URL (satellite public base URL) is required for pool registry");
-  }
-  const url = new URL(`${orch}/v1/internal/satellite-pool/members`);
-  url.searchParams.set("satelliteKey", input.satelliteKey.trim());
-  url.searchParams.set("baseUrl", baseUrl);
-  const res = await fetch(url.toString(), {
-    method: "GET",
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) {
-    throw new Error(`Pool registry HTTP ${res.status}`);
-  }
-  const body = (await res.json()) as { organizationIds?: unknown };
-  const ids = Array.isArray(body.organizationIds) ? body.organizationIds : [];
-  return [
-    ...new Set(
-      ids
-        .map((s) => (typeof s === "string" ? s.trim() : ""))
-        .filter(Boolean),
-    ),
-  ];
-}
-
-export function mergeOrganizationIdLists(...lists: string[][]): string[] {
-  return [...new Set(lists.flat().map((s) => s.trim()).filter(Boolean))];
-}
-
-/** DEDICATED / ONPREM: single process org when registry is not used. */
-export function dedicatedProcessOrganizationId(): string | undefined {
-  const id =
-    process.env.ERA_SATELLITE_ORGANIZATION_ID?.trim() ||
-    process.env.ERA_BANK_ORGANIZATION_ID?.trim() ||
-    process.env.ORGANIZATION_ID?.trim() ||
-    "";
-  return id || undefined;
-}
-
-export async function resolveBackfillOrganizationIds(input: {
-  satelliteKey: string;
-  publicBaseUrl: string;
-  discoverLocalOrganizationIds: () => Promise<string[]>;
-  topology?: string;
-}): Promise<string[]> {
-  const topology = (
-    input.topology ||
-    process.env.ERA_SATELLITE_DEPLOYMENT_TOPOLOGY ||
-    process.env.ERA_DEPLOYMENT_TOPOLOGY ||
-    "SHARED"
-  ).trim();
-  const local = await input.discoverLocalOrganizationIds();
-  if (topology !== "SHARED") {
-    const dedicated = dedicatedProcessOrganizationId();
-    return mergeOrganizationIdLists(dedicated ? [dedicated] : [], local);
-  }
-  let registry: string[] = [];
-  try {
-    registry = await fetchPoolRegistryOrganizationIds({
-      satelliteKey: input.satelliteKey,
-      publicBaseUrl: input.publicBaseUrl,
-    });
-  } catch (err) {
-    console.warn(
-      "[mdm-grant-backfill] pool registry unavailable:",
-      err instanceof Error ? err.message : String(err),
-    );
-  }
-  const merged = mergeOrganizationIdLists(registry, local);
-  if (!merged.length) {
-    throw new Error("No organization ids from pool registry or local MDM-linked rows");
-  }
-  return merged;
-}
-
 function normalizeRow(row: MdmGrantRow): MdmGrantRow | null {
   const organizationId = row.organizationId?.trim();
   const globalPersonId = row.globalPersonId?.trim();
@@ -140,19 +75,15 @@ function normalizeRow(row: MdmGrantRow): MdmGrantRow | null {
   return { ...row, organizationId, globalPersonId };
 }
 
-/**
- * Dry-run check via GET ops-profile (writes OPS_PROFILE_READ audit on orchestrator — see runbook).
- */
 export async function planMdmPersonAccessGrantBackfill(
   rows: MdmGrantRow[],
-  opts?: { orchestratorUrl?: string; serviceToken?: string },
+  runtime: MdmBackfillRuntime,
 ): Promise<MdmBackfillPlan> {
-  const token = opts?.serviceToken?.trim() || requireMdmServiceToken();
-  const base = (opts?.orchestratorUrl?.trim() || orchBaseUrl()).replace(/\/$/, "");
   const missing: MdmGrantRow[] = [];
   let alreadyGranted = 0;
   let skippedInvalid = 0;
   const errors: MdmBackfillPlan["errors"] = [];
+  const base = runtime.orchestratorBaseUrl;
 
   for (const raw of rows) {
     const row = normalizeRow(raw);
@@ -165,7 +96,7 @@ export async function planMdmPersonAccessGrantBackfill(
       const res = await fetch(
         `${base}/internal/v1/mdm/persons/${encodeURIComponent(row.globalPersonId)}/ops-profile${q}`,
         {
-          headers: mdmHeaders(token),
+          headers: mdmHeaders(runtime.mdmToken),
           signal: AbortSignal.timeout(15_000),
         },
       );
@@ -189,10 +120,9 @@ export async function planMdmPersonAccessGrantBackfill(
 
 export async function applyMdmPersonAccessGrantBackfill(
   rows: MdmGrantRow[],
-  opts?: { orchestratorUrl?: string; serviceToken?: string },
+  runtime: MdmBackfillRuntime,
 ): Promise<{ applied: number; failed: number }> {
-  const token = opts?.serviceToken?.trim() || requireMdmServiceToken();
-  const base = (opts?.orchestratorUrl?.trim() || orchBaseUrl()).replace(/\/$/, "");
+  const base = runtime.orchestratorBaseUrl;
   let applied = 0;
   let failed = 0;
   for (const raw of rows) {
@@ -206,7 +136,7 @@ export async function applyMdmPersonAccessGrantBackfill(
         `${base}/internal/v1/mdm/persons/${encodeURIComponent(row.globalPersonId)}/access-grant`,
         {
           method: "POST",
-          headers: mdmHeaders(token),
+          headers: mdmHeaders(runtime.mdmToken),
           body: JSON.stringify({ organizationId: row.organizationId }),
           signal: AbortSignal.timeout(15_000),
         },
@@ -218,4 +148,42 @@ export async function applyMdmPersonAccessGrantBackfill(
     }
   }
   return { applied, failed };
+}
+
+/** Test helper: managed snapshot only (no MDM_INTERNAL_SERVICE_TOKEN in env). */
+export function installManagedMdmTokenForTests(tokenPlain: string): void {
+  const master = randomBytes(32).toString("hex");
+  process.env.ERA_SECRETS_MASTER_KEY = master;
+  process.env.DATABASE_URL = "postgresql://local/era_satellite";
+  process.env.ORCHESTRATOR_DB = "era_orchestrator";
+  delete process.env.MDM_INTERNAL_SERVICE_TOKEN;
+  const cipher = encryptManagedSecret(
+    tokenPlain,
+    "MDM_INTERNAL_SERVICE_TOKEN",
+    masterKeyBytes(master),
+  );
+  const store: SecretStore = {
+    async list(): Promise<SecretRow[]> {
+      return [
+        {
+          name: "MDM_INTERNAL_SERVICE_TOKEN",
+          ciphertext: cipher,
+          previousCiphertext: null,
+          previousValidUntil: null,
+          rotatedAt: new Date(),
+        },
+      ];
+    },
+    async upsert() {
+      return undefined;
+    },
+  };
+  setSecretStoreForTests(store);
+}
+
+export function teardownManagedSecretsForTests(): void {
+  stopManagedSecretsRefreshForTests();
+  setSecretStoreForTests(null);
+  delete process.env.ERA_SECRETS_MASTER_KEY;
+  delete process.env.MDM_INTERNAL_SERVICE_TOKEN;
 }

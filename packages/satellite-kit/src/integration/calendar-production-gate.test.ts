@@ -38,7 +38,8 @@ describe("production calendar orchestrator gate", () => {
 
   it("defaults off with DEDICATED bind — still fetches catalog when explicit org", async () => {
     delete process.env.ERA_PRODUCTION_CALENDAR_VIA_ORCH;
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "calendar-test-token-16c";
+    const CAL_TOKEN = "calendar-test-service-16ch"; // secrets-scan:allow test fixture S2S token
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = CAL_TOKEN;
     setRuntimeOrganizationId(DEDICATED_ORG);
     mock.method(globalThis, "fetch", async (input: RequestInfo | URL) => {
       const url = typeof input === "string" ? input : input.toString();
