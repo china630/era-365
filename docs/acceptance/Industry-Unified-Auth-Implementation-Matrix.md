@@ -90,6 +90,6 @@
 | AC-LOG-AUTH-UNIFIED | Logistics | `era_logistics_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Promotion weak/missing → **400** via kit route-error. |
 | AC-CON-AUTH-UNIFIED | Construction | `era_construction_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same **400** mapping on `assignOrganizationUserRole`. |
 | AC-CRM-AUTH-UNIFIED | CRM | `era_crm_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. **@`05d91bd04`:** optional bind without catalog 403; Postgres **7** + pool-worker mocks; `npm run build` era-crm; `crm-integration.yml`. **No** live SHARED pool field UAT → not Scaffold ✅. |
-| AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Generated PATCH + promotion **400**. |
+| AC-AUTO-AUTH-UNIFIED | Auto service | `era_auto_service_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Generated PATCH + promotion **400**. PR9: optional staff bind without route-grant; Postgres auth/tenant integration. |
 | AC-WHL-AUTH-UNIFIED | Wholesale | `era_wholesale_session` | 🟡 | [ ] | UNIFIED-AUTH-01 API. Same **400** mapping as logistics. |
 | AC-BANK-AUTH-UNIFIED | Bank ops | `era_bank_session` (`OpsUser`) | 🟡 | [ ] | UNIFIED-AUTH-01 API. **`f2c7c3eec`:** `assignOpsOrganizationUserRole` + access UI; `bank-ops-role-credential.spec.ts`. **`era_bank_dbo`** / buyer untouched. |
