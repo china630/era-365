@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR #257 FNB-WEB-PR2 review `42d6b81e7`):** COVERAGE `FNB-WEB-PR2` actors; IM/PRM/UI board/Sprint synced; PR2 ops/pay deepen — **no Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #255 narrow `ab510bc1b`):** ADR + COVERAGE align manual open with master (no float on existing OPEN); desktop shift open PMS behaviour restored. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #255 final acceptance `f755eede5`):** Post-merge closeout — COVERAGE `FNB-WEB-PR1` + `FNB-DESKTOP-01` shift lock + `UNIFIED-AUTH` terminal GET tenant; IM/PRM/Sprint synced; new-mode SHIFT_STALE UI deepen. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
@@ -79,6 +81,7 @@
 | Surface | Path | Level |
 |---------|------|-------|
 | New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR2 (FNB-WEB-PR2) | `/floor` new-mode header ⋮ · hall/order · line menu · pay/cash panel · shift float | 🟡 SCREEN (spec §26 PR2 deepen; browser UAT NOT RUN in cloud; not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
 | Admin | `/admin` | 🟡 |
