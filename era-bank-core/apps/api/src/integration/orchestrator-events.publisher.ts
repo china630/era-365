@@ -10,7 +10,11 @@ import {
   SATELLITE_BANK_REG_REPORT_EXPORTED,
   SATELLITE_BANK_TREASURY_GAP_SNAPSHOT,
 } from "@era/contracts";
-import { satelliteOrganizationId } from "@era/satellite-kit";
+import {
+  getSatelliteTenantContext,
+  resolveSatelliteOrganizationId,
+} from "@era/satellite-kit";
+import { isSharedBankProcess } from "../common/bank-org.config";
 
 @Injectable()
 export class OrchestratorEventsPublisher {
@@ -25,9 +29,16 @@ export class OrchestratorEventsPublisher {
     this.token = config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN") ?? "";
   }
 
-  private resolveOrganizationId(): string {
+  /** Request ALS first; DEDICATED/ONPREM EOD may use process bind — never SHARED global bind. */
+  resolveOrganizationIdForPublish(): string {
+    const fromAls = getSatelliteTenantContext()?.organizationId?.trim();
+    if (fromAls) return fromAls;
+    if (isSharedBankProcess()) return "";
     try {
-      return satelliteOrganizationId();
+      const { organizationId } = resolveSatelliteOrganizationId({
+        allowFallback: true,
+      });
+      return organizationId?.trim() ?? "";
     } catch {
       return "";
     }
@@ -43,7 +54,7 @@ export class OrchestratorEventsPublisher {
     }
     const envelope = {
       type: SATELLITE_BANK_GL_DAILY_SUMMARY,
-      organizationId: this.resolveOrganizationId(),
+      organizationId: this.resolveOrganizationIdForPublish(),
       satelliteKey: "bank_core",
       occurredAt: new Date().toISOString(),
       payload: { ...payload, currency: "AZN" as const },
@@ -115,7 +126,7 @@ export class OrchestratorEventsPublisher {
     }
     const envelope = {
       type,
-      organizationId: this.resolveOrganizationId(),
+      organizationId: this.resolveOrganizationIdForPublish(),
       satelliteKey: "bank_core",
       occurredAt: new Date().toISOString(),
       payload,
