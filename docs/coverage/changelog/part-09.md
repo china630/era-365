@@ -1,6 +1,6 @@
 | Date | Change |
 |------|--------|
-| 2026-12-30 | PR #256 r4 §23.3.8: `printer_unreachable` only auto-retry; desktop `deliverySeq` ack; migration `20261230250000`. |
+| 2026-12-30 | PR #256 r4 closeout (`ea771f796`): §23.3.8 `printer_unreachable` auto-retry only; desktop `deliverySeq` ack; migration `20261230250000`; IM/PRM/Sprint synced. SCREEN — not SHOW. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #256 review FNB-WEB-PR3 closeout (`87af826a7`): blocked-fire idempotency, migration `20261230240000`, precheck `printerConfigured`, §23.3.8 auto-retry, print-queue i18n. SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #256 r2 FNB-WEB-PR3 closeout (`3d9a9abb4`): structured kitchen relay, desktop 0.2.0, catalog v9, claim-once print-relay, follow-up migrations. SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #256 FNB-WEB-PR3 closeout (`025eb3e51`): COVERAGE actors; IM/PRM/Sprint/UI board; relay integration test; §23 UI SCREEN — not SHOW/SHIPPED. **No Scaffold ✅**. Gate/edition yaml unchanged. `check:acceptance` + `:strict` PASS. |

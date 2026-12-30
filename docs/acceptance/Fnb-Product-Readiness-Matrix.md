@@ -10,7 +10,9 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #256 FNB-WEB-PR3 review `87af826a7`):** Acceptance checklist 1–6 — COVERAGE `FNB-WEB-PR3` deepen (blocked idempotency, `20261230240000`, precheck `printerConfigured`, §23.3.8 auto-retry, print-queue error i18n); IM/PRM/Sprint/changelog synced. **No Scaffold ✅** (no PRD AC + signed browser UAT open). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #256 r4 `ea771f796`, checklist 1–6):** COVERAGE/IM/Sprint/changelog — §23.3.8 `printer_unreachable`-only auto-retry + desktop `deliverySeq` ack; migration `20261230250000`. **No Scaffold ✅**. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #256 FNB-WEB-PR3 review `87af826a7`):** Acceptance checklist 1–6 — blocked idempotency, `20261230240000`, precheck, print-queue i18n; IM/PRM/Sprint synced. **No Scaffold ✅**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #256 FNB-WEB-PR3 r2 `3d9a9abb4`):** Spec §23 kitchen/print engineering — COVERAGE actors `FNB-WEB-PR3` + `FNB-DESKTOP-01` 0.2.0; IM/PRM/Sprint/UI board; structured relay + desktop 0.2.0; garson · KDS deepen · print-queue · admin kitchen delivery **SCREEN** (not SHOW). **No Scaffold ✅**. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -83,7 +85,7 @@
 | Surface | Path | Level |
 |---------|------|-------|
 | New web POS PR1 (FNB-WEB-PR1) | `/pin` · `/floor` new-mode covers/precheck · `StaffCardSwitch` · dashboard/fiscal gate | 🟡 SCREEN (spec §19 partial; auto-open + auth/labor deepen; UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
-| New web POS PR3 kitchen/print (FNB-WEB-PR3) | `/garson` · `/kds` · `/print-queue` · `/admin/settings` kitchen delivery | 🟡 SCREEN (spec §23; relay + review fixes `87af826a7` idempotency/auto-retry/precheck/i18n; Postgres integration + mock-backed manager screenshots; signed browser UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR3 kitchen/print (FNB-WEB-PR3) | `/garson` · `/kds` · `/print-queue` · `/admin/settings` kitchen delivery | 🟡 SCREEN (spec §23; `ea771f796` §23.3.8 + prior review fixes; Postgres/Go proof; signed browser UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
 | Admin | `/admin` | 🟡 |
