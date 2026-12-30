@@ -5,25 +5,22 @@ import {
   satelliteStaffAccessCookieName,
 } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
-import { enterBankStaff, bankNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithBankTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { sendRouteError, sendWebResponse, withBankPublicHttp } from "../bridge";
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/logout", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
-          await handleSatelliteStaffLogoutRequest({
-            res: httpRes,
-            service: "industry_banking",
-            cookies: expressCookieReader(httpReq),
-            headers: expressKitHeaders(httpReq),
-            cookieName: satelliteStaffAccessCookieName("industry_banking"),
-          });
-          const res = jsonOk({ ok: true });
-          return sendWebResponse(httpRes, res);
+      await withBankPublicHttp(httpReq, async () => {
+        await handleSatelliteStaffLogoutRequest({
+          res: httpRes,
+          service: "industry_banking",
+          cookies: expressCookieReader(httpReq),
+          headers: expressKitHeaders(httpReq),
+          cookieName: satelliteStaffAccessCookieName("industry_banking"),
         });
+        const res = jsonOk({ ok: true });
+        await sendWebResponse(httpRes, res);
       });
-      if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {
       await sendRouteError(httpRes, err);
     }
