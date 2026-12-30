@@ -402,6 +402,11 @@ export function orchestratorStaffAuthClientFromEnv(): {
   return { controlPlaneBaseUrl: "http://127.0.0.1:3999", serviceToken: "test-token" };
 }
 
+export {
+  resolveStaffUserForWorkforceDeactivate,
+  StaffProvisionDeactivateAmbiguousError,
+} from "../../../packages/satellite-kit/src/auth/staff-provision-deactivate-target";
+
 export async function resolveOrchestratorStaffUserIdByEmail(): Promise<{
   userId: string;
   sessionVersion: number;

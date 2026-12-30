@@ -37,13 +37,54 @@ pg_dump -Fc -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -f "backup-${DBNAME}-$(date -
 
 Run matching `*-dryrun.sql` and archive counts.
 
-### Apply
+### Apply (satellite DB only)
 
 ```bash
 psql -h "$PGHOST" -U "$PGUSER" -d "$DBNAME" -v ON_ERROR_STOP=1 -f scripts/unified-auth/migrate-<name>.sql
 ```
 
 **Industry satellites:** map is built from `"User".control_plane_user_id` (Prisma `User`, quoted in SQL) where `id::text` is distinct from `control_plane_user_id::text`.
+
+### Orchestrator workforce remap (required after each satellite apply)
+
+The satellite script prints `auth_user_id_map_export` rows during the transaction. **Capture the map before you rely on orchestrator SQL alone** — `migrate-orchestrator-workforce-*.sql` does not insert into `_auth_user_id_map`.
+
+**Order (do not skip):**
+
+1. **Export map** (while mismatches still exist, or from psql output saved during apply):
+
+```bash
+node scripts/unified-auth/export-auth-user-id-map.mjs \
+  --satellite industry_hotel \
+  --database-url "$HOTEL_DATABASE_URL" \
+  --output /secure/backup/hotel-auth-user-id-map.csv
+```
+
+Or from archived psql lines: `node scripts/unified-auth/export-auth-user-id-map.mjs --from-psql-export apply.log --output map.csv`
+
+2. **Dry-run orchestrator remap:**
+
+```bash
+node scripts/unified-auth/orchestrator-workforce-remap.mjs \
+  --satellite-key industry_hotel_pms \
+  --orchestrator-database-url "$ORCHESTRATOR_DATABASE_URL" \
+  --map-csv /secure/backup/hotel-auth-user-id-map.csv \
+  --dry-run
+```
+
+3. **Apply orchestrator remap** (same command without `--dry-run`). Aborts on an empty map; exits non-zero if any `workforce_assignments` / `workforce_role_bindings` row for that `satellite_key` still matches `old_id` in the map.
+
+**If the satellite migrate already ran and CSV was not saved:** rebuild via employment link:
+
+```bash
+node scripts/unified-auth/orchestrator-workforce-remap.mjs \
+  --satellite-key industry_hotel_pms \
+  --orchestrator-database-url "$ORCHESTRATOR_DATABASE_URL" \
+  --satellite-database-url "$HOTEL_DATABASE_URL" \
+  --rebuild-from-satellite --dry-run
+```
+
+**`user_staff_satellite_imports.label`:** third segment is the **satellite user id at credential-import time** (`satellite:<key>:<id>`). It is an idempotency marker for `migrate-staff-credentials-from-satellites.ts`, not a foreign key. The remap loader rewrites the third segment to the new PK so re-import guards stay consistent; missing labels do not block workforce remap.
 
 ### Verification (per DB)
 

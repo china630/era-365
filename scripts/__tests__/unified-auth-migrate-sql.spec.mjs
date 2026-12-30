@@ -195,3 +195,97 @@ describe(
     }
   },
 );
+
+describe(
+  "orchestrator workforce remap loader",
+  {
+    skip: runApplyTests
+      ? false
+      : "integration runs in CI (postgres service) or with UNIFIED_AUTH_MIGRATE_DATABASE_URL",
+  },
+  () => {
+    it("remaps workforce_assignments and import labels from CSV map", async () => {
+      const schema = "ua_orch_workforce_remap";
+      const admin = new Client({ connectionString: adminUrl });
+      await admin.connect();
+      await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+      await admin.query(`CREATE SCHEMA ${schema}`);
+      const base = adminUrl.split("?")[0];
+      const dbUrl = `${base}?options=-c%20search_path%3D${schema}`;
+      const run = new Client({ connectionString: dbUrl });
+      await run.connect();
+      try {
+        await run.query(`
+          CREATE TABLE workforce_assignments (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            global_person_id uuid NOT NULL,
+            organization_id uuid NOT NULL,
+            satellite_key text NOT NULL,
+            satellite_user_id text,
+            cp_employment_id uuid,
+            finance_employee_id uuid,
+            role text NOT NULL,
+            status text NOT NULL DEFAULT 'ACTIVE'
+          );
+          CREATE TABLE workforce_role_bindings (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id uuid NOT NULL,
+            satellite_key text NOT NULL,
+            satellite_user_id text,
+            role_code text NOT NULL
+          );
+          CREATE TABLE user_staff_satellite_imports (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL,
+            label text NOT NULL UNIQUE
+          );
+        `);
+        const orgId = "11111111-1111-4111-8111-111111111111";
+        const cpEmp = "22222222-2222-4222-8222-222222222222";
+        const orchUser = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+        const oldLocal = "cmigoldlocal0001";
+        const newUuid = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+        await run.query(
+          `INSERT INTO workforce_assignments (global_person_id, organization_id, satellite_key, satellite_user_id, cp_employment_id, role)
+           VALUES ($1, $2, 'industry_hotel_pms', $3, $4, 'RECEPTION')`,
+          [cpEmp, orgId, oldLocal, cpEmp],
+        );
+        await run.query(
+          `INSERT INTO workforce_role_bindings (organization_id, satellite_key, satellite_user_id, role_code)
+           VALUES ($1, 'industry_hotel_pms', $2, 'RECEPTION')`,
+          [orgId, oldLocal],
+        );
+        await run.query(
+          `INSERT INTO user_staff_satellite_imports (user_id, label)
+           VALUES ($1::uuid, $2)`,
+          [orchUser, `satellite:industry_hotel_pms:${oldLocal}`],
+        );
+        const csvPath = path.join(unifiedAuthDir, ".test-hotel-map.csv");
+        fs.writeFileSync(csvPath, `old_id,new_id\n${oldLocal},${newUuid}\n`, "utf8");
+        const loader = path.join(unifiedAuthDir, "orchestrator-workforce-remap.mjs");
+        const dry = spawnSync(process.execPath, [loader, "--satellite-key", "industry_hotel_pms", "--orchestrator-database-url", dbUrl, "--map-csv", csvPath, "--dry-run"], {
+          cwd: root,
+          encoding: "utf8",
+        });
+        assert.equal(dry.status, 0, dry.stderr || dry.stdout);
+        const apply = spawnSync(process.execPath, [loader, "--satellite-key", "industry_hotel_pms", "--orchestrator-database-url", dbUrl, "--map-csv", csvPath], {
+          cwd: root,
+          encoding: "utf8",
+        });
+        assert.equal(apply.status, 0, apply.stderr || apply.stdout);
+        const wa = await run.query(
+          `SELECT satellite_user_id FROM workforce_assignments WHERE satellite_user_id = $1`,
+          [newUuid],
+        );
+        assert.equal(wa.rowCount, 1);
+        const label = await run.query(`SELECT label FROM user_staff_satellite_imports LIMIT 1`);
+        assert.equal(label.rows[0].label, `satellite:industry_hotel_pms:${newUuid}`);
+        fs.unlinkSync(csvPath);
+      } finally {
+        await run.end();
+        await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+        await admin.end();
+      }
+    });
+  },
+);

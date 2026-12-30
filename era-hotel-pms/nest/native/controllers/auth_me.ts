@@ -62,8 +62,9 @@ export class AuthMeController {
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
     });
 
+    const canonicalUserId = user.controlPlaneUserId ?? user.id;
     return {
-      id: user.id,
+      id: canonicalUserId,
       login: user.login,
       fullName: user.fullName,
       role: user.role.code,

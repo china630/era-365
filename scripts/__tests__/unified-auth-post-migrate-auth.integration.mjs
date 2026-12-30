@@ -19,19 +19,20 @@ describe("unified-auth post-migrate auth (postgres)", () => {
     "era-fnb-pos integration spec",
     { skip: run ? false : "needs DATABASE_URL or CI" },
     () => {
+      const fnbDir = path.join(root, "era-fnb-pos");
       const r = spawnSync(
-        "npm",
+        "npx",
         [
-          "run",
-          "test:integration",
-          "-w",
-          "era-fnb-pos",
-          "--",
+          "jest",
+          "--config",
+          "jest.integration.config.cjs",
           "--testPathPattern=unified-auth-post-migrate",
           "--ci",
           "--maxWorkers=1",
+          "--forceExit",
+          "--testTimeout=120000",
         ],
-        { cwd: root, stdio: "inherit", env: process.env },
+        { cwd: fnbDir, stdio: "inherit", env: process.env },
       );
       if (r.status !== 0) {
         throw new Error(`post-migrate auth integration failed (exit ${r.status})`);

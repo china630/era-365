@@ -1,8 +1,9 @@
 -- era_orchestrator: remap workforce satellite_user_id after industry_logistics PK migration
 -- Database: era_orchestrator (not industry_logistics)
--- Prerequisite: CREATE TEMP TABLE _auth_user_id_map (old_id text PRIMARY KEY, new_id uuid NOT NULL) ON COMMIT DROP;
--- INSERT rows from satellite auth_user_id_map_export (run satellite migrate BEGIN..export before PK update, or re-run map INSERT only).
+-- RUN VIA: node scripts/unified-auth/orchestrator-workforce-remap.mjs (loads CSV map — this file alone does NOT populate _auth_user_id_map).
+-- Export map BEFORE satellite apply: node scripts/unified-auth/export-auth-user-id-map.mjs
 -- Satellite key: industry_logistics
+-- Also updates user_staff_satellite_imports.label third segment (idempotency marker — not a join key; see README).
 -- Idempotency: second run updates 0 rows when satellite_user_id already equals new_id::text.
 
 BEGIN;

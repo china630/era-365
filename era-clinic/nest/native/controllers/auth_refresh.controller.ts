@@ -29,11 +29,13 @@ export class AuthRefreshController {
           });
           if (!row || row.status !== "ACTIVE") return null;
           const permissions = await permissionsForUser(row.id);
+          const sessionSub = row.controlPlaneUserId ?? row.id;
           return {
             id: row.id,
             sessionVersion: row.sessionVersion,
             active: true,
             sessionPayload: {
+              sub: sessionSub,
               login: row.login,
               email: row.email ?? undefined,
               role: row.role.code,

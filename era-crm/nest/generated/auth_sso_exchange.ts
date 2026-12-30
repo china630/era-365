@@ -1,4 +1,13 @@
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import {
+  consumeSsoSignatureOnce,
+  enterSatelliteTenant,
+  executeSatelliteSsoExchange,
+  finishUnifiedStaffLoginCookies,
+  orchestratorStaffAuthClientFromEnv,
+  resolveOrchestratorStaffUserIdByEmail,
+  resolveVerifiedSsoFinanceRole,
+  ssoExchangeBodySchema,
+} from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";

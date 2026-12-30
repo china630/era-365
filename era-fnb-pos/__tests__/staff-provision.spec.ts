@@ -15,6 +15,9 @@ jest.mock("@era/satellite-kit", () => {
   const provisionKeys = jest.requireActual(
     "../../packages/satellite-kit/src/auth/staff-provision-user-keys.ts",
   ) as Record<string, unknown>;
+  const deactivateTarget = jest.requireActual(
+    "../../packages/satellite-kit/src/auth/staff-provision-deactivate-target.ts",
+  ) as Record<string, unknown>;
   const STAFF_CREDENTIAL_CLASS = { STAFF: "STAFF", MANAGER: "MANAGER" } as const;
   function staffCredentialClassForRoleCode(roleCode: string | null | undefined) {
     const code = roleCode?.trim() ?? "";
@@ -36,6 +39,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     ...provision,
     ...provisionKeys,
+    ...deactivateTarget,
     STAFF_CREDENTIAL_CLASS,
     staffCredentialClassForRoleCode,
     StaffPinRequiredError,

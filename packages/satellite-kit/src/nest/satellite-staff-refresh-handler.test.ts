@@ -3,9 +3,13 @@ import assert from "node:assert/strict";
 import {
   signSatelliteRefreshToken,
 } from "../auth/satellite-staff-refresh";
-import { satelliteStaffRefreshCookieName } from "../auth/satellite-staff-cookie-names";
+import {
+  satelliteStaffAccessCookieName,
+  satelliteStaffRefreshCookieName,
+} from "../auth/satellite-staff-cookie-names";
 import { clearProcessOrganizationBind } from "../tenancy/organization-bind-runtime";
 import { resolveSatelliteTenantOrgId } from "../tenancy/satellite-tenant-context";
+import { authCookieName } from "../auth/session";
 import { handleSatelliteStaffRefreshRequest } from "./satellite-staff-refresh-handler";
 
 describe("handleSatelliteStaffRefreshRequest", () => {
@@ -90,5 +94,42 @@ describe("handleSatelliteStaffRefreshRequest", () => {
     });
     assert.equal(result.ok, true);
     assert.equal(tenantDuringLoad, "org-shared-a");
+  });
+
+  it("uses refresh token sub when sessionPayload omits sub (legacy loaders)", async () => {
+    const refresh = await signSatelliteRefreshToken({
+      sub: "orch-user-id",
+      organizationId: "org-1",
+      sessionVersion: 2,
+    });
+    const name = satelliteStaffRefreshCookieName(service);
+    let issuedAccess = "";
+    const res = {
+      cookie(n: string, v: string) {
+        if (n === satelliteStaffAccessCookieName(service)) issuedAccess = v;
+      },
+      clearCookie() {},
+    };
+    const result = await handleSatelliteStaffRefreshRequest({
+      service,
+      res,
+      req: { headers: { cookie: `${name}=${refresh}` } },
+      loadUserForRefresh: async () => ({
+        id: "local-cuid",
+        active: true,
+        sessionVersion: 2,
+        sessionPayload: {
+          login: "u",
+          role: "ADMIN",
+          fullName: "U",
+          organizationId: "org-1",
+        },
+      }),
+    });
+    assert.equal(result.ok, true);
+    assert.ok(issuedAccess.length > 10);
+    const { verifySatelliteSession } = await import("../auth/session");
+    const claims = await verifySatelliteSession(issuedAccess);
+    assert.equal(claims.sub, "orch-user-id");
   });
 });

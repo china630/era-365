@@ -8,9 +8,8 @@ import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "@era/satellite-kit/auth/password";
 import { authCookieName } from "@era/satellite-kit/auth/session";
-import { signSatelliteRefreshToken } from "@era/satellite-kit/auth/satellite-staff-refresh";
 import { satelliteStaffRefreshCookieName } from "@era/satellite-kit/auth/satellite-staff-cookie-names";
-import { handleSatelliteStaffRefreshRequest } from "@era/satellite-kit/nest/satellite-staff-refresh-handler";
+import { verifySatelliteSession } from "@era/satellite-kit/auth/session";
 import { upsertLoginOrgNo, clearLoginOrgNoCacheForTests } from "@era/satellite-kit/auth/resolve-login-org";
 import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-tenant-context";
 import { clearProcessOrganizationBind } from "@era/satellite-kit/tenancy/organization-bind-runtime";
@@ -24,6 +23,7 @@ import { AuthLogoutController } from "../../nest/native/controllers/auth_logout"
 import { AuthMeController } from "../../nest/native/controllers/auth_me";
 import { AuthTerminalController } from "../../nest/native/controllers/auth_terminal";
 import { AuthPinController } from "../../nest/native/controllers/auth_pin";
+import { AuthRefreshController } from "../../nest/native/controllers/auth_refresh";
 
 const orchVerifyState = { userId: "" };
 
@@ -120,6 +120,7 @@ describe("unified auth post-migrate (integration)", () => {
   let legacyUserId: string;
   let outletId: string;
   let staffRosterId: string;
+  let waiterLogin: string;
   let managerLogin: string;
   let orgNo: string;
 
@@ -186,10 +187,11 @@ describe("unified auth post-migrate (integration)", () => {
       outletId = outlet.id;
 
       const empId = `emp-waiter-${organizationId.slice(0, 8)}`;
+      waiterLogin = `waiter-${organizationId.slice(0, 8)}`;
       await prisma.user.create({
         data: {
           organizationId,
-          login: `waiter-${organizationId.slice(0, 8)}`,
+          login: waiterLogin,
           fullName: "Waiter",
           passwordHash: await hashPassword("unused"),
           roleId: waiterRole.id,
@@ -281,45 +283,20 @@ describe("unified auth post-migrate (integration)", () => {
     expect(meBody.id).toBe(orchUserId);
     expect(meBody.login).toBe(managerLogin);
 
-    const refresh = await signSatelliteRefreshToken({
-      sub: orchUserId,
-      organizationId,
-      sessionVersion: 0,
-    });
     const refreshName = satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+    const loginRefreshCookie = loginWrap.cookies[refreshName];
+    expect(loginRefreshCookie).toBeTruthy();
+    const refreshCtl = new AuthRefreshController();
     const refreshWrap = nestRes();
-    const refreshOut = await handleSatelliteStaffRefreshRequest({
-      req: { headers: { cookie: `${refreshName}=${refresh}` } },
-      res: refreshWrap.res as never,
-      service: SAT_STAFF_SERVICE,
-      loadUserForRefresh: async (sub, orgId) => {
-        if (!orgId) return null;
-        const row = await runWithSatelliteTenant({ organizationId: orgId }, async () =>
-          prisma.user.findFirst({
-            where: {
-              organizationId: orgId,
-              OR: [{ controlPlaneUserId: sub }, { id: sub }],
-            },
-            include: { role: true },
-          }),
-        );
-        if (!row || row.status !== "ACTIVE") return null;
-        return {
-          id: row.id,
-          active: true,
-          sessionVersion: row.sessionVersion,
-          sessionPayload: {
-            sub: row.controlPlaneUserId ?? row.id,
-            login: row.login,
-            role: row.role.code,
-            fullName: row.fullName,
-            organizationId: orgId,
-            permissions: [],
-          },
-        };
-      },
-    });
-    expect(refreshOut.ok).toBe(true);
+    await refreshCtl.post(
+      nestReq({ cookies: { [refreshName]: loginRefreshCookie } }) as never,
+      refreshWrap.res as never,
+    );
+    expect(refreshWrap.statusCode()).toBe(200);
+    const refreshedAccess = refreshWrap.cookies[authCookieName()];
+    expect(refreshedAccess).toBeTruthy();
+    const refreshedClaims = await verifySatelliteSession(refreshedAccess!);
+    expect(refreshedClaims.sub).toBe(orchUserId);
 
     const bindWrap = nestRes();
     await terminalCtl.post_1(
@@ -343,14 +320,25 @@ describe("unified auth post-migrate (integration)", () => {
     const pinWrap = nestRes();
     await pinCtl.post_0(
       nestReq({
-        body: { staffId: staffRosterId, pin: WAITER_PIN },
+        body: { login: waiterLogin, pin: WAITER_PIN },
         cookies: { [TERMINAL_COOKIE]: terminalToken },
       }) as never,
       pinWrap.res as never,
     );
-    expect(pinWrap.statusCode()).toBe(200);
+    if (pinWrap.statusCode() !== 200) {
+      throw new Error(`PIN login failed: ${JSON.stringify(pinWrap.json())}`);
+    }
     const pinSession = pinWrap.cookies[authCookieName()];
     expect(pinSession).toBeTruthy();
+    const pinClaims = await verifySatelliteSession(pinSession!);
+    expect(pinClaims.sub).toBe(staffRosterId);
+
+    const pinMeWrap = nestRes();
+    await meCtl.get_0(
+      nestReq({ cookies: { [authCookieName()]: pinSession } }) as never,
+      pinMeWrap.res as never,
+    );
+    expect(pinMeWrap.statusCode()).toBe(200);
 
     const logoutWrap = nestRes();
     await logoutCtl.post_0(
@@ -358,5 +346,12 @@ describe("unified auth post-migrate (integration)", () => {
       logoutWrap.res as never,
     );
     expect(logoutWrap.statusCode()).toBe(200);
+
+    const afterLogoutWrap = nestRes();
+    await meCtl.get_0(
+      nestReq({ cookies: { [authCookieName()]: pinSession } }) as never,
+      afterLogoutWrap.res as never,
+    );
+    expect(afterLogoutWrap.statusCode()).toBe(401);
   });
 });

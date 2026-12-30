@@ -399,6 +399,11 @@ export async function changeUnifiedStaffLocalPassword(input: {
   });
 }
 
+export {
+  resolveStaffUserForWorkforceDeactivate,
+  StaffProvisionDeactivateAmbiguousError,
+} from "../../../packages/satellite-kit/src/auth/staff-provision-deactivate-target";
+
 /** Full-org OrgFullSliceV2 (product path). */
 export {
   ORG_FULL_SLICE_FORMAT_VERSION,
