@@ -7,6 +7,10 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR [#275](https://github.com/china630/era-365/pull/275) FIN-TENANT-O1):** (1) COVERAGE `FIN-TENANT-O1` actor/API row; (2) no new AC row — **not** Scaffold ✅ (Postgres regression only; no PRD AC sentence); existing Scaffold ✅ ACs unchanged; (3) PRM Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Pilot `[ ]` · rollup **unchanged** · Sell/`finance.yaml` **unchanged**; (4) Sprint-Index note; (5) `check:acceptance` + `:strict`; (6) `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 FIN-TENANT-O1 lazy Prisma ALS):** `runWithTenantContextAsync` awaits inside `tenantContextStorage.run`; `findInOrganizations` awaits finder per org. Negatives: Postgres `tenant-context-async.integration.spec.ts` (**8**): sync `PrismaPromise` without outer ALS; `VoenIntegrityGuard`; public invoice + signature verify; org isolation. COVERAGE `FIN-TENANT-O1` = API. No Scaffold ✅ flip. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` uses `auth.organizationIdLabel` only — **`npm run i18n:audit`** PASS (fixes CI monorepo build). **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 pass 2 `515efc4c5`):** `auth.loginId` **az/ru/en** (`@erafinance/i18n` generated); orch alternate credential verify path unchanged on Finance BE. **AC-FIN-AUTH-UNIFIED** **🟡**. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
@@ -149,3 +153,4 @@ Do not call this table «product readiness».
 | `era-finance-core/apps/api/src/audit/mutation-audit-exempt.spec.ts` | AC-FIN-AUD (kit deny-list; out of BE rollup) |
 | `era-finance-core/apps/api/test/privacy/data-masking.service.spec.ts` | AC-FIN-AUD (kit `isAuditPiiKey` + Finance extras; out of BE rollup) |
 | `era-finance-core/apps/api/src/admin/admin-security-audit.controller.spec.ts` | AC-FIN-AUD (OWNER door; out of BE rollup) |
+| `era-finance-core/apps/api/test/prisma/tenant-context-async.integration.spec.ts` | FIN-TENANT-O1 / ALS lazy Prisma await inside `run` (Postgres **8**); no Scaffold AC row |
