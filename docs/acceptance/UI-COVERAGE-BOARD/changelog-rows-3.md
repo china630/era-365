@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | FNB-WEB-PR1A r7 acceptance: no new screens — roster POST pre-write outlet guard + CP rollback + backfill `cp_revision` + pending actor (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r6 acceptance: no new screens — roster orch AuthZ/revision + §27.5 route inventory + reports JWT fallback (API only). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r5: no new screens — PIN §27.5 query-outlet guard + orch roster pending sync (API/AuthZ). Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
 | 2026-12-30 | FNB-WEB-PR1A r4: `/admin/roster` **staff-by-outlet** tab (list, add staff, bulk assign/revoke + confirm modal); outlets modal open-check confirm. Stays **SCREEN** / 🟡; no Scaffold ✅; UAT open — not SHOW. Gate/Pilot/edition/`fnb.yaml` unchanged. |
