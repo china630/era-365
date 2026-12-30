@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR11 request tenant):** Gate / BE / UI / Demo / Pilot / Sell unchanged — 🟡 rollup; no live SHARED enablement. Nest per-request tenant + Postgres integration (`wholesale-integration.yml`); WS-TENANT-REQ-01 🟡. Open: fiscal queue cross-org discovery (shared kit); refresh `sub` → kit PR **#243**. `wholesale.yaml` untouched.
+**Closeout (2026-12-30 PR11 request tenant, acceptance sync):** Gate / BE / UI / Demo / Pilot / Sell **unchanged** — rollup **🟡** (worst: UI 🟡, Demo 🟡, Pilot open). No live SHARED enablement; `wholesale.yaml` untouched. WS-TENANT-REQ-01 + UNIFIED-AUTH-01 API deepen (Postgres integration head `19f238a87`); Product lines stay API/SCREEN not SHOW/SHIPPED. Open: fiscal queue cross-org discovery (shared kit); refresh `sub` → kit PR **#243**.
 
 **Closeout (2026-12-10 finance token):** Gate / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 

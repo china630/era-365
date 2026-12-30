@@ -4,7 +4,7 @@
 **Readiness:** [`Wholesale-Product-Readiness-Matrix.md`](./Wholesale-Product-Readiness-Matrix.md)  
 **AC Matrix:** [`Wholesale-Implementation-Matrix.md`](./Wholesale-Implementation-Matrix.md)
 
-**PR11 wave 3 (2026-12-30):** Nest per-request tenant enforce (`era-wholesale.json`); CI `wholesale-integration.yml`; AC-WHL-AUTH-UNIFIED API proof deepen — still 🟡 (no field SHARED UAT). Rollup/Gate/`wholesale.yaml` unchanged.
+**PR11 wave 3 (2026-12-30):** Nest per-request tenant enforce (`era-wholesale.json`); CI `wholesale-integration.yml` + isolated DB global-setup fix (`19f238a87`); coverage `WS-TENANT-REQ-01` / UNIFIED-AUTH-01 actors updated; `check:acceptance:strict` on closeout. AC-WHL-AUTH-UNIFIED API proof deepen — still 🟡 (no field SHARED UAT). Rollup/Gate/`wholesale.yaml` unchanged.
 
 **Unified staff auth PR #227 audit (2026-12-26):** `UNIFIED-AUTH-01` API deepen; AC-*-AUTH-UNIFIED 🟡 ([Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md)). No Scaffold ✅ / SHOW. Gate/Pilot/edition yaml unchanged. `era-readiness-matrix` N/A.
 
