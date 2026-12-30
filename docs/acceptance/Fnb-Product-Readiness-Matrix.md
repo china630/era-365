@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #256 FNB-WEB-PR3 `025eb3e51`):** Spec §23 kitchen/print engineering — COVERAGE actors `FNB-WEB-PR3`; IM/PRM/Sprint/UI board notes; garson · KDS deepen · print-queue · admin kitchen delivery **SCREEN** (not SHOW). **No Scaffold ✅**. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #256 FNB-WEB-PR3 r2):** Spec §23 kitchen/print engineering — COVERAGE actors `FNB-WEB-PR3`; IM/PRM/Sprint/UI board notes; structured relay + desktop 0.2.0; garson · KDS deepen · print-queue · admin kitchen delivery **SCREEN** (not SHOW). **No Scaffold ✅**. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #255 narrow `ab510bc1b`):** ADR + COVERAGE align manual open with master (no float on existing OPEN); desktop shift open PMS behaviour restored. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
