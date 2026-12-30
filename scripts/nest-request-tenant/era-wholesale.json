@@ -1,0 +1,7 @@
+{
+  "enforce": true,
+  "allowlist": "era-wholesale-allowlist.txt",
+  "strictTenantWrappers": [],
+  "backgroundJobs": ["src/lib/fiscal-sale-queue.service.ts"],
+  "trustedHandlers": []
+}

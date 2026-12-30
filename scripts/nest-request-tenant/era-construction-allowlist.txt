@@ -1,0 +1,5 @@
+# Kit refresh enters tenant inside handleSatelliteStaffRefreshRequest.
+era-construction/nest/native/controllers/auth.controller.ts#refresh
+# Public liveness and locale cookie (no Prisma).
+era-construction/nest/native/controllers/health.controller.ts#health
+era-construction/nest/native/controllers/locale.controller.ts#setLocale

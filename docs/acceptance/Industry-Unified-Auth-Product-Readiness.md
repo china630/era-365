@@ -2,9 +2,13 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 — merge `origin/master`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 1 `783b2b79b`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); all `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR8 construction [#265](https://github.com/china630/era-365/pull/265) r1 acceptance):** COVERAGE `construction.md` UNIFIED-AUTH-01 actors; Construction PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); Industry IM AC-CON-AUTH-UNIFIED **🟡**. `construction.yaml` **unchanged**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #243 round 6 `2262414b7`):** Steps 1–5; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -102,7 +106,7 @@
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
 | CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (@`05d91bd04` build + Postgres **7**) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
-| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
+| Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 (PR **#268** PR11 integration; refresh `sub` open kit **#243**) | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |
 
 `era-readiness-matrix` **N/A** (product acceptance track, not DELIVERY %).

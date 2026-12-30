@@ -6,7 +6,12 @@ import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { findTicketWithLines, markTicketVoided, voidAllLiveTicketLines } from "@/lib/ticket.service";
+import { z } from "zod";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+
+const voidBodySchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
 
 /** Cancel an unpaid check. Cashier (pay) or manager (void). Does not refund a closed check. */
 
@@ -29,6 +34,7 @@ export class TicketsIdVoidController {
     ]);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
 
+    const body = voidBodySchema.parse(httpReq.body ?? {});
     const { id } = httpReq.params;
     const ticket = await findTicketWithLines(id);
     if (!ticket) {
@@ -46,7 +52,7 @@ export class TicketsIdVoidController {
       "Ticket",
       id,
       "VOID",
-      { reason: "till correction" },
+      { reason: body.reason?.trim() || "till correction" },
     );
 
     return sendJson(httpRes, { id, status: "VOID", released: true });

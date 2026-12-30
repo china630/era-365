@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-30 PR8 [#265](https://github.com/china630/era-365/pull/265) r1 request tenant):** COVERAGE `UNIFIED-AUTH-01` / AC-CON-TENANT evidence deepen (Nest enforce + Postgres integration). **AC-CON-TENANT 🟡** — field multi-org UAT still open. Gate ✅ · Scaffold BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]` · edition `mvp` · Sell unchanged. No `ga` / SHIPPED. `construction.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 GHCR vs deploy):** Gate / BE / UI / Demo / Pilot / Sell unchanged. The construction image is built and pushed; droplet recreate stays paused. Rollup stays 🟡. `construction.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 typecheck):** Gate ✅ (scaffold only) / BE ✅ / UI 🟡 / Demo unchanged / Pilot lab [~] / Sell unchanged. Presets and types are not a new show path. Rollup stays 🟡. `construction.yaml` untouched. `era-readiness-matrix` N/A.

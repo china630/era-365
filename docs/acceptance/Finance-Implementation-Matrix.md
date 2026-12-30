@@ -7,9 +7,13 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 3 — merge `origin/master`):** (1) COVERAGE union with Finance PR13 `FIN-TENANT-01`; **r3** client **503** unavailable recovery (Finance web + satellite middleware). (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅. (3) Finance PRM rollup **unchanged**. (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
+
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 2 `1a52e5036`):** (1) COVERAGE `finance.md` / `shared.md` **r2** actor notes (client **503**, extension logout ADR); index `docs/COVERAGE_MATRIX.md`. (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅ (field browser matrix open). (3) Finance PRM rollup **unchanged**. (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
 
 **Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #272 round 1 `783b2b79b`):** (1) COVERAGE `finance.md` `UNIFIED-AUTH-01` + `shared.md` `PLATFORM-AUTH-UNIFIED`; index `docs/COVERAGE_MATRIX.md`. (2) **AC-FIN-AUTH-UNIFIED** **🟡** — not Scaffold ✅ (field multi-org + extension UAT; full E2E matrix open). (3) Finance PRM rollup **unchanged** (worst **🟡**). (4) **no** gate/sell/`finance.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 Finance PR13 [#270](https://github.com/china630/era-365/pull/270) `6a92daa2a` post-merge master):** Same tenant contract scope as review closeout (map, `finance.mdc`, contract **27**, FIN-TENANT-O1 doc). Merged `origin/master` @`c9f1b9d79` — changelog union only; no finance capability/sell delta. **AC-FIN-AUTH-UNIFIED stays 🟡** → not Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-27 PR #231 `f2c7c3eec`):** `/login` uses `auth.organizationIdLabel` only — **`npm run i18n:audit`** PASS (fixes CI monorepo build). **AC-FIN-AUTH-UNIFIED** **🟡** unchanged. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
@@ -101,7 +105,7 @@
 **Sidebar UI debt polish (2026-11-01):** PageHeader/Badge/CatalogField/modal/table tokens on Home→Reports. Residual PARTIAL tail closed same day (cash CatalogField, report DATA_TABLE, tax/vat/profit-tax MODAL). Not a new AC row and not Scaffold ✅. Does not change the BE rollup or Pilot-ready.  
 Do not call this table «product readiness».
 
-**SaaS Wave 3 (audit only):** Finance already request-tenants via Nest `TenantContextInterceptor` + membership ALS from JWT. Wave 3 did **not** port kit `enterSatelliteTenant`. No silent process-bind stamps via kit in production paths.
+**SaaS Wave 3 (PR13 audit + contract):** Finance request-tenants via Nest `TenantContextInterceptor` + `tenantContextStorage` (`runWithTenantContext*`), not kit `enterSatelliteTenant`. Documented in `docs/module-maps/finance-core-tenant.md`; CI `finance-tenant-contract.yml` + `tenant-context.contract.spec.ts` (**27** Postgres/ALS/interceptor cases). Not enrolled in `check:nest-request-tenant`. Production SHARED process bind does not replace JWT org. **Open FIN-TENANT-O1:** listed lazy-Prisma call sites in tenant map. Wave 3 did **not** port kit ALS or change runtime handlers.
 ### Residual register
 
 | AC | Residual | Severity | Status |
@@ -130,6 +134,7 @@ Do not call this table «product readiness».
 | `era-finance-core/apps/web/__tests__/fin-bff-session.spec.ts` | AC-FIN-AUTH-UNIFIED (out of BE rollup) |
 | `era-finance-core/apps/web/app/api/auth/sso/exchange/route.ts` | AC-FIN-AUTH-UNIFIED (BFF SSO ingress) |
 | `e2e/unified-auth/finance-session.spec.mjs` | AC-FIN-AUTH-UNIFIED (cookie name smoke) |
+| `era-finance-core/apps/api/src/prisma/tenant-context.contract.spec.ts` | COVERAGE FIN-TENANT-01; AC-FIN-AUTH-UNIFIED tenant contract (HEADLESS, out of BE rollup) |
 | `era-finance-core/apps/api/__tests__/fin-cfg-negative.spec.ts` | AC-FIN-CFG |
 | `era-finance-core/apps/api/__tests__/fin-hr-negative.spec.ts` | AC-FIN-HR |
 | `era-finance-core/apps/api/__tests__/fin-tax-negative.spec.ts` | AC-FIN-TAX |

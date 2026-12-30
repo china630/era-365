@@ -10,7 +10,8 @@
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
-    "test": "jest --ci",
+    "test": "jest --ci --maxWorkers=2",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --maxWorkers=2",
     "nest:generate": "node scripts/generate-nest.mjs",
     "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
     "front": "node scripts/construction-front.mjs"

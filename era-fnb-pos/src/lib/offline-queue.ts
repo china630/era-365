@@ -3,9 +3,9 @@
  * Replay via POST /api/offline/replay when back online.
  */
 
-const DB_NAME = "era_fb_offline";
+import { openOfflineDb } from "@/lib/offline/offline-idb";
+
 const STORE = "actions";
-const DB_VERSION = 3;
 
 export type OfflineActionKind =
   | "pay"
@@ -23,23 +23,6 @@ export type OfflineAction = {
   createdAt: string;
 };
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE, { keyPath: "id" });
-      }
-      if (!db.objectStoreNames.contains("catalog")) {
-        db.createObjectStore("catalog", { keyPath: "key" });
-      }
-    };
-  });
-}
-
 export async function enqueueOfflineAction(
   action: Omit<OfflineAction, "id" | "createdAt">,
 ): Promise<string> {
@@ -49,7 +32,7 @@ export async function enqueueOfflineAction(
     id,
     createdAt: new Date().toISOString(),
   };
-  const db = await openDb();
+  const db = await openOfflineDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
     tx.objectStore(STORE).put(row);
@@ -59,7 +42,7 @@ export async function enqueueOfflineAction(
 }
 
 export async function listOfflineActions(): Promise<OfflineAction[]> {
-  const db = await openDb();
+  const db = await openOfflineDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readonly");
     const req = tx.objectStore(STORE).getAll();
@@ -69,7 +52,7 @@ export async function listOfflineActions(): Promise<OfflineAction[]> {
 }
 
 export async function removeOfflineAction(id: string): Promise<void> {
-  const db = await openDb();
+  const db = await openOfflineDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
     tx.objectStore(STORE).delete(id);

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Request tenant (2026-12-30 PR11 wave 3, head `19f238a87`):** Nest per-request org bind (`nest/bridge.ts`, `era-wholesale.json` enforce); Postgres negatives `__tests__/integration/wholesale-shared-auth-tenant.integration.spec.ts` (**16**, incl. support BFF, billing 402, session DB 500, events 200) + CI `wholesale-integration.yml` (isolated DB migrate via `WHOLESALE_INTEGRATION_DATABASE_URL`). AC-WS-TENANT stays 🟡 (no production SHARED runtime); unified auth cross-ref AC-WHL-AUTH-UNIFIED 🟡 in [Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md). Open: shared fiscal queue cross-org discovery; refresh `sub` depends on kit PR #243.
+
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Counter fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + B2B order completion on counter pay. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; wholesale unchanged. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
@@ -27,7 +29,7 @@
 | AC-WS-PICK | Pick lists + line confirm | ✅ | [ ] | `__tests__/ws-pick-negative.spec.ts` + pick-lists API/UI | Negative: qtyPicked over-ordered; missing line/order 404 |
 | AC-WS-CREDIT | Credit limit via Finance (live or stub) | ✅ | [ ] | `__tests__/ws-credit-negative.spec.ts` + GET /api/credit-limit | Negative: Finance-down → explicit `env_stub_fallback` / `env_stub` (not silent finance_api); missing counterpartyId 400 |
 | AC-WS-PLAT | Platform add-ons on order confirm | ✅ | [ ] | `__tests__/ws-plat-negative.spec.ts` + portal/pay hooks | Negative: events/dispatch missing/wrong token → 401; notify soft-skip when token unset |
-| AC-WS-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension | **Excluded from Scaffold BE rollup.** Schema + filter landed; not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
+| AC-WS-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension; `wholesale-shared-auth-tenant.integration.spec.ts` + `wholesale-integration.yml` | **Excluded from Scaffold BE rollup.** Schema + filter + Nest per-request bind landed; not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
 | AC-WHS-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `wholesale-rbac` + `wholesale-rbac-doors` + page/API inventory + role-name grep; ADR wholesale-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v2, clone + assign | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 
 **Edition / wave rollup (BE, in-scope)** = worst(ORD, PICK, CREDIT, PLAT) → **✅**.  
@@ -55,3 +57,4 @@ Do not call this table «product readiness».
 | `era-wholesale/__tests__/wholesale-rbac-doors.spec.ts` | AC-WHS-RBAC |
 | `era-wholesale/__tests__/wholesale-rbac-inventory.spec.ts` | AC-WHS-RBAC |
 | `era-wholesale/__tests__/wholesale-rbac-role-name-grep.spec.ts` | AC-WHS-RBAC |
+| `era-wholesale/__tests__/integration/wholesale-shared-auth-tenant.integration.spec.ts` | AC-WS-TENANT (API negatives); AC-WHL-AUTH-UNIFIED (Industry IM) |
