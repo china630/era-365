@@ -137,7 +137,10 @@ export async function getSatelliteSession(): Promise<StaffSession | null> {
     if (err instanceof PermissionDeniedError || err instanceof IndustryModuleInactiveError) {
       throw err;
     }
-    return null;
+    if (isSatelliteBillingBlockedError(err)) {
+      throw err;
+    }
+    throw err;
   }
 }
 

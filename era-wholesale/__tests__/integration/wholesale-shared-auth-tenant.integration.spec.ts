@@ -4,6 +4,7 @@
  * Fiscal queue drain cross-org discovery: open item (see docs/adr/era-fiscal-kkm-kit.md).
  */
 import express from "express";
+import http from "node:http";
 import { createHmac, randomUUID } from "crypto";
 import { SATELLITE_WHOLESALE_ORDER_CONFIRMED } from "@era/contracts";
 import {
@@ -14,6 +15,7 @@ import {
   signSatelliteSession,
   upsertLoginOrgNo,
 } from "@era/satellite-kit";
+import * as SatelliteKit from "@era/satellite-kit";
 import { ALL_PERMISSIONS, ROLE_CODES } from "@/lib/auth/permissions";
 import { satelliteStaffRefreshCookieName } from "@era/satellite-kit/auth/satellite-staff-cookie-names";
 import { clearProcessOrganizationBind } from "@era/satellite-kit/tenancy/organization-bind-runtime";
@@ -47,6 +49,7 @@ import {
   verifyStaffCredentialsWithOrchestrator,
   resolveOrchestratorStaffUserIdByEmail,
 } from "@era/satellite-kit";
+import { SatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
 import { registerWholesaleRoutes } from "../../nest/generated/register";
 import { registerKitRoutes } from "../../nest/kit-routes";
 
@@ -246,6 +249,47 @@ async function seedOrg(
   });
 }
 
+async function startOrchestratorStub(): Promise<{ base: string; close: () => void }> {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const pathOnly = req.url?.split("?")[0] ?? "";
+      if (req.method === "POST" && pathOnly === "/api/v1/satellite-events") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+        return;
+      }
+      if (req.method === "POST" && pathOnly === "/internal/v1/auth/mint-staff-cp-session") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            accessToken: "cp-access-stub", // secrets-scan:allow integration orchestrator stub token
+            refreshToken: "cp-refresh-stub", // secrets-scan:allow integration orchestrator stub token
+          }),
+        );
+        return;
+      }
+      if (req.method === "GET" && pathOnly === "/v1/support/conversations") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end("[]");
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      if (!addr || typeof addr === "string") {
+        reject(new Error("orchestrator stub listen failed"));
+        return;
+      }
+      resolve({
+        base: `http://127.0.0.1:${addr.port}`,
+        close: () => server.close(),
+      });
+    });
+  });
+}
+
 describePg("wholesale SHARED auth tenant (integration)", () => {
   const prevAuth = process.env.AUTH_JWT_SECRET;
   const prevSso = process.env.ERA_SSO_SHARED_SECRET;
@@ -253,12 +297,22 @@ describePg("wholesale SHARED auth tenant (integration)", () => {
   const prevBridge = process.env.SATELLITE_BRIDGE_SECRET;
   const prevEventTok = process.env.SATELLITE_EVENT_SERVICE_TOKEN;
   const prevDb = process.env.DATABASE_URL;
+  const prevOrchUrl = process.env.ORCHESTRATOR_URL;
+  const prevOrchEventUrl = process.env.ORCHESTRATOR_EVENT_URL;
+  const prevCpUrl = process.env.CONTROL_PLANE_URL;
   let seedA: Seed;
   let seedB: Seed;
   let base = "";
   let closer: () => void;
+  let orchCloser: () => void;
 
   beforeAll(async () => {
+    const orch = await startOrchestratorStub();
+    orchCloser = orch.close;
+    process.env.ORCHESTRATOR_URL = orch.base;
+    process.env.ORCHESTRATOR_EVENT_URL = orch.base;
+    process.env.CONTROL_PLANE_URL = orch.base;
+
     if (integrationDbUrl) process.env.DATABASE_URL = integrationDbUrl;
     process.env.AUTH_JWT_SECRET = "test-auth-secret-16ch"; // secrets-scan:allow test fixture
     process.env.ERA_SSO_SHARED_SECRET = SSO_SECRET;
@@ -298,6 +352,13 @@ describePg("wholesale SHARED auth tenant (integration)", () => {
 
   afterAll(async () => {
     closer?.();
+    orchCloser?.();
+    if (prevOrchUrl === undefined) delete process.env.ORCHESTRATOR_URL;
+    else process.env.ORCHESTRATOR_URL = prevOrchUrl;
+    if (prevOrchEventUrl === undefined) delete process.env.ORCHESTRATOR_EVENT_URL;
+    else process.env.ORCHESTRATOR_EVENT_URL = prevOrchEventUrl;
+    if (prevCpUrl === undefined) delete process.env.CONTROL_PLANE_URL;
+    else process.env.CONTROL_PLANE_URL = prevCpUrl;
     if (prevDb === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = prevDb;
     if (prevAuth === undefined) delete process.env.AUTH_JWT_SECRET;
@@ -543,8 +604,9 @@ describePg("wholesale SHARED auth tenant (integration)", () => {
         },
       }),
     });
-    expect(ok.status).not.toBe(403);
-    expect([200, 400, 502]).toContain(ok.status);
+    expect(ok.status).toBe(200);
+    const okBody = (await ok.json()) as { ok?: boolean };
+    expect(okBody.ok).toBe(true);
   });
 
   it("workforce roles requires bridge secret and scopes to query organizationId", async () => {
@@ -653,6 +715,73 @@ describePg("wholesale SHARED auth tenant (integration)", () => {
     } finally {
       if (prevBind !== undefined) process.env.ERA_SATELLITE_ORGANIZATION_ID = prevBind;
       setRuntimeConfigMemory({ deploymentTopology: "SHARED", ssoSharedSecret: SSO_SECRET });
+    }
+  });
+
+  it("GET /api/support/v1/support/conversations with staff cookie proxies in tenant context", async () => {
+    const session = await ownerAccessCookie(ORG_A, seedA, CP_A);
+    const res = await fetch(`${base}/api/support/v1/support/conversations`, {
+      headers: { cookie: `${authCookieName()}=${session}` },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([]);
+  });
+
+  it("database error during session user load returns 500 without tenant bypass retry", async () => {
+    const session = await ownerAccessCookie(ORG_A, seedA, CP_A);
+    const findFirstSpy = jest
+      .spyOn(prisma.user, "findFirst")
+      .mockRejectedValueOnce(new Error("integration simulated database read failure"));
+    const findManySpy = jest.spyOn(prisma.b2BOrder, "findMany");
+    try {
+      const res = await fetch(`${base}/api/orders`, {
+        headers: {
+          cookie: `${authCookieName()}=${session}`,
+          "x-era-pathname": "/api/orders",
+          "x-era-method": "GET",
+        },
+      });
+      expect(res.status).toBe(500);
+      expect(findManySpy).not.toHaveBeenCalled();
+    } finally {
+      findFirstSpy.mockRestore();
+      findManySpy.mockRestore();
+    }
+  });
+
+  it("billing gate 402 does not retry list handler without tenant", async () => {
+    const session = await ownerAccessCookie(ORG_A, seedA, CP_A);
+    const billingGate = jest.fn().mockRejectedValue(
+      new SatelliteBillingBlockedError({
+        code: "BILLING_HARD_BLOCK",
+        message: "Billing blocked",
+        status: 402,
+        billingStatus: "HARD_BLOCK",
+      }),
+    );
+    const actualReadStaffSession = jest
+      .requireActual<typeof SatelliteKit>("@era/satellite-kit")
+      .readSatelliteStaffSession.bind(SatelliteKit);
+    const readSpy = jest.spyOn(SatelliteKit, "readSatelliteStaffSession").mockImplementation((input) =>
+      actualReadStaffSession({
+        ...input,
+        billingGate,
+      }),
+    );
+    const findManySpy = jest.spyOn(prisma.b2BOrder, "findMany");
+    try {
+      const res = await fetch(`${base}/api/orders`, {
+        headers: {
+          cookie: `${authCookieName()}=${session}`,
+          "x-era-pathname": "/api/orders",
+          "x-era-method": "GET",
+        },
+      });
+      expect(res.status).toBe(402);
+      expect(findManySpy).not.toHaveBeenCalled();
+    } finally {
+      readSpy.mockRestore();
+      findManySpy.mockRestore();
     }
   });
 

@@ -86,6 +86,9 @@ function applyBaseline() {
 }
 
 module.exports = async function globalSetup() {
+  if (process.env.WHOLESALE_INTEGRATION_DATABASE_URL?.trim()) {
+    process.env.DATABASE_URL = process.env.WHOLESALE_INTEGRATION_DATABASE_URL.trim();
+  }
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required for era-wholesale integration tests");
   }
