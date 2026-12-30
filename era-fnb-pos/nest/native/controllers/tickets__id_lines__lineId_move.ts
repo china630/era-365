@@ -6,6 +6,8 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { moveTicketLineToTicket } from "@/lib/services/ticket-merge.service";
+import { enqueueKitchenMoveChit } from "@/lib/kitchen-aux-print.service";
+import { prisma } from "@/lib/prisma";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
   enterFnbStaff,
@@ -36,12 +38,23 @@ export class TicketsIdLinesLineIdMoveController {
         const lineId = httpReq.params.lineId;
         const body = bodySchema.parse(httpReq.body ?? {});
         try {
+          const line = await prisma.ticketLine.findFirst({
+            where: { id: lineId, ticketId: sourceTicketId, organizationId },
+            select: { kitchenStatus: true },
+          });
           const result = await moveTicketLineToTicket(
             organizationId,
             sourceTicketId,
             lineId,
             body.targetTicketId,
           );
+          if (line && line.kitchenStatus !== "NEW" && line.kitchenStatus !== "VOID") {
+            await enqueueKitchenMoveChit({
+              organizationId,
+              ticketId: body.targetTicketId,
+              lineIds: [lineId],
+            });
+          }
           await recordFbAudit(
             {
               userId: session?.sub,

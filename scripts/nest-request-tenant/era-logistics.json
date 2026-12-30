@@ -1,0 +1,7 @@
+{
+  "enforce": true,
+  "allowlist": "era-logistics-allowlist.txt",
+  "strictTenantWrappers": ["withLogisticsStaffHttp"],
+  "backgroundJobs": [],
+  "trustedHandlers": []
+}

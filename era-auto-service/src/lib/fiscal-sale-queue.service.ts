@@ -41,7 +41,7 @@ export function startAutoServiceFiscalSaleQueueBackgroundDrain(): void {
   startFiscalSaleQueueBackgroundDrain({
     drainContext: {
       runInOrganization: (organizationId, fn) =>
-        Promise.resolve(runWithSatelliteTenant({ organizationId }, fn)),
+        runWithSatelliteTenant({ organizationId }, async () => await fn()),
     },
   });
   drainStarted = true;

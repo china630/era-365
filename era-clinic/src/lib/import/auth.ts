@@ -1,12 +1,14 @@
 import { assertClinicAdminRoute } from "@/lib/auth/clinic-admin-guard";
 import type { ClinicJson } from "@/lib/clinic-json";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 
 export async function assertClinicImportAccess(
   req: { url: string },
 ): Promise<
-  { userId: string; error?: undefined } | { userId?: undefined; error: ClinicJson }
+  | { session: SatelliteStaffSessionPayload; error?: undefined }
+  | { session?: undefined; error: ClinicJson }
 > {
   const guard = await assertClinicAdminRoute(req);
   if (guard.error) return { error: guard.error };
-  return { userId: guard.session.sub };
+  return { session: guard.session };
 }

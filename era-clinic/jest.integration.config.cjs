@@ -13,6 +13,9 @@ module.exports = {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@era/clinic-domain$": "<rootDir>/../packages/clinic-domain/src/index.ts",
     "^jose$": "<rootDir>/src/__tests__/integration/jose-stub.cjs",
+    "^@era/satellite-kit$": "<rootDir>/../packages/satellite-kit/src/index.ts",
+    "^@era/satellite-kit/auth/(.*)$": "<rootDir>/../packages/satellite-kit/src/auth/$1.ts",
+    "^@era/satellite-kit/tenancy/(.*)$": "<rootDir>/../packages/satellite-kit/src/tenancy/$1.ts",
   },
   transform: {
     "^.+\\.tsx?$": [

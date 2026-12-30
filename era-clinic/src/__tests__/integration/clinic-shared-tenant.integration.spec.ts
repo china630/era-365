@@ -1,7 +1,22 @@
 /**
  * SHARED tenancy with cleared process bind and two orgs on real Postgres.
  */
+import "reflect-metadata";
+import "@/lib/sat-bff-config";
 import { HttpException } from "@nestjs/common";
+import { signSatelliteSession } from "@era/satellite-kit/auth/session";
+import { signSatelliteRefreshToken } from "@era/satellite-kit/auth/satellite-staff-refresh";
+import {
+  satelliteStaffAccessCookieName,
+  satelliteStaffRefreshCookieName,
+} from "@era/satellite-kit/auth/satellite-staff-cookie-names";
+import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
+import { ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
+import { ALL_CLINIC_PERMISSIONS } from "@/lib/auth/clinic-permissions";
+import { CLINIC_ROLE } from "@/lib/clinic-roles";
+import { ImportController } from "../../../nest/native/controllers/import.controller";
+import { ImagingPhrasesController } from "../../../nest/native/controllers/imaging-phrases.controller";
+import { AuthRefreshController } from "../../../nest/native/controllers/auth_refresh.controller";
 
 type MockHttpRequest = {
   originalUrl?: string;
@@ -256,3 +271,209 @@ describe("clinic SHARED tenant integration", () => {
     await expect(ctrl.get_0(mockReq("/api/admin/audit"))).rejects.toMatchObject({ status: 401 });
   });
 });
+
+const CP_ADMIN_A = "00000000-0000-4000-8000-00000000a101";
+const CP_ADMIN_B = "00000000-0000-4000-8000-00000000b102";
+let phraseCodeA = "";
+let phraseCodeB = "";
+
+type StaffSeed = { userId: string; login: string };
+
+function staffNestReq(path: string, cookies?: Record<string, string>) {
+  const cookieHeader = cookies
+    ? Object.entries(cookies)
+        .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+        .join("; ")
+    : "";
+  const headers: Record<string, string> = {};
+  if (cookieHeader) headers.cookie = cookieHeader;
+  return {
+    originalUrl: path,
+    url: path,
+    method: "GET",
+    headers,
+    params: {},
+    body: undefined,
+    get(name: string) {
+      const key = name.toLowerCase();
+      if (key === "cookie") return cookieHeader || undefined;
+      return headers[name] ?? headers[key];
+    },
+  };
+}
+
+async function seedStaffAdmin(organizationId: string, tag: string, cpId: string): Promise<StaffSeed> {
+  return runWithSatelliteTenant({ organizationId }, async () => {
+    await ensureSystemClinicRoles(prisma, organizationId);
+    const adminRole = await prisma.role.findFirst({
+      where: { organizationId, code: CLINIC_ROLE.CLINIC_ADMIN },
+    });
+    if (!adminRole) throw new Error("CLINIC_ADMIN role missing");
+    const login = `admin-${tag}`;
+    const user =
+      (await prisma.user.findFirst({ where: { organizationId, login } })) ??
+      (await prisma.user.create({
+        data: {
+          organizationId,
+          login,
+          fullName: `Admin ${tag}`,
+          status: "ACTIVE",
+          roleId: adminRole.id,
+          controlPlaneUserId: cpId,
+          sessionVersion: 0,
+          passwordHash: "integration-placeholder", // secrets-scan:allow integration fixture password hash
+        },
+      }));
+    return { userId: user.id, login };
+  });
+}
+
+async function staffAccessCookie(organizationId: string, seed: StaffSeed, cpId: string): Promise<string> {
+  return signSatelliteSession({
+    sub: cpId,
+    login: seed.login,
+    role: CLINIC_ROLE.CLINIC_ADMIN,
+    fullName: `Admin ${seed.login}`,
+    organizationId,
+    permissions: [...ALL_CLINIC_PERMISSIONS],
+    sessionVersion: 0,
+  });
+}
+
+describe("clinic SHARED staff-gated Nest routes (integration)", () => {
+  const prevAuth = process.env.AUTH_JWT_SECRET;
+  let seedA: StaffSeed;
+  let seedB: StaffSeed;
+  let cookieA: string;
+  let cookieB: string;
+  const accessName = () => satelliteStaffAccessCookieName(SAT_STAFF_SERVICE);
+  const refreshName = () => satelliteStaffRefreshCookieName(SAT_STAFF_SERVICE);
+
+  beforeAll(async () => {
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
+    resetRuntimeConfigMemoryForTests();
+    setRuntimeConfigMemory({ deploymentTopology: "SHARED" });
+    clearProcessOrganizationBind();
+    await ensureTenant(ORG_A, "staff-a");
+    await ensureTenant(ORG_B, "staff-b");
+    seedA = await seedStaffAdmin(ORG_A, "a", CP_ADMIN_A);
+    seedB = await seedStaffAdmin(ORG_B, "b", CP_ADMIN_B);
+    const tag = Date.now();
+    phraseCodeA = `IMG-INTEG-A-${tag}`;
+    phraseCodeB = `IMG-INTEG-B-${tag}`;
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
+      await prisma.imagingPhrase.create({
+        data: {
+          organizationId: ORG_A,
+          organKey: "liver",
+          code: phraseCodeA,
+          textEn: "A",
+          textRu: "A",
+          textAz: "A",
+        },
+      });
+    });
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () => {
+      await prisma.imagingPhrase.create({
+        data: {
+          organizationId: ORG_B,
+          organKey: "liver",
+          code: phraseCodeB,
+          textEn: "B",
+          textRu: "B",
+          textAz: "B",
+        },
+      });
+    });
+    cookieA = await staffAccessCookie(ORG_A, seedA, CP_ADMIN_A);
+    cookieB = await staffAccessCookie(ORG_B, seedB, CP_ADMIN_B);
+  });
+
+  afterAll(() => {
+    if (prevAuth === undefined) delete process.env.AUTH_JWT_SECRET;
+    else process.env.AUTH_JWT_SECRET = prevAuth;
+  });
+
+  beforeEach(() => {
+    clearProcessOrganizationBind();
+  });
+
+  it("isolates imaging-phrases per organization with staff cookies", async () => {
+    const imaging = new ImagingPhrasesController();
+    const rowsA = (await imaging.get_0(
+      staffNestReq("/api/imaging-phrases", { [accessName()]: cookieA }),
+    )) as Array<{ code: string }>;
+    const codesA = rowsA.map((r) => r.code);
+    expect(codesA).toContain(phraseCodeA);
+    expect(codesA).not.toContain(phraseCodeB);
+
+    const rowsB = (await imaging.get_0(
+      staffNestReq("/api/imaging-phrases", { [accessName()]: cookieB }),
+    )) as Array<{ code: string }>;
+    const codesB = rowsB.map((r) => r.code);
+    expect(codesB).toContain(phraseCodeB);
+    expect(codesB).not.toContain(phraseCodeA);
+  });
+
+  it("import list works per org and rejects unauthenticated callers", async () => {
+    const importCtl = new ImportController();
+    const listA = await importCtl.get_0(
+      staffNestReq("/api/import", { [accessName()]: cookieA }),
+    );
+    const listB = await importCtl.get_0(
+      staffNestReq("/api/import", { [accessName()]: cookieB }),
+    );
+    expect(Array.isArray(listA)).toBe(true);
+    expect(Array.isArray(listB)).toBe(true);
+    expect((listA as unknown[]).length).toBeGreaterThan(0);
+
+    await expect(importCtl.get_0(staffNestReq("/api/import"))).rejects.toMatchObject({ status: 401 });
+    await expect(
+      imagingPhrasesNoAuth(new ImagingPhrasesController()),
+    ).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("refresh with only the refresh cookie mints a new access session", async () => {
+    const refreshToken = await signSatelliteRefreshToken({
+      sub: CP_ADMIN_A,
+      organizationId: ORG_A,
+      sessionVersion: 0,
+    });
+    const ctl = new AuthRefreshController();
+    const res = {
+      statusCode: 200,
+      body: undefined as unknown,
+      cookies: {} as Record<string, string>,
+      status(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      json(data: unknown) {
+        this.body = data;
+        return this;
+      },
+      cookie(name: string, value: string) {
+        this.cookies[name] = value;
+        return this;
+      },
+      clearCookie() {
+        return this;
+      },
+      setHeader() {
+        return this;
+      },
+      headersSent: false,
+    };
+    await ctl.post(
+      staffNestReq("/api/auth/refresh", { [refreshName()]: refreshToken }) as never,
+      res as never,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.cookies[accessName()]).toBeTruthy();
+    expect(res.body).toMatchObject({ authenticated: true, user: { id: CP_ADMIN_A } });
+  });
+});
+
+async function imagingPhrasesNoAuth(ctrl: ImagingPhrasesController) {
+  return ctrl.get_0(staffNestReq("/api/imaging-phrases"));
+}

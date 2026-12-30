@@ -2,9 +2,19 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR7 CRM @`05d91bd04` / [#261](https://github.com/china630/era-365/pull/261)):** CRM rollup **🟡** unchanged; build/worker proofs only. `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR7 CRM review @`752cce28a` / [#261](https://github.com/china630/era-365/pull/261)):** CRM line rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); AC-CRM-AUTH-UNIFIED proof deepen only. `crm.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `b28386176` hotel SHARED tenant R3):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors — Elektraweb login `runInSatelliteTenant`, guest-request **no** org header, integration **15**; (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅ — no field multi-org UAT); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` · rollup **🟡**); (4) `Hotel-Sprint-Index` + `docs/editions/hotel.yaml` **unchanged** (gate/sell); (5) `check:acceptance` + `:strict` PASS (41 legacy WARN); (6) `era-readiness-matrix` N/A. OTA **open**: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `156ab6a9a` hotel SHARED tenant R2):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors (`runInSatelliteTenant` callbacks, integration **13**); (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (not Scaffold ✅ — no field multi-org UAT); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]` · rollup **🟡**); (4) `Hotel-Sprint-Index` preamble — `hotel.yaml` **unchanged**; (5) `check:acceptance` + `:strict` PASS; (6) `era-readiness-matrix` N/A. OTA **open**: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
+
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #260 `525dd1674` hotel SHARED tenant PR5):** (1) COVERAGE `hotel.md` UNIFIED-AUTH-01 API actors; (2) Industry IM AC-HOT-AUTH-UNIFIED **🟡** (explicit Nest tenant + Postgres integration — not Scaffold ✅); (3) PRM Hotel line **unchanged** (Gate ✅ · BE ✅ · UI/Demo ✅ · Pilot open · rollup worst layer unchanged); (4) `Hotel-Sprint-Index` preamble note — `hotel.yaml` unchanged; (5) `check:acceptance` + `:strict` PASS; hotel `test:integration` **4**; (6) `era-readiness-matrix` N/A. Generic OTA webhook **open** on SHARED: [nest-public-routes.md](../module-maps/hotel-pms/nest-public-routes.md).
 
 **Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -66,7 +76,7 @@
 | Retail | unchanged | unchanged | 🟡 SCREEN; AC-RTL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `retail.yaml` untouched |
 | Logistics | unchanged | unchanged | 🟡 SCREEN; AC-LOG-AUTH-UNIFIED 🟡 | unchanged | unchanged | `logistics.yaml` untouched |
 | Construction | unchanged | unchanged | 🟡 SCREEN; AC-CON-AUTH-UNIFIED 🟡 | unchanged | unchanged | `construction.yaml` untouched |
-| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 | unchanged | unchanged | `crm.yaml` untouched |
+| CRM | unchanged | unchanged | 🟡 SCREEN; AC-CRM-AUTH-UNIFIED 🟡 (@`05d91bd04` build + Postgres **7**) | unchanged | unchanged | `crm.yaml` untouched |
 | Auto service | unchanged | unchanged | 🟡 SCREEN; AC-AUTO-AUTH-UNIFIED 🟡 | unchanged | unchanged | `auto-service.yaml` untouched |
 | Wholesale | unchanged | unchanged | 🟡 SCREEN; AC-WHL-AUTH-UNIFIED 🟡 | unchanged | unchanged | `wholesale.yaml` untouched |
 | Bank ops | unchanged | unchanged | 🟡 SCREEN; AC-BANK-AUTH-UNIFIED 🟡 | unchanged | unchanged | Bank module sell via Bank PRM; DBO separate |

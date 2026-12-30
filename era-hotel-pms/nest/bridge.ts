@@ -10,6 +10,7 @@ import {
   loadHotelSessionUser,
   type HotelSessionUser,
 } from "@/lib/auth/session";
+import { runWithNestHttp } from "@/lib/nest-http-context";
 import { runWithSatelliteTenant, agencyAuthCookieName, getBearerOrCookieToken } from "@era/satellite-kit";
 
 /** Express Request plus the session the staff guard writes. Params stay the Express dictionary. */
@@ -58,18 +59,52 @@ export async function runWithHotelTenant<T>(
 ): Promise<T> {
   const organizationId = session.organizationId?.trim();
   if (!organizationId) throw new Error("Unauthorized");
-  return runWithSatelliteTenant({ organizationId }, fn);
+  return runWithSatelliteTenant({ organizationId }, async () => await fn());
 }
 
+function isStaffGuardUnauthorized(err: unknown): boolean {
+  if (err == null || typeof err !== "object" || !("getStatus" in err)) return false;
+  return (err as HttpException).getStatus() === 401;
+}
+
+/** Optional staff ALS (refresh cookie only, no access session). */
 export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
   try {
     await hotelStaffGuard.canActivate({
       switchToHttp: () => ({ getRequest: () => req }),
     } as never);
-  } catch {
-    return fn();
+  } catch (err) {
+    if (isStaffGuardUnauthorized(err)) return fn();
+    throw err;
   }
   return runWithHotelTenant(await hotelNestSession(req), fn);
+}
+
+export function withHotelOptionalStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, () => runWithStaffTenantIfPresent(req, fn));
+}
+
+/** Public Nest route: no staff session required. */
+export function withHotelPublicHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, fn);
+}
+
+/** Staff session required; errors other than 401 propagate (no tenant bypass). */
+export async function withHotelStaffHttp<T>(req: StaffRequest, fn: () => Promise<T>): Promise<T> {
+  return runWithNestHttp(req, async () => {
+    try {
+      await hotelStaffGuard.canActivate({
+        switchToHttp: () => ({ getRequest: () => req }),
+      } as never);
+    } catch (err) {
+      if (isStaffGuardUnauthorized(err)) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
+      throw err;
+    }
+    const session = await hotelNestSession(req);
+    return runWithHotelTenant(session, fn);
+  });
 }
 
 export function nestQuery(req: StaffRequest): URLSearchParams {

@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout checklist (2026-12-30 ERA Acceptance Standard — PR #259 retail SHARED Nest tenant):** (1) COVERAGE `retail.md` `UNIFIED-AUTH-01` API/negatives deepen; (2) IM AC-RET-TENANT **🟡** + Industry AC-RTL-AUTH-UNIFIED **🟡** (integration Postgres, not Scaffold ✅); (3) PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]` · rollup **🟡** · Sell/`mvp` **unchanged**; (4) `Retail-Sprint-Index` note — `retail.yaml` untouched; (5) `check:acceptance` + `:strict` (run on closeout); (6) `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 event token):** Gate / BE ✅ / UI 🟡 / Demo / Pilot / Sell unchanged. Rollup stays the existing worst layer. No new screen. `retail.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 Nest query URL):** Product search, import, fiscal devices, offline sync, login journal, open shifts, prescription queue, and settlement confirmation build the missing request URL inside the Nest handler. No new screen. AC rows stay as they are. Gate / BE / UI / Demo / Pilot / Sell unchanged. Edition yaml untouched. Not on the droplet until the next retail image. `era-readiness-matrix` N/A.

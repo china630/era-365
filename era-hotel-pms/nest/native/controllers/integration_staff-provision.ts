@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
@@ -12,7 +12,7 @@ export class IntegrationStaffProvisionController {
   @Post("api/integration/staff-provision")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   await ensureManagedSecretsFresh();

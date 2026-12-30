@@ -25,15 +25,16 @@ export async function outletPrecheckHasRelayDelivery(
 }
 
 /**
- * Web precheck response `printerConfigured`: true only when this request queued relay delivery on the job.
- * Until PR #256 wires relay on web createPrintJob, this stays false so the browser print page opens.
+ * Web precheck `printerConfigured`: true only when this PrintJob is queued for relay delivery (PR #256).
+ * Browser print opens when false (no relay device or no relay_status on the job).
  */
 export function webPrecheckPrinterConfiguredFromJob(job: {
   relayDeviceId?: string | null;
   relayStatus?: string | null;
 }): boolean {
   const relay = job.relayDeviceId?.trim();
-  return Boolean(relay && job.relayStatus?.trim());
+  const relayStatus = job.relayStatus?.trim();
+  return Boolean(relay && relayStatus);
 }
 
 /** @deprecated use webPrecheckPrinterConfiguredFromJob for web; outlet helper is not web printerConfigured */

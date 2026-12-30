@@ -397,7 +397,7 @@ export default function NewModeLineRow({
             }
             return;
           }
-          void applyLineOp(pendingOp, pin);
+          return applyLineOp(pendingOp, pin);
         }}
       />
 

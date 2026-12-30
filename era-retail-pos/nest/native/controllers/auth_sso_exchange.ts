@@ -3,12 +3,12 @@ import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import {
   consumeSsoSignatureOnce,
-  enterSatelliteTenant,
   executeSatelliteSsoExchange,
   finishUnifiedStaffLoginCookies,
   orchestratorStaffAuthClientFromEnv,
   resolveOrchestratorStaffUserIdByEmail,
   resolveVerifiedSsoFinanceRole,
+  runInSatelliteTenant,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -49,68 +49,69 @@ export class AuthSsoExchangeController {
           return sendJson(httpRes, { error: "SSO ticket already used" }, 401);
         }
 
-        enterSatelliteTenant({ organizationId: body.organizationId });
-        await ensureSystemRoles(prisma, body.organizationId);
+        return runInSatelliteTenant(body.organizationId, async () => {
+          await ensureSystemRoles(prisma, body.organizationId);
 
-        const { user } = await executeSatelliteSsoExchange({ ...body, financeRole }, prisma);
+          const { user } = await executeSatelliteSsoExchange({ ...body, financeRole }, prisma);
 
-        const dbUser = await getUserWithRoleById(user.id);
-        if (!dbUser) return sendJson(httpRes, { error: "SSO user missing" }, 500);
+          const dbUser = await getUserWithRoleById(user.id);
+          if (!dbUser) return sendJson(httpRes, { error: "SSO user missing" }, 500);
 
-        const isOwner = user.isOwner === true || dbUser.role.code === OWNER_ROLE_CODE;
-        const permissions = grantsForUser({
-          login: dbUser.login,
-          email: body.email,
-          role: dbUser.role,
-          isOwner,
-        });
-
-        const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
-          orchestratorStaffAuthClientFromEnv(),
-          body.email,
-        );
-        const localRow = await prisma.user.findUnique({ where: { id: dbUser.id } });
-        if (
-          localRow?.controlPlaneUserId &&
-          localRow.controlPlaneUserId !== orchStaff.userId
-        ) {
-          return sendJson(httpRes, { error: "Invalid SSO signature" }, 401);
-        }
-        if (localRow && !localRow.controlPlaneUserId) {
-          await prisma.user.update({
-            where: { id: localRow.id },
-            data: {
-              controlPlaneUserId: orchStaff.userId,
-              sessionVersion: orchStaff.sessionVersion,
-            },
-          });
-        }
-
-        const publicBody = await finishUnifiedStaffLoginCookies({
-          res: httpRes,
-          service: SAT_STAFF_SERVICE,
-          orchestratorUserId: orchStaff.userId,
-          sessionVersion: orchStaff.sessionVersion,
-          session: {
-            login: user.login,
+          const isOwner = user.isOwner === true || dbUser.role.code === OWNER_ROLE_CODE;
+          const permissions = grantsForUser({
+            login: dbUser.login,
             email: body.email,
-            role: dbUser.role.code,
-            roles: user.roles,
-            fullName: user.fullName,
-            organizationId: body.organizationId,
+            role: dbUser.role,
             isOwner,
-            financeRole: user.financeRole,
-            permissions,
-          },
-          jsonBody: {
-            user: {
-              ...user,
-              id: orchStaff.userId,
+          });
+
+          const orchStaff = await resolveOrchestratorStaffUserIdByEmail(
+            orchestratorStaffAuthClientFromEnv(),
+            body.email,
+          );
+          const localRow = await prisma.user.findUnique({ where: { id: dbUser.id } });
+          if (
+            localRow?.controlPlaneUserId &&
+            localRow.controlPlaneUserId !== orchStaff.userId
+          ) {
+            return sendJson(httpRes, { error: "Invalid SSO signature" }, 401);
+          }
+          if (localRow && !localRow.controlPlaneUserId) {
+            await prisma.user.update({
+              where: { id: localRow.id },
+              data: {
+                controlPlaneUserId: orchStaff.userId,
+                sessionVersion: orchStaff.sessionVersion,
+              },
+            });
+          }
+
+          const publicBody = await finishUnifiedStaffLoginCookies({
+            res: httpRes,
+            service: SAT_STAFF_SERVICE,
+            orchestratorUserId: orchStaff.userId,
+            sessionVersion: orchStaff.sessionVersion,
+            session: {
+              login: user.login,
+              email: body.email,
+              role: dbUser.role.code,
+              roles: user.roles,
+              fullName: user.fullName,
+              organizationId: body.organizationId,
+              isOwner,
+              financeRole: user.financeRole,
               permissions,
             },
-          },
+            jsonBody: {
+              user: {
+                ...user,
+                id: orchStaff.userId,
+                permissions,
+              },
+            },
+          });
+          return sendJson(httpRes, publicBody, 200);
         });
-        return sendJson(httpRes, publicBody, 200);
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

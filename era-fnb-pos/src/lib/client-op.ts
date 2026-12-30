@@ -55,6 +55,15 @@ export async function beginClientOp<T = unknown>(
   }
 
   if (existing) {
+    for (let i = 0; i < 75; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      const pending = await prisma.fnbClientOp.findUnique({
+        where: clientOpUniqueWhere(organizationId, trimmedId),
+      });
+      if (pending && clientOpHasStoredResponse(pending.responseJson)) {
+        return { duplicate: true, response: pending.responseJson as T };
+      }
+    }
     return { duplicate: false };
   }
 
@@ -84,6 +93,15 @@ export async function beginClientOp<T = unknown>(
   }
 
   return { duplicate: false };
+}
+
+/** Drop a client-op row so a later attempt is not treated as a duplicate (e.g. blocked fire). */
+export async function abandonClientOp(organizationId: string, clientOpId: string): Promise<void> {
+  const trimmedId = clientOpId.trim();
+  if (!trimmedId) return;
+  await prisma.fnbClientOp.deleteMany({
+    where: { organizationId, clientOpId: trimmedId },
+  });
 }
 
 export async function completeClientOp(

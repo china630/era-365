@@ -5,7 +5,7 @@ import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { prisma } from "@/lib/prisma";
 import { getUserPermissions } from "@/lib/services/user.service";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { sendJson, withHotelPublicHttp } from "../../bridge";
 
 @Controller()
 export class AuthRefreshController {
@@ -15,7 +15,7 @@ export class AuthRefreshController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    await runWithStaffTenantIfPresent(httpReq, async () => {
+    await withHotelPublicHttp(httpReq, async () => {
       const out = await handleSatelliteStaffRefreshRequest({
         req: httpReq,
         res: httpRes,

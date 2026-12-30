@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 request-scoped tenant PR9):** Per-request Nest tenant bind (`AS-TENANT-01`); Postgres `auto-shared-auth-tenant.integration.spec.ts`; production SHARED not enabled. AC-AUTO-TENANT 🟡 unchanged (live pool + field UAT still open). No Scaffold ✅. Gate/Pilot/`auto-service.yaml` untouched.
+
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Work-order fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + work-order completion on B2C pay. Gate/Pilot/`auto-service.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; auto unchanged. Gate/Pilot/`auto-service.yaml` untouched. `era-readiness-matrix` N/A.
@@ -22,7 +24,7 @@
 | AC-AUTO-WO | Work order CRUD + close event | ✅ | [ ] | `__tests__/auto-wo-negative.spec.ts` | Negative: module gate 403; COMPLETED refuses labor/parts |
 | AC-AUTO-APPT | Appointments + bay calendar contours | ✅ | [ ] | `__tests__/auto-appt-negative.spec.ts` | Negative: module gate; empty vehiclePlate |
 | AC-AUTO-PLAT | Platform notifications/booking cron + commerce on complete | ✅ | [ ] | `__tests__/auto-plat-negative.spec.ts` | Negative: module gate; cron secret unauthorized |
-| AC-AUTO-TENANT | SHARED pool: `organizationId` on ops rows + composite uniques | 🟡 | [ ] | CP-TENANT-01; kit tenant extension | **Excluded from Scaffold BE rollup.** Schema + filter landed; not Scaffold ✅ (no live SHARED pool / field two-org UAT) |
+| AC-AUTO-TENANT | SHARED pool: `organizationId` on ops rows + per-request Nest bind | 🟡 | [ ] | CP-TENANT-01; `AS-TENANT-01`; integration `auto-shared-auth-tenant.integration.spec.ts` | **Excluded from Scaffold BE rollup.** PR9 explicit ALS on Nest routes; not Scaffold ✅ until live SHARED pool + field two-org UAT |
 | AC-AUT-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `auto-rbac` + `auto-rbac-doors` + page/API inventory + role-name grep; ADR auto-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v2, clone + assign | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-AUTO-TENANT) → **✅**.  

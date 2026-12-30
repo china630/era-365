@@ -14,7 +14,21 @@ import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { isShiftStale } from "@/lib/business-day";
 import { cashDrawerForShift } from "@/lib/cash-drawer";
 import { recordFbAudit } from "@/lib/satellite-audit";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestOutletId, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import {
+  enterFnbStaff,
+  fnbNestSession,
+  nestHeader,
+  nestOutletId,
+  nestQuery,
+  readNestForm,
+  rejectMissingAgency,
+  runWithFnbTenant,
+  runWithStaffTenantIfPresent,
+  sendBytes,
+  sendJson,
+  sendRouteError,
+  denyPinOutletAccess,
+} from "../../bridge";
 
 const openSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -53,6 +67,9 @@ export class ShiftsOpenController {
     const maySales = session
       ? sessionHasFnbPermission(session, PERMISSIONS.SCREEN_SALES)
       : false;
+    if (shift && (await denyPinOutletAccess(session, shift.outletId, httpRes, sendJson))) {
+      return;
+    }
     if (!shift) {
       return sendJson(httpRes, {
         status: "NONE",

@@ -6,6 +6,7 @@ import {
   orchestratorStaffAuthClientFromEnv,
   resolveOrchestratorStaffUserIdByEmail,
   resolveVerifiedSsoFinanceRole,
+  runInSatelliteTenant,
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
 import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
@@ -13,7 +14,7 @@ import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { prisma } from "@/lib/prisma";
 import { getUserPermissions, recordUserLogin } from "@/lib/services/user.service";
 import { provisionSsoFinanceUser } from "@/lib/services/hotel-auth.service";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, sendJson, sendRouteError, withHotelPublicHttp } from "../../bridge";
 
 /**
  * SEC-SSO-02/01: Orchestrator mints HMAC (v2/v3); replay guard via consumeSsoSignatureOnce.
@@ -27,7 +28,8 @@ export class AuthSsoExchangeController {
     @Req() httpReq: Request,
     @Res({ passthrough: false }) httpRes: Response,
   ) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    try {
+      await withHotelPublicHttp(httpReq, async () => {
       const body = ssoExchangeBodySchema.parse(httpReq.body);
       if (body.expiresAt < Math.floor(Date.now() / 1000)) {
         throw new HttpException({ error: "SSO token expired" }, 401);
@@ -52,6 +54,7 @@ export class AuthSsoExchangeController {
       const isOwner =
         financeRole === "BUSINESS_OWNER" || body.financeRole === "BUSINESS_OWNER";
 
+      await runInSatelliteTenant(organizationId, async () => {
       const provisioned = await provisionSsoFinanceUser({
         organizationId,
         email: body.email,
@@ -123,6 +126,10 @@ export class AuthSsoExchangeController {
         },
       });
       sendJson(httpRes, publicBody, 200);
-    });
+      });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
   }
 }

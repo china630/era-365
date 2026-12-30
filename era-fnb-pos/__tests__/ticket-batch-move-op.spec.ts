@@ -104,7 +104,7 @@ describe("ticket batch move / op helpers", () => {
   it("webPrecheckPrinterConfiguredFromJob is true when job has relay delivery fields", async () => {
     const { webPrecheckPrinterConfiguredFromJob } = await import("@/lib/precheck-printer");
     expect(
-      webPrecheckPrinterConfiguredFromJob({ relayDeviceId: "relay-1", relayStatus: "QUEUED" }),
+      webPrecheckPrinterConfiguredFromJob({ relayDeviceId: "relay-1", relayStatus: "PENDING" }),
     ).toBe(true);
   });
 

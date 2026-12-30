@@ -241,6 +241,102 @@ describe("fnb rbac catalog", () => {
     );
   });
 
+  it("catalog v10 merges PR3 waiter_kitchen + PR1A staff.outlets.manage on stored roles", async () => {
+    expect(FNB_PERMISSION_CATALOG_VERSION).toBe(10);
+    const store = new Map<
+      string,
+      {
+        id: string;
+        code: string;
+        name: string;
+        permissionsJson: string;
+        isSystem: boolean;
+        cloneFromCode: string | null;
+        permissionCatalogVersion: number;
+      }
+    >();
+    const db = {
+      role: {
+        findFirst: async ({
+          where,
+        }: {
+          where: { organizationId: string; code: string };
+        }) => store.get(`${where.organizationId}:${where.code}`) ?? null,
+        findMany: async ({ where }: { where: { organizationId: string } }) =>
+          [...store.values()].filter((r) => r.id.startsWith(where.organizationId)),
+        create: async ({
+          data,
+        }: {
+          data: {
+            organizationId: string;
+            code: string;
+            name: string;
+            isSystem: boolean;
+            permissionsJson: string;
+            permissionCatalogVersion: number;
+          };
+        }) => {
+          const row = {
+            id: `${data.organizationId}:${data.code}`,
+            code: data.code,
+            name: data.name,
+            permissionsJson: data.permissionsJson,
+            isSystem: data.isSystem,
+            cloneFromCode: null,
+            permissionCatalogVersion: data.permissionCatalogVersion,
+          };
+          store.set(row.id, row);
+          return row;
+        },
+        update: async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const row = store.get(where.id)!;
+          Object.assign(row, data);
+          return row;
+        },
+      },
+    };
+    const stored = serializePermissions([PERMISSIONS.SCREEN_HOME, PERMISSIONS.SCREEN_FLOOR]);
+    for (const code of ["FB_WAITER", "FB_CASHIER", "FB_MANAGER", "BUSINESS_OWNER"] as const) {
+      store.set(`org-9:${code}`, {
+        id: `org-9:${code}`,
+        code,
+        name: code,
+        permissionsJson: stored,
+        isSystem: code !== "BUSINESS_OWNER",
+        cloneFromCode: null,
+        permissionCatalogVersion: 8,
+      });
+    }
+    store.set("org-9:FB_KITCHEN", {
+      id: "org-9:FB_KITCHEN",
+      code: "FB_KITCHEN",
+      name: "Kitchen",
+      permissionsJson: serializePermissions([PERMISSIONS.SCREEN_KDS, PERMISSIONS.KDS_BUMP]),
+      isSystem: true,
+      cloneFromCode: null,
+      permissionCatalogVersion: 8,
+    });
+    await ensureSystemFnbRoles(db as never, "org-9", "fnb");
+    for (const code of ["FB_WAITER", "FB_CASHIER", "FB_MANAGER", "BUSINESS_OWNER"]) {
+      expect(parsePermissions(store.get(`org-9:${code}`)!.permissionsJson)).toContain(
+        PERMISSIONS.SCREEN_WAITER_KITCHEN,
+      );
+      expect(store.get(`org-9:${code}`)!.permissionCatalogVersion).toBe(10);
+    }
+    expect(parsePermissions(store.get("org-9:FB_MANAGER")!.permissionsJson)).toContain(
+      PERMISSIONS.STAFF_OUTLETS_MANAGE,
+    );
+    expect(parsePermissions(store.get("org-9:FB_KITCHEN")!.permissionsJson)).not.toContain(
+      PERMISSIONS.SCREEN_WAITER_KITCHEN,
+    );
+  });
+
   it("template reset for system role", () => {
     const t = templatePermissionsForReset(
       { code: "FB_CASHIER", cloneFromCode: null },

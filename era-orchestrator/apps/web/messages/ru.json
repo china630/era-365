@@ -2927,5 +2927,12 @@
       "env": "Окружение",
       "missing": "Нет"
     }
+  },
+  "workforce": {
+    "busy": "…",
+    "fnbOutletsLegend": "Точки F&B",
+    "fnbOutletsEmpty": "Нет активных точек F&B",
+    "fnbOutletsPrimary": "Основная",
+    "fnbOutletsRegistrationHint": "Если сотрудник уже привязан к точке только в F&B, доступ сохраняется. Зарегистрируйте отдельный коммерческий outlet в Workspace → Structure (F&B POS); StructureService вызывает FnbOutletMaterializeService. Не сопоставляйте разные коммерческие коды с чужой ops-точкой."
   }
 }

@@ -128,7 +128,7 @@ describe("native folio, cash, and settlement controllers", () => {
       expect(source).not.toContain("sendBytes(");
       if (name === "settlement_pending.ts") {
         expect(source).not.toContain("@UseGuards(HotelStaffGuard)");
-        expect(source).toContain("runWithStaffTenantIfPresent");
+        expect(source).toContain("withHotelPublicHttp");
         expect(source).toContain("assertPosBridgeOrPermission");
       } else {
         expect(source).toContain("@UseGuards(HotelStaffGuard)");

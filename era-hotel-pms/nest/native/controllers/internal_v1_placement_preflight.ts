@@ -1,6 +1,6 @@
 import { Controller, HttpException, HttpCode, Get, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { computePrismaMigrationHash } from "@era/satellite-kit/placement";
 import { prisma } from "@/lib/prisma";
 import { getSecret } from "@era/satellite-kit/secrets";
@@ -33,7 +33,7 @@ export class InternalV1PlacementPreflightController {
   @Get("api/internal/v1/placement/preflight")
   @HttpCode(200)
   async get_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
@@ -47,7 +47,7 @@ export class InternalV1PlacementPreflightController {
   @Post("api/internal/v1/placement/preflight")
   @HttpCode(200)
   async post_1(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   return preflight(httpReq);

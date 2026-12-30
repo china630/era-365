@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { journalTicketBundles } from "@/lib/pos-report.service";
 import { daySeqMap } from "@/lib/ticket-helpers";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { sessionResolvedOutletId } from "@/lib/outlet-session-scope";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const querySchema = z.object({
@@ -45,7 +46,7 @@ export class ReportsJournalController {
       outletId: url.searchParams.get("outletId") ?? undefined,
       date: url.searchParams.get("date") ?? undefined,
     });
-    const outletId = q.outletId ?? (nestOutletId(httpReq));
+    const outletId = q.outletId ?? sessionResolvedOutletId(session, nestOutletId(httpReq));
     if (!outletId) return sendJson(httpRes, { error: "Select an outlet" }, 400);
     const ymd = q.date ?? todayBakuYmd();
     const { start, end } = bakuDayBounds(ymd);

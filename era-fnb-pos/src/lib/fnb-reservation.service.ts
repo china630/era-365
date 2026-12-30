@@ -48,6 +48,7 @@ export function createTicketForReservation(data: {
   covers: number;
   guestName: string | null;
   openedByName: string | null;
+  waiterStaffRosterId?: string | null;
 }) {
   return prisma.ticket.create({
     data: {
@@ -57,6 +58,7 @@ export function createTicketForReservation(data: {
       covers: data.covers,
       guestName: data.guestName,
       openedByName: data.openedByName,
+      waiterStaffRosterId: data.waiterStaffRosterId ?? null,
       subtotalAzn: 0,
       totalAzn: 0,
     },
