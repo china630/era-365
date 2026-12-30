@@ -3,6 +3,8 @@
 **Canon:** [ERA-Acceptance-Standard](../products/ERA-Acceptance-Standard.md) · [ADR unified-auth-and-sessions](../adr/unified-auth-and-sessions.md)  
 **Coverage:** `UNIFIED-AUTH-01` per satellite (`docs/coverage/<satellite>.md`) · cross-cutting [PLATFORM-AUTH-UNIFIED](../coverage/shared.md#unified-staff-auth-cross-cutting)  
 **Product readiness:** [Industry-Unified-Auth-Product-Readiness.md](./Industry-Unified-Auth-Product-Readiness.md)  
+**Closeout (2026-12-30 PR #243 round 4 `d072462b9` Acceptance checklist 1–6):** (1) COVERAGE hotel/crm (+ cross shared note) UNIFIED-AUTH actors #260/#261 tenant + #243 canonical login body/refresh. (2) IM AC-* **🟡** — not Scaffold ✅. (3) Industry PRM rollups **unchanged** (worst **🟡**). (4) Platform-Sprint-Index sync; **no** `docs/editions/*.yaml`. (5) `check:acceptance` + `:strict` PASS. (6) `era-readiness-matrix` N/A. Negatives: hotel IT **15**, CRM IT **7**, F&B IT **2**.
+
 **Closeout (2026-12-30 PR #243 round 4 merge #260 + #261 CRM):** Above hotel closeout plus CRM login `staffLoginFailureJsonBody` + #261 `withCrmOptionalStaffHttp` / `runInSatelliteTenant`; COVERAGE/IM AC-CRM merged. CRM integration on closeout run. AC-* **🟡**.
 
 **Closeout (2026-12-30 PR #243 round 4 merge #260 `f2fcbdf89`):** Hotel login: #260 `withHotelOptionalStaffHttp` + post-auth `runInSatelliteTenant` + `sendRouteError`; #243 `staffLoginFailureJsonBody` on failed login; refresh #260 `withHotelPublicHttp` + org filter + #243 canonical `sub`. `tsconfig` excludes `scripts/ops` + integration path. COVERAGE/IM AC-HOT combined; HOT-MDM-01 single row + `ROW_IDS.txt`. Hotel integration **15/15**; F&B integration **2/2**. AC-* **🟡**; `era-readiness-matrix` N/A.

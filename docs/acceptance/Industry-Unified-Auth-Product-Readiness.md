@@ -2,6 +2,8 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 round 4 `d072462b9` Acceptance checklist 1–6):** Steps 1–5 per ERA Standard on HEAD `d072462b9`; Gate/BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); `hotel.yaml` / `crm.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #243 round 4 + #261 CRM tenant):** Merge #260 hotel SHARED + #243 canonical login/refresh; merge #261 CRM `runInSatelliteTenant` + #243 `staffLoginFailureJsonBody` / SSO orch resolve. PRM rollups **unchanged** (**🟡**); `hotel.yaml` / `crm.yaml` untouched; `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #243 round 4 merge #260):** Hotel SHARED tenant (#260) + canonical id/login body (#243); PRM rollups **unchanged** (**🟡**); `hotel.yaml` untouched; `check:acceptance` + `:strict` PASS.

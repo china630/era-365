@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR #243 round 4 `d072462b9` acceptance checklist 1–6: Industry IM/PRM/Platform-Sprint + shared COVERAGE; hotel/crm rows on merge commits. AC-* **🟡**; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #243 round 4: merge #260 hotel + #261 CRM; #243 `staffLoginFailureJsonBody` on CRM/hotel login; hotel tsconfig `scripts/ops`. |
 | 2026-12-30 | PR #243 round 4 merge #260 hotel SHARED tenant + #243 login failure body / refresh sub; conflict resolution auth_login, tsconfig, hotel.md, Industry IM. |
 | 2026-12-30 | PR7 r5 @`a371fe5e5` ([#261](https://github.com/china630/era-365/pull/261)): calendar sync ERROR preservation + tests **4**; jest **306**; COVERAGE/IM/PRM closeout. AC-CRM-TENANT **🟡**. `check:acceptance` + `:strict`. |

@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-30: PR #243 round 4 `d072462b9` — merge #260 hotel + #261 CRM; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 round 3 `d05873900` — merge #259 retail SHARED; F&B IT PK-aligned seeds; `STAFF_MIGRATE_*` export; Acceptance checklist 1–6; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 `2931ab98d` Acceptance checklist 1–6 — COVERAGE/Industry IM/PRM closeout; `check:acceptance` + `:strict` PASS; AC-* **🟡**; gate/sell/`*.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-30: PR #243 merge `master` #254 + export/remap hardening (no rebuild fallback; hotel `tsc` exclude `scripts/ops`); migrate CI **24/24**; AC-* **🟡**; no gate/sell/`*.yaml`. `era-readiness-matrix` N/A.
