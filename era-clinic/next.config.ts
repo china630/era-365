@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
             request === "crypto" ||
             request === "fs" ||
             request === "path" ||
+            request === "net" ||
             request?.startsWith("node:")
           ) {
             return callback(null, `commonjs ${request}`);

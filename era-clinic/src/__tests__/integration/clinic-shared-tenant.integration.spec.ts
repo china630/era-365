@@ -14,6 +14,7 @@ import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
 import { ALL_CLINIC_PERMISSIONS } from "@/lib/auth/clinic-permissions";
 import { CLINIC_ROLE } from "@/lib/clinic-roles";
+import { todayBakuYmd } from "@/lib/baku-day";
 import { ImportController } from "../../../nest/native/controllers/import.controller";
 import { ImagingPhrasesController } from "../../../nest/native/controllers/imaging-phrases.controller";
 import { AuthRefreshController } from "../../../nest/native/controllers/auth_refresh.controller";
@@ -125,7 +126,7 @@ describe("clinic SHARED tenant integration", () => {
   });
 
   it("isolates procedure-load cache per organization", async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayBakuYmd();
     const scheduledAt = new Date(`${today}T10:00:00+04:00`);
     await runWithSatelliteTenant({ organizationId: ORG_A }, async () => {
       const patient = await prisma.patientRef.create({
