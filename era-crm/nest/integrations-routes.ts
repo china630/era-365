@@ -27,13 +27,28 @@ import { enqueueInboundDrain } from "@/lib/integrations/inbound.worker";
 import { getSatelliteSession } from "@/lib/api-utils";
 import { assertPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { runWithNestHttp, runWithStaffTenantIfPresent, sendRouteError } from "./bridge";
+import {
+  withCrmStaffHttp as withCrmStaffSession,
+  withCrmPublicHttp,
+  sendRouteError,
+} from "./bridge";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 
 /**
  * Staff session + RBAC (TZ T-I04). Never fall back to x-era-organization-id
  * after a permission failure — that bypassed grants (audit §5.1).
  */
-async function withSession(
+function stampIntegrationPath(httpReq: ExpressRequest): void {
+  const path = String(httpReq.originalUrl ?? httpReq.url ?? "").split("?")[0];
+  if (!httpReq.headers["x-era-pathname"]) {
+    httpReq.headers["x-era-pathname"] = path;
+  }
+  if (!httpReq.headers["x-era-method"]) {
+    httpReq.headers["x-era-method"] = String(httpReq.method ?? "GET").toUpperCase();
+  }
+}
+
+async function withCrmStaffHttp(
   httpReq: ExpressRequest,
   httpRes: ExpressResponse,
   fn: (
@@ -41,29 +56,11 @@ async function withSession(
     userId?: string,
     session?: Awaited<ReturnType<typeof getSatelliteSession>>,
   ) => Promise<unknown>,
-) {
-  try {
-    const path = String(httpReq.originalUrl ?? httpReq.url ?? "").split("?")[0];
-    if (!httpReq.headers["x-era-pathname"]) {
-      httpReq.headers["x-era-pathname"] = path;
-    }
-    if (!httpReq.headers["x-era-method"]) {
-      httpReq.headers["x-era-method"] = String(httpReq.method ?? "GET").toUpperCase();
-    }
-    await runWithNestHttp(httpReq, async () =>
-      runWithStaffTenantIfPresent(httpReq, async () => {
-        const session = await getSatelliteSession();
-        if (!session) {
-          httpRes.status(401).json({ error: "Unauthorized" });
-          return;
-        }
-        const result = await fn(session.organizationId, session.sub, session);
-        if (!httpRes.headersSent) httpRes.json(result);
-      }),
-    );
-  } catch (err) {
-    await sendRouteError(httpRes, err);
-  }
+): Promise<void> {
+  stampIntegrationPath(httpReq);
+  await withCrmStaffSession(httpReq, httpRes, async (session) =>
+    fn(session.organizationId, session.sub, session),
+  );
 }
 
 async function requireLeadScope(
@@ -89,18 +86,18 @@ function requirePipelineAdmin(
 }
 
 export function registerIntegrationsRoutes(http: Express) {
-  http.get("/api/integrations/catalog", (req, res) => {
-    void withSession(req, res, async () => ({ items: catalogForAdmin() }));
+  http.get("/api/integrations/catalog", async (req, res) => {
+    await withCrmStaffHttp(req, res, async () => ({ items: catalogForAdmin() }));
   });
 
-  http.get("/api/integrations/connections", (req, res) => {
-    void withSession(req, res, async (organizationId) => ({
+  http.get("/api/integrations/connections", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => ({
       items: await listConnections(organizationId),
     }));
   });
 
-  http.post("/api/integrations/connections", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) => {
+  http.post("/api/integrations/connections", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) => {
       const body = req.body as {
         providerKey?: string;
         displayName?: string;
@@ -118,26 +115,26 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/integrations/connections/:id/test", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) =>
+  http.post("/api/integrations/connections/:id/test", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) =>
       testConnection(organizationId, String(req.params.id), userId),
     );
   });
 
-  http.post("/api/integrations/connections/:id/enable", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) =>
+  http.post("/api/integrations/connections/:id/enable", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) =>
       setEnabled(organizationId, String(req.params.id), true, userId),
     );
   });
 
-  http.post("/api/integrations/connections/:id/disable", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) =>
+  http.post("/api/integrations/connections/:id/disable", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) =>
       setEnabled(organizationId, String(req.params.id), false, userId),
     );
   });
 
-  http.get("/api/integrations/connections/:id/extensions", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/integrations/connections/:id/extensions", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const connectionId = String(req.params.id);
       const connection = await prisma.integrationConnection.findFirst({
         where: { id: connectionId, organizationId },
@@ -154,8 +151,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.put("/api/integrations/connections/:id/extensions", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.put("/api/integrations/connections/:id/extensions", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const connectionId = String(req.params.id);
       const connection = await prisma.integrationConnection.findFirst({
         where: { id: connectionId, organizationId },
@@ -196,8 +193,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/admin/webhooks", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/admin/webhooks", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listWebhookSubscriptions } = await import(
         "@/lib/integrations/outbound-webhooks.service"
       );
@@ -205,8 +202,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/admin/webhooks", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/admin/webhooks", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = req.body as {
         url?: string;
         events?: string[];
@@ -224,8 +221,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/admin/api-keys", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/admin/api-keys", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listTenantApiKeys } = await import(
         "@/lib/integrations/tenant-api-keys.service"
       );
@@ -233,8 +230,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/admin/api-keys", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/admin/api-keys", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = req.body as {
         name?: string;
         scopes?: string[];
@@ -252,8 +249,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.delete("/api/admin/api-keys/:id", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.delete("/api/admin/api-keys/:id", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { revokeTenantApiKey } = await import(
         "@/lib/integrations/tenant-api-keys.service"
       );
@@ -261,8 +258,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/integrations/oauth/meta/start", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/integrations/oauth/meta/start", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const connectionId = String(req.query.connectionId ?? "");
       if (!connectionId) {
         res.status(400).json({ error: "connectionId required" });
@@ -290,8 +287,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/integrations/oauth/meta/complete", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/integrations/oauth/meta/complete", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = req.body as { code?: string; state?: string };
       const { completeMetaOAuth } = await import(
         "@/lib/integrations/oauth-meta.service"
@@ -304,8 +301,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/integrations/connections/:id/oauth/refresh", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/integrations/connections/:id/oauth/refresh", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { refreshMetaConnectionToken, metaAppCredentials } = await import(
         "@/lib/integrations/oauth-meta.service"
       );
@@ -329,8 +326,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/integrations/oauth/google/start", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/integrations/oauth/google/start", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const connectionId = String(req.query.connectionId ?? "");
       const connection = await prisma.integrationConnection.findFirst({
         where: { id: connectionId, organizationId },
@@ -355,8 +352,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/integrations/oauth/microsoft/start", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/integrations/oauth/microsoft/start", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const connectionId = String(req.query.connectionId ?? "");
       const connection = await prisma.integrationConnection.findFirst({
         where: { id: connectionId, organizationId },
@@ -385,8 +382,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/integrations/oauth/google-ms/complete", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/integrations/oauth/google-ms/complete", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = req.body as { code?: string; state?: string };
       const { completeGoogleOrMsOAuth } = await import(
         "@/lib/integrations/oauth-google-ms.service"
@@ -399,8 +396,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/conversations", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/conversations", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const leadId =
         typeof req.query.leadId === "string" ? req.query.leadId.trim() : "";
       if (leadId) {
@@ -431,8 +428,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/conversations/:id/messages", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/conversations/:id/messages", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const conversation = await prisma.conversation.findFirst({
         where: { id: String(req.params.id), organizationId },
       });
@@ -458,8 +455,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/conversations/:id/messages", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/conversations/:id/messages", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const body = req.body as {
         text?: string;
         type?: string;
@@ -548,8 +545,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/conversations/:id/ai/draft", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/conversations/:id/ai/draft", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       assertPermission(session, PERMISSIONS.LLM_ASSIST_DRAFT);
       const conversation = await prisma.conversation.findFirst({
         where: { id: String(req.params.id), organizationId },
@@ -597,8 +594,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/conversations/:id", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.patch("/api/conversations/:id", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       assertPermission(session, PERMISSIONS.CONVERSATIONS_WRITE);
       const body = req.body as { status?: string };
       const conversation = await prisma.conversation.findFirst({
@@ -637,8 +634,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/calls", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/calls", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const leadId =
         typeof req.query.leadId === "string" ? req.query.leadId : undefined;
       if (leadId) {
@@ -669,8 +666,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/calls/originate", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/calls/originate", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = req.body as {
         connectionId?: string;
         to?: string;
@@ -708,8 +705,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/tasks", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/tasks", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const {
         leadScopeWhere,
         resolveLeadScopeFromGrants,
@@ -745,8 +742,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/tasks", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/tasks", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const body = req.body as {
         leadId?: string;
         title?: string;
@@ -775,8 +772,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/tasks/:id/complete", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.patch("/api/tasks/:id/complete", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const body = req.body as { result?: string };
       const row = await prisma.task.findFirst({
         where: { id: String(req.params.id), organizationId },
@@ -820,59 +817,45 @@ export function registerIntegrationsRoutes(http: Express) {
   });
 
   // Lightweight SSE for call ringing (TZ T-I16).
-  http.get("/api/realtime/calls", (req, res) => {
-    void (async () => {
-      try {
-        const path = String(req.originalUrl ?? req.url ?? "").split("?")[0];
-        req.headers["x-era-pathname"] = path;
-        req.headers["x-era-method"] = "GET";
-        await runWithNestHttp(req, async () =>
-          runWithStaffTenantIfPresent(req, async () => {
-            const session = await getSatelliteSession();
-            if (!session) {
-              res.status(401).json({ error: "Unauthorized" });
-              return;
-            }
-            res.writeHead(200, {
-              "Content-Type": "text/event-stream",
-              "Cache-Control": "no-cache",
-              Connection: "keep-alive",
-            });
-            const send = async () => {
-              const {
-                leadScopedRelationWhere,
-              } = await import("@/lib/integrations/lead-scope");
-              const scopeWhere = await leadScopedRelationWhere({
-                organizationId: session.organizationId,
-                userId: String(session.sub ?? ""),
-                permissions: session.permissions ?? [],
-                isOwner: session.isOwner === true,
-                orphanAssignedField: "userId",
-              });
-              const ringing = await prisma.call.findMany({
-                where: {
-                  ...(scopeWhere as object),
-                  status: "RINGING",
-                  startedAt: { gte: new Date(Date.now() - 60_000) },
-                },
-                orderBy: { startedAt: "desc" },
-                take: 5,
-              });
-              res.write(`data: ${JSON.stringify({ items: ringing })}\n\n`);
-            };
-            await send();
-            const timer = setInterval(() => void send(), 2000);
-            req.on("close", () => clearInterval(timer));
-          }),
-        );
-      } catch (err) {
-        await sendRouteError(res, err);
-      }
-    })();
+  http.get("/api/realtime/calls", async (req, res) => {
+    try {
+      await withCrmStaffHttp(req, res, async (session) => {
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache",
+          Connection: "keep-alive",
+        });
+        const send = async () => {
+          const { leadScopedRelationWhere } = await import("@/lib/integrations/lead-scope");
+          const scopeWhere = await leadScopedRelationWhere({
+            organizationId: session.organizationId,
+            userId: String(session.sub ?? ""),
+            permissions: session.permissions ?? [],
+            isOwner: session.isOwner === true,
+            orphanAssignedField: "userId",
+          });
+          const ringing = await prisma.call.findMany({
+            where: {
+              ...(scopeWhere as object),
+              status: "RINGING",
+              startedAt: { gte: new Date(Date.now() - 60_000) },
+            },
+            orderBy: { startedAt: "desc" },
+            take: 5,
+          });
+          res.write(`data: ${JSON.stringify({ items: ringing })}\n\n`);
+        };
+        await send();
+        const timer = setInterval(() => void send(), 2000);
+        req.on("close", () => clearInterval(timer));
+      });
+    } catch (err) {
+      await sendRouteError(res, err);
+    }
   });
 
-  http.get("/api/leads/:id/activities", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/leads/:id/activities", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const { assertLeadInScope } = await import("@/lib/integrations/lead-scope");
       await assertLeadInScope({
         organizationId,
@@ -890,8 +873,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/reports/funnel", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/reports/funnel", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const pipelineId =
         typeof req.query.pipelineId === "string" && req.query.pipelineId.trim()
           ? req.query.pipelineId.trim()
@@ -1037,8 +1020,8 @@ export function registerIntegrationsRoutes(http: Express) {
   });
 
   // —— Pipelines / stages (P0-5) ——
-  http.get("/api/pipelines", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/pipelines", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listPipelines } = await import(
         "@/lib/integrations/pipelines.service"
       );
@@ -1046,8 +1029,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/pipelines", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.post("/api/pipelines", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const body = (req.body ?? {}) as { name?: string; isDefault?: boolean };
       try {
@@ -1067,8 +1050,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/pipelines/:id", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.patch("/api/pipelines/:id", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const body = (req.body ?? {}) as { name?: string; isDefault?: boolean };
       const { patchPipeline } = await import(
@@ -1087,8 +1070,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/pipelines/:id/stages", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.post("/api/pipelines/:id/stages", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const body = (req.body ?? {}) as {
         name?: string;
@@ -1119,8 +1102,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/pipelines/:id/stages/:stageId", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.patch("/api/pipelines/:id/stages/:stageId", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const body = (req.body ?? {}) as {
         name?: string;
@@ -1144,8 +1127,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.delete("/api/pipelines/:id/stages/:stageId", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.delete("/api/pipelines/:id/stages/:stageId", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const { deleteStage } = await import(
         "@/lib/integrations/pipelines.service"
@@ -1168,8 +1151,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/pipelines/templates/:vertical", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.post("/api/pipelines/templates/:vertical", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const vertical = String(req.params.vertical ?? "").toLowerCase();
       const { seedVerticalTemplate } = await import(
@@ -1190,14 +1173,14 @@ export function registerIntegrationsRoutes(http: Express) {
   });
 
   // Dedicated prefix — avoid clashing with generated `/api/leads/:id`.
-  http.get("/api/unsorted", (req, res) => {
-    void withSession(req, res, async (organizationId) => ({
+  http.get("/api/unsorted", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => ({
       items: await listUnsortedLeads(organizationId),
     }));
   });
 
-  http.post("/api/unsorted/:id/accept", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) => {
+  http.post("/api/unsorted/:id/accept", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) => {
       const updated = await acceptUnsortedLead({
         organizationId,
         leadId: String(req.params.id),
@@ -1211,8 +1194,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/unsorted/:id/link", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/unsorted/:id/link", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const body = req.body as { targetLeadId?: string };
       if (!body.targetLeadId) {
         res.status(400).json({ error: "targetLeadId required" });
@@ -1245,8 +1228,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/unsorted/:id/reject", (req, res) => {
-    void withSession(req, res, async (organizationId, userId) => {
+  http.post("/api/unsorted/:id/reject", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId) => {
       const updated = await rejectUnsortedLead({
         organizationId,
         leadId: String(req.params.id),
@@ -1260,21 +1243,21 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/admin/convert-settings", (req, res) => {
-    void withSession(req, res, async (organizationId) =>
+  http.get("/api/admin/convert-settings", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) =>
       loadConvertSideEffects(organizationId),
     );
   });
 
-  http.patch("/api/admin/convert-settings", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.patch("/api/admin/convert-settings", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as Partial<ConvertSideEffects>;
       return saveConvertSideEffects(organizationId, body);
     });
   });
 
-  http.get("/api/admin/ai-policy", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.get("/api/admin/ai-policy", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const { loadCrmAiOrgSettings } = await import("@/lib/ai/crm-ai-settings");
       const { resolveCrmGuardrailsConfig } = await import("@/lib/ai/crm-guardrails.config");
@@ -1288,8 +1271,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/admin/ai-policy", (req, res) => {
-    void withSession(req, res, async (organizationId, _userId, session) => {
+  http.patch("/api/admin/ai-policy", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, _userId, session) => {
       requirePipelineAdmin(session);
       const body = (req.body ?? {}) as {
         commercialPolicy?: Record<string, unknown>;
@@ -1304,15 +1287,15 @@ export function registerIntegrationsRoutes(http: Express) {
   });
 
   // —— Product P1: Contact / Company / merge / custom fields / sales goals ——
-  http.get("/api/companies", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/companies", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listCompanies } = await import("@/lib/integrations/party-entities.service");
       return { items: await listCompanies(organizationId) };
     });
   });
 
-  http.post("/api/companies", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/companies", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as { name?: string; taxId?: string };
       if (!body.name?.trim()) {
         res.status(400).json({ error: "name required" });
@@ -1326,8 +1309,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/contacts", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/contacts", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const companyId =
         typeof req.query.companyId === "string" ? req.query.companyId : undefined;
       const { listContacts } = await import("@/lib/integrations/party-entities.service");
@@ -1335,8 +1318,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/contacts", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/contacts", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as {
         fullName?: string;
         phone?: string;
@@ -1359,8 +1342,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/leads/merge", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/leads/merge", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       const body = (req.body ?? {}) as {
         survivorLeadId?: string;
         duplicateLeadId?: string;
@@ -1397,8 +1380,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/custom-fields", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/custom-fields", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const entity =
         typeof req.query.entity === "string" ? req.query.entity : "LEAD";
       const { listCustomFieldDefs } = await import(
@@ -1408,8 +1391,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.put("/api/custom-fields", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.put("/api/custom-fields", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as {
         entity?: string;
         key?: string;
@@ -1436,8 +1419,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/leads/:id/custom", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.patch("/api/leads/:id/custom", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1467,15 +1450,15 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/tags", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/tags", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listTags } = await import("@/lib/integrations/custom-fields.service");
       return { items: await listTags(organizationId) };
     });
   });
 
-  http.get("/api/leads/:id/tags", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/leads/:id/tags", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1498,8 +1481,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/leads/:id/tags", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.post("/api/leads/:id/tags", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1529,8 +1512,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.delete("/api/leads/:id/tags/:tagId", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.delete("/api/leads/:id/tags/:tagId", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1555,8 +1538,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/sales-goals", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/sales-goals", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const { listSalesGoals } = await import(
         "@/lib/integrations/sales-goals.service"
       );
@@ -1564,8 +1547,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.post("/api/sales-goals", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.post("/api/sales-goals", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       const body = (req.body ?? {}) as {
         userId?: string;
         groupId?: string;
@@ -1594,8 +1577,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/leads/:id/payment", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.get("/api/leads/:id/payment", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1617,8 +1600,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.patch("/api/leads/:id/payment", (req, res) => {
-    void withSession(req, res, async (organizationId, userId, session) => {
+  http.patch("/api/leads/:id/payment", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId, userId, session) => {
       await requireLeadScope(
         organizationId,
         userId,
@@ -1652,8 +1635,8 @@ export function registerIntegrationsRoutes(http: Express) {
     });
   });
 
-  http.get("/api/sales-goals/:id/fact", (req, res) => {
-    void withSession(req, res, async (organizationId) => {
+  http.get("/api/sales-goals/:id/fact", async (req, res) => {
+    await withCrmStaffHttp(req, res, async (organizationId) => {
       try {
         const { salesGoalFact } = await import(
           "@/lib/integrations/sales-goals.service"
@@ -1674,20 +1657,22 @@ export function registerIntegrationsRoutes(http: Express) {
     "/api/integrations/ics/:token",
     async (req: ExpressRequest, res: ExpressResponse) => {
       try {
-        const { buildTasksIcsByToken } = await import(
-          "@/lib/integrations/ics-feed.service"
-        );
-        const raw = String(req.params.token ?? "").replace(/\.ics$/i, "");
-        const ics = await buildTasksIcsByToken(raw);
-        if (!ics) {
-          res.status(404).type("text/plain").send("Not found");
-          return;
-        }
-        res
-          .status(200)
-          .type("text/calendar; charset=utf-8")
-          .setHeader("Cache-Control", "no-store")
-          .send(ics);
+        await withCrmPublicHttp(req, async () => {
+          const { buildTasksIcsByToken } = await import(
+            "@/lib/integrations/ics-feed.service"
+          );
+          const raw = String(req.params.token ?? "").replace(/\.ics$/i, "");
+          const ics = await buildTasksIcsByToken(raw);
+          if (!ics) {
+            res.status(404).type("text/plain").send("Not found");
+            return;
+          }
+          res
+            .status(200)
+            .type("text/calendar; charset=utf-8")
+            .setHeader("Cache-Control", "no-store")
+            .send(ics);
+        });
       } catch (err) {
         await sendRouteError(res, err);
       }
@@ -1699,40 +1684,38 @@ export function registerIntegrationsRoutes(http: Express) {
     "/api/integrations/hooks/:providerKey/:publicId/challenge",
     async (req: ExpressRequest, res: ExpressResponse) => {
       try {
-        const providerKey = String(req.params.providerKey);
-        const publicId = String(req.params.publicId);
-        // Uniform 404 — no enum of enabled publicIds / unsupported providers.
-        if (providerKey !== "webchat" && providerKey !== "form_generic") {
-          res.status(404).json({ error: "Not found" });
-          return;
-        }
-        const {
-          assertPublicRateLimit,
-          issueMathChallenge,
-        } = await import("@/lib/integrations/public-hook-guard");
-        const ip =
-          String(req.headers["x-forwarded-for"] ?? "")
-            .split(",")[0]
-            ?.trim() ||
-          req.socket.remoteAddress ||
-          "unknown";
-        // RL by IP only — do not key on publicId (enumeration oracle).
-        const rl = assertPublicRateLimit(
-          `challenge:${providerKey}:${ip}`,
-          20,
-          60_000,
-        );
-        if (!rl.ok) {
-          res
-            .status(429)
-            .setHeader("Retry-After", String(rl.retryAfterSec))
-            .json({ error: "Rate limit exceeded", code: "RATE_LIMIT" });
-          return;
-        }
-        // Always 200 + challenge shape for supported providers (no 200/404 oracle).
-        // POST still 404s unknown publicId; captcha alone is not enough.
-        void publicId;
-        res.status(200).json(issueMathChallenge());
+        await withCrmPublicHttp(req, async () => {
+          const providerKey = String(req.params.providerKey);
+          const publicId = String(req.params.publicId);
+          if (providerKey !== "webchat" && providerKey !== "form_generic") {
+            res.status(404).json({ error: "Not found" });
+            return;
+          }
+          const {
+            assertPublicRateLimit,
+            issueMathChallenge,
+          } = await import("@/lib/integrations/public-hook-guard");
+          const ip =
+            String(req.headers["x-forwarded-for"] ?? "")
+              .split(",")[0]
+              ?.trim() ||
+            req.socket.remoteAddress ||
+            "unknown";
+          const rl = assertPublicRateLimit(
+            `challenge:${providerKey}:${ip}`,
+            20,
+            60_000,
+          );
+          if (!rl.ok) {
+            res
+              .status(429)
+              .setHeader("Retry-After", String(rl.retryAfterSec))
+              .json({ error: "Rate limit exceeded", code: "RATE_LIMIT" });
+            return;
+          }
+          void publicId;
+          res.status(200).json(issueMathChallenge());
+        });
       } catch (err) {
         await sendRouteError(res, err);
       }
@@ -1757,13 +1740,22 @@ export function registerIntegrationsRoutes(http: Express) {
         subPath = String(wildcard).replace(/^\/+/, "");
       }
 
-      const connection = await prisma.integrationConnection.findFirst({
-        where: { publicId, providerKey, enabled: true },
-      });
+      const { findIntegrationConnectionByPublicId } = await import(
+        "@/lib/integrations/integration-connection-routing"
+      );
+      const routed = await findIntegrationConnectionByPublicId(publicId);
+      if (!routed || routed.providerKey !== providerKey || !routed.enabled) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      const connection = await runInSatelliteTenant(routed.organizationId, async () =>
+        prisma.integrationConnection.findUnique({ where: { publicId } }),
+      );
       if (!connection) {
         res.status(404).json({ error: "Not found" });
         return;
       }
+      await runInSatelliteTenant(routed.organizationId, async () => {
       const adapter = getAdapter(providerKey);
       if (!adapter) {
         res.status(404).json({ error: "Not found" });
@@ -1927,19 +1919,18 @@ export function registerIntegrationsRoutes(http: Express) {
         return;
       }
       res.status(200).json({ ok: true, queued: !duplicate, duplicate });
+      });
     } catch (err) {
       await sendRouteError(res, err);
     }
   }
 
   // Public inbound hooks — signature verified by adapter; no session.
-  http.all(
-    "/api/integrations/hooks/:providerKey/:publicId",
-    (req, res) => void handlePublicIntegrationHook(req, res),
-  );
+  http.all("/api/integrations/hooks/:providerKey/:publicId", async (req, res) => {
+    await withCrmPublicHttp(req, async () => handlePublicIntegrationHook(req, res));
+  });
   // Express 5 / path-to-regexp v8 requires a named splat (bare `*` throws PathError).
-  http.all(
-    "/api/integrations/hooks/:providerKey/:publicId/*rest",
-    (req, res) => void handlePublicIntegrationHook(req, res),
-  );
+  http.all("/api/integrations/hooks/:providerKey/:publicId/*rest", async (req, res) => {
+    await withCrmPublicHttp(req, async () => handlePublicIntegrationHook(req, res));
+  });
 }

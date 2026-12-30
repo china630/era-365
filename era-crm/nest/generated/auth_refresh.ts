@@ -3,13 +3,12 @@ import { SAT_STAFF_SERVICE } from "@/lib/sat-bff-config";
 import { prisma } from "@/lib/prisma";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/crm-permission.service";
-import { nestHeader, runWithNestHttp, runWithStaffTenantIfPresent, sendJson, sendRouteError } from "../bridge";
+import { sendJson, sendRouteError, withCrmOptionalStaffHttp } from "../bridge";
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/refresh", async (httpReq, httpRes) => {
     try {
-      await runWithNestHttp(httpReq, async () => {
-        await runWithStaffTenantIfPresent(httpReq, async () => {
+      await withCrmOptionalStaffHttp(httpReq, async () => {
           const out = await handleSatelliteStaffRefreshRequest({
             req: httpReq,
             res: httpRes,
@@ -52,7 +51,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
             return;
           }
           sendJson(httpRes, out.body, 200);
-        });
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

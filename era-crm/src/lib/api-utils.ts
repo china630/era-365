@@ -64,18 +64,11 @@ export type StaffSession = SatelliteStaffSessionPayload & { permissions: string[
  * missing grant → PermissionDeniedError (403).
  * Call once per handler, inside try, and pass the session on.
  */
-export async function getSatelliteSession(): Promise<StaffSession | null> {
-  let cookieStore: Awaited<ReturnType<typeof cookies>>;
-  let headerStore: Awaited<ReturnType<typeof headers>>;
-  try {
-    cookieStore = await cookies();
-    headerStore = await headers();
-  } catch {
-    const frame = nestHttpFrame();
-    if (!frame) return null;
-    cookieStore = frame.cookies as Awaited<ReturnType<typeof cookies>>;
-    headerStore = frame.headers as Awaited<ReturnType<typeof headers>>;
-  }
+async function loadSatelliteSessionFromStores(
+  cookieStore: Awaited<ReturnType<typeof cookies>>,
+  headerStore: Awaited<ReturnType<typeof headers>>,
+  assertRouteGrant: boolean,
+): Promise<StaffSession | null> {
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
     headers: headerStore,
@@ -120,6 +113,47 @@ export async function getSatelliteSession(): Promise<StaffSession | null> {
       pin: staff.session.pin === true,
     }),
   };
-  assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  if (assertRouteGrant) {
+    assertApiRouteGrant(session, headerStore.get(PATHNAME_HEADER), headerStore.get("x-era-method"));
+  }
   return session;
+}
+
+async function sessionStores(): Promise<{
+  cookieStore: Awaited<ReturnType<typeof cookies>>;
+  headerStore: Awaited<ReturnType<typeof headers>>;
+}> {
+  try {
+    return { cookieStore: await cookies(), headerStore: await headers() };
+  } catch {
+    const frame = nestHttpFrame();
+    if (!frame) throw new Error("No request context");
+    return {
+      cookieStore: frame.cookies as Awaited<ReturnType<typeof cookies>>,
+      headerStore: frame.headers as Awaited<ReturnType<typeof headers>>,
+    };
+  }
+}
+
+/** Staff session with API route-grant door (CRM-RBAC-01). */
+export async function getSatelliteSession(): Promise<StaffSession | null> {
+  try {
+    const { cookieStore, headerStore } = await sessionStores();
+    return loadSatelliteSessionFromStores(cookieStore, headerStore, true);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Session for optional tenant bind on public/auth/S2S routes — skips the
+ * permission-catalog assertion so an existing cookie does not turn login into 403.
+ */
+export async function getSatelliteSessionForOptionalTenantBind(): Promise<StaffSession | null> {
+  try {
+    const { cookieStore, headerStore } = await sessionStores();
+    return loadSatelliteSessionFromStores(cookieStore, headerStore, false);
+  } catch {
+    return null;
+  }
 }

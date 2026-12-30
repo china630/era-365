@@ -114,6 +114,8 @@ export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
 
 /** Grants for a staff API, `"auth"` for session-only routes, null when the route is not in the catalog. */
 export function apiRoutePermissions(pathname: string): readonly Permission[] | "auth" | null {
+  if (matchesAnyRoute(PUBLIC_API_ROUTES, pathname)) return "auth";
+  if (matchesAnyRoute(HANDLER_GATE_EXCEPTIONS, pathname)) return "auth";
   if (matchesAnyRoute(AUTH_ONLY_API_ROUTES, pathname)) return "auth";
   return firstRouteMatch(API_ROUTE_RULES, pathname);
 }

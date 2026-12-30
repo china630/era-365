@@ -6,6 +6,7 @@ import {
   getAdapter,
   createHttpClient,
 } from "@era/integrations-kit";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
@@ -14,8 +15,34 @@ import {
   runIntegrationWorkerTick,
   warnIntegrationWorkersIdle,
 } from "@/lib/integrations/worker-readiness";
+import {
+  crmIntegrationWorkersUseSharedIsolation,
+  logCrmIntegrationWorkerOrgFailure,
+  resolveCrmIntegrationWorkerOrganizations,
+} from "@/lib/integrations/worker-tenant";
 
-export async function processInboundBatch(limit = 25): Promise<number> {
+export async function processInboundBatch(
+  limit = 25,
+  orgIds?: string[],
+): Promise<number> {
+  const ids =
+    orgIds ?? (await resolveCrmIntegrationWorkerOrganizations()).orgIds;
+  const isolate = crmIntegrationWorkersUseSharedIsolation();
+  let sum = 0;
+  for (const organizationId of ids) {
+    try {
+      sum += await runWithSatelliteTenant({ organizationId }, () =>
+        processInboundBatchInTenant(limit),
+      );
+    } catch (err) {
+      if (!isolate) throw err;
+      logCrmIntegrationWorkerOrgFailure("inbound", organizationId, err);
+    }
+  }
+  return sum;
+}
+
+async function processInboundBatchInTenant(limit = 25): Promise<number> {
   const rows = await prisma.inboundEvent.findMany({
     where: { status: "RECEIVED" },
     orderBy: { receivedAt: "asc" },
@@ -125,7 +152,7 @@ export async function processInboundBatch(limit = 25): Promise<number> {
 let loopStarted = false;
 
 export function runInboundWorkerTick(): Promise<"idle" | "ran"> {
-  return runIntegrationWorkerTick(() => processInboundBatch(25));
+  return runIntegrationWorkerTick((orgIds) => processInboundBatch(25, orgIds));
 }
 
 export function startInboundWorkerLoop(intervalMs = 1500): void {
