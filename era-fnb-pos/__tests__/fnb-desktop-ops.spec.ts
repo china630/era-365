@@ -23,6 +23,13 @@ jest.mock("@/lib/kitchen-fire.service", () => ({
 jest.mock("@/lib/kds-line-update.service", () => ({
   updateTicketLineKitchenStatus: async () => ({}),
 }));
+jest.mock("@/lib/kitchen-aux-print.service", () => ({
+  enqueueKitchenMoveChit: async () => undefined,
+  enqueueKitchenVoidChit: async () => undefined,
+}));
+jest.mock("@/lib/staff-roster-session", () => ({
+  resolveSessionStaffRosterId: async () => null,
+}));
 
 describe("desktop ops permissions", () => {
   it("rejects a ticket mutation without a staff session", async () => {

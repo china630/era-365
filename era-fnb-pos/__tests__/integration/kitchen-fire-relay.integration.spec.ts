@@ -1,118 +1,381 @@
 /**
- * Postgres: kitchen fire creates relay-printable PrintJob (payloadB64 + printerId).
+ * Postgres: kitchen fire creates relay-printable PrintJob (kitchenRenderV1).
  */
 import { randomUUID } from "crypto";
 import { runWithSatelliteTenant } from "@era/satellite-kit/tenancy/satellite-tenant-context";
 import { prisma } from "@/lib/prisma";
 import { executeKitchenFire } from "@/lib/kitchen-fire.service";
+import {
+  claimQueuedRelayPrintJobs,
+  expireStaleRelayPrintJobs,
+  requeuePrintJobForRelay,
+} from "@/lib/print-job-relay.service";
+import {
+  createTicketWithLines,
+  splitLinesToNewTicket,
+  createRoomServiceTicket,
+} from "@/lib/ticket.service";
+import { createTicketForReservation } from "@/lib/fnb-reservation.service";
+
+async function seedOutletPrinter(organizationId: string) {
+  const outlet = await prisma.outlet.create({
+    data: {
+      organizationId,
+      code: "INT",
+      name: "Integration Outlet",
+      kitchenDeliveryMode: "PRINT",
+      capTill: true,
+    },
+  });
+  const hall = await prisma.posHall.create({
+    data: { organizationId, outletId: outlet.id, name: "Hall" },
+  });
+  const relayDevice = await prisma.fnbDesktopDevice.create({
+    data: {
+      organizationId,
+      outletId: outlet.id,
+      installId: `install-${randomUUID()}`,
+      name: "relay-test",
+      status: "ACTIVE",
+      appVersion: "0.2.0",
+    },
+  });
+  const printer = await prisma.fnbPrinter.create({
+    data: {
+      organizationId,
+      outletId: outlet.id,
+      name: "Kitchen Test",
+      kind: "NETWORK",
+      active: true,
+      printRelayDeviceId: relayDevice.id,
+      widthMm: 80,
+      codePage: "CP857",
+    },
+  });
+  const table = await prisma.posTable.create({
+    data: {
+      organizationId,
+      outletId: outlet.id,
+      hallId: hall.id,
+      code: `T-${Date.now()}-${randomUUID().slice(0, 6)}`,
+      name: "Table",
+    },
+  });
+  return { outlet, hall, relayDevice, printer, table };
+}
 
 describe("kitchen fire relay integration", () => {
-  it("creates a print job with payloadB64 and clientPrintJobId", async () => {
+  it("creates a print job with kitchenRenderV1 and clientPrintJobId", async () => {
     const organizationId = randomUUID();
     await runWithSatelliteTenant({ organizationId }, async () => {
-    const outlet = await prisma.outlet.create({
-      data: {
+      const { outlet, relayDevice, printer, table } = await seedOutletPrinter(organizationId);
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 2,
+          waiterLabel: "Əli",
+          subtotalAzn: 10,
+          totalAzn: 10,
+          lines: {
+            create: {
+              organizationId,
+              description: "Şorba ə Салат",
+              qty: 1,
+              unitPriceAzn: 10,
+              kitchenStatus: "NEW",
+              courseNumber: 1,
+            },
+          },
+        },
+        include: { lines: true },
+      });
+
+      const idem = `fire:${ticket.id}:all`;
+      const fire = await executeKitchenFire({
         organizationId,
-        code: "INT",
-        name: "Integration Outlet",
-        kitchenDeliveryMode: "PRINT",
-        capTill: true,
-      },
-    });
-    const hall = await prisma.posHall.create({
-      data: { organizationId, outletId: outlet.id, name: "Hall" },
-    });
-    const relayDevice = await prisma.fnbDesktopDevice.create({
-      data: {
+        ticketId: ticket.id,
+        idempotencyKey: idem,
+        source: "web",
+      });
+      expect(fire.blocked).toBe(false);
+      expect(fire.firedCount).toBe(1);
+
+      const job = await prisma.printJob.findFirst({
+        where: { organizationId, ticketId: ticket.id },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(job).toBeTruthy();
+      expect(job?.clientPrintJobId).toBe(job?.id);
+      expect(job?.relayDeviceId).toBe(relayDevice.id);
+      expect(job?.fnbPrinterId).toBe(printer.id);
+      const payload = job?.payload as Record<string, unknown>;
+      expect(payload?.printerId).toBe(printer.id);
+      const render = payload?.kitchenRenderV1 as Record<string, unknown>;
+      expect(render).toBeTruthy();
+      expect(JSON.stringify(render)).toContain("ə");
+      expect(JSON.stringify(render)).toContain("Салат");
+      expect(render.locale).toBe("az");
+      expect(render.copies).toBe(1);
+
+      const replay = await executeKitchenFire({
         organizationId,
-        outletId: outlet.id,
-        installId: `install-${randomUUID()}`,
-        name: "relay-test",
-        status: "ACTIVE",
-        appVersion: "0.2.0",
-      },
+        ticketId: ticket.id,
+        idempotencyKey: idem,
+        source: "web",
+      });
+      expect(replay.firedCount).toBe(1);
+      const jobCount = await prisma.printJob.count({
+        where: {
+          organizationId,
+          ticketId: ticket.id,
+          type: { in: ["KITCHEN_TICKET", "BAR_TICKET"] },
+        },
+      });
+      expect(jobCount).toBe(1);
     });
-    const printer = await prisma.fnbPrinter.create({
-      data: {
-        organizationId,
-        outletId: outlet.id,
-        name: "Kitchen Test",
-        kind: "NETWORK",
-        active: true,
-        printRelayDeviceId: relayDevice.id,
-        widthMm: 80,
-        codePage: "CP857",
-      },
+  });
+
+  it("does not redeliver PRINTING jobs and times out unknown outcomes", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { outlet, relayDevice, printer, table } = await seedOutletPrinter(organizationId);
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 1,
+          subtotalAzn: 5,
+          totalAzn: 5,
+        },
+      });
+      const job = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: ticket.id,
+          type: "KITCHEN_TICKET",
+          status: "QUEUED",
+          relayStatus: "PENDING",
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          payload: {
+            printerId: printer.id,
+            payloadB64: "QQ==",
+            kitchenRenderV1: { tableCode: "01", lines: [] },
+            source: "web",
+          },
+        },
+      });
+      await prisma.printJob.update({
+        where: { id: job.id },
+        data: { clientPrintJobId: job.id },
+      });
+
+      const first = await claimQueuedRelayPrintJobs(organizationId, relayDevice.id);
+      expect(first.map((j) => j.id)).toContain(job.id);
+      const handed = await prisma.printJob.findFirst({ where: { id: job.id } });
+      expect(handed?.status).toBe("PRINTING");
+      expect(handed?.relayStatus).toBe("DELIVERED");
+      const second = await claimQueuedRelayPrintJobs(organizationId, relayDevice.id);
+      expect(second.map((j) => j.id)).not.toContain(job.id);
+
+      await prisma.printJob.update({
+        where: { id: job.id },
+        data: { updatedAt: new Date(Date.now() - 6 * 60 * 1000) },
+      });
+      await expireStaleRelayPrintJobs(organizationId, relayDevice.id);
+      const timedOut = await prisma.printJob.findFirst({ where: { id: job.id } });
+      expect(timedOut?.status).toBe("FAILED");
+      expect(timedOut?.lastError).toBe("print_outcome_unknown");
+
+      const printing = await prisma.printJob.create({
+        data: {
+          organizationId,
+          ticketId: ticket.id,
+          type: "KITCHEN_TICKET",
+          status: "PRINTING",
+          relayStatus: "DELIVERED",
+          fnbPrinterId: printer.id,
+          relayDeviceId: relayDevice.id,
+          payload: { printerId: printer.id, payloadB64: "QQ==" },
+        },
+      });
+      const refused = await requeuePrintJobForRelay(organizationId, printing.id);
+      expect(refused && "error" in refused && refused.error).toBe("PRINTING");
     });
-    const table = await prisma.posTable.create({
-      data: {
-        organizationId,
-        outletId: outlet.id,
-        hallId: hall.id,
-        code: `T-${Date.now()}`,
-        name: "Table",
-      },
+  });
+
+  it("concurrent fire prints each line once", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { outlet, table } = await seedOutletPrinter(organizationId);
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 2,
+          subtotalAzn: 20,
+          totalAzn: 20,
+          lines: {
+            create: [
+              {
+                organizationId,
+                description: "Course 1",
+                qty: 1,
+                unitPriceAzn: 10,
+                kitchenStatus: "NEW",
+                courseNumber: 1,
+              },
+              {
+                organizationId,
+                description: "Course 2",
+                qty: 1,
+                unitPriceAzn: 10,
+                kitchenStatus: "NEW",
+                courseNumber: 2,
+              },
+            ],
+          },
+        },
+      });
+      const [all, course] = await Promise.all([
+        executeKitchenFire({
+          organizationId,
+          ticketId: ticket.id,
+          idempotencyKey: `fire:${ticket.id}:all`,
+          source: "web",
+        }),
+        executeKitchenFire({
+          organizationId,
+          ticketId: ticket.id,
+          courseNumber: 1,
+          idempotencyKey: `fire:${ticket.id}:c1`,
+          source: "web",
+        }),
+      ]);
+      expect(all.blocked || course.blocked).toBe(false);
+      const lines = await prisma.ticketLine.findMany({ where: { ticketId: ticket.id } });
+      expect(lines.every((l) => l.kitchenStatus === "FIRED")).toBe(true);
+      const jobs = await prisma.printJob.findMany({
+        where: { organizationId, ticketId: ticket.id, type: { in: ["KITCHEN_TICKET", "BAR_TICKET"] } },
+      });
+      const printedLineIds = jobs.flatMap((job) => {
+        const payload = job.payload as { lineIds?: string[] };
+        return payload.lineIds ?? [];
+      });
+      expect(new Set(printedLineIds).size).toBe(printedLineIds.length);
+      expect(printedLineIds.length).toBe(2);
     });
-    const ticket = await prisma.ticket.create({
-      data: {
+  });
+
+  it("sets waiterStaffRosterId on create split room-service and reservation", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const rosterId = `roster-${randomUUID()}`;
+      const { outlet, table } = await seedOutletPrinter(organizationId);
+      const created = await createTicketWithLines({
         organizationId,
         outletId: outlet.id,
         tableId: table.id,
         covers: 2,
-        subtotalAzn: 10,
-        totalAzn: 10,
-        lines: {
-          create: {
-            organizationId,
-            description: "Test dish",
-            qty: 1,
-            unitPriceAzn: 10,
-            kitchenStatus: "NEW",
-            courseNumber: 1,
+        waiterStaffRosterId: rosterId,
+        subtotalAzn: 20,
+        lines: [
+          { description: "A", qty: 1, unitPriceAzn: 10 },
+          { description: "B", qty: 1, unitPriceAzn: 10 },
+        ],
+      });
+      expect(created.waiterStaffRosterId).toBe(rosterId);
+
+      const split = await splitLinesToNewTicket(
+        created,
+        [created.lines[0]!.id],
+        organizationId,
+        "Waiter",
+      );
+      expect(split.waiterStaffRosterId).toBe(rosterId);
+
+      const room = await createRoomServiceTicket(
+        organizationId,
+        outlet.id,
+        "Guest",
+        "Waiter",
+        [{ description: "Soup", qty: 1, unitPriceAzn: 5 }],
+        5,
+        rosterId,
+      );
+      expect(room.waiterStaffRosterId).toBe(rosterId);
+
+      const reserved = await createTicketForReservation({
+        organizationId,
+        outletId: outlet.id,
+        tableId: table.id,
+        covers: 2,
+        guestName: "Guest",
+        openedByName: "Waiter",
+        waiterStaffRosterId: rosterId,
+      });
+      expect(reserved.waiterStaffRosterId).toBe(rosterId);
+    });
+  });
+
+  it("honours print route copies and outlet print locale", async () => {
+    const organizationId = randomUUID();
+    await runWithSatelliteTenant({ organizationId }, async () => {
+      const { outlet, printer, table } = await seedOutletPrinter(organizationId);
+      await prisma.fnbPrintRoute.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          documentType: "KITCHEN_TICKET",
+          station: "MAIN",
+          printerId: printer.id,
+          copies: 2,
+        },
+      });
+      await prisma.fnbSetting.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          key: "print.locale",
+          valueJson: "ru",
+        },
+      });
+      const ticket = await prisma.ticket.create({
+        data: {
+          organizationId,
+          outletId: outlet.id,
+          tableId: table.id,
+          covers: 1,
+          subtotalAzn: 8,
+          totalAzn: 8,
+          lines: {
+            create: {
+              organizationId,
+              description: "Çay",
+              qty: 1,
+              unitPriceAzn: 8,
+              kitchenStatus: "NEW",
+            },
           },
         },
-      },
-      include: { lines: true },
-    });
-
-    const idem = `integration-fire-${ticket.id}`;
-    const fire = await executeKitchenFire({
-      organizationId,
-      ticketId: ticket.id,
-      idempotencyKey: idem,
-      source: "web",
-    });
-    expect(fire.blocked).toBe(false);
-    expect(fire.firedCount).toBe(1);
-
-    const job = await prisma.printJob.findFirst({
-      where: { organizationId, ticketId: ticket.id },
-      orderBy: { createdAt: "desc" },
-    });
-    expect(job).toBeTruthy();
-    expect(job?.clientPrintJobId).toBe(job?.id);
-    expect(job?.relayDeviceId).toBe(relayDevice.id);
-    expect(job?.fnbPrinterId).toBe(printer.id);
-    const payload = job?.payload as Record<string, unknown>;
-    expect(typeof payload?.payloadB64).toBe("string");
-    expect((payload?.payloadB64 as string).length).toBeGreaterThan(10);
-    expect(payload?.printerId).toBe(printer.id);
-
-    const replay = await executeKitchenFire({
-      organizationId,
-      ticketId: ticket.id,
-      idempotencyKey: idem,
-      source: "web",
-    });
-    expect(replay.firedCount).toBe(1);
-    const jobCount = await prisma.printJob.count({
-      where: {
+      });
+      const fire = await executeKitchenFire({
         organizationId,
         ticketId: ticket.id,
-        type: { in: ["KITCHEN_TICKET", "BAR_TICKET"] },
-      },
-    });
-    expect(jobCount).toBe(1);
+        source: "web",
+      });
+      expect(fire.firedCount).toBe(1);
+      const job = await prisma.printJob.findFirst({
+        where: { organizationId, ticketId: ticket.id },
+      });
+      const render = (job?.payload as { kitchenRenderV1?: { copies?: number; locale?: string } })
+        ?.kitchenRenderV1;
+      expect(render?.copies).toBe(2);
+      expect(render?.locale).toBe("ru");
     });
   });
 });

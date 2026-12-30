@@ -48,5 +48,6 @@ describe("kitchen fire PR3", () => {
     expect(payload.copy).toBe(false);
     expect(payload.lines).toHaveLength(1);
     expect(JSON.stringify(payload)).not.toMatch(/unitPrice|AZN/);
+    expect(payload.locale).toBe("az");
   });
 });
