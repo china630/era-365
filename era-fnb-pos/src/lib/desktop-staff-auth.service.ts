@@ -123,6 +123,12 @@ type VerifiedDesktopStaff = {
   roleCode: string;
 };
 
+function isDesktopStaffAuthFail(
+  value: DesktopStaffAuthFail | VerifiedDesktopStaff,
+): value is DesktopStaffAuthFail {
+  return "ok" in value && value.ok === false;
+}
+
 async function permissionsForStaff(
   organizationId: string,
   staff: { pinRole: string },
@@ -213,7 +219,7 @@ async function resolveVerifiedDesktopPinStaff(
 
 export async function authenticateDesktopStaffPin(input: DesktopPinInput): Promise<DesktopStaffAuthResult> {
   const verified = await resolveVerifiedDesktopPinStaff(input);
-  if ("ok" in verified && verified.ok === false) return verified;
+  if (isDesktopStaffAuthFail(verified)) return verified;
 
   const outletId = input.deviceOutletId!.trim();
   const { staff, permissions, roleCode } = verified;
@@ -249,7 +255,7 @@ export async function verifyDesktopManagerPin(
   input: DesktopPinInput,
 ): Promise<{ ok: true } | DesktopStaffAuthFail> {
   const verified = await resolveVerifiedDesktopPinStaff(input);
-  if ("ok" in verified && verified.ok === false) return verified;
+  if (isDesktopStaffAuthFail(verified)) return verified;
   if (!verified.permissions.includes(PERMISSIONS.TICKETS_VOID)) {
     return { ok: false, error: "FORBIDDEN", status: 403 };
   }
