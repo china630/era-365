@@ -1,5 +1,9 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | PR8 [#265](https://github.com/china630/era-365/pull/265) post-review merge `origin/master` @`fe9dec4e7`: changelog part-09 union (construction + clinic rows); acceptance `check:acceptance` + `:strict` PASS. Gate/sell/`construction.yaml` unchanged. |
+| 2026-12-30 | PR8 acceptance closeout ([#265](https://github.com/china630/era-365/pull/265)): COVERAGE/IM/PRM/Sprint/Industry-unified-auth SSOT; AC-CON-TENANT **🟡**; gate/sell/`construction.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
+| 2026-12-30 | PR8 r1 ([#265](https://github.com/china630/era-365/pull/265)): `signSatelliteSession` from `@era/satellite-kit` root (Nest boot); refresh `sessionPayload.sub`; integration refresh→me; trim strict wrappers / bridge PermissionDenied bypass. |
+| 2026-12-30 | PR8 construction explicit per-request tenant (port-plan): `era-construction` Nest `bridge.ts` strict bind; `withStaffTenant` + auth/S2S/events; `check:nest-request-tenant` **enforce**; Postgres integration **8** + `construction-integration.yml`. COVERAGE `UNIFIED-AUTH-01` deepen; IM/Construction evidence — AC-CON-TENANT stays 🟡. No production SHARED enable. Gate/Pilot/`construction.yaml` untouched. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r10 (checklist 1–6): `tsconfig.json` exclude `fnb-nest-load-check.ts`; Next `tsc`/build restored; COVERAGE/IM/PRM/Sprint; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r9 (checklist 1–6): Nest `fire-course` boot, unsent-fire nav guard, `nest:load-check` CI, shared outlet caps; COVERAGE/IM/PRM/Sprint; jest **310**; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
 | 2026-12-30 | PR #257 ERA acceptance closeout r8 `4a9315996` (checklist 1–6): `PinOutletSwitch` + ⋮ kitchen/print; COVERAGE/IM/PRM/Sprint/UI board; jest **306**; Gate/Pilot/`fnb.yaml` unchanged; `check:acceptance` + `:strict` PASS. |
