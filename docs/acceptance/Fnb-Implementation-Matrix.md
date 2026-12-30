@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-30 PR #273 merged `master` `6125f74cf`, checklist 1–6 post-merge):** FNB-WEB-PR5 (+ PR4/#243 on branch) landed on `master`; COVERAGE actors unchanged — engineering **🟡** / **No Scaffold ✅** (signed UAT **19.13** open). Reproof on `master`: jest **352** + integration **41**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR #273 FNB-WEB-PR5 verify `3e5c0dced` / head `1f87deba7`, checklist 1–6):** Merge `origin/master` (#274 PR4, #243 unified auth). PR5 queue + atomic approve+execute; `#243` roster ids on author/decider/PIN verify; period check card `managerRequestHistory` (PR4 §12.3.7 wire). **No Scaffold ✅** / tracker **🟡**. Proof: jest **352** + integration **41**; CI **30/30**. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
 
