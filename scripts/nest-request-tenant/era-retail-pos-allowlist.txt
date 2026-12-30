@@ -1,0 +1,2 @@
+# era-retail-pos nest-request-tenant allowlist (kit binds tenant inside handleSatelliteStaffRefreshRequest)
+era-retail-pos/nest/native/controllers/auth_refresh.ts

@@ -192,12 +192,15 @@ export async function listInHouseGuests(query?: string) {
       },
     ];
   }
-  const hotelOrg = await hotelOrganizationId().catch(() => "");
-  const base = await pmsBaseUrl(hotelOrg || undefined);
+  const { requestOrganizationId } = await import("@/lib/request-organization");
+  const retailOrg = requestOrganizationId();
+  const hotelOrg = (await hotelOrganizationId().catch(() => "")).trim();
+  const orgHeader = hotelOrg || retailOrg;
+  const base = await pmsBaseUrl(hotelOrg || retailOrg);
   if (!base) return [];
   const params = query ? `?query=${encodeURIComponent(query)}` : "";
   const res = await fetch(`${base}/api/pms/in-house${params}`, {
-    headers: bridgeHeaders(hotelOrg || undefined),
+    headers: bridgeHeaders(orgHeader),
     cache: "no-store",
   });
   if (!res.ok) return [];
