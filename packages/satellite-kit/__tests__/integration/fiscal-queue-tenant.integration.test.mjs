@@ -56,10 +56,10 @@ suite("fiscal sale queue Postgres tenant isolation", () => {
       });
     };
 
-    await runWithSatelliteTenant({ organizationId: ORG_A }, () =>
+    await runWithSatelliteTenant({ organizationId: ORG_A }, async () =>
       seedRow(ORG_A, "kkm-a", "pay:a1"),
     );
-    await runWithSatelliteTenant({ organizationId: ORG_B }, () =>
+    await runWithSatelliteTenant({ organizationId: ORG_B }, async () =>
       seedRow(ORG_B, "kkm-b", "pay:b1"),
     );
 
@@ -73,12 +73,12 @@ suite("fiscal sale queue Postgres tenant isolation", () => {
   it("discovers backlog devices only for the bound org", async () => {
     const store = ctx.createPrismaFiscalSaleQueueStore(ctx.prisma.fiscalSaleQueue);
 
-    const targetsA = await ctx.runWithSatelliteTenant({ organizationId: ORG_A }, () =>
+    const targetsA = await ctx.runWithSatelliteTenant({ organizationId: ORG_A }, async () =>
       store.listBacklogDrainTargetsForOrganization(ORG_A),
     );
     assert.deepEqual(targetsA, [{ organizationId: ORG_A, fiscalDeviceId: "kkm-a" }]);
 
-    const targetsB = await ctx.runWithSatelliteTenant({ organizationId: ORG_B }, () =>
+    const targetsB = await ctx.runWithSatelliteTenant({ organizationId: ORG_B }, async () =>
       store.listBacklogDrainTargetsForOrganization(ORG_B),
     );
     assert.deepEqual(targetsB, [{ organizationId: ORG_B, fiscalDeviceId: "kkm-b" }]);
