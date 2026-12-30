@@ -5,6 +5,8 @@ import type { FnbPermissionSession } from "@/lib/auth/permission-check";
 import { renderKitchenEscpos } from "@/lib/escpos/render-kitchen";
 import { renderPrecheckEscpos } from "@/lib/escpos/render-precheck";
 import { mergeRelayPayload } from "@/lib/relay-print-payload";
+import { buildKitchenRenderV1, buildPrecheckRenderV1 } from "@/lib/kitchen-render-v1";
+import { resolveKitchenPrintLocale } from "@/lib/kitchen-print-locale";
 
 const KITCHEN_TYPES = new Set(["KITCHEN_TICKET", "BAR_TICKET", "KITCHEN_CANCEL", "KITCHEN_MOVE"]);
 
@@ -72,6 +74,20 @@ export async function listPrintJobsForSession(input: {
 
 export type { Permission };
 
+function originalLineIds(payload: unknown): string[] {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return [];
+  const row = payload as Record<string, unknown>;
+  if (Array.isArray(row.lineIds)) {
+    return row.lineIds.filter((id): id is string => typeof id === "string");
+  }
+  if (Array.isArray(row.lines)) {
+    return row.lines
+      .map((line) => (line && typeof line === "object" ? (line as { lineId?: unknown }).lineId : null))
+      .filter((id): id is string => typeof id === "string");
+  }
+  return [];
+}
+
 export async function copyPrintJob(organizationId: string, jobId: string) {
   const existing = await prisma.printJob.findFirst({
     where: { id: jobId, organizationId },
@@ -89,7 +105,15 @@ export async function copyPrintJob(organizationId: string, jobId: string) {
   const printer = existing.fnbPrinterId
     ? await prisma.fnbPrinter.findFirst({ where: { id: existing.fnbPrinterId, organizationId } })
     : null;
+  const locale = await resolveKitchenPrintLocale(organizationId, existing.ticket.outletId);
+  const sourcePayload =
+    existing.payload && typeof existing.payload === "object" && !Array.isArray(existing.payload)
+      ? (existing.payload as Record<string, unknown>)
+      : {};
+  const wantedIds = originalLineIds(sourcePayload);
   let payloadB64: string | null = null;
+  let kitchenRenderV1: ReturnType<typeof buildKitchenRenderV1> | undefined;
+  let precheckRenderV1: ReturnType<typeof buildPrecheckRenderV1> | undefined;
   if (existing.type === "PRECHECK") {
     const lines = existing.ticket.lines
       .filter((l) => l.kitchenStatus !== "VOID")
@@ -98,6 +122,18 @@ export async function copyPrintJob(organizationId: string, jobId: string) {
         name: l.description,
         amountAzn: Math.round(Number(l.unitPriceAzn) * l.qty * 100) / 100,
       }));
+    precheckRenderV1 = buildPrecheckRenderV1({
+      tableCode: existing.ticket.table?.code ?? null,
+      waiter: existing.ticket.waiterLabel,
+      guests: existing.ticket.covers,
+      lines,
+      totalAzn: Number(existing.ticket.totalAzn),
+      reprint: true,
+      copy: true,
+      widthMm: printer?.widthMm ?? 80,
+      codePage: printer?.codePage ?? "CP857",
+      locale,
+    });
     payloadB64 = renderPrecheckEscpos({
       tableCode: existing.ticket.table?.code ?? null,
       waiter: existing.ticket.waiterLabel,
@@ -110,34 +146,47 @@ export async function copyPrintJob(organizationId: string, jobId: string) {
       codePage: printer?.codePage ?? "CP857",
     }).toString("base64");
   } else if (KITCHEN_TYPES.has(existing.type)) {
-    const firedLines = existing.ticket.lines.filter((l) => l.kitchenStatus !== "VOID");
-    payloadB64 = renderKitchenEscpos({
+    if (wantedIds.length === 0) return null;
+    const firedLines = existing.ticket.lines.filter((l) => wantedIds.includes(l.id));
+    if (firedLines.length === 0) return null;
+    const renderInput = {
       tableCode: existing.ticket.table?.code ?? null,
       waiter: existing.ticket.waiterLabel,
       guests: existing.ticket.covers,
       station: firedLines[0]?.menuItem?.station ?? "MAIN",
-      course: 0,
+      course: firedLines[0]?.courseNumber ?? 0,
       void: existing.type === "KITCHEN_CANCEL",
       reprint: true,
       copy: true,
       lines: firedLines,
       widthMm: printer?.widthMm ?? 80,
       codePage: printer?.codePage ?? "CP857",
-    }).toString("base64");
+    };
+    kitchenRenderV1 = buildKitchenRenderV1({ ...renderInput, locale });
+    payloadB64 = renderKitchenEscpos(renderInput).toString("base64");
   }
-  const meta =
-    existing.payload && typeof existing.payload === "object" && !Array.isArray(existing.payload)
-      ? { ...(existing.payload as Record<string, unknown>), copy: true }
-      : { copy: true };
-  const hasRelay = Boolean(existing.fnbPrinterId && existing.relayDeviceId && payloadB64);
+  const meta = {
+    ...sourcePayload,
+    copy: true,
+    locale,
+    ...(wantedIds.length > 0 ? { lineIds: wantedIds } : {}),
+  };
+  const hasRelay = Boolean(
+    existing.fnbPrinterId &&
+      existing.relayDeviceId &&
+      (payloadB64 || kitchenRenderV1 || precheckRenderV1),
+  );
   const created = await prisma.printJob.create({
     data: {
       organizationId,
       ticketId: existing.ticketId,
       type: existing.type,
       payload:
-        payloadB64 && existing.fnbPrinterId
-          ? (mergeRelayPayload(meta, payloadB64, existing.fnbPrinterId) as Prisma.InputJsonValue)
+        existing.fnbPrinterId && (payloadB64 || kitchenRenderV1 || precheckRenderV1)
+          ? (mergeRelayPayload(meta, payloadB64 ?? "", existing.fnbPrinterId, {
+              kitchenRenderV1,
+              precheckRenderV1,
+            }) as Prisma.InputJsonValue)
           : (meta as Prisma.InputJsonValue),
       printerId: existing.printerId,
       fnbPrinterId: existing.fnbPrinterId,

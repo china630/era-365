@@ -68,6 +68,7 @@ export default function KdsPanel() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [tab, setTab] = useState<KdsTab>("new");
   const [station, setStation] = useState<string>("all");
@@ -84,17 +85,20 @@ export default function KdsPanel() {
     try {
       const res = await fetch("/api/kds/lines");
       if (!res.ok) {
-        setLoadError(true);
+        setForbidden(res.status === 403);
+        setLoadError(res.status !== 403);
         setOffline(res.status === 0);
         setLoading(false);
         return;
       }
+      setForbidden(false);
       setLoadError(false);
       setOffline(false);
       const data = await res.json();
       setLines(Array.isArray(data) ? data : []);
       setLoading(false);
     } catch {
+      setForbidden(false);
       setLoadError(true);
       setOffline(true);
       setLoading(false);
@@ -281,12 +285,17 @@ export default function KdsPanel() {
           {t("kdsPrintOnlyOutlet")}
         </p>
       ) : null}
-      {offline || loadError ? (
+      {forbidden ? (
+        <p className={`${CARD_CLASS} mb-3 border-l-4 border-[#C0392B] p-3 text-sm text-[#2C3E50]`}>
+          {t("kdsForbidden")}
+        </p>
+      ) : null}
+      {!forbidden && (offline || loadError) ? (
         <p className="mb-3 rounded border border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t("kdsOffline")}
         </p>
       ) : null}
-      {loadError ? (
+      {!forbidden && loadError ? (
         <button type="button" className="mb-3 text-sm text-[#2980B9] underline" onClick={() => void load()}>
           {t("kdsRetry")}
         </button>

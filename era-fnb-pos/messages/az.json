@@ -69,6 +69,7 @@
     "statusQueueDismiss": "Sil",
     "statusQueueClear": "Hamısını təmizlə",
     "garson": "Garson",
+    "printQueue": "Çap növbəsi",
     "roster": "Personal kartları"
   },
   "hallPages": {
@@ -348,6 +349,7 @@
     "kdsLoading": "Yüklənir…",
     "kdsOffline": "Əlaqə yoxdur — son məlumat",
     "kdsRetry": "Təkrar",
+    "kdsForbidden": "Mətbəx ekranına girişiniz yoxdur.",
     "kdsUpdateFailed": "Yeniləmə alınmadı",
     "kdsMarkInPrep": "Başladı",
     "kdsStart": "Başla",

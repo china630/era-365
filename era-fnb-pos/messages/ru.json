@@ -69,6 +69,7 @@
     "statusQueueDismiss": "Убрать",
     "statusQueueClear": "Очистить всё",
     "garson": "Официант",
+    "printQueue": "Очередь печати",
     "roster": "Карты персонала"
   },
   "hallPages": {
@@ -348,6 +349,7 @@
     "kdsLoading": "Загрузка…",
     "kdsOffline": "Нет связи — показаны последние данные",
     "kdsRetry": "Повторить",
+    "kdsForbidden": "Нет доступа к экрану кухни.",
     "kdsUpdateFailed": "Не удалось обновить",
     "kdsMarkInPrep": "Начато",
     "kdsStart": "Начать",

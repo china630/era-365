@@ -61,6 +61,7 @@
     "statusQueueDismiss": "Dismiss",
     "statusQueueClear": "Clear all",
     "garson": "Waiter",
+    "printQueue": "Print queue",
     "roster": "Staff cards"
   },
   "hallPages": {
@@ -340,6 +341,7 @@
     "kdsLoading": "Loading…",
     "kdsOffline": "Offline — showing last data",
     "kdsRetry": "Retry",
+    "kdsForbidden": "You do not have access to the kitchen display.",
     "kdsUpdateFailed": "Update failed",
     "kdsMarkInPrep": "Started",
     "kdsStart": "Start",

@@ -1,10 +1,10 @@
 import { Controller, Get, HttpCode, Patch, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import {
   enterFnbStaff,
   fnbNestSession,
@@ -30,11 +30,13 @@ export class WaiterNotificationsController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
         const rows = await prisma.fnbWaiterNotification.findMany({
           where: {
             organizationId,
             ...(outletId ? { outletId } : {}),
             readAt: null,
+            ...(recipientStaffRosterId ? { recipientStaffRosterId } : { recipientStaffRosterId: "__none__" }),
           },
           orderBy: { createdAt: "desc" },
           take: 50,
@@ -59,8 +61,10 @@ export class WaiterNotificationsController {
         ]);
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
+        const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
+        if (!recipientStaffRosterId) return sendJson(httpRes, { error: "Not found" }, 404);
         const row = await prisma.fnbWaiterNotification.updateMany({
-          where: { id: httpReq.params.id, organizationId },
+          where: { id: httpReq.params.id, organizationId, recipientStaffRosterId },
           data: { readAt: new Date() },
         });
         if (row.count === 0) return sendJson(httpRes, { error: "Not found" }, 404);
@@ -85,10 +89,13 @@ export class WaiterNotificationsController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         const outletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        const recipientStaffRosterId = await resolveSessionStaffRosterId(organizationId, session);
+        if (!recipientStaffRosterId) return sendJson(httpRes, { ok: true });
         await prisma.fnbWaiterNotification.updateMany({
           where: {
             organizationId,
             ...(outletId ? { outletId } : {}),
+            recipientStaffRosterId,
             readAt: null,
           },
           data: { readAt: new Date() },
