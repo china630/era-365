@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Request tenant (2026-12-30 PR11 wave 3):** Nest per-request org bind (`nest/bridge.ts`, `era-wholesale.json` enforce); negatives `__tests__/integration/wholesale-shared-auth-tenant.integration.spec.ts` + CI `wholesale-integration.yml`. AC-WS-TENANT stays 🟡 (no production SHARED runtime); unconfigured production preserved (health public, protected staff 401 without bind). Open: shared fiscal queue cross-org discovery; refresh `sub` depends on kit PR #243.
+
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Counter fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + B2B order completion on counter pay. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; wholesale unchanged. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.

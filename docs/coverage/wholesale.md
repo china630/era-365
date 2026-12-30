@@ -25,6 +25,12 @@ Update **this** file when a wholesale capability changes. Index: [`docs/COVERAGE
 |----|------------|-------|----------|--------|-------|
 | WS-RBAC-01 | Wholesale role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (import orders, settings, access) | OpsUI nav by grant | SatAdmin `/admin/access` (`WHOLESALE_MANAGER`) | API | UI class SCREEN; ADR wholesale-domain-permissions-and-rbac; AC-WHS-RBAC 🟡; UAT-SMOKE WS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Orders, pick lists, and waves split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |
 
+## Request-scoped tenant (Nest)
+
+| ID | Capability | Doc | API | Status | Blocker |
+|----|------------|-----|-----|--------|---------|
+| WS-TENANT-REQ-01 | Per-request org bind on Nest/Express (`enterWholesaleStaff`, S2S/events, kit routes); SHARED/DEDICATED/unconfigured; fiscal sale queue drain | [ADR §1.1](../adr/unified-auth-and-sessions.md) | Y Nest + CI | 🟡 | No production SHARED enablement; fiscal queue cross-org discovery open (shared kit); refresh `sub` fix depends on kit PR #243 |
+
 ## Unified staff auth
 
 | ID | Capability | Doc | Status | Blocker |

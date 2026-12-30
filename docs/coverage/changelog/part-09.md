@@ -143,3 +143,4 @@
 | 2026-12-02 | Clinic reports R0–R6 second-pass: revenue `name`/`label` on `GET /api/reports/revenue` (not admin picker); diagnoses-by-doctor DOCTOR self-scope; `/api/reports/procedures/doctors` accepts diagnoses API too. SCREEN deepen only; Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-29 | FNB table create fix: `/floor/hall` + `/admin/tables` + Elektra autonumber when code empty; bulk skip numeric-equivalent codes; `TABLE_DUPLICATE` scoped to `PosTable` P2002; grid bbox layout; FNB-03 note only; Gate/Pilot unchanged. |
 | 2026-12-30 | Logistics PR10: Nest per-request tenant (`era-logistics` enforce guard); CI `logistics-integration.yml`; LOG-TENANT-REQ-01 🟡; AC-LOG-TENANT still 🟡 (no prod SHARED); no timers/queues found. |
+| 2026-12-30 | Wholesale PR11 wave 3: Nest per-request tenant (`era-wholesale` enforce guard); CI `wholesale-integration.yml`; WS-TENANT-REQ-01 🟡; fiscal queue drain awaits ALS callback; cross-org discovery open (shared kit). |
