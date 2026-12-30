@@ -7,7 +7,7 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r5 B1):** restore poll stable `reload` ref + backoff honored; vitest `useStaffRestorePolling.spec.ts`, `shellRestoreBackoff.spec.tsx`. **r4 B1 + checklist 1–6:**
+**Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r5 B1 + checklist 1–6):** **1)** `docs/coverage/fnb.md` `FNB-DESKTOP-01` r5 actors/proof. **2)** IM 🟡 **no Scaffold ✅** (engineering B1, UAT unsigned). **3)** PRM Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A. Stable restore poll `reload` ref + backoff; vitest `useStaffRestorePolling.spec.ts`, `shellRestoreBackoff.spec.tsx`.
 
 **Closeout (2026-12-30 PR #267 FNB-DESKTOP PR 1б review r4 B1 + checklist 1–6):** **1)** `docs/coverage/fnb.md` `FNB-DESKTOP-01` r4 actors; index `COVERAGE_MATRIX.md` → fnb only. **2)** IM 🟡 **no Scaffold ✅** (engineering B1, UAT unsigned). **3)** PRM Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / rollup **🟡**. **4)** Sprint S-DESKTOP `[~]`; UI board **SCREEN**; `fnb.yaml` untouched. **5)** `check:acceptance` + `:strict` PASS. **6)** `era-readiness-matrix` N/A. Restore polling/Retry/EndShift; connect-without-URL; name fallback. Negatives: `service_restore_round4_test.go`, `shellRestoreRetry.spec.tsx`.
 
