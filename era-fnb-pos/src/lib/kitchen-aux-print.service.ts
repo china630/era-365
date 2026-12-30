@@ -16,6 +16,8 @@ async function enqueueAuxChit(input: {
   ticketId: string;
   lineIds: string[];
   documentType: "KITCHEN_CANCEL" | "KITCHEN_MOVE";
+  /** Print from this outlet kitchen (cross-outlet transfer: source kitchen). */
+  kitchenOutletId?: string | null;
 }) {
   if (input.lineIds.length === 0) return;
   const ticket = await prisma.ticket.findFirst({
@@ -34,18 +36,27 @@ async function enqueueAuxChit(input: {
   });
   if (!ticket || ticket.lines.length === 0) return;
 
+  const kitchenOutletId = input.kitchenOutletId?.trim() || ticket.outletId;
+  const kitchenOutlet =
+    kitchenOutletId === ticket.outletId
+      ? ticket.outlet
+      : await prisma.outlet.findFirst({
+          where: { id: kitchenOutletId, organizationId: input.organizationId },
+        });
+  if (!kitchenOutlet) return;
+
   const deliveryMode = await resolveOutletKitchenDeliveryMode({
     organizationId: input.organizationId,
-    outletId: ticket.outletId,
-    capTill: ticket.outlet.capTill,
-    stored: ticket.outlet.kitchenDeliveryMode,
+    outletId: kitchenOutletId,
+    capTill: kitchenOutlet.capTill,
+    stored: kitchenOutlet.kitchenDeliveryMode,
   });
   if (!deliveryModeUsesPrint(deliveryMode)) return;
 
-  const locale = await resolveKitchenPrintLocale(input.organizationId, ticket.outletId);
+  const locale = await resolveKitchenPrintLocale(input.organizationId, kitchenOutletId);
   const { routes } = await routeKitchenPrintJobs({
     organizationId: input.organizationId,
-    outletId: ticket.outletId,
+    outletId: kitchenOutletId,
     ticketId: ticket.id,
     tableId: ticket.tableId,
     hallId: ticket.table?.hallId ?? null,
@@ -53,7 +64,7 @@ async function enqueueAuxChit(input: {
     lines: ticket.lines,
   });
   const printers = await prisma.fnbPrinter.findMany({
-    where: { organizationId: input.organizationId, outletId: ticket.outletId },
+    where: { organizationId: input.organizationId, outletId: kitchenOutletId },
   });
 
   await prisma.$transaction(async (tx: AuxTx) => {
@@ -114,11 +125,13 @@ export async function enqueueKitchenMoveChit(input: {
   organizationId: string;
   ticketId: string;
   lineIds: string[];
+  kitchenOutletId?: string | null;
 }) {
   await enqueueAuxChit({
     organizationId: input.organizationId,
     ticketId: input.ticketId,
     lineIds: input.lineIds,
     documentType: "KITCHEN_MOVE",
+    kitchenOutletId: input.kitchenOutletId,
   });
 }

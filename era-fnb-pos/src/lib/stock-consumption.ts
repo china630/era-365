@@ -23,6 +23,14 @@ export type StockLineShape = {
   menuItem?: { recipeSku?: string | null; plu?: string | null } | null;
 };
 
+/** Spec §22.6.4 — stock outlet follows kitchen origin, not ticket outlet after transfer. */
+export function stockOutletIdForTicketLine(
+  line: { kitchenOriginOutletId?: string | null },
+  ticketOutletId: string,
+): string {
+  return line.kitchenOriginOutletId ?? ticketOutletId;
+}
+
 /** VOID lines never deplete recipe/stock (AC-FNB-INV deny). */
 export function buildStockConsumptionLines(
   lines: StockLineShape[],
@@ -56,19 +64,39 @@ export async function dispatchStockConsumptionIfEnabled(
     return;
   }
 
-  const lines = buildStockConsumptionLines(ticket.lines);
-  if (lines.length === 0) return;
+  const lineShapes = ticket.lines.map((line) => ({
+    line,
+    stockOutletId: stockOutletIdForTicketLine(line, ticket.outletId),
+  }));
+  const byOutlet = new Map<string, typeof lineShapes>();
+  for (const row of lineShapes) {
+    const bucket = byOutlet.get(row.stockOutletId) ?? [];
+    bucket.push(row);
+    byOutlet.set(row.stockOutletId, bucket);
+  }
 
-  await dispatchSatelliteEvent({
-    type: SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED,
-    payload: {
-      ticketId: ticket.id,
-      outletId: ticket.outletId,
-      outletCode: ticket.outlet.code,
-      paymentMethod,
-      amountAzn,
-      currency: "AZN",
-      lines,
-    },
-  });
+  for (const [stockOutletId, bucket] of byOutlet) {
+    const lines = buildStockConsumptionLines(bucket.map((b) => b.line));
+    if (lines.length === 0) continue;
+    const outlet =
+      stockOutletId === ticket.outletId
+        ? ticket.outlet
+        : await prisma.outlet.findFirst({
+            where: { id: stockOutletId, organizationId: ticket.organizationId },
+          });
+    if (!outlet) continue;
+
+    await dispatchSatelliteEvent({
+      type: SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED,
+      payload: {
+        ticketId: ticket.id,
+        outletId: stockOutletId,
+        outletCode: outlet.code,
+        paymentMethod,
+        amountAzn,
+        currency: "AZN",
+        lines,
+      },
+    });
+  }
 }

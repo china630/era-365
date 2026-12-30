@@ -697,6 +697,8 @@ model TicketLine {
   inPrepAt       DateTime?               @map("in_prep_at")
   doneAt         DateTime?               @map("done_at")
   kitchenFireBatchId String?             @map("kitchen_fire_batch_id")
+  /// Outlet whose kitchen/warehouse owns fired preparation (spec §22.6); unchanged after cross-outlet transfer.
+  kitchenOriginOutletId String?          @map("kitchen_origin_outlet_id")
   ticket         Ticket                  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   menuItem       MenuItem?               @relation(fields: [menuItemId], references: [id])
   lineOpReason   LineOpReason?           @relation(fields: [lineOpReasonId], references: [id], onDelete: SetNull)
@@ -706,6 +708,7 @@ model TicketLine {
   @@index([ticketId])
   @@index([lineOpReasonId])
   @@index([movedFromTicketId])
+  @@index([kitchenOriginOutletId])
   @@index([organizationId])
   @@map("ticket_lines")
 }

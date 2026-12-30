@@ -3,6 +3,9 @@ import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 export const MANAGER_OPERATION_TYPES = [
   "MOVE_TABLE",
   "MERGE_TABLES",
+  "TRANSFER_OUTLET_TABLE",
+  "TRANSFER_OUTLET_MERGE",
+  "TRANSFER_OUTLET_LINES",
   "VOID_LINE",
   "VOID_CHECK",
   "IKRAM",
@@ -21,6 +24,10 @@ export function permissionForManagerOperation(op: ManagerOperationType): Permiss
     case "MOVE_TABLE":
     case "MERGE_TABLES":
       return PERMISSIONS.TICKETS_MOVE;
+    case "TRANSFER_OUTLET_TABLE":
+    case "TRANSFER_OUTLET_MERGE":
+    case "TRANSFER_OUTLET_LINES":
+      return PERMISSIONS.TICKETS_TRANSFER_OUTLETS;
     case "VOID_LINE":
     case "VOID_CHECK":
       return PERMISSIONS.TICKETS_VOID;

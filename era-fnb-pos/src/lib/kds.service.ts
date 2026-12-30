@@ -17,7 +17,17 @@ export async function listKdsActiveTicketLines(outletId?: string | null) {
       organizationId,
       kitchenStatus: { in: ["FIRED", "IN_PREP", "DONE", "VOID"] },
       servedAt: null,
-      ...(outletId ? { ticket: { outletId } } : {}),
+      ...(outletId
+        ? {
+            OR: [
+              { kitchenOriginOutletId: outletId },
+              {
+                kitchenOriginOutletId: null,
+                ticket: { outletId },
+              },
+            ],
+          }
+        : {}),
     },
     include: KDS_LINE_INCLUDE,
     orderBy: [{ firedAt: "asc" }, { ticket: { openedAt: "asc" } }],
