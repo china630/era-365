@@ -6,24 +6,27 @@ import {
   expressKitHeaders,
   organizationIdOnIncomingRequest,
   publishToOrchestratorGateway,
+  runInSatelliteTenant,
 } from "@era/satellite-kit";
 import type { ConstructionRequest } from "../session";
+import { withConstructionPublicHttp } from "../../bridge";
 
 @Controller("api/events")
 export class EventsController {
   @Post("dispatch")
   async dispatch(@Req() req: ConstructionRequest, @Body() body: unknown) {
-    const headers = expressKitHeaders(req);
-    const authz = assertEnvServiceToken({
-      expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN"],
-      authorization: headers.get("authorization"),
-      xServiceToken: headers.get("x-service-token"),
-      allowOpenInNonProduction: false,
-    });
-    if (!authz.ok) {
-      throw new HttpException({ ok: false, error: authz.error }, authz.status);
-    }
-    const organizationId = organizationIdOnIncomingRequest({ headers });
+    return withConstructionPublicHttp(req, async () => {
+      const headers = expressKitHeaders(req);
+      const authz = assertEnvServiceToken({
+        expectedEnvKeys: ["SATELLITE_EVENT_SERVICE_TOKEN"],
+        authorization: headers.get("authorization"),
+        xServiceToken: headers.get("x-service-token"),
+        allowOpenInNonProduction: false,
+      });
+      if (!authz.ok) {
+        throw new HttpException({ ok: false, error: authz.error }, authz.status);
+      }
+      const organizationId = organizationIdOnIncomingRequest({ headers });
       if (!organizationId) {
         throw new HttpException(
           { ok: false, error: "organizationId is not bound on this request" },
@@ -45,10 +48,13 @@ export class EventsController {
           400,
         );
       }
-      const result = await publishToOrchestratorGateway(event as Record<string, unknown>);
-      if (!result.ok) {
-        throw new HttpException({ ok: false, error: result.error }, 502);
-      }
-      return { ok: true, event };
+      return runInSatelliteTenant(organizationId, async () => {
+        const result = await publishToOrchestratorGateway(event as Record<string, unknown>);
+        if (!result.ok) {
+          throw new HttpException({ ok: false, error: result.error }, 502);
+        }
+        return { ok: true, event };
+      });
+    });
   }
 }

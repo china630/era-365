@@ -10,4 +10,6 @@ Build on Windows: `.\build.ps1` (runs `wails3 generate bindings` then frontend +
 
 Default control plane: `https://api.era-365.online` (platform, not a tenant). A manual server URL is stored only when technician mode is on.
 
-Staff login uses `POST /api/auth/login` with header `X-Era-Standalone-Auth: 1` and optional body `orgNo` (six-digit ERA ID on SHARED pool). The client accepts either a direct Nest JSON body or the Next BFF envelope with `token` for bearer calls to `/api/fnb/desktop/v1/*`.
+Device registration still uses `POST /api/auth/login` (header `X-Era-Standalone-Auth: 1`, optional `orgNo`) and stores the setup token locally only for `/api/fnb/desktop/v1/register*`.
+
+After the device is **ACTIVE**, each shift uses desktop staff sign-in: `POST /api/fnb/desktop/v1/pin` with `{ login, pin }` (or card tap on `POST /api/fnb/desktop/v1/card`). The UI is login + PIN with a numeric keypad; the staff roster is not shown before sign-in. Outlet switching inside a desktop session is deferred; the header shows the device-bound outlet name only.

@@ -1,8 +1,9 @@
 import { Controller, Get, Query, Req, UnauthorizedException, BadRequestException } from "@nestjs/common";
 import { expressKitHeaders } from "@era/satellite-kit";
-import { enterRequestTenant } from "@/lib/request-organization";
+import { runInSatelliteTenant } from "@era/satellite-kit";
 import { listWorkforceRoleCodes } from "@/lib/workforce-roles.service";
 import type { ConstructionRequest } from "../session";
+import { withConstructionPublicHttp } from "../../bridge";
 import { getSecret } from "@era/satellite-kit/secrets";
 
 function bridgeSecret(): string {
@@ -16,8 +17,9 @@ export class InternalController {
     @Req() req: ConstructionRequest,
     @Query("organizationId") organizationIdQuery?: string,
   ) {
-    const secret = bridgeSecret();
-    const header = expressKitHeaders(req).get("x-satellite-bridge-secret")?.trim() ?? "";
+    return withConstructionPublicHttp(req, async () => {
+      const secret = bridgeSecret();
+      const header = expressKitHeaders(req).get("x-satellite-bridge-secret")?.trim() ?? "";
       if (!secret || header !== secret) {
         throw new UnauthorizedException({ error: "Unauthorized" });
       }
@@ -25,14 +27,16 @@ export class InternalController {
       if (!organizationId) {
         throw new BadRequestException({ error: "organizationId required" });
       }
-      enterRequestTenant(organizationId);
-      const roles = await listWorkforceRoleCodes(organizationId);
-      return {
-        roles: roles.map((role) => ({
-          code: role.code,
-          name: role.name,
-          active: true,
-        })),
-      };
+      return runInSatelliteTenant(organizationId, async () => {
+        const roles = await listWorkforceRoleCodes(organizationId);
+        return {
+          roles: roles.map((role) => ({
+            code: role.code,
+            name: role.name,
+            active: true,
+          })),
+        };
+      });
+    });
   }
 }

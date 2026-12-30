@@ -9,6 +9,7 @@ export const FNB_SETTING_KEYS = [
   "fiscal.cashlessEntryMode",
   "payments.allowedSplitCombos",
   "card.rrnPattern",
+  "desktop.legacyStaffApiEnabled",
 ] as const;
 
 export type FnbSettingKey = (typeof FNB_SETTING_KEYS)[number];
@@ -25,6 +26,7 @@ export type FnbSettingValueMap = {
   "fiscal.cashlessEntryMode": CashlessEntryMode;
   "payments.allowedSplitCombos": string | string[];
   "card.rrnPattern": string;
+  "desktop.legacyStaffApiEnabled": boolean;
 };
 
 export type FnbSettingContext = {
@@ -41,6 +43,7 @@ const CODE_DEFAULTS: FnbSettingValueMap = {
   "fiscal.cashlessEntryMode": "MANUAL_TENDER",
   "payments.allowedSplitCombos": "ALL",
   "card.rrnPattern": "^[0-9A-Z]{12}$",
+  "desktop.legacyStaffApiEnabled": false,
 };
 
 function parseStoredValue<K extends FnbSettingKey>(

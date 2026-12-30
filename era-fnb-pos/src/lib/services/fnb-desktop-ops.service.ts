@@ -16,6 +16,7 @@ import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
 import { applyDesktopShiftOp } from "@/lib/services/fnb-desktop-shift.service";
+import { resolveDesktopCatalogScope } from "@/lib/desktop-catalog-outlet";
 import {
   executeKitchenFire,
   desktopUsesServerKitchenFire,
@@ -152,6 +153,13 @@ export async function applyDesktopOp(input: {
     if (clientLineId) {
       const already = await prisma.ticketLine.findFirst({ where: { ticketId: ticket.id, clientOpId: clientLineId } });
       if (already) return { ok: true, status: 200, body: { lineId: already.id } };
+    }
+    if (input.outletId && ticket.outletId !== input.outletId) {
+      return {
+        ok: false,
+        status: 403,
+        body: { error: "Device outlet does not match ticket outlet", code: "OUTLET_MISMATCH" },
+      };
     }
     const modifiers = Array.isArray(input.payload.modifiers) ? input.payload.modifiers : [];
     await addTicketLines(ticket.id, input.organizationId, [
@@ -425,7 +433,10 @@ export async function applyDesktopOp(input: {
 }
 
 export async function catalogForDevice(organizationId: string, outletId: string | null) {
-  const outletFilter = outletId ? { outletId } : {};
+  const scope = await resolveDesktopCatalogScope(organizationId, outletId);
+  const outletFilter = scope.kind === "outlet" ? { outletId: scope.outletId } : {};
+  const versionTag =
+    scope.kind === "outlet" ? `o${scope.outletId}` : "org";
   const [categories, halls, tables] = await Promise.all([
     prisma.menuCategory.findMany({
       where: { organizationId, ...outletFilter },
@@ -456,11 +467,12 @@ export async function catalogForDevice(organizationId: string, outletId: string 
     prisma.posTable.findMany({ where: { organizationId, ...outletFilter }, orderBy: { code: "asc" } }),
   ]);
   return {
-    version: `c${categories.length}-h${halls.length}-t${tables.length}`,
+    version: `${versionTag}-c${categories.length}-h${halls.length}-t${tables.length}`,
     fetchedAt: new Date().toISOString(),
     categories: categories.map((category) => ({
       id: category.id,
       name: category.name,
+      outletId: category.outletId,
       items: category.items.map((item) => ({
         id: item.id,
         name: item.name,

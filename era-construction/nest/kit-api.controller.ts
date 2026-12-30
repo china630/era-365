@@ -4,7 +4,7 @@ import type { Request, Response } from "express";
 import { readBillingStatusFrom } from "@era/satellite-kit/billing/status-route";
 import { supportBffKitResultFromExpress } from "@era/satellite-kit/support/register-express-support-bff";
 import { expressKitHeaders, readPlatformLinks, type KitHttpResult } from "@era/satellite-kit";
-import { runWithStaffTenantIfPresent, sendRouteError } from "./bridge";
+import { withConstructionOptionalStaffHttp, sendRouteError } from "./bridge";
 import { organizationBind, runtimeConfig } from "./kit-routes";
 
 /**
@@ -72,7 +72,7 @@ async function send(
   run: () => Promise<KitHttpResult>,
 ) {
   try {
-    const result = await runWithStaffTenantIfPresent(httpReq, run);
+    const result = await withConstructionOptionalStaffHttp(httpReq, run);
     if (!result || typeof result !== "object" || !("status" in result)) return;
     const row = result as KitHttpResult;
     if (row.headers) {

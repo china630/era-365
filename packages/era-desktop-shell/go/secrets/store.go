@@ -14,12 +14,13 @@ const entropyLabel = "EraDesktopShell/v1"
 
 // Device holds the desktop registration secret material. The UI never reads it.
 type Device struct {
-	DeviceID     string `json:"deviceId"`
-	Token        string `json:"token"`
-	ClaimSecret  string `json:"claimSecret,omitempty"`
-	StaffToken   string `json:"staffToken,omitempty"`
-	Status       string `json:"status,omitempty"`
-	StatusReason string `json:"statusReason,omitempty"`
+	DeviceID        string `json:"deviceId"`
+	Token           string `json:"token"`
+	ClaimSecret     string `json:"claimSecret,omitempty"`
+	SetupStaffToken string `json:"setupStaffToken,omitempty"`
+	StaffToken      string `json:"staffToken,omitempty"`
+	Status          string `json:"status,omitempty"`
+	StatusReason    string `json:"statusReason,omitempty"`
 }
 
 // Store is a directory of sealed blobs.

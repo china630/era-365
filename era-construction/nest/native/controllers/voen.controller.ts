@@ -11,6 +11,8 @@ import { queryParam, type ConstructionRequest } from "../session";
 export class VoenController {
   @Get("voen-preview")
   preview(@Req() req: ConstructionRequest, @Staff() session: StaffSession) {
-    return withStaffTenant(req, session, () => fetchVoenPreview(queryParam(req, "voen") ?? ""));
+    return withStaffTenant(req, session, async () =>
+      await fetchVoenPreview(queryParam(req, "voen") ?? ""),
+    );
   }
 }
