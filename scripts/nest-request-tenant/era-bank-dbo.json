@@ -1,0 +1,11 @@
+{
+  "enforce": true,
+  "allowlist": "era-bank-dbo-allowlist.txt",
+  "strictTenantWrappers": [
+    "withDboCustomerHttp",
+    "runWithDboTenant",
+    "enterDboTenant",
+    "runInSatelliteTenant"
+  ],
+  "backgroundJobs": []
+}

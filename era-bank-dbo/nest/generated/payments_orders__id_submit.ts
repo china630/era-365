@@ -1,14 +1,13 @@
 import { dboPaths, engineDboJson } from "@/lib/engine-dbo-client";
 import { requireCustomerSession } from "@/lib/api-utils";
-import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, withDboCustomerHttp, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 type Params = { params: Promise<{ id: string }> };
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/payments/orders/:id/submit", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const request = {
         url: requestUrl.toString(),
@@ -32,8 +31,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
       idempotencyKey,
     });
     return sendJson(httpRes, data);
-  
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

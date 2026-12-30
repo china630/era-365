@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dboPaths, engineDboJson } from "@/lib/engine-dbo-client";
 import { enterDboTenant, readDboAuthJson, resolveDboChannelTenant } from "@/lib/dbo-channel-tenant";
-import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, withDboCustomerHttp, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 import { clientIpFromForwarded, dboBffOtpLimit, trustedProxyHops } from "@/lib/dbo-auth-rate-limit";
 
 const schema = z.object({
@@ -12,8 +12,7 @@ const schema = z.object({
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/otp/request", async (httpReq, httpRes) => {
     try {
-      const web = await runWithNestHttp(httpReq, async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+      const web = await withDboCustomerHttp(httpReq, async () => {
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const request = {
         url: requestUrl.toString(),
@@ -47,8 +46,6 @@ export function register(http: { get: Function; post: Function; put: Function; p
     if (limited) return sendJson(httpRes, limited.body, limited.status);
     const data = await engineDboJson("POST", dboPaths.authOtpRequest, body);
     return sendJson(httpRes, data, 202);
-  
-        });
       });
       if (web instanceof Response) await sendWebResponse(httpRes, web);
     } catch (err) {

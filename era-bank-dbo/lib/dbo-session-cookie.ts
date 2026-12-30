@@ -12,6 +12,7 @@ export type DboSessionPayload = {
   sessionId: string;
   customerId: string;
   channel: DboChannel;
+  organizationId: string;
   exp: number;
 };
 
@@ -43,9 +44,10 @@ function buildPayload(
   sessionId: string,
   customerId: string,
   channel: DboChannel,
+  organizationId: string,
   exp: number,
 ): string {
-  return `${sessionId}|${customerId}|${channel}|${exp}`;
+  return `${sessionId}|${customerId}|${channel}|${organizationId}|${exp}`;
 }
 
 function utf8ToBytes(value: string): Uint8Array {
@@ -110,10 +112,13 @@ async function hmacSha256Hex(secret: string, data: string): Promise<string> {
 export async function signDboSessionCookie(
   payload: DboSessionPayload,
 ): Promise<string> {
+  const org = payload.organizationId?.trim();
+  if (!org) throw new Error("organizationId is required in DBO session cookie");
   const body = buildPayload(
     payload.sessionId,
     payload.customerId,
     payload.channel,
+    org,
     payload.exp,
   );
   const sig = await hmacSha256Hex(jwtSecret(), body);
@@ -124,9 +129,9 @@ export async function signDboSessionCookie(
 export async function verifyDboSessionCookie(
   token: string,
 ): Promise<DboSessionPayload | null> {
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [encoded, sig] = parts;
+  const tokenParts = token.split(".");
+  if (tokenParts.length !== 2) return null;
+  const [encoded, sig] = tokenParts;
   if (!encoded || !sig) return null;
 
   let body: string;
@@ -151,10 +156,14 @@ export async function verifyDboSessionCookie(
     return null;
   }
 
-  const [sessionId, customerId, channel, expStr] = body.split("|");
+  const parts = body.split("|");
+  if (parts.length !== 5) return null;
+  const [sessionId, customerId, channel, organizationId, expStr] = parts;
   const exp = Number(expStr);
-  if (!sessionId || !customerId || !channel || !Number.isFinite(exp)) return null;
+  if (!sessionId || !customerId || !channel || !organizationId?.trim() || !Number.isFinite(exp)) {
+    return null;
+  }
   if (exp < Math.floor(Date.now() / 1000)) return null;
   if (channel !== "RETAIL" && channel !== "CORPORATE") return null;
-  return { sessionId, customerId, channel, exp };
+  return { sessionId, customerId, channel, organizationId: organizationId.trim(), exp };
 }
