@@ -257,14 +257,19 @@ describe("repo integration", () => {
     assert.equal(outcome.ok, true);
   });
 
-  it("real hotel auth_login fixture is post-login gap", () => {
+  it("real hotel auth_login has no post-login gap (runInSatelliteTenant after auth)", () => {
     const text = fs.readFileSync(
       path.join(repoRoot, "era-hotel-pms/nest/native/controllers/auth_login.ts"),
       "utf8",
     );
     const post = extractHandlers(text).find((h) => h.route === "api/auth/login");
     assert.ok(post);
-    assert.equal(handlerPostLoginGap(post.body), true);
+    assert.equal(handlerPostLoginGap(post.body), false);
+  });
+
+  it("synthetic hotel auth_login gap fixture still flags missing runInSatelliteTenant", () => {
+    const handlers = extractHandlers(HOTEL_AUTH_LOGIN_GAP);
+    assert.equal(handlerPostLoginGap(handlers[0].body), true);
   });
 
   it("bridge tenant bind gate passes on repo", () => {

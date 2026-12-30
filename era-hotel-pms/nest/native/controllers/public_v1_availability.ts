@@ -3,7 +3,8 @@ import type { Request, Response } from "express";
 import { ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant, searchIbeAvailability } from "@/lib/channel/ibe.service";
 import { todayBakuYmd } from "@era/satellite-kit/time";
 import { requireHotelModule } from "@/lib/hotel-module-gate";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { runInSatelliteTenant } from "@era/satellite-kit";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 @Controller()
 export class PublicV1AvailabilityController {
@@ -19,21 +20,23 @@ export class PublicV1AvailabilityController {
   @HttpCode(200)
   async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       let origins: string[] = [];
       try {
         const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
         origins = tenant.origins;
-        await requireHotelModule("hotel_distribution", tenant.organizationId);
-        const url = requestUrl;
-        const from = url.searchParams.get("from") ?? todayBakuYmd();
-        const nights = Number(url.searchParams.get("nights") ?? "1");
-        const adults = Number(url.searchParams.get("adults") ?? "1");
-        const children = Number(url.searchParams.get("children") ?? "0");
-        const result = await searchIbeAvailability({ from, nights, adults, children });
-        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
-        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
-        return sendJson(httpRes, result);
+        return runInSatelliteTenant(tenant.organizationId, async () => {
+          await requireHotelModule("hotel_distribution", tenant.organizationId);
+          const url = requestUrl;
+          const from = url.searchParams.get("from") ?? todayBakuYmd();
+          const nights = Number(url.searchParams.get("nights") ?? "1");
+          const adults = Number(url.searchParams.get("adults") ?? "1");
+          const children = Number(url.searchParams.get("children") ?? "0");
+          const result = await searchIbeAvailability({ from, nights, adults, children });
+          const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+          for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+          return sendJson(httpRes, result);
+        });
       } catch (err) {
         const message = err instanceof Error ? err.message : "IBE availability failed";
         const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));

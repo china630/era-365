@@ -5,7 +5,7 @@ import { addHotelDays } from "@/lib/hotel-calendar";
 import { applyAutoBar } from "@/lib/services/auto-bar-engine.service";
 import { fetchHotelPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
-import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
+import { nestHeader, withHotelPublicHttp, sendJson } from "../../bridge";
 
 /** Nightly auto-BAR. SHARED: orch pool registry (kit). */
 
@@ -14,7 +14,7 @@ export class CronAutoBarController {
   @Post("api/cron/auto-bar")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
       const gate = await runCronForEachTenant(
         {
           satelliteKey: "industry_hotel_pms",

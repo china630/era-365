@@ -1,11 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 import {
   isFolkloreS2sToken,
+  runWithSatelliteTenant,
   verifySatelliteSession,
   type SatelliteSessionPayload,
 } from "@era/satellite-kit";
 import {
-  enterBridgeTenant,
   getElektrawebBridgePolicy,
   isElektrawebBridgeEnabled,
   isPolicyInboundEnabled,
@@ -94,34 +94,34 @@ export async function authenticateBridgeRequest(request: { headers: { get(name: 
       const organizationId = String(payload.organizationId ?? "");
       const hotelId = Number(payload.elektrawebHotelId);
       if (!organizationId) throw new Error("Forbidden: bridge token missing organizationId");
-      const policy = await getElektrawebBridgePolicy(organizationId);
-      if (!isPolicyInboundEnabled(policy) || !policy) {
-        throw new Error("Forbidden: Elektraweb bridge inbound is off for this organization");
-      }
-      const expectedHotelId = requirePolicyHotelId(policy);
-      if (hotelId !== expectedHotelId) {
-        throw new Error(
-          `Forbidden: bridge token hotel ${hotelId} does not match policy ${expectedHotelId}`,
-        );
-      }
-      const role = String(payload.role ?? "");
-      const userId = typeof payload.sub === "string" ? payload.sub : undefined;
-      // S2S: role===bridge skips matrix. Staff tokens re-check DB grants (revoke-safe).
-      if (!isElektrawebBridgeS2SRole(role)) {
-        await assertStaffBridgeGrantFromDb({
-          userId,
-          fallbackLogin: String(payload.login ?? ""),
-        });
-      }
-      enterBridgeTenant(organizationId);
-      return {
-        organizationId,
-        elektrawebHotelId: expectedHotelId,
-        login: String(payload.login ?? ""),
-        role,
-        userId: typeof payload.sub === "string" ? payload.sub : undefined,
-        via: "bridge_jwt",
-      };
+      return runWithSatelliteTenant({ organizationId }, async () => {
+        const policy = await getElektrawebBridgePolicy(organizationId);
+        if (!isPolicyInboundEnabled(policy) || !policy) {
+          throw new Error("Forbidden: Elektraweb bridge inbound is off for this organization");
+        }
+        const expectedHotelId = requirePolicyHotelId(policy);
+        if (hotelId !== expectedHotelId) {
+          throw new Error(
+            `Forbidden: bridge token hotel ${hotelId} does not match policy ${expectedHotelId}`,
+          );
+        }
+        const role = String(payload.role ?? "");
+        const userId = typeof payload.sub === "string" ? payload.sub : undefined;
+        if (!isElektrawebBridgeS2SRole(role)) {
+          await assertStaffBridgeGrantFromDb({
+            userId,
+            fallbackLogin: String(payload.login ?? ""),
+          });
+        }
+        return {
+          organizationId,
+          elektrawebHotelId: expectedHotelId,
+          login: String(payload.login ?? ""),
+          role,
+          userId: typeof payload.sub === "string" ? payload.sub : undefined,
+          via: "bridge_jwt" as const,
+        };
+      });
     }
   } catch (err) {
     if (err instanceof Error && err.message.startsWith("Forbidden")) throw err;
@@ -137,28 +137,29 @@ export async function authenticateBridgeRequest(request: { headers: { get(name: 
   } catch {
     throw new Error("Unauthorized");
   }
-  await assertStaffBridgeGrantFromDb({
-    userId: session.sub,
-    fallbackLogin: session.login,
-    isOwner: session.isOwner,
-  });
   const organizationId = session.organizationId;
   if (!organizationId) {
     throw new Error("Forbidden: session missing organizationId — re-login with org");
   }
-  const policy = await getElektrawebBridgePolicy(organizationId);
-  if (!isPolicyInboundEnabled(policy) || !policy) {
-    throw new Error("Forbidden: Elektraweb bridge inbound is off for this organization");
-  }
-  enterBridgeTenant(organizationId);
-  return {
-    organizationId,
-    elektrawebHotelId: requirePolicyHotelId(policy),
-    login: session.login,
-    role: session.role,
-    userId: session.sub,
-    via: "session_jwt",
-  };
+  return runWithSatelliteTenant({ organizationId }, async () => {
+    await assertStaffBridgeGrantFromDb({
+      userId: session.sub,
+      fallbackLogin: session.login,
+      isOwner: session.isOwner,
+    });
+    const policy = await getElektrawebBridgePolicy(organizationId);
+    if (!isPolicyInboundEnabled(policy) || !policy) {
+      throw new Error("Forbidden: Elektraweb bridge inbound is off for this organization");
+    }
+    return {
+      organizationId,
+      elektrawebHotelId: requirePolicyHotelId(policy),
+      login: session.login,
+      role: session.role,
+      userId: session.sub,
+      via: "session_jwt" as const,
+    };
+  });
 }
 
 async function assertStaffBridgeGrantFromDb(input: {

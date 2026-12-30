@@ -1,6 +1,7 @@
 import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
-import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
+import { runInSatelliteTenant } from "@era/satellite-kit";
+import { withHotelPublicHttp, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { importHotelOrgSlice } from "@/lib/placement-slice.service";
 import { ORG_FULL_SLICE_FORMAT_VERSION } from "@era/satellite-kit";
@@ -54,12 +55,13 @@ export class InternalV1PlacementImportSliceController {
   @Post("api/internal/v1/placement/import-slice")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request) {
-    return runWithStaffTenantIfPresent(httpReq, async () => {
+    return withHotelPublicHttp(httpReq, async () => {
 
 
   
     if (!assertServiceToken({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) throw new HttpException({ error: "Unauthorized" }, 401);
     const body = bodySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
+    return runInSatelliteTenant(body.organizationId, async () => {
     const result = await importHotelOrgSlice({
       organizationId: body.organizationId,
       slice: {
@@ -76,6 +78,7 @@ export class InternalV1PlacementImportSliceController {
       throw new HttpException({ error: result.reason }, 400);
     }
     return result;
+    });
     });
   }
 }

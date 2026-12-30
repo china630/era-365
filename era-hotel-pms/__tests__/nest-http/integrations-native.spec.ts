@@ -126,7 +126,7 @@ describe("native integration and internal controllers", () => {
         expect(source).toContain("withHotelTenant");
       } else {
         expect(source).not.toContain("HotelStaffGuard");
-        expect(source).toContain("runWithStaffTenantIfPresent");
+        expect(source).toContain("withHotelPublicHttp");
       }
     }
   });

@@ -6,11 +6,12 @@ import {
   type GuestLookupRow,
 } from "@/lib/import/resolve-reservation-guest";
 import { bridgeRequestOrganizationId } from "@/lib/integration/elektraweb-bridge/config";
+import { requestOrganizationId } from "@/lib/request-organization";
 import { str } from "@/lib/integration/elektraweb-bridge/normalize";
 
 const LOOKUP_TTL_MS = 30_000;
 
-let lookupCache: { at: number; lookup: Map<string, Set<string>> } | null = null;
+let lookupCache: { at: number; organizationId: string; lookup: Map<string, Set<string>> } | null = null;
 
 export function isBridgeGuestStubRef(ref: string | null | undefined): boolean {
   const v = ref?.trim() ?? "";
@@ -42,9 +43,16 @@ export function primaryGuestNameFromRow(row: Record<string, unknown>): string | 
   return first || null;
 }
 
+function lookupCacheOrgId(): string {
+  return bridgeRequestOrganizationId() || requestOrganizationId();
+}
+
 async function loadLookup(): Promise<Map<string, Set<string>>> {
   const now = Date.now();
-  if (lookupCache && now - lookupCache.at < LOOKUP_TTL_MS) return lookupCache.lookup;
+  const organizationId = lookupCacheOrgId();
+  if (lookupCache && lookupCache.organizationId === organizationId && now - lookupCache.at < LOOKUP_TTL_MS) {
+    return lookupCache.lookup;
+  }
   const rows = (await prisma.guest.findMany({
     select: {
       id: true,
@@ -55,7 +63,7 @@ async function loadLookup(): Promise<Map<string, Set<string>>> {
       externalRef: true,
     },
   })) as GuestLookupRow[];
-  lookupCache = { at: now, lookup: buildGuestNameLookup(rows) };
+  lookupCache = { at: now, organizationId, lookup: buildGuestNameLookup(rows) };
   return lookupCache.lookup;
 }
 

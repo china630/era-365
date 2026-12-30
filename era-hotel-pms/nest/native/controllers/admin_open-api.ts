@@ -31,7 +31,10 @@ function mapOpen(err: unknown): never {
   throw err;
 }
 
-async function run<T>(session: SatelliteStaffSessionPayload, fn: () => Promise<T>): Promise<T> {
+async function withOpenApiAdminTenant<T>(
+  session: SatelliteStaffSessionPayload,
+  fn: () => Promise<T>,
+): Promise<T> {
   return withHotelTenant(session, async () => {
     assertPermission(session, PERMISSIONS.SCREEN_SETTINGS);
     try {
@@ -77,13 +80,13 @@ export class AdminOpenApiController {
   @Get('api/admin/open-api/keys')
   @HttpCode(200)
   keys(@Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => listApiKeys());
+    return withOpenApiAdminTenant(session, () => listApiKeys());
   }
 
   @Post('api/admin/open-api/keys')
   @HttpCode(201)
   createKey(@Body() body: unknown, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => {
+    return withOpenApiAdminTenant(session, () => {
       const parsed = keySchema.parse(body);
       return createApiKey({
         name: parsed.name,
@@ -97,43 +100,43 @@ export class AdminOpenApiController {
   @Post('api/admin/open-api/keys/:id/revoke')
   @HttpCode(200)
   revoke(@Param('id') id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => revokeApiKey(id));
+    return withOpenApiAdminTenant(session, () => revokeApiKey(id));
   }
 
   @Get('api/admin/open-api/webhooks')
   @HttpCode(200)
   webhooks(@Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => listWebhookEndpoints());
+    return withOpenApiAdminTenant(session, () => listWebhookEndpoints());
   }
 
   @Post('api/admin/open-api/webhooks')
   @HttpCode(201)
   createWebhook(@Body() body: unknown, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => createWebhookEndpoint(webhookSchema.parse(body)));
+    return withOpenApiAdminTenant(session, () => createWebhookEndpoint(webhookSchema.parse(body)));
   }
 
   @Patch('api/admin/open-api/webhooks/:id')
   @HttpCode(200)
   patchWebhook(@Param('id') id: string, @Body() body: unknown, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => updateWebhookEndpoint(id, webhookPatchSchema.parse(body)));
+    return withOpenApiAdminTenant(session, () => updateWebhookEndpoint(id, webhookPatchSchema.parse(body)));
   }
 
   @Delete('api/admin/open-api/webhooks/:id')
   @HttpCode(200)
   deleteWebhook(@Param('id') id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => deleteWebhookEndpoint(id));
+    return withOpenApiAdminTenant(session, () => deleteWebhookEndpoint(id));
   }
 
   @Post('api/admin/open-api/webhooks/:id/rotate-secret')
   @HttpCode(200)
   rotate(@Param('id') id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => rotateWebhookSecret(id));
+    return withOpenApiAdminTenant(session, () => rotateWebhookSecret(id));
   }
 
   @Post('api/admin/open-api/webhooks/:id/test')
   @HttpCode(200)
   test(@Param('id') id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => sendTestWebhook(id));
+    return withOpenApiAdminTenant(session, () => sendTestWebhook(id));
   }
 
   @Get('api/admin/open-api/deliveries')
@@ -141,7 +144,7 @@ export class AdminOpenApiController {
   deliveries(@Req() req: Request, @Staff() session: SatelliteStaffSessionPayload) {
     const q = search(req);
     const limit = Number(q.get('limit') ?? '50');
-    return run(session, () =>
+    return withOpenApiAdminTenant(session, () =>
       listWebhookDeliveries({
         endpointId: q.get('endpointId') ?? undefined,
         status: q.get('status') ?? undefined,
@@ -153,6 +156,6 @@ export class AdminOpenApiController {
   @Post('api/admin/open-api/deliveries/:id/retry')
   @HttpCode(200)
   retry(@Param('id') id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, () => retryWebhookDelivery(id));
+    return withOpenApiAdminTenant(session, () => retryWebhookDelivery(id));
   }
 }

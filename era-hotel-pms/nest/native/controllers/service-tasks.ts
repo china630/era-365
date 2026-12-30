@@ -69,7 +69,11 @@ function auditFrom(session: SatelliteStaffSessionPayload, httpReq: Request): Aud
   };
 }
 
-function run<T>(session: SatelliteStaffSessionPayload, write: boolean, fn: () => Promise<T>) {
+function withServiceTaskTenant<T>(
+  session: SatelliteStaffSessionPayload,
+  write: boolean,
+  fn: () => Promise<T>,
+) {
   return withHotelTenant(session, async () => {
     assertAnyPermission(
       session,
@@ -100,7 +104,7 @@ export class ServiceTasksController {
   @Get("api/service-tasks/templates")
   @HttpCode(200)
   listTemplates(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, false, async () => {
+    return withServiceTaskTenant(session, false, async () => {
       const url = new URL(httpReq.originalUrl ?? httpReq.url, "http://127.0.0.1");
       const taskTypeRaw = url.searchParams.get("taskType");
       const parsed = taskTypeRaw ? taskType.parse(taskTypeRaw) : undefined;
@@ -114,7 +118,7 @@ export class ServiceTasksController {
   @Post("api/service-tasks/templates")
   @HttpCode(201)
   createTemplate(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = templateBody.parse(httpReq.body);
       const items = parseChecklistItems(body.items);
       if (items.length !== body.items.length) {
@@ -130,13 +134,13 @@ export class ServiceTasksController {
   @Get("api/service-tasks/templates/:id")
   @HttpCode(200)
   getTemplate(@Param("id") id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, false, () => getChecklistTemplate(id));
+    return withServiceTaskTenant(session, false, () => getChecklistTemplate(id));
   }
 
   @Patch("api/service-tasks/templates/:id")
   @HttpCode(200)
   patchTemplate(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = templateBody.partial().parse(httpReq.body);
       const items = body.items ? parseChecklistItems(body.items) : undefined;
       if (body.items && items && items.length !== body.items.length) {
@@ -149,25 +153,25 @@ export class ServiceTasksController {
   @Delete("api/service-tasks/templates/:id")
   @HttpCode(200)
   deleteTemplate(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, () => retireChecklistTemplate(id, auditFrom(session, httpReq)));
+    return withServiceTaskTenant(session, true, () => retireChecklistTemplate(id, auditFrom(session, httpReq)));
   }
 
   @Get("api/service-tasks/metrics")
   @HttpCode(200)
   metrics(@Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, false, () => serviceTaskMetrics());
+    return withServiceTaskTenant(session, false, () => serviceTaskMetrics());
   }
 
   @Post("api/service-tasks/sync")
   @HttpCode(200)
   sync(@Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, () => syncLegacyServiceTasks());
+    return withServiceTaskTenant(session, true, () => syncLegacyServiceTasks());
   }
 
   @Get("api/service-tasks")
   @HttpCode(200)
   list(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, false, async () => {
+    return withServiceTaskTenant(session, false, async () => {
       const url = new URL(httpReq.originalUrl ?? httpReq.url, "http://127.0.0.1");
       const typeRaw = url.searchParams.get("type");
       const statusRaw = url.searchParams.get("status");
@@ -184,7 +188,7 @@ export class ServiceTasksController {
   @Post("api/service-tasks")
   @HttpCode(201)
   create(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = createBody.parse(httpReq.body ?? {});
       const dueAt = body.dueAt == null ? null : new Date(body.dueAt);
       return createServiceTask(
@@ -210,13 +214,13 @@ export class ServiceTasksController {
   @Get("api/service-tasks/:id")
   @HttpCode(200)
   getOne(@Param("id") id: string, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, false, () => getServiceTask(id));
+    return withServiceTaskTenant(session, false, () => getServiceTask(id));
   }
 
   @Patch("api/service-tasks/:id")
   @HttpCode(200)
   patch(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = createBody
         .omit({ type: true })
         .partial()
@@ -230,7 +234,7 @@ export class ServiceTasksController {
   @Post("api/service-tasks/:id/status")
   @HttpCode(200)
   setStatus(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = z.object({ status }).parse(httpReq.body ?? {});
       return setServiceTaskStatus(id, body.status, auditFrom(session, httpReq));
     });
@@ -239,7 +243,7 @@ export class ServiceTasksController {
   @Post("api/service-tasks/:id/checklist")
   @HttpCode(200)
   checklist(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = z
         .object({ itemId: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/), done: z.boolean() })
         .parse(httpReq.body ?? {});
@@ -250,7 +254,7 @@ export class ServiceTasksController {
   @Post("api/service-tasks/:id/photos")
   @HttpCode(200)
   photo(@Param("id") id: string, @Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
-    return run(session, true, async () => {
+    return withServiceTaskTenant(session, true, async () => {
       const body = z.object({ key: z.string().min(8).max(180) }).parse(httpReq.body ?? {});
       return addServiceTaskPhoto(id, body.key, auditFrom(session, httpReq));
     });
