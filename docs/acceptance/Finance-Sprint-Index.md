@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Sell: do not claim GA — many FIN-* API-only  
+**Finance tenant contract PR13 (2026-12-30):** `finance-core-tenant.md`, `tenant-context.contract.spec.ts`, CI `finance-tenant-contract.yml`; COVERAGE `FIN-TENANT-01` API. AC-FIN-AUTH-UNIFIED 🟡 unchanged. No runtime port. Gate/sell/`finance.yaml` untouched.
+
 **Unified auth PR5 (2026-12-26, PR #230):** Finance support via `/cp` only; `fin-cp-proxy` `finance_core` on support create; org-switch chat reset. UNIFIED-AUTH-01 API/actors deepen; AC-FIN-AUTH-UNIFIED 🟡 unchanged. No Scaffold ✅ / SHOW. Gate / sell / `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Unified staff auth PR3 audit (2026-12-26):** safe migration; SSO BFF + CP mint S2S; sessionVersion refresh — AC-FIN-AUTH-UNIFIED 🟡 unchanged. No Scaffold ✅ / no SHOW. Gate / BE / UI / Demo / Pilot / Sell unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Unified staff auth PR3 (2026-12-26):** `era_finance_session` API + web BFF; UNIFIED-AUTH-01 API; AC-FIN-AUTH-UNIFIED 🟡.  

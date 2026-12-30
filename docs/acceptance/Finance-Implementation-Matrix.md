@@ -93,7 +93,7 @@
 **Sidebar UI debt polish (2026-11-01):** PageHeader/Badge/CatalogField/modal/table tokens on Home→Reports. Residual PARTIAL tail closed same day (cash CatalogField, report DATA_TABLE, tax/vat/profit-tax MODAL). Not a new AC row and not Scaffold ✅. Does not change the BE rollup or Pilot-ready.  
 Do not call this table «product readiness».
 
-**SaaS Wave 3 (audit only):** Finance already request-tenants via Nest `TenantContextInterceptor` + membership ALS from JWT. Wave 3 did **not** port kit `enterSatelliteTenant`. No silent process-bind stamps via kit in production paths.
+**SaaS Wave 3 (PR13 audit + contract):** Finance request-tenants via Nest `TenantContextInterceptor` + `tenantContextStorage` (`runWithTenantContext*`), not kit `enterSatelliteTenant`. Documented in `docs/module-maps/finance-core-tenant.md`; CI `finance-tenant-contract.yml` + `tenant-context.contract.spec.ts` (Postgres A/B). Not enrolled in `check:nest-request-tenant`. Production SHARED process bind does not replace JWT org. **Open:** FIN-TENANT-O1 callback style (see tenant map). Wave 3 did **not** port kit ALS or change runtime handlers.
 ### Residual register
 
 | AC | Residual | Severity | Status |

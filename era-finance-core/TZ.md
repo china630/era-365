@@ -2390,11 +2390,16 @@ enum SubscriptionTier {
 
 ## 16. Платформа (v5.6): изоляция тенантов и асинхронность
 
+**Wave 3 contract (2026-12-30):** единый request-boundary контракт описан в [unified-auth-and-sessions.md](../docs/adr/unified-auth-and-sessions.md) §1.1 (Finance bullet) и [finance-core module map](../docs/module-maps/finance-core.md) § Request tenant. CI: `.github/workflows/finance-tenant-contract.yml` → `apps/api/src/prisma/tenant-context.contract.spec.ts`. Finance **не** входит в `scripts/check-nest-request-tenant.mjs`.
+
+**Production SHARED (read-only 2026-12-30):** `finance_core` в проде уже `deploymentTopology=SHARED`; runtime-config / organization-bind может хранить `organizationId` процесса (напр. Nafta), но **каждый HTTP-запрос** обязан брать организацию из JWT / buyer session / явного `runWithTenantContextAsync`, а не из bind. Prisma tenant extension ведёт себя одинаково в SHARED, DEDICATED и ONPREM; отличие — только источник списка org для batch (таблица Finance `Organization`, не orch pool).
+
 ### Prisma Extension (Strict Multi-tenancy)
 
 - **`PrismaService`** строится с **`$extends`**: перехват операций `find*`, `update*`, `delete*`, `create*`, `count`, `aggregate` (по моделям с полем `organizationId`) для **принудительного** слияния условия `organizationId` с контекстом текущего запроса.
+- **`create` / `upsert`:** если в `data` / `create` уже задан непустой `organizationId`, extension **не перезаписывает** его (транзакции onboarding). **`createMany`** всегда штампует org из ALS.
 - **Сырой SQL:** см. **§2** — `TenantPrismaRawService` + `executePlatformRawUnsafe` для не-тенантного DDL.
-- **Контекст:** `AsyncLocalStorage` (или эквивалент), заполняется HTTP-interceptor’ом из JWT (`organizationId`); для маршрутов **`/api/admin`** при `isSuperAdmin` — режим без фильтра по тенанту (только для платформенных эндпоинтов).
+- **Контекст:** `AsyncLocalStorage` (`tenant-context.ts`), заполняется глобальным `TenantContextInterceptor` из JWT (`organizationId`), `req.auditEngagementEffectiveOrgId`, или `req.buyerSession.organizationId`; для маршрутов **`/api/admin/*`** при `isSuperAdmin` — `skipTenantFilter` (без merge по org). Рекомендуемая форма колбэка: `async () => await …` для ленивых Prisma-запросов; форма `() => service.asyncMethod()` работает, когда внешний `await runWithTenantContextAsync` дожидается возвращённого `Promise` (см. CI contract test).
 - **Исключения:** модели без тенанта (`User`, `Organization`, `SystemConfig`, `TranslationOverride` и т.д.) не подмешивают `organizationId`.
 - **Audit Hub (§9.A):** таблица **`audit_samples`**, записи **`EntityComment`** с **`kind = AUDIT_NOTE`**, а также все выборки в **`/api/audit-hub/*`** — в рамках **`organizationId`**, переданного в запросе: обычно из JWT активной org, либо **подменённого** контекстом **guest engagement** (см. §9.A); сырой SQL — с явным предикатом по этому **`organizationId`**.
 - **Нет контекста — ошибка:** запрос к тенантской модели без контекста `AsyncLocalStorage` завершается `ForbiddenException("Tenant context required")`; режима «нет контекста = без фильтра» нет. `skipTenantFilter: true` ставят только супер-админ на `/api/admin/*` и воркер архива аудита (`audit-archive.worker.ts`).
