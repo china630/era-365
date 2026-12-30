@@ -72,6 +72,17 @@ describe("F&B INV negative paths (AC-FNB-INV)", () => {
       await expect(isStockConsumptionEnabledForOrg("org-1")).resolves.toBe(true);
     });
 
+    it("uses kitchenOriginOutletId for stock grouping after cross-outlet transfer", async () => {
+      const { stockOutletIdForTicketLine } = await import("@/lib/stock-consumption");
+      expect(
+        stockOutletIdForTicketLine(
+          { kitchenOriginOutletId: "origin-outlet" },
+          "ticket-outlet",
+        ),
+      ).toBe("origin-outlet");
+      expect(stockOutletIdForTicketLine({}, "ticket-outlet")).toBe("ticket-outlet");
+    });
+
     it("excludes VOID lines from recipe depletion payload", async () => {
       const { buildStockConsumptionLines } = await import("@/lib/stock-consumption");
       const lines = buildStockConsumptionLines([

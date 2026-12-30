@@ -1929,6 +1929,9 @@
       "periodBusinessDay": "İş günü",
       "operations": {
         "MOVE_TABLE": "Masa köçürmə",
+        "TRANSFER_OUTLET_TABLE": "Çeki başqa nöqtəyə köçürmə",
+        "TRANSFER_OUTLET_LINES": "Mövqeləri başqa nöqtəyə köçürmə",
+        "TRANSFER_OUTLET_MERGE": "Başqa nöqtədə çekə birləşdirmə",
         "MERGE_TABLES": "Masaları birləşdirmə",
         "VOID_LINE": "Sətri ləğv",
         "VOID_CHECK": "Çeki ləğv",

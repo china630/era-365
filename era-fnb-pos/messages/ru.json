@@ -1929,6 +1929,9 @@
       "periodBusinessDay": "Рабочий день",
       "operations": {
         "MOVE_TABLE": "Перенос стола",
+        "TRANSFER_OUTLET_TABLE": "Перенос чека в другую точку",
+        "TRANSFER_OUTLET_LINES": "Перенос позиций в другую точку",
+        "TRANSFER_OUTLET_MERGE": "Объединение с чеком в другой точке",
         "MERGE_TABLES": "Объединение столов",
         "VOID_LINE": "Отмена строки",
         "VOID_CHECK": "Отмена чека",

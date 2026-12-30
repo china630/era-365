@@ -1929,6 +1929,9 @@
       "periodBusinessDay": "Business day",
       "operations": {
         "MOVE_TABLE": "Move table",
+        "TRANSFER_OUTLET_TABLE": "Transfer check to another outlet",
+        "TRANSFER_OUTLET_LINES": "Transfer lines to another outlet",
+        "TRANSFER_OUTLET_MERGE": "Merge into check at another outlet",
         "MERGE_TABLES": "Merge tables",
         "VOID_LINE": "Void line",
         "VOID_CHECK": "Void check",

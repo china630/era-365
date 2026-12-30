@@ -23,6 +23,14 @@ export type StockLineShape = {
   menuItem?: { recipeSku?: string | null; plu?: string | null } | null;
 };
 
+/** Spec §22.6.4 — stock outlet follows kitchen origin, not ticket outlet after transfer. */
+export function stockOutletIdForTicketLine(
+  line: { kitchenOriginOutletId?: string | null },
+  ticketOutletId: string,
+): string {
+  return line.kitchenOriginOutletId ?? ticketOutletId;
+}
+
 /** VOID lines never deplete recipe/stock (AC-FNB-INV deny). */
 export function buildStockConsumptionLines(
   lines: StockLineShape[],
@@ -58,7 +66,7 @@ export async function dispatchStockConsumptionIfEnabled(
 
   const lineShapes = ticket.lines.map((line) => ({
     line,
-    stockOutletId: line.kitchenOriginOutletId ?? ticket.outletId,
+    stockOutletId: stockOutletIdForTicketLine(line, ticket.outletId),
   }));
   const byOutlet = new Map<string, typeof lineShapes>();
   for (const row of lineShapes) {

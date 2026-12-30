@@ -33,9 +33,10 @@ const PAYMENT_BLOCK_MSG =
 async function assertTicketsTransferable(
   organizationId: string,
   ticketIds: string[],
+  db: Pick<typeof prisma, "ticket" | "ticketPayment"> = prisma,
 ): Promise<void> {
   for (const ticketId of ticketIds) {
-    const ticket = await prisma.ticket.findFirst({
+    const ticket = await db.ticket.findFirst({
       where: { id: ticketId, organizationId },
       select: {
         id: true,
@@ -61,7 +62,7 @@ async function assertTicketsTransferable(
     if (ticket.settlementPendingId || ticket.hubFiscalReceiptId || ticket.paymentMethod) {
       throw new TicketOutletTransferError(PAYMENT_BLOCK_MSG, 409, "PAYMENT_OR_FISCAL");
     }
-    const payCount = await prisma.ticketPayment.count({
+    const payCount = await db.ticketPayment.count({
       where: { ticketId, organizationId, status: "APPROVED" },
     });
     if (payCount > 0) {
@@ -435,7 +436,7 @@ export async function executeOutletTransfer(input: {
         throw new TicketOutletTransferError("Target check or table required", 400, "TARGET_REQUIRED");
       }
 
-      await assertTicketsTransferable(input.organizationId, [targetTicketId]);
+      await assertTicketsTransferable(input.organizationId, [targetTicketId], tx);
 
       const targetTicket = await tx.ticket.findFirst({
         where: { id: targetTicketId, organizationId: input.organizationId },
@@ -618,18 +619,33 @@ export async function listTransferTargetTables(
   sessionOutletId: string,
 ) {
   if (targetOutletId !== sessionOutletId) {
-    const rows = await prisma.posTable.findMany({
-      where: { organizationId, outletId: targetOutletId },
-      orderBy: { code: "asc" },
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        status: true,
-        currentTicketId: true,
-        hallId: true,
-      },
-    });
+    const [rows, openTickets] = await Promise.all([
+      prisma.posTable.findMany({
+        where: { organizationId, outletId: targetOutletId },
+        orderBy: { code: "asc" },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          status: true,
+          currentTicketId: true,
+          hallId: true,
+        },
+      }),
+      prisma.ticket.findMany({
+        where: {
+          organizationId,
+          outletId: targetOutletId,
+          status: { in: ["OPEN", "HELD"] },
+        },
+        select: {
+          id: true,
+          waiterLabel: true,
+          totalAzn: true,
+          table: { select: { code: true, name: true } },
+        },
+      }),
+    ]);
     return {
       tables: rows.map((row) => ({
         id: row.id,
@@ -639,7 +655,7 @@ export async function listTransferTargetTables(
         state: row.currentTicketId ? "OCCUPIED" : row.status,
         openTicketId: row.currentTicketId,
       })),
-      openTickets: [],
+      openTickets,
     };
   }
   const openTickets = await prisma.ticket.findMany({

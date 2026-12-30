@@ -274,6 +274,13 @@ export async function decideManagerRequest(input: {
     );
   } catch (err) {
     if (err instanceof ManagerRequestServiceError) throw err;
+    const fresh = await prisma.fnbManagerRequest.findFirst({
+      where: { id: request.id, organizationId: input.organizationId },
+      select: { status: true },
+    });
+    if (fresh && fresh.status !== FnbManagerRequestStatus.PENDING) {
+      throw new ManagerRequestServiceError("Request already decided", 409, "REQUEST_ALREADY_DECIDED");
+    }
     if (err instanceof ExecuteManagerRequestError) {
       throw new ManagerRequestServiceError(err.message, err.httpStatus, err.code);
     }

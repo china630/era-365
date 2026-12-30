@@ -42,7 +42,7 @@ function affectedLineIdsFromParams(params: Prisma.JsonValue, op: ManagerOperatio
   if (!params || typeof params !== "object" || Array.isArray(params)) return [];
   const raw = params as Record<string, unknown>;
   if (op === "VOID_LINE" && typeof raw.lineId === "string") return [raw.lineId];
-  if (op === "IKRAM" || op === "ZAYI") {
+  if (op === "IKRAM" || op === "ZAYI" || op === "TRANSFER_OUTLET_LINES") {
     if (typeof raw.lineId === "string") return [raw.lineId];
     if (Array.isArray(raw.lineIds)) {
       return raw.lineIds.map(String).filter(Boolean);
@@ -50,6 +50,15 @@ function affectedLineIdsFromParams(params: Prisma.JsonValue, op: ManagerOperatio
   }
   return [];
 }
+
+const WHOLE_CHECK_MANAGER_OPS: ManagerOperationType[] = [
+  "VOID_CHECK",
+  "MOVE_TABLE",
+  "MERGE_TABLES",
+  "DISCOUNT",
+  "TRANSFER_OUTLET_TABLE",
+  "TRANSFER_OUTLET_MERGE",
+];
 
 export async function assertNoBlockingManagerRequests(input: {
   organizationId: string;
@@ -129,7 +138,7 @@ export async function validateRequestStillExecutable(request: {
 
   const op = request.operationType as ManagerOperationType;
   const lineIds = affectedLineIdsFromParams(request.paramsJson, op);
-  if (lineIds.length === 0 && op !== "VOID_CHECK" && op !== "MOVE_TABLE" && op !== "MERGE_TABLES" && op !== "DISCOUNT") {
+  if (lineIds.length === 0 && !WHOLE_CHECK_MANAGER_OPS.includes(op)) {
     return { stale: true, error: "Invalid request params" };
   }
 
@@ -175,13 +184,13 @@ export async function assertNewManagerRequestAllowed(input: {
   });
 
   const op = input.operationType;
-  if (["VOID_CHECK", "MOVE_TABLE", "MERGE_TABLES", "DISCOUNT"].includes(op)) {
+  if (WHOLE_CHECK_MANAGER_OPS.includes(op)) {
     const existingWhole = await prisma.fnbManagerRequest.findFirst({
       where: {
         organizationId: input.organizationId,
         ticketId: input.ticketId,
         status: FnbManagerRequestStatus.PENDING,
-        operationType: { in: ["VOID_CHECK", "MOVE_TABLE", "MERGE_TABLES", "DISCOUNT"] },
+        operationType: { in: WHOLE_CHECK_MANAGER_OPS },
       },
     });
     if (existingWhole) {
