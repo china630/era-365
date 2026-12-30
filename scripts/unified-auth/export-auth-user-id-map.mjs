@@ -8,16 +8,24 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { SATELLITES } from "./migrate-config.mjs";
+import {
+  databaseUrlFromEnv,
+  loadUserIdSchema,
+  resolveSatelliteCfg,
+} from "./auth-user-id-schema.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { Client } = createRequire(path.join(root, "packages/satellite-kit/package.json"))("pg");
 
 function usage() {
   console.error(`Usage:
-  node scripts/unified-auth/export-auth-user-id-map.mjs --satellite <slug> --database-url <url> --output <file.csv>
+  node scripts/unified-auth/export-auth-user-id-map.mjs --satellite <slug> [--database-url <url>] --output <file.csv>
   node scripts/unified-auth/export-auth-user-id-map.mjs --from-psql-export <auth_export.tsv> --output <file.csv>
 
-Satellite slugs: ${SATELLITES.map((s) => s.slug).join(", ")}`);
+Satellite slugs: ${SATELLITES.map((s) => s.slug).join(", ")}
+Aliases: industry_hotel_pms → industry_hotel; industry_fnb → industry_fnb_pos
+
+Without --database-url, resolves HOTEL_PMS_DATABASE_URL for industry_hotel, FNB_POS_DATABASE_URL for industry_fnb_pos, etc.`);
   process.exit(2);
 }
 
@@ -33,16 +41,17 @@ function parseArgs(argv) {
   return out;
 }
 
-async function exportFromSatellite(databaseUrl, userTableSql) {
+async function exportFromSatellite(databaseUrl, schema) {
+  const { userTable, cpCol, pkCol } = schema;
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
     const q = await client.query(`
-      SELECT u.id::text AS old_id, u.control_plane_user_id::text AS new_id
-      FROM ${userTableSql} u
-      WHERE u.control_plane_user_id IS NOT NULL
-        AND u.id::text IS DISTINCT FROM u.control_plane_user_id::text
-      ORDER BY u.id::text`);
+      SELECT u.${pkCol}::text AS old_id, u.${cpCol}::text AS new_id
+      FROM ${userTable} u
+      WHERE u.${cpCol} IS NOT NULL
+        AND u.${pkCol}::text IS DISTINCT FROM u.${cpCol}::text
+      ORDER BY u.${pkCol}::text`);
     return q.rows;
   } finally {
     await client.end();
@@ -74,21 +83,29 @@ async function main() {
   let rows = [];
   if (args.psqlExport) {
     rows = rowsFromPsqlExport(fs.readFileSync(args.psqlExport, "utf8"));
-  } else if (args.satellite && args.databaseUrl) {
-    const cfg = SATELLITES.find((s) => s.slug === args.satellite);
+  } else if (args.satellite) {
+    const cfg = resolveSatelliteCfg(args.satellite);
     if (!cfg) {
       console.error(`Unknown satellite slug: ${args.satellite}`);
       process.exit(1);
     }
-    const userModel = cfg.userModels[0];
-    const userTable = userModel === "OpsUser" ? '"OpsUser"' : '"User"';
-    rows = await exportFromSatellite(args.databaseUrl, userTable);
+    const databaseUrl = args.databaseUrl ?? databaseUrlFromEnv(cfg);
+    if (!databaseUrl) {
+      console.error(
+        `export-auth-user-id-map: set --database-url or env (e.g. HOTEL_PMS_DATABASE_URL for ${cfg.slug})`,
+      );
+      process.exit(1);
+    }
+    const schema = loadUserIdSchema(cfg);
+    rows = await exportFromSatellite(databaseUrl, schema);
   } else {
     usage();
   }
 
   if (rows.length === 0) {
-    console.error("export-auth-user-id-map: no rows (migrate may already be applied — use orchestrator-workforce-remap --rebuild-from-satellite)");
+    console.error(
+      "export-auth-user-id-map: no rows (export before apply, or use --from-psql-export from apply log)",
+    );
     process.exit(1);
   }
   writeCsv(args.output, rows);

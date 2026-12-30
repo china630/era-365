@@ -5,7 +5,7 @@ import "reflect-metadata";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "@era/satellite-kit/auth/password";
 import { authCookieName } from "@era/satellite-kit/auth/session";
 import { satelliteStaffRefreshCookieName } from "@era/satellite-kit/auth/satellite-staff-cookie-names";
@@ -48,7 +48,7 @@ jest.mock("@era/satellite-kit/auth/roster-orchestrator-staff-link", () => {
   };
 });
 
-const MANAGER_PASSWORD = "post-migrate-pw-16ch";
+const MANAGER_PASSWORD = randomBytes(18).toString("base64url").slice(0, 24);
 const WAITER_PIN = "482917"; // secrets-scan:allow integration staff PIN fixture
 
 function nestReq(init: {

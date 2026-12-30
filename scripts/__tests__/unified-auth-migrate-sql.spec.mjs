@@ -7,6 +7,10 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { SATELLITES } from "../unified-auth/migrate-config.mjs";
+import {
+  loadUserIdSchema,
+  resolveSatelliteCfg,
+} from "../unified-auth/auth-user-id-schema.mjs";
 import { analyzeSchema } from "../unified-auth/migrate-sql-lib.mjs";
 import { seedMismatchedStaffUser } from "../unified-auth/migrate-test-seed.mjs";
 
@@ -67,6 +71,14 @@ describe("unified-auth migrate SQL generator", () => {
       "utf8",
     );
     assert.match(orchHotel, /satellite_key = 'industry_hotel_pms'/);
+  });
+
+  it("export schema resolves Prisma user table names (e.g. F&B users)", () => {
+    const fnb = resolveSatelliteCfg("industry_fnb_pos");
+    assert.ok(fnb);
+    assert.equal(loadUserIdSchema(fnb).userTable, "users");
+    assert.ok(resolveSatelliteCfg("industry_hotel"));
+    assert.ok(resolveSatelliteCfg("industry_hotel_pms"));
   });
 
   for (const cfg of SATELLITES) {
@@ -268,6 +280,10 @@ describe(
           encoding: "utf8",
         });
         assert.equal(dry.status, 0, dry.stderr || dry.stdout);
+        const dryJson = JSON.parse(dry.stdout);
+        assert.ok(dryJson.wouldUpdate.assignments >= 1);
+        assert.ok(dryJson.wouldUpdate.bindings >= 1);
+        assert.ok(dryJson.wouldUpdate.labels >= 1);
         const apply = spawnSync(process.execPath, [loader, "--satellite-key", "industry_hotel_pms", "--orchestrator-database-url", dbUrl, "--map-csv", csvPath], {
           cwd: root,
           encoding: "utf8",

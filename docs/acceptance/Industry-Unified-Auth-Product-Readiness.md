@@ -2,13 +2,17 @@
 
 **SSOT for sell/show:** each line’s `*-Product-Readiness-Matrix.md` — this page is a **rollup summary** only.
 
+**Closeout (2026-12-30 PR #243 post-merge — orch export/remap hardening):** Prisma-accurate export tables; remove `--rebuild-from-satellite`; dry-run `wouldUpdate` counts; `HOTEL_PMS_DATABASE_URL` slug lookup; hotel Docker excludes `scripts/ops` from `tsc`; secrets-scan on post-migrate IT. COVERAGE/IM merge with #254; AC-* **🟡**; gate/sell/`*.yaml` untouched.
+
 **Closeout (2026-12-30 PR #243 `bf2f12c47` — checklist 1–6):** Orch workforce remap CLI; refresh `sub`; hotel `/me`; CRM SSO; F&B post-migrate proof. COVERAGE/IM synced; AC-* **🟡**. Gate/BE/UI/Demo/Pilot **unchanged** (worst **🟡**); `docs/editions/*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #243 `03cb0b38e` merge master — checklist 1–6):** COVERAGE clinic/fnb reconciled with #253 / FNB-WEB-PR1; Industry IM/PRM synced; AC-*-AUTH-UNIFIED **🟡** (not Scaffold ✅). Gate / BE / UI / Demo / Pilot rollups **unchanged** (worst **🟡**); `docs/editions/*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #254 merge `6caf248a9` + #255):** COVERAGE fnb UNIFIED-AUTH + FNB-WEB-PR1 actors (merged row); Fnb PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #243 NO-GO `c3c16d08a` Acceptance checklist):** COVERAGE UNIFIED-AUTH actor rows (7 satellites + shared + orch); IM AC-* **🟡**; BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell/`*.yaml` change. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
+**Closeout (2026-12-30 PR #254 merge `43e0efa8e` + #253):** COVERAGE clinic UNIFIED-AUTH-01 combined actors; clinic PRM rollup **🟡** unchanged (Gate ✅ · BE ✅ · UI/Demo 🟡 · Pilot `[ ]`); **no** Edition/Sell change. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-30 PR #243 review NO-GO fixes + merge `master` #252):** Code push `c3c16d08a` — workforce remap SQL, deactivate fallback, hotel nested outbox, `FNB_POS_WEBHOOK_SECRET`, password whitespace **400** without trim, Postgres post-migrate F&B auth. Product rollups **🟡** unchanged.
+**Closeout (2026-12-30 PR #254 `c40ba65c4` acceptance):** COVERAGE shared/platform/hotel/clinic backfill ops notes (`verify-complete`, kit `pg`); merge master + fnb ADR actors; IM **🟡** — **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #254 `c67044184` NO-GO + acceptance):** COVERAGE/platform/shared/hotel/clinic/fnb actor rows (pre-deploy `docker cp` backfill + managed secrets; PR #233 transfer evidence on hotel UNIFIED-AUTH); IM AC-*-AUTH-UNIFIED **🟡**; **no** Gate/Demo/Pilot/Edition/Sell change (rollup **🟡**). `*.yaml` untouched. `check:acceptance` + `:strict` PASS (41 legacy WARN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-30 PR #252 `cee883b44` acceptance):** COVERAGE `fnb.md` UNIFIED-AUTH-01 API/route-inventory actors; IM **🟡** — BE/UI/Demo/Pilot rollups **unchanged** (worst **🟡**); **no** Gate/Edition/Sell change. `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 

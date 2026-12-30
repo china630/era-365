@@ -53,14 +53,20 @@ The satellite script prints `auth_user_id_map_export` rows during the transactio
 
 1. **Export map** (while mismatches still exist, or from psql output saved during apply):
 
+Run CLIs from the **monorepo root** (same cwd as `package.json`), not from `/tmp` inside a container — `node` must resolve `packages/satellite-kit/node_modules/pg`. In orchestrator pods, `cd /app` (image root) only works if the image ships those paths; prefer `kubectl exec` with the repo layout or pass absolute script paths from a mounted checkout.
+
 ```bash
+cd /path/to/era-365
 node scripts/unified-auth/export-auth-user-id-map.mjs \
   --satellite industry_hotel \
-  --database-url "$HOTEL_DATABASE_URL" \
   --output /secure/backup/hotel-auth-user-id-map.csv
 ```
 
+`--database-url` is optional when env is set (`HOTEL_PMS_DATABASE_URL` for `industry_hotel`, `FNB_POS_DATABASE_URL` for `industry_fnb_pos`, …). Slug aliases: `industry_hotel_pms` → `industry_hotel`.
+
 Or from archived psql lines: `node scripts/unified-auth/export-auth-user-id-map.mjs --from-psql-export apply.log --output map.csv`
+
+**Save the CSV (or apply log export lines) before running satellite PK migrate.** There is no orchestrator rebuild fallback after apply; stale rows in satellite DBs alone cannot reconstruct the map when workforce rows only diverged in `user_staff_satellite_imports.label`.
 
 2. **Dry-run orchestrator remap:**
 
@@ -72,19 +78,11 @@ node scripts/unified-auth/orchestrator-workforce-remap.mjs \
   --dry-run
 ```
 
-3. **Apply orchestrator remap** (same command without `--dry-run`). Aborts on an empty map; exits non-zero if any `workforce_assignments` / `workforce_role_bindings` row for that `satellite_key` still matches `old_id` in the map.
+3. **Apply orchestrator remap** (same command without `--dry-run`). `--dry-run` prints JSON `wouldUpdate` counts (`assignments`, `bindings`, `labels`) and rolls back. Aborts on an empty map; exits non-zero if any `workforce_assignments` / `workforce_role_bindings` row for that `satellite_key` still matches `old_id` in the map after apply.
 
-**If the satellite migrate already ran and CSV was not saved:** rebuild via employment link:
+After remap, still run an **independent stale-id check** (dry-run union / `remaining_pk_mismatch` on the satellite DB and workforce spot-checks on orchestrator) — the CLI only updates rows present in the CSV map.
 
-```bash
-node scripts/unified-auth/orchestrator-workforce-remap.mjs \
-  --satellite-key industry_hotel_pms \
-  --orchestrator-database-url "$ORCHESTRATOR_DATABASE_URL" \
-  --satellite-database-url "$HOTEL_DATABASE_URL" \
-  --rebuild-from-satellite --dry-run
-```
-
-**`user_staff_satellite_imports.label`:** third segment is the **satellite user id at credential-import time** (`satellite:<key>:<id>`). It is an idempotency marker for `migrate-staff-credentials-from-satellites.ts`, not a foreign key. The remap loader rewrites the third segment to the new PK so re-import guards stay consistent; missing labels do not block workforce remap.
+**`user_staff_satellite_imports.label`:** third segment is the **satellite user id at credential-import time** (`satellite:<key>:<id>`). It is an idempotency marker for `migrate-staff-credentials-from-satellites.ts`, not a foreign key. The remap loader rewrites the third segment to the new PK when that label is in the map; missing labels do not block workforce remap.
 
 ### Verification (per DB)
 

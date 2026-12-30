@@ -6,7 +6,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { SATELLITES } from "./migrate-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { Client } = createRequire(path.join(root, "packages/satellite-kit/package.json"))("pg");
@@ -18,25 +17,18 @@ function usage() {
     --orchestrator-database-url <url> \\
     --map-csv /path/map.csv [--dry-run]
 
-  # After satellite PK migrate when CSV was not saved:
-  node scripts/unified-auth/orchestrator-workforce-remap.mjs \\
-    --satellite-key industry_hotel_pms \\
-    --orchestrator-database-url <url> \\
-    --satellite-database-url <url> \\
-    --rebuild-from-satellite [--dry-run]`);
+Export the map with export-auth-user-id-map.mjs (or archive auth_user_id_map_export lines from apply) before satellite PK migrate.`);
   process.exit(2);
 }
 
 function parseArgs(argv) {
-  const out = { dryRun: false, rebuild: false };
+  const out = { dryRun: false };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--satellite-key") out.satelliteKey = argv[++i];
     else if (a === "--orchestrator-database-url") out.orchUrl = argv[++i];
-    else if (a === "--satellite-database-url") out.satUrl = argv[++i];
     else if (a === "--map-csv") out.mapCsv = argv[++i];
     else if (a === "--dry-run") out.dryRun = true;
-    else if (a === "--rebuild-from-satellite") out.rebuild = true;
   }
   return out;
 }
@@ -53,52 +45,32 @@ function readMapCsv(file) {
   return rows;
 }
 
-/** Join orch stale workforce satellite_user_id with satellite User.id via cp_employment_id. */
-async function rebuildMapFromDatabases(orchUrl, satUrl, satelliteKey, userTable) {
-  const orch = new Client({ connectionString: orchUrl });
-  const sat = new Client({ connectionString: satUrl });
-  await orch.connect();
-  await sat.connect();
-  try {
-    const wf = await orch.query(
-      `SELECT DISTINCT w.satellite_user_id AS old_id, w.cp_employment_id::text AS cp
-       FROM workforce_assignments w
-       WHERE w.satellite_key = $1
-         AND w.satellite_user_id IS NOT NULL
-         AND w.cp_employment_id IS NOT NULL
-       UNION
-       SELECT DISTINCT w.satellite_user_id AS old_id, NULL::text AS cp
-       FROM workforce_role_bindings w
-       WHERE w.satellite_key = $1
-         AND w.satellite_user_id IS NOT NULL`,
-      [satelliteKey],
-    );
-    const map = new Map();
-    for (const row of wf.rows) {
-      const oldId = row.old_id?.trim();
-      if (!oldId || map.has(oldId)) continue;
-      let newId = null;
-      if (row.cp) {
-        const u = await sat.query(
-          `SELECT id::text AS id FROM ${userTable} WHERE cp_employment_id = $1::uuid LIMIT 2`,
-          [row.cp],
-        );
-        if (u.rowCount === 1) newId = u.rows[0].id;
-      }
-      if (!newId) {
-        const u = await sat.query(
-          `SELECT id::text AS id FROM ${userTable} WHERE id::text = $1 OR control_plane_user_id::text = $1 LIMIT 1`,
-          [oldId],
-        );
-        if (u.rowCount === 1 && u.rows[0].id !== oldId) newId = u.rows[0].id;
-      }
-      if (newId && newId !== oldId) map.set(oldId, newId);
-    }
-    return [...map.entries()].map(([old_id, new_id]) => ({ old_id, new_id }));
-  } finally {
-    await orch.end();
-    await sat.end();
-  }
+async function countWouldUpdate(client, satelliteKey) {
+  const a = await client.query(
+    `SELECT COUNT(*)::int AS n
+     FROM workforce_assignments w
+     INNER JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+     WHERE w.satellite_key = $1`,
+    [satelliteKey],
+  );
+  const b = await client.query(
+    `SELECT COUNT(*)::int AS n
+     FROM workforce_role_bindings w
+     INNER JOIN _auth_user_id_map m ON w.satellite_user_id = m.old_id
+     WHERE w.satellite_key = $1`,
+    [satelliteKey],
+  );
+  const l = await client.query(
+    `SELECT COUNT(*)::int AS n
+     FROM user_staff_satellite_imports i
+     INNER JOIN _auth_user_id_map m ON i.label = 'satellite:' || $1 || ':' || m.old_id`,
+    [satelliteKey],
+  );
+  return {
+    assignments: a.rows[0].n,
+    bindings: b.rows[0].n,
+    labels: l.rows[0].n,
+  };
 }
 
 async function applyRemap(client, satelliteKey, rows, dryRun) {
@@ -118,8 +90,11 @@ async function applyRemap(client, satelliteKey, rows, dryRun) {
         [r.old_id, r.new_id],
       );
     }
-    const counts = { assignments: 0, bindings: 0, labels: 0 };
-    if (!dryRun) {
+  /** @type {{ assignments: number; bindings: number; labels: number }} */
+    let counts = { assignments: 0, bindings: 0, labels: 0 };
+    if (dryRun) {
+      counts = await countWouldUpdate(client, satelliteKey);
+    } else {
       const a = await client.query(
         `UPDATE workforce_assignments w
          SET satellite_user_id = m.new_id::text
@@ -167,7 +142,7 @@ async function applyRemap(client, satelliteKey, rows, dryRun) {
     else await client.query("COMMIT");
     return {
       mapRows: rows.length,
-      updated: counts,
+      ...(dryRun ? { wouldUpdate: counts } : { updated: counts }),
       stillOldAssignments: stillA.rows[0].n,
       stillOldBindings: stillB.rows[0].n,
     };
@@ -179,18 +154,9 @@ async function applyRemap(client, satelliteKey, rows, dryRun) {
 
 async function main() {
   const args = parseArgs(process.argv);
-  if (!args.orchUrl || !args.satelliteKey) usage();
-  const cfg = SATELLITES.find((s) => s.orchestratorSatelliteKey === args.satelliteKey);
-  const userTable = cfg?.userModels?.[0] === "OpsUser" ? '"OpsUser"' : '"User"';
+  if (!args.orchUrl || !args.satelliteKey || !args.mapCsv) usage();
 
-  let rows = [];
-  if (args.mapCsv) {
-    rows = readMapCsv(args.mapCsv);
-  } else if (args.rebuild && args.satUrl) {
-    rows = await rebuildMapFromDatabases(args.orchUrl, args.satUrl, args.satelliteKey, userTable);
-  } else {
-    usage();
-  }
+  const rows = readMapCsv(args.mapCsv);
 
   const client = new Client({ connectionString: args.orchUrl });
   await client.connect();

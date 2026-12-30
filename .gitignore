@@ -18,6 +18,8 @@ reports/*-e2e.log
 dist/
 **/.next/
 **/dist/
+!era-hotel-pms/scripts/ops/dist/mdm-person-access-grant-backfill.cjs
+!era-clinic/scripts/ops/dist/mdm-person-access-grant-backfill.cjs
 *.tsbuildinfo
 
 # Local scratch under tmp/ (never commit; ship never_commit already lists tmp/)
