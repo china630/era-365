@@ -1059,6 +1059,11 @@ export async function refundTicketPayment(
     });
   }
 
+  const { markStockWriteOffRefundReview } = await import(
+    "@/lib/stock-write-off/stock-write-off-queue.service"
+  );
+  await markStockWriteOffRefundReview(organizationId, ticketId);
+
   return refundRow;
 }
 

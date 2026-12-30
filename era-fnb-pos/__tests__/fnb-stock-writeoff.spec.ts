@@ -4,6 +4,7 @@ jest.mock("@/lib/dispatch-satellite-event", () => ({
 jest.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import {
+  resolveActivePolicyTimingMode,
   resolveEffectiveStockWriteOffTiming,
   isFnbTicketLineExternalRef,
 } from "@era/satellite-kit/stock-write-off/timing";
@@ -40,6 +41,29 @@ describe("stock write-off PR6a", () => {
       },
     ]);
     expect(lines).toEqual([{ sku: "SKU-1", qty: 2, description: "Coffee" }]);
+  });
+
+  it("keeps prior policy mode until pending effective date", () => {
+    expect(
+      resolveActivePolicyTimingMode(
+        {
+          timingMode: "LEGACY_PAY",
+          pendingTimingMode: "NIGHT_AUDIT",
+          pendingEffectiveOn: "2099-01-01",
+        },
+        "2026-12-30",
+      ),
+    ).toBe("LEGACY_PAY");
+    expect(
+      resolveActivePolicyTimingMode(
+        {
+          timingMode: "LEGACY_PAY",
+          pendingTimingMode: "NIGHT_AUDIT",
+          pendingEffectiveOn: "2026-12-30",
+        },
+        "2026-12-30",
+      ),
+    ).toBe("NIGHT_AUDIT");
   });
 
   it("detects folio externalRef from F&B ticket line", () => {

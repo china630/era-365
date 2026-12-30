@@ -69,14 +69,37 @@ export async function upsertStockWriteOffForLines(
   }
 }
 
+const PRE_POST_STATUSES = ["PENDING", "NEEDS_SKU_MAPPING", "POST_FAILED"] as const;
+const POSTED_STATUSES = ["POSTED", "POSTED_LOCAL", "LEGACY_PAY_MARKED"] as const;
+
 export async function cancelStockWriteOffForLine(organizationId: string, ticketLineId: string) {
+  const row = await prisma.fnbStockWriteOffRecord.findUnique({
+    where: { organizationId_ticketLineId: { organizationId, ticketLineId } },
+  });
+  if (!row) return;
+  if (POSTED_STATUSES.includes(row.status as (typeof POSTED_STATUSES)[number])) {
+    await prisma.fnbStockWriteOffRecord.update({
+      where: { id: row.id },
+      data: { status: "POST_VOID_REVIEW", lastError: "void_after_post" },
+    });
+    return;
+  }
+  if (PRE_POST_STATUSES.includes(row.status as (typeof PRE_POST_STATUSES)[number])) {
+    await prisma.fnbStockWriteOffRecord.update({
+      where: { id: row.id },
+      data: { status: "CANCELLED" },
+    });
+  }
+}
+
+export async function markStockWriteOffRefundReview(organizationId: string, ticketId: string) {
   await prisma.fnbStockWriteOffRecord.updateMany({
     where: {
       organizationId,
-      ticketLineId,
-      status: { in: ["PENDING", "NEEDS_SKU_MAPPING", "POST_FAILED"] },
+      ticketId,
+      status: { in: [...POSTED_STATUSES] },
     },
-    data: { status: "CANCELLED" },
+    data: { status: "POST_VOID_REVIEW", lastError: "refund_after_post" },
   });
 }
 
@@ -122,15 +145,20 @@ export async function postImmediateStockOnTicketClose(
       where: { id: record.kitchenOutletId, organizationId },
     });
     if (!outlet) continue;
-  const outcome = await postStockWriteOffRecord(record, outlet);
-    await prisma.fnbStockWriteOffRecord.update({
-      where: { id: record.id },
+    const outcome = await postStockWriteOffRecord(record, outlet);
+    const applied = await prisma.fnbStockWriteOffRecord.updateMany({
+      where: {
+        id: record.id,
+        organizationId,
+        status: { in: ["PENDING", "POST_FAILED"] },
+      },
       data: {
         status: outcome,
         postedAt: outcome === "POSTED" || outcome === "POSTED_LOCAL" ? new Date() : undefined,
         lastError: outcome === "POST_FAILED" ? "post_failed" : null,
       },
     });
+    if (applied.count === 0) continue;
   }
 }
 
@@ -166,20 +194,26 @@ export async function retryStockWriteOffRecords(organizationId: string, ids: str
   });
   let posted = 0;
   for (const record of records) {
+    if (record.status === "NEEDS_SKU_MAPPING" && record.resolvedSku) {
+      await prisma.fnbStockWriteOffRecord.update({
+        where: { id: record.id },
+        data: { status: "PENDING" },
+      });
+      continue;
+    }
     if (record.status === "NEEDS_SKU_MAPPING" && !record.resolvedSku) continue;
+    if (timing === "NIGHT_AUDIT") continue;
     const outlet = await prisma.outlet.findFirst({
       where: { id: record.kitchenOutletId, organizationId },
     });
     if (!outlet) continue;
     const outcome = await postStockWriteOffRecord(record, outlet);
-    if (timing === "NIGHT_AUDIT" && outcome !== "NEEDS_SKU_MAPPING") {
-      continue;
-    }
     await prisma.fnbStockWriteOffRecord.update({
       where: { id: record.id },
       data: {
         status: outcome,
         postedAt: outcome === "POSTED" || outcome === "POSTED_LOCAL" ? new Date() : undefined,
+        lastError: outcome === "POST_FAILED" ? "retry_failed" : null,
       },
     });
     if (outcome === "POSTED" || outcome === "POSTED_LOCAL") posted += 1;

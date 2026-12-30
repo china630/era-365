@@ -16,7 +16,9 @@ Spec §28: F&B must queue stock lines on kitchen fire (and on check close for ne
 4. **F&B (PR 6a):** `FnbStockWriteOffRecord` queue; fire/close enqueue; void before post cancels; night-audit internal APIs; open-check gate for hotel.
 5. **Hotel (PR 6a):** Direct F&B open-check probe + merge F&B qty lines into day document; skip folio qty when `externalRef` is an F&B ticket line ref already in the F&B posting batch (dedupe §28.2.5).
 
-## Satellites that write off stock (inventory for PR 6b)
+## Satellites that write off stock (PR 6b scope)
+
+**6b pulls (one PR per satellite when inventory is confirmed):** `industry_clinic`, `industry_retail_pos`, `industry_wholesale`, `industry_construction`, `industry_auto_service`, `industry_logistics`. Hotel (`industry_hotel_pms`) stays on night-audit day document for non–F&B lines in 6a; HK/minibar/consumables depth moves in hotel 6b.
 
 | Satellite key | Verified write-off path (master snapshot) | PR 6a scope |
 | --- | --- | --- |

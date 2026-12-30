@@ -284,10 +284,17 @@ export async function findTicketLineOnTicket(ticketId: string, lineId: string) {
 }
 
 export async function voidTicketLineTillCorrection(lineId: string) {
+  const line = await prisma.ticketLine.findUnique({ where: { id: lineId } });
   await prisma.ticketLine.update({
     where: { id: lineId },
     data: { kitchenStatus: "VOID", notes: "till correction" },
   });
+  if (line) {
+    const { cancelStockWriteOffForLine } = await import(
+      "@/lib/stock-write-off/stock-write-off-queue.service"
+    );
+    await cancelStockWriteOffForLine(line.organizationId, lineId);
+  }
 }
 
 export async function updateTicketLineQuantity(lineId: string, qty: number) {

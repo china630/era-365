@@ -562,6 +562,7 @@ export {
 } from "./integration/folio-charge-ref";
 export {
   resolveEffectiveStockWriteOffTiming,
+  resolveActivePolicyTimingMode,
   stockWriteOffDedupeKey,
   isFnbTicketLineExternalRef,
   SATELLITE_STOCK_WRITE_OFF_KEYS,

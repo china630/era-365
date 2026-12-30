@@ -7,6 +7,24 @@ export type StockWriteOffTimingContext = {
   nightAuditAvailable: boolean;
 };
 
+export function resolveActivePolicyTimingMode(
+  policy: {
+    timingMode: StockWriteOffTimingMode;
+    pendingTimingMode?: StockWriteOffTimingMode | null;
+    pendingEffectiveOn?: string | null;
+  },
+  todayBakuYmd: string,
+): StockWriteOffTimingMode {
+  if (
+    policy.pendingTimingMode &&
+    policy.pendingEffectiveOn &&
+    todayBakuYmd >= policy.pendingEffectiveOn
+  ) {
+    return policy.pendingTimingMode;
+  }
+  return policy.timingMode;
+}
+
 export function resolveEffectiveStockWriteOffTiming(
   ctx: StockWriteOffTimingContext,
 ): Exclude<StockWriteOffTimingMode, "DEFAULT"> {

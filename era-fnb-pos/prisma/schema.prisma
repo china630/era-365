@@ -1479,6 +1479,7 @@ enum FnbStockWriteOffStatus {
   POST_FAILED
   CANCELLED
   LEGACY_PAY_MARKED
+  POST_VOID_REVIEW
 }
 
 /// Queued stock write-off per ticket line (ADR 25.7). Dedupe: organization + ticketLineId.

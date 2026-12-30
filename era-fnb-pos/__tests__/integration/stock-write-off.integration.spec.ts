@@ -59,4 +59,33 @@ describe("FnbStockWriteOffRecord integration", () => {
     await prisma.outlet.delete({ where: { id: outletId } });
   });
   });
+
+  it("does not read write-off rows from another tenant", async () => {
+    const other = `org-other-${Date.now()}`;
+    const lineId = `line-iso-${Date.now()}`;
+    await runWithSatelliteTenant({ organizationId: other }, async () => {
+      await prisma.fnbStockWriteOffRecord.create({
+        data: {
+          organizationId: other,
+          ticketLineId: lineId,
+          ticketId: `ticket-${Date.now()}`,
+          kitchenOutletId: `out-${Date.now()}`,
+          sku: "SKU-X",
+          qty: 1,
+          description: "Secret",
+          businessDate: new Date("2026-12-30T12:00:00.000Z"),
+          status: "PENDING",
+        },
+      });
+    });
+    await withOrg(async () => {
+      const rows = await prisma.fnbStockWriteOffRecord.findMany({
+        where: { ticketLineId: lineId },
+      });
+      expect(rows).toHaveLength(0);
+    });
+    await runWithSatelliteTenant({ organizationId: other }, async () => {
+      await prisma.fnbStockWriteOffRecord.deleteMany({ where: { organizationId: other } });
+    });
+  });
 });
