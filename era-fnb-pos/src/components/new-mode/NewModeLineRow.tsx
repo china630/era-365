@@ -10,6 +10,7 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
+import { FnbApiError } from "@/lib/api/client";
 import { batchLineOp, lineOp } from "@/lib/api/tickets";
 import type { OpenTicketRow } from "@/components/new-mode/NewModeOpsModals";
 import LineOpConfirmModal, {
@@ -94,11 +95,9 @@ export default function NewModeLineRow({
       await lineOp(ticketId, line.id, {
         op: payload.op,
         reasonId: payload.reasonId,
+        qty: payload.qty,
         ...(managerPin ? { managerPin } : {}),
       });
-      if (unfired && payload.op === "VOID" && payload.qty < line.qty && onQty) {
-        await onQty(line, line.qty - payload.qty);
-      }
       showSuccess(t("opOk"));
       onReload();
     } catch (err) {
@@ -108,7 +107,15 @@ export default function NewModeLineRow({
         setPinOpen(true);
         return;
       }
-      showApiError(err as { error?: string }, tc("failed"));
+      const apiCode =
+        err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
+      if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
+        throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
+      }
+      showApiError(
+        err instanceof FnbApiError ? err.body : (err as { error?: string }),
+        tc("failed"),
+      );
     } finally {
       setBusy(false);
       setOpModal(null);
@@ -351,14 +358,29 @@ export default function NewModeLineRow({
             try {
               await batchLineOp(ticketId, {
                 managerPin: pin,
-                items: [{ lineId: line.id, op: pendingOp.op, reasonId: pendingOp.reasonId }],
+                items: [
+                  {
+                    lineId: line.id,
+                    op: pendingOp.op,
+                    reasonId: pendingOp.reasonId,
+                    qty: pendingOp.qty,
+                  },
+                ],
               });
               showSuccess(t("opOk"));
               setPinOpen(false);
               setPendingOp(null);
               onReload();
             } catch (err) {
-              showApiError(err as { error?: string }, tc("failed"));
+              const apiCode =
+                err instanceof FnbApiError ? err.body.code : (err as { code?: string }).code;
+              if (apiCode === "INVALID_MANAGER_PIN" || apiCode === "PIN_LOCKED") {
+                throw Object.assign(err instanceof Error ? err : new Error("pin"), { code: apiCode });
+              }
+              showApiError(
+                err instanceof FnbApiError ? err.body : (err as { error?: string }),
+                tc("failed"),
+              );
             } finally {
               setBusy(false);
             }

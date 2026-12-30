@@ -5,12 +5,16 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { sessionActorName } from "@/lib/session";
+import { findTicketById } from "@/lib/ticket.service";
+import { ticketOutletMatches } from "@/lib/ticket-outlet-guard";
 import { moveTicketLinesBatch } from "@/lib/services/ticket-merge.service";
+import { TicketMoveError } from "@/lib/services/ticket-move-error";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import {
   enterFnbStaff,
   fnbNestSession,
   nestHeader,
+  nestOutletId,
   runWithFnbTenant,
   sendJson,
   sendRouteError,
@@ -39,6 +43,15 @@ export class TicketsIdLinesBatchMoveController {
         if (denied) return sendJson(httpRes, denied.body, denied.status);
         const organizationId = requestOrganizationId();
         const sourceTicketId = httpReq.params.id;
+        const ticket = await findTicketById(sourceTicketId);
+        if (!ticket) {
+          return sendJson(httpRes, { error: "Ticket not found", code: "NOT_FOUND" }, 404);
+        }
+        const sessionOutletId = session?.outletId?.trim() || nestOutletId(httpReq);
+        if (!ticketOutletMatches(ticket, sessionOutletId)) {
+          return sendJson(httpRes, { error: "Ticket outlet mismatch", code: "OUTLET_MISMATCH" }, 403);
+        }
+
         const body = batchMoveSchema.parse(httpReq.body ?? {});
         try {
           const result = await moveTicketLinesBatch(
@@ -63,8 +76,10 @@ export class TicketsIdLinesBatchMoveController {
           );
           return sendJson(httpRes, result);
         } catch (err) {
-          const message = err instanceof Error ? err.message : "Move failed";
-          return sendJson(httpRes, { error: message }, 400);
+          if (err instanceof TicketMoveError) {
+            return sendJson(httpRes, { error: err.message, code: err.code }, err.httpStatus);
+          }
+          throw err;
         }
       });
     } catch (err) {

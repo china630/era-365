@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { recalculateTicketTotals } from "@/lib/ticket-helpers";
+import {
+  closeEmptySourceTicketInTx,
+  recalculateTicketTotals,
+} from "@/lib/ticket-helpers";
+import { asTicketMoveError, TicketMoveError } from "@/lib/services/ticket-move-error";
 
 /**
  * Merge source ticket lines into target; source marked merged and closed (stub F3).
@@ -10,7 +14,7 @@ export async function mergeTicketsIntoTarget(
   sourceTicketId: string,
 ) {
   if (targetTicketId === sourceTicketId) {
-    throw new Error("Cannot merge ticket into itself");
+    throw new TicketMoveError("Cannot merge ticket into itself", 400, "SAME_TICKET");
   }
   return prisma.$transaction(async (tx) => {
     const [target, source] = await Promise.all([
@@ -23,12 +27,12 @@ export async function mergeTicketsIntoTarget(
         include: { lines: true },
       }),
     ]);
-    if (!target || !source) throw new Error("Ticket not found");
+    if (!target || !source) throw new TicketMoveError("Ticket not found", 404, "NOT_FOUND");
     if (!["OPEN", "HELD"].includes(target.status) || !["OPEN", "HELD"].includes(source.status)) {
-      throw new Error("Both tickets must be open");
+      throw new TicketMoveError("Both tickets must be open", 400, "TICKET_CLOSED");
     }
     if (target.outletId !== source.outletId) {
-      throw new Error("Tickets must be on the same outlet");
+      throw new TicketMoveError("Tickets must be on the same outlet", 400, "OUTLET_MISMATCH");
     }
     await tx.ticketLine.updateMany({
       where: { ticketId: sourceTicketId, organizationId },
@@ -42,7 +46,7 @@ export async function mergeTicketsIntoTarget(
         closedAt: new Date(),
       },
     });
-    await recalculateTicketTotals(targetTicketId);
+    await recalculateTicketTotals(targetTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
     return { targetTicketId, sourceTicketId, linesMoved: source.lines.length };
   });
 }
@@ -57,7 +61,7 @@ export async function ensureOpenTicketOnFreeTable(
   const table = await tx.posTable.findFirst({
     where: { id: tableId, organizationId, outletId },
   });
-  if (!table) throw new Error("Table not found");
+  if (!table) throw new TicketMoveError("Table not found", 404, "TABLE_NOT_FOUND");
   if (table.currentTicketId) {
     const existing = await tx.ticket.findFirst({
       where: {
@@ -95,53 +99,72 @@ export async function moveTicketLinesBatch(
   target: { targetTicketId?: string; targetTableId?: string },
   waiterLabel?: string | null,
 ) {
-  if (lineIds.length === 0) throw new Error("No lines selected");
-  return prisma.$transaction(async (tx) => {
-    const source = await tx.ticket.findFirst({
-      where: { id: sourceTicketId, organizationId },
-    });
-    if (!source) throw new Error("Ticket not found");
-    if (!["OPEN", "HELD"].includes(source.status)) throw new Error("Source ticket is not open");
+  if (lineIds.length === 0) throw new TicketMoveError("No lines selected", 400, "EMPTY_MOVE");
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const source = await tx.ticket.findFirst({
+        where: { id: sourceTicketId, organizationId },
+      });
+      if (!source) throw new TicketMoveError("Ticket not found", 404, "NOT_FOUND");
+      if (!["OPEN", "HELD"].includes(source.status)) {
+        throw new TicketMoveError("Source ticket is not open", 400, "TICKET_CLOSED");
+      }
 
-    let targetTicketId = target.targetTicketId?.trim();
-    if (!targetTicketId && target.targetTableId) {
-      targetTicketId = await ensureOpenTicketOnFreeTable(
+      let targetTicketId = target.targetTicketId?.trim();
+      if (!targetTicketId && target.targetTableId) {
+        targetTicketId = await ensureOpenTicketOnFreeTable(
+          organizationId,
+          source.outletId,
+          target.targetTableId,
+          waiterLabel,
+          tx as Pick<typeof prisma, "posTable" | "ticket">,
+        );
+      }
+      if (!targetTicketId) throw new TicketMoveError("Target required", 400, "TARGET_REQUIRED");
+
+      if (targetTicketId === sourceTicketId) {
+        throw new TicketMoveError("Cannot move to the same check", 400, "SAME_TICKET");
+      }
+
+      const targetTicket = await tx.ticket.findFirst({
+        where: { id: targetTicketId, organizationId },
+      });
+      if (!targetTicket || !["OPEN", "HELD"].includes(targetTicket.status)) {
+        throw new TicketMoveError("Target ticket is not open", 400, "TARGET_CLOSED");
+      }
+      if (source.outletId !== targetTicket.outletId) {
+        throw new TicketMoveError("Tickets must be on the same outlet", 400, "OUTLET_MISMATCH");
+      }
+
+      for (const lineId of lineIds) {
+        const line = await tx.ticketLine.findFirst({
+          where: { id: lineId, ticketId: sourceTicketId, organizationId },
+        });
+        if (!line) throw new TicketMoveError("Line not found", 404, "LINE_NOT_FOUND");
+        await tx.ticketLine.update({
+          where: { id: lineId },
+          data: { ticketId: targetTicketId, movedFromTicketId: sourceTicketId },
+        });
+      }
+
+      await recalculateTicketTotals(sourceTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
+      await recalculateTicketTotals(targetTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
+      const sourceClosed = await closeEmptySourceTicketInTx(
+        tx as import("@/lib/prisma-tx").TicketCloseTx,
         organizationId,
-        source.outletId,
-        target.targetTableId,
-        waiterLabel,
-        tx as Pick<typeof prisma, "posTable" | "ticket">,
+        sourceTicketId,
       );
-    }
-    if (!targetTicketId) throw new Error("Target required");
-
-    if (targetTicketId === sourceTicketId) throw new Error("Cannot move to the same check");
-
-    const targetTicket = await tx.ticket.findFirst({
-      where: { id: targetTicketId, organizationId },
+      return {
+        sourceTicketId,
+        targetTicketId,
+        lineIds,
+        count: lineIds.length,
+        sourceClosedEmpty: sourceClosed,
+      };
     });
-    if (!targetTicket || !["OPEN", "HELD"].includes(targetTicket.status)) {
-      throw new Error("Target ticket is not open");
-    }
-    if (source.outletId !== targetTicket.outletId) {
-      throw new Error("Tickets must be on the same outlet");
-    }
-
-    for (const lineId of lineIds) {
-      const line = await tx.ticketLine.findFirst({
-        where: { id: lineId, ticketId: sourceTicketId, organizationId },
-      });
-      if (!line) throw new Error("Line not found");
-      await tx.ticketLine.update({
-        where: { id: lineId },
-        data: { ticketId: targetTicketId, movedFromTicketId: sourceTicketId },
-      });
-    }
-
-    await recalculateTicketTotals(sourceTicketId);
-    await recalculateTicketTotals(targetTicketId);
-    return { sourceTicketId, targetTicketId, lineIds, count: lineIds.length };
-  });
+  } catch (err) {
+    throw asTicketMoveError(err);
+  }
 }
 
 export async function moveTicketLineToTicket(
@@ -150,28 +173,37 @@ export async function moveTicketLineToTicket(
   lineId: string,
   targetTicketId: string,
 ) {
-  return prisma.$transaction(async (tx) => {
-    const line = await tx.ticketLine.findFirst({
-      where: { id: lineId, ticketId: sourceTicketId, organizationId },
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const line = await tx.ticketLine.findFirst({
+        where: { id: lineId, ticketId: sourceTicketId, organizationId },
+      });
+      if (!line) throw new TicketMoveError("Line not found", 404, "LINE_NOT_FOUND");
+      const [source, target] = await Promise.all([
+        tx.ticket.findFirst({ where: { id: sourceTicketId, organizationId } }),
+        tx.ticket.findFirst({ where: { id: targetTicketId, organizationId } }),
+      ]);
+      if (!source || !target) throw new TicketMoveError("Ticket not found", 404, "NOT_FOUND");
+      if (!["OPEN", "HELD"].includes(source.status) || !["OPEN", "HELD"].includes(target.status)) {
+        throw new TicketMoveError("Both tickets must be open", 400, "TICKET_CLOSED");
+      }
+      if (source.outletId !== target.outletId) {
+        throw new TicketMoveError("Tickets must be on the same outlet", 400, "OUTLET_MISMATCH");
+      }
+      await tx.ticketLine.update({
+        where: { id: lineId },
+        data: { ticketId: targetTicketId, movedFromTicketId: sourceTicketId },
+      });
+      await recalculateTicketTotals(sourceTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
+      await recalculateTicketTotals(targetTicketId, tx as import("@/lib/prisma-tx").TicketTotalsDb);
+      const sourceClosed = await closeEmptySourceTicketInTx(
+        tx as import("@/lib/prisma-tx").TicketCloseTx,
+        organizationId,
+        sourceTicketId,
+      );
+      return { lineId, sourceTicketId, targetTicketId, sourceClosedEmpty: sourceClosed };
     });
-    if (!line) throw new Error("Line not found");
-    const [source, target] = await Promise.all([
-      tx.ticket.findFirst({ where: { id: sourceTicketId, organizationId } }),
-      tx.ticket.findFirst({ where: { id: targetTicketId, organizationId } }),
-    ]);
-    if (!source || !target) throw new Error("Ticket not found");
-    if (!["OPEN", "HELD"].includes(source.status) || !["OPEN", "HELD"].includes(target.status)) {
-      throw new Error("Both tickets must be open");
-    }
-    if (source.outletId !== target.outletId) {
-      throw new Error("Tickets must be on the same outlet");
-    }
-    await tx.ticketLine.update({
-      where: { id: lineId },
-      data: { ticketId: targetTicketId, movedFromTicketId: sourceTicketId },
-    });
-    await recalculateTicketTotals(sourceTicketId);
-    await recalculateTicketTotals(targetTicketId);
-    return { lineId, sourceTicketId, targetTicketId };
-  });
+  } catch (err) {
+    throw asTicketMoveError(err);
+  }
 }

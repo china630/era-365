@@ -1109,6 +1109,7 @@
     "home": "Главная",
     "save": "Сохранить",
     "cancel": "Отмена",
+    "confirm": "Подтвердить",
     "close": "Закрыть",
     "delete": "Удалить",
     "edit": "Изменить",
@@ -1661,7 +1662,12 @@
       "voidOk": "Чек отменён",
       "discountTitle": "Скидка",
       "discountPct": "Скидка %",
-      "discountInvalid": "Введите значение от 1 до 100",
+      "discountAmount": "Скидка суммой (AZN)",
+      "discountModePercent": "Процент",
+      "discountModeAmount": "Сумма",
+      "discountReason": "Причина (необязательно)",
+      "discountInvalid": "Введите корректную скидку",
+      "discountAmountTooHigh": "Сумма не может превышать итог чека",
       "moveFrom": "Откуда",
       "moveTo": "Куда",
       "moveConfirmText": "Перенести чек со стола {from} на {to}?",
@@ -1689,6 +1695,14 @@
       "discountOk": "Скидка сохранена",
       "dishPickTable": "Добавить «{dish}» в какой чек?",
       "dishNoOpen": "Сначала откройте стол на плане зала"
+    },
+    "managerPin": {
+      "title": "Подтверждение менеджера",
+      "prompt": "Введите PIN менеджера",
+      "masked": "Ввод PIN",
+      "invalidPin": "Неверный PIN менеджера",
+      "attemptsLeft": "Осталось попыток: {left}",
+      "tooManyAttempts": "Слишком много попыток — повторите позже"
     },
     "lines": {
       "lineMenu": "Действия со строкой",

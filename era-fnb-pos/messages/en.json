@@ -1101,6 +1101,7 @@
     "home": "Home",
     "save": "Save",
     "cancel": "Cancel",
+    "confirm": "Confirm",
     "close": "Close",
     "delete": "Delete",
     "edit": "Edit",
@@ -1661,7 +1662,12 @@
       "voidOk": "Check voided",
       "discountTitle": "Discount",
       "discountPct": "Discount %",
-      "discountInvalid": "Enter a value from 1 to 100",
+      "discountAmount": "Discount amount (AZN)",
+      "discountModePercent": "Percent",
+      "discountModeAmount": "Amount",
+      "discountReason": "Reason (optional)",
+      "discountInvalid": "Enter a valid discount",
+      "discountAmountTooHigh": "Amount cannot exceed the check total",
       "moveFrom": "From",
       "moveTo": "To",
       "moveConfirmText": "Move check from {from} to {to}?",
@@ -1689,6 +1695,14 @@
       "discountOk": "Discount saved",
       "dishPickTable": "Add “{dish}” to which check?",
       "dishNoOpen": "Open a table on the floor plan first"
+    },
+    "managerPin": {
+      "title": "Manager approval",
+      "prompt": "Enter manager PIN",
+      "masked": "PIN entry",
+      "invalidPin": "Invalid manager PIN",
+      "attemptsLeft": "{left} attempt(s) left",
+      "tooManyAttempts": "Too many attempts — try again later"
     },
     "lines": {
       "lineMenu": "Line actions",

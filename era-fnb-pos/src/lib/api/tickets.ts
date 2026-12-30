@@ -180,7 +180,12 @@ export async function moveTicketLine(
 export async function lineOp(
   ticketId: string,
   lineId: string,
-  body: { op: "VOID" | "IKRAM" | "ZAY"; reasonId: string; managerPin?: string },
+  body: {
+    op: "VOID" | "IKRAM" | "ZAY";
+    reasonId: string;
+    managerPin?: string;
+    qty?: number;
+  },
 ) {
   return apiFetch(`/api/tickets/${ticketId}/lines/${lineId}/op`, {
     method: "POST",
@@ -192,7 +197,12 @@ export async function batchLineOp(
   ticketId: string,
   body: {
     managerPin?: string;
-    items: Array<{ lineId: string; op: "VOID" | "IKRAM" | "ZAY"; reasonId?: string }>;
+    items: Array<{
+      lineId: string;
+      op: "VOID" | "IKRAM" | "ZAY";
+      reasonId?: string;
+      qty?: number;
+    }>;
   },
 ) {
   return apiFetch(`/api/tickets/${ticketId}/lines/batch-op`, {

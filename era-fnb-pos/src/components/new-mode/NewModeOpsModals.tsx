@@ -405,18 +405,46 @@ export function DiscountModal({
 }: DiscountModalProps) {
   const t = useTranslations("newMode.ops");
   const tc = useTranslations("common");
+  const [mode, setMode] = useState<"percent" | "amount">("percent");
+  const [reason, setReason] = useState("");
   useModalEscape(open, onClose);
   return (
     <ModalShell open={open} onClose={onClose} title={t("discountTitle")}>
-      <label className="text-sm">
-        {t("discountPct")}
+      <div className="flex gap-2 text-sm">
+        <button
+          type="button"
+          className={mode === "percent" ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS}
+          onClick={() => setMode("percent")}
+        >
+          {t("discountModePercent")}
+        </button>
+        <button
+          type="button"
+          className={mode === "amount" ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS}
+          onClick={() => setMode("amount")}
+        >
+          {t("discountModeAmount")}
+        </button>
+      </div>
+      <label className="mt-3 block text-sm">
+        {mode === "percent" ? t("discountPct") : t("discountAmount")}
         <input
           className={`${MODAL_INPUT_CLASS} mt-1`}
           type="number"
           min={0}
-          max={100}
+          max={mode === "percent" ? 100 : undefined}
+          step={mode === "amount" ? "0.01" : "1"}
           value={value}
           onChange={(e) => onValue(e.target.value)}
+        />
+      </label>
+      <label className="mt-3 block text-sm">
+        {t("discountReason")}
+        <input
+          className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+          maxLength={200}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
         />
       </label>
       <div className="mt-4 flex justify-end gap-2">
@@ -430,15 +458,23 @@ export function DiscountModal({
           onClick={() => {
             if (!ticketId) return;
             const raw = Number(value);
-            if (!Number.isFinite(raw) || raw <= 0 || raw > 100) {
+            if (!Number.isFinite(raw) || raw <= 0) {
               showApiError({ error: t("discountInvalid") });
               return;
             }
+            if (mode === "percent" && raw > 100) {
+              showApiError({ error: t("discountInvalid") });
+              return;
+            }
+            const body =
+              mode === "percent"
+                ? { discountPercent: raw, ...(reason.trim() ? { reason: reason.trim() } : {}) }
+                : { discountAmountAzn: raw, ...(reason.trim() ? { reason: reason.trim() } : {}) };
             onBusyChange?.(true);
             void fetch(`/api/tickets/${ticketId}/discount`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ discountPercent: raw }),
+              body: JSON.stringify(body),
             })
               .then(async (res) => {
                 const data = await res.json().catch(() => ({}));

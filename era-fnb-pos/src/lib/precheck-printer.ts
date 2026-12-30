@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
-/** True when outlet has an active desktop print route for guest precheck slips. */
-export async function outletPrecheckPrinterConfigured(
+/**
+ * True only when a precheck print job can be delivered through an active printer relay (hasRelay).
+ * Until relay delivery is wired on web precheck, this stays false and the browser print page must open.
+ */
+export async function outletPrecheckHasRelayDelivery(
   organizationId: string,
   outletId: string,
 ): Promise<boolean> {
@@ -11,12 +14,15 @@ export async function outletPrecheckPrinterConfigured(
       outletId,
       documentType: "PRECHECK",
     },
-    select: { printerId: true },
+    include: {
+      printer: {
+        select: { active: true, printRelayDeviceId: true },
+      },
+    },
   });
-  if (route?.printerId) return true;
-  const binding = await prisma.fnbPrinterBinding.findFirst({
-    where: { organizationId, outletId },
-    select: { printerId: true },
-  });
-  return Boolean(binding?.printerId);
+  const relay = route?.printer?.printRelayDeviceId?.trim();
+  return Boolean(route?.printer?.active && relay);
 }
+
+/** @deprecated use outletPrecheckHasRelayDelivery — `printerConfigured` means relay delivery (PR #256). */
+export const outletPrecheckPrinterConfigured = outletPrecheckHasRelayDelivery;

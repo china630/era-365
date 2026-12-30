@@ -1109,6 +1109,7 @@
     "home": "Əsas",
     "save": "Saxla",
     "cancel": "Ləğv",
+    "confirm": "Təsdiq et",
     "close": "Bağla",
     "delete": "Sil",
     "edit": "Redaktə",
@@ -1661,7 +1662,12 @@
       "voidOk": "Çek ləğv edildi",
       "discountTitle": "Endirim",
       "discountPct": "Endirim %",
-      "discountInvalid": "1–100 arası dəyər daxil edin",
+      "discountAmount": "Endirim məbləği (AZN)",
+      "discountModePercent": "Faiz",
+      "discountModeAmount": "Məbləğ",
+      "discountReason": "Səbəb (istəyə görə)",
+      "discountInvalid": "Düzgün endirim daxil edin",
+      "discountAmountTooHigh": "Məbləğ çekin cəmindən çox ola bilməz",
       "moveFrom": "Haradan",
       "moveTo": "Hara",
       "moveConfirmText": "Çek {from} → {to} köçürülsün?",
@@ -1689,6 +1695,14 @@
       "discountOk": "Endirim saxlanıldı",
       "dishPickTable": "«{dish}» hansı çekə əlavə olunsun?",
       "dishNoOpen": "Əvvəlcə zal planında masa açın"
+    },
+    "managerPin": {
+      "title": "Menecer təsdiqi",
+      "prompt": "Menecer PIN daxil edin",
+      "masked": "PIN daxiletmə",
+      "invalidPin": "Menecer PIN səhvdir",
+      "attemptsLeft": "Qalan cəhd: {left}",
+      "tooManyAttempts": "Çox cəhd — bir az sonra yenidən cəhd edin"
     },
     "lines": {
       "lineMenu": "Sətir əməliyyatları",

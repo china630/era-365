@@ -11,10 +11,16 @@ export class TicketPaymentRouteError extends Error {
 }
 
 export class ManagerPinError extends Error {
-  readonly code: "MANAGER_PIN_REQUIRED" | "INVALID_MANAGER_PIN";
+  readonly code: "MANAGER_PIN_REQUIRED" | "INVALID_MANAGER_PIN" | "PIN_LOCKED";
 
-  constructor(code: "MANAGER_PIN_REQUIRED" | "INVALID_MANAGER_PIN") {
-    super(code === "MANAGER_PIN_REQUIRED" ? "Manager PIN required" : "Invalid manager PIN");
+  constructor(code: "MANAGER_PIN_REQUIRED" | "INVALID_MANAGER_PIN" | "PIN_LOCKED") {
+    super(
+      code === "MANAGER_PIN_REQUIRED"
+        ? "Manager PIN required"
+        : code === "PIN_LOCKED"
+          ? "PIN locked"
+          : "Invalid manager PIN",
+    );
     this.name = "ManagerPinError";
     this.code = code;
   }

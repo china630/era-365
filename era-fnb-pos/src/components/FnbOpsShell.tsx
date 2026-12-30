@@ -391,7 +391,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     pathname === "/login" ||
     pathname === "/pin" ||
     pathname === "/select-outlet" ||
-    pathname.startsWith("/m/");
+    pathname.startsWith("/m/") ||
+    pathname.startsWith("/print/");
   if (bare || elektraFloor) {
     return <>{children}</>;
   }
