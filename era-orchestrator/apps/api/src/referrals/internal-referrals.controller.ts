@@ -1,4 +1,5 @@
 ﻿import { Body, Controller, Post } from "@nestjs/common";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { ReferralsService } from "./referrals.service";
 
 type AttachReferralBody = {
@@ -7,6 +8,7 @@ type AttachReferralBody = {
   referralCode?: string | null;
 };
 
+@ServiceAuth("financeControlPlane")
 @Controller("internal/v1/referrals")
 export class InternalReferralsController {
   constructor(private readonly referrals: ReferralsService) {}

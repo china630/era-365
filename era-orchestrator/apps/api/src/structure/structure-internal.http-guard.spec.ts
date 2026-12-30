@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing";
 import { randomUUID } from "node:crypto";
 import { AuthService } from "../auth/auth.service";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
+import { ServiceAuthGuard } from "../common/guards/service-auth.guard";
 import { StructureInternalController } from "./structure-internal.controller";
 import { StructureService } from "./structure.service";
 
@@ -25,7 +26,9 @@ describe("StructureInternalController (HTTP + global JwtAuthGuard)", () => {
       providers: [
         Reflector,
         JwtAuthGuard,
+        ServiceAuthGuard,
         { provide: APP_GUARD, useClass: JwtAuthGuard },
+        { provide: APP_GUARD, useClass: ServiceAuthGuard },
         {
           provide: AuthService,
           useValue: {

@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { Public } from "../../auth/decorators/public.decorator";
+import { ServiceAuthException } from "../../common/auth/service-auth.decorator";
 import { WorkforceSeatService } from "./workforce-seat.service";
 import { acceptedSecretValues, secretMatches } from "@era/satellite-kit/secrets";
 import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
@@ -19,7 +19,7 @@ type SeatCheckBody = {
 };
 
 @ApiTags("licensing-seats")
-@Public()
+@ServiceAuthException("ORCHESTRATOR_INTERNAL with SATELLITE_EVENT fallback and rotation in assertToken")
 @Controller("internal/v1/licensing/seats")
 export class LicensingSeatsController {
   constructor(
@@ -44,10 +44,7 @@ export class LicensingSeatsController {
     }
     const event = this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim();
     if (!event) {
-      if (process.env.NODE_ENV === "production") {
-        throw new UnauthorizedException("Internal service token not configured");
-      }
-      return;
+      throw new UnauthorizedException("Internal service token not configured");
     }
     if (!token || token !== event) {
       throw new UnauthorizedException("Invalid service token");

@@ -5,8 +5,7 @@ import {
   Headers,
   Query,
 } from "@nestjs/common";
-import { Public } from "../auth/decorators/public.decorator";
-import { assertMatchingServiceToken } from "../common/utils/internal-service-token.util";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { SatelliteOrgBindSyncService } from "../admin/satellite-org-bind-sync.service";
 
 /**
@@ -15,7 +14,7 @@ import { SatelliteOrgBindSyncService } from "../admin/satellite-org-bind-sync.se
  * Requires enabled SatelliteEndpoint row for organizationId + satelliteKey
  * (cluster-wide token must not read arbitrary orgs).
  */
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("v1/internal/satellites")
 export class SatelliteDesiredStateController {
   constructor(private readonly sync: SatelliteOrgBindSyncService) {}
@@ -24,12 +23,8 @@ export class SatelliteDesiredStateController {
   async getDesiredState(
     @Query("satelliteKey") satelliteKey: string | undefined,
     @Query("organizationId") organizationIdQuery: string | undefined,
-    @Headers("authorization") authorization?: string,
-    @Headers("x-service-token") xServiceToken?: string,
     @Headers("x-organization-id") organizationIdHeader?: string,
   ) {
-    assertMatchingServiceToken(authorization, xServiceToken);
-
     const key = satelliteKey?.trim() ?? "";
     if (!key) {
       throw new BadRequestException("satelliteKey query required");

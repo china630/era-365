@@ -1,4 +1,5 @@
 import { Body, Controller, Post } from "@nestjs/common";
+import { ServiceAuth } from "../common/auth/service-auth.decorator";
 import { QuotaService } from "./quota.service";
 
 type QuotaAssertBody = {
@@ -14,6 +15,7 @@ type QuotaAssertBody = {
   additionalBytes?: number;
 };
 
+@ServiceAuth("financeControlPlane")
 @Controller("internal/v1/quota")
 export class QuotaController {
   constructor(private readonly quota: QuotaService) {}

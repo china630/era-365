@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing";
 import { randomUUID } from "node:crypto";
 import { AuthService } from "../../auth/auth.service";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
+import { ServiceAuthGuard } from "../../common/guards/service-auth.guard";
 import { WorkforceFnbStaffOutletInternalController } from "./workforce-fnb-staff-outlet-internal.controller";
 import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.service";
 
@@ -26,7 +27,9 @@ describe("WorkforceFnbStaffOutletInternalController (HTTP + global JwtAuthGuard)
       providers: [
         Reflector,
         JwtAuthGuard,
+        ServiceAuthGuard,
         { provide: APP_GUARD, useClass: JwtAuthGuard },
+        { provide: APP_GUARD, useClass: ServiceAuthGuard },
         {
           provide: AuthService,
           useValue: {

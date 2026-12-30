@@ -1,10 +1,6 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { SatellitePeerEndpointController } from "./satellite-peer-endpoint.controller";
 
-jest.mock("../common/utils/internal-service-token.util", () => ({
-  assertMatchingServiceToken: jest.fn(),
-}));
-
 describe("SatellitePeerEndpointController", () => {
   const registry = {
     listForOrg: jest.fn(),
@@ -28,10 +24,8 @@ describe("SatellitePeerEndpointController", () => {
 
     const out = await controller.peerEndpoint(
       "industry_hotel_pms",
-      undefined,
-      "Bearer t",
-      undefined,
       "org-1",
+      undefined,
     );
     expect(out).toEqual({
       organizationId: "org-1",
@@ -43,10 +37,10 @@ describe("SatellitePeerEndpointController", () => {
 
   it("requires satelliteKey and org", async () => {
     await expect(
-      controller.peerEndpoint("", undefined, "Bearer t", undefined, "org-1"),
+      controller.peerEndpoint("", "org-1", undefined),
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
-      controller.peerEndpoint("industry_hotel_pms", undefined, "Bearer t"),
+      controller.peerEndpoint("industry_hotel_pms", undefined, undefined),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -54,13 +48,7 @@ describe("SatellitePeerEndpointController", () => {
     registry.listForOrg.mockResolvedValue([]);
     registry.resolveEndpoint.mockResolvedValue(null);
     await expect(
-      controller.peerEndpoint(
-        "industry_hotel_pms",
-        undefined,
-        "Bearer t",
-        undefined,
-        "org-1",
-      ),
+      controller.peerEndpoint("industry_hotel_pms", "org-1", undefined),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

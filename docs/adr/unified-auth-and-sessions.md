@@ -222,3 +222,22 @@ Agency and buyer passwords may remain in Orchestrator portal account tables unti
 - Finance handoff: `era-finance-core/apps/web` `/auth/cp-handoff`, `era-orchestrator/apps/web/lib/open-finance.ts`
 - Cookie helper: `packages/satellite-kit/src/auth/session.ts` (`authCookieName`)
 - Support widget: `packages/satellite-kit/src/ui/SupportChatWidget.tsx`
+
+## Appendix A — Orchestrator internal service authentication (2026-12-30)
+
+**Status:** Accepted (implementation on `cursor/orchestrator-unified-service-auth-*`)
+
+### Problem
+
+`JwtAuthGuard` is global. Service callers send machine bearer tokens, not staff JWTs. `@Public()` alone skipped user-JWT parsing without enforcing service tokens on some routes (referrals, quota).
+
+### Decision
+
+- `@ServiceAuth(<policy>)` on service-only controllers or handlers, enforced by global `ServiceAuthGuard` together with `JwtAuthGuard`.
+- Policies: `satelliteEventOnly` (`SATELLITE_EVENT_SERVICE_TOKEN`); `financeControlPlane` (`CONTROL_PLANE_SERVICE_TOKEN`, `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` for Finance and network-document delivery); `controlPlaneOrSatellite` (satellite event + control-plane tokens for structure, F&B workforce, MDM, entitlements); `orchestratorInternalOrControlPlane` (holdings).
+- Fail closed in every environment when required server tokens are unset.
+- Service-only routes reject verified user JWTs with **403**.
+- Mixed routes (buyer/agency portal invite, licensing seats rotation, attendance device tokens, Traefik maintenance forward-auth) use `@ServiceAuthException(reason)`.
+- Finance non-production uses `CONTROL_PLANE_SERVICE_TOKEN` (and documented aliases), not satellite event tokens, for quota/referrals/network-documents.
+- Owner (2026-12-30): enable orchestrator quota assert and capacity reporting with this auth; orchestrator is the single writer of billable usage for Finance operations — Finance duplicate `BillingMeterService` recording on invoice/WhatsApp/OCR assert paths was removed.
+- Preflight: `npx tsx era-orchestrator/scripts/quota-assert-preflight.ts` before enabling production quota enforcement.

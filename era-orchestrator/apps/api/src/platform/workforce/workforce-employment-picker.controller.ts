@@ -1,15 +1,10 @@
-import { Controller, Get, Headers, Param, ParseUUIDPipe } from "@nestjs/common";
+import { Controller, Get, Param, ParseUUIDPipe } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { Public } from "../../auth/decorators/public.decorator";
-import { assertMatchingServiceToken } from "../../common/utils/internal-service-token.util";
+import { ServiceAuth } from "../../common/auth/service-auth.decorator";
 import { WorkforceEmploymentsService } from "./workforce-employments.service";
 
-/**
- * Satellite staff picker. Operational cadre lives on CP employments;
- * finance Employee is the payroll mirror only.
- */
 @ApiTags("internal-workforce")
-@Public()
+@ServiceAuth("controlPlaneOrSatellite")
 @Controller("internal/v1/workforce")
 export class WorkforceEmploymentPickerController {
   constructor(private readonly employments: WorkforceEmploymentsService) {}
@@ -19,12 +14,7 @@ export class WorkforceEmploymentPickerController {
     summary:
       "S2S: active CP employments for a satellite staff picker (display name, org unit, position; no rates)",
   })
-  picker(
-    @Param("organizationId", ParseUUIDPipe) organizationId: string,
-    @Headers("authorization") auth?: string,
-    @Headers("x-service-token") xToken?: string,
-  ) {
-    assertMatchingServiceToken(auth, xToken);
+  picker(@Param("organizationId", ParseUUIDPipe) organizationId: string) {
     return this.employments.listPicker(organizationId);
   }
 
@@ -33,12 +23,7 @@ export class WorkforceEmploymentPickerController {
     summary:
       "S2S: active employments with position.leadership for buffet management eaters seed",
   })
-  async leadership(
-    @Param("organizationId", ParseUUIDPipe) organizationId: string,
-    @Headers("authorization") auth?: string,
-    @Headers("x-service-token") xToken?: string,
-  ) {
-    assertMatchingServiceToken(auth, xToken);
+  async leadership(@Param("organizationId", ParseUUIDPipe) organizationId: string) {
     const all = await this.employments.listPicker(organizationId);
     return { items: all.items.filter((i) => i.leadership) };
   }
