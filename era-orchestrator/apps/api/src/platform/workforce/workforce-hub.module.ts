@@ -154,9 +154,8 @@ import { WorkforceFnbStaffOutletService } from "./workforce-fnb-staff-outlet.ser
     CatalogGatewayModule,
 
     forwardRef(() => QuotaModule),
-
-    StructureModule,
-
+    // StructureModule pulls SatelliteEventsModule; forwardRef avoids CJS boot cycle (PR #258).
+    forwardRef(() => StructureModule),
   ],
 
   controllers: [

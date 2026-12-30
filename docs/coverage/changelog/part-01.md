@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-30 | Orchestrator PR #271 HEAD `f803dac4e` acceptance closeout (checklist 1–6): `CP-STRUCTURE-01` + `CP-WF-FNB-OUTLET-01` actor/API notes — `@Public()` on `v1/internal/structure/*` and workforce FNB internal; `structure-internal.http-guard.spec.ts` negatives; merge `master` #257. Status **API** / SCREEN — not SHOW. Gate/Pilot/edition/`platform.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout round 6 (`2262414b7`): COVERAGE shared/clinic/fnb/retail UNIFIED-AUTH; Industry IM/PRM/Platform-Sprint; CI `test:bff-logout`; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout round 5 (`657d55707`): COVERAGE industry UNIFIED-AUTH-01 BFF logout + CUID actors; Industry IM/PRM/Platform-Sprint; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #243 Acceptance closeout (`bf2f12c47`): orch workforce export/remap CLI; COVERAGE orch/shared/hotel/crm/fnb/clinic UNIFIED-AUTH; IM/PRM; refresh `sub`; AC-* **🟡**; gate/sell/`*.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |

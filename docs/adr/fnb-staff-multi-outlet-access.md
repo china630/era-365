@@ -23,6 +23,8 @@
 
 ## Consequences
 
+- Nest wiring: `WorkforceHubModule` imports `StructureModule` (for `FnbStaffOutletSyncService`) only via `forwardRef`, and `StructureModule` imports `SatelliteEventsModule` via `forwardRef`, matching other CP cycles (billing/admin). CI runs `npm run check:api-app-module-graph` after the API production build so `UndefinedModuleException` from module cycles is caught before merge.
+- Internal F&B workforce routes (`v1/internal/workforce/fnb/*`) are `@Public()` (skip user JWT) and enforce `assertMatchingServiceToken` in-handler — same pattern as `WorkforceRegistryController` — so F&B `SATELLITE_EVENT_SERVICE_TOKEN` bearer is not parsed as a user JWT.
 - New permission `api:staff.outlets.manage` (managers in scope of their own outlet assignments; org admins with `api:outlets.manage` manage all outlets).
 - Event/SSE consumers must respect session `outletId` after switch (old outlet stream dropped client-side).
 - PR 1б desktop login (2026-12-30, r4–r5 restore UX): while staff identity is unvalidated after restart, the UI polls `syncStaffSession` with backoff and on `online` (single loop; `reload` via ref so shell re-renders do not restart polling), then offers **Retry** / **Sign in again** (EndShift, keeps device binding and queued ops). Upgrade without persisted `deviceConnection` shows **connect** org, not an endless restore spinner. Empty display names fall back to role; missing name+role ends the session.

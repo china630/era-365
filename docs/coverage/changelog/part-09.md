@@ -1,6 +1,7 @@
 | Date | Change |
 |------|--------|
-| 2026-12-30 | PR #243 round 7: merge `origin/master` (#257 F&B, #265 construction, #268 wholesale, #269 bank, #267 desktop, #270 finance); resolve auth tenant + CUID-safe refresh/login bodies; docs union IM/COVERAGE/part-09. AC-* **🟡**; no new closeout block. |
+| 2026-12-30 | PR [#275](https://github.com/china630/era-365/pull/275) FIN-TENANT-O1 acceptance closeout: actors row; Finance IM/PRM/Sprint checklist; spec table entry; Postgres **8**. **No Scaffold ✅**. Gate/Pilot/`finance.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
+| 2026-12-30 | PR #243 round 7: merge `origin/master` (#257 F&B, #265 construction, #268 wholesale, #269 bank, #267 desktop, #270 finance, #271 orch, #275 finance O1); resolve auth tenant + CUID-safe refresh/login bodies; docs union. AC-* **🟡**. |
 | 2026-12-30 | PR #243 round 6: `npm run test:bff-logout` in CI packages job; self-contained legacy-CUID Postgres IT (F&B + retail); clinic refresh drops `withClinicOptionalStaffHttp` (#263). |
 | 2026-12-30 | PR #243 round 5: CUID-safe `prismaStaffUserSubOrControlPlane`; kit `forwardSatelliteStaffLogoutToNest` on industry BFFs; merge #263/#264/#266 tenant; F&B `tickets__id_fire-course` duplicate `const ticket` fix. |
 | 2026-12-30 | PR #243 round 4 `d072462b9` acceptance checklist 1–6: Industry IM/PRM/Platform-Sprint + shared COVERAGE; hotel/crm rows on merge commits. AC-* **🟡**; `check:acceptance` + `:strict` PASS. |
