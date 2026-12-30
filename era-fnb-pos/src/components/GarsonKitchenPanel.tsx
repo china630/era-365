@@ -6,7 +6,13 @@ import { useTranslations } from "next-intl";
 import { Bell, BellOff } from "lucide-react";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import { CARD_CLASS } from "@/lib/design-system";
-import { PRIMARY_BUTTON_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  FORM_INPUT_CLASS,
+  MODAL_CHECKBOX_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import {
   isCashierOrManagerRole,
   isWaiterRoleCode,
@@ -387,7 +393,7 @@ export default function GarsonKitchenPanel() {
         <label className="text-sm text-[#2C3E50]">
           <span className="mb-1 block text-xs text-[#7F8C8D]">{t("garsonCourseFilter")}</span>
           <select
-            className="min-h-10 rounded border border-[#BDC3C7] px-2 text-sm"
+            className={FORM_INPUT_CLASS}
             value={courseFilter}
             onChange={(e) => setCourseFilter(e.target.value)}
           >
@@ -404,7 +410,7 @@ export default function GarsonKitchenPanel() {
           <span className="mb-1 block text-xs text-[#7F8C8D]">{t("garsonTableSearch")}</span>
           <input
             type="search"
-            className="min-h-10 rounded border border-[#BDC3C7] px-2 text-sm"
+            className={FORM_INPUT_CLASS}
             value={tableSearch}
             onChange={(e) => setTableSearch(e.target.value)}
             placeholder={t("garsonTableSearchPlaceholder")}
@@ -457,6 +463,7 @@ export default function GarsonKitchenPanel() {
                     <td className="p-2">
                       <input
                         type="checkbox"
+                        className={MODAL_CHECKBOX_CLASS}
                         disabled={line.kitchenStatus !== "DONE" || offline}
                         checked={selected.has(line.id)}
                         onChange={() => toggleLine(line.id)}

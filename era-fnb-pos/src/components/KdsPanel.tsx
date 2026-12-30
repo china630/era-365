@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
-import { ColorLegend, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  ColorLegend,
+  FORM_INPUT_CLASS,
+  MODAL_CHECKBOX_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import { CARD_CLASS } from "@/lib/design-system";
 import { kitchenStatusLabelKey, isScheduledLineHidden } from "@/lib/kitchen-ui.pure";
 import { useOutletStream } from "@/lib/hooks/useOutletStream";
@@ -406,6 +412,7 @@ export default function KdsPanel() {
                       <td className="p-2">
                         <input
                           type="checkbox"
+                          className={MODAL_CHECKBOX_CLASS}
                           checked={selected.has(line.id)}
                           onChange={() => toggleSelected(line.id)}
                           disabled={line.kitchenStatus === "VOID"}
@@ -455,6 +462,7 @@ function LineRow(props: {
       <div className="flex items-start gap-2">
         <input
           type="checkbox"
+          className={MODAL_CHECKBOX_CLASS}
           disabled={props.isVoid}
           checked={props.selected}
           onChange={props.onToggle}
@@ -512,7 +520,7 @@ function KdsToolbar(props: {
         </button>
       ))}
       <select
-        className="min-h-9 rounded border border-[#BDC3C7] px-2 text-sm"
+        className={FORM_INPUT_CLASS}
         value={props.station}
         onChange={(e) => props.setStation(e.target.value)}
       >
@@ -524,7 +532,7 @@ function KdsToolbar(props: {
         ))}
       </select>
       <select
-        className="min-h-9 rounded border border-[#BDC3C7] px-2 text-sm"
+        className={FORM_INPUT_CLASS}
         value={props.courseFilter}
         onChange={(e) => props.setCourseFilter(e.target.value)}
         title={props.t("garsonCourseFilter")}
@@ -537,7 +545,7 @@ function KdsToolbar(props: {
         ))}
       </select>
       <select
-        className="min-h-9 rounded border border-[#BDC3C7] px-2 text-sm"
+        className={FORM_INPUT_CLASS}
         value={props.sortBy}
         onChange={(e) => props.setSortBy(e.target.value as "fire" | "ticket")}
       >
@@ -561,6 +569,7 @@ function KdsToolbar(props: {
       <label className="flex items-center gap-1 text-sm">
         <input
           type="checkbox"
+          className={MODAL_CHECKBOX_CLASS}
           checked={props.showIkram}
           onChange={(e) => props.setShowIkram(e.target.checked)}
         />
@@ -569,6 +578,7 @@ function KdsToolbar(props: {
       <label className="flex items-center gap-1 text-sm">
         <input
           type="checkbox"
+          className={MODAL_CHECKBOX_CLASS}
           checked={props.showZayi}
           onChange={(e) => props.setShowZayi(e.target.checked)}
         />
