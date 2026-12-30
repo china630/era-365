@@ -60,6 +60,7 @@ type Snapshot struct {
 	Switches         map[string]string `json:"switches"`
 	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
+	StaffName        string            `json:"staffName"`
 	DeviceID         string            `json:"deviceId"`
 	Permissions      []string          `json:"permissions"`
 	FiscalWarning    string            `json:"fiscalWarning"`
@@ -288,6 +289,9 @@ func (s *Service) EndShift() {
 	dev, _ := s.secrets.Load()
 	dev.StaffToken = ""
 	_ = s.secrets.Save(dev)
+	s.staffName = ""
+	s.permissions = nil
+	s.managerOK = false
 	s.note("info", "shift.end", "shift ended")
 }
 
@@ -430,7 +434,7 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	var raw json.RawMessage
 	status, err := eraapi.PostJSONHeaders(ctx, s.http, base+"/api/auth/login", "", staffLoginRequestHeaders(), payload, &raw)
-	token, user, ok := parseStaffLoginResponse(raw)
+	token, _, ok := parseStaffLoginResponse(raw)
 	if err != nil || !ok {
 		s.mu.Lock()
 		s.lastErrorCode = "login_failed"
@@ -443,13 +447,8 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	s.lastErrorCode = ""
 	s.lastErrorDetail = ""
 	s.lastRetryAfter = ""
-	s.staffName = user.FullName
-	if s.staffName == "" {
-		s.staffName = user.Login
-	}
-	s.permissions = user.Permissions
 	dev, _ := s.secrets.Load()
-	dev.StaffToken = token
+	dev.SetupStaffToken = token
 	if err := s.secrets.Save(dev); err != nil {
 		return err
 	}
@@ -462,7 +461,7 @@ func (s *Service) Register(ctx context.Context) error {
 	s.mu.Lock()
 	base := s.baseURL
 	dev, _ := s.secrets.Load()
-	staff := dev.StaffToken
+	staff := s.registrationStaffToken()
 	install := s.installID
 	s.mu.Unlock()
 	if staff == "" {
@@ -511,7 +510,8 @@ func (s *Service) PollApproval(ctx context.Context) error {
 		Reason  string `json:"reason"`
 		Profile string `json:"profile"`
 	}
-	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register/"+dev.DeviceID, dev.StaffToken, dev.ClaimSecret, &parsed)
+	regTok := s.registrationStaffToken()
+	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register/"+dev.DeviceID, regTok, dev.ClaimSecret, &parsed)
 	if err != nil {
 		return errors.New("network")
 	}
@@ -598,6 +598,7 @@ func (s *Service) Refresh(ctx context.Context) error {
 	s.drainErrorPrintJobs(ctx)
 	s.pullRelayJobs(ctx)
 	s.startKitchenStream()
+	_ = s.RestoreStaffSession(ctx)
 	return nil
 }
 
@@ -727,11 +728,19 @@ func (s *Service) Snapshot() Snapshot {
 	if s.baseURL != "" {
 		phase = "login"
 	}
-	if dev.StaffToken != "" {
+	regTok := dev.SetupStaffToken
+	if regTok == "" {
+		regTok = dev.StaffToken
+	}
+	if regTok != "" && !strings.EqualFold(dev.Status, "ACTIVE") {
 		phase = "pending"
 	}
 	if strings.EqualFold(dev.Status, "ACTIVE") && dev.Token != "" {
-		phase = "ready"
+		if dev.StaffToken == "" {
+			phase = "staff"
+		} else {
+			phase = "ready"
+		}
 	}
 	if strings.EqualFold(dev.Status, "REVOKED") {
 		phase = "login"
@@ -781,7 +790,7 @@ func (s *Service) Snapshot() Snapshot {
 		Outbox: n, PolicyAt: s.policyAt, Fiscal: fiscal, PrintersReady: ready,
 		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
-		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
+		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName, StaffName: s.staffName,
 		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
 		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
 		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,

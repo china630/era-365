@@ -5,6 +5,7 @@ import { translate } from "../i18n";
 import { bakuClock } from "../ui/baku";
 import { APP_SHELL_CLASS } from "../ui/tokens";
 import { Button, Card, Field, Input, Modal, Pill, Select, SubmitButton } from "../ui/primitives";
+import { StaffPinLoginForm } from "../ui/StaffPinLoginForm";
 import { HallScreen } from "./HallScreen";
 import { ElektraTill } from "./ElektraTill";
 import { readPosUiMode, writePosUiMode, type PosUiMode } from "../ui/posUiMode";
@@ -72,10 +73,16 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [waiterFilter, setWaiterFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [preview, setPreview] = useState("");
-  const [pin, setPin] = useState("");
+  const [staffLogin, setStaffLogin] = useState("");
+  const [staffPin, setStaffPin] = useState("");
+  const [staffPinBusy, setStaffPinBusy] = useState(false);
+  const [staffPinError, setStaffPinError] = useState("");
+  const [managerLogin, setManagerLogin] = useState("");
+  const [managerPin, setManagerPin] = useState("");
   const [staffId, setStaffId] = useState("");
   const [staff, setStaff] = useState<{ id: string; fullName: string; hasAccessCard?: boolean; accessCardLast4?: string | null }[]>([]);
   const [staffName, setStaffName] = useState("");
+  const [switchPending, setSwitchPending] = useState(false);
   const [paying, setPaying] = useState(false);
   const [previewKind, setPreviewKind] = useState<"precheck" | "receipt">("precheck");
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -87,17 +94,77 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [devicesTab, setDevicesTab] = useState<"printers" | "queue" | "outbox" | "connection" | "prefs">("printers");
   const seenKds = useRef(new Set<string>());
 
+  function mapStaffPinError(code: string) {
+    switch (code) {
+      case "pin_locked":
+        return tr("staff.error.locked");
+      case "network":
+        return tr("staff.error.network");
+      case "session_expired":
+        return tr("staff.error.session");
+      case "forbidden":
+      case "manager_required":
+        return tr("staff.error.forbidden");
+      case "server_error":
+        return tr("staff.error.server");
+      case "terminal_no_outlet":
+        return tr("staff.error.noOutlet");
+      default:
+        return tr("staff.error.invalid");
+    }
+  }
+
+  async function completeStaffPinLogin(clearFields: boolean) {
+    setStaffPinBusy(true);
+    setStaffPinError("");
+    try {
+      await api.staffPinLogin(staffLogin, staffPin);
+      if (clearFields) {
+        setStaffLogin("");
+        setStaffPin("");
+      }
+      setDialog(null);
+      await reload();
+      const snapNow = await api.getSnapshot();
+      if (snapNow.profile === "KDS") setTab("kds");
+      else setTab("hall");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setStaffPinError(mapStaffPinError(code));
+      setStaffPin("");
+    } finally {
+      setStaffPinBusy(false);
+    }
+  }
+
+  function ticketHasUnsentItems(): boolean {
+    if (!floor || !ticketId) return false;
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    if (!ticket) return false;
+    return ticket.lines.some((line) => line.kitchenStatus === "NEW");
+  }
+
   async function reload() {
     const next = await api.getSnapshot();
     setSnap(next);
+    setStaffName(next.staffName ?? "");
     if (next.phase === "ready") {
       const nextFloor = await api.getFloor();
       setFloor(nextFloor);
       if (nextFloor.conflicts.length > 0) setDialog("table.conflict");
       if (next.profile === "KDS") setKds(await api.listKds());
-      const people = await api.listStaff();
-      setStaff(people);
-      setStaffName(people[0]?.fullName ?? next.profile);
+      const canRoster =
+        next.permissions?.includes("api:labor.roster.write") || next.permissions?.includes("api:staff.pin");
+      if (canRoster) {
+        try {
+          const people = await api.listStaff();
+          setStaff(people);
+        } catch {
+          setStaff([]);
+        }
+      } else {
+        setStaff([]);
+      }
     }
   }
   useEffect(() => {
@@ -105,8 +172,8 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     void reload();
   }, []);
   useAccessCardWedge({
-    enabled: snap.phase === "ready",
-    mode: dialog === "kiosk.switch" || dialog === "staff.bind" ? "always" : "idle-screen",
+    enabled: snap.phase === "staff" || snap.phase === "ready",
+    mode: dialog === "kiosk.switch" || dialog === "staff.bind" || snap.phase === "staff" ? "always" : "idle-screen",
     onCard: (payload) => {
       if (dialog === "staff.bind" && staffId) {
         void api.bindStaffCard(staffId, payload).then(() => {
@@ -116,11 +183,40 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         return;
       }
       void api.switchWaiterCard(payload).then(() => {
+        setStaffLogin("");
+        setStaffPin("");
         setDialog(null);
         return reload();
       });
     },
   });
+  useEffect(() => {
+    if (snap.phase !== "ready") return;
+    let idleTimer = window.setTimeout(() => {
+      void api.endShift().then(() => {
+        setStaffLogin("");
+        setStaffPin("");
+        return reload();
+      });
+    }, 5 * 60 * 1000);
+    const reset = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        void api.endShift().then(() => {
+          setStaffLogin("");
+          setStaffPin("");
+          return reload();
+        });
+      }, 5 * 60 * 1000);
+    };
+    window.addEventListener("pointerdown", reset);
+    window.addEventListener("keydown", reset);
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("pointerdown", reset);
+      window.removeEventListener("keydown", reset);
+    };
+  }, [api, snap.phase]);
   useEffect(() => {
     const timer = window.setInterval(() => setClock(bakuClock()), 30000);
     return () => window.clearInterval(timer);
@@ -276,7 +372,12 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 void api.listStaff().then((rows) => {
                   setStaff(rows);
                   setStaffId(rows[0]?.id ?? "");
-                  setDialog("kiosk.switch");
+                  if (ticketHasUnsentItems()) setDialog("staff.switch.unsent");
+                  else {
+                    setStaffLogin("");
+                    setStaffPin("");
+                    setDialog("kiosk.switch");
+                  }
                 })
               }
             >
@@ -375,6 +476,30 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           {snap.phase === "pending" ? (
             <Card className="mx-auto mt-16 w-full max-w-md p-6">
               <h1 className="text-[18px] font-semibold">{tr("pending.title")}</h1>
+            </Card>
+          ) : null}
+          {snap.phase === "staff" ? (
+            <Card className="mx-auto mt-16 w-full max-w-md p-6">
+              <h1 className="text-[18px] font-semibold">{tr("staff.login.title")}</h1>
+              {snap.outletName ? <p className="text-[13px] text-[#5C6A75]">{snap.outletName}</p> : null}
+              {staffPinError ? (
+                <p role="alert" className="text-[13px] font-medium text-[#C0392B]">
+                  {staffPinError}
+                </p>
+              ) : null}
+              <StaffPinLoginForm
+                tr={tr}
+                loginLabel={tr("staff.login.login")}
+                pinLabel={tr("staff.login.pin")}
+                submitLabel={tr("staff.login.submit")}
+                cardHint={tr("staff.login.cardHint")}
+                busy={staffPinBusy}
+                login={staffLogin}
+                pin={staffPin}
+                onLoginChange={setStaffLogin}
+                onPinChange={setStaffPin}
+                onSubmit={() => void completeStaffPinLogin(true)}
+              />
             </Card>
           ) : null}
           {snap.phase === "ready" && floor ? (
@@ -499,7 +624,12 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                         void api.listStaff().then((rows) => {
                           setStaff(rows);
                           setStaffId(rows[0]?.id ?? "");
-                          setDialog("kiosk.switch");
+                          if (ticketHasUnsentItems()) setDialog("staff.switch.unsent");
+                  else {
+                    setStaffLogin("");
+                    setStaffPin("");
+                    setDialog("kiosk.switch");
+                  }
                         })
                       }
                     >
@@ -695,49 +825,92 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           closeLabel={tr("shell.close")}
           onClose={() => setDialog(null)}
           footer={
-            <Button kind="primary" onClick={() => void api.unlockManagerPin(staffId || "mgr", pin).then(() => api.beginQuit())}>
-              {tr("shell.ok")}
-            </Button>
-          }
-        >
-          <p>{tr("kiosk.locked")}</p>
-          <Input pos data-pin-field="true" aria-label={tr("kiosk.pin")} value={pin} onChange={(e) => setPin(e.target.value)} />
-        </Modal>
-      ) : null}
-      {dialog === "kiosk.switch" ? (
-        <Modal
-          title={tr("kiosk.switch")}
-          closeLabel={tr("shell.close")}
-          onClose={() => setDialog(null)}
-          footer={
             <Button
               kind="primary"
               onClick={() =>
                 void api
-                  .switchWaiterPin(staffId, pin)
-                  .then(() => setDialog(null))
-                  .then(reload)
+                  .unlockManagerPin(managerLogin, managerPin)
+                  .then(() => api.beginQuit())
+                  .catch((err) => setStaffPinError(mapStaffPinError(err instanceof Error ? err.message : "")))
               }
             >
               {tr("shell.ok")}
             </Button>
           }
         >
-          <Field label={tr("kiosk.switch")}>
-            <Select aria-label={tr("kiosk.switch")} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-              {staff.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.fullName}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <p className="text-[13px] font-medium text-[#2980B9]" data-testid="card-ready">
-            {tr("kiosk.cardReady")}
-          </p>
-          <Field label={tr("kiosk.waiterPin")}>
-            <Input pos data-pin-field="true" aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
-          </Field>
+          <p>{tr("kiosk.locked")}</p>
+          <StaffPinLoginForm
+            tr={tr}
+            loginLabel={tr("staff.login.login")}
+            pinLabel={tr("staff.login.pin")}
+            submitLabel={tr("shell.ok")}
+            cardHint={tr("staff.login.cardHint")}
+            busy={staffPinBusy}
+            login={managerLogin}
+            pin={managerPin}
+            onLoginChange={setManagerLogin}
+            onPinChange={setManagerPin}
+            onSubmit={() =>
+              void api
+                .unlockManagerPin(managerLogin, managerPin)
+                .then(() => api.beginQuit())
+                .catch((err) => setStaffPinError(mapStaffPinError(err instanceof Error ? err.message : "")))
+            }
+          />
+        </Modal>
+      ) : null}
+      {dialog === "staff.switch.unsent" ? (
+        <Modal title={tr("kiosk.switch")} closeLabel={tr("shell.close")} onClose={() => setDialog(null)}>
+          <p>{tr("staff.switch.unsent")}</p>
+          <div className="mt-3 flex flex-col gap-2">
+            <Button
+              kind="primary"
+              onClick={() => {
+                setSwitchPending(true);
+                void api.fireCourse(ticketId, 0).then(() => {
+                  if (ticketHasUnsentItems()) setDialog("staff.switch.unsent");
+                  else {
+                    setStaffLogin("");
+                    setStaffPin("");
+                    setDialog("kiosk.switch");
+                  }
+                  setSwitchPending(false);
+                });
+              }}
+            >
+              {tr("staff.switch.sendLeave")}
+            </Button>
+            <Button
+              kind="secondary"
+              onClick={() => {
+                setStaffLogin("");
+                setStaffPin("");
+                setDialog("kiosk.switch");
+              }}
+            >
+              {tr("staff.switch.leave")}
+            </Button>
+            <Button kind="secondary" onClick={() => setDialog(null)}>
+              {tr("staff.switch.stay")}
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
+      {dialog === "kiosk.switch" ? (
+        <Modal title={tr("kiosk.switch")} closeLabel={tr("shell.close")} onClose={() => setDialog(null)}>
+          <StaffPinLoginForm
+            tr={tr}
+            loginLabel={tr("staff.login.login")}
+            pinLabel={tr("staff.login.pin")}
+            submitLabel={tr("staff.login.submit")}
+            cardHint={tr("staff.login.cardHint")}
+            busy={staffPinBusy || switchPending}
+            login={staffLogin}
+            pin={staffPin}
+            onLoginChange={setStaffLogin}
+            onPinChange={setStaffPin}
+            onSubmit={() => void completeStaffPinLogin(true)}
+          />
         </Modal>
       ) : null}
     </div>

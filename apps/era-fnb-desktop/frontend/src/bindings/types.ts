@@ -141,7 +141,7 @@ export type UpdateView = { available: boolean; version: string; status: string; 
 export type Snapshot = {
   version: string;
   language: string;
-  phase: "connect" | "login" | "pending" | "ready";
+  phase: "connect" | "login" | "pending" | "staff" | "ready";
   orgCode: string;
   baseURL: string;
   errorCode: string;
@@ -164,6 +164,7 @@ export type Snapshot = {
   serverOlder: boolean;
   switches: Record<string, string>;
   outletName: string;
+  staffName: string;
   deviceId: string;
   printers?: PrinterView[];
   journal?: { code: string; count: number; message: string }[];
@@ -183,6 +184,7 @@ export type DesktopApi = {
   getSnapshot: () => Promise<Snapshot>;
   connectOrg: (code: string) => Promise<void>;
   login: (login: string, password: string) => Promise<void>;
+  staffPinLogin: (login: string, pin: string) => Promise<void>;
   endShift: () => Promise<void>;
   beginQuit: () => Promise<void>;
   setLanguage: (lang: string) => Promise<void>;
@@ -204,11 +206,11 @@ export type DesktopApi = {
   printPrecheck: (ticketId: string, printerName: string, reprint: boolean) => Promise<PrintJobView>;
   listPrintJobs: () => Promise<PrintJobView[]>;
   listStaff: () => Promise<{ id: string; staffCode: string; fullName: string; pinRole: string; hasAccessCard?: boolean; accessCardLast4?: string | null }[]>;
-  switchWaiterPin: (staffId: string, pin: string) => Promise<void>;
+  switchWaiterPin: (login: string, pin: string) => Promise<void>;
   switchWaiterCard: (card: string) => Promise<void>;
   bindStaffCard: (staffId: string, card: string) => Promise<void>;
   revokeStaffCard: (staffId: string) => Promise<void>;
-  unlockManagerPin: (staffId: string, pin: string) => Promise<void>;
+  unlockManagerPin: (login: string, pin: string) => Promise<void>;
   listPaymentMethods: () => Promise<PaymentMethod[]>;
   prepareCard: (amount: number) => Promise<string>;
   payAndClose: (ticketId: string, linesJson: string) => Promise<PrintJobView>;

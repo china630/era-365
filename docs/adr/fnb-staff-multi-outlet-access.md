@@ -1,6 +1,6 @@
 # ADR: F&B staff on multiple outlets (spec 25.6)
 
-**Status:** Proposed (2026-12-30)  
+**Status:** Accepted (2026-12-30)  
 **Context:** `StaffRoster.outletId` allowed only one ops outlet per PIN/card/desktop session. Multi-property staff (e.g. two cafés in one org) need the same login and PIN on several outlets without duplicating roster rows. Terminal binding stays on one physical outlet; PIN sessions may switch among assigned outlets with PIN re-entry.
 
 **Related:** [commercial-outlet-registry.md](./commercial-outlet-registry.md), [cp-workforce-satellite-provision-sync.md](./cp-workforce-satellite-provision-sync.md), [unified-auth-and-sessions.md](./unified-auth-and-sessions.md), [docs/products/era-fnb-pos-web-ui-spec.md](../products/era-fnb-pos-web-ui-spec.md) §27
@@ -25,7 +25,7 @@
 
 - New permission `api:staff.outlets.manage` (managers in scope of their own outlet assignments; org admins with `api:outlets.manage` manage all outlets).
 - Event/SSE consumers must respect session `outletId` after switch (old outlet stream dropped client-side).
-- PR 1б desktop login will reuse the same access service.
+- PR 1б desktop login (2026-12-30): `POST /api/fnb/desktop/v1/pin` accepts `{ login, pin }`; PIN verified via orchestrator (same as web); session `outletId` is the **device-bound** outlet; `GET /api/fnb/desktop/v1/staff` requires a PIN staff session with roster permissions (legacy device-only list behind org setting `desktop.legacyStaffApiEnabled`, default off). Desktop does **not** switch outlets in-session (web uses `POST /api/auth/pin/switch-outlet` with full PIN re-entry); terminal binding stays on one physical outlet.
 
 ## Outlet alignment (F&B ops vs CP commercial)
 
