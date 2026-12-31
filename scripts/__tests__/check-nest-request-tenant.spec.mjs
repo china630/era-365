@@ -113,14 +113,14 @@ describe("route inventory (repo fixtures)", () => {
     assert.equal(handlers.length, declaredCount);
   });
 
-  it("construction: 29 pathless root method decorators", () => {
+  it("construction: 31 pathless root method decorators", () => {
     const nestRoot = path.join(repoRoot, "era-construction/nest");
     let pathless = 0;
     for (const rel of fs.readdirSync(path.join(nestRoot, "native/controllers"))) {
       const text = fs.readFileSync(path.join(nestRoot, "native/controllers", rel), "utf8");
       pathless += (text.match(/@(Get|Post|Put|Patch|Delete)\(\s*\)/g) ?? []).length;
     }
-    assert.equal(pathless, 29);
+    assert.equal(pathless, 31);
   });
 
   it("bank engine-proxies: dynamic http.all routes inventoried", () => {
