@@ -25,6 +25,10 @@ module.exports = {
       "<rootDir>/../../../../packages/satellite-kit/dist/auth/guest-identity-token.js",
     "^@era/satellite-kit/auth/staff-credential-class$":
       "<rootDir>/../../../../packages/satellite-kit/dist/auth/staff-credential-class.js",
+    "^@era/satellite-kit/auth/staff-session-revocation$":
+      "<rootDir>/auth/orch-staff-session-revocation.jest.ts",
+    "^\\.\\/orch-staff-session-revocation$":
+      "<rootDir>/auth/orch-staff-session-revocation.jest.ts",
     "^@era/satellite-kit/integration/person-name$":
       "<rootDir>/../../../../packages/satellite-kit/src/integration/person-name.ts",
     "^@era/satellite-kit/secrets$":

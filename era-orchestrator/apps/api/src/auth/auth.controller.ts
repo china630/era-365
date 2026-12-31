@@ -1,10 +1,15 @@
-import { Body, Controller, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { AuthRateLimited } from "./decorators/auth-rate-limited.decorator";
 import { Public } from "./decorators/public.decorator";
 import type { EraJwtPayload } from "./jwt-payload.type";
 import { AuthService } from "./auth.service";
+import {
+  orchStaffAccessTokenFromRequest,
+  orchStaffRefreshTokenFromRequest,
+} from "./orch-staff-request-tokens";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterOrganizationDto } from "./dto/register-organization.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
@@ -41,6 +46,17 @@ export class AuthController {
   @Post("token/refresh")
   refresh(@Body() body: { refreshToken: string }) {
     return this.auth.refresh(body.refreshToken);
+  }
+
+  @Public()
+  @Post("logout")
+  async logout(@Req() req: Request) {
+    const accessToken = orchStaffAccessTokenFromRequest(req);
+    const refreshToken = orchStaffRefreshTokenFromRequest(req);
+    if (accessToken || refreshToken) {
+      await this.auth.logoutStaffSession({ accessToken, refreshToken });
+    }
+    return { ok: true };
   }
 
   @Public()

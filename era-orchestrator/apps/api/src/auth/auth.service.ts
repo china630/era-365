@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -46,6 +47,14 @@ import {
   assertPlainPasswordForMembershipRole,
   assertPlainPasswordForStaffAccount,
 } from "./staff-password-policy";
+import {
+  ensureStaffSessionRevocationRedisReadyForRefresh,
+  isStaffBearerTokenRevoked,
+  isStaffSessionRawTokenRevoked,
+  isStaffSessionSidRevoked,
+  revokeStaffSessionTokens,
+  StaffSessionRevocationRedisUnavailableError,
+} from "./orch-staff-session-revocation";
 import {
   hashStaffPlainPassword,
   verifyStaffPasswordHash,
@@ -167,8 +176,11 @@ export class AuthService {
         role: null,
         isSuperAdmin: user.isSuperAdmin,
       });
-      const accessToken = await this.issueAccessToken(claims);
-      const refreshToken = await this.issueRefreshToken(user.id, null);
+      const { accessToken, refreshToken } = await this.issueStaffSessionTokens(
+        claims,
+        user.id,
+        null,
+      );
       return {
         accessToken,
         refreshToken,
@@ -202,8 +214,8 @@ export class AuthService {
       isSuperAdmin: user.isSuperAdmin,
       organizationRoleId: membership.organizationRoleId,
     });
-    const accessToken = await this.issueAccessToken(claims);
-    const refreshToken = await this.issueRefreshToken(
+    const { accessToken, refreshToken } = await this.issueStaffSessionTokens(
+      claims,
       user.id,
       membership.organizationId,
     );
@@ -323,8 +335,11 @@ export class AuthService {
       role: null,
       isSuperAdmin: user.isSuperAdmin,
     });
-    const accessToken = await this.issueAccessToken(claims);
-    const refreshToken = await this.issueRefreshToken(user.id, null);
+    const { accessToken, refreshToken } = await this.issueStaffSessionTokens(
+      claims,
+      user.id,
+      null,
+    );
     const memberships = await this.listMemberships(user.id);
     return {
       accessToken,
@@ -354,6 +369,12 @@ export class AuthService {
       throw new UnauthorizedException("Invalid refresh token");
     }
 
+    await this.assertOrchestratorRefreshAllowed(refreshToken, payload);
+
+    const sessionSid = this.sessionSidFromPayload(
+      payload as Record<string, unknown>,
+    );
+
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
@@ -377,7 +398,7 @@ export class AuthService {
         isSuperAdmin: user.isSuperAdmin,
       });
       return {
-        accessToken: await this.issueAccessToken(claims),
+        accessToken: await this.issueAccessToken(claims, sessionSid),
         claims,
       };
     }
@@ -403,12 +424,16 @@ export class AuthService {
       organizationRoleId: m.organizationRoleId,
     });
     return {
-      accessToken: await this.issueAccessToken(claims),
+      accessToken: await this.issueAccessToken(claims, sessionSid),
       claims,
     };
   }
 
-  async switchOrganization(userId: string, organizationId: string) {
+  async switchOrganization(
+    userId: string,
+    organizationId: string,
+    existingSessionSid?: string,
+  ) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException("User not found");
 
@@ -429,9 +454,23 @@ export class AuthService {
       isSuperAdmin: user.isSuperAdmin,
       organizationRoleId: m.organizationRoleId,
     });
-    const accessToken = await this.issueAccessToken(claims);
-    const refreshToken = await this.issueRefreshToken(user.id, organizationId);
+    const { accessToken, refreshToken } = await this.issueStaffSessionTokens(
+      claims,
+      user.id,
+      organizationId,
+      existingSessionSid,
+    );
     return { accessToken, refreshToken, claims };
+  }
+
+  async logoutStaffSession(input: {
+    accessToken?: string | null;
+    refreshToken?: string | null;
+  }): Promise<void> {
+    await revokeStaffSessionTokens({
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken,
+    });
   }
 
   async listMemberships(userId: string) {
@@ -1001,6 +1040,7 @@ export class AuthService {
       // KeyObject is valid for jsonwebtoken RS256; NestJS types only allow string|Buffer.
       secret: verify.secret as never,
     });
+    await this.assertAccessTokenNotRevoked(token, payload);
     await this.assertMembershipStillActive(payload);
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
@@ -1094,7 +1134,11 @@ export class AuthService {
     };
   }
 
-  issueAccessToken(claims: EraJwtPayload): Promise<string> {
+  issueAccessToken(
+    claims: EraJwtPayload,
+    sessionSid?: string,
+  ): Promise<string> {
+    const sid = sessionSid?.trim() || randomUUID();
     const issuer =
       this.config.get<string>("ERA_JWT_ISSUER") ?? "era-orchestrator";
     const audience =
@@ -1104,7 +1148,7 @@ export class AuthService {
     const expiresIn = (this.config.get<string>("ERA_JWT_ACCESS_EXPIRES") ??
       "12h") as `${number}h`;
     return this.jwt.signAsync(
-      { ...claims },
+      { ...claims, sid },
       {
         issuer,
         audience,
@@ -1113,13 +1157,81 @@ export class AuthService {
         secret: sign.secret as never,
         ...(sign.keyid ? { keyid: sign.keyid } : {}),
         expiresIn,
+        jwtid: sid,
       },
     );
+  }
+
+  private async issueStaffSessionTokens(
+    claims: EraJwtPayload,
+    userId: string,
+    organizationId: string | null,
+    existingSessionSid?: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    const sessionSid = existingSessionSid?.trim() || randomUUID();
+    const accessToken = await this.issueAccessToken(claims, sessionSid);
+    const refreshToken = await this.issueRefreshToken(
+      userId,
+      organizationId,
+      sessionSid,
+    );
+    return { accessToken, refreshToken };
+  }
+
+  private sessionSidFromPayload(
+    payload: Record<string, unknown>,
+  ): string | undefined {
+    const sid = payload.sid;
+    const jti = payload.jti;
+    if (typeof sid === "string" && sid.trim()) return sid.trim();
+    if (typeof jti === "string" && jti.trim()) return jti.trim();
+    return undefined;
+  }
+
+  private async assertOrchestratorRefreshAllowed(
+    rawToken: string,
+    payload: Record<string, unknown>,
+  ): Promise<void> {
+    try {
+      await ensureStaffSessionRevocationRedisReadyForRefresh();
+      const sid = this.sessionSidFromPayload(payload);
+      if (sid) {
+        if (await isStaffSessionSidRevoked(sid, { forRefresh: true })) {
+          throw new UnauthorizedException("Session revoked");
+        }
+      } else if (
+        await isStaffSessionRawTokenRevoked(rawToken, { forRefresh: true })
+      ) {
+        throw new UnauthorizedException("Session revoked");
+      }
+    } catch (e) {
+      if (
+        e instanceof UnauthorizedException ||
+        (e instanceof Error &&
+          e.name === StaffSessionRevocationRedisUnavailableError.name)
+      ) {
+        if (e instanceof UnauthorizedException) throw e;
+        throw new ServiceUnavailableException(
+          "Session revocation store unavailable",
+        );
+      }
+      throw e;
+    }
+  }
+
+  private async assertAccessTokenNotRevoked(
+    rawToken: string,
+    _payload: EraJwtPayload,
+  ): Promise<void> {
+    if (await isStaffBearerTokenRevoked(rawToken.trim())) {
+      throw new UnauthorizedException("Session revoked");
+    }
   }
 
   async issueRefreshToken(
     userId: string,
     organizationId: string | null,
+    sessionSid?: string,
   ): Promise<string> {
     const refreshSecret =
       this.config.get<string>("ERA_JWT_REFRESH_SECRET") ??
@@ -1134,17 +1246,20 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException("User not found");
     }
+    const sid = sessionSid?.trim() || randomUUID();
     return this.jwt.signAsync(
       {
         sub: userId,
         organizationId,
         typ: "refresh",
         sessionVersion: user.sessionVersion ?? 0,
+        sid,
       },
       {
         secret: refreshSecret,
         expiresIn: (this.config.get<string>("ERA_JWT_REFRESH_EXPIRES") ??
           "7d") as `${number}d`,
+        jwtid: sid,
       },
     );
   }
@@ -1225,12 +1340,7 @@ export class AuthService {
       isSuperAdmin: user.isSuperAdmin,
       organizationRoleId: membership.organizationRoleId,
     });
-    const accessToken = await this.issueAccessToken(claims);
-    const refreshToken = await this.issueRefreshToken(
-      user.id,
-      input.organizationId,
-    );
-    return { accessToken, refreshToken };
+    return this.issueStaffSessionTokens(claims, user.id, input.organizationId);
   }
 
   async redeemFinanceHandoffTicket(ticket: string): Promise<{
@@ -1281,8 +1391,6 @@ export class AuthService {
       isSuperAdmin: user.isSuperAdmin,
       organizationRoleId: membership?.organizationRoleId,
     });
-    const accessToken = await this.issueAccessToken(claims);
-    const refreshToken = await this.issueRefreshToken(user.id, organizationId);
-    return { accessToken, refreshToken };
+    return this.issueStaffSessionTokens(claims, user.id, organizationId);
   }
 }

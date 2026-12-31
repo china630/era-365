@@ -13,4 +13,6 @@ export type EraJwtPayload = {
   isSuperAdmin?: boolean;
   /** Mirrors `users.session_version`; bumped on password reset / force change. */
   sessionVersion?: number;
+  /** Per-login session id — revoked on logout without bumping global sessionVersion. */
+  sid?: string;
 };

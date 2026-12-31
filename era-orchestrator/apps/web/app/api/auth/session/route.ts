@@ -7,6 +7,7 @@ import {
   applyRefreshedTokensToResponse,
   refreshOrchestratorTokensFromCookies,
 } from "../../../../lib/orch-bff-refresh-upstream";
+import { orchBffAccessTokenRevoked } from "../../../../lib/orch-bff-revocation";
 import { readOrchBffTokens } from "../../../../lib/orch-bff-server";
 
 export async function GET() {
@@ -29,6 +30,12 @@ export async function GET() {
       user: null,
       expiresAt: null,
     });
+  }
+  if (await orchBffAccessTokenRevoked(accessToken)) {
+    return NextResponse.json(
+      { authenticated: false, user: null, expiresAt: null },
+      { status: 401 },
+    );
   }
   return NextResponse.json(buildSessionBody(accessToken, Boolean(refreshToken)));
 }
