@@ -1,4 +1,4 @@
-import { satelliteOrganizationId } from "../orchestrator-gateway";
+import { peekSatelliteRequestOrganizationId } from "../tenancy/satellite-tenant-context";
 import { resolveSatelliteEventServiceToken } from "../tenancy/resolve-orchestrator-url";
 
 /**
@@ -11,14 +11,7 @@ export async function reportClinicCapacity(input: {
   bedCount: number;
 }): Promise<void> {
   const organizationId =
-    input.organizationId?.trim() ||
-    (() => {
-      try {
-        return satelliteOrganizationId();
-      } catch {
-        return "";
-      }
-    })();
+    input.organizationId?.trim() || peekSatelliteRequestOrganizationId() || "";
   if (!organizationId) return;
   const base =
     process.env.CONTROL_PLANE_URL?.trim() ||
