@@ -54,7 +54,7 @@ import {
   isStaffSessionSidRevoked,
   revokeStaffSessionTokens,
   StaffSessionRevocationRedisUnavailableError,
-} from "@era/satellite-kit/auth/staff-session-revocation";
+} from "./orch-staff-session-revocation";
 import {
   hashStaffPlainPassword,
   verifyStaffPasswordHash,

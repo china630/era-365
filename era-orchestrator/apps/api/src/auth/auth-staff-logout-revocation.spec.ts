@@ -4,83 +4,6 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { randomUUID } from "crypto";
-
-const revokedSids = new Set<string>();
-const revokedRawTokens = new Set<string>();
-
-function decodeJwtPayload(token: string): Record<string, unknown> {
-  const segment = token.split(".")[1];
-  if (!segment) return {};
-  const b64 = segment.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-  return JSON.parse(Buffer.from(padded, "base64").toString("utf8")) as Record<
-    string,
-    unknown
-  >;
-}
-
-function sessionSidFromToken(token: string): string | undefined {
-  const payload = decodeJwtPayload(token);
-  const sid = payload.sid;
-  const jti = payload.jti;
-  if (typeof sid === "string" && sid.trim()) return sid.trim();
-  if (typeof jti === "string" && jti.trim()) return jti.trim();
-  return undefined;
-}
-
-jest.mock("@era/satellite-kit/auth/staff-session-revocation", () => ({
-  revokeStaffSessionTokens: jest.fn(
-    async (input: { accessToken?: string | null; refreshToken?: string | null }) => {
-      for (const raw of [input.accessToken, input.refreshToken]) {
-        if (!raw?.trim()) continue;
-        const sid = sessionSidFromToken(raw.trim());
-        if (sid) revokedSids.add(sid);
-        else revokedRawTokens.add(raw.trim());
-      }
-    },
-  ),
-  isStaffBearerTokenRevoked: jest.fn(async (rawToken: string) => {
-    const token = rawToken.trim();
-    const sid = sessionSidFromToken(token);
-    if (sid) return revokedSids.has(sid);
-    return revokedRawTokens.has(token);
-  }),
-  isStaffSessionSidRevoked: jest.fn(
-    async (sid: string | undefined | null, options?: { forRefresh?: boolean }) => {
-      const id = sid?.trim();
-      if (!id) return false;
-      if (options?.forRefresh && redisUnavailableForRefresh) {
-        const err = new Error("Staff session revocation store unavailable");
-        err.name = "StaffSessionRevocationRedisUnavailableError";
-        throw err;
-      }
-      return revokedSids.has(id);
-    },
-  ),
-  isStaffSessionRawTokenRevoked: jest.fn(async (rawToken: string) => {
-    const sid = sessionSidFromToken(rawToken.trim());
-    if (sid) return revokedSids.has(sid);
-    return revokedRawTokens.has(rawToken.trim());
-  }),
-  ensureStaffSessionRevocationRedisReadyForRefresh: jest.fn(async () => {
-    if (redisUnavailableForRefresh) {
-      const err = new Error("Staff session revocation store unavailable");
-      err.name = "StaffSessionRevocationRedisUnavailableError";
-      throw err;
-    }
-  }),
-  StaffSessionRevocationRedisUnavailableError: class StaffSessionRevocationRedisUnavailableError extends Error {
-    name = "StaffSessionRevocationRedisUnavailableError";
-  },
-  clearStaffSessionRevocationsForTests: jest.fn(() => {
-    revokedSids.clear();
-    revokedRawTokens.clear();
-    redisUnavailableForRefresh = false;
-  }),
-}));
-
-let redisUnavailableForRefresh = false;
-
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import type { EraJwtPayload } from "./jwt-payload.type";
@@ -88,6 +11,10 @@ import {
   ORCH_STAFF_ACCESS_COOKIE,
   ORCH_STAFF_REFRESH_COOKIE,
 } from "./orch-staff-request-tokens";
+import {
+  clearStaffSessionRevocationsForTests,
+  __setStaffSessionRevocationRedisUnavailableForTests,
+} from "./orch-staff-session-revocation";
 
 describe("orchestrator staff logout session revocation", () => {
   const userId = "00000000-0000-4000-8000-000000000010";
@@ -138,9 +65,7 @@ describe("orchestrator staff logout session revocation", () => {
   }
 
   beforeEach(() => {
-    revokedSids.clear();
-    revokedRawTokens.clear();
-    redisUnavailableForRefresh = false;
+    clearStaffSessionRevocationsForTests();
   });
 
   it("logout then refresh replay returns 401", async () => {
@@ -209,7 +134,7 @@ describe("orchestrator staff logout session revocation", () => {
     const svc = buildService();
     const sid = randomUUID();
     const refreshToken = await svc.issueRefreshToken(userId, null, sid);
-    redisUnavailableForRefresh = true;
+    __setStaffSessionRevocationRedisUnavailableForTests(true);
     await expect(svc.refresh(refreshToken)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
