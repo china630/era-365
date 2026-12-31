@@ -35,7 +35,6 @@ export const HANDLER_GATE_EXCEPTIONS: readonly string[] = [
 export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/admin/links", [P.SCREEN_ADMIN_SETTINGS]],
   ["/api/admin/audit-exempt", [P.SCREEN_ADMIN_SETTINGS]],
-  ["/api/admin/stock-write-off", [P.SCREEN_ADMIN_SETTINGS]],
   ["/api/admin/**", [P.ACCESS_MANAGE]],
   ["/api/projects", [P.PROJECTS]],
   ["/api/projects/*/plan-vs-actual", [P.BOQ]],
