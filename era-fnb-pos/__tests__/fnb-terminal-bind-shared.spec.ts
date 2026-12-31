@@ -82,7 +82,7 @@ describe("runFnbTerminalBindAfterAuth (SHARED — process bind cleared)", () => 
       kind: "needOutlet",
       outlets: [{ id: OUTLET, code: "T-01", name: "Till", shapeHint: null }],
     });
-    expect(() => resolveSatelliteTenantOrgId()).toThrow(/not bound/);
+    expect(() => resolveSatelliteTenantOrgId()).toThrow(/organization context|not bound/i);
   });
 
   it("binds a till outlet when outletId is set", async () => {

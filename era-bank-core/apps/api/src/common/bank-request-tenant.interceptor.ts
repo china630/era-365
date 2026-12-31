@@ -5,7 +5,12 @@ import {
   Injectable,
   NestInterceptor,
 } from "@nestjs/common";
-import { enterSatelliteTenant, runWithSatelliteTenant, satelliteRuntimeConfig } from "@era/satellite-kit";
+import {
+  enterSatelliteTenant,
+  enterSingleOrganizationTenantIfNeeded,
+  isSharedDeploymentTopology,
+  runWithSatelliteTenant,
+} from "@era/satellite-kit";
 import { Observable } from "rxjs";
 import {
   isBankRequestTenantExempt,
@@ -14,7 +19,7 @@ import {
 
 /**
  * SHARED-capable request tenant: BFF / DBO send X-Organization-Id.
- * Appliance without the header keeps process bind (BankOrgConfig / Prisma fallback).
+ * DEDICATED / ONPREM without the header: kit opens the bound process org in ALS.
  * SHARED without the header is fail-closed (do not silently use compose env).
  */
 @Injectable()
@@ -30,14 +35,21 @@ export class BankRequestTenantInterceptor implements NestInterceptor {
       return next.handle();
     }
     const organizationId = parseBankRequestOrganizationId(req.headers);
-    const isShared = satelliteRuntimeConfig().deploymentTopology === "SHARED";
-    if (isShared && !organizationId) {
+    if (isSharedDeploymentTopology() && !organizationId) {
       throw new BadRequestException("organizationId is required");
     }
-    if (!organizationId) {
+    if (organizationId) {
+      enterSatelliteTenant({ organizationId });
+      return runWithSatelliteTenant({ organizationId }, () => next.handle());
+    }
+    try {
+      const bound = enterSingleOrganizationTenantIfNeeded();
+      if (!bound) {
+        return next.handle();
+      }
+      return runWithSatelliteTenant({ organizationId: bound }, () => next.handle());
+    } catch {
       return next.handle();
     }
-    enterSatelliteTenant({ organizationId });
-    return runWithSatelliteTenant({ organizationId }, () => next.handle());
   }
 }
