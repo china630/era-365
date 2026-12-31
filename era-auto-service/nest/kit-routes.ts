@@ -15,6 +15,7 @@ import {
   sendWebResponse,
   withAutoPublicHttp,
 } from "./bridge";
+import { registerAutoStockWriteOffAdmin } from "./stock-write-off-admin";
 
 const runtimeConfig = createRuntimeConfigHandlers({
   getPrisma: () => prisma,
@@ -60,6 +61,7 @@ function mount(
 
 /** Kit re-exports the generator skips. Same handlers as the Next route files. */
 export function registerKitRoutes(http: Express) {
+  registerAutoStockWriteOffAdmin(http);
   registerExpressSupportBff(http, {
     runWithNestHttp,
     runWithStaffTenantIfPresent,
