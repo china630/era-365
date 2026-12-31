@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { orchBffAccessTokenRevoked } from "../../../../lib/orch-bff-revocation";
 import { readOrchBffTokens } from "../../../../lib/orch-bff-server";
 
 function decodePayload(token: string): Record<string, unknown> | null {
@@ -25,6 +26,9 @@ function text(value: unknown): string | null {
  */
 export async function GET() {
   const { accessToken } = await readOrchBffTokens();
+  if (accessToken && (await orchBffAccessTokenRevoked(accessToken))) {
+    return NextResponse.json({ error: "Session revoked" }, { status: 401 });
+  }
   const payload = accessToken ? decodePayload(accessToken) : null;
   return NextResponse.json({
     email: text(payload?.email),

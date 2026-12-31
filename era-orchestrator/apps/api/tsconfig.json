@@ -33,6 +33,9 @@
       "@era/satellite-kit/auth/staff-credential-class": [
         "../../../packages/satellite-kit/dist/auth/staff-credential-class"
       ],
+      "@era/satellite-kit/auth/staff-session-revocation": [
+        "../../../packages/satellite-kit/dist/auth/staff-session-revocation"
+      ],
       "@era/satellite-kit/person/name": [
         "../../../packages/satellite-kit/dist/person/person-name-match"
       ],
