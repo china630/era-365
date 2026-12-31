@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/fiscal-queue-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SATELLITE_KIT_FISCAL_QUEUE_INTEGRATION_DATABASE_URL")
+}
+
+model FiscalSaleQueue {
+  id             String   @id @default(uuid())
+  organizationId String
+  fiscalDeviceId String
+  documentRef    String
+  intRef         String
+  status         String   @db.VarChar(32)
+  saleInputJson  String   @db.Text
+  resultJson     String?  @db.Text
+  prevDocNumber  String?
+  lastError      String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, fiscalDeviceId, documentRef])
+  @@index([fiscalDeviceId, status])
+  @@index([organizationId])
+}

@@ -1,10 +1,13 @@
-import { PrismaClient } from "@prisma/client";
 import {
   setFiscalSaleQueueStore,
   setFiscalSaleQueueCompletionHandler,
   startFiscalSaleQueueBackgroundDrain,
 } from "@era/fiscal";
-import { runWithSatelliteTenant } from "@era/satellite-kit";
+import {
+  createFiscalSaleQueueDrainContext,
+  fetchPoolOrganizationIdsFromOrch,
+  runWithSatelliteTenant,
+} from "@era/satellite-kit";
 import { createPrismaFiscalSaleQueueStore } from "@era/satellite-kit/integration/prisma-fiscal-sale-queue";
 import { prisma } from "@/lib/prisma";
 import { applyWholesaleFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue-completion";
@@ -12,23 +15,13 @@ import { applyWholesaleFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue
 let registered = false;
 let drainStarted = false;
 
-/** Bare client — no tenant extension — for backlog discovery on the drain timer. */
-let discoverPrisma: PrismaClient | undefined;
-
-function fiscalSaleQueueDiscoverDelegate() {
-  if (!discoverPrisma) {
-    discoverPrisma = new PrismaClient({ log: ["error"] });
-  }
-  return discoverPrisma.fiscalSaleQueue;
+function fetchWholesalePoolOrganizationIds(): Promise<string[]> {
+  return fetchPoolOrganizationIdsFromOrch({ satelliteKey: "industry_wholesale" });
 }
 
 export function ensureWholesaleFiscalSaleQueueStore(): void {
   if (registered) return;
-  setFiscalSaleQueueStore(
-    createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue, {
-      discoverDelegate: fiscalSaleQueueDiscoverDelegate,
-    }),
-  );
+  setFiscalSaleQueueStore(createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue));
   setFiscalSaleQueueCompletionHandler((ctx) => applyWholesaleFiscalSaleQueueCompletion(ctx));
   registered = true;
 }
@@ -38,8 +31,11 @@ export function startWholesaleFiscalSaleQueueBackgroundDrain(): void {
   if (drainStarted) return;
   startFiscalSaleQueueBackgroundDrain({
     drainContext: {
+      ...createFiscalSaleQueueDrainContext({
+        fetchPoolOrganizationIds: fetchWholesalePoolOrganizationIds,
+      }),
       runInOrganization: (organizationId, fn) =>
-        Promise.resolve(runWithSatelliteTenant({ organizationId }, async () => await fn())),
+        runWithSatelliteTenant({ organizationId }, async () => await fn()),
     },
   });
   drainStarted = true;

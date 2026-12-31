@@ -425,6 +425,19 @@ describe("runCronForEachTenant", () => {
     assert.equal(gate.reason, "orch_url_missing");
   });
 
+  it("unconfigured topology (null): behaves like DEDICATED — bound org only", async () => {
+    await resetRuntimeConfigForTests();
+    process.env.ERA_SATELLITE_ORGANIZATION_ID = bound;
+    const { listCronOrganizationIds } = await import("./org-entitlement-gate.js");
+    let registryCalled = false;
+    const ids = await listCronOrganizationIds(async () => {
+      registryCalled = true;
+      return [orgA];
+    });
+    assert.equal(registryCalled, false);
+    assert.deepEqual(ids, [bound]);
+  });
+
   for (const topology of ["DEDICATED", "ONPREM"] as const) {
     it(`${topology}: one process org, registry not consulted`, async () => {
       await setTopology(topology);
@@ -490,6 +503,25 @@ describe("runCronForEachTenant", () => {
     );
     assert.equal(gate.ok, true);
     assert.deepEqual(seen, [orgA, orgB]);
+  });
+
+  it("SHARED: continues remaining orgs when one org work throws", async () => {
+    await setTopology("SHARED");
+    process.env.ERA_DEV_UNLOCK_ALL_MODULES = "1";
+    const gate = await runCronForEachTenant(
+      { fetchPoolOrganizationIds: async () => [orgA, orgB] },
+      async (organizationId) => {
+        if (organizationId === orgA) throw new Error("CronOrgAFailed");
+        return { organizationId };
+      },
+    );
+    assert.equal(gate.ok, true);
+    if (!gate.ok) return;
+    assert.equal(gate.results.length, 1);
+    assert.deepEqual(gate.results[0], { organizationId: orgB });
+    assert.equal(gate.orgFailures.length, 1);
+    assert.equal(gate.orgFailures[0]?.organizationId, orgA);
+    assert.equal(gate.orgFailures[0]?.reason, "Error");
   });
 
   it("SHARED: no listed org has the module → 403, work never starts", async () => {

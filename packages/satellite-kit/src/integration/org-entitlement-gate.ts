@@ -340,12 +340,17 @@ export async function listCronOrganizationIds(
  * Org list failure → 503 before any work starts. Orgs without the module are
  * skipped; 403 only when no listed org is entitled.
  */
+export type CronPerOrgFailure = {
+  organizationId: string;
+  reason: string;
+};
+
 export async function runCronForEachTenant<T>(
   opts: CronEntitlementOpts,
   work: (organizationId: string) => Promise<T>,
 ): Promise<
   | { ok: false; status: 401 | 403 | 503; reason: string; moduleKey?: string }
-  | { ok: true; results: T[] }
+  | { ok: true; results: T[]; orgFailures: CronPerOrgFailure[] }
 > {
   const auth = checkCronSecret(opts);
   if (!auth.ok) return auth;
@@ -361,32 +366,35 @@ export async function runCronForEachTenant<T>(
     }
     throw err;
   }
-  try {
-    const results: T[] = [];
-    let denied: Extract<CronEntitlementResult, { ok: false }> | null = null;
-    for (const organizationId of ids) {
-      if (isOrganizationPlacementFrozen(organizationId)) {
-        // Placement hop write-freeze — skip cron mutations for this org.
-        continue;
-      }
-      const entitled = await checkCronEntitlement(opts, organizationId);
-      if (!entitled.ok) {
-        denied = entitled;
-        continue;
-      }
+  const results: T[] = [];
+  const orgFailures: CronPerOrgFailure[] = [];
+  let denied: Extract<CronEntitlementResult, { ok: false }> | null = null;
+  for (const organizationId of ids) {
+    if (isOrganizationPlacementFrozen(organizationId)) {
+      continue;
+    }
+    const entitled = await checkCronEntitlement(opts, organizationId);
+    if (!entitled.ok) {
+      denied = entitled;
+      continue;
+    }
+    try {
       const part = await runWithSatelliteTenant({ organizationId }, () =>
         work(organizationId),
       );
       results.push(await Promise.resolve(part));
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.name ? err.name : "unknown_error";
+      orgFailures.push({ organizationId, reason });
+      console.error("[satellite-kit] cron org work failed", {
+        organizationId,
+        reason,
+      });
     }
-    if (denied && results.length === 0) return denied;
-    return { ok: true, results };
-  } catch (err) {
-    if (err instanceof SatelliteOrganizationUnboundError) {
-      return { ok: false, status: 503, reason: "satellite_unbound" };
-    }
-    throw err;
   }
+  if (denied && results.length === 0 && orgFailures.length === 0) return denied;
+  return { ok: true, results, orgFailures };
 }
 
 export async function assertHotelModuleActive(

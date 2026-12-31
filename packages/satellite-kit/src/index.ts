@@ -780,6 +780,16 @@ export {
   type SatellitePoolRegistryErrorReason,
 } from "./integration/fetch-pool-organization-ids";
 export {
+  createFiscalSaleQueueDrainContext,
+  type CreateFiscalSaleQueueDrainContextOptions,
+} from "./integration/fiscal-sale-queue-drain-context";
+export {
+  FISCAL_QUEUE_POOL_BY_APP,
+  FISCAL_QUEUE_POOL_SOURCE_FILES,
+  type FiscalQueuePoolApp,
+} from "./integration/fiscal-pool-satellite-keys";
+export type { CronPerOrgFailure } from "./integration/org-entitlement-gate";
+export {
   exportOrgSlice,
   exportOrgSliceLabSummary,
   importOrgSlice,

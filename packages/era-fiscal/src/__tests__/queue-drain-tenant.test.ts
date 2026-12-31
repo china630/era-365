@@ -42,6 +42,11 @@ function createTenantBoundMemoryStore(tenantRef: {
       requireTenant();
       return inner.listBacklogForDevice(fiscalDeviceId);
     },
+    async listBacklogDrainTargetsForOrganization(organizationId: string) {
+      requireTenant();
+      assert.equal(tenantRef.organizationId, organizationId);
+      return inner.listBacklogDrainTargetsForOrganization(organizationId);
+    },
     async get(organizationId, documentRef, fiscalDeviceId) {
       requireTenant();
       return inner.get(organizationId, documentRef, fiscalDeviceId);
@@ -96,12 +101,9 @@ function createTenantBoundMemoryStore(tenantRef: {
       requireTenant();
       return inner.listWaitingForDevice(fiscalDeviceId);
     },
-    async listDevicesWithBacklog() {
+    async listDevicesWithBacklogForOrganization(organizationId) {
       requireTenant();
-      return inner.listDevicesWithBacklog();
-    },
-    async listBacklogDrainTargets() {
-      return inner.listBacklogDrainTargets();
+      return inner.listDevicesWithBacklogForOrganization(organizationId);
     },
   };
 }
@@ -138,7 +140,7 @@ describe("fiscal sale queue background drain tenant", () => {
     setFiscalSaleQueueDrainContextForTests(undefined);
   });
 
-  it("discovers backlog without ambient tenant and drains each org inside runInOrganization", async () => {
+  it("lists orgs once per tick and drains each org inside runInOrganization", async () => {
     const tenantRef: { organizationId?: string } = {};
     const store = createTenantBoundMemoryStore(tenantRef);
     const orgA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -172,8 +174,13 @@ describe("fiscal sale queue background drain tenant", () => {
     setDeviceDirectory(directory);
     setFiscalSaleQueueStore(store);
 
+    let listCalls = 0;
     const drainTenants: string[] = [];
     setFiscalSaleQueueDrainContextForTests({
+      listOrganizationIds: async () => {
+        listCalls += 1;
+        return [orgA, orgB];
+      },
       runInOrganization: async (organizationId, fn) => {
         const prev = tenantRef.organizationId;
         tenantRef.organizationId = organizationId;
@@ -186,22 +193,30 @@ describe("fiscal sale queue background drain tenant", () => {
       },
     });
 
-    const touched = await drainAllFiscalSaleQueueBacklog();
-    assert.ok(touched >= 2);
+    const summary = await drainAllFiscalSaleQueueBacklog();
+    assert.ok(summary.touched >= 2);
+    assert.equal(listCalls, 1);
     assert.deepEqual(drainTenants.sort(), [orgA, orgB].sort());
     assert.equal(tenantRef.organizationId, undefined);
   });
 
-  it("does not call tenant-bound listBacklogForDevice until runInOrganization binds org", async () => {
+  it("continues other orgs when one org drain throws", async () => {
     const tenantRef: { organizationId?: string } = {};
     const store = createTenantBoundMemoryStore(tenantRef);
     const orgA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const orgB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
     tenantRef.organizationId = orgA;
     await seedBacklogRow(store, {
       organizationId: orgA,
       fiscalDeviceId: "kkm-a",
       documentRef: "pay:a1",
+    });
+    tenantRef.organizationId = orgB;
+    await seedBacklogRow(store, {
+      organizationId: orgB,
+      fiscalDeviceId: "kkm-b",
+      documentRef: "pay:b1",
     });
     tenantRef.organizationId = undefined;
 
@@ -214,12 +229,23 @@ describe("fiscal sale queue background drain tenant", () => {
       label: "Till",
       status: "active",
     });
+    directory.upsert({
+      id: "kkm-b",
+      organizationId: orgB,
+      kind: "FISCAL_KKM",
+      providerId: "mock",
+      label: "Till",
+      status: "active",
+    });
     setDeviceDirectory(directory);
     setFiscalSaleQueueStore(store);
 
     setFiscalSaleQueueDrainContextForTests({
+      listOrganizationIds: async () => [orgA, orgB],
       runInOrganization: async (organizationId, fn) => {
-        assert.equal(tenantRef.organizationId, undefined);
+        if (organizationId === orgB) {
+          throw new Error("OrgBDrainFailed");
+        }
         tenantRef.organizationId = organizationId;
         try {
           return await fn();
@@ -229,6 +255,22 @@ describe("fiscal sale queue background drain tenant", () => {
       },
     });
 
-    await assert.doesNotReject(drainAllFiscalSaleQueueBacklog());
+    const summary = await drainAllFiscalSaleQueueBacklog();
+    assert.ok(summary.touched >= 1);
+    assert.equal(summary.orgFailures.length, 1);
+    assert.equal(summary.orgFailures[0]?.organizationId, orgB);
+    assert.equal(summary.orgFailures[0]?.reason, "Error");
+  });
+
+  it("does no work when org list is empty", async () => {
+    const store = createMemoryFiscalSaleQueueStore();
+    setFiscalSaleQueueStore(store);
+    setFiscalSaleQueueDrainContextForTests({
+      listOrganizationIds: async () => [],
+      runInOrganization: async (_organizationId, fn) => fn(),
+    });
+    const summary = await drainAllFiscalSaleQueueBacklog();
+    assert.equal(summary.touched, 0);
+    assert.deepEqual(summary.orgFailures, []);
   });
 });
