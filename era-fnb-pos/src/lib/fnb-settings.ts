@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 export const FNB_SETTING_KEYS = [
   "stock.consumptionEnabled",
+  "stock.externalWarehouseUrl",
   "pms.stub",
   "notify.recipient",
   "payments.bankRefFieldsEnabled",
@@ -19,6 +20,7 @@ export type CashlessEntryMode = "MANUAL_TENDER" | "TERMINAL_LINKED" | "ECR_DIREC
 
 export type FnbSettingValueMap = {
   "stock.consumptionEnabled": boolean;
+  "stock.externalWarehouseUrl": string;
   "pms.stub": boolean;
   "notify.recipient": string;
   "payments.bankRefFieldsEnabled": boolean;
@@ -36,6 +38,7 @@ export type FnbSettingContext = {
 
 const CODE_DEFAULTS: FnbSettingValueMap = {
   "stock.consumptionEnabled": false,
+  "stock.externalWarehouseUrl": "",
   "pms.stub": false,
   "notify.recipient": "",
   "payments.bankRefFieldsEnabled": false,

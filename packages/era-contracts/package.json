@@ -34,6 +34,10 @@
     "./maintenance": {
       "types": "./dist/maintenance/index.d.ts",
       "default": "./dist/maintenance/index.js"
+    },
+    "./stock-write-off": {
+      "types": "./dist/stock-write-off/index.d.ts",
+      "default": "./dist/stock-write-off/index.js"
     }
   },
   "scripts": {

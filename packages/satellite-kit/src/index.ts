@@ -561,6 +561,18 @@ export {
   type FolioChargeSource,
 } from "./integration/folio-charge-ref";
 export {
+  resolveEffectiveStockWriteOffTiming,
+  resolveActivePolicyTimingMode,
+  stockWriteOffDedupeKey,
+  isFnbTicketLineExternalRef,
+  SATELLITE_STOCK_WRITE_OFF_KEYS,
+  type StockWriteOffTimingContext,
+} from "./stock-write-off/timing";
+export {
+  fetchStockWriteOffPolicy,
+  putStockWriteOffPolicy,
+} from "./stock-write-off/orchestrator-policy.client";
+export {
   fiscalizeForSatellite,
   saleForSatelliteRouted,
   refundForSatelliteRouted,

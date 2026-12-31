@@ -286,10 +286,29 @@ export async function executeKitchenFire(input: {
         kitchenFireBatchId: batch.id,
       },
       include: {
-        menuItem: { select: { station: true, categoryId: true, name: true } },
+        menuItem: {
+          select: {
+            station: true,
+            categoryId: true,
+            name: true,
+            recipeSku: true,
+            plu: true,
+          },
+        },
         modifiers: true,
       },
     })) as FireTicket["lines"];
+
+    const { upsertStockWriteOffForLines } = await import(
+      "@/lib/stock-write-off/stock-write-off-queue.service"
+    );
+    await upsertStockWriteOffForLines(
+      input.organizationId,
+      locked.id,
+      locked.outletId,
+      printedLines as Parameters<typeof upsertStockWriteOffForLines>[3],
+      tx,
+    );
 
     const printers = (
       shouldCreateServerPrint

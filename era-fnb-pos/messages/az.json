@@ -1086,6 +1086,23 @@
       "enabled": "aktiv",
       "disabledSetting": "deaktiv (FnbSetting)",
       "platformSubscription": "Platform abunəliyi (yalnız oxuma)"
+    },
+    "stockWriteOff": {
+      "title": "Anbar silinməsi vaxtı",
+      "loadFailed": "Parametr yüklənmədi",
+      "effectiveTiming": "Cari rejim",
+      "timingMode": "Parametr (orkestrator)",
+      "timingDefault": "Standart",
+      "timingNightAudit": "Gecə auditi",
+      "timingImmediate": "Çek bağlananda",
+      "timingDisabled": "Söndürülüb",
+      "timingLegacyPay": "Köhnə — ödənişdə",
+      "externalWarehouseUrl": "Xarici anbar webhook URL",
+      "needsMappingTitle": "SKU uyğunlaşdırması lazımdır",
+      "needsMappingEmpty": "Problem yoxdur",
+      "qty": "Miqdar",
+      "skuPlaceholder": "Finance SKU",
+      "remap": "Keçir"
     }
   },
   "sso": {

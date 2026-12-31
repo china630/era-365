@@ -1078,6 +1078,23 @@
       "enabled": "enabled",
       "disabledSetting": "disabled (FnbSetting)",
       "platformSubscription": "Platform subscription (read-only)"
+    },
+    "stockWriteOff": {
+      "title": "Stock write-off timing",
+      "loadFailed": "Failed to load setting",
+      "effectiveTiming": "Effective mode",
+      "timingMode": "Setting (orchestrator)",
+      "timingDefault": "Default",
+      "timingNightAudit": "Night audit",
+      "timingImmediate": "On check close",
+      "timingDisabled": "Disabled",
+      "timingLegacyPay": "Legacy on pay",
+      "externalWarehouseUrl": "External warehouse webhook URL",
+      "needsMappingTitle": "Needs SKU mapping",
+      "needsMappingEmpty": "No issues",
+      "qty": "Qty",
+      "skuPlaceholder": "Finance SKU",
+      "remap": "Post"
     }
   },
   "sso": {

@@ -18,6 +18,8 @@ module.exports = {
       "<rootDir>/../packages/satellite-kit/src/integration/hotel-revenue-route.ts",
     "^@era/satellite-kit/integration/folio-charge-ref$":
       "<rootDir>/../packages/satellite-kit/src/integration/folio-charge-ref.ts",
+    "^@era/satellite-kit/stock-write-off/timing$":
+      "<rootDir>/../packages/satellite-kit/src/stock-write-off/timing.ts",
   },
   transform: {
     "^.+\\.tsx?$": [

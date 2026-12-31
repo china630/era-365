@@ -37,11 +37,15 @@ export function buildStockConsumptionLines(
 ): Array<{ sku: string; qty: number; description: string }> {
   return lines
     .filter((l) => l.kitchenStatus !== "VOID")
-    .map((l) => ({
-      sku: l.menuItem?.recipeSku ?? l.menuItem?.plu ?? `line-${l.id.slice(0, 6)}`,
-      qty: l.qty,
-      description: l.description,
-    }));
+    .map((l) => {
+      const sku = l.menuItem?.recipeSku?.trim() || l.menuItem?.plu?.trim() || "";
+      return {
+        sku,
+        qty: l.qty,
+        description: l.description,
+      };
+    })
+    .filter((row) => row.sku.length > 0);
 }
 
 export async function dispatchStockConsumptionIfEnabled(

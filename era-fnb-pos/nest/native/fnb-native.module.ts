@@ -78,6 +78,10 @@ import { InternalV1StaffOutletAccessSyncController } from "./controllers/interna
 import { InternalV1StaffOutletAccessExportController } from "./controllers/internal_v1_staff-outlet-access_export";
 import { InternalV1KafeBootstrapOwnerController } from "./controllers/internal_v1_kafe_bootstrap-owner";
 import { InternalV1ShiftsOpenController } from "./controllers/internal_v1_shifts_open";
+import { InternalV1NightAuditOpenTicketsController } from "./controllers/internal_v1_night-audit_open-tickets";
+import { InternalV1NightAuditStockLinesController } from "./controllers/internal_v1_night-audit_stock-lines";
+import { InternalV1NightAuditStockPostController } from "./controllers/internal_v1_night-audit_stock-post";
+import { AdminStockWriteOffController } from "./controllers/admin_stock-write-off";
 import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_workforce_roles";
 import { KdsContextController } from "./controllers/kds_context";
 import { KdsLinesController } from "./controllers/kds_lines";
@@ -254,6 +258,10 @@ import { KitApiController } from "../kit-api.controller";
     InternalV1StaffOutletAccessExportController,
     InternalV1KafeBootstrapOwnerController,
     InternalV1ShiftsOpenController,
+    InternalV1NightAuditOpenTicketsController,
+    InternalV1NightAuditStockLinesController,
+    InternalV1NightAuditStockPostController,
+    AdminStockWriteOffController,
     InternalV1WorkforceRolesController,
     KdsContextController,
     KdsLinesController,
