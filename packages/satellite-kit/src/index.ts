@@ -125,6 +125,13 @@ export {
   type SatelliteTenantFilter,
 } from "./tenancy/satellite-tenant-context";
 export {
+  enterSingleOrganizationTenantIfNeeded,
+  isSharedDeploymentTopology,
+  isSingleOrganizationDeployment,
+  resolveSingleOrganizationIdOrThrow,
+  runInSingleOrganizationTenant,
+} from "./tenancy/single-organization-tenant";
+export {
   isSentinelOrganizationId,
   stampTenantCreateData,
   stampTenantCreateTree,
