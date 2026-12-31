@@ -10,7 +10,9 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR #285 FNB-WEB-PR6A post-merge `master`, checklist 1–6):** COVERAGE `FNB-WEB-PR6A` + `HOT-NA-01` deepen. **No Scaffold ✅** / **SCREEN** — not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. Browser admin (Nest+PG); `fnb.yaml` untouched. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+**Closeout (2026-12-31 PR #285 FNB-WEB-PR6A head `33e88536b`, checklist 1–6):** COVERAGE §28.3.5/3.6 + admin i18n labels; **No Scaffold ✅** / **SCREEN** — not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot `[ ]` / Edition `mvp` / Sell **unchanged** — rollup **🟡**. `fnb.yaml` untouched. CI **33/33**. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR #285 FNB-WEB-PR6A post-merge `master`, checklist 1–6):** COVERAGE `FNB-WEB-PR6A` + `HOT-NA-01` deepen; rollup **🟡**; Gate/Sell unchanged.
 
 **Closeout (2026-12-30 PR #273 merged `master` `6125f74cf`, checklist 1–6 post-merge):** PR5 on trunk; PR4 UAT still unsigned. **No Scaffold ✅** / not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup **🟡**. `fnb.yaml` untouched. jest **352** + integration **41** on `master`. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A.
 
@@ -156,7 +158,7 @@
 | New web POS PR4 period reports (FNB-WEB-PR4) | `/checks/period` · `/dashboard/period` · **новый** guest/public menu · header print status · check card queue history | 🟡 SCREEN (spec §12.3 + §24; `d4ab6df5a` + trunk `6125f74cf` — line-op + `managerRequestHistory`; jest **352** + integration **41**; az/ru PR #274 attachments — signed field UAT open — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR5 approvals (FNB-WEB-PR5) | **«новый»** `/floor` bell + printer + pending badge · `ManagerApprovalChoiceModal` · `/manager-requests` · overflow «Запросы менеджеру» · classic void gated | 🟡 SCREEN (spec §21 ADR 25.1 Proposed; merged `master` #273 `6125f74cf`; jest **352** + integration **41**; real orchestrator browser E2E — acceptance **19.13** / signed UAT **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
 | New web POS PR6 cross-outlet (FNB-WEB-PR6) | **«новый»** move/merge/move-lines cross-outlet picker + `/manager-requests` `TRANSFER_OUTLET_*` | 🟡 SCREEN (spec §22 ADR 25.2 Proposed; PR #281 `b950564fb4`; jest **356** + integration **52**; owner E2E transfer/merge + queue; waiter `tickets.move` → manager queue az/ru — unsigned, **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
-| New web POS PR6a stock write-off (FNB-WEB-PR6A) | SatAdmin `/admin/stock-write-off` · hotel `/night-audit` F&B open-check banner | 🟡 SCREEN (spec §28 ADR 25.7 Proposed; PR #285 post-merge `master`; browser admin Nest+PG — **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
+| New web POS PR6a stock write-off (FNB-WEB-PR6A) | SatAdmin `/admin/stock-write-off` (effective mode i18n) · hotel `/night-audit` F&B open-check banner | 🟡 SCREEN (spec §28 ADR 25.7 Proposed; PR #285 `33e88536b`; §28.3.5 legacy until orch row; browser admin Nest+PG prod — **not SHOW**. Gate/Demo/Pilot/Sell unchanged) |
 | Multi-outlet staff PR 1а (FNB-WEB-PR1A) | `/select-outlet` PIN · `PinOutletSwitch` · `/admin/roster` staff-by-outlet tab + outlets modal + bulk summary · orch workforce F&B panel | 🟡 SCREEN (spec §25.6/§27; r7 roster POST pre-write + CP rollback + backfill `cp_revision` (API); r6 orch AuthZ/revision + §27.5 exempts + reports JWT; r5/r4 UI/API; UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged) |
 | POS / KDS | `floor + KDS` | 🟡 |
 | ERA Kafe till | `/floor` `/pin` `/m/[slug]` `/kafe` | 🟡 |
