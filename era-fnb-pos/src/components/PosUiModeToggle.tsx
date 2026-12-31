@@ -2,20 +2,29 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { readPosUiMode, writePosUiMode, type PosUiMode } from "@/lib/pos-ui-mode";
+import {
+  readEffectivePosUiMode,
+  writePosUiMode,
+  type PosUiMode,
+} from "@/lib/pos-ui-mode";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { fnbCan } from "@/lib/auth/permission-check";
 
-export function usePosUiMode(): [PosUiMode, (mode: PosUiMode) => void] {
+export function usePosUiMode(me?: { permissions?: string[] } | null): [PosUiMode, (mode: PosUiMode) => void] {
+  const isManager = fnbCan(me ?? null, PERMISSIONS.SCREEN_ADMIN_SETTINGS);
   const [mode, setMode] = useState<PosUiMode>("elektra");
   useEffect(() => {
-    const sync = () => setMode(readPosUiMode());
+    const sync = () => setMode(readEffectivePosUiMode(isManager));
     sync();
     window.addEventListener("era-fnb-ui-mode", sync);
     window.addEventListener("storage", sync);
+    window.addEventListener("era-fnb-staff-switch", sync);
     return () => {
       window.removeEventListener("era-fnb-ui-mode", sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("era-fnb-staff-switch", sync);
     };
-  }, []);
+  }, [isManager]);
   return [
     mode,
     (next) => {

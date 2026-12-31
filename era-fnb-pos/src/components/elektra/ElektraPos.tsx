@@ -132,6 +132,7 @@ export default function ElektraPos() {
   const locale = useLocale();
   const [screen, setScreen] = useState<"hall" | "order">("hall");
   const [tables, setTables] = useState<Table[]>([]);
+  const [readyByTicket, setReadyByTicket] = useState<Map<string, number>>(() => new Map());
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
   const [outletName, setOutletName] = useState("");
@@ -261,19 +262,32 @@ export default function ElektraPos() {
         ? `/api/catalog/snapshot?outletId=${encodeURIComponent(selectedOutletId)}`
         : "/api/catalog/snapshot";
 
-      const [tablesRes, meRes, editionRes, grantsRes, fiscalRes, catalogRes] = await Promise.all([
+      const [tablesRes, meRes, editionRes, grantsRes, fiscalRes, catalogRes, notifRes] =
+        await Promise.all([
         fetch("/api/tables"),
         fetch("/api/auth/me"),
         fetch("/api/edition"),
         fetch("/api/shifts/open"),
         fetch("/api/admin/fiscal-context"),
         fetch(catalogUrl),
+        fetch("/api/waiter/notifications"),
       ]);
       const tablesData = await tablesRes.json().catch(() => []);
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const edition = editionRes.ok ? await editionRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
       setTables(Array.isArray(tablesData) ? tablesData : []);
+      const notifData = notifRes.ok
+        ? ((await notifRes.json().catch(() => null)) as {
+            notifications?: Array<{ kind: string; ticketId?: string | null }>;
+          } | null)
+        : null;
+      const readyMap = new Map<string, number>();
+      for (const row of notifData?.notifications ?? []) {
+        if (row.kind !== "LINE_READY" || !row.ticketId) continue;
+        readyMap.set(row.ticketId, (readyMap.get(row.ticketId) ?? 0) + 1);
+      }
+      setReadyByTicket(readyMap);
       if (selectedOutletId && outletCode) {
         await reloadMenuForOutlet(selectedOutletId, outletCode);
       } else {
@@ -1202,6 +1216,10 @@ export default function ElektraPos() {
                 const renaming = renameTableId === table.id;
                 const tablePending =
                   table.currentTicketId != null && pendingTicketIds.has(table.currentTicketId);
+                const readyCount =
+                  table.currentTicketId != null
+                    ? (readyByTicket.get(table.currentTicketId) ?? 0)
+                    : 0;
                 return (
                   <button
                     key={table.id}
@@ -1229,6 +1247,11 @@ export default function ElektraPos() {
                     }}
                     className={`relative flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
                   >
+                    {readyCount > 0 ? (
+                      <span className="absolute left-1 top-1 rounded bg-[#27AE60] px-1 text-[0.5625rem] font-bold text-white">
+                        {tHall("readyBadge", { count: readyCount })}
+                      </span>
+                    ) : null}
                     {tablePending ? (
                       <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E74C3C] px-0.5 text-[0.5625rem] font-bold text-white">
                         !

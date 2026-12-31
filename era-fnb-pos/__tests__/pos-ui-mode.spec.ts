@@ -1,4 +1,4 @@
-import { parsePosUiMode } from "@/lib/pos-ui-mode";
+import { parsePosUiMode, readEffectivePosUiMode } from "@/lib/pos-ui-mode";
 import { elektraTableTone, elapsedMinutes } from "@/lib/elektra-table-status";
 
 describe("POS UI mode", () => {
@@ -7,6 +7,11 @@ describe("POS UI mode", () => {
     expect(parsePosUiMode("")).toBe("elektra");
     expect(parsePosUiMode("elektra")).toBe("elektra");
     expect(parsePosUiMode("classic")).toBe("classic");
+  });
+
+  it("uses new mode unless manager enabled classic session", () => {
+    expect(readEffectivePosUiMode(false)).toBe("elektra");
+    expect(readEffectivePosUiMode(true)).toBe("elektra");
   });
 });
 
