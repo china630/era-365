@@ -401,6 +401,148 @@ async function liveOpenRetailShifts(organizationId: string): Promise<LivePosShif
   }
 }
 
+export type FnbOpenTicketForNightAudit = {
+  ticketId: string;
+  ticketNo: string | null;
+  outletCode: string;
+  tableLabel: string | null;
+  waiterName: string | null;
+  status: string;
+  openedAt: string;
+  totalAzn: number;
+  deepLink?: string;
+};
+
+async function fetchFnbOpenTickets(
+  organizationId: string,
+): Promise<{ ok: true; open: FnbOpenTicketForNightAudit[] } | { ok: false }> {
+  const base = fnbPosBaseUrl();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
+  if (!base || !secret || !organizationId || organizationId === "demo-org") return { ok: false };
+  try {
+    const res = await fetch(`${base}/api/internal/v1/night-audit/open-tickets`, {
+      headers: {
+        "X-Pos-Bridge-Secret": secret,
+        "x-era-organization-id": organizationId,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return { ok: false };
+    const body = (await res.json()) as { open?: FnbOpenTicketForNightAudit[] };
+    return { ok: true, open: body.open ?? [] };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Direct open-check gate (spec §28.4) — independent of POS shift state. */
+export async function assertNoOpenFnbTicketsForNightAudit(): Promise<void> {
+  const organizationId = auditOrganizationId();
+  if (!organizationId) return;
+  if (!fnbPosBaseUrl()) return;
+  const live = await fetchFnbOpenTickets(organizationId);
+  if (!live.ok) {
+    throw new Error(
+      "Could not verify open F&B checks with the POS. Night audit stays blocked until F&B answers.",
+    );
+  }
+  if (live.open.length === 0) return;
+  const sample = live.open
+    .slice(0, 5)
+    .map((t) => `${t.outletCode}:${t.ticketNo ?? t.ticketId} (${t.status})`)
+    .join(", ");
+  throw new Error(
+    `Open F&B checks block night audit (${live.open.length}): ${sample}`,
+  );
+}
+
+export async function listFnbOpenTicketsForNightAudit(): Promise<{
+  ok: boolean;
+  open: FnbOpenTicketForNightAudit[];
+}> {
+  const organizationId = auditOrganizationId();
+  if (!organizationId || !fnbPosBaseUrl()) return { ok: false, open: [] };
+  const live = await fetchFnbOpenTickets(organizationId);
+  if (!live.ok) return { ok: false, open: [] };
+  return { ok: true, open: live.open };
+}
+
+export async function fetchFnbNightAuditStockLines(
+  organizationId: string,
+  businessDateYmd: string,
+): Promise<
+  Array<{
+    sku: string;
+    qty: number;
+    warehouseCode: string;
+    purpose: "sale" | "house_use" | "comp";
+    externalRef: string;
+  }>
+> {
+  const base = fnbPosBaseUrl();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
+  if (!base || !secret) return [];
+  try {
+    const q = new URLSearchParams({ organizationId, businessDate: businessDateYmd });
+    const res = await fetch(`${base}/api/internal/v1/night-audit/stock-lines?${q.toString()}`, {
+      headers: {
+        "X-Pos-Bridge-Secret": secret,
+        "x-era-organization-id": organizationId,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const body = (await res.json()) as {
+      lines?: Array<{
+        sku: string;
+        qty: number;
+        warehouseCode?: string;
+        purpose?: string;
+        externalRef?: string;
+      }>;
+    };
+    return (body.lines ?? []).map((line) => ({
+      sku: line.sku,
+      qty: line.qty,
+      warehouseCode: line.warehouseCode?.trim() ?? "",
+      purpose: (line.purpose === "comp"
+        ? "comp"
+        : line.purpose === "house_use"
+          ? "house_use"
+          : "sale") as "sale" | "house_use" | "comp",
+      externalRef: line.externalRef?.trim() ?? "",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function postFnbNightAuditStock(
+  organizationId: string,
+  businessDateYmd: string,
+  runId: string,
+): Promise<{ warning?: string }> {
+  const base = fnbPosBaseUrl();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
+  if (!base || !secret) return {};
+  try {
+    const res = await fetch(`${base}/api/internal/v1/night-audit/stock-post`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Pos-Bridge-Secret": secret,
+        "x-era-organization-id": organizationId,
+      },
+      body: JSON.stringify({ organizationId, businessDate: businessDateYmd, runId }),
+    });
+    if (!res.ok) return { warning: "F&B stock post failed" };
+    const body = (await res.json()) as { warning?: string };
+    return { warning: body.warning };
+  } catch {
+    return { warning: "F&B stock post unreachable" };
+  }
+}
+
 export async function assertNoOpenPosShifts(): Promise<void> {
   const live = await reconcileStalePosBridgeShifts();
   const organizationId = auditOrganizationId();

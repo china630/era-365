@@ -4,6 +4,7 @@ import { LocaleController } from "./controllers/locale.controller";
 import { AuthController } from "./controllers/auth.controller";
 import { AdminController } from "./controllers/admin.controller";
 import { AuditExemptController } from "./controllers/audit-exempt.controller";
+import { AdminStockWriteOffController } from "./controllers/admin-stock-write-off.controller";
 import { ProjectsController } from "./controllers/projects.controller";
 import { EstimateController } from "./controllers/estimate.controller";
 import { RateEngineController } from "./controllers/rate-engine.controller";
@@ -36,6 +37,7 @@ import { ConstructionStaffGuard } from "./guards/staff.guard";
     AuthController,
     AdminController,
     AuditExemptController,
+    AdminStockWriteOffController,
     ProjectsController,
     EstimateController,
     RateEngineController,

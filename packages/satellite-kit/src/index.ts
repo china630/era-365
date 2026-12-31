@@ -125,6 +125,13 @@ export {
   type SatelliteTenantFilter,
 } from "./tenancy/satellite-tenant-context";
 export {
+  enterSingleOrganizationTenantIfNeeded,
+  isSharedDeploymentTopology,
+  isSingleOrganizationDeployment,
+  resolveSingleOrganizationIdOrThrow,
+  runInSingleOrganizationTenant,
+} from "./tenancy/single-organization-tenant";
+export {
   isSentinelOrganizationId,
   stampTenantCreateData,
   stampTenantCreateTree,
@@ -560,6 +567,22 @@ export {
   retailRoomReturnRef,
   type FolioChargeSource,
 } from "./integration/folio-charge-ref";
+export {
+  resolveEffectiveStockWriteOffTiming,
+  resolveActivePolicyTimingMode,
+  stockWriteOffDedupeKey,
+  isFnbTicketLineExternalRef,
+  SATELLITE_STOCK_WRITE_OFF_KEYS,
+  type StockWriteOffTimingContext,
+} from "./stock-write-off/timing";
+export {
+  fetchStockWriteOffPolicy,
+  putStockWriteOffPolicy,
+} from "./stock-write-off/orchestrator-policy.client";
+export {
+  resolveSatelliteStockWriteOffTiming,
+  type ResolvedSatelliteStockTiming,
+} from "./stock-write-off/resolve-satellite-timing";
 export {
   fiscalizeForSatellite,
   saleForSatelliteRouted,

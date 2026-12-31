@@ -159,6 +159,12 @@ export async function applyTicketLineOp(
     } else {
       await prisma.$transaction(runInTx);
     }
+    if (op === "VOID") {
+      const { cancelStockWriteOffForLine } = await import(
+        "@/lib/stock-write-off/stock-write-off-queue.service"
+      );
+      await cancelStockWriteOffForLine(organizationId, lineId);
+    }
   } catch (err) {
     if (err instanceof InvalidLineOpQtyError) {
       throw new TicketLineOpError("Invalid quantity", 400, "INVALID_QTY");

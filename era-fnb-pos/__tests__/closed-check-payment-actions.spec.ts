@@ -63,6 +63,10 @@ jest.mock("@/lib/fnb-settings", () => ({
   getFnbSetting: jest.fn().mockResolvedValue(false),
 }));
 
+jest.mock("@/lib/stock-write-off/stock-write-off-queue.service", () => ({
+  markStockWriteOffRefundReview: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock("@/lib/org-payment-methods", () => ({
   assertFnbPaymentMethodAllowed: jest.fn(),
 }));

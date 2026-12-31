@@ -34,7 +34,6 @@ import { requireOpenShift } from "@/lib/open-shift";
 import { getFnbSetting } from "@/lib/fnb-settings";
 import { assertFnbPaymentMethodAllowed } from "@/lib/org-payment-methods";
 import { assertFbRevenueChannel, dispatchFbSaleCompleted } from "@/lib/fb-finance-events";
-import { dispatchStockConsumptionIfEnabled } from "@/lib/stock-consumption";
 import { SATELLITE_FB_SALE_COMPLETED } from "@era/contracts";
 import { postClosedTicketToHotelFolio } from "@/lib/services/ticket-folio-charge.service";
 import {
@@ -584,11 +583,23 @@ export async function closeTicket(
 
   if (route === "DIRECT" && settlement === "LOCAL_CASHIER") {
     const fiscalMethods = approved.filter((p) => isFiscalPaymentMethod(p.method));
-    for (const p of fiscalMethods) {
-      void dispatchStockConsumptionIfEnabled(ticketId, p.method, Number(p.amountAzn)).catch(
-        () => undefined,
-      );
-    }
+    const { enqueueUnsentLinesOnTicketClose, postImmediateStockOnTicketClose } = await import(
+      "@/lib/stock-write-off/stock-write-off-queue.service"
+    );
+    await enqueueUnsentLinesOnTicketClose(
+      ticket.organizationId,
+      ticketId,
+      ticket.outletId,
+      ticket.lines,
+    );
+    const totalFiscalForStock = fiscalMethods.reduce((s, p) => s + Number(p.amountAzn), 0);
+    const stockMethod = fiscalMethods.length === 1 ? fiscalMethods[0]!.method : "MIXED";
+    void postImmediateStockOnTicketClose(
+      ticket.organizationId,
+      ticketId,
+      stockMethod,
+      totalFiscalForStock,
+    ).catch(() => undefined);
     if (fiscalMethods.length > 0) {
       const receiptId = fiscalReceiptId?.trim() || `fb-ticket-${ticketId}`;
       const lineCount = liveActiveLines(ticket.lines).length;
@@ -1047,6 +1058,11 @@ export async function refundTicketPayment(
       data: { fiscalStatus, fiscalError },
     });
   }
+
+  const { markStockWriteOffRefundReview } = await import(
+    "@/lib/stock-write-off/stock-write-off-queue.service"
+  );
+  await markStockWriteOffRefundReview(organizationId, ticketId);
 
   return refundRow;
 }

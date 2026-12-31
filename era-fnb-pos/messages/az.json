@@ -440,6 +440,11 @@
   "admin": {
     "settings": {
       "title": "Outlet parametrləri",
+      "posUiMode": {
+        "title": "Kassa interfeysi rejimi",
+        "hint": "Hamı üçün standart — yeni rejim. Klassik rejim yalnız cari sessiyanız üçün keçərlidir.",
+        "classicSession": "Sessiyam üçün klassik rejim"
+      },
       "subtitle": "Admin — UI playbook (siyahı + ModalShell)",
       "field": "Sahə",
       "value": "Dəyər",
@@ -1086,6 +1091,23 @@
       "enabled": "aktiv",
       "disabledSetting": "deaktiv (FnbSetting)",
       "platformSubscription": "Platform abunəliyi (yalnız oxuma)"
+    },
+    "stockWriteOff": {
+      "title": "Anbar silinməsi vaxtı",
+      "loadFailed": "Parametr yüklənmədi",
+      "effectiveTiming": "Cari rejim",
+      "timingMode": "Parametr (orkestrator)",
+      "timingDefault": "Standart",
+      "timingNightAudit": "Gecə auditi",
+      "timingImmediate": "Çek bağlananda",
+      "timingDisabled": "Söndürülüb",
+      "timingLegacyPay": "Köhnə — ödənişdə",
+      "externalWarehouseUrl": "Xarici anbar webhook URL",
+      "needsMappingTitle": "SKU uyğunlaşdırması lazımdır",
+      "needsMappingEmpty": "Problem yoxdur",
+      "qty": "Miqdar",
+      "skuPlaceholder": "Finance SKU",
+      "remap": "Keçir"
     }
   },
   "sso": {
@@ -1779,6 +1801,7 @@
       "paySkip": "Göndərmədən ödə"
     },
     "hall": {
+      "readyBadge": "Hazır: {count}",
       "scopeMyOpen": "Mənim açıq masalarım",
       "scopeAllOpen": "Bütün açıq masalar",
       "offlineBar": "Oflayn — şəbəkə bərpa olunana qədər satış əməliyyatları dayandırılıb.",

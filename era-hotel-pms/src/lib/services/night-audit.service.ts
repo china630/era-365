@@ -9,7 +9,15 @@ import { dayQtyPurpose } from '@/lib/stay-billing';
 import { roomChargeNote } from '@/lib/folio-charge-note';
 import { requireRevenueCodeByRole } from '@/lib/revenue-code-token';
 import { dispatchNightAuditClosed } from '@/lib/integration/event-dispatcher';
-import { assertNoOpenPosShifts, getPosShiftStatus } from '@/lib/services/pms-bridge.service';
+import {
+  assertNoOpenFnbTicketsForNightAudit,
+  assertNoOpenPosShifts,
+  fetchFnbNightAuditStockLines,
+  getPosShiftStatus,
+  listFnbOpenTicketsForNightAudit,
+  postFnbNightAuditStock,
+} from '@/lib/services/pms-bridge.service';
+import { isFnbTicketLineExternalRef } from '@era/satellite-kit';
 import { withNightAuditPosting } from '@/lib/night-audit-posting';
 import {
   getCurrentBusinessDate,
@@ -40,6 +48,7 @@ export async function getNightAuditStatus() {
   const { findOpenCashShift } = await import('@/lib/services/cash-shift.service');
   const openShift = await findOpenCashShift();
   const posShiftStatus = await getPosShiftStatus();
+  const fnbOpenTickets = await listFnbOpenTicketsForNightAudit();
   const currentBiz = await getCurrentBusinessDate();
   const organizationId = requestOrganizationId();
   const businessDay = await prisma.businessDay.findFirst({
@@ -69,6 +78,7 @@ export async function getNightAuditStatus() {
   return {
     openShift,
     posShiftStatus,
+    fnbOpenTickets,
     businessDay,
     lastRun: businessDay?.nightRuns[0] ?? null,
     inHouseCount,
@@ -166,9 +176,22 @@ async function collectDayDocument(date: Date) {
     qtyByKey.set(key, row);
   };
 
+  const fnbLineRefs = new Set<string>();
+  const organizationId = requestOrganizationId();
+  if (organizationId) {
+    const fnbLines = await fetchFnbNightAuditStockLines(organizationId, hotelDateKey(date));
+    for (const line of fnbLines) {
+      if (line.externalRef) fnbLineRefs.add(line.externalRef);
+      addQty(line.sku, line.qty, line.warehouseCode, line.purpose);
+    }
+  }
+
   for (const charge of charges) {
     const amount = money2(decimalToNumber(charge.amount) * charge.qty);
     addMoney(charge.revenueCode.code, amount, vatRateOf(charge.revenueCode.taxTag, charge.revenueCode.systemRole));
+    if (isFnbTicketLineExternalRef(charge.externalRef) && fnbLineRefs.has(charge.externalRef!.trim())) {
+      continue;
+    }
     addQty(
       charge.sku,
       charge.stockQty,
@@ -195,14 +218,30 @@ async function collectDayDocument(date: Date) {
     addMoney(code, amount, 0);
     addQty(row.sku, row.qty, '', 'sale');
   }
-  const housekeeping = await prisma.hkConsumption.findMany({ where: { businessDate: date } });
-  for (const row of housekeeping) {
-    addQty(row.sku, decimalToNumber(row.qty), '', 'housekeeping');
+  let includeInternalQty = true;
+  if (organizationId) {
+    try {
+      const { resolveHotelStockWriteOffTiming } = await import(
+        '@/lib/stock-write-off/stock-write-off-timing.service'
+      );
+      const timing = await resolveHotelStockWriteOffTiming(organizationId);
+      if (timing.hasOrchestratorPolicy && timing.effective === 'DISABLED') {
+        includeInternalQty = false;
+      }
+    } catch {
+      includeInternalQty = true;
+    }
   }
-  const internal = await prisma.internalConsumption.findMany({ where: { businessDate: date } });
-  for (const row of internal) {
-    const purpose: QtyPurpose = row.source === 'clinic' ? 'procedure_consumable' : 'housekeeping';
-    addQty(row.sku, decimalToNumber(row.qty), row.warehouseCode, purpose);
+  if (includeInternalQty) {
+    const housekeeping = await prisma.hkConsumption.findMany({ where: { businessDate: date } });
+    for (const row of housekeeping) {
+      addQty(row.sku, decimalToNumber(row.qty), '', 'housekeeping');
+    }
+    const internal = await prisma.internalConsumption.findMany({ where: { businessDate: date } });
+    for (const row of internal) {
+      const purpose: QtyPurpose = row.source === 'clinic' ? 'procedure_consumable' : 'housekeeping';
+      addQty(row.sku, decimalToNumber(row.qty), row.warehouseCode, purpose);
+    }
   }
 
   const moneyLines = [...moneyByCode.values()].filter((line) => line.amount !== 0);
@@ -338,9 +377,11 @@ export async function runNightAudit(audit?: {
   if (unclosedCashRows > 0) {
     throw new Error('Close front cash rows for this business date before night audit');
   }
+  await assertNoOpenFnbTicketsForNightAudit();
   await assertNoOpenPosShifts();
   await assertFinanceQaimeDayClose(businessDateForCash);
   await lockBusinessDateForAudit();
+  await assertNoOpenFnbTicketsForNightAudit();
   try {
     const result = await withNightAuditPosting(() => executeLockedNightAudit());
     let errorCount = 0;
@@ -650,6 +691,16 @@ async function executeLockedNightAudit() {
     });
 
     const document = await collectDayDocument(date);
+    const orgIdForStock = requestOrganizationId();
+    if (orgIdForStock) {
+      const stockWarn = await postFnbNightAuditStock(orgIdForStock, businessDateKey, run.id);
+      if (stockWarn.warning) {
+        steps.push(`Step 3c: F&B stock — ${stockWarn.warning}`);
+        errors.push(stockWarn.warning);
+      } else {
+        steps.push("Step 3c: F&B stock — marked posted");
+      }
+    }
     const dispatch = await dispatchNightAuditClosed({
       businessDate: businessDateKey,
       nightAuditId: run.id,

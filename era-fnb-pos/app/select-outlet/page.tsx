@@ -14,7 +14,7 @@ import {
   capabilitiesFromOutletRow,
   homePathForCapabilities,
 } from "@/lib/outlet-capabilities";
-import PosUiModeToggle, { usePosUiMode } from "@/components/PosUiModeToggle";
+import { usePosUiMode } from "@/components/PosUiModeToggle";
 
 type OutletRow = {
   id: string;
@@ -145,7 +145,6 @@ export default function SelectOutletPage() {
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <PosUiModeToggle compact />
             <span className="text-xs text-[#1E8449]">{elektra("online")}</span>
           </div>
         </header>
@@ -240,7 +239,6 @@ export default function SelectOutletPage() {
       }}
     >
       <div className="mb-3 flex justify-end">
-        <PosUiModeToggle compact />
       </div>
       <p className="mb-4 text-center text-sm text-[#7F8C8D]">{t("hint")}</p>
       {loadFailed ? (

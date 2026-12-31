@@ -49,3 +49,4 @@ export * from "./organization-profile";
 export * from "./lab-demo";
 export * from "./clinic/lis-connector";
 export * from "./maintenance";
+export * from "./stock-write-off";
