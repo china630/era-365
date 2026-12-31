@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import {
+  applySatelliteSingleOrganizationTenantMiddleware,
   createSatelliteApiController,
   SatelliteMutationAuditInterceptor,
 } from "@era/satellite-kit/nest";
@@ -84,6 +85,7 @@ async function main() {
     }),
   );
   http.use(express.json({ limit: "2mb" }));
+  applySatelliteSingleOrganizationTenantMiddleware(http);
 
   const publicApi = [
     "/api/auth/login",

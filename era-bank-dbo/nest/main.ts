@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import {
+  applySatelliteSingleOrganizationTenantMiddleware,
   createSatelliteApiController,
   SatelliteMutationAuditInterceptor,
 } from "@era/satellite-kit/nest";
@@ -31,6 +32,7 @@ async function main() {
   );
   const http = app.getHttpAdapter().getInstance();
   http.use(express.json({ limit: "2mb" }));
+  applySatelliteSingleOrganizationTenantMiddleware(http);
   try {
     const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
     const result = await onSatelliteBoot({ prisma });

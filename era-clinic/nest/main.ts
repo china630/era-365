@@ -3,7 +3,10 @@ import "@/lib/sat-bff-config";
 import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
-import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import {
+  SatelliteMutationAuditInterceptor,
+  applySatelliteSingleOrganizationTenantMiddleware,
+} from "@era/satellite-kit/nest";
 import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { onSatelliteBoot } from "@era/satellite-kit/tenancy/boot";
 import { prisma } from "@/lib/prisma";
@@ -41,6 +44,7 @@ async function main() {
     }),
   );
   http.use(express.urlencoded({ extended: true, limit: "2mb" }));
+  applySatelliteSingleOrganizationTenantMiddleware(http);
   try {
     const bound = await onSatelliteBoot({ prisma, satelliteKey: "industry_clinic" });
     if (bound.organizationId) {

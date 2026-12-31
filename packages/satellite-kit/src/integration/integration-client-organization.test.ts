@@ -42,16 +42,13 @@ describe("integration client organization resolution", () => {
     assert.equal(fromAls, ORG_REQUEST);
   });
 
-  it("falls back to process bind when ALS and explicit are missing", () => {
+  it("does not fall back to process bind when ALS and explicit are missing", () => {
     setRuntimeOrganizationId(ORG_BIND);
-    assert.equal(resolveIntegrationClientOrganizationId(), ORG_BIND);
+    assert.equal(resolveIntegrationClientOrganizationId(), undefined);
   });
 
-  it("returns undefined when unbound and allowProcessBindFallback is false", () => {
-    assert.equal(
-      resolveIntegrationClientOrganizationId({ allowProcessBindFallback: false }),
-      undefined,
-    );
+  it("returns undefined when unbound", () => {
+    assert.equal(resolveIntegrationClientOrganizationId(), undefined);
   });
 
   it("requireIntegrationClientOrganizationId throws when nothing is bound", () => {
