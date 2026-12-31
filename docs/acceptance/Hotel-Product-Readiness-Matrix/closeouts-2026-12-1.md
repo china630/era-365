@@ -1,3 +1,5 @@
+**Closeout (2026-12-31 PR #287 fiscal queue tenant):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup **🟡** (Pilot open). HEADLESS fiscal pool isolation only. AC-HOT-TENANT 🟡. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-28 stay-slice coalesce / plan overdue):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HOT-FO-04 stays API / SCREEN. No new screen. Same-door stay-slice align in one pass after CHECK_IN_EARLY; room-plan overdue reads header checkout on slice bars. AC-HOT-AMEND stays 🟡 (UAT §35 open) and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A.
 
 

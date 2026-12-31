@@ -7,7 +7,9 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
-**Request tenant (2026-12-30 PR11 wave 3, head `19f238a87`):** Nest per-request org bind (`nest/bridge.ts`, `era-wholesale.json` enforce); Postgres negatives `__tests__/integration/wholesale-shared-auth-tenant.integration.spec.ts` (**16**, incl. support BFF, billing 402, session DB 500, events 200) + CI `wholesale-integration.yml` (isolated DB migrate via `WHOLESALE_INTEGRATION_DATABASE_URL`). AC-WS-TENANT stays 🟡 (no production SHARED runtime); unified auth cross-ref AC-WHL-AUTH-UNIFIED 🟡 in [Industry IM](./Industry-Unified-Auth-Implementation-Matrix.md). Open: shared fiscal queue cross-org discovery; refresh `sub` depends on kit PR #243.
+**Closeout checklist (2026-12-31 ERA Acceptance Standard — PR #287 fiscal queue tenant):** (1) COVERAGE `wholesale.md` WS-TENANT-REQ-01 actors; (2) IM AC-WS-TENANT **🟡** (fiscal pool isolated — not Scaffold ✅); (3) PRM Gate/BE/UI/Demo/Pilot/rollup **unchanged**; (4) Sprint note — `wholesale.yaml` untouched; (5) `check:acceptance` + `:strict`; (6) `era-readiness-matrix` N/A.
+
+**Request tenant (2026-12-30 PR11 wave 3, head `19f238a87` + PR #287 fiscal):** Nest per-request org bind; Postgres integration **16** + CI `wholesale-integration.yml`. Fiscal drain orch `industry_wholesale` + per-org ALS (**PR #287**). AC-WS-TENANT stays 🟡 (no production SHARED). Open: refresh `sub` → kit PR #243.
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Counter fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + B2B order completion on counter pay. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
