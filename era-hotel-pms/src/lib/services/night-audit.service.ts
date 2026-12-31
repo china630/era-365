@@ -218,7 +218,6 @@ async function collectDayDocument(date: Date) {
     addMoney(code, amount, 0);
     addQty(row.sku, row.qty, '', 'sale');
   }
-  const organizationId = requestOrganizationId();
   let includeInternalQty = true;
   if (organizationId) {
     try {
