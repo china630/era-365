@@ -100,8 +100,7 @@ export async function completeProcedureOrder(
   );
   const consumableCtx = await resolveClinicConsumableContext();
   const delivery = consumableCtx.delivery;
-  const stockLines = consumableCtx.stockDisabled ? [] : lines;
-  const outboxRows = await planProcedureConsumableOutbox(order.id, stockLines, delivery);
+  const outboxRows = await planProcedureConsumableOutbox(order.id, lines, delivery);
   const stamped = outboxRows
     .map((row) => {
       const payload = JSON.parse(row.payloadJson) as { businessDate?: string };
@@ -117,7 +116,7 @@ export async function completeProcedureOrder(
         sourceEntityId: order.id,
         deliveryMode: delivery,
         businessDate: stamped,
-        lines: stockLines,
+        lines,
         keyForIndex: (index) => procedureConsumableSourceRef(order.id, index),
       })
     : [];
@@ -220,17 +219,14 @@ export async function completeProcedureOrder(
       procedureOrderId: order.id,
     },
   });
-  if (
-    !consumableCtx.stockDisabled &&
-    shouldPublishDirectStockEvent(delivery, consumableCtx.department, stockLines.length)
-  ) {
+  if (shouldPublishDirectStockEvent(delivery, consumableCtx.department, lines.length)) {
     await dispatchSatelliteEvent({
       type: SATELLITE_CLINIC_CONSUMABLE_USED,
       correlationId: order.id,
       payload: {
         serviceKind: "PROCEDURE",
         sourceEntityId: order.id,
-        lines: stockLines.map((line) => ({
+        lines: lines.map((line) => ({
           sku: line.sku,
           qty: line.qty,
           ...(line.description ? { description: line.description } : {}),
