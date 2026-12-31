@@ -117,7 +117,7 @@ describe("org after ALS is dropped", () => {
     assert.equal(blankAls(() => resolveSatelliteTenantOrgId()), STORE_ORG);
   });
 
-  it("peek ignores the process bind when the request has no org", () => {
+  it("peek ignores the process bind; Prisma filter throws without entered org", () => {
     stub("next/headers", {
       headers: () => Promise.resolve({ get: () => HEADER_ORG }),
     });
@@ -127,9 +127,9 @@ describe("org after ALS is dropped", () => {
     });
     assert.equal(blankAls(() => peekSatelliteRequestOrganizationId()), undefined);
     assert.equal(blankAls(() => organizationIdOnIncomingRequest(incoming)), HEADER_ORG);
-    assert.equal(
-      blankAls(() => resolveSatelliteTenantOrgId()),
-      PROCESS_ORG,
+    assert.throws(
+      () => blankAls(() => resolveSatelliteTenantOrgId()),
+      SatelliteOrganizationUnboundError,
     );
   });
 });

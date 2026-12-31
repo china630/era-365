@@ -73,6 +73,18 @@ Hotel Elektraweb folio/reservation/resnameid creates use `bridgeRequestOrganizat
 
 Opt-in DB smoke (one process / one DB / two org UUIDs): `era-hotel-pms/scripts/saas-wave9-two-org-pool-smoke.mjs`, `era-clinic/scripts/saas-wave9-two-org-pool-smoke.mjs` — gated by `ERA_WAVE9_POOL_SMOKE=1`. Signoff middle tier: [`reports/two-org-isolation-signoff.md`](../reports/two-org-isolation-signoff.md). HOT-06 field desk steps: [`reports/hot06-field-runbook.md`](../reports/hot06-field-runbook.md). **Does not** flip TENANT Scaffold ✅ or claim HOT-06 SHIPPED.
 
+## Operator bind before deploy (PR15)
+
+Prisma tenant filter has **no** process-bind fallback. Before first deploy of a satellite that is not yet on SHARED topology in Sync:
+
+| Satellite group | Today | Required before tenant-backed APIs work |
+|-----------------|-------|----------------------------------------|
+| **SHARED in prod** (clinic, fnb-pos, hotel-pms, retail-pos, finance) | Pool / session tenant | `deploymentTopology=SHARED` via desired-state; orch **SatelliteEndpoint** + pool members for process URL; **do not** rely on `ERA_SATELLITE_ORGANIZATION_ID` for requests |
+| **Topology not configured** (auto-service, bank, bank-core, bank-dbo, construction, crm, logistics, wholesale) | Treated like DEDICATED for org lists | Set `ERA_SATELLITE_ORGANIZATION_ID` (or bind API) to the real org UUID; Nest kit middleware opens that org on DEDICATED/ONPREM HTTP; without bind: `/api/health` and public allowlists OK, protected Prisma **fail closed** |
+| **DEDICATED / ONPREM** appliances | One org per process | Same bind env + `deploymentTopology` in Sync; cron/fiscal drain use bound org only |
+
+No invented org on unconfigured processes. Enabling SHARED in production is **out of scope** for engineering PRs unless owner explicitly ships pool.
+
 ## Build order
 
 1. ~~Hotel~~ (**Wave 1**).  

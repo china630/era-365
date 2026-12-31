@@ -3,7 +3,10 @@ import "@/lib/sat-bff-config";
 import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
-import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import {
+  SatelliteMutationAuditInterceptor,
+  applySatelliteSingleOrganizationTenantMiddleware,
+} from "@era/satellite-kit/nest";
 import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { HotelNativeModule } from "./native/hotel-native.module";
@@ -27,6 +30,7 @@ async function main() {
   const http = app.getHttpAdapter().getInstance();
   // Elektraweb bridge batches folio/guest envelopes; default 100kb yields 413.
   http.use(express.json({ limit: "5mb" }));
+  applySatelliteSingleOrganizationTenantMiddleware(http);
   // F9: the API process is Nest. Next instrumentation still hydrates the UI
   // process bind; timers live only here so they are not started twice.
   try {

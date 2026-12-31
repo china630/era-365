@@ -213,3 +213,8 @@ export function applySatelliteSessionCookie(
     maxAge: maxAgeMs,
   });
 }
+
+export {
+  applySatelliteSingleOrganizationTenantMiddleware,
+  satelliteSingleOrganizationTenantMiddleware,
+} from "./single-organization-tenant.middleware";
