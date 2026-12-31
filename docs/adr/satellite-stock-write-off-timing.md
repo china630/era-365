@@ -1,6 +1,6 @@
 # ADR 25.7 — Satellite stock write-off timing (shared contract)
 
-**Status:** Proposed — F&B and hotel night audit land in PR 6a; other satellites follow in PR 6b+ per spec §26.
+**Status:** Accepted — F&B + hotel F&B gate in PR 6a; clinic/hotel HK timing in PR 6b branches; retail/wholesale/aux pending.
 
 **Cutover:** From **2026-12-30** (deploy of PR 6a), existing F&B tenants keep **legacy pay posting** until an admin changes timing in orchestrator/satellite admin. Positions already written off via `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED` before cutover are not posted again (dedupe key `organizationId + industry_fnb_pos + ticketLineId`).
 
@@ -24,7 +24,7 @@ Spec §28: F&B must queue stock lines on kitchen fire (and on check close for ne
 | --- | --- | --- |
 | `industry_hotel_pms` | Night-audit day document (`qtyLines` from folio, HK, internal, clinic) | Gate + F&B line merge only |
 | `industry_fnb_pos` | Pay event E8 + hotel folio SKU lines | **Implemented** |
-| `industry_clinic` | `NIGHT_AUDIT` / `DIRECT` / `AUTO` consumable delivery | 6b |
+| `industry_clinic` | `NIGHT_AUDIT` / `DIRECT` / `AUTO` consumable delivery | **6b (orchestrator policy)** |
 | `industry_retail_pos` | Sale event + `stock-write-off` API (finance linkage TBD) | 6b |
 | `industry_wholesale` | No automatic qty write-off found | Listed; 6b if confirmed |
 | `industry_construction` | Material requests (finance journals only in handlers) | Listed; 6b if confirmed |

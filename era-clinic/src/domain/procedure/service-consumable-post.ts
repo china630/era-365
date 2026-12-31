@@ -86,6 +86,9 @@ export async function stageServiceConsumables(
     return { delivery: "DIRECT", department: false, lines: [] };
   }
   const ctx = await resolveClinicConsumableContext();
+  if (ctx.stockDisabled) {
+    return { delivery: ctx.delivery, department: ctx.department, lines: [] };
+  }
   const outbox =
     ctx.delivery === "NIGHT_AUDIT"
       ? await planKeyedConsumableOutbox(

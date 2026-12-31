@@ -72,12 +72,27 @@ export async function setConsumableDeliverySetting(
 export async function resolveClinicConsumableContext(): Promise<{
   delivery: ResolvedConsumableDelivery;
   department: boolean;
+  stockDisabled: boolean;
 }> {
   const organizationId = requestOrganizationId();
-  if (!organizationId) return { delivery: "DIRECT", department: false };
+  if (!organizationId) return { delivery: "DIRECT", department: false, stockDisabled: false };
   const setting = await getConsumableDeliverySetting();
   const department = await departmentFinanceEventsSilenced(organizationId);
-  return { delivery: resolveConsumableDeliveryMode(setting, department), department };
+  const legacyDelivery = resolveConsumableDeliveryMode(setting, department);
+  const { clinicDeliveryFromStockTiming, resolveClinicStockWriteOffTiming } = await import(
+    "@/lib/stock-write-off/stock-write-off-timing.service"
+  );
+  const timing = await resolveClinicStockWriteOffTiming(organizationId);
+  const mapped = clinicDeliveryFromStockTiming({
+    effective: timing.effective,
+    hasOrchestratorPolicy: timing.hasOrchestratorPolicy,
+    legacyDelivery,
+  });
+  return {
+    delivery: mapped.delivery,
+    department,
+    stockDisabled: mapped.stockDisabled,
+  };
 }
 
 export async function resolveClinicConsumableDelivery(): Promise<ResolvedConsumableDelivery> {
