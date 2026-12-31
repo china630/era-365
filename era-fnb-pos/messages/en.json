@@ -432,6 +432,11 @@
   "admin": {
     "settings": {
       "title": "Outlet settings",
+      "posUiMode": {
+        "title": "POS interface mode",
+        "hint": "New mode is the default for all staff. Classic mode applies only to your current session.",
+        "classicSession": "Classic mode for my session"
+      },
       "subtitle": "Admin — UI playbook (list + ModalShell)",
       "field": "Field",
       "value": "Value",
@@ -1796,6 +1801,7 @@
       "paySkip": "Pay without sending"
     },
     "hall": {
+      "readyBadge": "Ready: {count}",
       "scopeMyOpen": "My open tables",
       "scopeAllOpen": "All open tables",
       "offlineBar": "Offline — sales operations are paused until the network returns.",

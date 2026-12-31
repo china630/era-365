@@ -34,7 +34,7 @@ import {
   type OpsNavCondition,
   type OpsNavProfile,
 } from "@era/satellite-kit/ui";
-import PosUiModeToggle, { usePosUiMode } from "@/components/PosUiModeToggle";
+import { usePosUiMode } from "@/components/PosUiModeToggle";
 import OfflineReplayBridge from "@/components/OfflineReplayBridge";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
@@ -315,7 +315,13 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { profile, status: navStatus } = useOpsNavProfile();
-  const [uiMode] = usePosUiMode();
+  const [uiMode] = usePosUiMode(
+    navStatus === "ready"
+      ? {
+          permissions: profile?.permissions,
+        }
+      : null,
+  );
   const elektraFloor = uiMode === "elektra" && pathname === "/floor";
 
   const logout = useCallback(async () => {
@@ -469,7 +475,6 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
       navItems={navItems}
       headerLeft={
         <div className="flex items-center gap-2">
-          <PosUiModeToggle compact />
           <PinOutletSwitch />
         </div>
       }

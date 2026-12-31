@@ -220,6 +220,17 @@ export class PrintJobsController {
         });
         if (!existing) return sendJson(httpRes, { error: "Not found" }, 404);
         if (await denyPinTicketOutlet(session, existing.ticket, httpRes, sendJson)) return;
+        const printerRow = await prisma.fnbPrinter.findFirst({
+          where: { id: body.fnbPrinterId, organizationId },
+        });
+        if (!printerRow) return sendJson(httpRes, { error: "Printer not found" }, 404);
+        if (
+          session?.pin === true &&
+          printerRow.outletId &&
+          (await denyPinOutletAccess(session, printerRow.outletId, httpRes, sendJson))
+        ) {
+          return;
+        }
         const jobOutletId = existing.ticket?.outletId ?? null;
         const result = await redirectPrintJob(
           organizationId,
