@@ -573,10 +573,6 @@ export {
   putStockWriteOffPolicy,
 } from "./stock-write-off/orchestrator-policy.client";
 export {
-  resolveSatelliteStockWriteOffTiming,
-  type ResolvedSatelliteStockTiming,
-} from "./stock-write-off/resolve-satellite-timing";
-export {
   fiscalizeForSatellite,
   saleForSatelliteRouted,
   refundForSatelliteRouted,
