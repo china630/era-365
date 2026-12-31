@@ -11,7 +11,6 @@ import { AdminProductsIdController } from "./controllers/admin_products__id";
 import { AdminRolesController } from "./controllers/admin_roles";
 import { AdminRolesCodeController } from "./controllers/admin_roles__code";
 import { AdminRolesCodePermissionsController } from "./controllers/admin_roles__code_permissions";
-import { AdminStockWriteOffController } from "./controllers/admin_stock-write-off";
 import { AdminUserLoginsController } from "./controllers/admin_user-logins";
 import { AdminUsersController } from "./controllers/admin_users";
 import { AuthLoginController } from "./controllers/auth_login";
@@ -69,7 +68,6 @@ import { UploadsController } from "./controllers/uploads";
     AdminRolesController,
     AdminRolesCodeController,
     AdminRolesCodePermissionsController,
-    AdminStockWriteOffController,
     AdminUserLoginsController,
     AdminUsersController,
     AuthLoginController,
