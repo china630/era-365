@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-31 | PR15 request tenant final: kit removes Prisma process-bind fallback; single-org Nest middleware; integration clients ALS-only; ADR + operator bind table. No DB migrations; architecture tenant-entry only. AC-*-TENANT 🟡. |
 | 2026-12-30 | PR14b bank-dbo tenant bind+verify: enforce guard; integration **8** + forgery unit + `nest-generated-tenant.spec.ts`; Playwright lab DEDICATED+SHARED; acceptance closeout (IM/PRM/Sprint). COVERAGE `DBO-TENANT-01`. AC-BANK-TENANT 🟡. `check:acceptance` + `:strict` PASS. Gate/Pilot/`bank-dbo.yaml` untouched. |
 | 2026-12-30 | PR #273 merged `master` `6125f74cf` (checklist 1–6 post-merge): COVERAGE FNB-WEB-PR5 trunk note; IM/PRM/Sprint; jest **352** + integration **41** on `master`; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
 | 2026-12-30 | PR #273 verify `3e5c0dced` (checklist 1–6): SSOT CI **30/30** + jest **352** / integration **41** reaffirmed on head `1f87deba7`; **no Scaffold ✅** / Gate/Pilot/`fnb.yaml` unchanged. `check:acceptance` + `:strict` PASS. `era-readiness-matrix` N/A. |
