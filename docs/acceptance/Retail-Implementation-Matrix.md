@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-31 PR #287 fiscal queue tenant):** COVERAGE retail fiscal note; pool `industry_retail`. AC-RET-TENANT 🟡 unchanged. No Scaffold ✅. Gate/Pilot/`retail.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 PR6 retail SHARED Nest request tenant, review follow-up):** Optional Nest wrapper skips API route-grant on public/S2S paths (`skipApiRouteGrant`) while binding tenant; `runWithNestHttp` for import/staff; print chrome uses request org; in-house PMS always sends `x-era-organization-id`; Postgres integration `retail-shared-auth-tenant.integration.spec.ts` with real `era_retail_session` cookies. **AC-RET-TENANT stays 🟡** (integration + unit; no field two-org UAT).
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. AC-RET-FISCAL stays External/STUB. Prisma `FiscalSaleQueue` + background drain + receipt completion on own-fiscal pay. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.

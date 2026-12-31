@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-31 PR #287 fiscal queue tenant):** COVERAGE `AS-TENANT-01` fiscal pool `industry_auto_service`; kit Postgres fiscal integration. AC-AUTO-TENANT 🟡 unchanged. No Scaffold ✅. Gate/Pilot/`auto-service.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-30 request-scoped tenant PR9):** Per-request Nest tenant bind (`AS-TENANT-01`); Postgres `auto-shared-auth-tenant.integration.spec.ts`; production SHARED not enabled. AC-AUTO-TENANT 🟡 unchanged (live pool + field UAT still open). No Scaffold ✅. Gate/Pilot/`auto-service.yaml` untouched.
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Work-order fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + work-order completion on B2C pay. Gate/Pilot/`auto-service.yaml` untouched. `era-readiness-matrix` N/A.
