@@ -27,3 +27,6 @@ SHIPPED needs Doc+API+UI+UAT-SMOKE UI path. API=[~], STUB=[s], HEADLESS=[h]+ADR.
 
 ## Docs are part of done
 Feature/behaviour/contract/architecture change without a doc update is not done. Prefer an ADR over silent decisions.
+
+## DoD linkage (rule 01)
+When this rule's globs match or the change touches product behaviour, run the closeout steps above in the **same PR** as code and finish with `npm run check:acceptance` (`check:acceptance:strict` before merge). Sell/show claims need Product-Readiness + editions yaml; engineering % only → skill `era-readiness-matrix`.

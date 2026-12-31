@@ -16,6 +16,8 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync, writeSync, unlinkSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
 /** PowerShell on Windows drops a buffered console write; Cursor then logs `{}`. */
@@ -53,6 +55,43 @@ function isRelevantPath(rel) {
   }
   if (p === "docs/READINESS_MATRIX.md") return true;
   return false;
+}
+
+/** Local prisma generate noise — not a product closeout signal. */
+export function isPrismaGenerateNoisePath(rel) {
+  const p = String(rel || "").replace(/\\/g, "/");
+  if (!p.includes("/generated/")) return false;
+  if (p.includes("/database/generated/") || p.includes("/mdm-database/generated/")) {
+    return true;
+  }
+  return p.endsWith(".wasm") || p.includes("query_compiler_fast_bg");
+}
+
+export function isAcceptanceCloseoutPath(rel) {
+  const p = String(rel || "").replace(/\\/g, "/");
+  if (p.startsWith("docs/acceptance/")) return true;
+  if (p === "docs/COVERAGE_MATRIX.md" || p.startsWith("docs/coverage/")) return true;
+  if (p === "docs/READINESS_MATRIX.md") return true;
+  if (p.startsWith("docs/editions/")) return true;
+  if (p.startsWith("docs/adr/")) return true;
+  return false;
+}
+
+export function isProductCodePath(rel) {
+  const p = String(rel || "").replace(/\\/g, "/");
+  if (isPrismaGenerateNoisePath(p)) return false;
+  return p.startsWith("era-") || p.startsWith("packages/");
+}
+
+/**
+ * True when any changed path should trigger the acceptance closeout nudge.
+ * Skips prisma generate noise-only edits and non-product doc/tooling-only turns.
+ */
+export function shouldNudgeForChangedPaths(changedPaths) {
+  const paths = (changedPaths || []).map((p) => String(p).replace(/\\/g, "/"));
+  return paths.some(
+    (p) => isAcceptanceCloseoutPath(p) || (isProductCodePath(p) && !isPrismaGenerateNoisePath(p)),
+  );
 }
 
 function readInput() {
@@ -99,13 +138,7 @@ function fileDigest(relPath) {
   }
 }
 
-/**
- * HEAD + porcelain paths that are relevant + content hashes of those paths.
- * Empty string if git cannot be read.
- */
-function workspaceStamp() {
-  const head = gitCapture(["rev-parse", "HEAD"]).replace(/\r\n/g, "\n").trim();
-  if (!head) return "";
+function relevantPorcelainPaths() {
   const porcelain = gitCapture(["status", "--porcelain", "--untracked-files=all"])
     .replace(/\r\n/g, "\n")
     .trim();
@@ -118,17 +151,71 @@ function workspaceStamp() {
     if (isRelevantPath(rel)) paths.push(rel.replace(/\\/g, "/"));
   }
   paths.sort();
+  return paths;
+}
+
+/**
+ * HEAD + relevant porcelain paths + content hashes.
+ * Returns null if git cannot be read.
+ */
+export function workspaceSnapshot() {
+  const head = gitCapture(["rev-parse", "HEAD"]).replace(/\r\n/g, "\n").trim();
+  if (!head) return null;
+  const paths = relevantPorcelainPaths();
+  const entries = paths.map((rel) => [rel, fileDigest(rel)]);
   const hash = createHash("sha256");
   hash.update(head);
   hash.update("\0");
   hash.update(paths.join("\n"));
-  for (const rel of paths) {
+  for (const [rel, digest] of entries) {
     hash.update("\0");
     hash.update(rel);
     hash.update("\0");
-    hash.update(fileDigest(rel));
+    hash.update(digest);
   }
-  return hash.digest("hex");
+  return { head, paths, entries, hash: hash.digest("hex") };
+}
+
+/** @deprecated internal alias */
+function workspaceStamp() {
+  return workspaceSnapshot()?.hash ?? "";
+}
+
+/** Paths whose file digest differs between two snapshots (union of paths). */
+export function changedPathsBetween(before, after) {
+  if (!before?.entries || !after?.entries) return [];
+  const digestBefore = new Map(before.entries);
+  const digestAfter = new Map(after.entries);
+  const all = new Set([...digestBefore.keys(), ...digestAfter.keys()]);
+  const changed = [];
+  for (const rel of all) {
+    if (digestBefore.get(rel) !== digestAfter.get(rel)) changed.push(rel);
+  }
+  changed.sort();
+  return changed;
+}
+
+function parseStoredBaseline(raw) {
+  if (!raw) return null;
+  if (raw.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && typeof parsed.hash === "string") {
+        return parsed;
+      }
+    } catch {
+      return { hash: raw, paths: [], entries: [] };
+    }
+  }
+  return { hash: raw, paths: [], entries: [] };
+}
+
+function serializeBaseline(snapshot) {
+  return JSON.stringify({
+    hash: snapshot.hash,
+    paths: snapshot.paths,
+    entries: snapshot.entries,
+  });
 }
 
 function stateDirFile(name) {
@@ -168,7 +255,9 @@ function readBaselineMap() {
     if (!raw) return {};
     if (raw.startsWith("{")) {
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : {};
+      if (parsed && typeof parsed === "object" && !parsed.default && !parsed.hash) {
+        return parsed;
+      }
     }
     return { default: raw };
   } catch {
@@ -204,6 +293,10 @@ export function needsReportFormatNudge(productChanged, lastAssistantMessage) {
   return !REPORT_HEADINGS.every((h) => new RegExp(`^##\\s+${h}\\b`, "m").test(text));
 }
 
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
 const mode = process.argv.includes("--baseline")
   ? "baseline"
   : process.argv.includes("--clear")
@@ -217,10 +310,11 @@ clearLegacyDirtyFlag();
 const keys = stampKeys(input);
 
 if (mode === "baseline") {
-  const stamp = workspaceStamp();
-  if (stamp) {
+  const snap = workspaceSnapshot();
+  if (snap) {
     const map = readBaselineMap();
-    for (const key of keys) map[key] = stamp;
+    const stored = serializeBaseline(snap);
+    for (const key of keys) map[key] = stored;
     writeBaselineMap(map);
   }
   emit({});
@@ -229,9 +323,9 @@ if (mode === "baseline") {
 
 // --- stop ---
 const loopCount = Number(input.loop_count || input.followup_count || 0);
-const current = workspaceStamp();
+const currentSnap = workspaceSnapshot();
 
-if (!current) {
+if (!currentSnap) {
   emit({});
   process.exit(0);
 }
@@ -239,7 +333,8 @@ if (!current) {
 const map = readBaselineMap();
 
 function remember() {
-  for (const key of keys) map[key] = current;
+  const stored = serializeBaseline(currentSnap);
+  for (const key of keys) map[key] = stored;
   writeBaselineMap(map);
 }
 
@@ -250,9 +345,20 @@ if (loopCount > 0) {
   process.exit(0);
 }
 
-const baseline = keys.map((key) => map[key]).find((value) => typeof value === "string" && value.length > 0);
-if (!baseline || baseline === current) {
-  // No baseline (hook skipped) or no relevant change since this chat's prompt → quiet.
+const baselineRaw = keys.map((key) => map[key]).find((value) => typeof value === "string" && value.length > 0);
+const baselineSnap = parseStoredBaseline(baselineRaw);
+if (!baselineSnap || baselineSnap.hash === currentSnap.hash) {
+  remember();
+  emit({});
+  process.exit(0);
+}
+
+const delta =
+  baselineSnap.entries?.length > 0
+    ? changedPathsBetween(baselineSnap, currentSnap)
+    : currentSnap.paths;
+
+if (!shouldNudgeForChangedPaths(delta)) {
   remember();
   emit({});
   process.exit(0);
@@ -267,7 +373,8 @@ const lastMsg = String(
     input.transcript?.slice?.(-1)?.[0]?.content ||
     ""
 );
-const reportNudge = needsReportFormatNudge(true, lastMsg)
+const productTouched = delta.some((p) => isProductCodePath(p));
+const reportNudge = needsReportFormatNudge(productTouched, lastMsg)
   ? [
       "",
       "DoD report format nudge (rule 01-era-dod): include headings Summary, Files, Gates, UI evidence, Not verified, Docs updated (and Commits).",
@@ -276,3 +383,4 @@ const reportNudge = needsReportFormatNudge(true, lastMsg)
 
 emit({ followup_message: FOLLOWUP + reportNudge });
 process.exit(0);
+}
