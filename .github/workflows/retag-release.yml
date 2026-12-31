@@ -1,0 +1,128 @@
+# Apply a common release tag to existing GHCR manifests (no rebuild).
+name: Retag GHCR release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. release-20261231)"
+        required: true
+        type: string
+      images:
+        description: "service=sha256:digest per line or comma-separated (e.g. orchestrator=sha256:abc...)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: retag-release-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - id: lowercase
+        run: echo "owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+
+      - name: Retag and verify digests
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_IMAGES: ${{ github.event.inputs.images }}
+          OWNER: ${{ steps.lowercase.outputs.owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+
+          tag="${INPUT_TAG//[[:space:]]/}"
+          if [ -z "$tag" ]; then
+            echo "::error::tag is empty"
+            exit 1
+          fi
+
+          service_re='^[a-z0-9-]+$'
+          digest_re='^sha256:[0-9a-f]{64}$'
+
+          prefix="ghcr.io/${OWNER}/${REPO}"
+          declare -a services=()
+          declare -a digests=()
+
+          normalize_images() {
+            printf '%s' "$1" | tr ',;' '\n\n'
+          }
+
+          while IFS= read -r line || [ -n "$line" ]; do
+            line="${line#"${line%%[![:space:]]*}"}"
+            line="${line%"${line##*[![:space:]]}"}"
+            [ -z "$line" ] && continue
+
+            if [[ "$line" != *"="* ]]; then
+              echo "::error::invalid line (expected service=digest): $line"
+              exit 1
+            fi
+
+            service="${line%%=*}"
+            digest="${line#*=}"
+            service="${service//[[:space:]]/}"
+            digest="${digest//[[:space:]]/}"
+            digest="${digest#@}"
+
+            if [[ ! "$service" =~ $service_re ]]; then
+              echo "::error::invalid service name '$service' (use [a-z0-9-]+)"
+              exit 1
+            fi
+            if [[ ! "$digest" =~ $digest_re ]]; then
+              echo "::error::invalid digest for '$service' (use sha256:[0-9a-f]{64})"
+              exit 1
+            fi
+
+            services+=("$service")
+            digests+=("$digest")
+          done < <(normalize_images "$INPUT_IMAGES")
+
+          if [ "${#services[@]}" -eq 0 ]; then
+            echo "::error::no valid service=digest pairs in images input"
+            exit 1
+          fi
+
+          {
+            echo "## Retag summary"
+            echo ""
+            echo "| service | digest | tag |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for i in "${!services[@]}"; do
+            service="${services[$i]}"
+            digest="${digests[$i]}"
+            ref="${prefix}/${service}@${digest}"
+            new_tag="${prefix}/${service}:${tag}"
+
+            echo "Tagging ${service} → ${tag}"
+            docker buildx imagetools create -t "$new_tag" "$ref"
+
+            resolved="$(docker buildx imagetools inspect "$new_tag" --format '{{.Digest}}')"
+            if [ "$resolved" != "$digest" ]; then
+              echo "::error::digest mismatch for ${service}: input ${digest}, tag resolves to ${resolved}"
+              exit 1
+            fi
+
+            echo "| ${service} | \`${digest}\` | \`${tag}\` |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "All ${#services[@]} image(s) retagged and verified." >> "$GITHUB_STEP_SUMMARY"
