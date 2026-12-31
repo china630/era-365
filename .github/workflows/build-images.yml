@@ -11,9 +11,11 @@ on:
         required: false
         default: ""
 
+# Master push builds are partial (changed services only); canceling a run in flight
+# leaves :master stale for services that only that run would have rebuilt.
 concurrency:
   group: build-images-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 env:
   REGISTRY: ghcr.io
@@ -126,6 +128,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ steps.lowercase.outputs.owner }}/${{ github.event.repository.name }}/workspace-packages
           tags: |
             type=sha,prefix=${{ github.ref_name }}-,format=short
+            type=sha,format=short
             type=raw,value=${{ github.ref_name }},enable=${{ github.ref_name == 'dev' || github.ref_name == 'master' }}
 
       - uses: docker/build-push-action@v6
