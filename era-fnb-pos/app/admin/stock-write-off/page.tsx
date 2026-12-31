@@ -27,6 +27,23 @@ export default function StockWriteOffAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [skuDraft, setSkuDraft] = useState<Record<string, string>>({});
 
+  function effectiveTimingLabel(mode: string): string {
+    switch (mode) {
+      case "DEFAULT":
+        return t("timingDefault");
+      case "NIGHT_AUDIT":
+        return t("timingNightAudit");
+      case "IMMEDIATE":
+        return t("timingImmediate");
+      case "DISABLED":
+        return t("timingDisabled");
+      case "LEGACY_PAY":
+        return t("timingLegacyPay");
+      default:
+        return mode;
+    }
+  }
+
   const reload = useCallback(() => {
     fetch("/api/admin/stock-write-off")
       .then(async (res) => {
@@ -85,7 +102,8 @@ export default function StockWriteOffAdminPage() {
       {data && (
         <div className="max-w-3xl space-y-6 text-sm">
           <p>
-            <span className="font-medium">{t("effectiveTiming")}:</span> {data.effectiveTiming}
+            <span className="font-medium">{t("effectiveTiming")}:</span>{" "}
+            {effectiveTimingLabel(data.effectiveTiming)}
           </p>
           <label className="block space-y-1">
             <span className="font-medium">{t("timingMode")}</span>
