@@ -1,16 +1,8 @@
 /**
  * Spec §26 PR7 — new mode default, classic manager session only.
  */
-jest.mock("@/lib/pos-ui-mode", () => {
-  const actual = jest.requireActual<typeof import("@/lib/pos-ui-mode")>("@/lib/pos-ui-mode");
-  return {
-    ...actual,
-    readManagerSessionClassicEnabled: jest.fn(() => false),
-  };
-});
-
-import * as posUiMode from "@/lib/pos-ui-mode";
 import {
+  POS_MANAGER_CLASSIC_SESSION_KEY,
   POS_UI_MODE_KEY,
   POS_UI_MODE_PR7_MIGRATED_KEY,
   readEffectivePosUiMode,
@@ -36,13 +28,16 @@ function mockStorage(): Storage {
 
 describe("FNB-WEB-PR7 UI mode rollout", () => {
   beforeEach(() => {
+    const localStorage = mockStorage();
+    const sessionStorage = mockStorage();
     const win = {
-      localStorage: mockStorage(),
-      sessionStorage: mockStorage(),
+      localStorage,
+      sessionStorage,
       dispatchEvent: () => true,
     };
     (globalThis as { window?: typeof win }).window = win;
-    jest.mocked(posUiMode.readManagerSessionClassicEnabled).mockReturnValue(false);
+    (globalThis as { localStorage?: Storage }).localStorage = localStorage;
+    (globalThis as { sessionStorage?: Storage }).sessionStorage = sessionStorage;
   });
 
   it("migrates saved classic localStorage to new mode once", () => {
@@ -53,9 +48,9 @@ describe("FNB-WEB-PR7 UI mode rollout", () => {
   });
 
   it("allows manager classic only when session flag is set", () => {
-    jest.mocked(posUiMode.readManagerSessionClassicEnabled).mockReturnValue(true);
+    window.sessionStorage.setItem(POS_MANAGER_CLASSIC_SESSION_KEY, "1");
     expect(readEffectivePosUiMode(true)).toBe("classic");
-    jest.mocked(posUiMode.readManagerSessionClassicEnabled).mockReturnValue(false);
+    window.sessionStorage.removeItem(POS_MANAGER_CLASSIC_SESSION_KEY);
     expect(readEffectivePosUiMode(true)).toBe("elektra");
   });
 });
