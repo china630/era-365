@@ -27,6 +27,7 @@ import { AdminGuestDedupDismissController } from "./controllers/admin_guest-dedu
 import { AdminGuestDedupMergeController } from "./controllers/admin_guest-dedup_merge";
 import { AdminGuestDedupSummaryController } from "./controllers/admin_guest-dedup_summary";
 import { AdminLinksController } from "./controllers/admin_links";
+import { AdminStockWriteOffController } from "./controllers/admin_stock-write-off";
 import { AdminMaintenanceController } from "./controllers/admin_maintenance";
 import { AdminOpsWipeController } from "./controllers/admin_ops-wipe";
 import { AdminPriceSeasonsController } from "./controllers/admin_price-seasons";
@@ -450,6 +451,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminGuestDedupMergeController,
     AdminGuestDedupSummaryController,
     AdminLinksController,
+    AdminStockWriteOffController,
     AdminMaintenanceController,
     AdminOpsWipeController,
     AdminPriceSeasonsController,

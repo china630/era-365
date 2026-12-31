@@ -59,15 +59,28 @@ export async function saveHkConsumption(input: { sku: string; qty: number }) {
   const existing = await prisma.hkConsumption.findFirst({
     where: { businessDate, sku: { equals: sku, mode: 'insensitive' } },
   });
+  let row;
   if (existing) {
-    return prisma.hkConsumption.update({
+    row = await prisma.hkConsumption.update({
       where: { id: existing.id },
       data: { sku, qty },
     });
+  } else {
+    row = await prisma.hkConsumption.create({
+      data: { organizationId, businessDate, sku, qty },
+    });
   }
-  return prisma.hkConsumption.create({
-    data: { organizationId, businessDate, sku, qty },
-  });
+  const { postHotelStockQtyImmediate } = await import(
+    "@/lib/stock-write-off/stock-write-off-immediate.service"
+  );
+  await postHotelStockQtyImmediate({
+    organizationId,
+    sourceLineId: row.id,
+    sku: row.sku,
+    qty: decimalToNumber(row.qty),
+    purpose: "housekeeping",
+  }).catch(() => undefined);
+  return row;
 }
 
 /** Negative quantity on the open day. The closed line stays in history. */

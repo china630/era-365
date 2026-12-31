@@ -218,14 +218,30 @@ async function collectDayDocument(date: Date) {
     addMoney(code, amount, 0);
     addQty(row.sku, row.qty, '', 'sale');
   }
-  const housekeeping = await prisma.hkConsumption.findMany({ where: { businessDate: date } });
-  for (const row of housekeeping) {
-    addQty(row.sku, decimalToNumber(row.qty), '', 'housekeeping');
+  let includeInternalQty = true;
+  if (organizationId) {
+    try {
+      const { resolveHotelStockWriteOffTiming } = await import(
+        '@/lib/stock-write-off/stock-write-off-timing.service'
+      );
+      const timing = await resolveHotelStockWriteOffTiming(organizationId);
+      if (timing.hasOrchestratorPolicy && timing.effective === 'DISABLED') {
+        includeInternalQty = false;
+      }
+    } catch {
+      includeInternalQty = true;
+    }
   }
-  const internal = await prisma.internalConsumption.findMany({ where: { businessDate: date } });
-  for (const row of internal) {
-    const purpose: QtyPurpose = row.source === 'clinic' ? 'procedure_consumable' : 'housekeeping';
-    addQty(row.sku, decimalToNumber(row.qty), row.warehouseCode, purpose);
+  if (includeInternalQty) {
+    const housekeeping = await prisma.hkConsumption.findMany({ where: { businessDate: date } });
+    for (const row of housekeeping) {
+      addQty(row.sku, decimalToNumber(row.qty), '', 'housekeeping');
+    }
+    const internal = await prisma.internalConsumption.findMany({ where: { businessDate: date } });
+    for (const row of internal) {
+      const purpose: QtyPurpose = row.source === 'clinic' ? 'procedure_consumable' : 'housekeeping';
+      addQty(row.sku, decimalToNumber(row.qty), row.warehouseCode, purpose);
+    }
   }
 
   const moneyLines = [...moneyByCode.values()].filter((line) => line.amount !== 0);

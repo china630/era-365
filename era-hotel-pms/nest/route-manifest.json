@@ -306,6 +306,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/stock-write-off"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/stock-write-off"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/travel-agencies"
     },
     {
