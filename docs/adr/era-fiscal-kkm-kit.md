@@ -148,6 +148,8 @@ Logistics / construction / CRM: no KKM unless a B2C desk appears — then the **
 
 | Gate | Included | Overage |
 |------|----------|---------|
+**SHARED fiscal drain pool keys** (must match orchestrator `satellite-pool/members`): `industry_clinic`, `industry_fnb_pos`, `industry_hotel_pms`, `industry_retail`, `industry_auto_service`, `industry_wholesale` — see kit `FISCAL_QUEUE_POOL_BY_APP` and CI test `fiscal-pool-satellite-keys.test.ts`.
+
 | `industry_fnb_pos` | 1 × `pos` in Gate 29 AZN | +19 AZN / extra `pos` |
 | `industry_retail` | 1 × `register` | +19 AZN / extra register |
 

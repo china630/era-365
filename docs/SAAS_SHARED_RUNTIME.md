@@ -47,6 +47,10 @@ Org list lives once in the kit (`listCronOrganizationIds`):
 
 `ERA_CRON_ORGANIZATION_IDS` and the satellite `listOrganizationIds` (User DISTINCT) callback are removed. Ops scripts that loop orgs (`backfill-guest-mdm`, `backfill-patient-mdm`) reuse `listCronOrganizationIds` and run each org inside `runWithSatelliteTenant` with the filter on.
 
+**Topology not set yet (legacy installs):** `deploymentTopology` null is treated like **DEDICATED/ONPREM** for org lists — one process-bound org, orch pool not called. Differs from pre-isolation fiscal drain only in that backlog is no longer discovered via unscoped Prisma across all orgs. Unbound process → cron/drain no work (503 for cron HTTP; background drain logs and skips).
+
+**Fiscal pool `satelliteKey` pre-deploy (SHARED):** each fiscal satellite’s `fetch*PoolOrganizationIds` must use the canonical key in `FISCAL_QUEUE_POOL_BY_APP` (kit export), matching orchestrator `Satellite` / pricing seed and a **enabled** `SatelliteEndpoint` row for this process `baseUrl` (`ERA_PUBLIC_BASE_URL`). After deploy: `GET /v1/internal/satellite-pool/members` with service token returns non-empty `organizationIds` for that key + URL; empty → fiscal cron 503 and drain idle (by design).
+
 The env switch `ERA_SKIP_TENANT_FILTER` is removed from the kit. Seeds, loaders, imports and wipes bind the target org (`--org=` or the dedicated process org) via `runWithSatelliteTenant` / `enterSatelliteTenant`; the kit stamps `organizationId`. The kit has no unfiltered mode: the ALS `skipTenantFilter` branch is removed. Lookups by a pool-unique vendor key (hotel Channex property id / IBE key, F&B outlet `publicSlug`) take the org list from `listCronOrganizationIds` (orch registry in SHARED, process org in DEDICATED/ONPREM) and query each org inside `runWithSatelliteTenant`; registry down → 503. F&B `prismaBare` is removed.
 
 ## Lab two-org UAT (Wave 5)

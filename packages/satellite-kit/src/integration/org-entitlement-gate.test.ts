@@ -425,6 +425,19 @@ describe("runCronForEachTenant", () => {
     assert.equal(gate.reason, "orch_url_missing");
   });
 
+  it("unconfigured topology (null): behaves like DEDICATED — bound org only", async () => {
+    await resetRuntimeConfigForTests();
+    process.env.ERA_SATELLITE_ORGANIZATION_ID = bound;
+    const { listCronOrganizationIds } = await import("./org-entitlement-gate.js");
+    let registryCalled = false;
+    const ids = await listCronOrganizationIds(async () => {
+      registryCalled = true;
+      return [orgA];
+    });
+    assert.equal(registryCalled, false);
+    assert.deepEqual(ids, [bound]);
+  });
+
   for (const topology of ["DEDICATED", "ONPREM"] as const) {
     it(`${topology}: one process org, registry not consulted`, async () => {
       await setTopology(topology);
