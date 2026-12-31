@@ -265,6 +265,21 @@ export async function postMinibar(input: {
       description: `Minibar ${item.code}`,
     });
   }
+  const { requestOrganizationId } = await import('@/lib/request-organization');
+  const organizationId = requestOrganizationId();
+  const sku = item.financeSku?.trim() || item.code.trim();
+  if (organizationId && sku) {
+    const { postHotelStockQtyImmediate } = await import(
+      '@/lib/stock-write-off/stock-write-off-immediate.service'
+    );
+    await postHotelStockQtyImmediate({
+      organizationId,
+      sourceLineId: posting.id,
+      sku,
+      qty: input.qty,
+      purpose: 'sale',
+    }).catch(() => undefined);
+  }
   return posting;
 }
 
