@@ -7,8 +7,9 @@
  * - nest/bridge.ts must not swallow session errors.
  * - Background *worker* files under src/ are discovered automatically (config can exclude).
  *
- * Enrollment: scripts/nest-request-tenant/<satellite>.json with "enforce": true.
- * Other satellites: report-only. Next bridge routes: scripts/check-bridge-tenant-bind.mjs (always enforced).
+ * Enrollment: scripts/nest-request-tenant/<satellite>.json with "enforce": true (all industry Nest satellites).
+ * Next bridge routes: scripts/check-bridge-tenant-bind.mjs (always enforced).
+ * PR15: kit `applySatelliteSingleOrganizationTenantMiddleware` on DEDICATED/ONPREM; no Prisma process-bind fallback.
  */
 import fs from "node:fs";
 import path from "node:path";
