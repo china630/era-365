@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     authorizationHeader: req.headers.get("authorization"),
   });
   if (forward) {
-    await fetch(orchApiUrl("/auth/logout"), { method: "POST", headers }).catch(
+    await fetch(orchApiUrl("/auth/logout"), { method: "POST", headers: forward }).catch(
       () => undefined,
     );
   }
