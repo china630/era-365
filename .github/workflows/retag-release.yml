@@ -49,10 +49,15 @@ jobs:
           set -euo pipefail
 
           tag="${INPUT_TAG//[[:space:]]/}"
-          if [ -z "$tag" ]; then
-            echo "::error::tag is empty"
+          tag_re='^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'
+          if [[ ! "$tag" =~ $tag_re ]]; then
+            echo "::error::invalid tag '$tag' (use ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$)"
             exit 1
           fi
+
+          resolve_manifest_digest() {
+            docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -er '.digest'
+          }
 
           service_re='^[a-z0-9-]+$'
           digest_re='^sha256:[0-9a-f]{64}$'
@@ -115,7 +120,7 @@ jobs:
             echo "Tagging ${service} → ${tag}"
             docker buildx imagetools create -t "$new_tag" "$ref"
 
-            resolved="$(docker buildx imagetools inspect "$new_tag" --format '{{.Digest}}')"
+            resolved="$(resolve_manifest_digest "$new_tag")"
             if [ "$resolved" != "$digest" ]; then
               echo "::error::digest mismatch for ${service}: input ${digest}, tag resolves to ${resolved}"
               exit 1
