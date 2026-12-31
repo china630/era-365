@@ -1,8 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  SatelliteOrganizationUnboundError,
-  resolveSatelliteOrganizationId,
-} from "./organization-bind-runtime";
+import { SatelliteOrganizationUnboundError } from "./organization-bind-runtime";
 import { isSentinelOrganizationId } from "./organization-id-guard";
 
 export type SatelliteTenantContext = {
@@ -35,8 +32,8 @@ const als = tenantState.als;
 /**
  * Next.js drops `enterWith` across `await`. `enterSatelliteTenant` also
  * remembers the org on the Next request store, and the filter reads that.
- * The process bind is used only when there is no request (cron, workers).
- * A request with no entered org throws.
+ * There is no process-bind Prisma fallback: handlers, middleware, and workers
+ * must enter ALS explicitly (single-org kit middleware on DEDICATED / ONPREM).
  */
 const orgByWorkStore = tenantState.orgByWorkStore;
 
@@ -114,8 +111,7 @@ function requireUsableOrgId(id: string): string {
 /**
  * Org for Prisma tenant extension. There is no unfiltered mode: lookups by a
  * pool-unique key iterate registry orgs, each inside `runWithSatelliteTenant`.
- * Inside a Next request the org is ALS or the store written by
- * `enterSatelliteTenant`; missing → throw. The process bind is only outside a request.
+ * Org is ALS or the store written by `enterSatelliteTenant`; missing → throw.
  */
 export function resolveSatelliteTenantFilter(): SatelliteTenantFilter {
   const ctx = als.getStore();
@@ -126,13 +122,9 @@ export function resolveSatelliteTenantFilter(): SatelliteTenantFilter {
   if (remembered) {
     return { mode: "apply", organizationId: requireUsableOrgId(remembered) };
   }
-  if (currentWorkStore()) {
-    throw new SatelliteOrganizationUnboundError(
-      "Request has no organization. Enter the tenant from the session; the process bind is not a request fallback.",
-    );
-  }
-  const resolved = resolveSatelliteOrganizationId();
-  return { mode: "apply", organizationId: requireUsableOrgId(resolved.organizationId) };
+  throw new SatelliteOrganizationUnboundError(
+    "No organization context. Enter tenant from session, S2S, cron ALS, or single-org middleware.",
+  );
 }
 
 /** Org id the tenant filter applies. Unbound throws. */

@@ -6,7 +6,11 @@ jest.mock("@era/satellite-kit", () => {
   );
   return {
     ...tenant,
+    isSharedDeploymentTopology: () => runtimeConfigMock().deploymentTopology === "SHARED",
+    enterSingleOrganizationTenantIfNeeded: jest.fn(() => undefined),
     satelliteRuntimeConfig: () => runtimeConfigMock(),
+    enterSatelliteTenant: tenant.enterSatelliteTenant,
+    runWithSatelliteTenant: tenant.runWithSatelliteTenant,
   };
 });
 

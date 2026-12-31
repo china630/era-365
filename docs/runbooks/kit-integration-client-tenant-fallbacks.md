@@ -5,10 +5,11 @@
 ## Resolution order (all integration HTTP clients)
 
 1. **Explicit per-call** `organizationId` / body field / script flag  
-2. **Request ALS** — `peekSatelliteRequestOrganizationId()` (staff session, refresh JWT org, S2S `runWithSatelliteTenant`, cron per-org)  
-3. **Process bind** — `resolveSatelliteOrganizationId()` (DEDICATED / legacy scripts only; temporary until port PRs)
+2. **Request ALS** — `peekSatelliteRequestOrganizationId()` (staff session, refresh JWT org, S2S `runWithSatelliteTenant`, cron per-org, DEDICATED Nest middleware)
 
-`financeFxPreview` passes only **(1) via peek** — no process-bind fallback.
+**PR15:** no process-bind fallback on integration clients. Off-request scripts on single-org installs wrap with `runInSingleOrganizationTenant`.
+
+`financeFxPreview` uses explicit / ALS only.
 
 ## Pre-deploy: MDM grants
 
@@ -33,7 +34,7 @@ Policy fetch uses the same org resolution order; requires request tenant in SHAR
 
 Orchestrator catalog calendar reads are **gated** by `ERA_PRODUCTION_CALENDAR_VIA_ORCH` (default **off**). See [production-calendar-ecosystem.md](../adr/production-calendar-ecosystem.md). Hotel HK ƏG accrual, auto-BAR demand premiums, and laundry calendar-closed days keep **Sat/Sun fallback** until owner opts in.
 
-## Callers still on process bind (port tracker)
+## Callers to pass explicit org (scripts)
 
 | Satellite | Path | Client API | Notes for port PR |
 |-----------|------|------------|-------------------|
