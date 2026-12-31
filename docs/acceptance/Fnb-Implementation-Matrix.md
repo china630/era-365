@@ -103,6 +103,8 @@
 
 **Closeout (2026-12-29 desktop 0.1.5 auth + release build):** FNB-DESKTOP-01 stays API/SCREEN. Hotfix: standalone login header + BFF token return; `wails3 generate bindings` before prod Vite (PR #236 plugin). No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Proof: Go `login_parse_test.go` / `service_test.go`; `__tests__/fnb-bff-login-standalone.spec.ts`. UAT unsigned. Windows exe = release workflow (not field-signed here). BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-31 PR #287 fiscal queue tenant):** COVERAGE FNB-02 API note; orch pool `industry_fnb_pos`; per-org drain ALS. FNB-02 stays STUB. AC-*-TENANT 🟡. No Scaffold ✅. Gate/Pilot/`fnb.yaml` untouched. `check:acceptance` + `:strict`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. FNB-02 stays STUB (field-intent). Prisma `FiscalSaleQueue` + background drain + ticket completion on direct fiscal pay; org `fiscalSettings` via Sync. Proof: kit `fiscal-queue.test.ts` / `omnitech.test.ts`. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire before `driver.sale`; no satellite code change. FNB-02 STUB unchanged. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.

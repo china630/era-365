@@ -10,7 +10,9 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-30 PR11 request tenant, acceptance sync):** Gate / BE / UI / Demo / Pilot / Sell **unchanged** — rollup **🟡** (worst: UI 🟡, Demo 🟡, Pilot open). No live SHARED enablement; `wholesale.yaml` untouched. WS-TENANT-REQ-01 + UNIFIED-AUTH-01 API deepen (Postgres integration head `19f238a87`); Product lines stay API/SCREEN not SHOW/SHIPPED. Open: fiscal queue cross-org discovery (shared kit); refresh `sub` → kit PR **#243**.
+**Closeout (2026-12-31 PR #287 fiscal queue tenant):** Gate / BE / UI / Demo / Pilot / Sell **unchanged** — rollup **🟡**. Fiscal drain per-org (kit); no new UI. `wholesale.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-30 PR11 request tenant, acceptance sync):** Gate / BE / UI / Demo / Pilot / Sell **unchanged** — rollup **🟡** (worst: UI 🟡, Demo 🟡, Pilot open). No live SHARED enablement; `wholesale.yaml` untouched. WS-TENANT-REQ-01 + UNIFIED-AUTH-01 API deepen (Postgres integration head `19f238a87`); Product lines stay API/SCREEN not SHOW/SHIPPED. refresh `sub` → kit PR **#243**.
 
 **Closeout (2026-12-10 finance token):** Gate / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
