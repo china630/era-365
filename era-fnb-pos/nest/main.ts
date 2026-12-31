@@ -3,7 +3,10 @@ import "@/lib/sat-bff-config";
 import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
-import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import {
+  SatelliteMutationAuditInterceptor,
+  applySatelliteSingleOrganizationTenantMiddleware,
+} from "@era/satellite-kit/nest";
 import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { FnbNativeModule } from "./native/fnb-native.module";
@@ -26,6 +29,7 @@ async function main() {
   );
   const http = app.getHttpAdapter().getInstance();
   http.use(express.json({ limit: "2mb" }));
+  applySatelliteSingleOrganizationTenantMiddleware(http);
   try {
     const { upsertFnbOrgSnapshot } = await import("@/lib/fnb-org-snapshot");
     const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
