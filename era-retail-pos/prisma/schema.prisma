@@ -354,3 +354,27 @@ model FiscalSaleQueue {
   @@index([fiscalDeviceId, status])
   @@index([organizationId])
 }
+
+enum RetailStockWriteOffStatus {
+  PENDING
+  POSTED
+  CANCELLED
+  LEGACY_PAY_MARKED
+}
+
+model RetailStockWriteOffRecord {
+  id             String                    @id @default(cuid())
+  organizationId String                    @map("organization_id")
+  receiptId      String                    @map("receipt_id")
+  receiptLineId  String                    @map("receipt_line_id")
+  sku            String                    @db.VarChar(128)
+  qty            Decimal                   @db.Decimal(12, 3)
+  status         RetailStockWriteOffStatus @default(PENDING)
+  postedAt       DateTime?                 @map("posted_at")
+  createdAt      DateTime                  @default(now()) @map("created_at")
+  updatedAt      DateTime                  @updatedAt @map("updated_at")
+
+  @@unique([organizationId, receiptLineId])
+  @@index([organizationId, receiptId, status])
+  @@map("retail_stock_write_off_records")
+}

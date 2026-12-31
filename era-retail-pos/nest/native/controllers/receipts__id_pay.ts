@@ -223,6 +223,19 @@ export class ReceiptsIdPayController {
           promoCode: receipt.promoCode ?? undefined,
         },
       });
+      const { upsertRetailStockWriteOffOnPay } = await import(
+        "@/lib/stock-write-off/stock-write-off-queue.service"
+      );
+      await upsertRetailStockWriteOffOnPay({
+        organizationId: orgId,
+        receiptId: receipt.id,
+        lines: receipt.lines.map((l) => ({
+          id: l.id,
+          plu: l.plu,
+          barcode: l.barcode,
+          qty: Number(l.qty),
+        })),
+      });
     }
 
     const organizationId = requestOrganizationId();
