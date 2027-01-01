@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/** Resolve relative markdown links under docs/adr and docs/archive (post-restructure). */
+/** Resolve relative markdown links under docs/adr and docs/archive (post-restructure).
+ *  Do not scan applied prisma migration.sql trees (checksums are immutable on prod).
+ */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

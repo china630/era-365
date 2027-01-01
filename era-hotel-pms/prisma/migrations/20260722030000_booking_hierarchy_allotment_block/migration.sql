@@ -1,5 +1,5 @@
 -- Booking hierarchy: AllotmentBlock + Booking (ReservationGroup) folioMode
--- See docs/adr/hotel/fo/hotel-booking-hierarchy.md
+-- See docs/adr/hotel-booking-hierarchy.md
 
 CREATE TYPE "AllotmentBlockStatus" AS ENUM ('TENTATIVE', 'DEFINITE', 'CANCELLED', 'RELEASED');
 CREATE TYPE "BookingFolioMode" AS ENUM ('INDIVIDUAL', 'MASTER', 'SPLIT');

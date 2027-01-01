@@ -1,4 +1,4 @@
--- Staff meal plan + slots/lines (Wave 3). ADR: docs/adr/fnb/common/fnb-buffet-cost-attribution.md
+-- Staff meal plan + slots/lines (Wave 3). ADR: docs/adr/fnb-buffet-cost-attribution.md
 
 CREATE TABLE "buffet_staff_meal_plans" (
     "id" TEXT NOT NULL,

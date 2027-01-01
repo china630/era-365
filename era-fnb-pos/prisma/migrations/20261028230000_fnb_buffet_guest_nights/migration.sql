@@ -1,5 +1,5 @@
 -- Guest-night entries for buffet forecast pack (Wave 6).
--- ADR: docs/adr/fnb/common/fnb-buffet-cost-attribution.md
+-- ADR: docs/adr/fnb-buffet-cost-attribution.md
 
 CREATE TABLE "buffet_guest_night_entries" (
     "id" TEXT NOT NULL,
