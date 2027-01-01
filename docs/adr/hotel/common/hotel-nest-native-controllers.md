@@ -19,5 +19,5 @@ Draft — 2026-12-06. Pilots only. The lifted controllers stay until a later con
 
 ## Related
 
-- [industry-satellite-api-nest-migration.md](../industry-satellite-api-nest-migration.md)
-- [clinic-nest-native-controllers.md](../clinic/clinic-nest-native-controllers.md)
+- [industry-satellite-api-nest-migration.md](../../industry-satellite-api-nest-migration.md)
+- [clinic-nest-native-controllers.md](../../clinic/common/clinic-nest-native-controllers.md)

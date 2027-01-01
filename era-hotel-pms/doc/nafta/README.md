@@ -5,8 +5,8 @@ Elektraweb analysis (NotebookLM, ~1000 screens) mapped to ERA satellites. Full s
 **Import file checklist (hotel wizard + clinic/FnB data packs):** [IMPORT_FILE_CHECKLIST.md](./IMPORT_FILE_CHECKLIST.md)  
 **Start-contour inventory (HAVE / ASK / LATER, EW·WO·1C → satellite):** [START-DATA-INVENTORY.md](./START-DATA-INVENTORY.md)  
 **Numbered file checklist + 1C request text:** [START-FILE-CHECKLIST.md](./START-FILE-CHECKLIST.md)  
-**BAR accounting base vs package sell:** [BAR_DERIVED_2026.md](./BAR_DERIVED_2026.md) · [ADR](../../../docs/adr/hotel-bar-accounting-vs-package-sell.md) · costing ref [reference/hotel-costing-and-pricing-usali.md](./reference/hotel-costing-and-pricing-usali.md)  
-**Live dual-run (post-Excel mirror via browser plugin):** [ELEKTRAWEB-LIVE-BRIDGE.md](../ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](../../../docs/adr/hotel-elektraweb-live-bridge.md)
+**BAR accounting base vs package sell:** [BAR_DERIVED_2026.md](./BAR_DERIVED_2026.md) · [ADR](../../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md) · costing ref [reference/hotel-costing-and-pricing-usali.md](./reference/hotel-costing-and-pricing-usali.md)  
+**Live dual-run (post-Excel mirror via browser plugin):** [ELEKTRAWEB-LIVE-BRIDGE.md](../ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](../../../docs/adr/hotel/common/hotel-elektraweb-live-bridge.md)
 
 ## P0 modules → implementation
 
@@ -29,7 +29,7 @@ Stock / purchasing, full CRM surveys, loyalty, LIS/HL7, SPA recipes → stock, c
 |----------|--------|
 | P2 H-BL-01…10 | Mostly done; H-BL-10 deposit **Partial** → H-BL-41 |
 | P4 H-BL-30/31 | Contracts + BEO **MVP done** |
-| **P5 H-BL-40…48** | **Done** — FO money close + City Ledger ops vs Finance AR ([ADR](../../../docs/adr/hotel-city-ledger-and-fo-money.md)) |
+| **P5 H-BL-40…48** | **Done** — FO money close + City Ledger ops vs Finance AR ([ADR](../../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md)) |
 
 **Wave 4 (done MVP):** transfers (HN-7), banquets (HN-8).
 

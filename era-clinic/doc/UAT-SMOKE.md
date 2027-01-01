@@ -259,7 +259,7 @@ cd era-hotel-pms && npm test -- --testPathPattern=saas-wave6-hot06-lab
 
 ## Episode procedure assign (CLI-57)
 
-**Status:** SCREEN — not SHIPPED / not Pilot. ADR `docs/adr/clinic/clinic-episode-procedure-assign-modal.md`.
+**Status:** SCREEN — not SHIPPED / not Pilot. ADR `docs/adr/clinic/sanatorium/clinic-episode-procedure-assign-modal.md`.
 
 0a4. **Assign v3 window (2026-12-20, clinic staff):** the red + beside the old + opens the full-screen 3-column window (package balance with replace / all / plus, extra department accordion, compact assigned rows (name and stepper; paid rows in red), one table for stay dots and load percents with 26px square day cells and dashed block dividers). A paid dot reverses only with the existing ticket right and a reason of at least 7 characters. Super-admin reschedule lists only legal days. Block titles follow the UI locale. The cancel button is not the English word Cancel on AZ/RU.
 0a3. **Assign v3 (2026-12-20, clinic staff API):** preview and commit. A 3+1 bath series does not place a fourth bath in a row. A full package day stays a miss. Preview creates no contraindication and no order.
@@ -345,13 +345,13 @@ Record result in signoff **Live pool smoke** section. Live smoke ≠ field; stil
 2. **OPS:** Cancel COMPLETED appointment refused; double-book / off-shift → 409; reschedule on CANCELLED/COMPLETED denied.
 3. **PT / MD:** Patient without FIN/passport/MDM identifier refused; inactive practitioner not bookable.
 4. **SAN:** Doctor-confirm skipping earlier PROPOSED → **409** FIFO.
-5. **LAB (ops):** Illegal publish/collect/complete status paths refused — **not** live HL7 (CLI-23 External). Device-type backfill (`POST /api/admin/lis-connectors/:id/backfill-devices`, body `{ "dryRun": true }` by default) is dry-run first. The response counts are `devicesCreated`, `rawMatched`, `rawAmbiguous`, `rawUnmatched`, `rawRedistributed`, `rawSkipped`, `rawDedupeCollisions`, `patients`. It must not be run against the live clinic from this document's lab pass. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
+5. **LAB (ops):** Illegal publish/collect/complete status paths refused — **not** live HL7 (CLI-23 External). Device-type backfill (`POST /api/admin/lis-connectors/:id/backfill-devices`, body `{ "dryRun": true }` by default) is dry-run first. The response counts are `devicesCreated`, `rawMatched`, `rawAmbiguous`, `rawUnmatched`, `rawRedistributed`, `rawSkipped`, `rawDedupeCollisions`, `patients`. It must not be run against the live clinic from this document's lab pass. ADR `docs/adr/clinic/lab/lis-device-type-and-sample.md`.
 6. **CASH:** Settle deny when visit missing / shift closed; live fiscal KKM refused — **not** NBC live (CLI-24 External).
 7. **PRINT / CAP:** Missing print source / unsupported lang; critical capacity (slot remaining ≤ criticalPct, or guest-eq mode=`block` at criticalEq) blocks medical-package booking. With default guest-eq **off**, high guest-eq alone must **not** block while slots remain. SatAdmin `/admin/settings` can change thresholds; executive card shows remaining% + bookingAllowed.
 
 ## Procedure TTK → Finance (CLI-47)
 
-**Status:** API landed (W1+W2). Sign-off required before SHIPPED. ADR: [clinic-procedure-consumable-ttk.md](../../docs/adr/clinic/clinic-procedure-consumable-ttk.md).
+**Status:** API landed (W1+W2). Sign-off required before SHIPPED. ADR: [clinic-procedure-consumable-ttk.md](../../docs/adr/clinic/common/clinic-procedure-consumable-ttk.md).
 
 1. SatAdmin → `/admin/master-data` → Procedure types → edit type → **Procedure TTK**: search Finance product, set qty per session, set **loss coefficient** (0.1 = 10% more), save. The value is `wasteFactor`.
 2. Empty BOM: complete a procedure → event `lines=[]`; Finance shows no stock movement for that order id.
@@ -475,7 +475,7 @@ Doctor card (no curl):
 
 **Status:** SCREEN (waves W1–W4 landed). Keep SCREEN until field punch — do not claim SHIPPED / SHOW / Pilot.
 
-ADR: [clinic-episode-as-clinical-course.md](../../docs/adr/clinic/clinic-episode-as-clinical-course.md).
+ADR: [clinic-episode-as-clinical-course.md](../../docs/adr/clinic/common/clinic-episode-as-clinical-course.md).
 
 1. Patient card — episode CatalogField (default latest); anamnesis (+Anamnesis modal once per episode, then edit; author specialty + name under text) above CI → complaints/ICD (author under each row) → clinical blocks; CLOSED = read-only.
 2. Empty OPEN anamnesis → confirm procedures disabled / API `409 ANAMNESIS_REQUIRED`; demographics save works without anamnesis.
@@ -486,7 +486,7 @@ ADR: [clinic-episode-as-clinical-course.md](../../docs/adr/clinic/clinic-episode
 
 ## Episode care team (CLI-56) — SCREEN
 
-**Status:** SCREEN. Not SHIPPED. ADR: [clinic-episode-care-team.md](../../docs/adr/clinic/clinic-episode-care-team.md).
+**Status:** SCREEN. Not SHIPPED. ADR: [clinic-episode-care-team.md](../../docs/adr/clinic/common/clinic-episode-care-team.md).
 
 1. Reception opens patient card from `/sanatorium` → sees identity + package + **Care team** only.
 2. **+ Doctor** (therapist / gyn / uro …) → Save → doctor with assigned-only scope sees the course on `/sanatorium`.

@@ -511,7 +511,7 @@ UI paths — required before SHIPPED bump for HOT-AGP-01/02/03. Module `hotel_ag
 
 ## 33. Early checkout unused-nights refund (HOT-CO-04)
 
-UI paths (OpsUI) — ADR: [hotel-early-checkout-unused-nights.md](../../docs/adr/hotel-early-checkout-unused-nights.md).
+UI paths (OpsUI) — ADR: [hotel-early-checkout-unused-nights.md](../../docs/adr/hotel/cashier/hotel-early-checkout-unused-nights.md).
 
 1. Prepaid / posted stay with night-audit lodging for N nights; open check-out **before** planned `checkOutDate` (folio page or chessboard).
 1a. **Card button vs business day:** with business day D still open and planned checkout after D, the footer and the plane show early check-out even when the Baku calendar is already the checkout date. When the business day is on or after checkout, the button is confirm check-out. The unused-nights block below still follows the wall calendar, so a lagged business day can show early check-out without that refund.
@@ -541,7 +541,7 @@ UI paths — spec: [HK-NAFTA-OPS.md](./HK-NAFTA-OPS.md). Secondary HK list table
 
 ## 34b. Department schedules (HOT-DUTY-01) — open, not signed
 
-ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel-department-duty-schedules.md). Do **not** mark SHIPPED until signed.
+ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel/common/hotel-department-duty-schedules.md). Do **not** mark SHIPPED until signed.
 
 1. Sidebar **Schedules** is last before **Settings**; hub `/schedules` (ops labels); HK roster only here (not under Housekeeping staff).
 2. `/schedules/reception` — Board settings start collapsed; open them → bind Workforce org units (+ add a post if needed). On a day cell click **Assign** → person + shift; save; same person on a second post same day → `PERSON_DOUBLE_BOOKED`.
@@ -552,7 +552,7 @@ ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel-department-duty-s
 
 ## 35. Stay amendment + Manual Price (HOT-FO-04) — checklist, not signed
 
-ADR: [hotel-stay-amendment-and-pricing.md](../../docs/adr/hotel-stay-amendment-and-pricing.md). Do **not** mark SHIPPED until signed.
+ADR: [hotel-stay-amendment-and-pricing.md](../../docs/adr/hotel/fo/hotel-stay-amendment-and-pricing.md). Do **not** mark SHIPPED until signed.
 
 1. In-house stay: rack DnD to another door of the **same** charged type → occupancy log APPLIED; folio sell unchanged.
 2. DnD to **other** type with `compUpgrade` → given type set; sell unchanged. Paid type change is **not** DnD — use **Change product from date**.

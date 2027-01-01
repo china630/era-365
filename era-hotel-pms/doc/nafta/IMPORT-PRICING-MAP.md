@@ -2,7 +2,7 @@
 
 **Audience:** platform super-admin running `/admin/import`, developers extending adapters.  
 **Context:** empty DB (greenfield) — **no** `ContractPricingRule`, **no** `ERA_PRICING_LEGACY_FALLBACK`, **no** flat `pricePerNight` as source of truth.  
-**Pricing SoT:** [hotel-dynamic-rate-plans ADR](../../../docs/adr/hotel-dynamic-rate-plans.md) · [09-master-data §9.3](../clone-spec/09-master-data.md)
+**Pricing SoT:** [hotel-dynamic-rate-plans ADR](../../../docs/adr/hotel/common/hotel-dynamic-rate-plans.md) · [09-master-data §9.3](../clone-spec/09-master-data.md)
 
 Related: [ELEKTRAWEB-IMPORT.md](../ELEKTRAWEB-IMPORT.md) (wizard mechanics) · [B2B-GATE.md](./B2B-GATE.md) · [NAFTA-GUEST-INTELLIGENCE runbook](../NAFTA-GUEST-INTELLIGENCE.md)
 
@@ -323,6 +323,6 @@ Store signed-off samples under `era-hotel-pms/doc/nafta/samples/` (gitignored) w
 |-----|-------|
 | [ELEKTRAWEB-IMPORT.md](../ELEKTRAWEB-IMPORT.md) | Wizard access, API, existing 13 templates |
 | [09-master-data.md](../clone-spec/09-master-data.md) | BAR / DERIVED / Add-on rules |
-| [hotel-b2b-sales-contracts ADR](../../../docs/adr/hotel-b2b-sales-contracts.md) | SalesContract import target |
+| [hotel-b2b-sales-contracts ADR](../../../docs/adr/hotel/cashier/hotel-b2b-sales-contracts.md) | SalesContract import target |
 | [process-catalog.md](./process-catalog.md) PROC-24 | Rate / contract setup process |
 | [B2B-GATE.md](./B2B-GATE.md) | Nafta defaults for contracts & banquets |

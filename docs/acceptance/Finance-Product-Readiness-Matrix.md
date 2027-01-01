@@ -153,7 +153,7 @@
 
 ## Cross-product (not Finance sell)
 
-- **F&B buffet food cost run** (HYBRID/residual, warehouse classes FOOD/CHEM/…): ADR [fnb-buffet-cost-attribution.md](../adr/fnb-buffet-cost-attribution.md) · [chef-ready backlog](../adr/fnb-buffet-chef-ready-backlog.md); Waves 5–6 + Phase A–D + chef-ready Finance SCREEN `/inventory/buffet-food-cost` — outlet CatalogField, mismatch banner, SKU variance, Print, INVENTORY_GT hide-until-WH, `#warehouses`→FOOD filter, ISSUES_ONLY → audits/settings; lab seed + unsigned punchlist. UAT open — **not SHOW / not sell**. Does not move Finance Gate/BE/Pilot/edition.
+- **F&B buffet food cost run** (HYBRID/residual, warehouse classes FOOD/CHEM/…): ADR [fnb-buffet-cost-attribution.md](../adr/fnb/common/fnb-buffet-cost-attribution.md) · [chef-ready backlog](../adr/fnb/common/fnb-buffet-chef-ready-backlog.md); Waves 5–6 + Phase A–D + chef-ready Finance SCREEN `/inventory/buffet-food-cost` — outlet CatalogField, mismatch banner, SKU variance, Print, INVENTORY_GT hide-until-WH, `#warehouses`→FOOD filter, ISSUES_ONLY → audits/settings; lab seed + unsigned punchlist. UAT open — **not SHOW / not sell**. Does not move Finance Gate/BE/Pilot/edition.
 
 ## Sell / show rules
 

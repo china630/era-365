@@ -113,7 +113,7 @@ Cross-product marketing and onboarding live on **Orchestrator web**, not Finance
 
 **Hotel FO / IA routes:** `/fo/*` (rack, availability, reservations, room-plan, groups, in-house…), `/hk/*`, `/front-cash/*`, `/night-audit/*`, `/distribution/*`, `/settings/*`. Canon: [MENU-IA-CANON.md](../era-hotel-pms/doc/MENU-IA-CANON.md).
 
-**Hotel crons** (Bearer `HOTEL_CRON_SECRET` when set): `POST /api/cron/auto-bar`, `POST /api/cron/allotment-block-cutoff` (soft-release blocks past cutoff — [ADR hotel-booking-hierarchy](./adr/hotel-booking-hierarchy.md)).
+**Hotel crons** (Bearer `HOTEL_CRON_SECRET` when set): `POST /api/cron/auto-bar`, `POST /api/cron/allotment-block-cutoff` (soft-release blocks past cutoff — [ADR hotel-booking-hierarchy](./adr/hotel/fo/hotel-booking-hierarchy.md)).
 
 | 6 | F&B POS | `era-fnb-pos` | `fnb-pos` | `fnb-pos` | 3202 | `https://fnb-pos.era-365.online/` |
 | 7 | Clinic | `era-clinic` | `clinic` | `clinic` | 3203 | `https://clinic.era-365.online/` |

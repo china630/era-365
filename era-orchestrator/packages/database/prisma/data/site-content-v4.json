@@ -347,13 +347,13 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md"
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md"
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md"
         },
         {
-          "path": "docs/adr/hotel-folio-desk.md"
+          "path": "docs/adr/hotel/fo/hotel-folio-desk.md"
         }
       ],
       "review": "draft"
@@ -454,13 +454,13 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md"
         },
         {
           "path": "docs/adr/era-commercial-catalog.md"
         },
         {
-          "path": "docs/adr/clinic/lis-board-v051.md"
+          "path": "docs/adr/clinic/lab/lis-board-v051.md"
         }
       ],
       "review": "draft"
@@ -561,7 +561,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md"
+          "path": "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md"
         },
         {
           "path": "docs/adr/era-kafe-edition.md"
@@ -4427,13 +4427,13 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md"
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md"
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md"
         },
         {
-          "path": "docs/adr/hotel-folio-desk.md"
+          "path": "docs/adr/hotel/fo/hotel-folio-desk.md"
         }
       ],
       "review": "draft"
@@ -4522,7 +4522,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md"
+          "path": "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md"
         },
         {
           "path": "docs/adr/era-kafe-edition.md"
@@ -4616,10 +4616,10 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/sanatorium-vnext.md"
+          "path": "docs/adr/clinic/sanatorium/sanatorium-vnext.md"
         },
         {
-          "path": "docs/adr/hotel-sanatorium-sellable-packages.md"
+          "path": "docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md"
         },
         {
           "path": "docs/adr/era-commercial-catalog.md"
@@ -4711,7 +4711,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md"
         },
         {
           "path": "docs/adr/era-commercial-catalog.md"
@@ -4792,13 +4792,13 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/lis-board-v051.md"
+          "path": "docs/adr/clinic/lab/lis-board-v051.md"
         },
         {
-          "path": "docs/adr/clinic/lis-instrument-clock.md"
+          "path": "docs/adr/clinic/lab/lis-instrument-clock.md"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md"
         },
         {
           "path": "docs/agent-cards/lab-connector.md"
@@ -4890,10 +4890,10 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md"
         },
         {
-          "path": "docs/adr/clinic/clinic-inpatient-mvp.md"
+          "path": "docs/adr/clinic/common/clinic-inpatient-mvp.md"
         }
       ],
       "review": "draft"
@@ -6161,11 +6161,11 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md",
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md",
           "heading": "preset hotel_city"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md",
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md",
           "heading": "preset hotel_city"
         },
         {
@@ -6199,11 +6199,11 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md",
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md",
           "heading": "preset hotel_resort"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md",
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md",
           "heading": "preset hotel_resort"
         },
         {
@@ -6239,11 +6239,11 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md",
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md",
           "heading": "preset hotel_mini"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md",
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md",
           "heading": "preset hotel_mini"
         },
         {
@@ -6275,11 +6275,11 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/hotel-module-taxonomy.md",
+          "path": "docs/adr/hotel/common/hotel-module-taxonomy.md",
           "heading": "preset hostel_beds"
         },
         {
-          "path": "docs/adr/hotel-channel-manager-pack.md",
+          "path": "docs/adr/hotel/common/hotel-channel-manager-pack.md",
           "heading": "preset hostel_beds"
         },
         {
@@ -6317,11 +6317,11 @@
           "heading": "preset restaurant_cafe"
         },
         {
-          "path": "docs/adr/fnb-buffet-planner.md",
+          "path": "docs/adr/fnb/common/fnb-buffet-planner.md",
           "heading": "preset restaurant_cafe"
         },
         {
-          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md",
+          "path": "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md",
           "heading": "preset restaurant_cafe"
         },
         {
@@ -6357,11 +6357,11 @@
           "heading": "preset restaurant_delivery"
         },
         {
-          "path": "docs/adr/fnb-buffet-planner.md",
+          "path": "docs/adr/fnb/common/fnb-buffet-planner.md",
           "heading": "preset restaurant_delivery"
         },
         {
-          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md",
+          "path": "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md",
           "heading": "preset restaurant_delivery"
         },
         {
@@ -6397,11 +6397,11 @@
           "heading": "preset canteen_buffet"
         },
         {
-          "path": "docs/adr/fnb-buffet-planner.md",
+          "path": "docs/adr/fnb/common/fnb-buffet-planner.md",
           "heading": "preset canteen_buffet"
         },
         {
-          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md",
+          "path": "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md",
           "heading": "preset canteen_buffet"
         },
         {
@@ -6433,15 +6433,15 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/sanatorium-vnext.md",
+          "path": "docs/adr/clinic/sanatorium/sanatorium-vnext.md",
           "heading": "preset sanatorium_full"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset sanatorium_full"
         },
         {
-          "path": "docs/adr/hotel-sanatorium-sellable-packages.md",
+          "path": "docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md",
           "heading": "preset sanatorium_full"
         },
         {
@@ -6469,15 +6469,15 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/sanatorium-vnext.md",
+          "path": "docs/adr/clinic/sanatorium/sanatorium-vnext.md",
           "heading": "preset spa_wellness"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset spa_wellness"
         },
         {
-          "path": "docs/adr/hotel-sanatorium-sellable-packages.md",
+          "path": "docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md",
           "heading": "preset spa_wellness"
         },
         {
@@ -6508,7 +6508,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset clinic_outpatient"
         },
         {
@@ -6516,7 +6516,7 @@
           "heading": "preset clinic_outpatient"
         },
         {
-          "path": "docs/adr/clinic-physio-site-catalog.md",
+          "path": "docs/adr/clinic/common/clinic-physio-site-catalog.md",
           "heading": "preset clinic_outpatient"
         },
         {
@@ -6549,7 +6549,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset clinic_polyclinic"
         },
         {
@@ -6557,7 +6557,7 @@
           "heading": "preset clinic_polyclinic"
         },
         {
-          "path": "docs/adr/clinic-physio-site-catalog.md",
+          "path": "docs/adr/clinic/common/clinic-physio-site-catalog.md",
           "heading": "preset clinic_polyclinic"
         },
         {
@@ -6588,7 +6588,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset physio_rehab"
         },
         {
@@ -6596,7 +6596,7 @@
           "heading": "preset physio_rehab"
         },
         {
-          "path": "docs/adr/clinic-physio-site-catalog.md",
+          "path": "docs/adr/clinic/common/clinic-physio-site-catalog.md",
           "heading": "preset physio_rehab"
         },
         {
@@ -6624,7 +6624,7 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset dental"
         },
         {
@@ -6632,7 +6632,7 @@
           "heading": "preset dental"
         },
         {
-          "path": "docs/adr/clinic-physio-site-catalog.md",
+          "path": "docs/adr/clinic/common/clinic-physio-site-catalog.md",
           "heading": "preset dental"
         },
         {
@@ -6667,11 +6667,11 @@
           "heading": "preset diagnostic_center"
         },
         {
-          "path": "docs/adr/clinic/clinic-diagnostic-catalog-db.md",
+          "path": "docs/adr/clinic/lab/clinic-diagnostic-catalog-db.md",
           "heading": "preset diagnostic_center"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset diagnostic_center"
         }
       ],
@@ -6699,15 +6699,15 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset day_hospital"
         },
         {
-          "path": "docs/adr/clinic/clinic-inpatient-mvp.md",
+          "path": "docs/adr/clinic/common/clinic-inpatient-mvp.md",
           "heading": "preset day_hospital"
         },
         {
-          "path": "docs/adr/clinic/clinic-inpatient-deferred-waves.md",
+          "path": "docs/adr/clinic/common/clinic-inpatient-deferred-waves.md",
           "heading": "preset day_hospital"
         }
       ],
@@ -6731,15 +6731,15 @@
       "contentStatus": "draft",
       "contentSources": [
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset hospital_full"
         },
         {
-          "path": "docs/adr/clinic/clinic-inpatient-mvp.md",
+          "path": "docs/adr/clinic/common/clinic-inpatient-mvp.md",
           "heading": "preset hospital_full"
         },
         {
-          "path": "docs/adr/clinic/clinic-inpatient-deferred-waves.md",
+          "path": "docs/adr/clinic/common/clinic-inpatient-deferred-waves.md",
           "heading": "preset hospital_full"
         }
       ],
@@ -6769,7 +6769,7 @@
           "heading": "preset retail_store"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset retail_store"
         },
         {
@@ -6805,7 +6805,7 @@
           "heading": "preset retail_chain"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset retail_chain"
         },
         {
@@ -6837,7 +6837,7 @@
           "heading": "preset pharmacy"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset pharmacy"
         },
         {
@@ -6869,7 +6869,7 @@
           "heading": "preset marketplace_seller"
         },
         {
-          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md",
+          "path": "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
           "heading": "preset marketplace_seller"
         },
         {

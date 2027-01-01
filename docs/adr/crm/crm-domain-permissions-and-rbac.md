@@ -7,7 +7,7 @@
 **Related:**
 
 - [retail-domain-permissions-and-rbac.md](../retail-domain-permissions-and-rbac.md) — same mechanics, first satellite of this wave
-- [fnb-domain-permissions-and-rbac.md](../fnb-domain-permissions-and-rbac.md) — reference shape
+- [fnb-domain-permissions-and-rbac.md](../fnb/common/fnb-domain-permissions-and-rbac.md) — reference shape
 - [saas-request-tenant-and-vendor-bridges.md](../saas-request-tenant-and-vendor-bridges.md) §2 — one session read per handler
 
 ---

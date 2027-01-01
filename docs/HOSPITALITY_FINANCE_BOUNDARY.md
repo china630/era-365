@@ -17,7 +17,7 @@ This replaces the Elektraweb pattern where ACC screens mixed operational folio w
 | **Agency AR / aging / invoice matching** | **Finance** counterparty reconciliation | Deep link `/crm/counterparties`; bank apply / matching (**H-BL-48**) — not duplicated in PMS |
 | **Agency commission AP / pay** | **Finance** payable snapshot + purchase pay + optional AR↔AP offset | Snapshot table; `hotelCommissionBatchId` on pay → hotel `commission-paid`; offset → `commission-offset-applied` |
 | **Purchases / PO** | **Finance** `/purchases` | Not implemented in hotel (Wave 6+) |
-| **Inventory / stock** | **Finance** `/inventory/*` | Housekeeping chemicals and linen are a zero-price day-document line (`/hk/consumption`). Local `/admin/stock` is not that warehouse balance. Minibar stays a guest folio sale. **Deep link** to Finance warehouse. Clinic procedure TTK write-off: [clinic-procedure-consumable-ttk.md](./adr/clinic-procedure-consumable-ttk.md) and [clinic-service-consumables.md](./adr/clinic/clinic-service-consumables.md). A department posts `InternalConsumption` on the **hotel open business day** and the night-audit day document (purpose `procedure_consumable`, Dr 731 / Cr 201 or 204). A standalone clinic sends `SATELLITE_CLINIC_PROCEDURE_COMPLETED` → `adjustStock` (warn+post, unknown SKU skipped). Delivery mode per clinic org defaults to that split. Not hotel `/admin/stock`, not retail POS. |
+| **Inventory / stock** | **Finance** `/inventory/*` | Housekeeping chemicals and linen are a zero-price day-document line (`/hk/consumption`). Local `/admin/stock` is not that warehouse balance. Minibar stays a guest folio sale. **Deep link** to Finance warehouse. Clinic procedure TTK write-off: [clinic-procedure-consumable-ttk.md](./adr/clinic/common/clinic-procedure-consumable-ttk.md) and [clinic-service-consumables.md](./adr/clinic/common/clinic-service-consumables.md). A department posts `InternalConsumption` on the **hotel open business day** and the night-audit day document (purpose `procedure_consumable`, Dr 731 / Cr 201 or 204). A standalone clinic sends `SATELLITE_CLINIC_PROCEDURE_COMPLETED` → `adjustStock` (warn+post, unknown SKU skipped). Delivery mode per clinic org defaults to that split. Not hotel `/admin/stock`, not retail POS. |
 | POS tickets, KDS, shifts | fb-pos | Full CRUD; room charge → hotel bridge |
 | Banquet BEO | Hotel + fb-pos | Hotel confirms BEO; fb-pos outlet `BANQUET` |
 | Fiscal KKM (guest receipt) | fb-pos / hotel folio | Stub today; real NBC/Cybernet Wave 6+ |
@@ -68,7 +68,7 @@ The hotel event gateway defaults to `orchestrator` (`ERA_EVENT_GATEWAY_MODE`). C
 - `FiscalDocument` — operational invoice register before ERP handoff
 - `integrateToAccounting` — per-document flag for export queue
 - Agency ledger **operational** totals (opening, charges, payments, city ledger) — not GL aging
-- Folio money close (settle, deposits, refunds, checkout gates) — see [ADR hotel-city-ledger-and-fo-money](./adr/hotel-city-ledger-and-fo-money.md)
+- Folio money close (settle, deposits, refunds, checkout gates) — see [ADR hotel-city-ledger-and-fo-money](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md)
 - Planned folio AR phases at checkout: `PENDING_AR` / `TRANSFERRED_AR` (P5) before Finance Paid
 
 ## FO money / City Ledger backlog (P5)
@@ -92,4 +92,4 @@ Coverage rows: `HOT-CASH-*`, `HOT-CL-*`, `HOT-CO-*`, `HOT-NA-*` in [COVERAGE_MAT
 - [era-hotel-pms/doc/clone-spec/01-finance-boundary.md](../era-hotel-pms/doc/clone-spec/01-finance-boundary.md)
 - [era-finance-core/docs/industry-satellite-sync.md](../era-finance-core/docs/industry-satellite-sync.md)
 - [docs/MODULES_CATALOG.md](./MODULES_CATALOG.md)
-- [docs/adr/hotel-city-ledger-and-fo-money.md](./adr/hotel-city-ledger-and-fo-money.md)
+- [docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md)

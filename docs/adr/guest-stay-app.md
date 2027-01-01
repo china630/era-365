@@ -2,7 +2,7 @@
 
 **Status:** Accepted — product decision, **not implemented**. No COVERAGE row, Scaffold, Product Readiness, or edition sell claim until a delivery wave lands.  
 **Date:** 2026-11-11  
-**Related:** [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md) · [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md) · [hotel-reservation-card-and-party-ops.md](./hotel-reservation-card-and-party-ops.md) · [nafta-episode-per-pax.md](./nafta-episode-per-pax.md) · [clinic-episode-as-clinical-course.md](./clinic-episode-as-clinical-course.md) · [clinic-guest-blank-after-payment.md](./clinic-guest-blank-after-payment.md) · [cp-organization-profile-and-branding.md](./cp-organization-profile-and-branding.md) · [org-public-number-and-login-host.md](./org-public-number-and-login-host.md) · [hotel-clinic-lifecycle-outbox.md](./hotel-clinic-lifecycle-outbox.md)
+**Related:** [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md) · [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md) · [hotel-reservation-card-and-party-ops.md](./hotel/fo/hotel-reservation-card-and-party-ops.md) · [nafta-episode-per-pax.md](./clinic/sanatorium/nafta-episode-per-pax.md) · [clinic-episode-as-clinical-course.md](./clinic/common/clinic-episode-as-clinical-course.md) · [clinic-guest-blank-after-payment.md](./clinic/sanatorium/clinic-guest-blank-after-payment.md) · [cp-organization-profile-and-branding.md](./cp-organization-profile-and-branding.md) · [org-public-number-and-login-host.md](./org-public-number-and-login-host.md) · [hotel-clinic-lifecycle-outbox.md](./hotel/fo/hotel-clinic-lifecycle-outbox.md)
 
 ## Context
 
@@ -156,7 +156,7 @@ The other adult’s analyses are not written into this cache. The family cache i
 
 The screen shows the last successful load (“updated yesterday at 18:40”). A transfer older than that stamp is visibly stale, not presented as live. The next Wi-Fi (hotel or any network) refreshes the pack on its own.
 
-The pack stays small because the payload is digital text and a few blanks, not a clinic archive and not a second copy of MDM. Hotel, clinic, and MDM remain the source of record. Document numbers collected on the phone are transient intake, then `globalPersonId`, as in [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md).
+The pack stays small because the payload is digital text and a few blanks, not a clinic archive and not a second copy of MDM. Hotel, clinic, and MDM remain the source of record. Document numbers collected on the phone are transient intake, then `globalPersonId`, as in [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md).
 
 ### 7. Questionnaire before check-in
 

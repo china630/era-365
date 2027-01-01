@@ -14,7 +14,7 @@ Related ADRs: [era-mdm-natural-person-identity.md](./adr/era-mdm-natural-person-
 |-----|--------|----------|-----|-------------|-----------------|-------------|-----|------|
 | era-clinic | PatientRef | `/patients` | patient.service | linkPersonIdentity | MDM-only (`globalPersonId`) | **Strict** | — | **Done** (W1) |
 | era-clinic | Practitioner | `/admin/master-data` | `/api/admin/practitioners` | CP hire + STAFF_PROVISIONED | MDM-only (`globalPersonId`); ops cache T3 | **Strict** create blocked | — | **Done** (v3 E) |
-| era-hotel-pms | Guest | GuestCardModal | `/api/guests`, `/full` PATCH, `/api/mdm/person-ops-profile` | linkPersonIdentity + ops-profile | **MDM-only identity** (W4) | **Strong + ops cache** | [hotel-guest-pii-ops-cache ADR](./adr/hotel-guest-pii-ops-cache.md) | **COMPLIANT** |
+| era-hotel-pms | Guest | GuestCardModal | `/api/guests`, `/full` PATCH, `/api/mdm/person-ops-profile` | linkPersonIdentity + ops-profile | **MDM-only identity** (W4) | **Strong + ops cache** | [hotel-guest-pii-ops-cache ADR](./adr/hotel/fo/hotel-guest-pii-ops-cache.md) | **COMPLIANT** |
 | era-finance-core | Employee | HR modal | `/hr/employees` | resolve on create/update | fin/passport cipher | **Strong** | — | 2 |
 | era-finance-core | Counterparty ИП | CreateCounterpartyModal | POST counterparties | linkPersonIdentity + VÖEN | fin cipher + globalPersonId | **Read-only link** | — | 2 |
 | era-bank-core | BankCustomer NATURAL | teller CIF | cif.service | linkPersonIdentity | globalPersonId only | **Strict** | — | 3 |

@@ -1,6 +1,6 @@
 /**
  * CLI-55 episode / course gates (pure helpers + shared error codes).
- * Canon: docs/adr/clinic-episode-as-clinical-course.md
+ * Canon: docs/adr/clinic/common/clinic-episode-as-clinical-course.md
  */
 
 export const ANAMNESIS_REQUIRED = "ANAMNESIS_REQUIRED";

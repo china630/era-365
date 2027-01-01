@@ -16,7 +16,7 @@ Related (do not conflate):
 
 - Invoice guest portal — [era-finance-core/PRD.md](../../era-finance-core/PRD.md) §4.4.1 (one invoice, no login).  
 - Wholesale credit stub — `GET /api/credit-limit`.  
-- Hotel agency portal / CL — [hotel-agency-portal.md](./hotel-agency-portal.md), [hotel-city-ledger-and-fo-money.md](./hotel-city-ledger-and-fo-money.md).  
+- Hotel agency portal / CL — [hotel-agency-portal.md](./hotel/cashier/hotel-agency-portal.md), [hotel-city-ledger-and-fo-money.md](./hotel/cashier/hotel-city-ledger-and-fo-money.md).  
 - Bank credit/ECL — [era-bank-risk-and-audit.md](./bank/era-bank-risk-and-audit.md) (**out** of this SKU).  
 - Multi-book — [finance-accounting-book.md](./finance-accounting-book.md) (eng-complete; Lab RT deferred). Trade credit is a **separate** Finance domain (AR + shipment gate), not a GAAP follow-up PR. Exposure reads the **default ops** book.
 
@@ -40,7 +40,7 @@ Without the lock, scoring is another aging report. Without policy, the lock stay
 | Buyer identity for the cabinet | **Orchestrator + MDM** (VÖEN / `globalId`); not a second counterparty DB |
 | GL / NAS books | Unchanged; facility is **not** a second ledger |
 
-Hotel city-ledger enforcement is **out of Phases 0–2** (not a Phase 2 deliverable). A later wave may reuse the same `TradeCreditFacility` for hotel agencies; that requires a **separate ADR** and must not mix wholesale buyer billing quota with hotel agency accounts in v1. Until then, hotel keeps `creditLimitAzn` on agency/profile per [hotel-city-ledger-and-fo-money.md](./hotel-city-ledger-and-fo-money.md).
+Hotel city-ledger enforcement is **out of Phases 0–2** (not a Phase 2 deliverable). A later wave may reuse the same `TradeCreditFacility` for hotel agencies; that requires a **separate ADR** and must not mix wholesale buyer billing quota with hotel agency accounts in v1. Until then, hotel keeps `creditLimitAzn` on agency/profile per [hotel-city-ledger-and-fo-money.md](./hotel/cashier/hotel-city-ledger-and-fo-money.md).
 
 ### 3. Visibility (hard rule)
 
@@ -105,7 +105,7 @@ Do not overload `/portal/invoice/{token}` into a credit workspace.
 
 #### 7.1 Buyer portal identity (resolved; no separate identity ADR)
 
-Reuse the **agency portal pattern** from [hotel-agency-portal.md](./hotel-agency-portal.md), adapted for wholesale B2B buyers — **not** staff `OrganizationMembership`, not hotel `AgencyPortalAccount`.
+Reuse the **agency portal pattern** from [hotel-agency-portal.md](./hotel/cashier/hotel-agency-portal.md), adapted for wholesale B2B buyers — **not** staff `OrganizationMembership`, not hotel `AgencyPortalAccount`.
 
 | Concern | Owner |
 |---------|--------|
@@ -264,5 +264,5 @@ Pure function `suggestTradeCreditLimit` (no Nest/Prisma). Staff-only.
 - [era-architecture-boundaries](../CONTROL_PLANE_ARCHITECTURE.md) — control plane vs Finance vs satellites  
 - [mdm-legal-entity-vs-finance-counterparty-registry.md](./mdm-legal-entity-vs-finance-counterparty-registry.md)  
 - [era-commercial-catalog.md](./era-commercial-catalog.md)  
-- [hotel-agency-portal.md](./hotel-agency-portal.md) — identity pattern for §7.1  
+- [hotel-agency-portal.md](./hotel/cashier/hotel-agency-portal.md) — identity pattern for §7.1  
 - Wholesale module map: `era-wholesale/.cursor/rules/era-wholesale-module-map.mdc`  

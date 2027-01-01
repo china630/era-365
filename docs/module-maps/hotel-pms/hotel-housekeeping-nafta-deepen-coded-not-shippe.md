@@ -7,7 +7,7 @@
 | `/hk/rooms` | `GET /api/rooms`, `POST /api/housekeeping/condition` | Hotel-wide cleanliness board. Occupied door accepts Dirty/Pickup/Clean from HK; Inspected stays vacant-only |
 | `/hk/maids` | `GET/POST /api/housekeeping/maids`, `GET /api/housekeeping/personnel` (CP picker: name, org unit, position) | Link CP employment; org-unit filter; `Name (position)`; change department; unlink (soft); hotel stores HK department and ƏG |
 | `/hk/mobile` | sheet + `POST /api/housekeeping/outcome` + `POST /api/housekeeping/discrepancy` | Auto-select self when session name matches rotation; outcomes including İstəmədi; Skip/Sleep; empty CTA to rotation |
-| `/hk/roster` | `GET/POST /api/housekeeping/roster` | Week filter; Propose PRIMARY / Accrue ƏG SECONDARY; E/L/N/OFF/ƏG cells. Type `WEEK_ZONE` in [ADR hotel-department-duty-schedules](../../adr/hotel-department-duty-schedules.md). **Primary home = Schedules** (not under HK staff) |
+| `/hk/roster` | `GET/POST /api/housekeeping/roster` | Week filter; Propose PRIMARY / Accrue ƏG SECONDARY; E/L/N/OFF/ƏG cells. Type `WEEK_ZONE` in [ADR hotel-department-duty-schedules](../../adr/hotel/common/hotel-department-duty-schedules.md). **Primary home = Schedules** (not under HK staff) |
 | `/schedules` | `GET /api/duty-schedules/catalog` | Hub: HK + reception + security + engineering |
 | `/schedules/reception` `/schedules/security` | `GET/POST /api/duty-schedules/:dept/week` (+ copyPreviousWeek), binding, personnel, axes | `WEEK_POST`; in-cell assign; Workforce picker; one person ≠ two posts same day; draft/approve; UAT §34b open |
 | `/schedules/engineering` | same APIs (`ENGINEERING`) | `WEEK_CREW`; crew zones; does not replace work orders |

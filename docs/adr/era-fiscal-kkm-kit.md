@@ -2,8 +2,8 @@
 
 **Status:** Accepted  
 **Date:** 2026-09-20  
-**Extends:** [sanatorium-vnext.md](./sanatorium-vnext.md) SV7 / SV14 · [org-operating-mode.md](./org-operating-mode.md) · [unified-settlement-hub.md](./unified-settlement-hub.md) · [saas-request-tenant-and-vendor-bridges.md](./saas-request-tenant-and-vendor-bridges.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [era-kafe-edition.md](./era-kafe-edition.md) · [era-commercial-catalog.md](./era-commercial-catalog.md)  
-**Does not replace:** [hotel-eqaime-readonly-boundary.md](./hotel-eqaime-readonly-boundary.md) (B2B e-qaimə ≠ guest KKM receipt)
+**Extends:** [sanatorium-vnext.md](./clinic/sanatorium/sanatorium-vnext.md) SV7 / SV14 · [org-operating-mode.md](./org-operating-mode.md) · [unified-settlement-hub.md](./unified-settlement-hub.md) · [saas-request-tenant-and-vendor-bridges.md](./saas-request-tenant-and-vendor-bridges.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [era-kafe-edition.md](./era-kafe-edition.md) · [era-commercial-catalog.md](./era-commercial-catalog.md)  
+**Does not replace:** [hotel-eqaime-readonly-boundary.md](./hotel/cashier/hotel-eqaime-readonly-boundary.md) (B2B e-qaimə ≠ guest KKM receipt)
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 **Source PDF (in repo):** [hotel-costing-and-pricing-usali.pdf](./hotel-costing-and-pricing-usali.pdf)  
 **Origin:** research note «Учет расходов и ценообразование в отелях» (imported 2026-08-10).  
-**Product ADR:** [hotel-bar-accounting-vs-package-sell.md](../../../../docs/adr/hotel-bar-accounting-vs-package-sell.md)
+**Product ADR:** [hotel-bar-accounting-vs-package-sell.md](../../../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md)
 
 This digest is the **implementation brief** for future ERA work (hotel PMS + finance). It does not replace Nafta commercial PDF packages.
 
@@ -92,4 +92,4 @@ Used when building management P&L (USALI-style), separate from fiscal single-inv
 
 - [BAR_DERIVED_2026.md](../BAR_DERIVED_2026.md) — current BAR matrices & components  
 - [IMPORT_FILE_CHECKLIST.md](../IMPORT_FILE_CHECKLIST.md) § A2 — commercial package policy  
-- [hotel-dynamic-rate-plans.md](../../../../docs/adr/hotel-dynamic-rate-plans.md) — BASE/DERIVED engine  
+- [hotel-dynamic-rate-plans.md](../../../../docs/adr/hotel/common/hotel-dynamic-rate-plans.md) — BASE/DERIVED engine  

@@ -2,7 +2,7 @@
 
 Source: NotebookLM export 2026-05-25. E2E processes for ERA mapping — not per-screen specs.
 
-**ERA status (2026-08-03):** MVP/core mapped below ≠ Opera-depth. FO money + City Ledger gaps = backlog **P5** (`H-BL-40…48`) · [ADR](../../../docs/adr/hotel-city-ledger-and-fo-money.md) · [COVERAGE_MATRIX](../../../docs/COVERAGE_MATRIX.md) `HOT-CASH-*` / `HOT-CL-*`.
+**ERA status (2026-08-03):** MVP/core mapped below ≠ Opera-depth. FO money + City Ledger gaps = backlog **P5** (`H-BL-40…48`) · [ADR](../../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md) · [COVERAGE_MATRIX](../../../docs/COVERAGE_MATRIX.md) `HOT-CASH-*` / `HOT-CL-*`.
 
 | process_id | ERA note |
 | :--- | :--- |

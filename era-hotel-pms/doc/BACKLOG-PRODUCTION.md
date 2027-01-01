@@ -107,7 +107,7 @@ Source: hospitality business-process review vs ecosystem readiness (hotel + fb +
 
 ### P5 — FO money close + City Ledger (2026-08-03)
 
-Honest audit vs Opera-like CL. ADR: [docs/adr/hotel-city-ledger-and-fo-money.md](../../docs/adr/hotel-city-ledger-and-fo-money.md). Coverage: `HOT-CASH-*` / `HOT-CL-*` / `HOT-CO-*` / `HOT-NA-*` in [COVERAGE_MATRIX.md](../../docs/COVERAGE_MATRIX.md).
+Honest audit vs Opera-like CL. ADR: [docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md](../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md). Coverage: `HOT-CASH-*` / `HOT-CL-*` / `HOT-CO-*` / `HOT-NA-*` in [COVERAGE_MATRIX.md](../../docs/COVERAGE_MATRIX.md).
 
 | ID | Task | Primary owner | Status | Notes |
 |----|------|---------------|--------|-------|
@@ -125,7 +125,7 @@ Honest audit vs Opera-like CL. ADR: [docs/adr/hotel-city-ledger-and-fo-money.md]
 
 | ID | Task | Primary owner | Status | Notes |
 |----|------|---------------|--------|-------|
-| H-BL-49 | **Unused-nights refund at checkout** | hotel-pms | **Done** | ADR [hotel-early-checkout-unused-nights.md](../../docs/adr/hotel-early-checkout-unused-nights.md); HOT-CO-04 SHIPPED; net of 18% VAT; default CASH; all folios |
+| H-BL-49 | **Unused-nights refund at checkout** | hotel-pms | **Done** | ADR [hotel-early-checkout-unused-nights.md](../../docs/adr/hotel/cashier/hotel-early-checkout-unused-nights.md); HOT-CO-04 SHIPPED; net of 18% VAT; default CASH; all folios |
 
 **Already MVP (do not re-scope as greenfield):** transfers `HOT-XFER-01`, banquets `HOT-BEO-01`, settle `HOT-CASH-01`, agency CL snapshot `HOT-CL-03`, NA core `HOT-NA-01`.
 
@@ -133,11 +133,11 @@ Honest audit vs Opera-like CL. ADR: [docs/adr/hotel-city-ledger-and-fo-money.md]
 
 | ID | Task | Primary owner | Status | Notes |
 |----|------|---------------|--------|-------|
-| H-BL-50 | **Nafta weekend tours** (`/tours`, roster, `TOUR` charge, desk/folio line-pay) | hotel-pms | **Done** | ADR [hotel-guest-tours.md](../../docs/adr/hotel-guest-tours.md); ops [TOURS-NAFTA-OPS.md](./TOURS-NAFTA-OPS.md); HOT-TOUR-01 SHIPPED. Not concierge. Not `/front-cash/pending`. |
+| H-BL-50 | **Nafta weekend tours** (`/tours`, roster, `TOUR` charge, desk/folio line-pay) | hotel-pms | **Done** | ADR [hotel-guest-tours.md](../../docs/adr/hotel/fo/hotel-guest-tours.md); ops [TOURS-NAFTA-OPS.md](./TOURS-NAFTA-OPS.md); HOT-TOUR-01 SHIPPED. Not concierge. Not `/front-cash/pending`. |
 
 ### P8 — Vouchers / promos / certificates (Opera split — debt 2026-09-07)
 
-Do **not** collapse into one field. ADR: [docs/adr/hotel-vouchers-promotions-certificates.md](../../docs/adr/hotel-vouchers-promotions-certificates.md).
+Do **not** collapse into one field. ADR: [docs/adr/hotel/cashier/hotel-vouchers-promotions-certificates.md](../../docs/adr/hotel/cashier/hotel-vouchers-promotions-certificates.md).
 
 | ID | Task | Primary owner | Status | Notes |
 |----|------|---------------|--------|-------|

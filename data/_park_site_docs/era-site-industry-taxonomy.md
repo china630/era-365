@@ -78,7 +78,7 @@
   - **Курортный отель** (`hotel_resort`, Работает) — существует в БД; пакет Hotel Resort. Prefill: `bundle:Hotel Resort`
   - **Мини-отель / апарт-отель** (`hotel_mini`, Работает) — НОВЫЙ: масштаб 10 номеров, без каналов (утверждено 2026-12-02). Prefill: `industry_hotel_pms, hotel_core, hotel_housekeeping`
   - **Хостел (по койко-местам)** (`hostel_beds`, Скоро) — учёт койко-мест в PMS в docs не описан. Prefill: `нет prefill`
-- Источники для контента: `docs/adr/hotel-module-taxonomy.md`; `docs/adr/hotel-channel-manager-pack.md`; `docs/MODULES_CATALOG.md#era-hotel-pms`; `docs/editions/hotel.yaml`
+- Источники для контента: `docs/adr/hotel/common/hotel-module-taxonomy.md`; `docs/adr/hotel/common/hotel-channel-manager-pack.md`; `docs/MODULES_CATALOG.md#era-hotel-pms`; `docs/editions/hotel.yaml`
 
 ### Рестораны и кафе — `restaurants` · Работает
 
@@ -91,7 +91,7 @@
   - **Кафе / ресторан** (`restaurant_cafe`, Работает) — существует в БД. Prefill: `industry_fnb_pos`
   - **Ресторан с доставкой** (`restaurant_delivery`, Работает) — НОВЫЙ: KDS + хаб доставки (M11, M13 DONE). Prefill: `industry_fnb_pos, fnb_kitchen_kds, fnb_delivery_hub`
   - **Столовая / шведский стол** (`canteen_buffet`, Пилот) — НОВЫЙ: ADR fnb-buffet-planner; Pilot UAT открыт. Prefill: `industry_fnb_pos, fnb_buffet_planner, fnb_recipes_bom`
-- Источники для контента: `docs/MODULES_CATALOG.md#era-fnb-pos`; `docs/adr/fnb-buffet-planner.md`; `docs/adr/fnb-outlet-capabilities-and-gate.md`; `docs/editions/fnb.yaml`
+- Источники для контента: `docs/MODULES_CATALOG.md#era-fnb-pos`; `docs/adr/fnb/common/fnb-buffet-planner.md`; `docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md`; `docs/editions/fnb.yaml`
 
 ### Санатории — `sanatoriums` · Пилот
 
@@ -104,7 +104,7 @@
 - Типы бизнеса:
   - **Санаторий (проживание + лечение)** (`sanatorium_full`, Пилот) — из calcPrefill отрасли; ADR sanatorium-vnext. Prefill: `bundle:Hotel Sanatorium, industry_clinic, clinic_sanatorium`
   - **SPA / wellness-центр** (`spa_wellness`, Скоро) — preset `wellness` решён в ADR SV8, готовность в коде проверить. Prefill: `нет prefill`
-- Источники для контента: `docs/adr/clinic/sanatorium-vnext.md`; `docs/adr/clinic/clinic-product-lines-and-presets.md`; `docs/adr/hotel-sanatorium-sellable-packages.md`; `docs/NAFTA_SANATORIUM_UAT.md`
+- Источники для контента: `docs/adr/clinic/sanatorium/sanatorium-vnext.md`; `docs/adr/clinic/common/clinic-product-lines-and-presets.md`; `docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md`; `docs/NAFTA_SANATORIUM_UAT.md`
 
 ### Клиники и медцентры — `clinics` · Пилот
 
@@ -118,7 +118,7 @@
   - **Поликлиника с лабораторией и страховкой** (`clinic_polyclinic`, Пилот) — НОВЫЙ из модулей Clinic. Prefill: `industry_clinic, clinic_registry_emr, clinic_lab, clinic_insurance`
   - **Физиотерапия и реабилитация** (`physio_rehab`, Пилот) — ADR clinic-physio-site-catalog; проверить. Prefill: `industry_clinic, clinic_nurse_roster`
   - **Стоматология** (`dental`, Скоро) — отдельной логики (зубная формула) в docs нет. Prefill: `нет prefill`
-- Источники для контента: `docs/adr/clinic/clinic-product-lines-and-presets.md`; `docs/CLINIC_DOC_API_UI_AUDIT.md`; `docs/adr/clinic-physio-site-catalog.md`; `docs/editions/clinic.yaml`
+- Источники для контента: `docs/adr/clinic/common/clinic-product-lines-and-presets.md`; `docs/CLINIC_DOC_API_UI_AUDIT.md`; `docs/adr/clinic/common/clinic-physio-site-catalog.md`; `docs/editions/clinic.yaml`
 
 ### Лаборатории и диагностика — `laboratories` · Пилот
 
@@ -129,7 +129,7 @@
 - Интеграции (I/O): ERA Core, Workforce, CRM
 - Типы бизнеса:
   - **Диагностический центр / лаборатория** (`diagnostic_center`, Пилот) — ADR lis-connector (MVP API 01.12.2026), UAT на живых анализаторах открыт. Prefill: `industry_clinic, clinic_lab`
-- Источники для контента: `docs/adr/clinic/lis-connector.md`; `docs/adr/clinic/clinic-diagnostic-catalog-db.md`; `docs/adr/clinic/clinic-product-lines-and-presets.md`
+- Источники для контента: `docs/adr/clinic/lis-connector.md`; `docs/adr/clinic/lab/clinic-diagnostic-catalog-db.md`; `docs/adr/clinic/common/clinic-product-lines-and-presets.md`
 
 ### Больницы и стационары — `hospitals` · Пилот
 
@@ -141,7 +141,7 @@
 - Типы бизнеса:
   - **Дневной стационар** (`day_hospital`, Пилот) — ADR clinic-product-lines D2 `inpatient_day`; существует как prefill отрасли. Prefill: `industry_clinic, clinic_inpatient, clinic_nurse_roster`
   - **Многопрофильная больница (полная HIS)** (`hospital_full`, Скоро) — ADR D3: операционные, MAR, DRG — отдельный appendix, не заявлять. Prefill: `нет prefill`
-- Источники для контента: `docs/adr/clinic/clinic-product-lines-and-presets.md`; `docs/adr/clinic/clinic-inpatient-mvp.md`; `docs/adr/clinic/clinic-inpatient-deferred-waves.md`
+- Источники для контента: `docs/adr/clinic/common/clinic-product-lines-and-presets.md`; `docs/adr/clinic/common/clinic-inpatient-mvp.md`; `docs/adr/clinic/common/clinic-inpatient-deferred-waves.md`
 
 ### Розница — `retail` · Пилот
 
@@ -156,7 +156,7 @@
   - **Сеть магазинов** (`retail_chain`, Пилот) — НОВЫЙ: масштаб кассы, промо, автопополнение. Prefill: `industry_retail, retail_promotions, retail_omni_replenish`
   - **Аптека** (`pharmacy`, Скоро) — preset `pharmacy` упомянут в ADR (Outlet.preset); требования к лекарственному учёту в docs не описаны. Prefill: `нет prefill`
   - **Онлайн-продавец / маркетплейсы** (`marketplace_seller`, Скоро) — M10 Umico/Kaspi — webhook stub. Prefill: `нет prefill`
-- Источники для контента: `docs/MODULES_CATALOG.md#era-retail-pos`; `docs/adr/clinic/clinic-product-lines-and-presets.md`; `docs/editions/retail.yaml`
+- Источники для контента: `docs/MODULES_CATALOG.md#era-retail-pos`; `docs/adr/clinic/common/clinic-product-lines-and-presets.md`; `docs/editions/retail.yaml`
 
 ### Опт и дистрибуция — `wholesale` · Работает
 

@@ -44,7 +44,7 @@ Cross-cutting commercial services sold **on top of** ERA Core and industry satel
 | **Care** | booking + notifications + portal | clinic |
 | **Fleet & Service** | booking + notifications + vehicle reminders | auto-sto |
 
-**Not platform add-ons:** ElectraWeb hotel features (Channel Manager, SPA, Guest tasks, Banquets…) are **`hotel_*` modules** in `pricing_modules`, gated by `industry_hotel_pms`. See [`docs/adr/hotel-module-taxonomy.md`](./adr/hotel-module-taxonomy.md) and [`MODULES_CATALOG.md`](./MODULES_CATALOG.md) § Hospitality.
+**Not platform add-ons:** ElectraWeb hotel features (Channel Manager, SPA, Guest tasks, Banquets…) are **`hotel_*` modules** in `pricing_modules`, gated by `industry_hotel_pms`. See [`docs/adr/hotel/common/hotel-module-taxonomy.md`](./adr/hotel/common/hotel-module-taxonomy.md) and [`MODULES_CATALOG.md`](./MODULES_CATALOG.md) § Hospitality.
 
 ---
 

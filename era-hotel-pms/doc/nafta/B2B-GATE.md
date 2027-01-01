@@ -23,6 +23,6 @@ Documented order: **contract allotment block > OTA channel quota > BAR**.
 ## Related docs
 
 - [BACKLOG-PRODUCTION.md § P4 + P5](../BACKLOG-PRODUCTION.md)
-- [docs/adr/hotel-b2b-sales-contracts.md](../../docs/adr/hotel-b2b-sales-contracts.md)
-- [docs/adr/hotel-city-ledger-and-fo-money.md](../../docs/adr/hotel-city-ledger-and-fo-money.md)
+- [docs/adr/hotel/cashier/hotel-b2b-sales-contracts.md](../../../docs/adr/hotel/cashier/hotel-b2b-sales-contracts.md)
+- [docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md](../../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md)
 - [process-catalog.md](./process-catalog.md) — PROC-24 replacement UAT

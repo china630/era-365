@@ -6,7 +6,7 @@
 **Related:**
 
 - [cp-domain-permissions-and-rbac.md](./cp-domain-permissions-and-rbac.md) — org matrix SoT + JWT `permissions[]`
-- [clinic-domain-permissions-and-rbac.md](./clinic-domain-permissions-and-rbac.md) / [hotel-domain-permissions-and-rbac.md](./hotel-domain-permissions-and-rbac.md) — satellite Variant A (local matrix UI)
+- [clinic-domain-permissions-and-rbac.md](./clinic/common/clinic-domain-permissions-and-rbac.md) / [hotel-domain-permissions-and-rbac.md](./hotel/common/hotel-domain-permissions-and-rbac.md) — satellite Variant A (local matrix UI)
 - Catalog SSOT: `packages/era-contracts` (`CP_PERMISSION`, `sessionHasAnyCpPermission`, legacy aliases)
 
 ---

@@ -18,7 +18,7 @@ Tenant → Practitioner → Room → Appointment → Visit → VisitServiceLine
 
 ## Clinical course (CLI-55 canon — not shipped)
 
-SoR: [docs/adr/clinic/clinic-episode-as-clinical-course.md](../docs/adr/clinic/clinic-episode-as-clinical-course.md).
+SoR: [docs/adr/clinic/common/clinic-episode-as-clinical-course.md](../docs/adr/clinic/common/clinic-episode-as-clinical-course.md).
 
 ```text
 PatientRef (identity: name, sex, DOB, blood, identifiers)
@@ -36,7 +36,7 @@ Hotel checkout still closes IN_HOUSE. Walk-in close is reception + weekly cron a
 
 ## Courses without a hotel room (CLI-69 — SCREEN)
 
-SoR: [docs/adr/clinic/clinic-course-without-room.md](../docs/adr/clinic/clinic-course-without-room.md).
+SoR: [docs/adr/clinic/sanatorium/clinic-course-without-room.md](../docs/adr/clinic/sanatorium/clinic-course-without-room.md).
 
 | Method | Path | Notes |
 |--------|------|-------|
@@ -97,7 +97,7 @@ Event: `SATELLITE_CLINIC_LAB_ORDER_COMPLETED` — `labOrderId`, `visitId?`, `pat
 
 ## Scheduling time layers (sanatorium)
 
-Canon: [docs/adr/clinic/clinic-scheduling-time-layers.md](../docs/adr/clinic/clinic-scheduling-time-layers.md).
+Canon: [docs/adr/clinic/common/clinic-scheduling-time-layers.md](../docs/adr/clinic/common/clinic-scheduling-time-layers.md).
 
 | Layer | Target field | Today |
 |-------|----------------|-------|

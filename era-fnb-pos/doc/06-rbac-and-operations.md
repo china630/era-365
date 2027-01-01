@@ -1,6 +1,6 @@
 # 06. RBAC and operations
 
-**Canon:** [docs/adr/fnb-domain-permissions-and-rbac.md](../../docs/adr/fnb-domain-permissions-and-rbac.md)  
+**Canon:** [docs/adr/fnb/common/fnb-domain-permissions-and-rbac.md](../../docs/adr/fnb/common/fnb-domain-permissions-and-rbac.md)  
 **SSOT keys:** `era-fnb-pos/src/lib/auth/permissions.ts`
 
 ## Model (Variant A)

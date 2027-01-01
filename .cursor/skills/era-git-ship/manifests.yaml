@@ -26,7 +26,7 @@ scopes:
       - docs/adr/production-calendar-ecosystem.md
       - docs/adr/reference-data-ecosystem.md
       - docs/adr/reference-data-phase2-catalogs.md
-      - docs/adr/hotel-auto-pricing-production-calendar.md
+      - docs/adr/hotel/common/hotel-auto-pricing-production-calendar.md
       - docs/REFERENCE_DATA_CONSUMER_AUDIT.md
       - scripts/audit-reference-data.mjs
       - scripts/smoke-data-hub.mjs

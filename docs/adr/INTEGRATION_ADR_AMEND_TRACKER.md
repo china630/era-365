@@ -57,7 +57,7 @@ Delta: [audit-snapshots/r1-delta-2026-06-16.md](../audit-snapshots/r1-delta-2026
 
 | Artifact | Doc status | Code |
 |----------|------------|------|
-| [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md) | **Accepted** (W1-04 + W4-00 single lifecycle) | W4 DROP columns |
+| [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md) | **Accepted** (W1-04 + W4-00 single lifecycle) | W4 DROP columns |
 | [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md) Guest tier | Amended → Strong + ops cache | W4 |
 | [workforce-identity-and-hr-provisioning.md](./workforce-identity-and-hr-provisioning.md) Guest line | Amended → hotel ADR link | — |
 

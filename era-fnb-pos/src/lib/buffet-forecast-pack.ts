@@ -1,6 +1,6 @@
 /**
  * Buffet forecast pack (Wave 6) — guest-night bands × key SKU norms.
- * Canon: docs/adr/fnb-buffet-cost-attribution.md
+ * Canon: docs/adr/fnb/common/fnb-buffet-cost-attribution.md
  */
 
 export type ForecastKeySkuNorm = {

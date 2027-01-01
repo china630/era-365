@@ -7,7 +7,7 @@ Split by area so agents open one part. Content of each part is the original text
 
 # era-clinic module map
 
-Architecture: [doc/ARCHITECTURE.md](../../doc/ARCHITECTURE.md) · ADR: [clinic-product-lines-and-presets.md](../adr/clinic/clinic-product-lines-and-presets.md) · [clinic-multi-resource-scheduling.md](../adr/clinic/clinic-multi-resource-scheduling.md)
+Architecture: [doc/ARCHITECTURE.md](../../doc/ARCHITECTURE.md) · ADR: [clinic-product-lines-and-presets.md](../adr/clinic/common/clinic-product-lines-and-presets.md) · [clinic-multi-resource-scheduling.md](../adr/clinic/common/clinic-multi-resource-scheduling.md)
 
 **Acceptance SSOT:** [Clinic-Acceptance-System](../acceptance/Clinic-Acceptance-System.md) · [Product-Readiness](../acceptance/Clinic-Product-Readiness-Matrix.md) · [Implementation-Matrix](../acceptance/Clinic-Implementation-Matrix.md) · edition [`docs/editions/clinic.yaml`](../editions/clinic.yaml)
 

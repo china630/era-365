@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-06-10  
-**Related:** [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [org-operating-mode.md](./org-operating-mode.md) · [sanatorium-vnext.md](./sanatorium-vnext.md) SV5/SV14
+**Related:** [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [org-operating-mode.md](./org-operating-mode.md) · [sanatorium-vnext.md](./clinic/sanatorium/sanatorium-vnext.md) SV5/SV14
 
 ## Context
 

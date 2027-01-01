@@ -27,5 +27,5 @@
 ## Related
 
 - Extract: `reports/nafta-ew-notes-2026/README.md`
-- Dual-run SKU: `docs/adr/nafta-medical-sku-dual-run.md`
+- Dual-run SKU: `docs/adr/clinic/sanatorium/nafta-medical-sku-dual-run.md`
 - Import matrix: `era-hotel-pms/doc/ELEKTRAWEB-IMPORT.md`

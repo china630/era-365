@@ -1,7 +1,7 @@
 /**
  * Physio catalog: satellite base templates then Nafta org overlay.
  * Run: npx tsx prisma/seed-physio-catalog.ts
- * ADR: docs/adr/clinic-catalog-template-overlay.md
+ * ADR: docs/adr/clinic/common/clinic-catalog-template-overlay.md
  */
 import { PrismaClient } from "@prisma/client";
 import { requireSeedOrgId, seedPhysioBase, seedPhysioNafta } from "./seed-physio-catalog-lib";

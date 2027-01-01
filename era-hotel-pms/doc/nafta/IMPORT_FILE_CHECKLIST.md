@@ -60,7 +60,7 @@ Source: sales / front-office WhatsApp answers to package PDF questions. FB board
 | Children (board) | Under **6**: **1st child free**, **2nd paid**; meals same as adult portions. (Align with PDF child/extra-bed rows when seeding.) |
 | Blackout / holidays | **Surcharge** (extra fee), not a different room/board product. |
 | Agency / corporate | **FB applies the same** as public package rules. |
-| BAR role | **Accounting base** + recommended floor (folio/night-audit split). May be market-dictated; composition `RO + serviceFee×N + meals×N`. See [ADR](../../../docs/adr/hotel-bar-accounting-vs-package-sell.md). |
+| BAR role | **Accounting base** + recommended floor (folio/night-audit split). May be market-dictated; composition `RO + serviceFee×N + meals×N`. See [ADR](../../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md). |
 | Service fee | **6 AZN / person / night** (sell); COGS historically ~5. Versioned setting + history (planned). |
 | Extra adult | Only **service fee + meals** (BB +31, FB +81). RO is shared — not doubled. |
 | Package sell | **Manual** (sales). **Not required** to equal BAR. Store **cost floor** + **sell** with history/audit (planned). |
@@ -135,4 +135,4 @@ Commercial package on the hotel reservation is **not** just a folio price. Selec
 
 **Import rule:** seed hotel medical rate plans and clinic program templates **from the same package codes** before cutover stays; otherwise check-in opens an episode with no schedule. Clinic Excel import for historical `Randevular` is separate (past appointments); **forward** scheduling for new stays comes from templates above, not from WO dumps.
 
-**Over-quota:** completion beyond `quotaTotal` → charge hotel folio (included stays are audit-only / no double sell). See ADR [sanatorium-vnext.md](../../../docs/adr/sanatorium-vnext.md) **SV11**.
+**Over-quota:** completion beyond `quotaTotal` → charge hotel folio (included stays are audit-only / no double sell). See ADR [sanatorium-vnext.md](../../../docs/adr/clinic/sanatorium/sanatorium-vnext.md) **SV11**.

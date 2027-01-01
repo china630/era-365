@@ -2,7 +2,7 @@
 
 **Status:** Accepted — Wave 4 (2026-09-18)  
 **Date:** 2026-09-18  
-**Relates:** [clinic-domain-permissions-and-rbac.md](./clinic-domain-permissions-and-rbac.md), [hotel-domain-permissions-and-rbac.md](./hotel-domain-permissions-and-rbac.md), [cp-core-workforce-hub.md](./cp-core-workforce-hub.md)
+**Relates:** [clinic-domain-permissions-and-rbac.md](./clinic/common/clinic-domain-permissions-and-rbac.md), [hotel-domain-permissions-and-rbac.md](./hotel/common/hotel-domain-permissions-and-rbac.md), [cp-core-workforce-hub.md](./cp-core-workforce-hub.md)
 
 ## Context
 

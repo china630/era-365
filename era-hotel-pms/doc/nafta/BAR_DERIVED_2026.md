@@ -1,7 +1,7 @@
 # Nafta — BAR accounting base (2026)
 
 **Status:** Product-locked 2026-08-10.  
-**ADR:** [hotel-bar-accounting-vs-package-sell.md](../../../docs/adr/hotel-bar-accounting-vs-package-sell.md)  
+**ADR:** [hotel-bar-accounting-vs-package-sell.md](../../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md)  
 **Costing reference:** [reference/hotel-costing-and-pricing-usali.md](./reference/hotel-costing-and-pricing-usali.md) (+ PDF in same folder)
 
 ## Product rules (locked)
@@ -115,6 +115,6 @@ Premium / Dermo / Detoks: flat PDF sell; room class JR/DLX; BAR row for that roo
 - [x] Settings UI: versioned `SVC_FEE` / meals sell+COGS + history — `/settings/pricing-components` (HOT-PC-01)
 - [ ] Package `costFloor` + `sellPrice` versions + audit
 - [ ] BAR calendar shows **recommended min** from components (USALI/CPOR path)
-- [ ] **Management dashboard** (`HOT-UE-01`): BEP, CPOR stack, article COGS/sell trends, below-floor risks — [ADR §5](../../../docs/adr/hotel-bar-accounting-vs-package-sell.md)
+- [ ] **Management dashboard** (`HOT-UE-01`): BEP, CPOR stack, article COGS/sell trends, below-floor risks — [ADR §5](../../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md)
 - [ ] Finance allocation engine → period CPOR (see reference digest Phase B)
 - [ ] Hotel sign-off if market BAR diverges permanently from composed ladder

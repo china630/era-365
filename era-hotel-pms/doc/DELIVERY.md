@@ -40,8 +40,8 @@ MVP go-live criteria from [clone-spec/12-user-stories-index.md](clone-spec/12-us
 
 ## Stage 4 — Night audit (NA-01, NA-02)
 
-> **Honesty (2026-08-03):** core EOD = COVERAGE **HOT-NA-01 SHIPPED**. Polish = **HOT-NA-02 / H-BL-44 SHIPPED** — see [ADR hotel-city-ledger-and-fo-money](../../docs/adr/hotel-city-ledger-and-fo-money.md).  
-> **MENU-IA deepen (2026-08-07):** cash journal + EOD P1 grids + updates CSV — [MENU-IA-DEEPEN-AUDIT.md](./MENU-IA-DEEPEN-AUDIT.md). HOT-CASH-06 / HOT-NA-03 / HOT-NA-04 = SHIPPED (UAT-SMOKE §28). HOT-NA-05 = STUB ([ADR hotel-year-end-calendar](../../docs/adr/hotel-year-end-calendar.md)).
+> **Honesty (2026-08-03):** core EOD = COVERAGE **HOT-NA-01 SHIPPED**. Polish = **HOT-NA-02 / H-BL-44 SHIPPED** — see [ADR hotel-city-ledger-and-fo-money](../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md).  
+> **MENU-IA deepen (2026-08-07):** cash journal + EOD P1 grids + updates CSV — [MENU-IA-DEEPEN-AUDIT.md](./MENU-IA-DEEPEN-AUDIT.md). HOT-CASH-06 / HOT-NA-03 / HOT-NA-04 = SHIPPED (UAT-SMOKE §28). HOT-NA-05 = STUB ([ADR hotel-year-end-calendar](../../docs/adr/hotel/common/hotel-year-end-calendar.md)).
 
 - [x] BusinessDay, NightAuditRun
 - [x] `SATELLITE_HOTEL_NIGHT_AUDIT_CLOSED` event
@@ -116,7 +116,7 @@ MVP go-live criteria from [clone-spec/12-user-stories-index.md](clone-spec/12-us
 - [x] `POST /api/auth/sso/exchange` — Financial_Auditor (cross-system, no seat quota)
 - [x] UI: `/login`, `/bookings/new`, `/folio/[reservationId]`, `/admin/users`
 - [x] Chessboard: AppNav, permission-gated actions, folio link
-- [x] Variant A: `Role.isSystem` / clone, `/settings/access`, DB-authoritative guards (`Hotel_Admin` no bypass) — ADR `docs/adr/hotel-domain-permissions-and-rbac.md`
+- [x] Variant A: `Role.isSystem` / clone, `/settings/access`, DB-authoritative guards (`Hotel_Admin` no bypass) — ADR `docs/adr/hotel/common/hotel-domain-permissions-and-rbac.md`
 
 **Demo logins (after seed):** `admin` / `admin123` (Hotel_Admin), `reception` / `reception123` (Receptionist).
 
@@ -274,7 +274,7 @@ OpenAPI: [fb-pos-pms-bridge.yaml](openapi/fb-pos-pms-bridge.yaml) v0.3 · Wirefl
 - [x] `TourTemplate` / `TourDeparture` / `TourBooking` + revenue `TOUR` + `FolioPaymentAllocation`
 - [x] Charge-level payment on GUEST folio; city ledger ≠ Paid
 - [x] `/api/tours/*` + `/tours` UI (grid+modals) + boarding-first `TOUR` (policy `CHARGE_ON_BOARDING` default) + pay-from-roster + folio line-pay + settle-to-zero + `/fleet` + print + `/settings/policies#tours`
-- [x] Spec: [TOURS-NAFTA-OPS.md](TOURS-NAFTA-OPS.md) · ADR `docs/adr/hotel-guest-tours.md` · HOT-TOUR-01 SHIPPED
+- [x] Spec: [TOURS-NAFTA-OPS.md](TOURS-NAFTA-OPS.md) · ADR `docs/adr/hotel/fo/hotel-guest-tours.md` · HOT-TOUR-01 SHIPPED
 
 ### Stage 22 — GL-BRIDGE
 - [x] `HotelRevenueGlMapping` — revenue code → NAS account. New rows open on 601. A saved row is not rewritten. SKU lines credit that mapped account; the SKU is stock and quantity only.
@@ -319,7 +319,7 @@ OpenAPI: [fb-pos-pms-bridge.yaml](openapi/fb-pos-pms-bridge.yaml) v0.3 · Wirefl
 
 **Migration:** `20260612120000_dynamic_rate_plans`
 
-**ADR:** [docs/adr/hotel-dynamic-rate-plans.md](../../docs/adr/hotel-dynamic-rate-plans.md)
+**ADR:** [docs/adr/hotel/common/hotel-dynamic-rate-plans.md](../../docs/adr/hotel/common/hotel-dynamic-rate-plans.md)
 
 ### Stage 26 — ELEKTRAWEB-IMPORT
 - [x] Prisma: `RoomView`, `BedType`, `externalRef` on Guest/Reservation/FolioCharge, extended Room/Product fields
@@ -327,14 +327,14 @@ OpenAPI: [fb-pos-pms-bridge.yaml](openapi/fb-pos-pms-bridge.yaml) v0.3 · Wirefl
 - [x] API: `GET /api/import`, `POST /api/import/[entity]?dryRun=1` — platform super-admin only
 - [x] UI: phased checklist wizard at `/admin/import` (single entry point)
 - [x] Verify screens: PATCH APIs + edit modals + table filters on master-data, stock, travel-agencies, guests
-- [x] Retire policy: `active` flags, room inventory soft state, ops guards — [ADR](../../docs/adr/hotel-master-data-retire-policy.md)
+- [x] Retire policy: `active` flags, room inventory soft state, ops guards — [ADR](../../docs/adr/hotel/common/hotel-master-data-retire-policy.md)
 - [x] Reference seed: `npm run db:seed:reference` (RevenueCode, BedType, RoomView — no wipe)
-- [x] Chart of Accounts — intentionally **excluded** (finance-core SoR; [ADR §5](../../docs/adr/hotel-elektraweb-import.md))
+- [x] Chart of Accounts — intentionally **excluded** (finance-core SoR; [ADR §5](../../docs/adr/hotel/common/hotel-elektraweb-import.md))
 - [x] Owner-facing import — Hotel_Admin+ with `hotel_migration_pro` entitlement + `SatelliteAuditLog` on upload
 
 **Migration:** `20260612200000_elektraweb_import`
 
-**Guide:** [ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md) · **UI audit:** [ELEKTRAWEB-IMPORT-UI-AUDIT.md](./ELEKTRAWEB-IMPORT-UI-AUDIT.md) · **ADR:** [docs/adr/hotel-elektraweb-import.md](../../docs/adr/hotel-elektraweb-import.md)
+**Guide:** [ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md) · **UI audit:** [ELEKTRAWEB-IMPORT-UI-AUDIT.md](./ELEKTRAWEB-IMPORT-UI-AUDIT.md) · **ADR:** [docs/adr/hotel/common/hotel-elektraweb-import.md](../../docs/adr/hotel/common/hotel-elektraweb-import.md)
 
 **Templates:** Revenue Code Definitions, Bed Type, Room Views, Room Types, Rate Codes, Rooms, Travel Agencies, Product Cards, Stock Cards, Guests, Reservations, Folios (.xlsx from Elektraweb)
 
@@ -348,10 +348,10 @@ Nafta dual-run (≤ ~2 weeks): MV3 browser extension intercepts Elektraweb XHR �
 - [x] Extension package `extensions/elektraweb-bridge/` (unpacked load; Options settings UI: desk, inbound, write toggle, locale)
 - [x] Status-diff → check-in/out / room-change / sanatorium booking events
 - [x] Health endpoint + FO dual-run checklist (docs)
-- [ ] Reverse SPA/Cash outbox Insert (HAR + API) — [ADR](../../docs/adr/hotel-elektraweb-reverse-folio-post.md)
+- [ ] Reverse SPA/Cash outbox Insert (HAR + API) — [ADR](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md)
 - [ ] Hour-X: disable bridge, revoke token, uninstall
 
-**Guide:** [ELEKTRAWEB-LIVE-BRIDGE.md](./ELEKTRAWEB-LIVE-BRIDGE.md) · **ADR:** [docs/adr/hotel-elektraweb-live-bridge.md](../../docs/adr/hotel-elektraweb-live-bridge.md) · **Reverse extras:** [hotel-elektraweb-reverse-folio-post.md](../../docs/adr/hotel-elektraweb-reverse-folio-post.md) · **Coverage:** `HOT-06` HEADLESS
+**Guide:** [ELEKTRAWEB-LIVE-BRIDGE.md](./ELEKTRAWEB-LIVE-BRIDGE.md) · **ADR:** [docs/adr/hotel/common/hotel-elektraweb-live-bridge.md](../../docs/adr/hotel/common/hotel-elektraweb-live-bridge.md) · **Reverse extras:** [hotel-elektraweb-reverse-folio-post.md](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md) · **Coverage:** `HOT-06` HEADLESS
 
 
 ## Platform add-ons (v1.0)
@@ -468,9 +468,9 @@ Migrations: `20260603120000_wave_e_reservation_csv`, `20260603130000_wave_f_gues
 
 ## Nafta W0 gap closure (2026-06-13)
 
-- [x] Child pricing: `ChildPricingMatrix` → `computeChildNightlyAddon` in recalc ([ADR hotel-child-pricing-bands](../../docs/adr/hotel-child-pricing-bands.md))
+- [x] Child pricing: `ChildPricingMatrix` → `computeChildNightlyAddon` in recalc ([ADR hotel-child-pricing-bands](../../docs/adr/hotel/common/hotel-child-pricing-bands.md))
 - [x] Analytics reports: `/reports/analytics`, APIs `booking-sources`, `cancellations`, `guest-demographics`
-- [x] OTA: `ChannelAdapter` + webhook ingest + `POST /api/channel/sync/push` ([ADR hotel-ota-adapter-strategy](../../docs/adr/hotel-ota-adapter-strategy.md))
+- [x] OTA: `ChannelAdapter` + webhook ingest + `POST /api/channel/sync/push` ([ADR hotel-ota-adapter-strategy](../../docs/adr/hotel/common/hotel-ota-adapter-strategy.md))
 
 ## Nafta W1–W2 gap closure (2026-06-13)
 
@@ -488,13 +488,13 @@ Migrations: `20260603120000_wave_e_reservation_csv`, `20260603130000_wave_f_gues
 - [x] Allotment-aware availability in `contract-allotment.service.ts` + `channel.service.ts`
 - [x] H-BL-31: `EventOrderLine`, `EventResourceBooking`, `EventStaffAssignment`, master folio on BEO confirm
 - [x] `/banquets/{id}` detail tabs, `/banquets/calendar`, `/banquets/reports/profitability`
-- [x] Gate doc [doc/nafta/B2B-GATE.md](nafta/B2B-GATE.md); ADR [hotel-b2b-sales-contracts.md](../../docs/adr/hotel-b2b-sales-contracts.md)
+- [x] Gate doc [doc/nafta/B2B-GATE.md](nafta/B2B-GATE.md); ADR [hotel-b2b-sales-contracts.md](../../docs/adr/hotel/cashier/hotel-b2b-sales-contracts.md)
 
 **Migration:** `20260614160000_nafta_p4_b2b`
 
 ## P5 — FO money / City Ledger (2026-08-03)
 
-Tracked in [BACKLOG-PRODUCTION.md § P5](BACKLOG-PRODUCTION.md) · [COVERAGE_MATRIX HOT-CASH/CL/CO](../../docs/COVERAGE_MATRIX.md) · ADR [hotel-city-ledger-and-fo-money](../../docs/adr/hotel-city-ledger-and-fo-money.md).
+Tracked in [BACKLOG-PRODUCTION.md § P5](BACKLOG-PRODUCTION.md) · [COVERAGE_MATRIX HOT-CASH/CL/CO](../../docs/COVERAGE_MATRIX.md) · ADR [hotel-city-ledger-and-fo-money](../../docs/adr/hotel/cashier/hotel-city-ledger-and-fo-money.md).
 
 - [x] H-BL-40 Transfer to City Ledger at checkout + credit/contract gate
 - [x] H-BL-41 Deposit apply/offset at settle & checkout (extends H-BL-10)

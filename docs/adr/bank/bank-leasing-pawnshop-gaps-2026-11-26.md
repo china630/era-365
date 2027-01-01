@@ -4,7 +4,7 @@
 **Статус:** план / рекомендации. Этим документом **код не менялся**.  
 **Автор:** Мика (сверка по коду для Чингиза)  
 **Область:** `era-bank-core` (движок) · `era-bank` (ops UI) · `era-bank-dbo` (клиентский веб-портал / ДБО)  
-**Канон, с которым сверялись:** [Bank-Capability-Inventory.md](../../acceptance/Bank-Capability-Inventory.md) · [Bank-Product-Readiness-Matrix.md](../../acceptance/Bank-Product-Readiness-Matrix.md) · [Bank-DBO-Product-Readiness-Matrix.md](../../acceptance/Bank-DBO-Product-Readiness-Matrix.md) · [`docs/editions/bank.yaml`](../../editions/bank.yaml) · [02-remediation-backlog.md](./02-remediation-backlog.md) · [03-external-blockers.md](./03-external-blockers.md) · fact sheet `/workspace/nonbank-sales/product-facts.md`
+**Канон, с которым сверялись:** [Bank-Capability-Inventory.md](../../acceptance/Bank-Capability-Inventory.md) · [Bank-Product-Readiness-Matrix.md](../../acceptance/Bank-Product-Readiness-Matrix.md) · [Bank-DBO-Product-Readiness-Matrix.md](../../acceptance/Bank-DBO-Product-Readiness-Matrix.md) · [`docs/editions/bank.yaml`](../../editions/bank.yaml) · [02-remediation-backlog.md](../../archive/competitors/clinic-medical-remediation-backlog.md) · [03-external-blockers.md](./03-external-blockers.md) · fact sheet `/workspace/nonbank-sales/product-facts.md`
 
 Индекс банковских ADR: [README.md](./README.md). Корневые пути `docs/adr/BANK-AUDIT-*.md` и `docs/adr/bank-satellite-gap-analysis.md` — соседние аудиты / заглушки; этот файл живёт **здесь**, в `docs/adr/bank/`, как остальные банковские решения.
 
@@ -24,7 +24,7 @@
 | **Лизинг** | Каталог предметов, договор с авансом и остаточной стоимостью, lab-график IFRS 16, расчёт выкупа, чтение графика в ДБО, гейт `LEASING_COMPANY` | НДС (ƏDV), GL-проводка начисления финансового дохода, активация `DRAFT → ACTIVE`, страховка, изъятие, запрос выкупа из кабинета клиента |
 | **Ломбарды** | Только универсальный реестр залогов `CollateralItem` + связь с кредитом, касса, начисление процентов/пени | Залоговый билет (girov bileti), оценка золота по пробе и весу, тарифы хранения, фотофиксация, торги по невыкупу, CRUD/переоценка залога в UI |
 
-Правила реализации (как в [02-remediation-backlog.md](./02-remediation-backlog.md)):
+Правила реализации (как в [02-remediation-backlog.md](../../archive/competitors/clinic-medical-remediation-backlog.md)):
 
 - Оценка трудоёмкости: **S** ≤ 3 дня · **M** 1–2 недели · **L** 3–6 недель · **XL** > 6 недель (1 разработчик).
 - Все изменения денег — **только через `kernel/posting-engine`** (ADR D6): Serializable / `FOR UPDATE`, идемпотентность, баланс Дт = Кт. Суммы остаются `bigint` (`mulRateRound`), без `Number(amount)`.
@@ -74,7 +74,7 @@
 ### P2 — глубина, не блокирующая демо
 
 **P2-L1. Сертификация IFRS 16 / полный налоговый контур лизингодателя** · XL — не начинать, пока P0-L1…L3 не закрыты; оставить `methodology=lab`, `notCertified: true`.  
-**P2-L2. Отдельный план счетов и бандл `banking_bundle_leasing`** — follow-up к уже частично сделанному P0-2 из [02-remediation-backlog.md](./02-remediation-backlog.md).
+**P2-L2. Отдельный план счетов и бандл `banking_bundle_leasing`** — follow-up к уже частично сделанному P0-2 из [02-remediation-backlog.md](../../archive/competitors/clinic-medical-remediation-backlog.md).
 
 ---
 

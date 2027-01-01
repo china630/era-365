@@ -1,6 +1,6 @@
 /**
  * CLI-56 episode care team (pure helpers + error codes).
- * Canon: docs/adr/clinic-episode-care-team.md
+ * Canon: docs/adr/clinic/common/clinic-episode-care-team.md
  */
 
 export const CARE_TEAM_REQUIRED = "CARE_TEAM_REQUIRED";

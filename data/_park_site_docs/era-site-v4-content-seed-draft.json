@@ -4963,8 +4963,8 @@
     "replacesLegacySlug": "hotels",
     "servedNow": null,
     "sources": [
-     "docs/adr/hotel-module-taxonomy.md",
-     "docs/adr/hotel-channel-manager-pack.md",
+     "docs/adr/hotel/common/hotel-module-taxonomy.md",
+     "docs/adr/hotel/common/hotel-channel-manager-pack.md",
      "docs/MODULES_CATALOG.md#era-hotel-pms",
      "docs/editions/hotel.yaml"
     ],
@@ -5058,8 +5058,8 @@
     "servedNow": null,
     "sources": [
      "docs/MODULES_CATALOG.md#era-fnb-pos",
-     "docs/adr/fnb-buffet-planner.md",
-     "docs/adr/fnb-outlet-capabilities-and-gate.md",
+     "docs/adr/fnb/common/fnb-buffet-planner.md",
+     "docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md",
      "docs/editions/fnb.yaml"
     ],
     "sortOrder": 20,
@@ -5144,9 +5144,9 @@
     "replacesLegacySlug": "sanatoriums",
     "servedNow": null,
     "sources": [
-     "docs/adr/clinic/sanatorium-vnext.md",
-     "docs/adr/clinic/clinic-product-lines-and-presets.md",
-     "docs/adr/hotel-sanatorium-sellable-packages.md",
+     "docs/adr/clinic/sanatorium/sanatorium-vnext.md",
+     "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
+     "docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md",
      "docs/NAFTA_SANATORIUM_UAT.md"
     ],
     "sortOrder": 30,
@@ -5208,9 +5208,9 @@
     "replacesLegacySlug": "clinics",
     "servedNow": null,
     "sources": [
-     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
      "docs/CLINIC_DOC_API_UI_AUDIT.md",
-     "docs/adr/clinic-physio-site-catalog.md",
+     "docs/adr/clinic/common/clinic-physio-site-catalog.md",
      "docs/editions/clinic.yaml"
     ],
     "sortOrder": 40,
@@ -5301,8 +5301,8 @@
     "servedNow": null,
     "sources": [
      "docs/adr/clinic/lis-connector.md",
-     "docs/adr/clinic/clinic-diagnostic-catalog-db.md",
-     "docs/adr/clinic/clinic-product-lines-and-presets.md"
+     "docs/adr/clinic/lab/clinic-diagnostic-catalog-db.md",
+     "docs/adr/clinic/common/clinic-product-lines-and-presets.md"
     ],
     "sortOrder": 50,
     "presets": [
@@ -5352,9 +5352,9 @@
     "replacesLegacySlug": "hospitals",
     "servedNow": null,
     "sources": [
-     "docs/adr/clinic/clinic-product-lines-and-presets.md",
-     "docs/adr/clinic/clinic-inpatient-mvp.md",
-     "docs/adr/clinic/clinic-inpatient-deferred-waves.md"
+     "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
+     "docs/adr/clinic/common/clinic-inpatient-mvp.md",
+     "docs/adr/clinic/common/clinic-inpatient-deferred-waves.md"
     ],
     "sortOrder": 60,
     "presets": [
@@ -5419,7 +5419,7 @@
     "servedNow": null,
     "sources": [
      "docs/MODULES_CATALOG.md#era-retail-pos",
-     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/adr/clinic/common/clinic-product-lines-and-presets.md",
      "docs/editions/retail.yaml"
     ],
     "sortOrder": 70,

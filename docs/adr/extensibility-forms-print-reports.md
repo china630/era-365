@@ -4,7 +4,7 @@
 **Date:** 2026-09-18  
 **Scope:** Cross-cutting — all cores and industry satellites. Placement + commercial packaging. Not a full schema spec.  
 **Implementation:** Wave 1 hardening (finance invoice extras) + Wave 2 hardening (invoice register saved views). Platform studio is not started.  
-**Related:** [deployment-topology.md](./deployment-topology.md) · [era-commercial-catalog.md](./era-commercial-catalog.md) · [platform-trial-hierarchy.md](./platform-trial-hierarchy.md) · [managed-lists-vs-enums.md](./managed-lists-vs-enums.md) · [subconto-analytical-dimensions.md](./subconto-analytical-dimensions.md) · [clinic-print-forms.md](./clinic-print-forms.md) · [cp-organization-profile-and-branding.md](./cp-organization-profile-and-branding.md) (org logo/names/contacts SoR on orch) · [statform-engine.md](./statform-engine.md) · [sanatorium-vnext.md](./sanatorium-vnext.md) (external 1C accounting adapter) · [CONTROL_PLANE_ARCHITECTURE.md](../CONTROL_PLANE_ARCHITECTURE.md)
+**Related:** [deployment-topology.md](./deployment-topology.md) · [era-commercial-catalog.md](./era-commercial-catalog.md) · [platform-trial-hierarchy.md](./platform-trial-hierarchy.md) · [managed-lists-vs-enums.md](./managed-lists-vs-enums.md) · [subconto-analytical-dimensions.md](./subconto-analytical-dimensions.md) · [clinic-print-forms.md](./clinic/common/clinic-print-forms.md) · [cp-organization-profile-and-branding.md](./cp-organization-profile-and-branding.md) (org logo/names/contacts SoR on orch) · [statform-engine.md](./statform-engine.md) · [sanatorium-vnext.md](./clinic/sanatorium/sanatorium-vnext.md) (external 1C accounting adapter) · [CONTROL_PLANE_ARCHITECTURE.md](../CONTROL_PLANE_ARCHITECTURE.md)
 
 ## Context
 
@@ -45,7 +45,7 @@ Nafta today is a **DEDICATED/ONPREM appliance**. That is not a precedent to turn
 
 ERA wins as **industry ops + Azerbaijan-canon finance**, not as a low-code platform. Flexibility is required so the system does not lose to Excel/1C. ERA will **not** ship a general СКД or a visual builder of every screen.
 
-Customers who need true 1C-class query composition for **accounting** may keep 1C via the planned `external/1С` accounting adapter ([sanatorium-vnext.md](./sanatorium-vnext.md)). That is a complementary path, not a failure of this ADR.
+Customers who need true 1C-class query composition for **accounting** may keep 1C via the planned `external/1С` accounting adapter ([sanatorium-vnext.md](./clinic/sanatorium/sanatorium-vnext.md)). That is a complementary path, not a failure of this ADR.
 
 ### 2. Three capability layers — one codebase, different quotas
 

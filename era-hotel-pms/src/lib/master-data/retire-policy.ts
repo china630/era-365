@@ -1,6 +1,6 @@
 /**
  * Master-data retire policy — no hard delete on referenced dictionaries.
- * @see docs/adr/hotel-master-data-retire-policy.md
+ * @see docs/adr/hotel/common/hotel-master-data-retire-policy.md
  */
 
 export type RetireFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';

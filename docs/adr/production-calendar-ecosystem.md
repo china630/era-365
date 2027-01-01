@@ -57,6 +57,6 @@ Until then, `getCalendarDay` / `getCalendarDaysRange` use **weekend-only fallbac
 ## Related
 
 - [orchestrator-platform-integration-gateway.md](./orchestrator-platform-integration-gateway.md)
-- [hotel-auto-pricing-production-calendar.md](./hotel-auto-pricing-production-calendar.md)
+- [hotel-auto-pricing-production-calendar.md](./hotel/common/hotel-auto-pricing-production-calendar.md)
 - [era-data-hub.md](./era-data-hub.md)
-- [hotel-dynamic-rate-plans.md](./hotel-dynamic-rate-plans.md)
+- [hotel-dynamic-rate-plans.md](./hotel/common/hotel-dynamic-rate-plans.md)

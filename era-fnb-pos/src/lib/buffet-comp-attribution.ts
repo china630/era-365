@@ -1,6 +1,6 @@
 /**
  * Zero-price / COMP tender tagging for buffet cost run (Wave 4).
- * Canon: docs/adr/fnb-buffet-cost-attribution.md §3 — zero-price → COMP bucket.
+ * Canon: docs/adr/fnb/common/fnb-buffet-cost-attribution.md §3 — zero-price → COMP bucket.
  *
  * F&B does not hold unit COGS; caller supplies `unitCogsBySku` (Finance later).
  * Missing recipe SKU or missing unit COGS → warning, line still tagged, AZN 0.

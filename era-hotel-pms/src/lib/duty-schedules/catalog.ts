@@ -1,6 +1,6 @@
 /**
  * Department duty schedule type catalog.
- * ADR: docs/adr/hotel-department-duty-schedules.md
+ * ADR: docs/adr/hotel/common/hotel-department-duty-schedules.md
  * Algorithms stay per type — this is metadata, not one engine.
  */
 

@@ -1,6 +1,6 @@
 /**
  * CLI-62 — open attendance day-buckets + same-day check-in helpers.
- * ADR: docs/adr/clinic-open-attendance.md
+ * ADR: docs/adr/clinic/sanatorium/clinic-open-attendance.md
  */
 import { prisma } from "@/lib/prisma";
 import { requireRequestTenant } from "@/lib/request-tenant";

@@ -199,7 +199,7 @@ Hotel **outbound-only** (not in `isSatelliteEvent`): `FOLIO_CHARGE_POSTED`, `FOL
 
 ### 2.6 Fiscalization (KKM)
 
-Фискалка привязана к точке B2C-расчёта (не к каждому сателлиту). Сейчас — три независимых mock/stub-реализации; реального НБК-драйвера нет. План унификации в `@era/fiscal` + правило «без двойной фискализации»: [ADR sanatorium-vnext](./adr/sanatorium-vnext.md) SV7/SV14.
+Фискалка привязана к точке B2C-расчёта (не к каждому сателлиту). Сейчас — три независимых mock/stub-реализации; реального НБК-драйвера нет. План унификации в `@era/fiscal` + правило «без двойной фискализации»: [ADR sanatorium-vnext](./adr/clinic/sanatorium/sanatorium-vnext.md) SV7/SV14.
 
 | Capability | Fin | Orch | Hot | FB | Ret | Log | Con | CRM | Auto | Cli | Who |
 |------------|-----|------|-----|-----|-----|-----|-----|-----|------|-----|-----|

@@ -122,7 +122,7 @@ Legacy: `/housekeeping` → `/hk`, `/housekeeping/*` → `/hk/*`.
 
 ### 2.4b Schedules — last ops section before Settings
 
-All hotel weekly duty boards live only here (not under Housekeeping). Type catalog: [ADR hotel-department-duty-schedules](../../docs/adr/hotel-department-duty-schedules.md).
+All hotel weekly duty boards live only here (not under Housekeeping). Type catalog: [ADR hotel-department-duty-schedules](../../docs/adr/hotel/common/hotel-department-duty-schedules.md).
 
 | Menu item | URL | Description |
 |-----------|-----|-------------|
@@ -143,7 +143,7 @@ Sidebar order: … Reports → **Schedules** → Settings. Permission: `screen:s
 | Channel manager | `/distribution/channel` | OTA push/pull, mappings, stop-sell — tabs Overview / Channels / Inventory / Journal (`?tab=`) |
 | Sales contracts | `/distribution/contracts` | B2B contracts, commission, pickup |
 | Allotment blocks | `/distribution/allotment-blocks` | Multi-line holds, optional sales contract, pickup → booking |
-| Promotion codes | `/distribution/promotion-codes` | Promo master (CRUD). Apply-on-stay + certificates = debt H-BL-52/53 — [ADR vouchers split](../../docs/adr/hotel-vouchers-promotions-certificates.md). Agency voucher # stays on reservation `voucherNo` (H-BL-51). |
+| Promotion codes | `/distribution/promotion-codes` | Promo master (CRUD). Apply-on-stay + certificates = debt H-BL-52/53 — [ADR vouchers split](../../docs/adr/hotel/cashier/hotel-vouchers-promotions-certificates.md). Agency voucher # stays on reservation `voucherNo` (H-BL-51). |
 | Travel agencies | `/distribution/travel-agencies` | Agency master (commission + prepaid/postpaid) |
 | Agency commission | `/distribution/agency-commission` | Hotel→agency payable (accrual/statement/forecast); **not** City Ledger AR — ADR hotel-agency-commission-payable |
 | Companies | `/distribution/companies` | Corporate master (direct bill, no commission) |

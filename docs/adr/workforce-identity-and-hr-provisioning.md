@@ -65,7 +65,7 @@ Legacy `finance_hr` / `local_master` hire modes removed (clean v3 cut).
 
 - `resolvePersonIdentity` / `linkPersonIdentity` in `@era/satellite-kit` → MDM internal API.
 - Clinic `PatientRef`: MDM-only identity storage (Wave 1).
-- Hotel `Guest`: MDM identity link + operational cache — [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md).
+- Hotel `Guest`: MDM identity link + operational cache — [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md).
 
 ## Implementation references
 

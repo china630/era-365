@@ -1,6 +1,6 @@
 /**
  * HYBRID buffet FOOD cost-run formula (Wave 5).
- * Canon: docs/adr/fnb-buffet-cost-attribution.md §3
+ * Canon: docs/adr/fnb/common/fnb-buffet-cost-attribution.md §3
  *
  * residual = usage − attributed
  * variance = residual − theoretical

@@ -32,5 +32,5 @@ Owner launch already resolves via `GET /v1/satellites/launch-url` + `SatelliteEn
 ## Related
 
 - [satellite-organization-bind.md](./satellite-organization-bind.md)  
-- [hotel-city-ledger-and-fo-money.md](./hotel-city-ledger-and-fo-money.md)  
+- [hotel-city-ledger-and-fo-money.md](./hotel/cashier/hotel-city-ledger-and-fo-money.md)  
 - [ECOSYSTEM_URLS.md](../ECOSYSTEM_URLS.md) · [INTEGRATION_SSO_EVENTS.md](../INTEGRATION_SSO_EVENTS.md)

@@ -137,10 +137,10 @@ Detail: [PLATFORM_ADDONS.md](./PLATFORM_ADDONS.md).
 | Module key | Human name | Typical bundle |
 |------------|------------|----------------|
 | `industry_hotel_pms` | Hotel PMS (satellite gate) | — |
-| `hotel_core` | PMS Core (FO, Front Cash, Night Audit) — Wave B FO live; **P5 FO money / CL ops open** ([ADR](./adr/hotel-city-ledger-and-fo-money.md)) | City+ |
+| `hotel_core` | PMS Core (FO, Front Cash, Night Audit) — Wave B FO live; **P5 FO money / CL ops open** ([ADR](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md)) | City+ |
 | `hotel_housekeeping` | Housekeeping & Room Rack | City+ |
-| `hotel_distribution` | Channel Manager (OTA & Direct) — CM + site IBE + contracts; **39 AZN** ([ADR](./adr/hotel-channel-manager-pack.md)) | City+ |
-| `hotel_agency_portal` | Agency Portal (B2B extranet) | Optional SKU — not in bundles; [ADR](./adr/hotel-agency-portal.md) |
+| `hotel_distribution` | Channel Manager (OTA & Direct) — CM + site IBE + contracts; **39 AZN** ([ADR](./adr/hotel/common/hotel-channel-manager-pack.md)) | City+ |
+| `hotel_agency_portal` | Agency Portal (B2B extranet) | Optional SKU — not in bundles; [ADR](./adr/hotel/cashier/hotel-agency-portal.md) |
 | `hotel_guest_experience` | Guest Profiles & Tasks | Resort |
 | `hotel_spa_scheduling` | SPA & Scheduling | Resort / Sanatorium |
 | `hotel_transfers` | Transfers & guest tours | Resort |
@@ -150,7 +150,7 @@ Detail: [PLATFORM_ADDONS.md](./PLATFORM_ADDONS.md).
 
 Legacy aliases (dual-read): `hotel_front_office|hotel_front_cash|hotel_night_audit` → `hotel_core`; `hotel_channel_ota|hotel_contracts_yield` → `hotel_distribution`.
 
-Bundles: `hotel_bundle_city`, `hotel_bundle_resort`, `hotel_bundle_sanatorium` — see [`docs/adr/hotel-module-taxonomy.md`](./adr/hotel-module-taxonomy.md).
+Bundles: `hotel_bundle_city`, `hotel_bundle_resort`, `hotel_bundle_sanatorium` — see [`docs/adr/hotel/common/hotel-module-taxonomy.md`](./adr/hotel/common/hotel-module-taxonomy.md).
 
 ### Delivered features (product)
 
@@ -172,7 +172,7 @@ Bundles: `hotel_bundle_city`, `hotel_bundle_resort`, `hotel_bundle_sanatorium` �
 | Room service QR | fb-pos bridge | **DONE** |
 | Maintenance WO | HK → engineering | **DONE** |
 
-**Backlog:** [era-hotel-pms/doc/BACKLOG-PRODUCTION.md](../era-hotel-pms/doc/BACKLOG-PRODUCTION.md) § P5 · [ADR hotel-city-ledger-and-fo-money](./adr/hotel-city-ledger-and-fo-money.md) · [ELEKTRAWEB-PARITY](../era-hotel-pms/doc/ELEKTRAWEB-PARITY.md)
+**Backlog:** [era-hotel-pms/doc/BACKLOG-PRODUCTION.md](../era-hotel-pms/doc/BACKLOG-PRODUCTION.md) § P5 · [ADR hotel-city-ledger-and-fo-money](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md) · [ELEKTRAWEB-PARITY](../era-hotel-pms/doc/ELEKTRAWEB-PARITY.md)
 
 ---
 
@@ -329,7 +329,7 @@ Bundles: `hotel_bundle_city`, `hotel_bundle_resort`, `hotel_bundle_sanatorium` �
 
 ## era-clinic
 
-Product lines & presets: [ADR clinic-product-lines-and-presets](./adr/clinic-product-lines-and-presets.md) · [CLINIC-FULL-IMPLEMENTATION-PLAN.md](../era-clinic/doc/CLINIC-FULL-IMPLEMENTATION-PLAN.md)
+Product lines & presets: [ADR clinic-product-lines-and-presets](./adr/clinic/common/clinic-product-lines-and-presets.md) · [CLINIC-FULL-IMPLEMENTATION-PLAN.md](../era-clinic/doc/CLINIC-FULL-IMPLEMENTATION-PLAN.md)
 
 | Module | Since | Notes | Access key (no separate list price) |
 |--------|-------|-------|--------------|

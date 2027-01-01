@@ -2,7 +2,7 @@
 
 **Status:** Accepted (ERA v3 Plan D)  
 **Date:** 2026-06-16  
-**Related:** [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md), [workforce-identity-and-hr-provisioning.md](./workforce-identity-and-hr-provisioning.md), [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md), [mdm-phase2-person-access-consent.md](./mdm-phase2-person-access-consent.md)
+**Related:** [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md), [workforce-identity-and-hr-provisioning.md](./workforce-identity-and-hr-provisioning.md), [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md), [mdm-phase2-person-access-consent.md](./mdm-phase2-person-access-consent.md)
 
 ## Context
 

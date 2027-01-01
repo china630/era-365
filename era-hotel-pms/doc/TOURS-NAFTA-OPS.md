@@ -1,7 +1,7 @@
 # Guest tours — Nafta ops spec
 
 **Status:** Implemented (boarding-first default, 2026-10-27)  
-**ADR:** [`docs/adr/hotel-guest-tours.md`](../../docs/adr/hotel-guest-tours.md)  
+**ADR:** [`docs/adr/hotel/fo/hotel-guest-tours.md`](../../docs/adr/hotel/fo/hotel-guest-tours.md)  
 **Coverage:** `HOT-TOUR-01`  
 **SKU / gate:** `hotel_transfers`  
 **Does not replace:** `/transfers` (`HOT-XFER-01`), `/concierge` (H-BL-20)
@@ -30,7 +30,7 @@ Menu section **Transfers** (`hotel_transfers`):
 | Transfers | `/transfers` | A→B; filter «with flight» replaces Airport |
 | Tours | `/tours` | Departures grid; create/edit in modals |
 | Departure roster | `/tours` roster modal (`?roster=`) | Summary + roster grid; boarding checkboxes; icon toolbar |
-| Stay lifecycle | cancel / early-out / room move | RESERVED seats drop when stay cancels or early-out cuts the departure day; room on manifest is live from stay ([ADR](../../docs/adr/hotel-transfer-tour-stay-lifecycle.md)) |
+| Stay lifecycle | cancel / early-out / room move | RESERVED seats drop when stay cancels or early-out cuts the departure day; room on manifest is live from stay ([ADR](../../docs/adr/hotel/fo/hotel-transfer-tour-stay-lifecycle.md)) |
 | Fleet | `/fleet` | TransferVehicle CRUD (grid + modal) |
 | Policy | `/settings/policies#tours` | `TourOpsPolicy` |
 

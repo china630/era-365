@@ -2,13 +2,13 @@
 
 **Status:** Accepted — 2026-09-22  
 **Apps:** all industry satellites + bank CBS (`era-hotel-pms`, `era-fnb-pos`, `era-bank-core`, `era-bank`, `era-bank-dbo`, thin satellites)  
-**Related:** [clinic-catalog-template-overlay.md](./clinic-catalog-template-overlay.md) · [satellite-organization-bind.md](./satellite-organization-bind.md) · [deployment-topology.md](./deployment-topology.md)
+**Related:** [clinic-catalog-template-overlay.md](./clinic/common/clinic-catalog-template-overlay.md) · [satellite-organization-bind.md](./satellite-organization-bind.md) · [deployment-topology.md](./deployment-topology.md)
 
 ## Context
 
 Satellite `npm run db:seed` was overloaded: hotel wiped ops tables then loaded Nafta demo; F&B created waiter/outlet; bank/core/dbo defaulted `RUN_SEED=true` and fell back to `demo-org` / `demo-bank-org-001`; DBO rotated a demo Open API key on every recreate. That fights org bind / Connect and invents ghost tenants on droplet.
 
-Clinic already split satellite templates vs org overlay ([clinic-catalog-template-overlay.md](./clinic-catalog-template-overlay.md)). This ADR extends the **same data law** to other satellites without hotel/fnb catalog template schema.
+Clinic already split satellite templates vs org overlay ([clinic-catalog-template-overlay.md](./clinic/common/clinic-catalog-template-overlay.md)). This ADR extends the **same data law** to other satellites without hotel/fnb catalog template schema.
 
 ## Decision
 

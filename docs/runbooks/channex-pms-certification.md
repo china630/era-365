@@ -1,6 +1,6 @@
 # Channex PMS certification (ERA Hotel Channel Manager)
 
-**ADR:** [hotel-channel-manager-pack.md](../adr/hotel-channel-manager-pack.md)  
+**ADR:** [hotel-channel-manager-pack.md](../adr/hotel/common/hotel-channel-manager-pack.md)  
 **Coverage:** `HOT-CH-02` stays **STUB** until this runbook is completed with live UAT evidence.
 
 ## Prerequisites

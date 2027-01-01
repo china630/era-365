@@ -1,6 +1,6 @@
 # ERA Sanatorium v-next — план доработок
 
-Архитектурные решения зафиксированы в [ADR: sanatorium-vnext](./adr/sanatorium-vnext.md). Здесь — роадмап по волнам и детальная разбивка **Волны 1** (приоритет — UX клиники).
+Архитектурные решения зафиксированы в [ADR: sanatorium-vnext](./adr/clinic/sanatorium/sanatorium-vnext.md). Здесь — роадмап по волнам и детальная разбивка **Волны 1** (приоритет — UX клиники).
 
 Затрагиваемые компоненты: `era-clinic`, `era-hotel-pms`, `era-orchestrator`, `packages/era-contracts`, `packages/satellite-kit`, новый `packages/era-fiscal`. **`era-data-hub` не меняется.**
 
@@ -96,7 +96,7 @@
 | 2.4 | **Sanatorium Scheduler** — авто-раскладка программы по слотам с ограничениями («массаж не сразу после обеда», не ставить УЗИ на ужин — блокаторы) | `era-clinic` (новый сервис планирования) |
 | 2.5 | **Program Templates + квота/баланс процедур** (Ф.2); инстанцирование по `programCode` из lifecycle-события | `era-clinic` + `RatePlan.programCode` в `era-hotel-pms` |
 | 2.6 | **Retail reserve** (`PRESCRIPTION_ISSUED` → корзина/бронь, request-reply) | `era-clinic` + `era-retail-pos` + gateway — **deferred** (pharmacy not connected) |
-| 2.7 | **Procedure TTK write-off** (`PROCEDURE_COMPLETED` → Finance warehouse, clinic BOM) | `era-clinic` + `era-finance-core` — ADR [clinic-procedure-consumable-ttk.md](./adr/clinic-procedure-consumable-ttk.md); **not** retail POS |
+| 2.7 | **Procedure TTK write-off** (`PROCEDURE_COMPLETED` → Finance warehouse, clinic BOM) | `era-clinic` + `era-finance-core` — ADR [clinic-procedure-consumable-ttk.md](./adr/clinic/common/clinic-procedure-consumable-ttk.md); **not** retail POS |
 | 2.8 | Единый QR в деле (ресепшен/медсестра/F&B) | потребители `globalPersonId` |
 | 2.9 | Мигрировать `notifyClinicCheckIn` (прямой HTTP) на lifecycle-событие шины | `era-hotel-pms/src/lib/services/reservation.service.ts:229-257` |
 

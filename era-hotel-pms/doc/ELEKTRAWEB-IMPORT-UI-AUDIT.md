@@ -25,7 +25,7 @@ Legend: ✅ OK · ⚠️ partial · ❌ missing · ➖ N/A (import-only / ops el
 | Reservation | ✅ | ✅ | ✅ | status | ❌ | cancel, not delete |
 | FolioCharge | ➖ | ✅ | void | ➖ | ⚠️ open folio only | ops reversal, not retire |
 
-**Policy ADR:** [docs/adr/hotel-master-data-retire-policy.md](../../../docs/adr/hotel-master-data-retire-policy.md)
+**Policy ADR:** [docs/adr/hotel/common/hotel-master-data-retire-policy.md](../../docs/adr/hotel/common/hotel-master-data-retire-policy.md)
 
 ---
 
@@ -164,7 +164,7 @@ No standalone “all folio charges” report for imported history — use folio 
 |------|--------|
 | Chart of Accounts | finance-core |
 | Import UI on CRUD screens | centralized `/admin/import` only |
-| Hard DELETE on master dictionaries | [retire policy ADR](../../../docs/adr/hotel-master-data-retire-policy.md) — use `active` or room `deleted`/`disabled` |
+| Hard DELETE on master dictionaries | [retire policy ADR](../../docs/adr/hotel/common/hotel-master-data-retire-policy.md) — use `active` or room `deleted`/`disabled` |
 
 ---
 
