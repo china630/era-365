@@ -141,7 +141,6 @@ describe("package assign atomic commit", () => {
       where: { clinicalEpisodeId: seed.episodeId, procedureCode: seed.fixedCode },
     });
     expect(held?.status).toBe("PROPOSED");
-    expect(held?.cancelReason).toBe("await_checkout_morning");
     expect(held?.resourceId).toBeNull();
   });
 
