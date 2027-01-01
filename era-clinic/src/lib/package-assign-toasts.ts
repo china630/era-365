@@ -1,4 +1,5 @@
 import { showApiError, showSuccess } from "@era/satellite-kit/ui";
+import { isCheckoutMorningHoldMiss } from "@/domain/sanatorium/checkout-morning-hold.pure";
 
 export type AssignToastLine = {
   procedureCode: string;
@@ -138,18 +139,10 @@ export const PACKAGE_ASSIGN_TOAST_LINE_CAP = 8;
 
 /**
  * Stay-horizon leftovers that should open checkout-morning ask (not a hard red miss).
- * Includes same_day / day_full: seater already walked the default tail (today…checkout−1)
- * and the only soft bucket left is departure morning.
+ * Any pre-checkout placement refusal except budget-cap and OPEN — see checkout-morning-hold.pure.
  */
 export function isPackageAssignNoonHold(miss: AssignToastMiss): boolean {
-  if (miss.hitAttemptCap === true) return false;
-  if (miss.schedulingMode === "OPEN") return false;
-  return (
-    miss.reason === "no_slot" ||
-    miss.reason === "no_day" ||
-    miss.reason === "same_day" ||
-    miss.reason === "day_full"
-  );
+  return isCheckoutMorningHoldMiss(miss);
 }
 
 export function packageAssignMissReasonText(

@@ -601,6 +601,10 @@ An ambulatory `WALK_IN` has no `ProgramInstance` by design (see `clinic-course-w
 
 A package session that does not seat returns one verdict for every civil day the search checked (`days[]`: `ymd` + reason code). The doctor-facing list is that per-day text (az/ru/en), not one rolled-up phrase and not the last checked day alone. `reason` on the miss stays only so checkout-morning classification (`no_slot` / `no_day` / `same_day` / `day_full`) is unchanged.
 
+## Amendment 2027-01-01 — checkout-morning ask for cabin_busy / patient_rest / staff_busy
+
+When the pre-checkout planner cannot seat a FIXED package row or paid extra for any placement reason (including `cabin_busy`, `patient_rest`, and `staff_busy`), not only horizon codes `no_slot` / `no_day` / `same_day` / `day_full`, the server keeps `PROPOSED` with `cancelReason = await_checkout_morning` and the modal asks the same checkout-morning question. Budget-cap (`hitAttemptCap`) and OPEN scheduling still drop without ask. Classification is single-sourced in `checkout-morning-hold.pure` (`isCheckoutMorningHoldMiss`); UI `isPackageAssignNoonHold` and server hold logic both use it. Accept seats checkout morning via existing pin; decline deletes held drafts as before.
+
 1. **same_day.** `orderOccupiesSameDay`: a `PROPOSED` row with no cabin does not occupy the day. A seated row (including `PROPOSED` that already has a cabin, `SCHEDULED`, `NO_SHOW`) still does. Block caps and rest still load those holds. `same_day` is checked before `day_full` on a candidate slot.
 2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. On cabin/staff/`no_slot` misses it may also carry `cabinFree` and `staffFree` (Baku `HH:MM–HH:MM` ranges for that `ymd`, capacity/staff-calendar gaps from the same occupancy the scan used).
 3. **Audit.** `POST …/package-assign/commit` writes `package_assign` with `missCount` and `misses[]` (including `days`), same shape as the older package-assign route (`packageAssignAuditPayload`).
