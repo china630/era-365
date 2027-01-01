@@ -72,6 +72,7 @@ import {
   formatPhysioFieldsPrint,
   type PhysioOrderFields,
 } from "@/domain/physio/physio-order-fields";
+import { isCheckoutMorningHoldMiss } from "@/domain/sanatorium/checkout-morning-hold.pure";
 import {
   BATH_TRANSFER_PREFIX,
   bathTransferQuotaCode,
@@ -2471,16 +2472,13 @@ export async function assignPackageProcedures(
   const redispatchedOpenUsed = new Set<string>();
   const redispatchedFixedUsed = new Set<string>();
   const keepDespiteMiss = new Set<string>();
-  const holdStayMiss = (orderId: string, reason: string, hitAttemptCap?: boolean) => {
-    // Budget/cap stop can surface as no_slot with empty blocks — not a stay-horizon miss.
-    if (hitAttemptCap) return;
-    // Keep PROPOSED for checkout-morning ask (same_day/day_full = tail exhausted).
-    if (
-      reason === "no_slot" ||
-      reason === "no_day" ||
-      reason === "same_day" ||
-      reason === "day_full"
-    ) {
+  const holdStayMiss = (
+    orderId: string,
+    reason: string,
+    hitAttemptCap?: boolean,
+    schedulingMode?: "OPEN" | "FIXED",
+  ) => {
+    if (isCheckoutMorningHoldMiss({ reason, hitAttemptCap, schedulingMode })) {
       keepDespiteMiss.add(orderId);
     }
   };

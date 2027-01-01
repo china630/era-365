@@ -163,9 +163,11 @@ describe("isPackageAssignNoonHold", () => {
     expect(isPackageAssignNoonHold({ reason: "no_day", hitAttemptCap: true })).toBe(false);
   });
 
-  it("ignores hard miss reasons", () => {
-    expect(isPackageAssignNoonHold({ reason: "cabin_busy" })).toBe(false);
-    expect(isPackageAssignNoonHold({ reason: "no_staff" })).toBe(false);
+  it("treats placement busy/rest misses as noon hold when pre-checkout horizon fails", () => {
+    expect(isPackageAssignNoonHold({ reason: "cabin_busy" })).toBe(true);
+    expect(isPackageAssignNoonHold({ reason: "patient_rest" })).toBe(true);
+    expect(isPackageAssignNoonHold({ reason: "staff_busy" })).toBe(true);
+    expect(isPackageAssignNoonHold({ reason: "no_staff" })).toBe(true);
   });
 
   it("never treats OPEN drops as noon hold", () => {

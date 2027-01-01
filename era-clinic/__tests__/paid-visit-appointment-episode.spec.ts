@@ -84,7 +84,7 @@ describe("createAppointmentWithVisit paid window + episode", () => {
           status: "ACTIVE",
           mode: "UNLIMITED_WINDOW",
           usedVisitsCount: 0,
-          validUntil: parseBakuDateTime("2026-12-31", "23:59"),
+          validUntil: parseBakuDateTime("2027-12-31", "23:59"),
           practitioner: { id: "doc-1", fullName: "Doc", lastName: "Doc" },
         },
       ]);

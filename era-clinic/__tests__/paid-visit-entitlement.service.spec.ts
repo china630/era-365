@@ -120,7 +120,7 @@ describe("paid visit entitlement service", () => {
   });
 
   it("auto-applies an active doctor-scoped window unless forceNewPaid", async () => {
-    const validUntil = parseBakuDateTime("2026-12-31", "23:59");
+    const validUntil = parseBakuDateTime("2027-12-31", "23:59");
     db.paidVisitEntitlement.findMany
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([

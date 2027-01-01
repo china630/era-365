@@ -38,6 +38,7 @@ import {
 import { isBathTransferQuota } from "@/domain/sanatorium/package-assign-quota";
 import { parseEntitlementSnapshot } from "@/domain/sanatorium/program-template-admin";
 import { releaseProcedureOccupancy } from "@/domain/procedure/procedure-allocation.service";
+import { isCheckoutMorningHoldMiss } from "@/domain/sanatorium/checkout-morning-hold.pure";
 import { allocateClinicReceiptNo } from "@/domain/cashier/receipt-seq.service";
 import {
   postProcedureFolioCharge,
@@ -490,14 +491,7 @@ const CHECKOUT_HOLD = "await_checkout_morning";
 const ABANDONED_EXTRA_PROPOSAL_MS = 90_000;
 
 function isCheckoutHoldReason(reason: string, hitAttemptCap?: boolean): boolean {
-  // Cap/budget stop can look like no_slot with empty blocks — not a stay-horizon miss.
-  if (hitAttemptCap) return false;
-  return (
-    reason === "no_slot" ||
-    reason === "no_day" ||
-    reason === "same_day" ||
-    reason === "day_full"
-  );
+  return isCheckoutMorningHoldMiss({ reason, hitAttemptCap });
 }
 
 /**

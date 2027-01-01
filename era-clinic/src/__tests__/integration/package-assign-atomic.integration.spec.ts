@@ -129,13 +129,19 @@ describe("package assign atomic commit", () => {
     expect(still?.resourceId).toBeNull();
   });
 
-  it("returns unplaced sessions and does not store them", async () => {
+  it("keeps checkout-morning hold PROPOSED when seating fails before checkout", async () => {
     const seed = await seedClinicEpisode({ withCabin: false });
     const result = await assignPackageMenuLines(seed.episodeId, [
       { procedureCode: seed.fixedCode, qty: 1 },
     ]);
-    expect(result.unplaced?.some((row) => row.procedureCode === seed.fixedCode)).toBe(true);
-    expect(await countOrders(seed.episodeId, seed.fixedCode)).toBe(0);
+    // No cabin → placement miss; row stays for checkout-morning ask (not quota unplaced).
+    expect(result.unplaced?.some((row) => row.procedureCode === seed.fixedCode)).toBeFalsy();
+    expect(await countOrders(seed.episodeId, seed.fixedCode)).toBe(1);
+    const held = await prisma.procedureOrder.findFirst({
+      where: { clinicalEpisodeId: seed.episodeId, procedureCode: seed.fixedCode },
+    });
+    expect(held?.status).toBe("PROPOSED");
+    expect(held?.resourceId).toBeNull();
   });
 
   it("keeps the old masseur when the new one has no slot", async () => {
