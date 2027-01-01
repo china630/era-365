@@ -1,7 +1,7 @@
 /**
  * Default sanatorium intake AUTO_ON_OPEN blocks for PKG-* templates.
  * Used by import wizard (program-templates) and optional `db:seed:intake-blocks`.
- * ADR: docs/adr/clinic-catalog-template-overlay.md
+ * ADR: docs/adr/clinic/common/clinic-catalog-template-overlay.md
  */
 
 export const INTAKE_BLOCKS = [

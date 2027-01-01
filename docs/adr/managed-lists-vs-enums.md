@@ -72,7 +72,7 @@ Align new SatAdmin catalogs with existing hotel master rows (`BookingSource`, `R
 |--------|------|
 | `code` | Immutable natural key after create |
 | `name` / `nameAz`+`nameRu`+`nameEn` | Editable labels (i18n) |
-| `active` | Retire flag — never hard-delete if referenced ([hotel-master-data-retire-policy.md](./hotel-master-data-retire-policy.md)) |
+| `active` | Retire flag — never hard-delete if referenced ([hotel-master-data-retire-policy.md](./hotel/common/hotel-master-data-retire-policy.md)) |
 | `sortOrder` | Picker order |
 | `systemKey` | Optional; seed rows keep stable posting/report key |
 
@@ -286,7 +286,7 @@ Definition of done for UI rows: status leaves `text` / `datalist` / `missing`; `
 
 1. **Pre-prod cutover** — no long dual-write; migrate data, drop Prisma enum in same PR when safe.
 2. **Seed former enum values** with `active=true` and stable `code` identical to old enum member names (keeps reports/API clients working).
-3. **Retire, don’t delete** — follow [hotel-master-data-retire-policy.md](./hotel-master-data-retire-policy.md) for hotel; same `active` rule for new catalogs elsewhere.
+3. **Retire, don’t delete** — follow [hotel-master-data-retire-policy.md](./hotel/common/hotel-master-data-retire-policy.md) for hotel; same `active` rule for new catalogs elsewhere.
 4. **UI before SHIPPED** — SatAdmin/Finance CRUD + ops picker of the **correct control type** (see UI control contract); UAT-SMOKE path; COVERAGE / acceptance matrices updated per capability.
 5. **i18n** — `nameAz` / `nameRu` / `nameEn` on rows; stop hardcoding option labels in one locale only.
 6. **No text-for-list regressions** — new catalog-shaped fields must ship as Select / Multi / Radio / Autocomplete per the contract; plain text is allowed only when marked `ok-text`.
@@ -329,7 +329,7 @@ Do **not** convert T3 lifecycle/protocol enums to tables “for consistency”. 
 | Kit API | `@era/satellite-kit/ui` — `CatalogField`, `resolveCatalogControl`, `CatalogFieldKind`, `inferCatalogFieldKind` |
 | App DELIVERY / COVERAGE rows | Per-catalog SHIPPED when admin UI + **correct** picker + seed exist |
 | [reference-data-ecosystem.md](./reference-data-ecosystem.md) | Global SoR unchanged; Wave B legal-form/UoM kinds align here |
-| [hotel-master-data-retire-policy.md](./hotel-master-data-retire-policy.md) | Retire semantics for hotel T1 |
+| [hotel-master-data-retire-policy.md](./hotel/common/hotel-master-data-retire-policy.md) | Retire semantics for hotel T1 |
 | [UI_PLAYBOOK_SATELLITES.md](../UI_PLAYBOOK_SATELLITES.md) | Shell/patterns + CatalogField |
 
 ---
@@ -362,7 +362,7 @@ Do **not** convert T3 lifecycle/protocol enums to tables “for consistency”. 
 - [reference-data-ecosystem.md](./reference-data-ecosystem.md)
 - [reference-data-phase2-catalogs.md](./reference-data-phase2-catalogs.md)
 - [orchestrator-platform-integration-gateway.md](./orchestrator-platform-integration-gateway.md)
-- [hotel-master-data-retire-policy.md](./hotel-master-data-retire-policy.md)
+- [hotel-master-data-retire-policy.md](./hotel/common/hotel-master-data-retire-policy.md)
 - [cp-workforce-absence-split.md](./cp-workforce-absence-split.md)
 - [crm-lead-party-model-and-prospect-import.md](./crm-lead-party-model-and-prospect-import.md)
 - [era-mdm-natural-person-identity.md](./era-mdm-natural-person-identity.md)

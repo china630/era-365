@@ -30,7 +30,7 @@ Every ERA industry satellite follows this layout. **DELIVERY** is the source of 
 | Local UAT gaps | [LOCAL_UAT_GAP_CHECKLIST.md](./LOCAL_UAT_GAP_CHECKLIST.md) |
 | Quartet smoke (Hot/FB/Fin/Orch) | [QUARTET_UAT.md](./QUARTET_UAT.md) |
 | Hospitality ↔ Finance boundary | [HOSPITALITY_FINANCE_BOUNDARY.md](./HOSPITALITY_FINANCE_BOUNDARY.md) |
-| Hotel City Ledger / FO money (P5) | [adr/hotel-city-ledger-and-fo-money.md](./adr/hotel-city-ledger-and-fo-money.md) · coverage `HOT-CASH-*` / `HOT-CL-*` |
+| Hotel City Ledger / FO money (P5) | [adr/hotel-city-ledger-and-fo-money.md](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md) · coverage `HOT-CASH-*` / `HOT-CL-*` |
 | Satellite UI playbook | [UI_PLAYBOOK_SATELLITES.md](./UI_PLAYBOOK_SATELLITES.md) — **`EraAppRouteShell`**, header slots, sidebar checklist |
 | Finance ERP docs index | [era-finance-core/docs/README.md](../era-finance-core/docs/README.md) |
 | Finance bridge pattern (ADR) | [satellite-finance-bridge-pattern.md](./adr/satellite-finance-bridge-pattern.md) |
@@ -207,8 +207,8 @@ UI: [`@era/satellite-kit/ui`](../packages/satellite-kit/ui) (DESIGN.md tokens, P
 | era-wholesale | [PRD](../era-wholesale/PRD.md) | [DELIVERY-WHOLESALE](../era-wholesale/doc/DELIVERY-WHOLESALE.md) | 3209 | wholesale.era-365.online |
 | era-clinic | [PRD](../era-clinic/PRD.md) | [DELIVERY-CLINIC](../era-clinic/doc/DELIVERY-CLINIC.md) (ICD-10 catalog) | 3203 | clinic.era-365.online |
 
-**Hotel Elektraweb migration (Stage 26):** [ELEKTRAWEB-IMPORT.md](../era-hotel-pms/doc/ELEKTRAWEB-IMPORT.md) · ADR [hotel-elektraweb-import.md](./adr/hotel-elektraweb-import.md)
+**Hotel Elektraweb migration (Stage 26):** [ELEKTRAWEB-IMPORT.md](../era-hotel-pms/doc/ELEKTRAWEB-IMPORT.md) · ADR [hotel-elektraweb-import.md](./adr/hotel/common/hotel-elektraweb-import.md)
 
 **Hotel Management Reports (W1–W3 API):** [MANAGEMENT-REPORTS-CATALOG.md](../era-hotel-pms/doc/MANAGEMENT-REPORTS-CATALOG.md) — classifier A0–E, `/reports` home, Nafta nightly ZIP, P1 catalog, pivot cubes (not OLAP), 3-year, email ZIP link HEADLESS (HOT-RPT-01/02 API/SCREEN — not SHIPPED, no UAT evidence).
 
-**Hotel guest tours:** ADR [hotel-guest-tours.md](./adr/hotel-guest-tours.md) · [TOURS-NAFTA-OPS.md](../era-hotel-pms/doc/TOURS-NAFTA-OPS.md) — HOT-TOUR-01 SHIPPED (`/tours`, `/fleet`).
+**Hotel guest tours:** ADR [hotel-guest-tours.md](./adr/hotel/fo/hotel-guest-tours.md) · [TOURS-NAFTA-OPS.md](../era-hotel-pms/doc/TOURS-NAFTA-OPS.md) — HOT-TOUR-01 SHIPPED (`/tours`, `/fleet`).

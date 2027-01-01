@@ -37,7 +37,7 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 
 ## Reservation card (near-fullscreen modal)
 
-- **Canon:** [docs/adr/hotel-reservation-card-and-party-ops.md](../adr/hotel-reservation-card-and-party-ops.md) (Depart / Move / Swap landed as engineering API/SCREEN).
+- **Canon:** [docs/adr/hotel/fo/hotel-reservation-card-and-party-ops.md](../adr/hotel/fo/hotel-reservation-card-and-party-ops.md) (Depart / Move / Swap landed as engineering API/SCREEN).
 - **One source** for create and edit: `ReservationCardEditor` via `ReservationCardModal` (`reservationId` null = create). Same panels/tabs always; post-save actions disabled with `availableAfterSave` tooltip.
 - One chrome only: `ModalShell` **title = guest name** (or new-reservation), **subtitle = status · short id**. Do **not** repeat identity above money strip.
 - **Header snapshot**: Total / Deposit / Balance only; occupancy chip only for share / multi-room booking.
@@ -70,7 +70,7 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 
 ## FO screen chain
 
-Priority: **Room type availability** `/availability` → reservation list → rack `/` → room plan. See `docs/adr/hotel-fo-screen-chain.md`. Empty plan/rack cells = free doors, not sellable Avl.
+Priority: **Room type availability** `/availability` → reservation list → rack `/` → room plan. See `docs/adr/hotel/fo/hotel-fo-screen-chain.md`. Empty plan/rack cells = free doors, not sellable Avl.
 
 ## Room rack
 

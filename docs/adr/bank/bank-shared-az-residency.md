@@ -2,7 +2,7 @@
 
 **Status:** DECLARED (requirements documented; implementation not IN)  
 **Date:** 2026-11-25  
-**Related:** [deployment-topology.md](../deployment-topology.md) · [01-az-regulatory.md](./01-az-regulatory.md) L10 · Inventory `CAP-NFR-TOPO`
+**Related:** [deployment-topology.md](../deployment-topology.md) · [01-az-regulatory.md](../../archive/competitors/clinic-az-regulatory-gap-analysis.md) L10 · Inventory `CAP-NFR-TOPO`
 
 ## Context
 

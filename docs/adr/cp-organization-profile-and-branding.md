@@ -3,7 +3,7 @@
 **Status:** Accepted — 2026-10-27 (Wave 1–5 landed: schema/API/UI/Sync/kit + consumer prefer-CP; UAT/SHIPPED open)  
 **Scope:** Cross-cutting — orchestrator org card + share to finance and industry satellites for print, PDF, letterhead, receipts.  
 **Not in scope (this ADR):** fiscal device credentials, ASAN/HSM, inventory valuation, period lock, billing meters, deep print Studio templates.  
-**Related:** [org-operating-mode.md](./org-operating-mode.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [extensibility-forms-print-reports.md](./extensibility-forms-print-reports.md) · [clinic-print-forms.md](./clinic-print-forms.md) · [deployment-topology.md](./deployment-topology.md) · [era-data-hub.md](./era-data-hub.md) (VÖEN registry fill) · kit `print-snapshot` (`org.*` keys)
+**Related:** [org-operating-mode.md](./org-operating-mode.md) · [tenancy-and-outlet-boundaries.md](./tenancy-and-outlet-boundaries.md) · [extensibility-forms-print-reports.md](./extensibility-forms-print-reports.md) · [clinic-print-forms.md](./clinic/common/clinic-print-forms.md) · [deployment-topology.md](./deployment-topology.md) · [era-data-hub.md](./era-data-hub.md) (VÖEN registry fill) · kit `print-snapshot` (`org.*` keys)
 
 ## Context
 

@@ -38,7 +38,7 @@
 
 ## FNB-CEDVEL-01 — weekly staff cədvəl (SCREEN; not SHIPPED)
 
-ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel-department-duty-schedules.md). PIN `StaffRoster` / `/api/labor/roster` stay separate.
+ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel/common/hotel-department-duty-schedules.md). PIN `StaffRoster` / `/api/labor/roster` stay separate.
 
 1. Manager → `/admin/cedvel` (last nav item before Settings) — week grid person × day; shift codes E/A/L/P/N/OFF/EG/IB (legend in Board settings, collapsed by default).
 2. Open Board settings → bind Workforce org units. Click empty day → set shift (+ outlet); click chip to change; × removes.

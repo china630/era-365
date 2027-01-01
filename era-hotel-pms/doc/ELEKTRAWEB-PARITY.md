@@ -38,7 +38,7 @@
 | Room changes | `/reports/room-changes` | `GET/POST /api/reports/room-changes` |
 | Guest identity | Guest Card tab | `/api/guests/:id/documents|contacts|addresses` |
 | Group balance | `/reports/group-reservations` | `groupBalance` in groups API |
-| Promotion codes | `/distribution/promotion-codes` | CRUD API only — **debt H-BL-52** apply on stay; do not use as agency voucher ([ADR](../../docs/adr/hotel-vouchers-promotions-certificates.md)) |
+| Promotion codes | `/distribution/promotion-codes` | CRUD API only — **debt H-BL-52** apply on stay; do not use as agency voucher ([ADR](../../docs/adr/hotel/cashier/hotel-vouchers-promotions-certificates.md)) |
 | Travel agencies | `/admin/travel-agencies` | Agency CRUD |
 | Child matrix | `/admin/child-matrix` | CRUD API |
 | Channel availability | `/channel` | Matrix + `GET /api/channel/availability` |
@@ -138,7 +138,7 @@ Index of removed root folder: [reference/ELECTRAWEB-SOURCE-INDEX.md](reference/E
 
 Phased migration wizard at **`/admin/import`** (platform super-admin). Idempotent `.xlsx` upsert. **Chart of Accounts is not imported** (finance-core).
 
-**Full guide:** [ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md) · **ADR:** [docs/adr/hotel-elektraweb-import.md](../../docs/adr/hotel-elektraweb-import.md)
+**Full guide:** [ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md) · **ADR:** [docs/adr/hotel/common/hotel-elektraweb-import.md](../../docs/adr/hotel/common/hotel-elektraweb-import.md)
 
 | Phase | Templates | Upsert key |
 |-------|-----------|------------|

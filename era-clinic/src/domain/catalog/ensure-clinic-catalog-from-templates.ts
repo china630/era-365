@@ -4,7 +4,7 @@
  * created in this pass — an existing SatAdmin panel is not refilled.
  * Pre-canon template codes (ECG-12) resolve to the canon code (CARDIO-ECG)
  * and are not inserted as a second row.
- * ADR: docs/adr/clinic-catalog-template-overlay.md
+ * ADR: docs/adr/clinic/common/clinic-catalog-template-overlay.md
  */
 import type { PrismaClient } from "@prisma/client";
 import { invalidateDiagnosticCatalogCache } from "@/domain/catalog/diagnostic-catalog";

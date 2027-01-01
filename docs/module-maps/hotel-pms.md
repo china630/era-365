@@ -6,7 +6,7 @@ Split by area so agents open one part. Content of each part is the original text
 
 # era-hotel-pms — module map
 
-Entitlement keys: `hotel_distribution`, `hotel_banquets` (see `docs/adr/hotel-module-taxonomy.md`).
+Entitlement keys: `hotel_distribution`, `hotel_banquets` (see `docs/adr/hotel/common/hotel-module-taxonomy.md`).
 
 **Acceptance SSOT:** [Hotel-Acceptance-System](../acceptance/Hotel-Acceptance-System.md) · [Product-Readiness](../acceptance/Hotel-Product-Readiness-Matrix.md) · [Implementation-Matrix](../acceptance/Hotel-Implementation-Matrix.md) · edition [`docs/editions/hotel.yaml`](../editions/hotel.yaml)
 

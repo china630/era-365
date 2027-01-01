@@ -29,7 +29,7 @@ Every ingest rejects payloads whose `HOTELID` ≠ that value → no cross-tenant
 | **Hotel front office** | FO | Inbound only (`Select` JSON → ERA). Write toggle ignored. |
 | **Sanatorium reception** | SPA (guest folio + Tibbi Ambulator house folio) | Inbound optional + **write** drain of extra tickets (`GET …/outbox` → `SP_SPA_SAVE` + ack). |
 
-Write must **not** run on FO: extras need the three-copy SPA ticket on the sanatorium desk. See [ADR reverse folio](../../../docs/adr/hotel-elektraweb-reverse-folio-post.md).
+Write must **not** run on FO: extras need the three-copy SPA ticket on the sanatorium desk. See [ADR reverse folio](../../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md).
 
 ## Install
 
@@ -63,4 +63,4 @@ Clinic dual-run: Super-Admin `ClinicCutoverPolicy` (Sync) + `HOTEL_PMS_URL` + sa
 - Uninstall extension + set `ELEKTRAWEB_BRIDGE_ENABLED=0` at hour-X cutover (and turn off org policy write/inbound).
 - Auth is staff/bridge JWT per org — no process-wide shared bridge token.
 
-Docs: [ELEKTRAWEB-LIVE-BRIDGE.md](../../doc/ELEKTRAWEB-LIVE-BRIDGE.md) · [reverse folio ADR](../../../docs/adr/hotel-elektraweb-reverse-folio-post.md) · [SaaS Wave 1](../../../docs/SAAS_SHARED_RUNTIME.md)
+Docs: [ELEKTRAWEB-LIVE-BRIDGE.md](../../doc/ELEKTRAWEB-LIVE-BRIDGE.md) · [reverse folio ADR](../../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md) · [SaaS Wave 1](../../../docs/SAAS_SHARED_RUNTIME.md)

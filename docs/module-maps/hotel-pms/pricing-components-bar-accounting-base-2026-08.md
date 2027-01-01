@@ -17,4 +17,4 @@
 | `/fo/status` | `GET /api/fo/status-dashboard` | Əsas menu, second item. Default `date` = open business day (not wall Baku). Elektra hotel dashboard: in-house / arrivals / departures / end of day, HK and occupancy, 9-day forecast, month-to-date sales. **Realized** arrivals/departures use `Stay.checkInBusinessDate` / `checkOutBusinessDate` (same as list chips); list table arrival/departure cells prefer those stamps when present; **expected** still planned CI/CO. ADR hotel-fo-business-day-checkin-out |
 | `/fo/reservation-times` | `GET /api/reports/reservation-times` | Day filter = CI/CO business stamps; time columns = wall `actual*`. Defaults from `/api/business-date` |
 
-ADR: `docs/adr/hotel-bar-accounting-vs-package-sell.md`, `docs/adr/hotel-occupancy-and-load-pricing-flags.md` · Nafta: `doc/nafta/BAR_DERIVED_2026.md`
+ADR: `docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md`, `docs/adr/hotel/common/hotel-occupancy-and-load-pricing-flags.md` · Nafta: `doc/nafta/BAR_DERIVED_2026.md`

@@ -2,7 +2,7 @@
 
 > Операционные пользователи отеля **только в БД сателлита**. Квоты мест и SSO бухгалтера — через ERA Core ([20-seat-licensing.md](20-seat-licensing.md), §18.11 ниже).
 >
-> **Variant A (2026-09):** system roles + `/settings/access` matrix; API guards use DB/JWT grants (not role-name templates); `Hotel_Admin` does **not** bypass. Canon: [hotel-domain-permissions-and-rbac.md](../../../docs/adr/hotel-domain-permissions-and-rbac.md).
+> **Variant A (2026-09):** system roles + `/settings/access` matrix; API guards use DB/JWT grants (not role-name templates); `Hotel_Admin` does **not** bypass. Canon: [hotel-domain-permissions-and-rbac.md](../../../docs/adr/hotel/common/hotel-domain-permissions-and-rbac.md).
 
 ## Принцип
 

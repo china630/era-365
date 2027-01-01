@@ -376,7 +376,7 @@ function parseUnstructuredPhrases(text: string): MedicalPackageCode | null {
 
 /**
  * @deprecated Agency display-name / token package SoR is retired
- * ([hotel-sanatorium-sellable-packages.md](../../../../docs/adr/hotel-sanatorium-sellable-packages.md)).
+ * ([hotel-sanatorium-sellable-packages.md](../../../../docs/adr/hotel/fo/hotel-sanatorium-sellable-packages.md)).
  * Always returns null. Kept for call-site compatibility during cutover.
  */
 export function resolveAgencyPackageCode(

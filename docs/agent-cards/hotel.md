@@ -21,7 +21,7 @@ Other satellites, `packages/*` unless this card owns them or the task says so, `
 ## Entry points
 Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: HotelProfile, Role, User, HotelLookup, RoomView, HotelApiKey, HotelWebhookEndpoint, HotelWebhookDelivery, HotelKeycardAck, HotelPaymentProviderConfig, HotelPaymentIntent. Settings: `/settings/open-api`, `/settings/payments`.
 ## Contracts
-Front-office and housekeeping ops. SSO via kit. ADR `docs/adr/hotel-booking-hierarchy.md`.
+Front-office and housekeeping ops. SSO via kit. ADR `docs/adr/hotel/fo/hotel-booking-hierarchy.md`.
 ## Commands
 `npm test`, `npm run lint`, `npm run build`, `npm run db:generate`. Cloud profile `none`. Do not `npm run db:push`.
 ## Invariants

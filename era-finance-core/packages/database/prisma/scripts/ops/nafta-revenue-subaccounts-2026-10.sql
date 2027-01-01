@@ -1,6 +1,6 @@
 -- Nafta pilot: NAS analytical subaccounts for hotel day-document revenue (601.BB.CCC) and city tax (521.01).
 -- Same row shape as AccountsService.createNasSubaccount: parent type, NAS book, AZN, dot-separated code.
--- ADR: docs/adr/hotel-revenue-code-resolution.md
+-- ADR: docs/adr/hotel/cashier/hotel-revenue-code-resolution.md
 -- Run once: psql -v ON_ERROR_STOP=1 -d era_finance -f nafta-revenue-subaccounts-2026-10.sql
 -- Safe to re-run: existing codes are skipped.
 \set org '6bb9b75f-bf90-46c6-a4f7-bd5d3464c69b'

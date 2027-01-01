@@ -1,7 +1,7 @@
 # Housekeeping — Nafta operational spec
 
 **Status:** Engineering SCREEN (2026-08-22) — BE/API/UI coded; **not SHIPPED / not Pilot** until UAT-SMOKE §34 sign-off.  
-**ADR:** [`docs/adr/hotel-housekeeping-nafta-ops.md`](../../docs/adr/hotel-housekeeping-nafta-ops.md)  
+**ADR:** [`docs/adr/hotel/common/hotel-housekeeping-nafta-ops.md`](../../docs/adr/hotel/common/hotel-housekeeping-nafta-ops.md)  
 **Acceptance:** declared in [`Hotel-Acceptance-System.md`](../../docs/acceptance/Hotel-Acceptance-System.md) — do not treat as Pilot-ready or edition `ga`.  
 **Scaffold today:** `AC-HOT-HK` (DIRTY not assignable; CLEAN → INSPECTED). That is not this spec.
 

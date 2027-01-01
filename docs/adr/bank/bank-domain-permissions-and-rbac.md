@@ -6,8 +6,8 @@
 
 **Related:**
 
-- [fnb-domain-permissions-and-rbac.md](../fnb-domain-permissions-and-rbac.md) — clone pattern
-- [hotel-domain-permissions-and-rbac.md](../hotel-domain-permissions-and-rbac.md)
+- [fnb-domain-permissions-and-rbac.md](../fnb/common/fnb-domain-permissions-and-rbac.md) — clone pattern
+- [hotel-domain-permissions-and-rbac.md](../hotel/common/hotel-domain-permissions-and-rbac.md)
 - [era-bank-core.md](./era-bank-core.md) — maker-checker / SSO+SKU consumption (not CP matrix UI)
 - Plan: Bank Variant A RBAC
 

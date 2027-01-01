@@ -1,6 +1,6 @@
 /**
  * Staff ↔ buffet overlap netting (Wave 3).
- * Canon: docs/adr/fnb-buffet-cost-attribution.md §4
+ * Canon: docs/adr/fnb/common/fnb-buffet-cost-attribution.md §4
  *
  * Invariant: staffGross = staffNet + buffetCoveredFromStaff (no double-count).
  * Residual is only reduced under LEFTOVER_FIRST (feeds staff from leftover pool).

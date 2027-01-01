@@ -10,4 +10,4 @@ Guest-care is `GuestCareController`. Kit bind, runtime-config, and billing-statu
 - Staff routes use `ClinicApiGuard` and return `withClinicStaff(...)`. Public routes return `withClinicHttp(...)`. Audit, query, and headers read the Express request. `nestWebRequest` is gone.
 - Local front door: `npm run front` listens on `127.0.0.1:3222` (`CLINIC_FRONT_PORT`; Docker already holds 3203). `/api` goes to Nest **13203**. Pages go to Next **23203**. The container publishes **3203** and uses those same internal ports.
 
-See ADR: [docs/adr/clinic/clinic-nest-native-controllers.md](../../docs/adr/clinic/clinic-nest-native-controllers.md).
+See ADR: [docs/adr/clinic/common/clinic-nest-native-controllers.md](../../docs/adr/clinic/common/clinic-nest-native-controllers.md).

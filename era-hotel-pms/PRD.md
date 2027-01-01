@@ -69,7 +69,7 @@ Cloud PMS: бронь, шахматка, folio, HK, medical, ERP bridge, POS bri
 | **Room service QR** | fb-pos bridge | **DONE** | SATELLITE + fnb-pos |
 | **Maintenance work orders** | Ops | **DONE** | SATELLITE |
 
-Commercial submodule keys: see [`docs/adr/hotel-module-taxonomy.md`](../docs/adr/hotel-module-taxonomy.md) and [`doc/ELEKTRAWEB-PARITY.md`](./doc/ELEKTRAWEB-PARITY.md).
+Commercial submodule keys: see [`docs/adr/hotel/common/hotel-module-taxonomy.md`](../docs/adr/hotel/common/hotel-module-taxonomy.md) and [`doc/ELEKTRAWEB-PARITY.md`](./doc/ELEKTRAWEB-PARITY.md).
 
 Full checklist: [doc/DELIVERY.md](./doc/DELIVERY.md)
 
@@ -78,7 +78,7 @@ Full checklist: [doc/DELIVERY.md](./doc/DELIVERY.md)
 | Feature area | Scope | Status | Doc |
 |--------------|-------|--------|-----|
 | **Management reports** | EW WA0058/59 catalog under `/reports` + Nafta nightly ZIP pack | **W1–W3 API** (catalog + ZIP + cubes; not SHIPPED) | [`doc/MANAGEMENT-REPORTS-CATALOG.md`](./doc/MANAGEMENT-REPORTS-CATALOG.md) · HOT-RPT-01/02 |
-| **Agency portal** | B2B extranet: CP grant + hotel book + FO inbox | **P0–P1 API** (not SHIPPED) | [`docs/adr/hotel-agency-portal.md`](../docs/adr/hotel-agency-portal.md) · HOT-AGP-* |
+| **Agency portal** | B2B extranet: CP grant + hotel book + FO inbox | **P0–P1 API** (not SHIPPED) | [`docs/adr/hotel/cashier/hotel-agency-portal.md`](../docs/adr/hotel/cashier/hotel-agency-portal.md) · HOT-AGP-* |
 
 ### Internal traceability (appendix — not for UI)
 

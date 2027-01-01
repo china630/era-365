@@ -105,7 +105,7 @@ Cross-product polish shipped without a version bump:
 
 ## ERA Sanatorium v-next (Clinic ⊕ Hotel ⊕ Retail) — Proposed 2026-06-03
 
-Доработки следующей версии по сателлитам **`era-clinic`** и **`era-hotel-pms`** + кросс-сателлитная интеграция через оркестратор (брокер-медиатор + подключаемые адаптеры `finance-core`/1С). Решения: [ADR sanatorium-vnext](./adr/sanatorium-vnext.md) (SV1–SV14) · план/волны: [SANATORIUM-VNEXT-PLAN.md](./SANATORIUM-VNEXT-PLAN.md).
+Доработки следующей версии по сателлитам **`era-clinic`** и **`era-hotel-pms`** + кросс-сателлитная интеграция через оркестратор (брокер-медиатор + подключаемые адаптеры `finance-core`/1С). Решения: [ADR sanatorium-vnext](./adr/clinic/sanatorium/sanatorium-vnext.md) (SV1–SV14) · план/волны: [SANATORIUM-VNEXT-PLAN.md](./SANATORIUM-VNEXT-PLAN.md).
 
 | Волна | Scope | Статус |
 |-------|-------|--------|
@@ -128,9 +128,9 @@ Cross-cutting quick wins from Nafta TZ mapping ([`.cursor/plans/nafta_tz_gap_bac
 | W0-2 | Reports: booking sources, cancellations, demographics (`/reports/analytics`) | **Done** |
 | W0-3 | Finance HR cron: contract T-7d + birthday → notifications | **Done** |
 | W0-4 | Clinic lab publish + appointment SMS notify | **Done** |
-| OTA-D1 | ADR [hotel-ota-adapter-strategy.md](./adr/hotel-ota-adapter-strategy.md) | **Done** |
+| OTA-D1 | ADR [hotel-ota-adapter-strategy.md](./adr/hotel/common/hotel-ota-adapter-strategy.md) | **Done** |
 | OTA-D2/D3 | `ChannelAdapter` registry + webhook ingest + availability push | **Done** |
-| OTA-D4 | ADR [hotel-channel-manager-pack.md](./adr/hotel-channel-manager-pack.md) — Channex + IBE + SKU 39 / City | **Done** (W0–W8 implemented; HOT-CH-02 live cert pending) |
+| OTA-D4 | ADR [hotel-channel-manager-pack.md](./adr/hotel/common/hotel-channel-manager-pack.md) — Channex + IBE + SKU 39 / City | **Done** (W0–W8 implemented; HOT-CH-02 live cert pending) |
 
 ## Nafta gap closure — W1–W3 (2026-06-13)
 
@@ -154,9 +154,9 @@ Gaps **not** covered by sibling satellites (hotel + fb + clinic + finance + orch
 | **P3** | H-BL-20 … H-BL-28 | Excursions, smart minibar, dispatch, KBS, e-qaimə, extra OTA, guest CRM P2/P3, loyalty redeem, clinic procedure rules |
 | **P4** | H-BL-30 … H-BL-31 | B2B contracts + BEO MVP **Done**; agency settlement depth → **H-BL-46** |
 | **P5** | H-BL-40 … H-BL-48 | **FO money close + City Ledger** — transfer-to-CL, deposit@settle, refunds, CO discounts, NA polish, per-guest close, agency settlement, filters, Finance AR (terms/aging/match) |
-| **P8** | H-BL-51 … H-BL-53 | **Vouchers split (debt)** — agency `voucherNo` polish; promo apply; gift certificates. ADR [hotel-vouchers-promotions-certificates.md](./adr/hotel-vouchers-promotions-certificates.md). Not Nafta cutover. |
+| **P8** | H-BL-51 … H-BL-53 | **Vouchers split (debt)** — agency `voucherNo` polish; promo apply; gift certificates. ADR [hotel-vouchers-promotions-certificates.md](./adr/hotel/cashier/hotel-vouchers-promotions-certificates.md). Not Nafta cutover. |
 
-**Next implementation wave:** **P5** ([ADR](./adr/hotel-city-ledger-and-fo-money.md), coverage `HOT-CASH-*` / `HOT-CL-*`). Do not treat DELIVERY Stage 4/23 `[x]` as Opera-depth City Ledger.
+**Next implementation wave:** **P5** ([ADR](./adr/hotel/cashier/hotel-city-ledger-and-fo-money.md), coverage `HOT-CASH-*` / `HOT-CL-*`). Do not treat DELIVERY Stage 4/23 `[x]` as Opera-depth City Ledger.
 
 ---
 

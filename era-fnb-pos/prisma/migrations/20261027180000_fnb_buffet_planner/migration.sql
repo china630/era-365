@@ -1,4 +1,4 @@
--- Buffet Planner module (fnb_buffet_planner). ADR: docs/adr/fnb-buffet-planner.md
+-- Buffet Planner module (fnb_buffet_planner). ADR: docs/adr/fnb/common/fnb-buffet-planner.md
 
 CREATE TYPE "BuffetMeal" AS ENUM ('BREAKFAST', 'LUNCH', 'DINNER');
 CREATE TYPE "BuffetPlanStatus" AS ENUM ('DRAFT', 'LOCKED', 'SERVED', 'CLOSED');

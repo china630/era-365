@@ -8,7 +8,7 @@
 
 ## FO screen chain (2026-07-27)
 
-Operational priority (Electra-aligned) — see [ADR hotel-fo-screen-chain](../../docs/adr/hotel-fo-screen-chain.md):
+Operational priority (Electra-aligned) — see [ADR hotel-fo-screen-chain](../../docs/adr/hotel/fo/hotel-fo-screen-chain.md):
 
 1. **Room type availability** `/fo/availability` — sellable Avl/Occ (unassigned stays occupy inventory).
 2. **Reservation list** `/fo/reservations` — stays queue; assign / check-in.
@@ -27,7 +27,7 @@ Empty rack/plan cells = free **doors**, not sellable type inventory. Create form
 | 1 | **Əsas** (Executive cockpit / Daily Flash) | `/executive` | Cockpit: fact/plan occupancy, ADR/RevPAR compare, revenue MTD/YTD, receivables, status |
 | 1a | **Status** | `/fo/status` | Second item in Əsas. In-house, arrivals, departures, end of day, room status, 9-day forecast, month-to-date sales. Hover cards list the day's series (availability: the segment and % of capacity; board: breakfast / lunch / dinner). Right rail: age bands, visit-count buckets, today's bookings by channel, expected folio windows |
 | 1b | **Forecast** | `/executive/forecast` | Occupancy forecast 7 / 14 / 30 / 90 days |
-| 1c | **Unit economics** (planned) | `/executive/unit-economics` | CPOR / BEP / service-fee·food·medical COGS trends + below-floor risks — [ADR](../../docs/adr/hotel-bar-accounting-vs-package-sell.md) `HOT-UE-01` |
+| 1c | **Unit economics** (planned) | `/executive/unit-economics` | CPOR / BEP / service-fee·food·medical COGS trends + below-floor risks — [ADR](../../docs/adr/hotel/cashier/hotel-bar-accounting-vs-package-sell.md) `HOT-UE-01` |
 | 2 | Room rack | `/` | Wave C — enriched tiles + DnD relocate |
 | 3 | Room plan | `/room-plan` | Wave C+ — split room column, arrow bars, hover tooltip, full width |
 | 4 | Reservation list | `/reports/reservations` | Wave C — notes column + filter |

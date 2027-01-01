@@ -1,6 +1,6 @@
 /**
  * Buffet cost attribution settings (Wave 1) + forecast pack (Wave 6).
- * Canon: docs/adr/fnb-buffet-cost-attribution.md
+ * Canon: docs/adr/fnb/common/fnb-buffet-cost-attribution.md
  */
 
 import {

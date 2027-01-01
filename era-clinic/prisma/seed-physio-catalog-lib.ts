@@ -1,6 +1,6 @@
 /**
  * Physio catalog seed helpers (no CLI side effects).
- * ADR: docs/adr/clinic-catalog-template-overlay.md
+ * ADR: docs/adr/clinic/common/clinic-catalog-template-overlay.md
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

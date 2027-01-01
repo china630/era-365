@@ -1,6 +1,6 @@
 # Elektraweb live bridge — browser extension (dual-run)
 
-> **Stage:** planned (docs 2026-07-15) · **ADR:** [docs/adr/hotel-elektraweb-live-bridge.md](../../docs/adr/hotel-elektraweb-live-bridge.md)  
+> **Stage:** planned (docs 2026-07-15) · **ADR:** [docs/adr/hotel/common/hotel-elektraweb-live-bridge.md](../../docs/adr/hotel/common/hotel-elektraweb-live-bridge.md)  
 > **App:** `era-hotel-pms` · **Prerequisite:** Excel bootstrap ([ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md))  
 > **Pilot:** Nafta sanatorium · **Duration:** ≤ ~2 weeks until hour-X cutover
 
@@ -12,7 +12,7 @@ Temporary **Chrome/Edge MV3** extension that intercepts Elektraweb SPA API traff
 
 **Not** a paid Eptera official API integration. **Not** a permanent product feature — disable at cutover.
 
-**Reverse extra tickets (sanatorium desk):** clinic extras are issued as SPA tickets in Elektraweb at **print time**, not on procedure `COMPLETED`. In-house → guest folio; walk-in → house folio `TIBB AMBULATOR FOLIO`. Hotel FO does not drain that queue. ADR: [hotel-elektraweb-reverse-folio-post.md](../../docs/adr/hotel-elektraweb-reverse-folio-post.md).
+**Reverse extra tickets (sanatorium desk):** clinic extras are issued as SPA tickets in Elektraweb at **print time**, not on procedure `COMPLETED`. In-house → guest folio; walk-in → house folio `TIBB AMBULATOR FOLIO`. Hotel FO does not drain that queue. ADR: [hotel-elektraweb-reverse-folio-post.md](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md).
 
 ---
 
@@ -115,7 +115,7 @@ Backend REST/Graph paths are **not** the same as these UI routes. Capture them v
 | Order in each batch: guest → reservation → folio | Avoid orphan charges |
 | Hash / etag dedupe on server | Grids refetch often |
 | Read-only toward Elektraweb on **hotel FO** | No auto clicks Save/Post |
-| Sanatorium write (opt-in) | SPA Insert from outbox — [reverse folio ADR](../../docs/adr/hotel-elektraweb-reverse-folio-post.md). Sanatorium desk + `ELEKTRAWEB_BRIDGE_WRITE_ENABLED=1`. |
+| Sanatorium write (opt-in) | SPA Insert from outbox — [reverse folio ADR](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md). Sanatorium desk + `ELEKTRAWEB_BRIDGE_WRITE_ENABLED=1`. |
 
 ---
 
@@ -169,7 +169,7 @@ Exact Elektraweb status strings must be mapped via Discovery + `mapReservationSt
 | Business date | Date | |
 | Description | Notes / Doc Note / Guest Name | Concat ok |
 
-**Include:** open / active lines for in-house + unsettled deferred (`T{ResId}`) per [deferred-checkout ADR](../../docs/adr/hotel-deferred-corporate-checkout.md).  
+**Include:** open / active lines for in-house + unsettled deferred (`T{ResId}`) per [deferred-checkout ADR](../../docs/adr/hotel/fo/hotel-deferred-corporate-checkout.md).  
 **Exclude:** multi-year closed archive, pure POS house ledger (`999 FB`) unless needed for reconciliation.
 
 **Dual-run rule:** do **not** run ERA night audit posting on mirrored medical stays (would double-post vs Elektraweb). Mirror for display, balance, and cutover; live posting switches to ERA only after bridge off.
@@ -273,7 +273,7 @@ Same browser page + tab filter is enough: each tab hits a **different Select obj
 | Detail `RECORDTYPE` / `RESTYPE` / `ROOMCOUNT` / `ROOMCNT` | often missing on list | — | — | share second-guest signal when present on card |
 | `SHARENO` | optional | optional | optional | display label only |
 
-**Shared twin:** after reservation upsert, `applyElektrawebSharePair` (`elektraweb-share-map.ts`) pairs SHARE / Room Count 0 / `…S` with the NORMAL neighbor on the same physical door. Live bridge opens the pool only on EW second / live share neighbor / ≥2 live same-gender singles — **not** sticky `shareEligible` alone. Alone + NORMAL (or `adults≠1`) **clears** orphan share so FO Break share sticks; `CHECKED_OUT` history does not reopen live pools (Excel cutover uses `includeHistory`). Canon: [hotel-shared-twin-assignment.md](../../docs/adr/hotel-shared-twin-assignment.md).
+**Shared twin:** after reservation upsert, `applyElektrawebSharePair` (`elektraweb-share-map.ts`) pairs SHARE / Room Count 0 / `…S` with the NORMAL neighbor on the same physical door. Live bridge opens the pool only on EW second / live share neighbor / ≥2 live same-gender singles — **not** sticky `shareEligible` alone. Alone + NORMAL (or `adults≠1`) **clears** orphan share so FO Break share sticks; `CHECKED_OUT` history does not reopen live pools (Excel cutover uses `includeHistory`). Canon: [hotel-shared-twin-assignment.md](../../docs/adr/hotel/fo/hotel-shared-twin-assignment.md).
 
 **Extension:** allowlist all three list objects + detail/guest-on-stay when FO opens a card.
 
@@ -488,7 +488,7 @@ Popup shows the same toggles plus a matching lamp.
 |-------|------|
 | Bootstrap history + master | `/admin/import` Excel wizard |
 | Dual-run delta (≤2 weeks) | This live bridge |
-| After cutover | ERA native + OTA adapters ([hotel-ota-adapter-strategy](../../docs/adr/hotel-ota-adapter-strategy.md)) |
+| After cutover | ERA native + OTA adapters ([hotel-ota-adapter-strategy](../../docs/adr/hotel/common/hotel-ota-adapter-strategy.md)) |
 
 Bridge field maps should stay aligned with adapters:
 
@@ -514,10 +514,10 @@ Prefer shared normalize helpers over copy-paste when implementing.
 
 | Doc | Role |
 |-----|------|
-| [ADR hotel-elektraweb-live-bridge](../../docs/adr/hotel-elektraweb-live-bridge.md) | Inbound decision |
-| [ADR hotel-elektraweb-reverse-folio-post](../../docs/adr/hotel-elektraweb-reverse-folio-post.md) | Extra SPA/Cash tickets + settings desk |
+| [ADR hotel-elektraweb-live-bridge](../../docs/adr/hotel/common/hotel-elektraweb-live-bridge.md) | Inbound decision |
+| [ADR hotel-elektraweb-reverse-folio-post](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md) | Extra SPA/Cash tickets + settings desk |
 | [ELEKTRAWEB-IMPORT.md](./ELEKTRAWEB-IMPORT.md) | Bootstrap + externalRef |
 | [NAFTA_SANATORIUM_UAT.md](../../docs/NAFTA_SANATORIUM_UAT.md) §6.2 | Cutover scope |
-| [hotel-deferred-corporate-checkout.md](../../docs/adr/hotel-deferred-corporate-checkout.md) | T-room folio |
+| [hotel-deferred-corporate-checkout.md](../../docs/adr/hotel/fo/hotel-deferred-corporate-checkout.md) | T-room folio |
 | [INTEGRATION_SSO_EVENTS.md](../../docs/INTEGRATION_SSO_EVENTS.md) | Hotel lifecycle events |
 | [elektraweb API pricing (vendor)](https://www.elektraweb.com/en/api-integrations) | Why official API skipped |

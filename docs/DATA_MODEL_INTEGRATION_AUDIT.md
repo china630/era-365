@@ -51,7 +51,7 @@ Living audit of **schema → service → API → UI → enforcement → docs** a
 
 From [mdm-satellite-integration-contract.md](./adr/mdm-satellite-integration-contract.md) and [era-common-laws](../.cursor/rules/era-common-laws.mdc):
 
-1. Industry satellites store **`globalPersonId`** for natural-person identity links; **identifier values (FIN, passport) live in MDM**, not duplicated as plaintext on satellite models (see [hotel-guest-pii-ops-cache.md](./adr/hotel-guest-pii-ops-cache.md) for hotel ops-cache exception). **Legal sex and birthDate** live on MDM `GlobalNaturalPerson` (`MALE`/`FEMALE`/`UNKNOWN`; no OTHER); satellite gender/DOB columns are cache.
+1. Industry satellites store **`globalPersonId`** for natural-person identity links; **identifier values (FIN, passport) live in MDM**, not duplicated as plaintext on satellite models (see [hotel-guest-pii-ops-cache.md](./adr/hotel/fo/hotel-guest-pii-ops-cache.md) for hotel ops-cache exception). **Legal sex and birthDate** live on MDM `GlobalNaturalPerson` (`MALE`/`FEMALE`/`UNKNOWN`; no OTHER); satellite gender/DOB columns are cache.
 2. Client pattern: **`linkPersonIdentity`** (lookup FIN → else resolve-or-create) — not lookup-only on create routes.
 3. **Anti-pattern:** duplicate FIN/passport **plaintext** in satellite DB when MDM-linked.
 4. Reference data: industry satellites **must not** call `era-data-hub` or `era-finance-core` for **sync global catalog reads** (calendar, FX display convert, VÖEN directory). Use **Orchestrator Platform Gateway** `GET /platform/v1/catalog/*` via `@era/satellite-kit` — [orchestrator-platform-integration-gateway.md](./adr/orchestrator-platform-integration-gateway.md). HS tariff preview and tenant counterparty operations remain Finance-only.
@@ -68,7 +68,7 @@ From [mdm-satellite-integration-contract.md](./adr/mdm-satellite-integration-con
 | Tier | Rule | Declared entities |
 |------|------|-------------------|
 | **Strict** | Block save without resolved `globalPersonId` when identifier provided | PatientRef, Practitioner, Bank CIF natural |
-| **Strong + ops cache** | Resolve mandatory; no plaintext FIN/passport on `Guest` after W4 | Guest — [hotel-guest-pii-ops-cache.md](./adr/hotel-guest-pii-ops-cache.md) |
+| **Strong + ops cache** | Resolve mandatory; no plaintext FIN/passport on `Guest` after W4 | Guest — [hotel-guest-pii-ops-cache.md](./adr/hotel/fo/hotel-guest-pii-ops-cache.md) |
 | **Strong** | Cipher + blind index + `globalPersonId`; Finance SoR | Employee (Finance) |
 | **Event-driven** | `globalPersonId` from CP `STAFF_PROVISIONED` v2 (`cpEmploymentId`); SatAdmin hire blocked when `cp_workforce` | FNB StaffRoster, clinic Practitioner |
 | **Read-only link** | VÖEN primary; FIN links person | Counterparty ИП |
@@ -182,7 +182,7 @@ No schema drift found for legal-entity ownership (Finance + MDM split is respect
 |----|----------|---------|
 | **X-01** | High | ~~Plaintext FIN/passport on `era-clinic`~~ — **closed W1** |
 | **X-02** | High | ~~Clinic Practitioner UI + enforcement gaps~~ — **closed W1** |
-| **X-03** | Medium | ~~Hotel `Guest` plaintext FIN/passport~~ — **closed W4** ([hotel-guest-pii-ops-cache.md](./adr/hotel-guest-pii-ops-cache.md)) |
+| **X-03** | Medium | ~~Hotel `Guest` plaintext FIN/passport~~ — **closed W4** ([hotel-guest-pii-ops-cache.md](./adr/hotel/fo/hotel-guest-pii-ops-cache.md)) |
 | **X-04** | Medium | ~~Pre-W2 calendar/hub drift~~ — **closed W2** (platform catalog gateway) |
 | **X-05** | Low | ~~Extend CI with data-model audit~~ — **closed W5** (`run-integration-audits.mjs --strict` in CI) |
 | **X-06** | Low | ~~MDM_IDENTITY practitioner row stale~~ — **closed R1** |
@@ -219,7 +219,7 @@ No schema drift found for legal-entity ownership (Finance + MDM split is respect
 | W1-01 | era-clinic | Remove plaintext identifier columns from `PatientRef`, `Practitioner` (migration + backfill via MDM) |
 | W1-02 | era-clinic | Practitioner UI: edit hydrate, list masked identifier source, strict create |
 | W1-03 | era-clinic | Patient flows: stop persisting locals in `patient-identity.ts`; MDM lookup for display |
-| W1-04 | era-hotel-pms | **Decision recorded** — [hotel-guest-pii-ops-cache.md](./adr/hotel-guest-pii-ops-cache.md) (single ADR lifecycle with W4-00); Guest schema slim-down deferred to Wave 4 |
+| W1-04 | era-hotel-pms | **Decision recorded** — [hotel-guest-pii-ops-cache.md](./adr/hotel/fo/hotel-guest-pii-ops-cache.md) (single ADR lifecycle with W4-00); Guest schema slim-down deferred to Wave 4 |
 | W1-05 | docs | Fix COVERAGE_MATRIX / MDM_IDENTITY_AUDIT / DELIVERY tags to match post-wave truth |
 
 **Exit criteria:** No plaintext FIN/passport on clinic satellite DB; practitioner create requires `globalPersonId` (or POST forbidden when org `hireMode=finance_hr` per Wave 3); UAT-SMOKE UI paths green.
@@ -244,7 +244,7 @@ No schema drift found for legal-entity ownership (Finance + MDM split is respect
 
 | Task | Apps |
 |------|------|
-| W4-00 | [hotel-guest-pii-ops-cache.md](./adr/hotel-guest-pii-ops-cache.md) verified vs implementation |
+| W4-00 | [hotel-guest-pii-ops-cache.md](./adr/hotel/fo/hotel-guest-pii-ops-cache.md) verified vs implementation |
 | W4-01 | MDM ops-profile + compliance resolve; DROP `nationalIdFin`, `passportNumber` on `Guest` |
 | W4-02 | Import/backfill resolve-only; tourism/migration export resolve at submit |
 

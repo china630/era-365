@@ -1,6 +1,6 @@
 # Elektraweb Excel import — operator & developer guide
 
-> **Stage:** 26 (DELIVERY) · **ADR:** [docs/adr/hotel-elektraweb-import.md](../../docs/adr/hotel-elektraweb-import.md)  
+> **Stage:** 26 (DELIVERY) · **ADR:** [docs/adr/hotel/common/hotel-elektraweb-import.md](../../docs/adr/hotel/common/hotel-elektraweb-import.md)  
 > **App:** `era-hotel-pms` · **Route:** `/admin/import` · **Migration:** `20260612200000_elektraweb_import`
 
 This document is the **single source of truth** for migrating a hotel from Elektraweb (Eptera) into ERA Hotel PMS. It covers purpose, access, procedure, file mapping, architecture, and how to extend the tool for the next property.
@@ -17,7 +17,7 @@ This document is the **single source of truth** for migrating a hotel from Elekt
 
 This is a **migration / bootstrap** tool, not day-to-day operational import for reception staff.
 
-**After bootstrap (Nafta dual-run):** live delta via browser extension — [ELEKTRAWEB-LIVE-BRIDGE.md](./ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](../../docs/adr/hotel-elektraweb-live-bridge.md). Same `externalRef` keys; not a second Excel loop.
+**After bootstrap (Nafta dual-run):** live delta via browser extension — [ELEKTRAWEB-LIVE-BRIDGE.md](./ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](../../docs/adr/hotel/common/hotel-elektraweb-live-bridge.md). Same `externalRef` keys; not a second Excel loop.
 
 ---
 
@@ -112,7 +112,7 @@ Use list **filters** (code/name and entity-specific filters) and **Edit** on eac
 | Reservations / folios | Front office reports, reservation card, folio views |
 
 **UI/API CRUD audit:** [ELEKTRAWEB-IMPORT-UI-AUDIT.md](./ELEKTRAWEB-IMPORT-UI-AUDIT.md)  
-**Retire policy (no hard delete):** [docs/adr/hotel-master-data-retire-policy.md](../../docs/adr/hotel-master-data-retire-policy.md)
+**Retire policy (no hard delete):** [docs/adr/hotel/common/hotel-master-data-retire-policy.md](../../docs/adr/hotel/common/hotel-master-data-retire-policy.md)
 
 ---
 
@@ -137,7 +137,7 @@ Use list **filters** (code/name and entity-specific filters) and **Edit** on eac
 
 ### 4.1 Shared twin (Elektraweb → ERA)
 
-Canon: [hotel-shared-twin-assignment.md](../../docs/adr/hotel-shared-twin-assignment.md) § Elektraweb cutover.
+Canon: [hotel-shared-twin-assignment.md](../../docs/adr/hotel/fo/hotel-shared-twin-assignment.md) § Elektraweb cutover.
 
 - Resolve room by **physical** door: `707S` → `Room` `707` (never create `707S`).
 - Second-guest signal: `Record Type=SHARE` **or** `Room Count=0` **or** Room No suffix `S` (Nafta list export often only has the suffix).
@@ -149,7 +149,7 @@ Canon: [hotel-shared-twin-assignment.md](../../docs/adr/hotel-shared-twin-assign
 
 ### 4.2 Revenue codes — one adapter
 
-Canon: [ADR §7](../../docs/adr/hotel-elektraweb-import.md). Code: `src/lib/integration/elektraweb-revenue.ts`, used by the `revenue-codes` and `folios` adapters and by the live bridge (`upsert-folio.ts`).
+Canon: [ADR §7](../../docs/adr/hotel/common/hotel-elektraweb-import.md). Code: `src/lib/integration/elektraweb-revenue.ts`, used by the `revenue-codes` and `folios` adapters and by the live bridge (`upsert-folio.ts`).
 
 | Elektraweb name / code | ERA `RevenueCode.code` |
 |------------------------|------------------------|
@@ -165,7 +165,7 @@ An existing row with the same name (case-insensitive) or any candidate code is r
 
 ### 4.3 Channel ≠ rate plan
 
-Canon: [ADR §8](../../docs/adr/hotel-elektraweb-import.md). Code: `src/lib/integration/elektraweb-sell-path.ts`.
+Canon: [ADR §8](../../docs/adr/hotel/common/hotel-elektraweb-import.md). Code: `src/lib/integration/elektraweb-sell-path.ts`.
 
 Elektraweb rate codes named after a channel (Booking.com, Expedia, Agoda, Airbnb, HalalBooking, Ostrovok, Exely, Channex) describe the **sell path**:
 
@@ -401,8 +401,8 @@ Nav label: `nav.elektrawebImport`.
 | [DELIVERY.md](./DELIVERY.md) Stage 26 | Checkbox delivery status |
 | [clone-spec/09-master-data.md](./clone-spec/09-master-data.md) | Master data spec + import summary |
 | [ELEKTRAWEB-PARITY.md](./ELEKTRAWEB-PARITY.md) | Parity manifest pointer |
-| [docs/adr/hotel-elektraweb-import.md](../../docs/adr/hotel-elektraweb-import.md) | Architecture decision record |
-| [docs/adr/hotel-deferred-corporate-checkout.md](../../docs/adr/hotel-deferred-corporate-checkout.md) | T-room / city-ledger checkout parity |
+| [docs/adr/hotel/common/hotel-elektraweb-import.md](../../docs/adr/hotel/common/hotel-elektraweb-import.md) | Architecture decision record |
+| [docs/adr/hotel/fo/hotel-deferred-corporate-checkout.md](../../docs/adr/hotel/fo/hotel-deferred-corporate-checkout.md) | T-room / city-ledger checkout parity |
 | [.cursor/rules/hotel-import-module.mdc](../.cursor/rules/hotel-import-module.mdc) | Cursor module map |
 
 ---
@@ -453,10 +453,10 @@ Early 2024 Folio Transactions exports may be **F&B-heavy** (`999 FB` POS account
 
 ### 15.3 T-prefixed `Room No` (FOCP)
 
-Not a physical room. See [hotel-deferred-corporate-checkout ADR](../../docs/adr/hotel-deferred-corporate-checkout.md):
+Not a physical room. See [hotel-deferred-corporate-checkout ADR](../../docs/adr/hotel/fo/hotel-deferred-corporate-checkout.md):
 
 - **Deferred settlement:** guest departed; agency/corporate invoice pending → import as `CHECKED_OUT` + settlement flag (planned); never assign `T{ResId}` to `Room`.
-- **System ledger:** `999 FB`, `DEBITORLAR`, `TIBB AMBULATOR FOLIO`, `Sanal Folyo` → skip reservation import. Dual-run walk-in extras still **post onto** `TIBB AMBULATOR FOLIO` in Elektraweb (see [reverse folio ADR](../../docs/adr/hotel-elektraweb-reverse-folio-post.md)); do not recreate that dump as ERA product SoT.
+- **System ledger:** `999 FB`, `DEBITORLAR`, `TIBB AMBULATOR FOLIO`, `Sanal Folyo` → skip reservation import. Dual-run walk-in extras still **post onto** `TIBB AMBULATOR FOLIO` in Elektraweb (see [reverse folio ADR](../../docs/adr/hotel/fo/hotel-elektraweb-reverse-folio-post.md)); do not recreate that dump as ERA product SoT.
 
 ### 15.4 Loyalty / visit history (bootstrap)
 

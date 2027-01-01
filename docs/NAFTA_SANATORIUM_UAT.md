@@ -119,7 +119,7 @@ Buttons on operational screens (next to **+**), gated by `ERA_EXCEL_IMPORT_ENABL
 | Dataset | Merged file | Unique keys | Notes |
 |---------|-------------|-------------|-------|
 | Guest Cards | `Guest Cards.merged.2026-06-13.*.xlsx` | 7 383 `Guest Id` | `Repeat Count` for loyalty seed |
-| FOCP reservations | `Front Office Control Panel.merged.2026-06-15.*.xlsx` | 1 346 `Res Id` | T-room = deferred corp. checkout — [ADR](./adr/hotel-deferred-corporate-checkout.md) |
+| FOCP reservations | `Front Office Control Panel.merged.2026-06-15.*.xlsx` | 1 346 `Res Id` | T-room = deferred corp. checkout — [ADR](./adr/hotel/fo/hotel-deferred-corporate-checkout.md) |
 | Folio Transactions 2026 | `Folio 01 jan - 14 jun 2026/Folio Transactions.merged.xlsx` | 27 721 `Id` | 2026-01-01 … 2026-06-14 |
 | Folio Transactions 2025 | `Folio 2025/Folio Transactions.merged.2025.xlsx` | 14 260 `Id` | **97% POS ledger (`999 FB`)** — not used for stay migration |
 | WebOnly Randevular | `WO RV/Randevular.merged.xlsx` | 31 787 appts | 2026-02-17 … 2026-06-13; `merge-randevular.js` |
@@ -143,14 +143,14 @@ Pre-merge: `era-hotel-pms/scripts/merge-*.js` — see [ELEKTRAWEB-IMPORT.md](../
 
 1. **Agency / city ledger statement** as of 31.12.2025 — opening AR for B2B (optional Phase 1; Finance when 1C ready).
 2. **FOCP** — in-house + future reservations on cutover date (not full historical CheckOut dump unless needed for 2026 overlap).
-3. **Folio / ProFolio** — **open folio lines only** on cutover date (in-house guests + unsettled `T` corporate rows per [deferred-checkout ADR](./adr/hotel-deferred-corporate-checkout.md)).
+3. **Folio / ProFolio** — **open folio lines only** on cutover date (in-house guests + unsettled `T` corporate rows per [deferred-checkout ADR](./adr/hotel/fo/hotel-deferred-corporate-checkout.md)).
 4. **Guest Cards** — snapshot on cutover date (refresh merged file once before go-live).
 
 **Explicitly out of scope:** 2025 folio replay, 2024 folio, historical CheckOut reservation archive, GL opening balances without 1C.
 
 After go-live, ERA is source of truth; Elektraweb read-only until decommission.
 
-**Dual-run (optional, ≤ ~2 weeks before hour X):** after Excel bootstrap, keep FO on Elektraweb while mirroring guests / reservations / open folio into ERA via browser extension so clinic can run on ERA. Runbook: [ELEKTRAWEB-LIVE-BRIDGE.md](../era-hotel-pms/doc/ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](./adr/hotel-elektraweb-live-bridge.md). During dual-run do not dual-write stays in ERA FO or night-audit-post mirrored medical folios.
+**Dual-run (optional, ≤ ~2 weeks before hour X):** after Excel bootstrap, keep FO on Elektraweb while mirroring guests / reservations / open folio into ERA via browser extension so clinic can run on ERA. Runbook: [ELEKTRAWEB-LIVE-BRIDGE.md](../era-hotel-pms/doc/ELEKTRAWEB-LIVE-BRIDGE.md) · [ADR](./adr/hotel/common/hotel-elektraweb-live-bridge.md). During dual-run do not dual-write stays in ERA FO or night-audit-post mirrored medical folios.
 
 Product traceability: [era-hotel-pms/doc/nafta/README.md](../era-hotel-pms/doc/nafta/README.md)
 

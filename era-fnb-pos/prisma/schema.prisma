@@ -386,7 +386,7 @@ model DailyMenuEntry {
   @@map("daily_menu_entries")
 }
 
-/// Per-outlet meal production plan (module `fnb_buffet_planner`). ADR docs/adr/fnb-buffet-planner.md
+/// Per-outlet meal production plan (module `fnb_buffet_planner`). ADR docs/adr/fnb/common/fnb-buffet-planner.md
 model BuffetPlan {
   id               String             @id @default(cuid())
   organizationId   String             @map("organization_id")

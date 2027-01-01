@@ -91,7 +91,7 @@ Land-and-expand: Gate includes the **table map on one device** so cashier pain s
 One VOEN → one org → **N `Outlet` rows**. Yasamal + Nərimanov = two outlets, **not** two orgs.
 
 - Billable POS count = outlets that run a till (open shift), **+19** each after the first included in Gate.
-- **Capabilities per outlet** (`capTill` / `capTables` / `capBuffetPlanner` + `shapeHint`) drive nav and route gates — see [fnb-outlet-capabilities-and-gate.md](./fnb-outlet-capabilities-and-gate.md). Org `enabledPresets` remain an edition ceiling only.
+- **Capabilities per outlet** (`capTill` / `capTables` / `capBuffetPlanner` + `shapeHint`) drive nav and route gates — see [fnb-outlet-capabilities-and-gate.md](./fnb/common/fnb-outlet-capabilities-and-gate.md). Org `enabledPresets` remain an edition ceiling only.
 - Creating a branch **copies** menu + default tables from outlet 1; prices may diverge later.
 - **Elektra gate:** after password/SSO the user picks an outlet (`/select-outlet`). PIN: pair tablet to an outlet, then names → PIN. Cookie `era_fb_outlet_id`.
 - **PIN:** `StaffRoster` is outlet-scoped. A Nərimanov PIN must not open Yasamal tables. An access card follows the same outlet bind.

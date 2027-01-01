@@ -1,6 +1,6 @@
 /**
  * Per-outlet operational profile (nav + route gates).
- * Canon: docs/adr/fnb-outlet-capabilities-and-gate.md
+ * Canon: docs/adr/fnb/common/fnb-outlet-capabilities-and-gate.md
  */
 
 export const OUTLET_SHAPE_HINTS = [

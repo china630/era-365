@@ -97,7 +97,7 @@ enum FolioPaymentKind {
   REFUND
 }
 
-/** Corporate negotiation / hold block (above ContractAllotment quota). See docs/adr/hotel-booking-hierarchy.md */
+/** Corporate negotiation / hold block (above ContractAllotment quota). See docs/adr/hotel/fo/hotel-booking-hierarchy.md */
 enum AllotmentBlockStatus {
   TENTATIVE
   DEFINITE

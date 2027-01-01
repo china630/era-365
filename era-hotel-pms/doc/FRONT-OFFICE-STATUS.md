@@ -136,7 +136,7 @@
 
 ## 11. 2026-10-13 stay billing and packages (not a sell claim)
 
-ADR: [hotel-stay-amendment-and-pricing.md](../../docs/adr/hotel-stay-amendment-and-pricing.md). UAT: [UAT-SMOKE.md](./UAT-SMOKE.md) §35 steps 6–9 and §38. Not SHIPPED until §35 is signed. Apply `20261013010000_stay_billing_and_tariff_log`.
+ADR: [hotel-stay-amendment-and-pricing.md](../../docs/adr/hotel/fo/hotel-stay-amendment-and-pricing.md). UAT: [UAT-SMOKE.md](./UAT-SMOKE.md) §35 steps 6–9 and §38. Not SHIPPED until §35 is signed. Apply `20261013010000_stay_billing_and_tariff_log`.
 
 - Reservation card Rate & source has Stay billing: Normal, Compliment (room nights 0, extras billed), House use (room nights 0, each positive folio charge offset so the guest balance stays 0). Meal plan is not this field.
 - A rate-plan change on the card or in the product wizard appends `StayTariffChange`. The stay journal shows it next to room moves. Posted nights are not rewritten.

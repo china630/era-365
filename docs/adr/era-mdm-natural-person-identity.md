@@ -31,7 +31,7 @@ On `GlobalNaturalPerson`:
 
 **nationality:** ISO 3166-1 alpha-2 **citizenship** (`KZ`), not ethnicity. `OTHER` / garbage → do not write (do not overwrite a valid ISO). No ethnicity field on person.
 
-**phone / email:** contact ciphers only (`phoneCipher`, `emailCipher`) — **not** resolve match keys. Empty string does not clear. Email is not `User.email` (platform login). Hotel ops cache polishes guest phone to E.164 before resolve/link when possible — [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md) § Phone normalize; international numbers are never rewritten from nationality alone.
+**phone / email:** contact ciphers only (`phoneCipher`, `emailCipher`) — **not** resolve match keys. Empty string does not clear. Email is not `User.email` (platform login). Hotel ops cache polishes guest phone to E.164 before resolve/link when possible — [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md) § Phone normalize; international numbers are never rewritten from nationality alone.
 
 **Identifiers:** `PersonIdentifier` (`AZ_FIN`, `PASSPORT`, …). Passport `issuingCountry` is document SoR — do not substitute person `nationality`. Missing passport country last-resort `"AZ"` (satellites should send blank country; debt for hotel/clinic/finance steps).
 
@@ -44,7 +44,7 @@ On `GlobalNaturalPerson`:
 - Store **`globalPersonId`** as the satellite identity link; **identifier values (FIN, passport) live in MDM**, not duplicated as plaintext on satellite models.
 - **Person core demographics (SoR):** `sex` (`MALE` | `FEMALE` | `UNKNOWN`) and `birthDate` on `GlobalNaturalPerson`. Azerbaijan does not use a third legal sex — **no OTHER**. Satellites (hotel `Guest.sex`, clinic `PatientRef.sex` / `birthDate`) are **ops cache**; resolve/link writes the core; ops-profile is the read path. Resolve with `organizationId` upserts `PersonAccessGrant` (ops-profile otherwise returns `accessDenied` and null sex/DOB). Clinic soft-fill may `POST .../persons/:id/access-grant` when PatientRef already has `globalPersonId`.
 - **Hotel reservation party:** Guests tab / FOCP sync hydrate empty `ReservationGuest` snapshot demographics from linked `Guest` master (import often writes names only).
-- **Exception — hotel ops cache:** `Guest` may retain non-identifier operational fields (name, phone, visa, CRM, gender/DOB cache) per [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md); plaintext FIN/passport on `Guest` is **deprecated** (removed Wave 4).
+- **Exception — hotel ops cache:** `Guest` may retain non-identifier operational fields (name, phone, visa, CRM, gender/DOB cache) per [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md); plaintext FIN/passport on `Guest` is **deprecated** (removed Wave 4).
 - **lookup** = prefill/read; **resolve** = create/update person (name parts + sex/DOB fill-not-clear); **merge** = foreigner → citizen.
 - **Phone:** `resolve` stores `normalizePersonPhone` display (`polished` / `unchanged` / `needs_region` as typed). `conflict` and `invalid` reject the write. A later pass may rewrite stored `polished` numbers only.
 - **Dedup queue:** super-admin `GET /v1/admin/mdm/persons/dedup` groups by the hotel keys (phone, passport, FIN, email, document+citizenship, name+birth, surname+birth, surname+phone, one-letter slip, metaphone). Confirm-only. Dismissed pairs stay hidden. No auto-merge. Companies are out of scope.
@@ -79,7 +79,7 @@ On `GlobalNaturalPerson`:
 
 ## Related
 
-- [hotel-guest-pii-ops-cache.md](./hotel-guest-pii-ops-cache.md)
+- [hotel-guest-pii-ops-cache.md](./hotel/fo/hotel-guest-pii-ops-cache.md)
 - [mdm-legal-entity-vs-finance-counterparty-registry.md](./mdm-legal-entity-vs-finance-counterparty-registry.md)
 - [mdm-satellite-integration-contract.md](./mdm-satellite-integration-contract.md)
 - [workforce-identity-and-hr-provisioning.md](./workforce-identity-and-hr-provisioning.md)

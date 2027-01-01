@@ -11,8 +11,8 @@
 | File | Role | Status |
 |------|------|--------|
 | [00-gap-vs-cbs-benchmarks.md](./00-gap-vs-cbs-benchmarks.md) | Gap vs mid-tier CBS (§§0–7) | Canon (analysis) |
-| [01-az-regulatory.md](./01-az-regulatory.md) | AZ law map L1–L18 + [U] | Canon (analysis) |
-| [02-remediation-backlog.md](./02-remediation-backlog.md) | P0/P1/P2 backlog + external blockers | Plan mirror |
+| [01-az-regulatory.md](../../archive/competitors/clinic-az-regulatory-gap-analysis.md) | AZ law map L1–L18 + [U] | Canon (analysis) |
+| [02-remediation-backlog.md](../../archive/competitors/clinic-medical-remediation-backlog.md) | P0/P1/P2 backlog + external blockers | Plan mirror |
 | [era-bank-core.md](./era-bank-core.md) | Kernel D1–D9 (ledger vs finance, L1/L2/L3, branches, ACID, two-app) | **Accepted** |
 | [era-bank-risk-and-audit.md](./era-bank-risk-and-audit.md) | Risk module + audit chain | Accepted |
 | [era-bank-gl-account-mapping.md](./era-bank-gl-account-mapping.md) | Product + system GL mapping | Accepted |

@@ -1,5 +1,5 @@
 -- Buffet weekly template + management meal log (Wave 2).
--- ADR: docs/adr/fnb-buffet-cost-attribution.md
+-- ADR: docs/adr/fnb/common/fnb-buffet-cost-attribution.md
 
 CREATE TABLE "buffet_week_templates" (
     "id" TEXT NOT NULL,
