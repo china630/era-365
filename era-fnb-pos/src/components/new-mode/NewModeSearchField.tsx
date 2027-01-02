@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { MODAL_INPUT_CLASS } from "@/lib/design-system";
 
 type Props = {
   value: string;
@@ -26,7 +27,7 @@ export default function NewModeSearchField({
   return (
     <div className="flex h-9 w-full items-stretch overflow-hidden rounded-lg border border-[#D5DADF] bg-white shadow-sm">
       <input
-        className="min-w-0 flex-1 border-0 bg-transparent py-0 pl-3 pr-1 text-sm text-[#2C3E50] placeholder:text-[#95A5A6] focus:outline-none focus:ring-0"
+        className={`${MODAL_INPUT_CLASS} min-w-0 flex-1 border-0 bg-transparent py-0 pl-3 pr-1 shadow-none focus:outline-none focus:ring-0`}
         type="text"
         inputMode="search"
         autoComplete="off"
