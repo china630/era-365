@@ -1,4 +1,8 @@
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import {
+  sessionHasFnbPermission,
+  toFnbPermissionSession,
+} from "@/lib/auth/permission-check";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import {
@@ -16,8 +20,12 @@ export async function resolveReportOutletForSession(input: {
   cookieOutletId?: string;
   requestedOutletId?: string;
 }): Promise<ResolveReportOutletResult> {
-  const perms = new Set(input.session.permissions ?? []);
-  const canPickOutlet = input.session.pin !== true && perms.has(PERMISSIONS.OUTLET_BIND);
+  const canPickOutlet =
+    input.session.pin !== true &&
+    sessionHasFnbPermission(
+      toFnbPermissionSession(input.session),
+      PERMISSIONS.OUTLET_BIND,
+    );
 
   if (input.session.pin === true) {
     const outletId = sessionResolvedOutletId(input.session, input.cookieOutletId);

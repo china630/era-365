@@ -46,6 +46,8 @@ Kafe template: `FB_WAITER` **omits** `api:tickets.pay`. Hotel waiter includes pa
 | Entitlement | `fnb_waiter_pin` pack / `fnb_kitchen_kds` unchanged |
 | Grants | After JWT, doors are permissions only |
 
+**Outlet list / report scope:** Any check that gates outlet visibility, outlet switching in reports, or sales aggregates on `GET /api/outlets` must call `sessionHasFnbPermission` (or `denyUnlessPermission`) — not raw `session.permissions.includes(...)`. OrgOwner and platform super-admin bypass lives in `permission-check.ts`; PIN sessions never bypass. PIN outlet narrowing uses `staff_outlet_access` only (`listOutletsVisibleToSession`).
+
 ### D4 — Out of scope
 
 Orchestrator matrix sync (Variant B), per-user overrides, SHOW / SHIPPED / Pilot flip, Scaffold ✅ on AC-FNB-RBAC.
