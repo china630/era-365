@@ -1014,7 +1014,8 @@ export default function ElektraPos() {
         mayCloseShift={mayCloseShift}
         maySales={maySales}
         dishes={dishSearchCatalog}
-        orderSearchQuery={menuQuery}
+        hallSearchQuery={query}
+        onHallSearchQuery={setQuery}
         newLinesCount={newLines.length}
         onBackHall={screen === "order" ? () => void leaveOrderScreen() : undefined}
         onOrderSearch={setMenuQuery}
@@ -1061,24 +1062,25 @@ export default function ElektraPos() {
 
       {screen === "hall" ? (
         <>
-          <div className="flex shrink-0 flex-col gap-0 border-b border-[#D5DADF] bg-white">
-            <div className="flex flex-wrap gap-1 px-3 py-2">
+          <div className="flex shrink-0 justify-center border-b border-[#D5DADF] bg-[#F4F6F7] px-2 py-2">
+            <div className="flex max-w-[64rem] flex-wrap items-center justify-center gap-1">
               {(["all", "mine", "open"] as const).map((key) => (
                 <button
                   key={key}
                   type="button"
-                  className={`h-9 rounded-full px-3 text-xs font-semibold ${
-                    scope === key ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    scope === key ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                   }`}
                   onClick={() => setScope(key)}
                 >
                   {key === "all" ? floor("scopeAll") : key === "mine" ? floor("scopeMine") : floor("scopeOpen")}
                 </button>
               ))}
+              <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] sm:inline" aria-hidden />
               <button
                 type="button"
                 className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                  hallId === "" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  hallId === "" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                 }`}
                 onClick={() => setHallId("")}
               >
@@ -1090,7 +1092,7 @@ export default function ElektraPos() {
                       key={hall.id}
                       type="button"
                       className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                        hallId === hall.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                        hallId === hall.id ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                       }`}
                       onClick={() => setHallId(hall.id)}
                     >
@@ -1098,22 +1100,13 @@ export default function ElektraPos() {
                     </button>
                   ))
                 : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#EBEDF0] px-3 py-2">
-              <input
-                className={`${MODAL_INPUT_CLASS} h-9 w-52 max-w-full shrink-0`}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("searchTable")}
-                aria-label={t("searchTable")}
-              />
               {scope === "open" ? (
                 <>
+                  <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] sm:inline" aria-hidden />
                   <button
                     type="button"
                     className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                      hallTicketScope === "mine" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                      hallTicketScope === "mine" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                     }`}
                     onClick={() => setHallTicketScope("mine")}
                   >
@@ -1122,7 +1115,7 @@ export default function ElektraPos() {
                   <button
                     type="button"
                     className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                      hallTicketScope === "all" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                      hallTicketScope === "all" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                     }`}
                     onClick={() => setHallTicketScope("all")}
                   >
@@ -1130,11 +1123,12 @@ export default function ElektraPos() {
                   </button>
                 </>
               ) : null}
+              <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] md:inline" aria-hidden />
               {canManageTables ? (
                 <>
                   <button
                     type="button"
-                    className={`h-9 rounded-lg px-3 text-xs font-semibold ${editTables ? "bg-[#34495E] text-white" : "border border-[#D5DADF] bg-white"}`}
+                    className={`h-8 rounded-lg px-2.5 text-xs font-semibold ${editTables ? "bg-[#34495E] text-white" : "border border-[#D5DADF] bg-white"}`}
                     onClick={() => setEditTables((v) => !v)}
                   >
                     {t("editTables")}
@@ -1142,7 +1136,7 @@ export default function ElektraPos() {
                   {newTableDraft ? (
                     <div className="flex flex-wrap items-center gap-1">
                       <input
-                        className={`${MODAL_INPUT_CLASS} w-40`}
+                        className={`${MODAL_INPUT_CLASS} h-8 w-36 text-xs`}
                         value={newTableName}
                         maxLength={40}
                         placeholder={t("tableNamePlaceholder")}
@@ -1150,7 +1144,7 @@ export default function ElektraPos() {
                       />
                       <button
                         type="button"
-                        className="h-9 w-9 rounded-lg bg-[#2980B9] text-white"
+                        className="h-8 w-8 rounded-lg bg-[#2980B9] text-sm text-white"
                         disabled={addingTable}
                         onClick={() => void addTable()}
                       >
@@ -1158,7 +1152,7 @@ export default function ElektraPos() {
                       </button>
                       <button
                         type="button"
-                        className="h-9 w-9 rounded-lg border"
+                        className="h-8 w-8 rounded-lg border bg-white text-sm"
                         onClick={() => {
                           setNewTableDraft(false);
                           setNewTableName("");
@@ -1170,7 +1164,7 @@ export default function ElektraPos() {
                   ) : (
                     <button
                       type="button"
-                      className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white"
+                      className="h-8 rounded-lg bg-[#2980B9] px-2.5 text-xs font-semibold text-white"
                       onClick={() => setNewTableDraft(true)}
                     >
                       {t("newTable")}
@@ -1180,47 +1174,45 @@ export default function ElektraPos() {
               ) : null}
               <button
                 type="button"
-                className="h-9 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                className="h-8 rounded-lg border border-[#D5DADF] bg-white px-2.5 text-xs font-semibold"
                 onClick={() => setDense((value) => !value)}
               >
                 {dense ? t("detailed") : t("compact")}
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-2.5 text-xs font-semibold"
                 onClick={() => void load()}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 {t("refresh")}
               </button>
-              <div className="ml-auto flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  className="h-9 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
-                  onClick={() =>
-                    void openTicket(
-                      { serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") },
-                      floor("takeaway"),
-                      "",
-                    )
-                  }
-                >
-                  {t("takeaway")}
-                </button>
-                <button
-                  type="button"
-                  className="h-9 rounded-lg bg-[#1E8449] px-3 text-xs font-semibold text-white"
-                  onClick={() =>
-                    void openTicket(
-                      { serviceChannel: "WALK_IN", walkInLabel: t("quickSale") },
-                      t("quickSale"),
-                      "",
-                    )
-                  }
-                >
-                  {t("quickSale")}
-                </button>
-              </div>
+              <button
+                type="button"
+                className="h-8 rounded-lg bg-[#27AE60] px-2.5 text-xs font-semibold text-white"
+                onClick={() =>
+                  void openTicket(
+                    { serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") },
+                    floor("takeaway"),
+                    "",
+                  )
+                }
+              >
+                {t("takeaway")}
+              </button>
+              <button
+                type="button"
+                className="h-8 rounded-lg bg-[#1E8449] px-2.5 text-xs font-semibold text-white"
+                onClick={() =>
+                  void openTicket(
+                    { serviceChannel: "WALK_IN", walkInLabel: t("quickSale") },
+                    t("quickSale"),
+                    "",
+                  )
+                }
+              >
+                {t("quickSale")}
+              </button>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">

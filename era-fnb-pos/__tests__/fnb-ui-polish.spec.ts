@@ -18,11 +18,16 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(pin).not.toMatch(/MODAL_FOOTER_PRIMARY_CLASS} w-full justify-start/);
   });
 
-  it("New-mode header shows dish search only on order screen and Siparişlər on hall", () => {
+  it("New-mode header centers one search field (hall table vs order dish) and groups hall toolbar", () => {
     const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
-    expect(header).toMatch(/screen === "order"/);
+    expect(header).toMatch(/absolute inset-0 flex items-center justify-center/);
+    expect(header).toMatch(/hallSearchQuery/);
+    expect(header).toMatch(/screen === "hall" \?/);
+    expect(header).toMatch(/NewModeDishSearch/);
     expect(header).toMatch(/siparisOpen/);
-    expect(header).toMatch(/screen === "order" \? \([\s\S]*NewModeDishSearch/);
+    const pos = fs.readFileSync(path.join(root, "src/components/elektra/ElektraPos.tsx"), "utf8");
+    expect(pos).toMatch(/justify-center border-b/);
+    expect(pos).not.toMatch(/placeholder=\{t\("searchTable"\)\}/);
   });
 
   it("Shift bar keeps X/Z in overflow menu only", () => {

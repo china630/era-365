@@ -8,6 +8,7 @@ import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-se
 type Props = {
   dishes: DishSearchRow[];
   compact?: boolean;
+  centered?: boolean;
   onPick: (dish: DishSearchRow) => void;
   onFilterOrder?: (query: string) => void;
   orderMode?: boolean;
@@ -16,6 +17,7 @@ type Props = {
 export default function NewModeDishSearch({
   dishes,
   compact,
+  centered,
   onPick,
   onFilterOrder,
   orderMode,
@@ -57,10 +59,14 @@ export default function NewModeDishSearch({
     };
   }, [open]);
 
+  const widthClass = centered
+    ? "relative w-full"
+    : `relative min-w-[11rem] ${compact ? "max-w-[14rem] flex-1" : "max-w-md flex-1"}`;
+
   return (
-    <div ref={rootRef} className={`relative min-w-[11rem] ${compact ? "max-w-[14rem] flex-1" : "max-w-md flex-1"}`}>
+    <div ref={rootRef} className={widthClass}>
       <input
-        className={MODAL_INPUT_CLASS}
+        className={`${MODAL_INPUT_CLASS} ${centered ? "h-9 text-sm" : ""}`}
         type="search"
         value={query}
         placeholder={t("placeholder")}
