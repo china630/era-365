@@ -360,11 +360,15 @@ After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **stick
 ## Amendment 2026-12-24c — `startHm` only on course start day
 
 1. **Scope.** Remembered Saxla clock (`startHm` / `courseSearchHm` / `rememberedStartHm`) limits search **only** on `startYmd` (`startOn` from the dialog, else `todayYmd`). The UI still stores the hour for the next assign; it does not carry to later civil days.
-2. **First day.** On `ymd === startYmd`: search from `max(open, startHm)` when `startYmd > todayYmd`; on today `max(now, open, startHm)` (grid-snapped). When `startHm` is at/past that day's civil close (short Saturday), that day has no slots; scanning continues on the next working day from `dayOpen`.
+2. **First day.** On `ymd === startYmd`: search from `max(open, startHm)` when `startYmd > todayYmd`; on today `max(now, open, startHm)` (grid-snapped). When `startHm` is at/past that day's civil close (short Saturday), treat the remembered clock as outside bookable hours only **after** civil close has passed: while `now` is still before close, search today from `max(now, open)` so a paid extra (e.g. SIS) can use the remaining Saturday window; once `now` is at/after close, the cursor is civil close and scanning continues on the next working day from `dayOpen`.
 3. **Later days.** On `ymd > startYmd` every working day (incl. short Saturday) opens at `dayOpen` only (never in the past on today).
 4. **V2.** `procedure-slot-scan` (`courseDaySearchStart`, `courseStartYmd` on `scanProcedureSlots` / `CabinScanBag`); classic commit and extras pass `courseStartYmd`.
 5. **V3.** `V3PlanInput.courseStartYmd`; `v3SearchFloorHm` floors with remembered hm only when `ymd === courseStartYmd`, else `windows[0]`.
 6. **Tests.** `procedure-slot-scan.spec.ts` (`courseDaySearchStart`, `courseStartYmd` scan), `package-assign-v3-plan.spec.ts` (`v3SearchFloorHm`). AC-CLI-ASSIGN stays 🟡.
+
+## Amendment 2027-01-02 — remembered `startHm` at short-day close while clinic still open
+
+Production (room 507, 2027-01-02): paid SIS used course `startHm` 13:00 on a Saturday whose civil close is 13:00. `courseDaySearchStart` returned civil close while the guest was still inside working hours, so `nextOpenSlot` skipped Saturday despite a free Kabina 23 window and no `same_day` block that day. Fix: when remembered hm is at/past close but `now` is before that day's civil close, start from `max(now, open)` on today; advance only after close. Regression: `procedure-slot-scan.spec.ts` (SIS Saturday scenario).
 
 ## Amendment 2026-12-29 — placed-later warning (successful seat after skipped days)
 

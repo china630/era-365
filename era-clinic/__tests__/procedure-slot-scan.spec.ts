@@ -1509,7 +1509,7 @@ describe("courseDaySearchStart", () => {
     }
   });
 
-  it("on start day when hm is at short-day close, cursor is at civil close", () => {
+  it("on start day when hm is at short-day close but now is before close, starts from now", () => {
     const now = parseBakuDateTime("2026-12-26", "12:49");
     const hm = courseDaySearchStart(
       "2026-12-26",
@@ -1520,7 +1520,161 @@ describe("courseDaySearchStart", () => {
       { hour: 13, minute: 0 },
       5,
     );
+    expect(bakuHourMinute(hm)).toEqual({ hour: 12, minute: 50 });
+  });
+
+  it("on start day when hm is at close and now is after close, cursor is at civil close", () => {
+    const now = parseBakuDateTime("2026-12-26", "13:05");
+    const hm = courseDaySearchStart(
+      "2026-12-26",
+      "2026-12-26",
+      "2026-12-26",
+      now,
+      satWin,
+      { hour: 13, minute: 0 },
+      5,
+    );
     expect(bakuHourMinute(hm)).toEqual({ hour: 13, minute: 0 });
+  });
+});
+
+describe("remembered course time at short-day close (SIS regression)", () => {
+  const saturday = "2027-01-02";
+  const sunday = "2027-01-03";
+  const monday = "2027-01-04";
+
+  function sisOrder(): ScanOrder {
+    return {
+      ...order(),
+      id: "sis-extra",
+      procedureCode: "SVC-SIS",
+      procedureName: "Super Inductive System",
+      inPackage: false,
+      durationMin: 15,
+      patientRestMinutes: 0,
+      staffMode: "SOFT",
+      resources: [{ id: "cabin-23", capacity: 1, role: "LOCATION" }],
+    };
+  }
+
+  function dayWindows(): Map<string, { startHour: number; endHour: number }> {
+    return new Map([
+      [saturday, { startHour: 9, endHour: 13 }],
+      [sunday, { startHour: 9, endHour: 17 }],
+      [monday, { startHour: 9, endHour: 17 }],
+      ["2027-01-05", { startHour: 9, endHour: 17 }],
+      ["2027-01-06", { startHour: 9, endHour: 17 }],
+    ]);
+  }
+
+  it("seats today when remembered hm equals Saturday close and guest is free before close", () => {
+    const probe = sisOrder();
+    probe.dayWindowByYmd = dayWindows();
+    probe.dayEndHour = 13;
+    const staff = [{ id: "nurse-1", fullName: "A", code: "N1" }];
+    const staffByTypeAndYmd = new Map<string, typeof staff>();
+    for (const ymd of [saturday, sunday, monday, "2027-01-05", "2027-01-06"]) {
+      staffByTypeAndYmd.set(`type-1|${ymd}`, staff);
+    }
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime(saturday, "10:52"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-07",
+      closedYmds: new Set([sunday]),
+      noonCheckoutYmd: "2027-01-06",
+      staffByTypeAndYmd,
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-SIS",
+          start: parseBakuDateTime(monday, "16:30"),
+          end: parseBakuDateTime(monday, "16:45"),
+          patientRestMinutes: 0,
+          inPackage: false,
+          countsForRest: true,
+        },
+        {
+          code: "SVC-SIS",
+          start: parseBakuDateTime("2027-01-05", "16:30"),
+          end: parseBakuDateTime("2027-01-05", "16:45"),
+          patientRestMinutes: 0,
+          inPackage: false,
+          countsForRest: true,
+        },
+      ],
+      rotationContext: [],
+      allocations: [
+        {
+          role: "LOCATION",
+          resourceId: "cabin-23",
+          practitionerId: null,
+          startsAt: parseBakuDateTime(saturday, "09:00"),
+          endsAt: parseBakuDateTime(saturday, "10:35"),
+          procedureOrderId: "busy-am",
+          resourceGapMinutes: 0,
+        },
+        {
+          role: "LOCATION",
+          resourceId: "cabin-23",
+          practitionerId: null,
+          startsAt: parseBakuDateTime(saturday, "11:05"),
+          endsAt: parseBakuDateTime(saturday, "11:40"),
+          procedureOrderId: "busy-mid",
+          resourceGapMinutes: 0,
+        },
+      ],
+      courseHm: { hour: 13, minute: 0 },
+      courseStartYmd: saturday,
+    });
+    expect(result.failures).toEqual([]);
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe(saturday);
+    expect(result.planned[0]!.slotStart.getTime()).toBeGreaterThanOrEqual(
+      parseBakuDateTime(saturday, "10:52").getTime(),
+    );
+    expect(bakuHourMinute(result.planned[0]!.slotEnd).hour).toBeLessThanOrEqual(13);
+  });
+
+  it("still honors remembered hm inside working hours on the start day", () => {
+    const probe = sisOrder();
+    probe.dayWindowByYmd = dayWindows();
+    const saturdayWin = { startHour: 9, endHour: 13 };
+    const now = parseBakuDateTime(saturday, "09:00");
+    const from = courseDaySearchStart(saturday, saturday, saturday, now, saturdayWin, { hour: 10, minute: 30 }, 5);
+    expect(bakuHourMinute(from)).toEqual({ hour: 10, minute: 30 });
+  });
+
+  it("after Saturday close, search moves to the next working day", () => {
+    const probe = sisOrder();
+    probe.dayWindowByYmd = dayWindows();
+    probe.dayEndHour = 13;
+    const staff = [{ id: "nurse-1", fullName: "A", code: "N1" }];
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime(saturday, "13:10"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2027-01-07",
+      closedYmds: new Set([sunday]),
+      staffByTypeAndYmd: new Map([
+        [`type-1|${saturday}`, staff],
+        [`type-1|${monday}`, staff],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [],
+      rotationContext: [],
+      allocations: [],
+      courseHm: { hour: 13, minute: 0 },
+      courseStartYmd: saturday,
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe(monday);
   });
 });
 
