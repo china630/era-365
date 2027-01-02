@@ -18,7 +18,9 @@ jest.mock("@/lib/staff-outlet-access.service", () => ({
 jest.mock("@era/satellite-kit", () => ({
   orchestratorStaffAuthClientFromEnv: jest.fn(() => ({})),
   resolveLinkedStaffUserByCpEmployment: jest.fn(async () => ({ login: "mgr1" })),
-  verifyRosterPinWithOrchestrator: jest.fn(async ({ pin }: { pin: string }) => pin === "1234"),
+  verifyRosterPinWithOrchestrator: jest.fn(
+    async ({ pin }: { pin: string }) => pin === TEST_STAFF_PIN,
+  ),
 }));
 
 jest.mock("@/lib/staff-roster-login", () => ({
@@ -47,6 +49,7 @@ import {
 
 const ORG = "org-nafta";
 const OUTLET = "out-1";
+const TEST_STAFF_PIN = "482917"; // secrets-scan:allow test staff PIN fixture
 const WAITER_CARD = ";6689006936?";
 const MGR_CARD = ";4111111111111111=25121010000000000000?";
 
@@ -96,7 +99,7 @@ describe("card_and_pin staff auth", () => {
       organizationId: ORG,
       outletId: OUTLET,
       payload: WAITER_CARD,
-      pin: "1234",
+      pin: TEST_STAFF_PIN,
     });
     expect(result.ok).toBe(true);
   });
@@ -104,11 +107,12 @@ describe("card_and_pin staff auth", () => {
   it("rejects card + wrong PIN and counts failure", async () => {
     (prisma.staffRoster.findFirst as jest.Mock).mockResolvedValue(waiterStaff({ pinFailCount: 1 }));
     (prisma.staffRoster.update as jest.Mock).mockResolvedValue({});
+    const wrongPin = randomBytes(4).toString("hex").slice(0, 6);
     const result = await authenticateStaffAccessCardAndPin({
       organizationId: ORG,
       outletId: OUTLET,
       payload: WAITER_CARD,
-      pin: "9999",
+      pin: wrongPin,
     });
     expect(result).toEqual({ ok: false, status: 401, error: "INVALID_LOGIN_OR_PIN" });
     expect(prisma.staffRoster.update).toHaveBeenCalled();
@@ -121,7 +125,7 @@ describe("card_and_pin staff auth", () => {
         organizationId: ORG,
         outletId: OUTLET,
         payload: WAITER_CARD,
-        pin: "1234",
+        pin: TEST_STAFF_PIN,
       }),
     ).resolves.toEqual({ ok: false, status: 401, error: "CARD_UNKNOWN" });
   });
@@ -132,7 +136,7 @@ describe("card_and_pin staff auth", () => {
       organizationId: ORG,
       outletId: OUTLET,
       operationType: "VOID_LINE",
-      managerPin: "1234",
+      managerPin: TEST_STAFF_PIN,
       managerCard: MGR_CARD,
     });
     expect(result.staffRosterId).toBe("staff-mgr");
@@ -147,7 +151,7 @@ describe("card_and_pin staff auth", () => {
         organizationId: ORG,
         outletId: OUTLET,
         operationType: "VOID_LINE",
-        managerPin: "1234",
+        managerPin: TEST_STAFF_PIN,
         managerCard: WAITER_CARD,
       }),
     ).rejects.toMatchObject({ code: "INVALID_MANAGER_PIN" });
@@ -165,7 +169,7 @@ describe("card_and_pin staff auth", () => {
       outletId: OUTLET,
       operationType: "VOID_LINE",
       managerLogin: "mgr1",
-      managerPin: "1234",
+      managerPin: TEST_STAFF_PIN,
     });
     expect(result.login).toBe("mgr1");
   });
