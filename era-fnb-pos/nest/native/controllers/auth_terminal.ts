@@ -13,6 +13,7 @@ import { authenticateFnbStaffLogin, findLiveTerminalOutlet } from "@/lib/fnb-aut
 import { runFnbTerminalBindAfterAuth } from "@/lib/fnb-terminal-bind.flow";
 import { readTerminalCookie, signTerminalCookie, TERMINAL_COOKIE, TERMINAL_MAX_MS, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
+import { resolveStaffAuthMode } from "@/lib/staff-auth-mode";
 
 async function liveTerminal(request: { headers: { get(name: string): string | null } }) {
   const claims = readTerminalCookie(terminalCookieHeader(request));
@@ -47,10 +48,15 @@ export class AuthTerminalController {
         return { claims, outlet };
       });
       if (!live) return sendJson(httpRes, { bound: false });
+      const staffAuthMode = await resolveStaffAuthMode({
+        org: live.claims.organizationId,
+        outlet: live.outlet.id,
+      });
       return sendJson(httpRes, {
         bound: true,
         outletCode: live.outlet.code,
         outletName: live.outlet.name,
+        staffAuthMode,
       });
     } catch (err) {
       await sendRouteError(httpRes, err);

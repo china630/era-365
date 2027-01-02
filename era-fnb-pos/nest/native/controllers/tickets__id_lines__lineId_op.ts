@@ -2,6 +2,7 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
@@ -31,12 +32,7 @@ const opSchema = z.object({
   op: z.enum(["VOID", "IKRAM", "ZAY"]),
   reasonId: z.string().min(1).max(64).optional(),
   managerPin: z.string().min(4).max(8).optional(),
-  managerConfirmation: z
-    .object({
-      login: z.string().min(1).max(80),
-      pin: z.string().min(4).max(8),
-    })
-    .optional(),
+  managerConfirmation: managerConfirmationSchema.optional(),
   qty: z.number().int().positive().optional(),
 });
 

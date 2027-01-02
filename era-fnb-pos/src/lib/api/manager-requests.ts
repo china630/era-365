@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 
-export type ManagerConfirmation = { login: string; pin: string };
+export type ManagerConfirmation = { login?: string; pin: string; card?: string };
 
 export async function createManagerRequest(input: {
   ticketId: string;
@@ -53,8 +53,9 @@ export async function withdrawManagerRequest(id: string) {
 export async function verifyManagerPin(input: {
   operationType: string;
   outletId?: string;
-  login: string;
+  login?: string;
   pin: string;
+  card?: string;
 }) {
   return apiFetch<{ ok: boolean }>("/api/manager/verify", {
     method: "POST",

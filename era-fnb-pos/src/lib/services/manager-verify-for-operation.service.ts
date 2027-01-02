@@ -1,16 +1,15 @@
-import {
-  orchestratorStaffAuthClientFromEnv,
-  resolveLinkedStaffUserByCpEmployment,
-  verifyRosterPinWithOrchestrator,
-} from "@era/satellite-kit";
+import { resolveLinkedStaffUserByCpEmployment } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
-import {
-  clearStaffPinFailures,
-  recordStaffPinFailure,
-} from "@/lib/labor-pin";
+import { recordStaffPinFailure } from "@/lib/labor-pin";
 import { resolveActiveStaffByLogin } from "@/lib/staff-roster-login";
 import { resolveStaffPermissionsForRoster } from "@/lib/staff-roster-permissions";
 import { hasStaffOutletAccess } from "@/lib/staff-outlet-access.service";
+import { resolveStaffFromAccessCard } from "@/lib/access-card/service";
+import { resolveStaffAuthMode, isCardAndPinMode } from "@/lib/staff-auth-mode";
+import {
+  isStaffPinLocked,
+  verifyStaffRosterPinWithOrchestrator,
+} from "@/lib/staff-floor-pin-verify";
 import {
   permissionForManagerOperation,
   type ManagerOperationType,
@@ -26,10 +25,6 @@ export type VerifiedManagerForOperation = {
   fullName: string;
   login: string;
 };
-
-function isPinLocked(row: { pinLockedUntil: Date | null }): boolean {
-  return Boolean(row.pinLockedUntil && row.pinLockedUntil.getTime() > Date.now());
-}
 
 async function recordManagerPinFailure(staffId: string, prevFailCount: number): Promise<void> {
   const fails = prevFailCount + 1;
@@ -50,22 +45,50 @@ export async function verifyManagerForOperation(input: {
   organizationId: string;
   outletId: string;
   operationType: ManagerOperationType;
-  managerLogin: string;
+  managerLogin?: string;
   managerPin: string;
+  managerCard?: string;
 }): Promise<VerifiedManagerForOperation> {
-  const login = input.managerLogin?.trim();
   const pin = input.managerPin?.trim();
-  if (!login || !pin) {
+  const login = input.managerLogin?.trim() ?? "";
+  const card = input.managerCard?.trim() ?? "";
+  if (!pin) {
     throw new ManagerPinError("MANAGER_PIN_REQUIRED");
   }
 
-  const resolved = await resolveActiveStaffByLogin(input.organizationId, login);
-  if (!resolved.ok) {
-    throw new ManagerPinError("INVALID_MANAGER_PIN");
-  }
-  const staff = resolved.staff;
+  const authMode = await resolveStaffAuthMode({
+    org: input.organizationId,
+    outlet: input.outletId,
+  });
+  const cardAndPin = isCardAndPinMode(authMode);
 
-  if (isPinLocked(staff)) {
+  const staff = cardAndPin
+    ? await (async () => {
+        if (!card) {
+          throw new ManagerPinError("MANAGER_PIN_REQUIRED");
+        }
+        const fromCard = await resolveStaffFromAccessCard({
+          organizationId: input.organizationId,
+          outletId: input.outletId,
+          payload: card,
+        });
+        if (!fromCard.ok) {
+          throw new ManagerPinError("INVALID_MANAGER_PIN");
+        }
+        return fromCard.staff;
+      })()
+    : await (async () => {
+        if (!login) {
+          throw new ManagerPinError("MANAGER_PIN_REQUIRED");
+        }
+        const resolved = await resolveActiveStaffByLogin(input.organizationId, login);
+        if (!resolved.ok) {
+          throw new ManagerPinError("INVALID_MANAGER_PIN");
+        }
+        return resolved.staff;
+      })();
+
+  if (isStaffPinLocked(staff)) {
     throw new ManagerPinError("PIN_LOCKED");
   }
 
@@ -92,19 +115,19 @@ export async function verifyManagerForOperation(input: {
     throw new ManagerPinError("INVALID_MANAGER_PIN");
   }
 
-  const client = orchestratorStaffAuthClientFromEnv();
-  const pinOk = await verifyRosterPinWithOrchestrator({
-    client,
-    organizationId: input.organizationId,
-    linkedUser,
+  const pinResult = await verifyStaffRosterPinWithOrchestrator(
+    input.organizationId,
+    staff,
     pin,
-  });
-  if (!pinOk) {
+  );
+  if (!pinResult.ok) {
+    if (pinResult.error === "PIN_LOCKED") {
+      throw new ManagerPinError("PIN_LOCKED");
+    }
     await recordManagerPinFailure(staff.id, staff.pinFailCount);
     throw new ManagerPinError("INVALID_MANAGER_PIN");
   }
 
-  await clearStaffPinFailures(staff.id);
   return {
     staffRosterId: staff.id,
     staffCode: staff.staffCode,

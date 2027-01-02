@@ -28,6 +28,8 @@ import { ensureFnbSystemRoles, findOutletForPinLogin } from "@/lib/fnb-auth.serv
 import { OUTLET_COOKIE } from "@/lib/outlet-session";
 import { readTerminalCookie, terminalCookieHeader } from "@/lib/terminal-cookie";
 import { nestHeader, runWithStaffTenantIfPresent, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
+import { getFnbSetting } from "@/lib/fnb-settings";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode";
 
 const PIN_FAIL_LIMIT = 5;
 const PIN_LOCK_MS = 5 * 60 * 1000;
@@ -86,6 +88,14 @@ export class AuthPinController {
           (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
         ) {
           return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+        }
+
+        const authMode = await getFnbSetting("staff.authMode", {
+          org: terminal.organizationId,
+          outlet: outlet.id,
+        });
+        if (isCardAndPinMode(authMode)) {
+          return sendJson(httpRes, { error: "CARD_REQUIRED" }, 401);
         }
 
         const profile = await getFnbOrgProfile(terminal.organizationId);

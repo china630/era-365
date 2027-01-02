@@ -144,7 +144,7 @@ export async function decideManagerRequest(input: {
   deciderStaffCode: string;
   approve: boolean;
   comment?: string | null;
-  managerConfirmation?: { login: string; pin: string } | null;
+  managerConfirmation?: { login?: string; pin: string; card?: string } | null;
   auditUserId?: string | null;
 }): Promise<{ requestId: string; status: FnbManagerRequestStatus; result?: unknown }> {
   await expireStaleManagerRequestsForOrg(input.organizationId);
@@ -174,13 +174,17 @@ export async function decideManagerRequest(input: {
   let managerStaffRosterId = input.deciderStaffRosterId;
   let executorStaffCode = input.deciderStaffCode;
 
-  if (input.managerConfirmation?.login && input.managerConfirmation?.pin) {
+  const confPin = input.managerConfirmation?.pin?.trim() ?? "";
+  const confLogin = input.managerConfirmation?.login?.trim() ?? "";
+  const confCard = input.managerConfirmation?.card?.trim() ?? "";
+  if (confPin && (confLogin || confCard)) {
     const verified = await verifyManagerForOperation({
       organizationId: input.organizationId,
       outletId: request.sourceOutletId,
       operationType: op,
-      managerLogin: input.managerConfirmation.login,
-      managerPin: input.managerConfirmation.pin,
+      managerLogin: confLogin || undefined,
+      managerPin: confPin,
+      managerCard: confCard || undefined,
     });
     managerStaffRosterId = verified.staffRosterId;
     executorStaffCode = verified.staffCode;

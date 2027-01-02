@@ -2,6 +2,7 @@
 import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
 import {
   assertTicketHasNoPendingManagerRequests,
@@ -33,12 +34,7 @@ const transferSchema = z.object({
   targetTableId: z.string().optional(),
   targetTicketId: z.string().optional(),
   lineIds: z.array(z.string()).optional(),
-  managerConfirmation: z
-    .object({
-      login: z.string().min(1).max(80),
-      pin: z.string().min(4).max(8),
-    })
-    .optional(),
+  managerConfirmation: managerConfirmationSchema.optional(),
 });
 
 function operationTypeForMode(mode: string) {

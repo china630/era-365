@@ -18,6 +18,10 @@ import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { hasStaffOutletAccess } from "@/lib/staff-outlet-access.service";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { PERMISSIONS, effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
+import { getFnbSetting } from "@/lib/fnb-settings";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode";
+import { resolveStaffFromAccessCard } from "@/lib/access-card/service";
+import { verifyStaffRosterPinWithOrchestrator } from "@/lib/staff-floor-pin-verify";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { findPinRoleByCode } from "@/lib/fnb-roles";
@@ -72,10 +76,12 @@ function parseDesktopPinBody(body: Record<string, unknown>): {
   login?: string;
   pin: string;
   staffId?: string;
+  card?: string;
   conflict: boolean;
 } {
   const loginRaw = typeof body.login === "string" ? body.login.trim() : "";
   const staffId = typeof body.staffId === "string" ? body.staffId.trim() : "";
+  const cardRaw = typeof body.card === "string" ? body.card.trim() : "";
   const pinRaw = typeof body.pin === "string" ? body.pin : "";
   const pinParsed = pinDigits.safeParse(pinRaw);
   const pin = pinParsed.success ? pinParsed.data : "";
@@ -84,6 +90,7 @@ function parseDesktopPinBody(body: Record<string, unknown>): {
     login: loginRaw || undefined,
     pin,
     staffId: staffId || undefined,
+    card: cardRaw || undefined,
     conflict,
   };
 }
@@ -156,6 +163,38 @@ async function resolveVerifiedDesktopPinStaff(
   const parsed = parseDesktopPinBody(input.body);
   if (parsed.conflict || !parsed.pin) {
     return invalidLoginOrPin(false);
+  }
+
+  const authMode = await getFnbSetting("staff.authMode", {
+    org: input.organizationId,
+    outlet: outletId,
+  });
+  if (isCardAndPinMode(authMode)) {
+    if (!parsed.card) {
+      return { ok: false, error: "CARD_REQUIRED", status: 401 };
+    }
+    const fromCard = await resolveStaffFromAccessCard({
+      organizationId: input.organizationId,
+      outletId,
+      payload: parsed.card,
+    });
+    if (!fromCard.ok) {
+      return { ok: false, error: fromCard.error, status: fromCard.status };
+    }
+    const pinResult = await verifyStaffRosterPinWithOrchestrator(
+      input.organizationId,
+      fromCard.staff,
+      parsed.pin,
+    );
+    if (!pinResult.ok) {
+      return {
+        ok: false,
+        error: pinResult.error,
+        status: pinResult.status,
+      };
+    }
+    const { permissions, roleCode } = await permissionsForStaff(input.organizationId, fromCard.staff);
+    return { staff: fromCard.staff, permissions, roleCode };
   }
 
   let staff: Awaited<ReturnType<typeof findActiveStaffByIdForOrg>> | null = null;
@@ -254,6 +293,47 @@ export async function authenticateDesktopStaffPin(input: DesktopPinInput): Promi
 export async function verifyDesktopManagerPin(
   input: DesktopPinInput,
 ): Promise<{ ok: true } | DesktopStaffAuthFail> {
+  const outletId = input.deviceOutletId?.trim() ?? "";
+  if (!outletId) {
+    return { ok: false, error: "TERMINAL_NO_OUTLET", status: 400 };
+  }
+
+  const authMode = await getFnbSetting("staff.authMode", {
+    org: input.organizationId,
+    outlet: outletId,
+  });
+  const parsed = parseDesktopPinBody(input.body);
+  if (!parsed.pin) {
+    return invalidLoginOrPin(false);
+  }
+
+  if (isCardAndPinMode(authMode)) {
+    if (!parsed.card) {
+      return { ok: false, error: "CARD_REQUIRED", status: 401 };
+    }
+    const fromCard = await resolveStaffFromAccessCard({
+      organizationId: input.organizationId,
+      outletId,
+      payload: parsed.card,
+    });
+    if (!fromCard.ok) {
+      return { ok: false, error: "INVALID_LOGIN_OR_PIN", status: 401 };
+    }
+    const pinResult = await verifyStaffRosterPinWithOrchestrator(
+      input.organizationId,
+      fromCard.staff,
+      parsed.pin,
+    );
+    if (!pinResult.ok) {
+      return { ok: false, error: pinResult.error, status: pinResult.status };
+    }
+    const { permissions } = await permissionsForStaff(input.organizationId, fromCard.staff);
+    if (!permissions.includes(PERMISSIONS.TICKETS_VOID)) {
+      return { ok: false, error: "FORBIDDEN", status: 403 };
+    }
+    return { ok: true };
+  }
+
   const verified = await resolveVerifiedDesktopPinStaff(input);
   if (isDesktopStaffAuthFail(verified)) return verified;
   if (!verified.permissions.includes(PERMISSIONS.TICKETS_VOID)) {

@@ -5,6 +5,7 @@ import {
   recordStaffPinFailure,
 } from "@/lib/labor-pin";
 import { ManagerPinError } from "@/lib/services/ticket-payment-route-error";
+import { isCardAndPinMode, resolveStaffAuthMode } from "@/lib/staff-auth-mode";
 
 const PIN_FAIL_LIMIT = 5;
 const PIN_LOCK_MS = 5 * 60 * 1000;
@@ -21,9 +22,18 @@ function isPinLocked(row: { pinLockedUntil: Date | null }): boolean {
 export async function verifyManagerPinWithLockout(
   organizationId: string,
   managerPin: string | undefined,
+  scope?: { outletId?: string | null },
 ): Promise<VerifiedManager> {
   const pin = managerPin?.trim();
   if (!pin) throw new ManagerPinError("MANAGER_PIN_REQUIRED");
+
+  const authMode = await resolveStaffAuthMode({
+    org: organizationId,
+    outlet: scope?.outletId ?? null,
+  });
+  if (isCardAndPinMode(authMode)) {
+    throw new ManagerPinError("MANAGER_CARD_REQUIRED");
+  }
 
   const managers = await prisma.staffRoster.findMany({
     where: { organizationId, active: true, pinRole: "MANAGER" },

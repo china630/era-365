@@ -9,6 +9,7 @@ import KitchenDeliverySettingsPanel from "@/components/KitchenDeliverySettingsPa
 import PosClassicModeSettingsPanel from "@/components/PosClassicModeSettingsPanel";
 import FnbIntegrationSettingsPanel from "@/components/FnbIntegrationSettingsPanel";
 import FnbPaymentsSettingsPanel from "@/components/FnbPaymentsSettingsPanel";
+import FnbStaffAuthSettingsPanel from "@/components/FnbStaffAuthSettingsPanel";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { fnbCan } from "@/lib/auth/permission-check";
 import {
@@ -470,6 +471,7 @@ export default function AdminSettingsPage() {
       </table>
 
       <PosClassicModeSettingsPanel />
+      <FnbStaffAuthSettingsPanel outlets={outlets} />
       <KitchenDeliverySettingsPanel outlets={outlets} />
       <FnbPaymentsSettingsPanel />
       <FnbIntegrationSettingsPanel />

@@ -2,6 +2,7 @@
 import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
 import {
   assertTicketHasNoPendingManagerRequests,
@@ -25,12 +26,7 @@ import {
 
 const bodySchema = z.object({
   sourceTicketId: z.string().min(1),
-  managerConfirmation: z
-    .object({
-      login: z.string().min(1).max(80),
-      pin: z.string().min(4).max(8),
-    })
-    .optional(),
+  managerConfirmation: managerConfirmationSchema.optional(),
 });
 
 @Controller()

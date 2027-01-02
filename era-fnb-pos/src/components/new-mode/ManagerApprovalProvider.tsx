@@ -32,6 +32,8 @@ import {
   rethrowManagerPinError,
 } from "@/lib/new-mode/manager-pin-client";
 import { managerRequestApprovalErrorMessage } from "@/lib/new-mode/manager-request-client-errors";
+import { useStaffAuthMode } from "@/hooks/useStaffAuthMode";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode";
 
 export type ManagerApprovalRun = {
   operationType: ManagerOperationType;
@@ -64,11 +66,16 @@ function confirmationFromSubmit(value: ManagerPinSubmit): ManagerConfirmation {
   if (typeof value === "string") {
     return { login: "", pin: value };
   }
+  if ("card" in value) {
+    return { card: value.card, pin: value.pin };
+  }
   return { login: value.login, pin: value.pin };
 }
 
 function isCompleteConfirmation(c: ManagerConfirmation): boolean {
-  return c.login.trim().length > 0 && c.pin.trim().length >= 4;
+  const pinOk = c.pin.trim().length >= 4;
+  if (c.card?.trim()) return pinOk;
+  return Boolean(c.login?.trim()) && pinOk;
 }
 
 export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
@@ -92,6 +99,9 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
   const [pinOpen, setPinOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pinRequireLogin, setPinRequireLogin] = useState(true);
+  const [pinRequireCard, setPinRequireCard] = useState(false);
+  const staffAuthMode = useStaffAuthMode();
+  const cardAndPin = isCardAndPinMode(staffAuthMode);
   const activeRef = useRef<ManagerApprovalRun | null>(null);
 
   const pendingCacheRef = useRef<ManagerRequestRowLike[]>([]);
@@ -142,7 +152,8 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
         }
         const code = apiErrorCode(err);
         if (code === "MANAGER_PIN_REQUIRED") {
-          setPinRequireLogin(true);
+          setPinRequireLogin(!cardAndPin);
+          setPinRequireCard(cardAndPin);
           setPinOpen(true);
           return;
         }
@@ -174,13 +185,15 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
           const code = apiErrorCode(err);
           if (code === "MANAGER_PIN_REQUIRED" || code === "MANAGER_CONFIRMATION_REQUIRED") {
             activeRef.current = run;
-            setPinRequireLogin(true);
+            setPinRequireLogin(!cardAndPin);
+            setPinRequireCard(cardAndPin);
             setPinOpen(true);
             return;
           }
           if (code === "INVALID_MANAGER_PIN" || code === "PIN_LOCKED") {
             activeRef.current = run;
-            setPinRequireLogin(true);
+            setPinRequireLogin(!cardAndPin);
+            setPinRequireCard(cardAndPin);
             setPinOpen(true);
             throw err;
           }
@@ -228,7 +241,8 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
         onClose={closeAll}
         onManagerPin={() => {
           setChoiceOpen(false);
-          setPinRequireLogin(true);
+          setPinRequireLogin(!cardAndPin);
+          setPinRequireCard(cardAndPin);
           setPinOpen(true);
         }}
         onSendToManager={() => void onSendToManager()}
@@ -236,6 +250,7 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
       <ManagerPinModal
         open={pinOpen}
         requireLogin={pinRequireLogin}
+        requireCard={pinRequireCard}
         busy={busy}
         onClose={() => {
           setPinOpen(false);
@@ -247,8 +262,10 @@ export function ManagerApprovalProvider({ children }: { children: ReactNode }) {
           const confirmation =
             typeof value === "string"
               ? undefined
-              : { login: value.login.trim(), pin: value.pin.trim() };
-          if (confirmation && !confirmation.login) {
+              : "card" in value
+                ? { card: value.card.trim(), pin: value.pin.trim() }
+                : { login: value.login.trim(), pin: value.pin.trim() };
+          if (confirmation && !confirmation.card && !confirmation.login) {
             throw Object.assign(new Error("login"), { code: "MANAGER_PIN_REQUIRED" });
           }
           await executeWithConfirmation(run, confirmation);

@@ -20,8 +20,9 @@ import {
 const bodySchema = z.object({
   operationType: z.string().min(1),
   outletId: z.string().optional(),
-  login: z.string().min(1).max(80),
+  login: z.string().max(80).optional(),
   pin: z.string().min(4).max(8),
+  card: z.string().min(4).max(256).optional(),
 });
 
 @Controller()
@@ -51,6 +52,7 @@ export class ManagerVerifyController {
             operationType: body.operationType,
             managerLogin: body.login,
             managerPin: body.pin,
+            managerCard: body.card,
           });
           return sendJson(httpRes, {
             ok: true,

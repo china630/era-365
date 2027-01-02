@@ -11,8 +11,9 @@ import {
 } from "@/lib/services/manager-verify-for-operation.service";
 
 export type ManagerConfirmationInput = {
-  login: string;
+  login?: string;
   pin: string;
+  card?: string;
 };
 
 export type OperationAuthResult =
@@ -41,13 +42,17 @@ export async function resolveOperationAuthorization(input: {
   }
 
   const confirmation = input.managerConfirmation;
-  if (confirmation?.login?.trim() && confirmation?.pin?.trim()) {
+  const pin = confirmation?.pin?.trim() ?? "";
+  const login = confirmation?.login?.trim() ?? "";
+  const card = confirmation?.card?.trim() ?? "";
+  if (pin && (login || card)) {
     const manager = await verifyManagerForOperation({
       organizationId: input.organizationId,
       outletId: input.outletId,
       operationType: input.operationType,
-      managerLogin: confirmation.login,
-      managerPin: confirmation.pin,
+      managerLogin: login || undefined,
+      managerPin: pin,
+      managerCard: card || undefined,
     });
     return { mode: "manager_pin", manager };
   }

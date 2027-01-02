@@ -13,6 +13,7 @@ import { getEffectiveBuffetCostForOutlet } from "@/lib/buffet-cost-settings.serv
 import { capabilitiesFromOutletRow } from "@/lib/outlet-capabilities";
 import { prisma } from "@/lib/prisma";
 import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { resolveStaffAuthMode } from "@/lib/staff-auth-mode";
 
 function sameModuleSet(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
@@ -151,6 +152,11 @@ export class AuthMeController {
       }
     }
 
+    const resolvedOutletId = selectedOutlet?.id ?? outletId;
+    const staffAuthMode = resolvedOutletId
+      ? await resolveStaffAuthMode({ org: organizationId, outlet: resolvedOutletId })
+      : null;
+
     return sendJson(httpRes, {
       id: session.sub,
       login,
@@ -172,6 +178,7 @@ export class AuthMeController {
       activeModules,
       hotelMode,
       buffetCost,
+      staffAuthMode,
     });
   
       });
