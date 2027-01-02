@@ -60,7 +60,8 @@ export function courseHmAtOrPastDayClose(courseHm: CourseSearchHm, win: DayHourW
 /**
  * Search cursor for a civil day. Remembered Saxla `courseHm` applies only on `startYmd`.
  * Later course days always open at `dayOpen` (still never before `now` on today).
- * When `startYmd` has `courseHm` at/after close, return civil close so the scanner advances.
+ * When `startYmd` has `courseHm` at/after close and civil time is still before close, search
+ * from `max(now, open)` today; only after close (or on a future day) return civil close to advance.
  */
 export function courseDaySearchStart(
   ymd: string,
@@ -86,7 +87,11 @@ export function courseDaySearchStart(
   }
 
   if (courseHmAtOrPastDayClose(courseHm, win)) {
-    return bakuWallTime(bakuDayBounds(ymd).start, win.endHour, 0);
+    const dayClose = bakuWallTime(bakuDayBounds(ymd).start, win.endHour, 0);
+    if (ymd === todayYmd && now.getTime() < dayClose.getTime()) {
+      return snapUpToSlot(notBeforeToday(open), slotMinutes);
+    }
+    return dayClose;
   }
   const courseMin = Math.max(courseHmMinutes(courseHm), win.startHour * 60);
   const hour = Math.floor(courseMin / 60);
