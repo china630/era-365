@@ -1717,6 +1717,7 @@
     "online": "Online",
     "allZones": "All zones",
     "searchTable": "Search table or check",
+    "searchTableMiss": "No table or check matched",
     "newTable": "+ New table",
     "addingTable": "Adding…",
     "newTableDenied": "New table is available to managers",
@@ -1779,6 +1780,7 @@
       "siparisFire": "Send ({count})"
     },
     "search": {
+      "searchAction": "Search",
       "placeholder": "Search dish or PLU",
       "empty": "No dishes found",
       "stop": "Stop"

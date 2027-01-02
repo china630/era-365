@@ -1717,6 +1717,7 @@
     "online": "Онлайн",
     "allZones": "Все зоны",
     "searchTable": "Поиск стола или чека",
+    "searchTableMiss": "Стол или чек не найден",
     "newTable": "+ Новый стол",
     "addingTable": "Добавление…",
     "newTableDenied": "Новый стол доступен менеджеру",
@@ -1779,6 +1780,7 @@
       "siparisFire": "Отправить ({count})"
     },
     "search": {
+      "searchAction": "Поиск",
       "placeholder": "Поиск блюда или PLU",
       "empty": "Блюда не найдены",
       "stop": "Стоп"

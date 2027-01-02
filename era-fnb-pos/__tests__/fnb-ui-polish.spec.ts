@@ -18,6 +18,24 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(pin).not.toMatch(/MODAL_FOOTER_PRIMARY_CLASS} w-full justify-start/);
   });
 
+  it("Shift/online/clock status rail lives in footer not header", () => {
+    const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
+    expect(header).not.toMatch(/NewModeShiftBar/);
+    expect(header).not.toMatch(/OfflineStatusChip/);
+    expect(header).not.toMatch(/NewModeClock/);
+    const pos = fs.readFileSync(path.join(root, "src/components/elektra/ElektraPos.tsx"), "utf8");
+    expect(pos).toMatch(/NewModeStatusRail/);
+  });
+
+  it("Header search field includes magnifier submit control", () => {
+    const field = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeSearchField.tsx"), "utf8");
+    expect(field).toMatch(/Search className/);
+    expect(field).toMatch(/e\.key === "Enter"/);
+    const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
+    expect(header).toMatch(/NewModeSearchField/);
+    expect(header).toMatch(/onHallSearchSubmit/);
+  });
+
   it("New-mode header shows waiter chip before bell on the right", () => {
     const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
     const bellIdx = header.indexOf("<NewModeNotificationBell");

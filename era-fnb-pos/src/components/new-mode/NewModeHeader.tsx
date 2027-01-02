@@ -2,17 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { ShoppingBag, User } from "lucide-react";
-import OfflineStatusChip from "@/components/OfflineStatusChip";
-import NewModeClock from "@/components/new-mode/NewModeClock";
 import NewModeDishSearch from "@/components/new-mode/NewModeDishSearch";
 import type { DishSearchRow } from "@/lib/new-mode/dish-search";
 import NewModeLocaleButton from "@/components/new-mode/NewModeLocaleButton";
 import PinOutletSwitch from "@/components/PinOutletSwitch";
 import NewModeOverflowMenu, { type NewModeMenuAction } from "@/components/new-mode/NewModeOverflowMenu";
 import NewModeNotificationBell from "@/components/new-mode/NewModeNotificationBell";
-import NewModeShiftBar from "@/components/new-mode/NewModeShiftBar";
 import NewModePrinterStatus from "@/components/new-mode/NewModePrinterStatus";
-import { MODAL_INPUT_CLASS } from "@/lib/design-system";
+import NewModeSearchField from "@/components/new-mode/NewModeSearchField";
 
 export type { DishSearchRow };
 
@@ -29,13 +26,13 @@ type Props = {
   dishes: DishSearchRow[];
   hallSearchQuery: string;
   onHallSearchQuery: (q: string) => void;
+  onHallSearchSubmit: () => void;
   newLinesCount: number;
   onBackHall?: () => void;
   onOrderSearch: (q: string) => void;
   onDishPick: (dish: DishSearchRow) => void;
   onSiparis: () => void;
   onMenuAction: (action: NewModeMenuAction) => void;
-  onShiftRefresh?: () => void;
   /** Order screen: unsent-kitchen prompt before PIN outlet switch; return false to cancel. */
   onBeforePinOutletSwitch?: () => Promise<boolean>;
   pendingManagerCount?: number;
@@ -58,20 +55,21 @@ export default function NewModeHeader({
   dishes,
   hallSearchQuery,
   onHallSearchQuery,
+  onHallSearchSubmit,
   newLinesCount,
   onBackHall,
   onOrderSearch,
   onDishPick,
   onSiparis,
   onMenuAction,
-  onShiftRefresh,
   onBeforePinOutletSwitch,
   pendingManagerCount,
   onNotificationNavigate,
 }: Props) {
   const t = useTranslations("newMode.header");
   const tElektra = useTranslations("elektra");
-  const canOpenShiftPanel = mayCloseShift || maySales;
+  const tSearch = useTranslations("newMode.search");
+  const tc = useTranslations("common");
 
   return (
     <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-b border-[#D5DADF] bg-white px-2 sm:px-3">
@@ -106,35 +104,29 @@ export default function NewModeHeader({
       </div>
 
       <div className={HEADER_SEARCH_WRAP}>
-          {screen === "hall" ? (
-            <input
-              className={`${MODAL_INPUT_CLASS} h-9 w-full text-sm`}
-              type="search"
-              value={hallSearchQuery}
-              onChange={(e) => onHallSearchQuery(e.target.value)}
-              placeholder={tElektra("searchTable")}
-              aria-label={tElektra("searchTable")}
-            />
-          ) : (
-            <NewModeDishSearch
-              dishes={dishes}
-              centered
-              orderMode
-              onFilterOrder={onOrderSearch}
-              onPick={onDishPick}
-            />
-          )}
+        {screen === "hall" ? (
+          <NewModeSearchField
+            value={hallSearchQuery}
+            placeholder={tElektra("searchTable")}
+            ariaLabel={tElektra("searchTable")}
+            searchButtonLabel={tSearch("searchAction")}
+            onChange={onHallSearchQuery}
+            onSubmit={onHallSearchSubmit}
+            clearButtonLabel={tc("cancel")}
+            onClear={() => onHallSearchQuery("")}
+          />
+        ) : (
+          <NewModeDishSearch
+            dishes={dishes}
+            centered
+            orderMode
+            onFilterOrder={onOrderSearch}
+            onPick={onDishPick}
+          />
+        )}
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
-        <NewModeShiftBar
-          canOpenShiftPanel={canOpenShiftPanel}
-          mayClose={mayCloseShift}
-          maySales={maySales}
-          onShiftChange={onShiftRefresh}
-        />
-        <OfflineStatusChip />
-        <NewModeClock />
         {screen === "hall" ? (
           <button
             type="button"

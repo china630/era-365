@@ -18,6 +18,7 @@ import {
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import NewModeHeader from "@/components/new-mode/NewModeHeader";
+import NewModeStatusRail from "@/components/new-mode/NewModeStatusRail";
 import { ManagerApprovalProvider } from "@/components/new-mode/ManagerApprovalProvider";
 import {
   DiscountModal,
@@ -408,6 +409,42 @@ export default function ElektraPos() {
 
   const openTables = tables.filter((table) => table.currentTicketId || table.status === "OCCUPIED");
   const openTotal = openTables.reduce((sum, table) => sum + (Number(table.openTotalAzn) || 0), 0);
+  const canOpenShiftPanel = mayCloseShift || maySales;
+
+  function resolveHallSearchTable(needle: string): Table | null {
+    const q = needle.trim().toLowerCase();
+    if (!q) return null;
+    const matches = tables.filter((table) =>
+      `${table.code} ${table.name} ${table.dayNo ?? ""}`.toLowerCase().includes(q),
+    );
+    if (matches.length === 0) return null;
+    const exactCode = matches.find((table) => table.code.toLowerCase() === q);
+    if (exactCode) return exactCode;
+    const exactDay = matches.find((table) => String(table.dayNo ?? "") === q);
+    if (exactDay) return exactDay;
+    if (matches.length === 1) return matches[0];
+    const prefix = matches.find((table) => table.code.toLowerCase().startsWith(q));
+    return prefix ?? matches[0];
+  }
+
+  function openHallSearchHit() {
+    const table = resolveHallSearchTable(query);
+    if (!table) {
+      showApiError({ error: t("searchTableMiss") });
+      return;
+    }
+    if (editTables && canManageTables) return;
+    const tone = elektraTableTone(table);
+    if (table.currentTicketId) {
+      void focusTicket(table.currentTicketId, table.code, table.hall?.name ?? "");
+      return;
+    }
+    if (tone === "reserved") {
+      showApiError({ error: t("reservedToast") });
+      return;
+    }
+    setGuestPick(table);
+  }
 
   function apiFailed(data: { error?: string; code?: string } | null) {
     const shiftMsg = shiftGateErrorMessage(data, mayCloseShift, floor);
@@ -1016,6 +1053,7 @@ export default function ElektraPos() {
         dishes={dishSearchCatalog}
         hallSearchQuery={query}
         onHallSearchQuery={setQuery}
+        onHallSearchSubmit={openHallSearchHit}
         newLinesCount={newLines.length}
         onBackHall={screen === "order" ? () => void leaveOrderScreen() : undefined}
         onOrderSearch={setMenuQuery}
@@ -1054,7 +1092,6 @@ export default function ElektraPos() {
           void sendKitchen();
         }}
         onMenuAction={(action) => void handleMenuAction(action)}
-        onShiftRefresh={() => void load()}
         onBeforePinOutletSwitch={beforePinOutletSwitch}
         pendingManagerCount={pendingManagerCount}
         onNotificationNavigate={(href) => void navigateFromNewMode(href)}
@@ -1336,9 +1373,17 @@ export default function ElektraPos() {
                 </span>
               ))}
             </div>
-            <span className="font-semibold tabular-nums">
-              {t("openSummary", { count: openTables.length, amount: openTotal.toFixed(2) })}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-semibold tabular-nums">
+                {t("openSummary", { count: openTables.length, amount: openTotal.toFixed(2) })}
+              </span>
+              <NewModeStatusRail
+                canOpenShiftPanel={canOpenShiftPanel}
+                mayClose={mayCloseShift}
+                maySales={maySales}
+                onShiftRefresh={() => void load()}
+              />
+            </div>
           </footer>
         </>
       ) : (
@@ -1654,6 +1699,14 @@ export default function ElektraPos() {
               </div>
             </aside>
           </div>
+          <footer className="flex h-9 shrink-0 items-center justify-end border-t border-[#D5DADF] bg-white px-3 text-xs">
+            <NewModeStatusRail
+              canOpenShiftPanel={canOpenShiftPanel}
+              mayClose={mayCloseShift}
+              maySales={maySales}
+              onShiftRefresh={() => void load()}
+            />
+          </footer>
         </div>
       )}
 
