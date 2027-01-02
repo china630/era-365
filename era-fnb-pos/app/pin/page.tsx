@@ -21,6 +21,7 @@ import {
 } from "@era/satellite-kit/ui";
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
+import OutletTileGrid from "@/components/outlet/OutletTileGrid";
 
 type OutletChip = { id: string; code: string; name: string; shapeHint?: string | null };
 
@@ -176,7 +177,9 @@ function PinForm() {
   return (
     <AuthPublicShell
       locale={locale}
-      title={tAuth("loginTitle")}
+      title={
+        phase === "outlets" ? tOut("title") : phase === "signin" ? t("title") : tAuth("loginTitle")
+      }
       localeLabels={{
         groupAria: tAuth("localeToggleAria"),
         az: tAuth("localeAz"),
@@ -243,61 +246,51 @@ function PinForm() {
         </form>
       ) : null}
       {phase === "outlets" ? (
-        <div className={AUTH_FORM_STACK_CLASS}>
-          <p className="text-sm text-[#7F8C8D]">{tOut("hint")}</p>
-          <div className="grid gap-2">
-            {outlets.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                disabled={busy}
-                className={`${MODAL_FOOTER_PRIMARY_CLASS} w-full justify-start px-4 py-3 text-left`}
-                onClick={() => {
-                  setOutletId(o.id);
-                  setBusy(true);
-                  void bindTerminal(o.id).finally(() => setBusy(false));
-                }}
-              >
-                <span className="block font-semibold">{o.name}</span>
-                <span className="block text-xs opacity-80">{o.code}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <OutletTileGrid
+          className={outlets.length <= 3 ? "grid-cols-1 gap-3 min-[30rem]:grid-cols-3" : undefined}
+          outlets={outlets}
+          busy={busy}
+          onPick={(o) => {
+            setOutletId(o.id);
+            setBusy(true);
+            void bindTerminal(o.id).finally(() => setBusy(false));
+          }}
+        />
       ) : null}
       {phase === "signin" ? (
-        <form onSubmit={(e) => void enter(e)} className={AUTH_FORM_STACK_CLASS}>
-          <p className="text-sm font-medium text-[#2980B9]" data-testid="card-ready">
-            {t("cardReady")}
-          </p>
-          <p className="text-sm text-[#7F8C8D]">{t("loginHint")}</p>
-          <label className={AUTH_FIELD_GROUP_CLASS}>
-            <span className={AUTH_FIELD_LABEL_CLASS}>{tLogin("login")}</span>
-            <input
-              className={FORM_INPUT_CLASS}
-              value={staffLogin}
-              onChange={(e) => setStaffLogin(e.target.value)}
-              autoComplete="username"
-              maxLength={80}
-              required
-            />
-          </label>
-          <label className={AUTH_FIELD_GROUP_CLASS}>
-            <span className={AUTH_FIELD_LABEL_CLASS}>{t("pin")}</span>
-            <input
-              className={`${FORM_INPUT_CLASS} tracking-[0.3em]`}
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
-              inputMode="numeric"
-              autoComplete="off"
-              data-pin-field="true"
-            />
-          </label>
-          <PinPad value={pin} onChange={setPin} disabled={busy} />
+        <form
+          onSubmit={(e) => void enter(e)}
+          className={`${AUTH_FORM_STACK_CLASS} max-h-[min(34rem,calc(100vh-10rem))] gap-3`}
+        >
+          <div className="grid shrink-0 gap-2 sm:grid-cols-2">
+            <label className={AUTH_FIELD_GROUP_CLASS}>
+              <span className={AUTH_FIELD_LABEL_CLASS}>{tLogin("login")}</span>
+              <input
+                className={FORM_INPUT_CLASS}
+                value={staffLogin}
+                onChange={(e) => setStaffLogin(e.target.value)}
+                autoComplete="username"
+                maxLength={80}
+                required
+              />
+            </label>
+            <label className={AUTH_FIELD_GROUP_CLASS}>
+              <span className={AUTH_FIELD_LABEL_CLASS}>{t("pin")}</span>
+              <input
+                className={`${FORM_INPUT_CLASS} tracking-[0.3em]`}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                inputMode="numeric"
+                autoComplete="off"
+                data-pin-field="true"
+              />
+            </label>
+          </div>
+          <PinPad value={pin} onChange={setPin} disabled={busy} compact />
           <button
             type="submit"
             disabled={busy || staffLogin.trim().length < 1 || pin.length < 4}
-            className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-1 w-full`}
+            className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-0 w-full shrink-0`}
           >
             {busy ? t("submitBusy") : t("submit")}
           </button>

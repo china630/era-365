@@ -70,7 +70,12 @@
     "statusQueueClear": "Hamısını təmizlə",
     "garson": "Garson",
     "printQueue": "Çap növbəsi",
-    "roster": "Personal kartları"
+    "roster": "Personal kartları",
+    "groupPos": "Zal və sifariş",
+    "groupKitchen": "Mətbəx",
+    "groupSales": "Satış və hesabat",
+    "groupCatalog": "Menyu və masalar",
+    "groupAdmin": "İdarəetmə"
   },
   "hallPages": {
     "all": "Bütün masalar",
@@ -1346,6 +1351,7 @@
     "pinLogin": "Kassir / ofisiant PIN"
   },
   "pin": {
+    "title": "PIN ilə giriş",
     "outletId": "Outlet",
     "pin": "PIN",
     "submit": "Daxil ol",

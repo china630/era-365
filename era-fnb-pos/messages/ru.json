@@ -70,7 +70,12 @@
     "statusQueueClear": "Очистить всё",
     "garson": "Официант",
     "printQueue": "Очередь печати",
-    "roster": "Карты персонала"
+    "roster": "Карты персонала",
+    "groupPos": "Зал и заказы",
+    "groupKitchen": "Кухня",
+    "groupSales": "Продажи и отчёты",
+    "groupCatalog": "Меню и столы",
+    "groupAdmin": "Администрирование"
   },
   "hallPages": {
     "all": "Все столы",
@@ -1346,6 +1351,7 @@
     "pinLogin": "PIN кассира / официанта"
   },
   "pin": {
+    "title": "Вход по PIN",
     "outletId": "Торговая точка",
     "pin": "PIN",
     "submit": "Войти",

@@ -110,14 +110,16 @@ export default function NewModeHeader({
         onPick={onDishPick}
       />
 
-      <button
-        type="button"
-        className="hidden h-11 shrink-0 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white disabled:opacity-40 md:inline-flex"
-        disabled={screen === "order" && newLinesCount < 1}
-        onClick={onSiparis}
-      >
-        {screen === "hall" ? t("siparisOpen") : t("siparisFire", { count: newLinesCount })}
-      </button>
+      {screen === "order" ? (
+        <button
+          type="button"
+          className="hidden h-10 shrink-0 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white disabled:opacity-40 md:inline-flex"
+          disabled={newLinesCount < 1}
+          onClick={onSiparis}
+        >
+          {t("siparisFire", { count: newLinesCount })}
+        </button>
+      ) : null}
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <NewModeShiftBar

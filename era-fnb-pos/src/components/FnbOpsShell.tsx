@@ -6,8 +6,10 @@ import { useTranslations, useLocale } from "next-intl";
 import type { Locale } from "@era/i18n-common";
 import {
   ChefHat,
+  ClipboardList,
   LayoutDashboard,
   LayoutGrid,
+  LayoutTemplate,
   Receipt,
   UtensilsCrossed,
   LayoutPanelTop,
@@ -20,6 +22,10 @@ import {
   Link2,
   Users,
   Printer,
+  Calculator,
+  TrendingUp,
+  Scale,
+  BadgePercent,
 } from "lucide-react";
 import {
   EraAppRouteShell,
@@ -28,7 +34,7 @@ import {
   SatelliteHeaderLocale,
   SatelliteNotificationBell,
   useOpsNavProfile,
-  visibleOpsNavItems,
+  opsNavRowVisible,
   type EraOpsNavItem,
   type HeaderProfileMenuItem,
   type OpsNavCondition,
@@ -93,43 +99,93 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
   return [
     { href: "/", key: "dashboard", icon: LayoutDashboard, preset: HALLS },
     {
-      href: "/floor",
-      key: "floor",
+      key: "groupPos",
       icon: LayoutGrid,
       preset: HALLS,
       when: caps.till,
+      children: [
+        {
+          href: "/floor",
+          key: "floor",
+          icon: LayoutGrid,
+          preset: HALLS,
+          when: caps.till,
+        },
+        { href: "/orders", key: "orders", icon: Receipt, preset: HALLS, when: caps.till },
+        { href: "/floor/hall", key: "hall", icon: LayoutPanelTop, preset: HALLS, when: caps.till },
+      ],
     },
-    { href: "/orders", key: "orders", icon: Receipt, preset: HALLS, when: caps.till },
     {
-      href: "/kds",
-      key: "kds",
+      key: "groupKitchen",
       icon: ChefHat,
       preset: HALLS,
-      module: "fnb_kitchen_kds",
       when: caps.till,
+      children: [
+        {
+          href: "/kds",
+          key: "kds",
+          icon: ChefHat,
+          preset: HALLS,
+          module: "fnb_kitchen_kds",
+          when: caps.till,
+        },
+        {
+          href: "/garson",
+          key: "garson",
+          icon: Users,
+          preset: HALLS,
+          module: "fnb_kitchen_kds",
+          when: caps.till,
+        },
+        {
+          href: "/print-queue",
+          key: "printQueue",
+          icon: Printer,
+          preset: HALLS,
+          when: caps.till,
+        },
+      ],
     },
     {
-      href: "/garson",
-      key: "garson",
-      icon: ChefHat,
-      preset: HALLS,
-      module: "fnb_kitchen_kds",
-      when: caps.till,
-    },
-    {
-      href: "/print-queue",
-      key: "printQueue",
-      icon: Printer,
+      key: "groupSales",
+      icon: ScrollText,
       preset: HALLS,
       when: caps.till,
+      children: [
+        { href: "/sales", key: "sales", icon: ScrollText, preset: HALLS, when: caps.till },
+        { href: "/reports/journal", key: "journal", icon: ClipboardList, preset: HALLS, when: caps.till },
+        { href: "/reports/x", key: "xReport", icon: BadgePercent, preset: HALLS, when: caps.till },
+        {
+          href: "/admin/fiscal-status",
+          key: "fiscalStatus",
+          icon: Receipt,
+          preset: HALLS,
+          when: caps.till,
+        },
+        {
+          href: "/reports/day-close",
+          key: "dayClose",
+          icon: Calculator,
+          preset: HALLS,
+          when: caps.till,
+        },
+        { href: "/admin/limits", key: "limits", icon: Shield, preset: HALLS, when: caps.till },
+      ],
     },
-    { href: "/admin/menu", key: "menu", icon: UtensilsCrossed, preset: HALLS },
     {
-      href: "/admin/tables",
-      key: "tables",
-      icon: LayoutPanelTop,
+      key: "groupCatalog",
+      icon: UtensilsCrossed,
       preset: HALLS,
-      when: caps.tables,
+      children: [
+        { href: "/admin/menu", key: "menu", icon: UtensilsCrossed, preset: HALLS },
+        {
+          href: "/admin/tables",
+          key: "tables",
+          icon: LayoutPanelTop,
+          preset: HALLS,
+          when: caps.tables,
+        },
+      ],
     },
     {
       key: "buffet",
@@ -149,7 +205,7 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
         {
           href: "/admin/buffet/templates",
           key: "buffetTemplates",
-          icon: Soup,
+          icon: LayoutTemplate,
           preset: HALLS,
           module: "fnb_buffet_planner",
           when: caps.buffetPlanner,
@@ -157,7 +213,7 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
         {
           href: "/admin/buffet/management",
           key: "buffetManagement",
-          icon: Soup,
+          icon: ClipboardList,
           preset: HALLS,
           module: "fnb_buffet_planner",
           when: caps.buffetPlanner,
@@ -165,7 +221,7 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
         {
           href: "/admin/buffet/forecast",
           key: "buffetForecast",
-          icon: Soup,
+          icon: TrendingUp,
           preset: HALLS,
           module: "fnb_buffet_planner",
           when: caps.buffetPlanner,
@@ -173,7 +229,7 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
         {
           href: "/admin/buffet/norms",
           key: "buffetNorms",
-          icon: Soup,
+          icon: Scale,
           preset: HALLS,
           module: "fnb_buffet_planner",
           when: caps.buffetPlanner,
@@ -181,50 +237,38 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
         {
           href: "/admin/buffet/cost-run",
           key: "buffetCostRun",
-          icon: Soup,
+          icon: Calculator,
           preset: HALLS,
           module: "fnb_buffet_planner",
           when: caps.buffetPlanner,
         },
       ],
     },
-    { href: "/floor/hall", key: "hall", icon: LayoutDashboard, preset: HALLS, when: caps.till },
-    { href: "/sales", key: "sales", icon: ScrollText, preset: HALLS, when: caps.till },
-    { href: "/reports/journal", key: "journal", icon: ScrollText, preset: HALLS, when: caps.till },
-    { href: "/reports/x", key: "xReport", icon: ScrollText, preset: HALLS, when: caps.till },
     {
-      href: "/admin/fiscal-status",
-      key: "fiscalStatus",
-      icon: ScrollText,
+      key: "groupAdmin",
+      icon: Settings,
       preset: HALLS,
-      when: caps.till,
+      children: [
+        { href: "/admin/import", key: "import", icon: Upload, preset: HALLS },
+        {
+          href: "/admin/roster",
+          key: "roster",
+          icon: Users,
+          preset: HALLS,
+        },
+        {
+          href: "/admin/cedvel",
+          key: "cedvel",
+          icon: ClipboardList,
+          preset: HALLS,
+        },
+        { href: "/admin/settings", key: "settings", icon: Settings, preset: HALLS },
+        { href: "/admin/desktop-devices", key: "desktopDevices", icon: Monitor, preset: HALLS },
+        { href: "/admin/links", key: "adminLinks", icon: Link2, preset: HALLS },
+        { href: "/admin/audit", key: "audit", icon: ScrollText, preset: HALLS },
+        { href: "/admin/access", key: "access", icon: Shield, preset: HALLS },
+      ],
     },
-    {
-      href: "/reports/day-close",
-      key: "dayClose",
-      icon: ScrollText,
-      preset: HALLS,
-      when: caps.till,
-    },
-    { href: "/admin/limits", key: "limits", icon: Shield, preset: HALLS, when: caps.till },
-    { href: "/admin/import", key: "import", icon: Upload, preset: HALLS },
-    {
-      href: "/admin/roster",
-      key: "roster",
-      icon: Users,
-      preset: HALLS,
-    },
-    {
-      href: "/admin/cedvel",
-      key: "cedvel",
-      icon: Users,
-      preset: HALLS,
-    },
-    { href: "/admin/settings", key: "settings", icon: Settings, preset: HALLS },
-    { href: "/admin/desktop-devices", key: "desktopDevices", icon: Monitor, preset: HALLS },
-    { href: "/admin/links", key: "adminLinks", icon: Link2, preset: HALLS },
-    { href: "/admin/audit", key: "audit", icon: ScrollText, preset: HALLS },
-    { href: "/admin/access", key: "access", icon: Shield, preset: HALLS },
   ];
 }
 
@@ -398,17 +442,21 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
   const editionKnown = navStatus === "ready" && profile != null;
   const kafe = profile?.edition === "kafe";
 
-  function mapShellLink(link: ShellLink): OpsNavCondition & {
+  type MappedNav = OpsNavCondition & {
+    id: string;
     href?: string;
     label: string;
     icon: typeof LayoutDashboard;
-    children?: ReturnType<typeof mapShellLink>[];
+    children?: MappedNav[];
     permission?: string;
-  } {
+  };
+
+  function mapShellLink(link: ShellLink): MappedNav {
     const { key, children, href, ...rest } = link;
     const printQueue = href === "/print-queue";
     return {
       ...rest,
+      id: key,
       href,
       label: t(key as "buffet"),
       permission: href && !printQueue ? LINK_SCREENS[href] : undefined,
@@ -423,6 +471,24 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
       children: children?.map(mapShellLink),
     };
   }
+
+  function filterFnbNavTree(items: MappedNav[], prof: OpsNavProfile): EraOpsNavItem[] {
+    const out: EraOpsNavItem[] = [];
+    for (const item of items) {
+      if (!opsNavRowVisible(item, prof, (p) => allowLink(p, prof))) continue;
+      const kids = item.children ? filterFnbNavTree(item.children, prof) : undefined;
+      if (!item.href && (!kids || kids.length === 0)) continue;
+      out.push({
+        id: item.id,
+        href: item.href,
+        label: item.label,
+        icon: item.icon,
+        children: kids,
+      });
+    }
+    return out;
+  }
+
   const caps = capsFromProfile(profile);
   const onBuffetRoutes = pathname.startsWith("/admin/buffet");
   // Chef chrome on buffet routes: hide till/floor ops even if outlet also has till.
@@ -430,9 +496,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     ? { till: false, tables: false, buffetPlanner: caps.buffetPlanner }
     : caps;
   const catalog = shellLinksForProfile(shellCaps, profile).map(mapShellLink);
-  const navItems: EraOpsNavItem[] = elektraFloor
-    ? []
-    : visibleOpsNavItems(catalog, navStatus, profile, allowLink);
+  const navItems: EraOpsNavItem[] =
+    elektraFloor || navStatus !== "ready" || !profile ? [] : filterFnbNavTree(catalog, profile);
 
   const personName =
     navStatus !== "ready"

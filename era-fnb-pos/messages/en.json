@@ -62,7 +62,12 @@
     "statusQueueClear": "Clear all",
     "garson": "Waiter",
     "printQueue": "Print queue",
-    "roster": "Staff cards"
+    "roster": "Staff cards",
+    "groupPos": "Floor & orders",
+    "groupKitchen": "Kitchen",
+    "groupSales": "Sales & reports",
+    "groupCatalog": "Menu & tables",
+    "groupAdmin": "Administration"
   },
   "hallPages": {
     "all": "All tables",
@@ -1338,6 +1343,7 @@
     "pinLogin": "Cashier / waiter PIN"
   },
   "pin": {
+    "title": "PIN sign-in",
     "outletId": "Outlet",
     "pin": "PIN",
     "submit": "Sign in",
