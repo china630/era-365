@@ -27,9 +27,11 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(pos).toMatch(/NewModeStatusRail/);
   });
 
-  it("Header search field includes magnifier submit control", () => {
+  it("Header search field includes magnifier submit control on the right", () => {
     const field = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeSearchField.tsx"), "utf8");
-    expect(field).toMatch(/Search className/);
+    const searchIdx = field.indexOf("<Search className");
+    const inputIdx = field.indexOf("<input");
+    expect(searchIdx).toBeGreaterThan(inputIdx);
     expect(field).toMatch(/e\.key === "Enter"/);
     const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
     expect(header).toMatch(/NewModeSearchField/);
@@ -62,7 +64,8 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(shift).not.toMatch(/t\("xReport"\)/);
     const menu = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeOverflowMenu.tsx"), "utf8");
     expect(menu).toMatch(/"xReport"/);
-    expect(menu).toMatch(/ChevronDown/);
+    expect(menu).toMatch(/flyoutBranch/);
+    expect(menu).not.toMatch(/toggleGroup/);
   });
 
   it("Order grid uses dishesForOrderGrid so empty search still lists dishes", () => {

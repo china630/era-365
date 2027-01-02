@@ -1850,6 +1850,7 @@
       "printers": "Принтеры",
       "settings": "Настройки",
       "footerDate": "Сегодня {date}",
+      "footerVersion": "ERA F&B POS v{version}",
       "periodChecks": "Список чеков за период",
       "dashboard": "Дашборд",
       "unprintedOrders": "Нераспечатанные заказы",

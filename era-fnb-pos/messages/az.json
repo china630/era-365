@@ -1850,6 +1850,7 @@
       "printers": "Printerlər",
       "settings": "Parametrlər",
       "footerDate": "Bu gün {date}",
+      "footerVersion": "ERA F&B POS v{version}",
       "periodChecks": "Dövr çek siyahısı",
       "dashboard": "İdarə paneli",
       "unprintedOrders": "Çap olunmamış",
