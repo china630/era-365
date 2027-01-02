@@ -25,5 +25,7 @@ export function isPlatformSuperAdminEdge(user: {
   const list = allowed.length > 0 ? allowed : [...DEFAULT_PLATFORM_SUPER_ADMIN_EMAILS];
   const email = user.email?.trim().toLowerCase();
   if (email && list.includes(email)) return true;
-  return list.includes(user.login.trim().toLowerCase());
+  const login = user.login?.trim().toLowerCase();
+  if (!login) return false;
+  return list.includes(login);
 }

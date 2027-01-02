@@ -18,18 +18,18 @@ export type FnbPermissionSession = {
 /** Map JWT / Nest session fields into the RBAC check shape. */
 export function toFnbPermissionSession(
   session: FnbPermissionSession | {
-    login: string;
+    login?: string;
     email?: string | null;
-    role: string;
+    role?: string;
     permissions?: string[];
     isOwner?: boolean;
     pin?: boolean;
   },
 ): FnbPermissionSession {
   return {
-    login: session.login,
+    login: session.login ?? "",
     email: session.email ?? undefined,
-    role: session.role,
+    role: session.role ?? "",
     permissions: session.permissions,
     isOwner: session.isOwner,
     pin: session.pin,
