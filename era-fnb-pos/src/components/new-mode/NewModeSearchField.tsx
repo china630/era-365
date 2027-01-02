@@ -36,7 +36,9 @@ export default function NewModeSearchField({
       </button>
       <input
         className="min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-[#2C3E50] placeholder:text-[#95A5A6] focus:outline-none focus:ring-0"
-        type="search"
+        type="text"
+        inputMode="search"
+        autoComplete="off"
         value={value}
         placeholder={placeholder}
         aria-label={ariaLabel}
