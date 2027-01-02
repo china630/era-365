@@ -7,6 +7,10 @@ import {
   revokeStaffAccessCard,
 } from "@/lib/labor-pin";
 import { recordFbAudit } from "@/lib/satellite-audit";
+import {
+  denyUnknownStaffPin,
+  verifyStaffRosterPinWithOrchestrator,
+} from "@/lib/staff-floor-pin-verify";
 
 export type AccessCardAuthOk = {
   ok: true;
@@ -23,7 +27,7 @@ function locked(staff: { pinLockedUntil: Date | null }): boolean {
   return Boolean(staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now());
 }
 
-export async function authenticateStaffAccessCard(input: {
+export async function resolveStaffFromAccessCard(input: {
   organizationId: string;
   outletId: string | null;
   payload: string;
@@ -53,6 +57,44 @@ export async function authenticateStaffAccessCard(input: {
     return { ok: false, status: 429, error: "PIN_LOCKED" };
   }
   return { ok: true, staff };
+}
+
+/** Card-only identification — mint sessions only when org mode is card_or_pin. */
+export async function authenticateStaffAccessCard(input: {
+  organizationId: string;
+  outletId: string | null;
+  payload: string;
+}): Promise<AccessCardAuthOk | AccessCardAuthFail> {
+  return resolveStaffFromAccessCard(input);
+}
+
+export async function authenticateStaffAccessCardAndPin(input: {
+  organizationId: string;
+  outletId: string | null;
+  payload: string;
+  pin: string;
+}): Promise<AccessCardAuthOk | AccessCardAuthFail> {
+  const resolved = await resolveStaffFromAccessCard({
+    organizationId: input.organizationId,
+    outletId: input.outletId,
+    payload: input.payload,
+  });
+  if (!resolved.ok) {
+    if (resolved.error === "CARD_UNKNOWN") {
+      await denyUnknownStaffPin(input.pin);
+    }
+    return resolved;
+  }
+
+  const pinResult = await verifyStaffRosterPinWithOrchestrator(
+    input.organizationId,
+    resolved.staff,
+    input.pin,
+  );
+  if (!pinResult.ok) {
+    return { ok: false, status: pinResult.status, error: pinResult.error };
+  }
+  return { ok: true, staff: resolved.staff };
 }
 
 export async function bindAccessCardToStaff(input: {

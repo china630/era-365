@@ -11,6 +11,7 @@ export const FNB_SETTING_KEYS = [
   "payments.allowedSplitCombos",
   "card.rrnPattern",
   "desktop.legacyStaffApiEnabled",
+  "staff.authMode",
 ] as const;
 
 export type FnbSettingKey = (typeof FNB_SETTING_KEYS)[number];
@@ -29,6 +30,7 @@ export type FnbSettingValueMap = {
   "payments.allowedSplitCombos": string | string[];
   "card.rrnPattern": string;
   "desktop.legacyStaffApiEnabled": boolean;
+  "staff.authMode": "card_or_pin" | "card_and_pin";
 };
 
 export type FnbSettingContext = {
@@ -47,6 +49,7 @@ const CODE_DEFAULTS: FnbSettingValueMap = {
   "payments.allowedSplitCombos": "ALL",
   "card.rrnPattern": "^[0-9A-Z]{12}$",
   "desktop.legacyStaffApiEnabled": false,
+  "staff.authMode": "card_or_pin",
 };
 
 function parseStoredValue<K extends FnbSettingKey>(
@@ -66,6 +69,10 @@ function parseStoredValue<K extends FnbSettingKey>(
     if (typeof raw === "boolean") return raw as FnbSettingValueMap[K];
     if (raw === "true" || raw === "1") return true as FnbSettingValueMap[K];
     if (raw === "false" || raw === "0") return false as FnbSettingValueMap[K];
+    return null;
+  }
+  if (key === "staff.authMode") {
+    if (raw === "card_or_pin" || raw === "card_and_pin") return raw as FnbSettingValueMap[K];
     return null;
   }
   if (typeof def === "string") {

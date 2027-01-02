@@ -2,6 +2,7 @@
 import { Controller, Post, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveOperationAuthorization } from "@/lib/fnb-operation-authorization";
@@ -34,12 +35,7 @@ const discountSchema = z
     discountPercent: z.number().min(0).max(100).optional(),
     discountAmountAzn: z.number().positive().optional(),
     reason: z.string().min(1).max(200).optional(),
-    managerConfirmation: z
-      .object({
-        login: z.string().min(1).max(80),
-        pin: z.string().min(4).max(8),
-      })
-      .optional(),
+    managerConfirmation: managerConfirmationSchema.optional(),
   })
   .refine((b) => b.discountPercent != null || b.discountAmountAzn != null, {
     message: "discountPercent or discountAmountAzn required",

@@ -18,6 +18,11 @@ jest.mock("@/lib/staff-outlet-access.service", () => ({
   hasStaffOutletAccess: jest.fn(async () => true),
 }));
 
+jest.mock("@/lib/staff-floor-pin-verify", () => ({
+  denyUnknownStaffPin: jest.fn(async () => undefined),
+  verifyStaffRosterPinWithOrchestrator: jest.fn(async () => ({ ok: true })),
+}));
+
 import { prisma } from "@/lib/prisma";
 import { hashAccessCard } from "@/lib/access-card/hash";
 import {

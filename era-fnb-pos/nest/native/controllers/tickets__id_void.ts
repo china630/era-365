@@ -9,6 +9,7 @@ import { assertTicketHasNoPendingManagerRequests } from "@/lib/services/manager-
 import { ManagerRequestGuardError } from "@/lib/services/manager-request-guards.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { isManagerPinError, sendManagerPinJson } from "@/lib/manager-pin-http";
 import {
   denyPinSessionCurrentOutlet,
@@ -23,12 +24,7 @@ import {
 
 const voidBodySchema = z.object({
   reason: z.string().trim().max(500).optional(),
-  managerConfirmation: z
-    .object({
-      login: z.string().min(1).max(80),
-      pin: z.string().min(4).max(8),
-    })
-    .optional(),
+  managerConfirmation: managerConfirmationSchema.optional(),
 });
 
 

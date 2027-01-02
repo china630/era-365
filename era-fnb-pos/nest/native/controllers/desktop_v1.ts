@@ -30,7 +30,13 @@ import { hasStaffOutletAccess } from "@/lib/staff-outlet-access.service";
 import { ensurePinClockInForStaff } from "@/lib/pin-clock-in";
 import { assertPinLoginQuota } from "@/lib/fnb-quota";
 import { pinStaffRosterIdFromSession } from "@/lib/outlet-session-scope";
-import { authenticateStaffAccessCard, bindAccessCardToStaff, revokeAccessCardFromStaff } from "@/lib/access-card/service";
+import {
+  authenticateStaffAccessCard,
+  authenticateStaffAccessCardAndPin,
+  bindAccessCardToStaff,
+  revokeAccessCardFromStaff,
+} from "@/lib/access-card/service";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
@@ -449,11 +455,27 @@ export class DesktopV1Controller {
         nestHeader(req, "x-real-ip") ||
         "unknown";
       assertPinLoginQuota(ip);
-      const auth = await authenticateStaffAccessCard({
-        organizationId: row.organizationId,
-        outletId: row.outletId,
-        payload,
+      const authMode = await getFnbSetting("staff.authMode", {
+        org: row.organizationId,
+        outlet: row.outletId,
       });
+      const pinRaw = typeof body.pin === "string" ? body.pin.trim() : "";
+      if (isCardAndPinMode(authMode) && !pinRaw) {
+        return sendJson(res, { error: "PIN_REQUIRED" }, 401);
+      }
+
+      const auth = isCardAndPinMode(authMode)
+        ? await authenticateStaffAccessCardAndPin({
+            organizationId: row.organizationId,
+            outletId: row.outletId,
+            payload,
+            pin: pinRaw,
+          })
+        : await authenticateStaffAccessCard({
+            organizationId: row.organizationId,
+            outletId: row.outletId,
+            payload,
+          });
       if (!auth.ok) return sendJson(res, { error: auth.error }, auth.status);
       await ensurePinClockInForStaff({
         organizationId: row.organizationId,

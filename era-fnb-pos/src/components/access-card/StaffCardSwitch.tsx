@@ -12,6 +12,8 @@ import {
 } from "@era/satellite-kit/ui";
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
+import { useStaffAuthMode } from "@/hooks/useStaffAuthMode";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode-shared";
 
 export default function StaffCardSwitch(props: { pinSession: boolean }) {
   const t = useTranslations("pin");
@@ -20,24 +22,37 @@ export default function StaffCardSwitch(props: { pinSession: boolean }) {
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pendingCard, setPendingCard] = useState("");
+  const staffAuthMode = useStaffAuthMode();
+  const cardAndPin = isCardAndPinMode(staffAuthMode);
 
   function pinError(code: string | undefined, status: number) {
     if (code === "PIN_LOCKED" || status === 429) return t("locked");
     if (code === "STAFF_INACTIVE") return t("inactive");
     if (code === "CARD_UNKNOWN") return t("unknownCard");
+    if (code === "PIN_REQUIRED") return t("pinRequiredAfterCard");
+    if (code === "CARD_REQUIRED") return t("cardRequired");
     if (code === "TERMINAL_REQUIRED") return t("terminalRequired");
     if (code === "INVALID_LOGIN_OR_PIN" || status === 401) return t("invalidLoginOrPin");
     return t("invalidLoginOrPin");
   }
 
   async function loginByCard(payload: string) {
+    if (cardAndPin && pin.length < 4) {
+      setPendingCard(payload);
+      setError(t("pinRequiredAfterCard"));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const res = await fetch("/api/auth/card", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ card: payload }),
+        body: JSON.stringify({
+          card: payload,
+          ...(cardAndPin ? { pin } : {}),
+        }),
       });
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
@@ -56,11 +71,24 @@ export default function StaffCardSwitch(props: { pinSession: boolean }) {
     enabled: props.pinSession,
     mode: open ? "always" : "idle-screen",
     onCard: (payload) => {
+      if (cardAndPin) {
+        setPendingCard(payload);
+        setPin("");
+        return;
+      }
       void loginByCard(payload);
     },
   });
 
   async function submitPin() {
+    if (cardAndPin) {
+      if (!pendingCard) {
+        setError(t("cardRequired"));
+        return;
+      }
+      await loginByCard(pendingCard);
+      return;
+    }
     const login = staffLogin.trim();
     if (!login) {
       setError(t("loginRequired"));
@@ -98,6 +126,7 @@ export default function StaffCardSwitch(props: { pinSession: boolean }) {
           setOpen(true);
           setPin("");
           setStaffLogin("");
+          setPendingCard("");
           setError("");
         }}
       >
@@ -105,20 +134,22 @@ export default function StaffCardSwitch(props: { pinSession: boolean }) {
       </button>
       <ModalShell open={open} title={t("switchStaff")} onClose={() => setOpen(false)}>
         <p className="mb-3 text-sm text-[#2980B9]" data-testid="card-ready">
-          {t("cardReady")}
+          {cardAndPin ? (pendingCard ? t("cardCaptured") : t("cardReadyAndPin")) : t("cardReady")}
         </p>
-        <p className="mb-3 text-sm text-[#7F8C8D]">{t("loginHint")}</p>
+        {!cardAndPin ? <p className="mb-3 text-sm text-[#7F8C8D]">{t("loginHint")}</p> : null}
         {error ? <p className="mb-2 text-sm text-[#C0392B]">{error}</p> : null}
-        <label className={`${AUTH_FIELD_LABEL_CLASS} mb-2 block`}>
-          {t("loginLabel", { defaultValue: "Login" })}
-          <input
-            className={`${FORM_INPUT_CLASS} mt-1 w-full`}
-            value={staffLogin}
-            onChange={(e) => setStaffLogin(e.target.value)}
-            autoComplete="username"
-            disabled={busy}
-          />
-        </label>
+        {!cardAndPin ? (
+          <label className={`${AUTH_FIELD_LABEL_CLASS} mb-2 block`}>
+            {t("loginLabel", { defaultValue: "Login" })}
+            <input
+              className={`${FORM_INPUT_CLASS} mt-1 w-full`}
+              value={staffLogin}
+              onChange={(e) => setStaffLogin(e.target.value)}
+              autoComplete="username"
+              disabled={busy}
+            />
+          </label>
+        ) : null}
         <p className="mb-2 tracking-[0.3em] text-[#34495E]">{pin ? "•".repeat(pin.length) : t("pin")}</p>
         <PinPad value={pin} onChange={setPin} disabled={busy} />
         <div className="mt-3 flex justify-end gap-2">

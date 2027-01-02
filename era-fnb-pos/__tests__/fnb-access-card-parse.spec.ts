@@ -22,6 +22,16 @@ describe("F&B access card parser", () => {
     expect(parsed).toMatchObject({ ok: true, kind: "msr", last4: "1111" });
   });
 
+  it("parses SRP-T5 style truncated Track 2", () => {
+    const parsed = parseAccessCardPayload(fixtures.track2NaftaT5);
+    expect(parsed).toMatchObject({
+      ok: true,
+      kind: "msr",
+      canonical: "6689006936",
+      last4: "6936",
+    });
+  });
+
   it("parses Track 3", () => {
     const parsed = parseAccessCardPayload(fixtures.track3);
     expect(parsed.ok).toBe(true);

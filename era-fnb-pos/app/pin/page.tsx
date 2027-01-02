@@ -22,6 +22,10 @@ import {
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 import OutletTileGrid from "@/components/outlet/OutletTileGrid";
+import {
+  type StaffAuthMode,
+  isCardAndPinMode,
+} from "@/lib/staff-auth-mode-shared";
 
 type OutletChip = { id: string; code: string; name: string; shapeHint?: string | null };
 
@@ -42,11 +46,15 @@ function PinForm() {
   const [password, setPassword] = useState("");
   const { orgNo, setOrgNo, hostBound } = useStaffLoginOrgNo(search);
   const [busy, setBusy] = useState(false);
+  const [staffAuthMode, setStaffAuthMode] = useState<StaffAuthMode>("card_or_pin");
+  const [pendingCard, setPendingCard] = useState("");
 
   useEffect(() => {
     void fetch("/api/auth/terminal")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        const mode = data?.staffAuthMode;
+        if (mode === "card_and_pin" || mode === "card_or_pin") setStaffAuthMode(mode);
         if (data?.bound) {
           setPhase("signin");
           return;
@@ -56,12 +64,16 @@ function PinForm() {
       .catch(() => setPhase("pair"));
   }, []);
 
+  const cardAndPin = isCardAndPinMode(staffAuthMode);
+
   function pinError(body: { error?: string } | null, status: number) {
     if (body?.error === "PIN_LOCKED" || status === 429) return t("locked");
     if (body?.error === "TERMINAL_REQUIRED") return t("terminalRequired");
     if (body?.error === "TERMINAL_BIND_DENIED") return t("bindDenied");
     if (body?.error === "STAFF_INACTIVE") return t("inactive");
     if (body?.error === "CARD_UNKNOWN") return t("unknownCard");
+    if (body?.error === "PIN_REQUIRED") return t("pinRequiredAfterCard");
+    if (body?.error === "CARD_REQUIRED") return t("cardRequired");
     if (body?.error === "INVALID_LOGIN_OR_PIN") return t("invalidLoginOrPin");
     if (status === 401) return t("invalidLoginOrPin");
     return t("invalidLoginOrPin");
@@ -118,6 +130,14 @@ function PinForm() {
   }
 
   async function enterWithPin() {
+    if (cardAndPin) {
+      if (!pendingCard) {
+        showApiError({ error: t("cardRequired") });
+        return;
+      }
+      await enterWithCard(pendingCard);
+      return;
+    }
     const login = staffLogin.trim();
     if (!login) {
       showApiError({ error: t("loginRequired") });
@@ -148,12 +168,20 @@ function PinForm() {
   }
 
   async function enterWithCard(payload: string) {
+    if (cardAndPin && pin.length < 4) {
+      setPendingCard(payload);
+      showApiError({ error: t("pinRequiredAfterCard") });
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/auth/card", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ card: payload }),
+        body: JSON.stringify({
+          card: payload,
+          ...(cardAndPin ? { pin } : {}),
+        }),
       });
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
@@ -170,6 +198,11 @@ function PinForm() {
     enabled: phase === "signin",
     mode: "always",
     onCard: (payload) => {
+      if (cardAndPin) {
+        setPendingCard(payload);
+        setPin("");
+        return;
+      }
       void enterWithCard(payload);
     },
   });
@@ -262,18 +295,27 @@ function PinForm() {
           onSubmit={(e) => void enter(e)}
           className={`${AUTH_FORM_STACK_CLASS} max-h-[min(34rem,calc(100vh-10rem))] gap-3`}
         >
-          <div className="grid shrink-0 gap-2 sm:grid-cols-2">
-            <label className={AUTH_FIELD_GROUP_CLASS}>
-              <span className={AUTH_FIELD_LABEL_CLASS}>{tLogin("login")}</span>
-              <input
-                className={FORM_INPUT_CLASS}
-                value={staffLogin}
-                onChange={(e) => setStaffLogin(e.target.value)}
-                autoComplete="username"
-                maxLength={80}
-                required
-              />
-            </label>
+          {cardAndPin ? (
+            <p className="text-sm text-[#2980B9]" data-testid="card-ready">
+              {pendingCard ? t("cardCaptured") : t("cardReadyAndPin")}
+            </p>
+          ) : (
+            <p className="text-sm text-[#7F8C8D]">{t("cardReady")}</p>
+          )}
+          <div className={`grid shrink-0 gap-2 ${cardAndPin ? "" : "sm:grid-cols-2"}`}>
+            {!cardAndPin ? (
+              <label className={AUTH_FIELD_GROUP_CLASS}>
+                <span className={AUTH_FIELD_LABEL_CLASS}>{tLogin("login")}</span>
+                <input
+                  className={FORM_INPUT_CLASS}
+                  value={staffLogin}
+                  onChange={(e) => setStaffLogin(e.target.value)}
+                  autoComplete="username"
+                  maxLength={80}
+                  required
+                />
+              </label>
+            ) : null}
             <label className={AUTH_FIELD_GROUP_CLASS}>
               <span className={AUTH_FIELD_LABEL_CLASS}>{t("pin")}</span>
               <input
@@ -289,7 +331,11 @@ function PinForm() {
           <PinPad value={pin} onChange={setPin} disabled={busy} compact />
           <button
             type="submit"
-            disabled={busy || staffLogin.trim().length < 1 || pin.length < 4}
+            disabled={
+              busy ||
+              pin.length < 4 ||
+              (cardAndPin ? pendingCard.length < 4 : staffLogin.trim().length < 1)
+            }
             className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-0 w-full shrink-0`}
           >
             {busy ? t("submitBusy") : t("submit")}

@@ -2,7 +2,12 @@ import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { authCookieName, runWithSatelliteTenant } from "@era/satellite-kit";
 import { z } from "zod";
-import { authenticateStaffAccessCard } from "@/lib/access-card/service";
+import {
+  authenticateStaffAccessCard,
+  authenticateStaffAccessCardAndPin,
+} from "@/lib/access-card/service";
+import { getFnbSetting } from "@/lib/fnb-settings";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode";
 import { ensurePinClockInForStaff } from "@/lib/pin-clock-in";
 import { mintStaffPinSession } from "@/lib/staff-pin-session";
 import { recordFbAudit } from "@/lib/satellite-audit";
@@ -14,6 +19,7 @@ import { cookieSeconds, nestHeader, runWithStaffTenantIfPresent, sendJson, sendR
 
 const schema = z.object({
   card: z.string().min(4).max(256),
+  pin: z.string().min(4).max(8).optional(),
 });
 
 @Controller()
@@ -49,11 +55,29 @@ export class AuthCardController {
               return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
             }
 
-            const auth = await authenticateStaffAccessCard({
-              organizationId: terminal.organizationId,
-              outletId: outlet.id,
-              payload: body.card,
+            const authMode = await getFnbSetting("staff.authMode", {
+              org: terminal.organizationId,
+              outlet: outlet.id,
             });
+            if (isCardAndPinMode(authMode)) {
+              const pin = body.pin?.trim() ?? "";
+              if (!pin) {
+                return sendJson(httpRes, { error: "PIN_REQUIRED" }, 401);
+              }
+            }
+
+            const auth = isCardAndPinMode(authMode)
+              ? await authenticateStaffAccessCardAndPin({
+                  organizationId: terminal.organizationId,
+                  outletId: outlet.id,
+                  payload: body.card,
+                  pin: body.pin!.trim(),
+                })
+              : await authenticateStaffAccessCard({
+                  organizationId: terminal.organizationId,
+                  outletId: outlet.id,
+                  payload: body.card,
+                });
             if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
 
             await ensurePinClockInForStaff({

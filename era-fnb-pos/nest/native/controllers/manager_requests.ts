@@ -1,6 +1,7 @@
 import { Controller, Get, HttpCode, Param, Patch, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { managerConfirmationSchema } from "@/lib/manager-confirmation";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveSessionStaffRosterId } from "@/lib/staff-roster-session";
 import {
@@ -46,12 +47,7 @@ const createSchema = z.object({
 const decideSchema = z.object({
   approve: z.boolean(),
   comment: z.string().max(200).optional(),
-  managerConfirmation: z
-    .object({
-      login: z.string().min(1).max(80),
-      pin: z.string().min(4).max(8),
-    })
-    .optional(),
+  managerConfirmation: managerConfirmationSchema.optional(),
 });
 
 function isCrossOutletTransferOp(operationType: string): boolean {

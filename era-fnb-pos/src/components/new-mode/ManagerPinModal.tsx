@@ -10,6 +10,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useTranslations } from "next-intl";
 import PinPad from "@/components/access-card/PinPad";
+import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 
 const PIN_FAIL_LIMIT = 5;
 
@@ -24,13 +25,17 @@ function PinMask({ pin, label }: { pin: string; label: string }) {
   );
 }
 
-export type ManagerPinSubmit = string | { login: string; pin: string };
+export type ManagerPinSubmit =
+  | string
+  | { login: string; pin: string }
+  | { card: string; pin: string };
 
 type Props = {
   open: boolean;
   title?: string;
   busy?: boolean;
   requireLogin?: boolean;
+  requireCard?: boolean;
   onClose: () => void;
   onSubmit: (value: ManagerPinSubmit) => void | Promise<void>;
 };
@@ -40,6 +45,7 @@ export default function ManagerPinModal({
   title,
   busy,
   requireLogin = true,
+  requireCard = false,
   onClose,
   onSubmit,
 }: Props) {
@@ -47,6 +53,7 @@ export default function ManagerPinModal({
   const tc = useTranslations("common");
   const [login, setLogin] = useState("");
   const [pin, setPin] = useState("");
+  const [pendingCard, setPendingCard] = useState("");
   const [failCount, setFailCount] = useState(0);
   const [showInvalid, setShowInvalid] = useState(false);
 
@@ -54,16 +61,30 @@ export default function ManagerPinModal({
     if (!open) return;
     setLogin("");
     setPin("");
+    setPendingCard("");
     setFailCount(0);
     setShowInvalid(false);
   }, [open]);
 
+  useAccessCardWedge({
+    enabled: open && requireCard,
+    mode: "always",
+    onCard: (payload) => {
+      setPendingCard(payload);
+      setPin("");
+      setShowInvalid(false);
+    },
+  });
+
   async function submit() {
     if (pin.trim().length < 4 || busy) return;
     if (requireLogin && login.trim().length < 1) return;
+    if (requireCard && pendingCard.length < 4) return;
     setShowInvalid(false);
     try {
-      if (requireLogin) {
+      if (requireCard) {
+        await onSubmit({ card: pendingCard, pin: pin.trim() });
+      } else if (requireLogin) {
         await onSubmit({ login: login.trim(), pin: pin.trim() });
       } else {
         await onSubmit(pin.trim());
@@ -102,6 +123,11 @@ export default function ManagerPinModal({
       title={title ?? t("title")}
       maxWidthClass="max-w-sm"
     >
+      {requireCard ? (
+        <p className="text-sm text-[#2980B9]" data-testid="manager-card-ready">
+          {pendingCard ? t("cardCaptured") : t("cardSwipePrompt")}
+        </p>
+      ) : null}
       {requireLogin ? (
         <label className="block text-sm text-[#34495E]">
           {t("loginLabel")}
@@ -146,7 +172,12 @@ export default function ManagerPinModal({
         <button
           type="button"
           className={PRIMARY_BUTTON_CLASS}
-          disabled={busy || pin.trim().length < 4 || (requireLogin && login.trim().length < 1)}
+          disabled={
+            busy ||
+            pin.trim().length < 4 ||
+            (requireLogin && login.trim().length < 1) ||
+            (requireCard && pendingCard.length < 4)
+          }
           onClick={() => void submit()}
         >
           {tc("confirm")}

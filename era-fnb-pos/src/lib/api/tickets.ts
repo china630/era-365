@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import type { ManagerConfirmation } from "@/lib/api/manager-requests";
 
 export type PayTicketBody = {
   method: string;
@@ -168,7 +169,7 @@ export async function fireTicketCourse(ticketId: string, courseNumber: number) {
 export async function mergeTickets(
   targetTicketId: string,
   sourceTicketId: string,
-  managerConfirmation?: { login: string; pin: string },
+  managerConfirmation?: ManagerConfirmation,
 ) {
   return apiFetch(`/api/tickets/${targetTicketId}/merge`, {
     method: "POST",
@@ -194,7 +195,7 @@ export async function lineOp(
     op: "VOID" | "IKRAM" | "ZAY";
     reasonId: string;
     managerPin?: string;
-    managerConfirmation?: { login: string; pin: string };
+    managerConfirmation?: ManagerConfirmation;
     qty?: number;
   },
 ) {
@@ -208,7 +209,7 @@ export async function batchLineOp(
   ticketId: string,
   body: {
     managerPin?: string;
-    managerConfirmation?: { login: string; pin: string };
+    managerConfirmation?: ManagerConfirmation;
     items: Array<{
       lineId: string;
       op: "VOID" | "IKRAM" | "ZAY";

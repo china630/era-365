@@ -31,6 +31,7 @@ const patchSchema = z
     "fiscal.cashlessEntryMode": z.enum(["MANUAL_TENDER", "TERMINAL_LINKED", "ECR_DIRECT", "SMARTPOS"]).optional(),
     "payments.allowedSplitCombos": z.union([z.literal("ALL"), z.array(z.string())]).optional(),
     "card.rrnPattern": z.string().min(1).optional(),
+    "staff.authMode": z.enum(["card_or_pin", "card_and_pin"]).optional(),
   })
   .strict();
 
