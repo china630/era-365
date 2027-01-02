@@ -15,6 +15,27 @@ export type FnbPermissionSession = {
   pin?: boolean;
 };
 
+/** Map JWT / Nest session fields into the RBAC check shape. */
+export function toFnbPermissionSession(
+  session: FnbPermissionSession | {
+    login: string;
+    email?: string | null;
+    role: string;
+    permissions?: string[];
+    isOwner?: boolean;
+    pin?: boolean;
+  },
+): FnbPermissionSession {
+  return {
+    login: session.login,
+    email: session.email ?? undefined,
+    role: session.role,
+    permissions: session.permissions,
+    isOwner: session.isOwner,
+    pin: session.pin,
+  };
+}
+
 /**
  * Platform super-admin + OrgOwner (BUSINESS_OWNER / isOwner) bypass.
  * FB_MANAGER does NOT bypass — matrix applies.

@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { denyUnlessPermission, denyUnlessAnyPermission } from "@/lib/auth/require";
+import { sessionHasFnbPermission, toFnbPermissionSession } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { OUTLET_LIST_READ } from "@/lib/auth/read-permission-sets";
 import { copyOutletLayoutFromSource, createOutlet, findActiveOutletForCopy, isOutletCodeDuplicateError, listActiveOutlets } from "@/lib/outlet.service";
@@ -83,7 +84,12 @@ export class OutletsController {
         outlets.map((o) => o.id),
       ),
     );
-    const maySeeSales = (session?.permissions ?? []).includes(PERMISSIONS.SCREEN_SALES);
+    const maySeeSales =
+      session != null &&
+      sessionHasFnbPermission(
+        toFnbPermissionSession(session),
+        PERMISSIONS.SCREEN_SALES,
+      );
     return sendJson(httpRes, {
       outlets: outlets
         .filter((outlet) => visibleIds.has(outlet.id))

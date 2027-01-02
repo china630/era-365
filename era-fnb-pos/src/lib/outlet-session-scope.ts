@@ -1,4 +1,8 @@
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import {
+  sessionHasFnbPermission,
+  toFnbPermissionSession,
+} from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasStaffOutletAccess, listActiveStaffOutletIds } from "@/lib/staff-outlet-access.service";
 
@@ -49,8 +53,12 @@ export async function listOutletsVisibleToSession(
     const allowed = new Set(await listActiveStaffOutletIds(org, staffId));
     return outletIds.filter((id) => allowed.has(id));
   }
-  const perms = session.permissions ?? [];
-  if (perms.includes(PERMISSIONS.OUTLET_BIND)) {
+  if (
+    sessionHasFnbPermission(
+      toFnbPermissionSession(session),
+      PERMISSIONS.OUTLET_BIND,
+    )
+  ) {
     return outletIds;
   }
   const focus = sessionResolvedOutletId(session);
