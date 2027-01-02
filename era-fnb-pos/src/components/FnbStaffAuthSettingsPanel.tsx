@@ -9,7 +9,7 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
-import type { StaffAuthMode } from "@/lib/staff-auth-mode";
+import type { StaffAuthMode } from "@/lib/staff-auth-mode-shared";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { fnbCan } from "@/lib/auth/permission-check";
 

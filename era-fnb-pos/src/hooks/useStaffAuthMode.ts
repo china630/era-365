@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { StaffAuthMode } from "@/lib/staff-auth-mode";
+import type { StaffAuthMode } from "@/lib/staff-auth-mode-shared";
 
 const DEFAULT_MODE: StaffAuthMode = "card_or_pin";
 

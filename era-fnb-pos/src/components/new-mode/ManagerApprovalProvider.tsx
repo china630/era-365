@@ -33,7 +33,7 @@ import {
 } from "@/lib/new-mode/manager-pin-client";
 import { managerRequestApprovalErrorMessage } from "@/lib/new-mode/manager-request-client-errors";
 import { useStaffAuthMode } from "@/hooks/useStaffAuthMode";
-import { isCardAndPinMode } from "@/lib/staff-auth-mode";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode-shared";
 
 export type ManagerApprovalRun = {
   operationType: ManagerOperationType;

@@ -13,7 +13,7 @@ import {
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 import { useStaffAuthMode } from "@/hooks/useStaffAuthMode";
-import { isCardAndPinMode } from "@/lib/staff-auth-mode";
+import { isCardAndPinMode } from "@/lib/staff-auth-mode-shared";
 
 export default function StaffCardSwitch(props: { pinSession: boolean }) {
   const t = useTranslations("pin");

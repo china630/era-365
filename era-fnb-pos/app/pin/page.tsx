@@ -22,8 +22,10 @@ import {
 import PinPad from "@/components/access-card/PinPad";
 import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 import OutletTileGrid from "@/components/outlet/OutletTileGrid";
-import type { StaffAuthMode } from "@/lib/staff-auth-mode";
-import { isCardAndPinMode } from "@/lib/staff-auth-mode";
+import {
+  type StaffAuthMode,
+  isCardAndPinMode,
+} from "@/lib/staff-auth-mode-shared";
 
 type OutletChip = { id: string; code: string; name: string; shapeHint?: string | null };
 
