@@ -101,35 +101,7 @@ export default function NewModeShiftBar({
 
   return (
     <>
-      <div className="flex items-center gap-1">
-        {maySales ? (
-          <button
-            type="button"
-            className="h-9 rounded-lg border border-[#D5DADF] bg-white px-2 text-xs font-bold"
-            onClick={() => window.open("/reports/x", "_blank", "noopener,noreferrer")}
-          >
-            {t("xReport")}
-          </button>
-        ) : null}
-        {mayClose && stale ? (
-          <button
-            type="button"
-            className="h-9 rounded-lg bg-[#C0392B] px-2 text-xs font-bold text-white"
-            onClick={() => setZPrompt(true)}
-          >
-            {t("zReport")}
-          </button>
-        ) : mayClose && open ? (
-          <button
-            type="button"
-            className="h-9 rounded-lg border border-[#C0392B] px-2 text-xs font-bold text-[#C0392B]"
-            onClick={() => setPanelOpen(true)}
-          >
-            {t("zReport")}
-          </button>
-        ) : null}
-        {indicator}
-      </div>
+      <div className="flex items-center gap-1">{indicator}</div>
 
       <ModalShell open={panelOpen} onClose={() => setPanelOpen(false)} title={t("cashPanel")} maxWidthClass="max-w-2xl">
         <PosShiftPanel />

@@ -45,3 +45,15 @@ export function filterDishesForQuery(
     )
     .slice(0, limit);
 }
+
+/** Order grid: show all dishes when search is empty; otherwise filter by header search. */
+export function dishesForOrderGrid<T extends { id: string }>(
+  dishes: T[],
+  dishRows: DishSearchRow[],
+  menuQuery: string,
+): T[] {
+  const needle = menuQuery.trim();
+  if (!needle) return dishes;
+  const ids = new Set(filterDishesForQuery(dishRows, menuQuery).map((row) => row.id));
+  return dishes.filter((item) => ids.has(item.id));
+}

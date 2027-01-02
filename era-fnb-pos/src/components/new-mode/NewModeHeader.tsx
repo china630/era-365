@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ShoppingBag } from "lucide-react";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import NewModeClock from "@/components/new-mode/NewModeClock";
 import NewModeDishSearch from "@/components/new-mode/NewModeDishSearch";
@@ -78,21 +79,16 @@ export default function NewModeHeader({
           </button>
         ) : null}
         <span className="shrink-0 text-base font-semibold text-[#2980B9]">{t("brand")}</span>
-        {staffName ? (
-          <span className="hidden rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold sm:inline">
-            {staffName}
-          </span>
-        ) : null}
         {pinSession ? (
           <PinOutletSwitch
             id="era-fnb-header-outlet-slot"
-            className="max-w-[8rem] truncate"
+            className="max-w-[9rem] truncate text-xs font-semibold"
             beforeOpen={onBeforePinOutletSwitch}
           />
         ) : (
           <button
             type="button"
-            className="max-w-[8rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
+            className="max-w-[9rem] truncate rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
             onClick={() => {
               window.location.href = "/select-outlet";
             }}
@@ -102,13 +98,26 @@ export default function NewModeHeader({
         )}
       </div>
 
-      <NewModeDishSearch
-        dishes={dishes}
-        compact
-        orderMode={screen === "order"}
-        onFilterOrder={screen === "order" ? onOrderSearch : undefined}
-        onPick={onDishPick}
-      />
+      {screen === "order" ? (
+        <NewModeDishSearch
+          dishes={dishes}
+          compact
+          orderMode
+          onFilterOrder={onOrderSearch}
+          onPick={onDishPick}
+        />
+      ) : null}
+
+      {screen === "hall" ? (
+        <button
+          type="button"
+          className="ml-2 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
+          onClick={onSiparis}
+        >
+          <ShoppingBag className="h-4 w-4" aria-hidden />
+          {t("siparisOpen")}
+        </button>
+      ) : null}
 
       {screen === "order" ? (
         <button
@@ -130,6 +139,14 @@ export default function NewModeHeader({
         />
         <OfflineStatusChip />
         <NewModeClock />
+        {staffName ? (
+          <span
+            className="hidden max-w-[9rem] truncate rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold text-[#34495E] lg:inline"
+            title={staffName}
+          >
+            {staffName}
+          </span>
+        ) : null}
         <NewModeNotificationBell outletId={outletId} onNavigate={onNotificationNavigate} />
         <NewModePrinterStatus me={me} onOpenQueue={() => onMenuAction("printQueue")} />
         <NewModeLocaleButton ariaLabel={t("language")} />
@@ -137,6 +154,8 @@ export default function NewModeHeader({
           me={me}
           hotelMode={hotelMode}
           screen={screen}
+          mayCloseShift={mayCloseShift}
+          maySales={maySales}
           pendingManagerCount={pendingManagerCount}
           onAction={onMenuAction}
         />

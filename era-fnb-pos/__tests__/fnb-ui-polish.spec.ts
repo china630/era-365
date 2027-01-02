@@ -18,10 +18,24 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(pin).not.toMatch(/MODAL_FOOTER_PRIMARY_CLASS} w-full justify-start/);
   });
 
-  it("New-mode header hides Sifarişlər until an order screen is open", () => {
+  it("New-mode header shows dish search only on order screen and Siparişlər on hall", () => {
     const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
     expect(header).toMatch(/screen === "order"/);
-    expect(header).not.toMatch(/siparisOpen/);
+    expect(header).toMatch(/siparisOpen/);
+    expect(header).toMatch(/screen === "order" \? \([\s\S]*NewModeDishSearch/);
+  });
+
+  it("Shift bar keeps X/Z in overflow menu only", () => {
+    const shift = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeShiftBar.tsx"), "utf8");
+    expect(shift).not.toMatch(/t\("xReport"\)/);
+    const menu = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeOverflowMenu.tsx"), "utf8");
+    expect(menu).toMatch(/"xReport"/);
+    expect(menu).toMatch(/ChevronDown/);
+  });
+
+  it("Order grid uses dishesForOrderGrid so empty search still lists dishes", () => {
+    const pos = fs.readFileSync(path.join(root, "src/components/elektra/ElektraPos.tsx"), "utf8");
+    expect(pos).toMatch(/dishesForOrderGrid/);
   });
 
   it("F&B shell nav uses nested groups", () => {

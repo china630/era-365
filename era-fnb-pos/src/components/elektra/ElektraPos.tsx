@@ -7,7 +7,14 @@ import {
   type ManagerRequestRowLike,
 } from "@/lib/new-mode/manager-approval-pending";
 import { useLocale, useTranslations } from "next-intl";
-import { ModalShell, SECONDARY_BUTTON_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  ModalShell,
+  MODAL_INPUT_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import NewModeHeader from "@/components/new-mode/NewModeHeader";
@@ -31,7 +38,9 @@ import {
   ticketTotalAznFromTicket,
 } from "@/lib/ticket-total-display";
 import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
-import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import { dishesForOrderGrid, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import NewModeGuestCountModal from "@/components/new-mode/NewModeGuestCountModal";
+import NewModeOrderContextBar from "@/components/new-mode/NewModeOrderContextBar";
 import { unsentKitchenLineCount } from "@/lib/new-mode/unsent-kitchen-lines";
 import { proceedAfterUnsentChoice } from "@/lib/new-mode/unsent-leave-flow";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
@@ -47,7 +56,6 @@ import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
 import { fireTicketCourse } from "@/lib/api/tickets";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { MODAL_INPUT_CLASS } from "@/lib/design-system";
 import { elektraTableTone, elapsedMinutes } from "@/lib/elektra-table-status";
 import { shiftGateErrorMessage } from "@/lib/shift-gate-errors";
 import { DishPhoto } from "./DishPhoto";
@@ -173,7 +181,6 @@ export default function ElektraPos() {
   const [photosOn, setPhotosOn] = useState(true);
   const [guestPick, setGuestPick] = useState<Table | null>(null);
   const [coversEdit, setCoversEdit] = useState(false);
-  const [customGuests, setCustomGuests] = useState("9");
   const [ticket, setTicket] = useState<TicketView | null>(null);
   const [caption, setCaption] = useState("");
   const [hallName, setHallName] = useState("");
@@ -234,7 +241,7 @@ export default function ElektraPos() {
     const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
     const cats: MenuCategory[] = Array.isArray(menuData)
       ? menuData.filter(
-          (cat: MenuCategory) => cat.outletId != null && cat.outletId === outletId,
+          (cat: MenuCategory) => !outletId || !cat.outletId || cat.outletId === outletId,
         )
       : [];
     setCategories(cats);
@@ -827,6 +834,12 @@ export default function ElektraPos() {
       case "cashPanel":
         window.dispatchEvent(new Event("era-fnb-open-cash-panel"));
         break;
+      case "xReport":
+        window.open("/reports/x", "_blank", "noopener,noreferrer");
+        break;
+      case "zReport":
+        window.dispatchEvent(new Event("era-fnb-open-z-report"));
+        break;
       case "refresh":
         await load();
         window.dispatchEvent(new Event("era-fnb-shift-refresh"));
@@ -913,9 +926,7 @@ export default function ElektraPos() {
     priceAzn: item.priceAzn,
     categoryName: item.categoryName ?? "",
   }));
-  const filteredDishes = filterDishesForQuery(dishRowsForFilter, menuQuery);
-  const dishIdSet = new Set(filteredDishes.map((d) => d.id));
-  const visibleDishes = dishes.filter((item) => dishIdSet.has(item.id));
+  const visibleDishes = dishesForOrderGrid(dishes, dishRowsForFilter, menuQuery);
 
   const dishSearchCatalog: DishSearchRow[] = categories.flatMap((cat) =>
     cat.items.map((item) => ({
@@ -1050,8 +1061,8 @@ export default function ElektraPos() {
 
       {screen === "hall" ? (
         <>
-          <div className="flex shrink-0 flex-col gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
-            <div className="flex flex-wrap gap-1">
+          <div className="flex shrink-0 flex-col gap-0 border-b border-[#D5DADF] bg-white">
+            <div className="flex flex-wrap gap-1 px-3 py-2">
               {(["all", "mine", "open"] as const).map((key) => (
                 <button
                   key={key}
@@ -1088,9 +1099,9 @@ export default function ElektraPos() {
                   ))
                 : null}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#EBEDF0] px-3 py-2">
               <input
-                className={`${MODAL_INPUT_CLASS} h-9 w-full max-w-[16rem] shrink-0 sm:w-56`}
+                className={`${MODAL_INPUT_CLASS} h-9 w-52 max-w-full shrink-0`}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -1182,24 +1193,34 @@ export default function ElektraPos() {
                 <RefreshCw className="h-3.5 w-3.5" />
                 {t("refresh")}
               </button>
-              <button
-                type="button"
-                className="h-9 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
-                onClick={() =>
-                  void openTicket({ serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") }, floor("takeaway"), "")
-                }
-              >
-                {t("takeaway")}
-              </button>
-              <button
-                type="button"
-                className="h-9 rounded-lg bg-[#1E8449] px-3 text-xs font-semibold text-white"
-                onClick={() =>
-                  void openTicket({ serviceChannel: "WALK_IN", walkInLabel: t("quickSale") }, t("quickSale"), "")
-                }
-              >
-                {t("quickSale")}
-              </button>
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className="h-9 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
+                  onClick={() =>
+                    void openTicket(
+                      { serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") },
+                      floor("takeaway"),
+                      "",
+                    )
+                  }
+                >
+                  {t("takeaway")}
+                </button>
+                <button
+                  type="button"
+                  className="h-9 rounded-lg bg-[#1E8449] px-3 text-xs font-semibold text-white"
+                  onClick={() =>
+                    void openTicket(
+                      { serviceChannel: "WALK_IN", walkInLabel: t("quickSale") },
+                      t("quickSale"),
+                      "",
+                    )
+                  }
+                >
+                  {t("quickSale")}
+                </button>
+              </div>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -1330,44 +1351,14 @@ export default function ElektraPos() {
         </>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
-            <button
-              type="button"
-              className="h-9 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-              onClick={() => void leaveOrderScreen()}
-            >
-              {t("backHall")}
-            </button>
-            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
-              {t("tableBadge", { table: caption, hall: hallName || t("allZones") })}
-            </span>
-            <button
-              type="button"
-              className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold"
-              onClick={() => setCoversEdit(true)}
-            >
-              {t("guests", { count: covers })}
-            </button>
-            <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">
-              {ticket?.waiterLabel || staffName}
-            </span>
-            <input
-              className={`${MODAL_INPUT_CLASS} min-w-[10rem] flex-1`}
-              type="search"
-              value={menuQuery}
-              onChange={(e) => setMenuQuery(e.target.value)}
-              placeholder={floor("menuSearch")}
-            />
-            <button
-              type="button"
-              className={`h-9 rounded-lg px-3 text-xs font-semibold ${
-                photosOn ? "bg-[#2980B9] text-white" : "border border-[#D5DADF] bg-white"
-              }`}
-              onClick={() => setPhotosOn((value) => !value)}
-            >
-              {t("photos")}
-            </button>
-          </div>
+          <NewModeOrderContextBar
+            tableCaption={caption}
+            hallName={hallName}
+            covers={covers}
+            photosOn={photosOn}
+            onEditCovers={() => setCoversEdit(true)}
+            onTogglePhotos={() => setPhotosOn((value) => !value)}
+          />
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[15%_minmax(0,55%)_30%]">
             <aside className="flex gap-1 overflow-x-auto border-r border-[#D5DADF] bg-white p-2 lg:flex-col lg:overflow-y-auto">
               {showFast ? (
@@ -1674,73 +1665,27 @@ export default function ElektraPos() {
         </div>
       )}
 
-      {guestPick || coversEdit ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-lg">
-            <h2 className="mb-3 text-base font-semibold">
-              {coversEdit
-                ? t("guestPick", { table: caption })
-                : t("guestPick", { table: guestPick?.code ?? "" })}
-            </h2>
-            <div className="grid grid-cols-4 gap-2">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  className="h-12 rounded-lg bg-[#EAF3FB] text-base font-semibold text-[#2980B9]"
-                  onClick={() => {
-                    if (coversEdit) {
-                      setTicket((prev) => (prev ? { ...prev, covers: count } : prev));
-                      void persistCovers(count);
-                      setCoversEdit(false);
-                      return;
-                    }
-                    if (guestPick) void startTable(guestPick, count);
-                  }}
-                >
-                  {count}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 flex gap-2">
-              <input
-                className={`${MODAL_INPUT_CLASS} flex-1`}
-                type="number"
-                min={1}
-                value={customGuests}
-                onChange={(e) => setCustomGuests(e.target.value)}
-                aria-label={t("customGuests")}
-              />
-              <button
-                type="button"
-                className="h-10 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-                onClick={() => {
-                  const n = Math.max(1, Number(customGuests) || 1);
-                  if (coversEdit) {
-                    setTicket((prev) => (prev ? { ...prev, covers: n } : prev));
-                    void persistCovers(n);
-                    setCoversEdit(false);
-                    return;
-                  }
-                  if (guestPick) void startTable(guestPick, n);
-                }}
-              >
-                {coversEdit ? tc("save") : t("startTable")}
-              </button>
-            </div>
-            <button
-              type="button"
-              className="mt-3 text-sm text-[#7F8C8D]"
-              onClick={() => {
-                setGuestPick(null);
-                setCoversEdit(false);
-              }}
-            >
-              {tc("cancel")}
-            </button>
-          </div>
-        </div>
-      ) : null}
+      <NewModeGuestCountModal
+        open={Boolean(guestPick || coversEdit)}
+        tableLabel={coversEdit ? caption : (guestPick?.code ?? "")}
+        mode={coversEdit ? "edit" : "open"}
+        onClose={() => {
+          setGuestPick(null);
+          setCoversEdit(false);
+        }}
+        onConfirm={(n) => {
+          if (coversEdit) {
+            setTicket((prev) => (prev ? { ...prev, covers: n } : prev));
+            void persistCovers(n);
+            setCoversEdit(false);
+            return;
+          }
+          if (guestPick) {
+            void startTable(guestPick, n);
+            setGuestPick(null);
+          }
+        }}
+      />
 
       <OpenTicketsModal
         open={openTicketsOpen}
@@ -1897,57 +1842,66 @@ export default function ElektraPos() {
         }}
       />
 
-      {cashPayOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
-            <h2 className="mb-3 text-base font-semibold">{tPay("cashTitle")}</h2>
-            <label className="text-sm">
-              {tPay("received")}
-              <input
-                className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
-                value={cashReceived}
-                onChange={(e) => setCashReceived(e.target.value)}
-                inputMode="decimal"
-              />
-            </label>
-            {Number(cashReceived) > grand ? (
-              <p className="mt-2 text-sm text-[#1E8449]">
-                {floor("changeDue", { amount: (Number(cashReceived) - grand).toFixed(2) })}
-              </p>
-            ) : null}
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setCashPayOpen(false)}>
-                {tc("cancel")}
-              </button>
-              <button
-                type="button"
-                className="rounded bg-[#27AE60] px-3 py-2 text-sm font-semibold text-white"
-                disabled={opsBusy}
-                onClick={() => {
-                  setCashPayOpen(false);
-                  void pay("CASH", Number(cashReceived) || grand);
-                }}
-              >
-                {floor("payCash")}
-              </button>
-            </div>
-          </div>
+      <ModalShell
+        open={cashPayOpen}
+        onClose={() => setCashPayOpen(false)}
+        title={tPay("cashTitle")}
+        maxWidthClass="max-w-sm"
+      >
+        <label className="block text-sm text-[#34495E]">
+          {tPay("received")}
+          <input
+            className={`${MODAL_INPUT_CLASS} mt-1.5 w-full`}
+            value={cashReceived}
+            onChange={(e) => setCashReceived(e.target.value)}
+            inputMode="decimal"
+          />
+        </label>
+        {Number(cashReceived) > grand ? (
+          <p className="mt-2 text-sm text-[#1E8449]">
+            {floor("changeDue", { amount: (Number(cashReceived) - grand).toFixed(2) })}
+          </p>
+        ) : null}
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setCashPayOpen(false)}>
+            {tc("cancel")}
+          </button>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={opsBusy}
+            onClick={() => {
+              setCashPayOpen(false);
+              void pay("CASH", Number(cashReceived) || grand);
+            }}
+          >
+            {floor("payCash")}
+          </button>
         </div>
-      ) : null}
+      </ModalShell>
 
-      {payResult ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-lg">
-            <h2 className="text-lg font-semibold">{tPay("payResult")}</h2>
-            <p className="mt-2 text-sm">
+      <ModalShell
+        open={payResult != null}
+        onClose={() => {
+          setPayResult(null);
+          setTicket(null);
+          setScreen("hall");
+          void load();
+        }}
+        title={tPay("payResult")}
+        maxWidthClass="max-w-sm"
+      >
+        {payResult ? (
+          <>
+            <p className="text-center text-sm">
               #{payResult.dayNo ?? "—"} · {payResult.amount.toFixed(2)} {tc("azn")}
             </p>
             {payResult.change != null && payResult.change > 0 ? (
-              <p className="text-sm text-[#1E8449]">
+              <p className="text-center text-sm text-[#1E8449]">
                 {floor("changeDue", { amount: payResult.change.toFixed(2) })}
               </p>
             ) : null}
-            <div className="mt-3 space-y-1 text-xs text-[#34495E]">
+            <div className="mt-3 space-y-1 text-center text-xs text-[#34495E]">
               {payResult.fiscal.kind === "done" ? (
                 <>
                   <p className="font-semibold text-[#1E8449]">{tPay("fiscalDone")}</p>
@@ -1971,29 +1925,33 @@ export default function ElektraPos() {
               )}
             </div>
             {payResult.fiscal.kind === "pending" || payResult.fiscal.kind === "skipped" ? (
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  onClick={() => setFiscalRetryPinOpen(true)}
+                >
+                  {tPay("fiscalRetry")}
+                </button>
+              </div>
+            ) : null}
+            <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                className="mt-3 rounded-lg border border-[#2980B9] px-3 py-2 text-xs font-semibold text-[#2980B9]"
-                onClick={() => setFiscalRetryPinOpen(true)}
+                className={PRIMARY_BUTTON_CLASS}
+                onClick={() => {
+                  setPayResult(null);
+                  setTicket(null);
+                  setScreen("hall");
+                  void load();
+                }}
               >
-                {tPay("fiscalRetry")}
+                {tc("ok", { defaultValue: "OK" })}
               </button>
-            ) : null}
-            <button
-              type="button"
-              className="mt-4 rounded-lg bg-[#2980B9] px-4 py-2 text-sm font-semibold text-white"
-              onClick={() => {
-                setPayResult(null);
-                setTicket(null);
-                setScreen("hall");
-                void load();
-              }}
-            >
-              {tc("ok", { defaultValue: "OK" })}
-            </button>
-          </div>
-        </div>
-      ) : null}
+            </div>
+          </>
+        ) : null}
+      </ModalShell>
 
       <UnsentChoiceModal
         open={unsentUi != null}
