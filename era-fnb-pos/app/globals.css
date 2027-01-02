@@ -23,13 +23,3 @@ body h1 {
 .app-shell-main header .min-w-0 {
   align-self: flex-start;
 }
-
-/* F&B ops sidebar: slightly denser rows; still uses kit link tokens. */
-#era-app-sidebar nav nav a,
-#era-app-sidebar nav nav button,
-#era-app-sidebar nav > a,
-#era-app-sidebar nav > button {
-  padding-top: 0.375rem;
-  padding-bottom: 0.375rem;
-  font-size: 0.8125rem;
-}
