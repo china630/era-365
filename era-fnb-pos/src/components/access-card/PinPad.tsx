@@ -7,8 +7,13 @@ export default function PinPad(props: {
   onChange: (next: string) => void;
   disabled?: boolean;
   maxLength?: number;
+  /** Tighter keypad for PIN login on smaller viewports. */
+  compact?: boolean;
 }) {
   const max = props.maxLength ?? 8;
+  const keyClass = props.compact
+    ? "min-h-11 rounded-lg border border-[#D5DADF] bg-white text-base font-semibold text-[#34495E] shadow-sm hover:bg-[#F4F5F7] disabled:opacity-50"
+    : "min-h-14 rounded-lg border border-[#D5DADF] bg-white text-lg font-semibold text-[#34495E] shadow-sm hover:bg-[#F4F5F7] disabled:opacity-50";
   function press(key: (typeof KEYS)[number]) {
     if (props.disabled) return;
     if (key === "C") {
@@ -32,13 +37,13 @@ export default function PinPad(props: {
       >
         {masked}
       </p>
-    <div className="grid grid-cols-3 gap-2" data-testid="pin-pad">
+    <div className={`grid grid-cols-3 ${props.compact ? "gap-1.5" : "gap-2"}`} data-testid="pin-pad">
       {KEYS.map((key) => (
         <button
           key={key}
           type="button"
           disabled={props.disabled}
-          className="min-h-14 rounded-lg border border-[#D5DADF] bg-white text-lg font-semibold text-[#34495E] shadow-sm hover:bg-[#F4F5F7] disabled:opacity-50"
+          className={keyClass}
           onClick={() => press(key)}
         >
           {key}

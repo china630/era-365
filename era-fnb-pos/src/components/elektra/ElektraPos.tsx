@@ -247,8 +247,8 @@ export default function ElektraPos() {
     );
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     try {
       const outletsRes = await fetch("/api/outlets");
       const outletsData = await outletsRes.json().catch(() => ({}));
@@ -372,7 +372,7 @@ export default function ElektraPos() {
 
   useEffect(() => {
     if (screen !== "hall") return;
-    const id = window.setInterval(() => void load(), 15_000);
+    const id = window.setInterval(() => void load({ silent: true }), 10_000);
     return () => window.clearInterval(id);
   }, [load, screen]);
 
@@ -1056,7 +1056,7 @@ export default function ElektraPos() {
                 <button
                   key={key}
                   type="button"
-                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                  className={`h-9 rounded-full px-3 text-xs font-semibold ${
                     scope === key ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
                   }`}
                   onClick={() => setScope(key)}
@@ -1090,11 +1090,12 @@ export default function ElektraPos() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
-                className={`${MODAL_INPUT_CLASS} min-w-[12rem] flex-1`}
+                className={`${MODAL_INPUT_CLASS} h-9 w-full max-w-[16rem] shrink-0 sm:w-56`}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchTable")}
+                aria-label={t("searchTable")}
               />
               {scope === "open" ? (
                 <>
@@ -1202,14 +1203,10 @@ export default function ElektraPos() {
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            {loading ? <p className="p-4 text-sm text-[#7F8C8D]">{tc("loading")}</p> : null}
-            <div
-              className={`grid gap-1.5 ${
-                dense
-                  ? "grid-cols-4 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-6"
-                  : "grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8"
-              }`}
-            >
+            {loading && tables.length === 0 ? (
+              <p className="p-4 text-sm text-[#7F8C8D]">{tc("loading")}</p>
+            ) : null}
+            <div className="grid grid-cols-10 gap-1.5">
               {visibleTables.map((table) => {
                 const tone = elektraTableTone(table);
                 const occupied = tone !== "free" && tone !== "reserved";
@@ -1245,7 +1242,9 @@ export default function ElektraPos() {
                       }
                       setGuestPick(table);
                     }}
-                    className={`relative flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
+                    className={`relative flex w-full min-w-0 flex-col items-center justify-center rounded-md border px-0.5 py-1 text-center shadow-sm ${
+                      dense ? "min-h-[4.75rem]" : "min-h-[6.75rem]"
+                    } ${TONE_CLASS[tone]}`}
                   >
                     {readyCount > 0 ? (
                       <span className="absolute left-1 top-1 rounded bg-[#27AE60] px-1 text-[0.5625rem] font-bold text-white">
