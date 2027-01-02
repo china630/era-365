@@ -45,18 +45,18 @@ export class AuthTerminalController {
         if (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= claims.boundAt) {
           return null;
         }
-        return { claims, outlet };
+        const staffAuthMode = await resolveStaffAuthMode({
+          org: claims.organizationId,
+          outlet: outlet.id,
+        });
+        return { claims, outlet, staffAuthMode };
       });
       if (!live) return sendJson(httpRes, { bound: false });
-      const staffAuthMode = await resolveStaffAuthMode({
-        org: live.claims.organizationId,
-        outlet: live.outlet.id,
-      });
       return sendJson(httpRes, {
         bound: true,
         outletCode: live.outlet.code,
         outletName: live.outlet.name,
-        staffAuthMode,
+        staffAuthMode: live.staffAuthMode,
       });
     } catch (err) {
       await sendRouteError(httpRes, err);
