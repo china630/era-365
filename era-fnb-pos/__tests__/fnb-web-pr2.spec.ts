@@ -1,5 +1,6 @@
 import { eraFiscalLiveEnabled } from "@/lib/fiscal-live";
 import {
+  dishesForOrderGrid,
   filterDishesForQuery,
   normalizeDishSearchText,
 } from "@/lib/new-mode/dish-search";
@@ -17,6 +18,20 @@ describe("fnb-web-pr2", () => {
     expect(filterDishesForQuery(rows, "dol").map((r) => r.id)).toEqual(["1"]);
     expect(filterDishesForQuery(rows, "x99").map((r) => r.id)).toEqual(["2"]);
     expect(filterDishesForQuery(rows, "  ")).toEqual([]);
+  });
+
+  it("dishesForOrderGrid shows all items when menu search is empty", () => {
+    const dishes = [
+      { id: "a", name: "A" },
+      { id: "b", name: "B" },
+    ];
+    const rows = [
+      { id: "a", plu: "1", name: "A", priceAzn: 1, categoryName: "c" },
+      { id: "b", plu: "2", name: "B", priceAzn: 2, categoryName: "c" },
+    ];
+    expect(dishesForOrderGrid(dishes, rows, "")).toEqual(dishes);
+    expect(dishesForOrderGrid(dishes, rows, "  ")).toEqual(dishes);
+    expect(dishesForOrderGrid(dishes, rows, "b").map((d) => d.id)).toEqual(["b"]);
   });
 
   it("normalizeDishSearchText ignores diacritics", () => {

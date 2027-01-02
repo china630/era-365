@@ -7,10 +7,18 @@ import {
   type ManagerRequestRowLike,
 } from "@/lib/new-mode/manager-approval-pending";
 import { useLocale, useTranslations } from "next-intl";
-import { ModalShell, SECONDARY_BUTTON_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  ModalShell,
+  MODAL_INPUT_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { Info, RefreshCw } from "lucide-react";
 import NewModeHeader from "@/components/new-mode/NewModeHeader";
+import NewModeStatusRail from "@/components/new-mode/NewModeStatusRail";
 import { ManagerApprovalProvider } from "@/components/new-mode/ManagerApprovalProvider";
 import {
   DiscountModal,
@@ -31,7 +39,9 @@ import {
   ticketTotalAznFromTicket,
 } from "@/lib/ticket-total-display";
 import type { UnsentChoice, UnsentFlowVariant } from "@/lib/new-mode/unsent-prompt";
-import { filterDishesForQuery, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import { dishesForOrderGrid, type DishSearchRow } from "@/lib/new-mode/dish-search";
+import NewModeGuestCountModal from "@/components/new-mode/NewModeGuestCountModal";
+import NewModeOrderContextBar from "@/components/new-mode/NewModeOrderContextBar";
 import { unsentKitchenLineCount } from "@/lib/new-mode/unsent-kitchen-lines";
 import { proceedAfterUnsentChoice } from "@/lib/new-mode/unsent-leave-flow";
 import UnsentChoiceModal from "@/components/new-mode/UnsentChoiceModal";
@@ -47,7 +57,6 @@ import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
 import { fireTicketCourse } from "@/lib/api/tickets";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { MODAL_INPUT_CLASS } from "@/lib/design-system";
 import { elektraTableTone, elapsedMinutes } from "@/lib/elektra-table-status";
 import { shiftGateErrorMessage } from "@/lib/shift-gate-errors";
 import { DishPhoto } from "./DishPhoto";
@@ -173,7 +182,6 @@ export default function ElektraPos() {
   const [photosOn, setPhotosOn] = useState(true);
   const [guestPick, setGuestPick] = useState<Table | null>(null);
   const [coversEdit, setCoversEdit] = useState(false);
-  const [customGuests, setCustomGuests] = useState("9");
   const [ticket, setTicket] = useState<TicketView | null>(null);
   const [caption, setCaption] = useState("");
   const [hallName, setHallName] = useState("");
@@ -234,7 +242,7 @@ export default function ElektraPos() {
     const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
     const cats: MenuCategory[] = Array.isArray(menuData)
       ? menuData.filter(
-          (cat: MenuCategory) => cat.outletId != null && cat.outletId === outletId,
+          (cat: MenuCategory) => !outletId || !cat.outletId || cat.outletId === outletId,
         )
       : [];
     setCategories(cats);
@@ -401,6 +409,42 @@ export default function ElektraPos() {
 
   const openTables = tables.filter((table) => table.currentTicketId || table.status === "OCCUPIED");
   const openTotal = openTables.reduce((sum, table) => sum + (Number(table.openTotalAzn) || 0), 0);
+  const canOpenShiftPanel = mayCloseShift || maySales;
+
+  function resolveHallSearchTable(needle: string): Table | null {
+    const q = needle.trim().toLowerCase();
+    if (!q) return null;
+    const matches = tables.filter((table) =>
+      `${table.code} ${table.name} ${table.dayNo ?? ""}`.toLowerCase().includes(q),
+    );
+    if (matches.length === 0) return null;
+    const exactCode = matches.find((table) => table.code.toLowerCase() === q);
+    if (exactCode) return exactCode;
+    const exactDay = matches.find((table) => String(table.dayNo ?? "") === q);
+    if (exactDay) return exactDay;
+    if (matches.length === 1) return matches[0];
+    const prefix = matches.find((table) => table.code.toLowerCase().startsWith(q));
+    return prefix ?? matches[0];
+  }
+
+  function openHallSearchHit() {
+    const table = resolveHallSearchTable(query);
+    if (!table) {
+      showApiError({ error: t("searchTableMiss") });
+      return;
+    }
+    if (editTables && canManageTables) return;
+    const tone = elektraTableTone(table);
+    if (table.currentTicketId) {
+      void focusTicket(table.currentTicketId, table.code, table.hall?.name ?? "");
+      return;
+    }
+    if (tone === "reserved") {
+      showApiError({ error: t("reservedToast") });
+      return;
+    }
+    setGuestPick(table);
+  }
 
   function apiFailed(data: { error?: string; code?: string } | null) {
     const shiftMsg = shiftGateErrorMessage(data, mayCloseShift, floor);
@@ -827,6 +871,12 @@ export default function ElektraPos() {
       case "cashPanel":
         window.dispatchEvent(new Event("era-fnb-open-cash-panel"));
         break;
+      case "xReport":
+        window.open("/reports/x", "_blank", "noopener,noreferrer");
+        break;
+      case "zReport":
+        window.dispatchEvent(new Event("era-fnb-open-z-report"));
+        break;
       case "refresh":
         await load();
         window.dispatchEvent(new Event("era-fnb-shift-refresh"));
@@ -913,9 +963,7 @@ export default function ElektraPos() {
     priceAzn: item.priceAzn,
     categoryName: item.categoryName ?? "",
   }));
-  const filteredDishes = filterDishesForQuery(dishRowsForFilter, menuQuery);
-  const dishIdSet = new Set(filteredDishes.map((d) => d.id));
-  const visibleDishes = dishes.filter((item) => dishIdSet.has(item.id));
+  const visibleDishes = dishesForOrderGrid(dishes, dishRowsForFilter, menuQuery);
 
   const dishSearchCatalog: DishSearchRow[] = categories.flatMap((cat) =>
     cat.items.map((item) => ({
@@ -1003,7 +1051,9 @@ export default function ElektraPos() {
         mayCloseShift={mayCloseShift}
         maySales={maySales}
         dishes={dishSearchCatalog}
-        orderSearchQuery={menuQuery}
+        hallSearchQuery={query}
+        onHallSearchQuery={setQuery}
+        onHallSearchSubmit={openHallSearchHit}
         newLinesCount={newLines.length}
         onBackHall={screen === "order" ? () => void leaveOrderScreen() : undefined}
         onOrderSearch={setMenuQuery}
@@ -1042,7 +1092,6 @@ export default function ElektraPos() {
           void sendKitchen();
         }}
         onMenuAction={(action) => void handleMenuAction(action)}
-        onShiftRefresh={() => void load()}
         onBeforePinOutletSwitch={beforePinOutletSwitch}
         pendingManagerCount={pendingManagerCount}
         onNotificationNavigate={(href) => void navigateFromNewMode(href)}
@@ -1050,24 +1099,25 @@ export default function ElektraPos() {
 
       {screen === "hall" ? (
         <>
-          <div className="flex shrink-0 flex-col gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
-            <div className="flex flex-wrap gap-1">
+          <div className="flex shrink-0 justify-center border-b border-[#D5DADF] bg-[#F4F6F7] px-2 py-2">
+            <div className="flex max-w-[64rem] flex-wrap items-center justify-center gap-1">
               {(["all", "mine", "open"] as const).map((key) => (
                 <button
                   key={key}
                   type="button"
-                  className={`h-9 rounded-full px-3 text-xs font-semibold ${
-                    scope === key ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    scope === key ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                   }`}
                   onClick={() => setScope(key)}
                 >
                   {key === "all" ? floor("scopeAll") : key === "mine" ? floor("scopeMine") : floor("scopeOpen")}
                 </button>
               ))}
+              <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] sm:inline" aria-hidden />
               <button
                 type="button"
                 className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                  hallId === "" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  hallId === "" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                 }`}
                 onClick={() => setHallId("")}
               >
@@ -1079,7 +1129,7 @@ export default function ElektraPos() {
                       key={hall.id}
                       type="button"
                       className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                        hallId === hall.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                        hallId === hall.id ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                       }`}
                       onClick={() => setHallId(hall.id)}
                     >
@@ -1087,22 +1137,13 @@ export default function ElektraPos() {
                     </button>
                   ))
                 : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                className={`${MODAL_INPUT_CLASS} h-9 w-full max-w-[16rem] shrink-0 sm:w-56`}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("searchTable")}
-                aria-label={t("searchTable")}
-              />
               {scope === "open" ? (
                 <>
+                  <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] sm:inline" aria-hidden />
                   <button
                     type="button"
                     className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                      hallTicketScope === "mine" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                      hallTicketScope === "mine" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                     }`}
                     onClick={() => setHallTicketScope("mine")}
                   >
@@ -1111,7 +1152,7 @@ export default function ElektraPos() {
                   <button
                     type="button"
                     className={`h-8 rounded-full px-3 text-xs font-semibold ${
-                      hallTicketScope === "all" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                      hallTicketScope === "all" ? "bg-white text-[#2980B9] shadow-sm" : "bg-transparent text-[#34495E]"
                     }`}
                     onClick={() => setHallTicketScope("all")}
                   >
@@ -1119,11 +1160,12 @@ export default function ElektraPos() {
                   </button>
                 </>
               ) : null}
+              <span className="mx-0.5 hidden h-5 w-px bg-[#D5DADF] md:inline" aria-hidden />
               {canManageTables ? (
                 <>
                   <button
                     type="button"
-                    className={`h-9 rounded-lg px-3 text-xs font-semibold ${editTables ? "bg-[#34495E] text-white" : "border border-[#D5DADF] bg-white"}`}
+                    className={`h-8 rounded-lg px-2.5 text-xs font-semibold ${editTables ? "bg-[#34495E] text-white" : "border border-[#D5DADF] bg-white"}`}
                     onClick={() => setEditTables((v) => !v)}
                   >
                     {t("editTables")}
@@ -1131,7 +1173,7 @@ export default function ElektraPos() {
                   {newTableDraft ? (
                     <div className="flex flex-wrap items-center gap-1">
                       <input
-                        className={`${MODAL_INPUT_CLASS} w-40`}
+                        className={`${MODAL_INPUT_CLASS} h-8 w-36 text-xs`}
                         value={newTableName}
                         maxLength={40}
                         placeholder={t("tableNamePlaceholder")}
@@ -1139,7 +1181,7 @@ export default function ElektraPos() {
                       />
                       <button
                         type="button"
-                        className="h-9 w-9 rounded-lg bg-[#2980B9] text-white"
+                        className="h-8 w-8 rounded-lg bg-[#2980B9] text-sm text-white"
                         disabled={addingTable}
                         onClick={() => void addTable()}
                       >
@@ -1147,7 +1189,7 @@ export default function ElektraPos() {
                       </button>
                       <button
                         type="button"
-                        className="h-9 w-9 rounded-lg border"
+                        className="h-8 w-8 rounded-lg border bg-white text-sm"
                         onClick={() => {
                           setNewTableDraft(false);
                           setNewTableName("");
@@ -1159,7 +1201,7 @@ export default function ElektraPos() {
                   ) : (
                     <button
                       type="button"
-                      className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white"
+                      className="h-8 rounded-lg bg-[#2980B9] px-2.5 text-xs font-semibold text-white"
                       onClick={() => setNewTableDraft(true)}
                     >
                       {t("newTable")}
@@ -1169,14 +1211,14 @@ export default function ElektraPos() {
               ) : null}
               <button
                 type="button"
-                className="h-9 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                className="h-8 rounded-lg border border-[#D5DADF] bg-white px-2.5 text-xs font-semibold"
                 onClick={() => setDense((value) => !value)}
               >
                 {dense ? t("detailed") : t("compact")}
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-2.5 text-xs font-semibold"
                 onClick={() => void load()}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -1184,18 +1226,26 @@ export default function ElektraPos() {
               </button>
               <button
                 type="button"
-                className="h-9 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
+                className="h-8 rounded-lg bg-[#27AE60] px-2.5 text-xs font-semibold text-white"
                 onClick={() =>
-                  void openTicket({ serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") }, floor("takeaway"), "")
+                  void openTicket(
+                    { serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") },
+                    floor("takeaway"),
+                    "",
+                  )
                 }
               >
                 {t("takeaway")}
               </button>
               <button
                 type="button"
-                className="h-9 rounded-lg bg-[#1E8449] px-3 text-xs font-semibold text-white"
+                className="h-8 rounded-lg bg-[#1E8449] px-2.5 text-xs font-semibold text-white"
                 onClick={() =>
-                  void openTicket({ serviceChannel: "WALK_IN", walkInLabel: t("quickSale") }, t("quickSale"), "")
+                  void openTicket(
+                    { serviceChannel: "WALK_IN", walkInLabel: t("quickSale") },
+                    t("quickSale"),
+                    "",
+                  )
                 }
               >
                 {t("quickSale")}
@@ -1323,51 +1373,29 @@ export default function ElektraPos() {
                 </span>
               ))}
             </div>
-            <span className="font-semibold tabular-nums">
-              {t("openSummary", { count: openTables.length, amount: openTotal.toFixed(2) })}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-semibold tabular-nums">
+                {t("openSummary", { count: openTables.length, amount: openTotal.toFixed(2) })}
+              </span>
+              <NewModeStatusRail
+                canOpenShiftPanel={canOpenShiftPanel}
+                mayClose={mayCloseShift}
+                maySales={maySales}
+                onShiftRefresh={() => void load()}
+              />
+            </div>
           </footer>
         </>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
-            <button
-              type="button"
-              className="h-9 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-              onClick={() => void leaveOrderScreen()}
-            >
-              {t("backHall")}
-            </button>
-            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
-              {t("tableBadge", { table: caption, hall: hallName || t("allZones") })}
-            </span>
-            <button
-              type="button"
-              className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold"
-              onClick={() => setCoversEdit(true)}
-            >
-              {t("guests", { count: covers })}
-            </button>
-            <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">
-              {ticket?.waiterLabel || staffName}
-            </span>
-            <input
-              className={`${MODAL_INPUT_CLASS} min-w-[10rem] flex-1`}
-              type="search"
-              value={menuQuery}
-              onChange={(e) => setMenuQuery(e.target.value)}
-              placeholder={floor("menuSearch")}
-            />
-            <button
-              type="button"
-              className={`h-9 rounded-lg px-3 text-xs font-semibold ${
-                photosOn ? "bg-[#2980B9] text-white" : "border border-[#D5DADF] bg-white"
-              }`}
-              onClick={() => setPhotosOn((value) => !value)}
-            >
-              {t("photos")}
-            </button>
-          </div>
+          <NewModeOrderContextBar
+            tableCaption={caption}
+            hallName={hallName}
+            covers={covers}
+            photosOn={photosOn}
+            onEditCovers={() => setCoversEdit(true)}
+            onTogglePhotos={() => setPhotosOn((value) => !value)}
+          />
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[15%_minmax(0,55%)_30%]">
             <aside className="flex gap-1 overflow-x-auto border-r border-[#D5DADF] bg-white p-2 lg:flex-col lg:overflow-y-auto">
               {showFast ? (
@@ -1671,76 +1699,38 @@ export default function ElektraPos() {
               </div>
             </aside>
           </div>
+          <footer className="flex h-9 shrink-0 items-center justify-end border-t border-[#D5DADF] bg-white px-3 text-xs">
+            <NewModeStatusRail
+              canOpenShiftPanel={canOpenShiftPanel}
+              mayClose={mayCloseShift}
+              maySales={maySales}
+              onShiftRefresh={() => void load()}
+            />
+          </footer>
         </div>
       )}
 
-      {guestPick || coversEdit ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-lg">
-            <h2 className="mb-3 text-base font-semibold">
-              {coversEdit
-                ? t("guestPick", { table: caption })
-                : t("guestPick", { table: guestPick?.code ?? "" })}
-            </h2>
-            <div className="grid grid-cols-4 gap-2">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  className="h-12 rounded-lg bg-[#EAF3FB] text-base font-semibold text-[#2980B9]"
-                  onClick={() => {
-                    if (coversEdit) {
-                      setTicket((prev) => (prev ? { ...prev, covers: count } : prev));
-                      void persistCovers(count);
-                      setCoversEdit(false);
-                      return;
-                    }
-                    if (guestPick) void startTable(guestPick, count);
-                  }}
-                >
-                  {count}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 flex gap-2">
-              <input
-                className={`${MODAL_INPUT_CLASS} flex-1`}
-                type="number"
-                min={1}
-                value={customGuests}
-                onChange={(e) => setCustomGuests(e.target.value)}
-                aria-label={t("customGuests")}
-              />
-              <button
-                type="button"
-                className="h-10 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
-                onClick={() => {
-                  const n = Math.max(1, Number(customGuests) || 1);
-                  if (coversEdit) {
-                    setTicket((prev) => (prev ? { ...prev, covers: n } : prev));
-                    void persistCovers(n);
-                    setCoversEdit(false);
-                    return;
-                  }
-                  if (guestPick) void startTable(guestPick, n);
-                }}
-              >
-                {coversEdit ? tc("save") : t("startTable")}
-              </button>
-            </div>
-            <button
-              type="button"
-              className="mt-3 text-sm text-[#7F8C8D]"
-              onClick={() => {
-                setGuestPick(null);
-                setCoversEdit(false);
-              }}
-            >
-              {tc("cancel")}
-            </button>
-          </div>
-        </div>
-      ) : null}
+      <NewModeGuestCountModal
+        open={Boolean(guestPick || coversEdit)}
+        tableLabel={coversEdit ? caption : (guestPick?.code ?? "")}
+        mode={coversEdit ? "edit" : "open"}
+        onClose={() => {
+          setGuestPick(null);
+          setCoversEdit(false);
+        }}
+        onConfirm={(n) => {
+          if (coversEdit) {
+            setTicket((prev) => (prev ? { ...prev, covers: n } : prev));
+            void persistCovers(n);
+            setCoversEdit(false);
+            return;
+          }
+          if (guestPick) {
+            void startTable(guestPick, n);
+            setGuestPick(null);
+          }
+        }}
+      />
 
       <OpenTicketsModal
         open={openTicketsOpen}
@@ -1897,57 +1887,66 @@ export default function ElektraPos() {
         }}
       />
 
-      {cashPayOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
-            <h2 className="mb-3 text-base font-semibold">{tPay("cashTitle")}</h2>
-            <label className="text-sm">
-              {tPay("received")}
-              <input
-                className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
-                value={cashReceived}
-                onChange={(e) => setCashReceived(e.target.value)}
-                inputMode="decimal"
-              />
-            </label>
-            {Number(cashReceived) > grand ? (
-              <p className="mt-2 text-sm text-[#1E8449]">
-                {floor("changeDue", { amount: (Number(cashReceived) - grand).toFixed(2) })}
-              </p>
-            ) : null}
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setCashPayOpen(false)}>
-                {tc("cancel")}
-              </button>
-              <button
-                type="button"
-                className="rounded bg-[#27AE60] px-3 py-2 text-sm font-semibold text-white"
-                disabled={opsBusy}
-                onClick={() => {
-                  setCashPayOpen(false);
-                  void pay("CASH", Number(cashReceived) || grand);
-                }}
-              >
-                {floor("payCash")}
-              </button>
-            </div>
-          </div>
+      <ModalShell
+        open={cashPayOpen}
+        onClose={() => setCashPayOpen(false)}
+        title={tPay("cashTitle")}
+        maxWidthClass="max-w-sm"
+      >
+        <label className="block text-sm text-[#34495E]">
+          {tPay("received")}
+          <input
+            className={`${MODAL_INPUT_CLASS} mt-1.5 w-full`}
+            value={cashReceived}
+            onChange={(e) => setCashReceived(e.target.value)}
+            inputMode="decimal"
+          />
+        </label>
+        {Number(cashReceived) > grand ? (
+          <p className="mt-2 text-sm text-[#1E8449]">
+            {floor("changeDue", { amount: (Number(cashReceived) - grand).toFixed(2) })}
+          </p>
+        ) : null}
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setCashPayOpen(false)}>
+            {tc("cancel")}
+          </button>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={opsBusy}
+            onClick={() => {
+              setCashPayOpen(false);
+              void pay("CASH", Number(cashReceived) || grand);
+            }}
+          >
+            {floor("payCash")}
+          </button>
         </div>
-      ) : null}
+      </ModalShell>
 
-      {payResult ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34495E]/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-lg">
-            <h2 className="text-lg font-semibold">{tPay("payResult")}</h2>
-            <p className="mt-2 text-sm">
+      <ModalShell
+        open={payResult != null}
+        onClose={() => {
+          setPayResult(null);
+          setTicket(null);
+          setScreen("hall");
+          void load();
+        }}
+        title={tPay("payResult")}
+        maxWidthClass="max-w-sm"
+      >
+        {payResult ? (
+          <>
+            <p className="text-center text-sm">
               #{payResult.dayNo ?? "—"} · {payResult.amount.toFixed(2)} {tc("azn")}
             </p>
             {payResult.change != null && payResult.change > 0 ? (
-              <p className="text-sm text-[#1E8449]">
+              <p className="text-center text-sm text-[#1E8449]">
                 {floor("changeDue", { amount: payResult.change.toFixed(2) })}
               </p>
             ) : null}
-            <div className="mt-3 space-y-1 text-xs text-[#34495E]">
+            <div className="mt-3 space-y-1 text-center text-xs text-[#34495E]">
               {payResult.fiscal.kind === "done" ? (
                 <>
                   <p className="font-semibold text-[#1E8449]">{tPay("fiscalDone")}</p>
@@ -1971,29 +1970,33 @@ export default function ElektraPos() {
               )}
             </div>
             {payResult.fiscal.kind === "pending" || payResult.fiscal.kind === "skipped" ? (
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  onClick={() => setFiscalRetryPinOpen(true)}
+                >
+                  {tPay("fiscalRetry")}
+                </button>
+              </div>
+            ) : null}
+            <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                className="mt-3 rounded-lg border border-[#2980B9] px-3 py-2 text-xs font-semibold text-[#2980B9]"
-                onClick={() => setFiscalRetryPinOpen(true)}
+                className={PRIMARY_BUTTON_CLASS}
+                onClick={() => {
+                  setPayResult(null);
+                  setTicket(null);
+                  setScreen("hall");
+                  void load();
+                }}
               >
-                {tPay("fiscalRetry")}
+                {tc("ok", { defaultValue: "OK" })}
               </button>
-            ) : null}
-            <button
-              type="button"
-              className="mt-4 rounded-lg bg-[#2980B9] px-4 py-2 text-sm font-semibold text-white"
-              onClick={() => {
-                setPayResult(null);
-                setTicket(null);
-                setScreen("hall");
-                void load();
-              }}
-            >
-              {tc("ok", { defaultValue: "OK" })}
-            </button>
-          </div>
-        </div>
-      ) : null}
+            </div>
+          </>
+        ) : null}
+      </ModalShell>
 
       <UnsentChoiceModal
         open={unsentUi != null}

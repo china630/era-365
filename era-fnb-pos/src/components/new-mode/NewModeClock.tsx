@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 
-export default function NewModeClock() {
+type Props = {
+  showInFooter?: boolean;
+};
+
+export default function NewModeClock({ showInFooter = false }: Props) {
   const [label, setLabel] = useState("");
 
   useEffect(() => {
@@ -17,5 +21,6 @@ export default function NewModeClock() {
   }, []);
 
   if (!label) return null;
-  return <span className="hidden text-xs tabular-nums text-[#7F8C8D] xl:inline">{label}</span>;
+  const visibility = showInFooter ? "inline" : "hidden xl:inline";
+  return <span className={`text-xs tabular-nums text-[#7F8C8D] ${visibility}`}>{label}</span>;
 }

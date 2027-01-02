@@ -1717,6 +1717,7 @@
     "online": "Онлайн",
     "allZones": "Все зоны",
     "searchTable": "Поиск стола или чека",
+    "searchTableMiss": "Стол или чек не найден",
     "newTable": "+ Новый стол",
     "addingTable": "Добавление…",
     "newTableDenied": "Новый стол доступен менеджеру",
@@ -1779,6 +1780,7 @@
       "siparisFire": "Отправить ({count})"
     },
     "search": {
+      "searchAction": "Поиск",
       "placeholder": "Поиск блюда или PLU",
       "empty": "Блюда не найдены",
       "stop": "Стоп"
@@ -1821,6 +1823,10 @@
       "groupLists": "Списки и отчёты",
       "groupSettings": "Настройки",
       "groupSystem": "Система",
+      "subTableOps": "Операции со столами",
+      "subPosOps": "Операции POS",
+      "subKitchen": "Официант и кухня",
+      "subDirectories": "Справочники",
       "moveTable": "Перенести стол",
       "mergeTables": "Объединить столы",
       "moveLines": "Перенести позиции",
@@ -1844,6 +1850,7 @@
       "printers": "Принтеры",
       "settings": "Настройки",
       "footerDate": "Сегодня {date}",
+      "footerVersion": "ERA F&B POS v{version}",
       "periodChecks": "Список чеков за период",
       "dashboard": "Дашборд",
       "unprintedOrders": "Нераспечатанные заказы",

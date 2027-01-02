@@ -1717,6 +1717,7 @@
     "online": "Online",
     "allZones": "All zones",
     "searchTable": "Search table or check",
+    "searchTableMiss": "No table or check matched",
     "newTable": "+ New table",
     "addingTable": "Adding…",
     "newTableDenied": "New table is available to managers",
@@ -1779,6 +1780,7 @@
       "siparisFire": "Send ({count})"
     },
     "search": {
+      "searchAction": "Search",
       "placeholder": "Search dish or PLU",
       "empty": "No dishes found",
       "stop": "Stop"
@@ -1821,6 +1823,10 @@
       "groupLists": "Lists & reports",
       "groupSettings": "Settings",
       "groupSystem": "System",
+      "subTableOps": "Table operations",
+      "subPosOps": "POS operations",
+      "subKitchen": "Waiter & kitchen",
+      "subDirectories": "Directories",
       "moveTable": "Move table",
       "mergeTables": "Merge tables",
       "moveLines": "Move items",
@@ -1844,6 +1850,7 @@
       "printers": "Printers",
       "settings": "Settings",
       "footerDate": "Today {date}",
+      "footerVersion": "ERA F&B POS v{version}",
       "periodChecks": "Check list (period)",
       "dashboard": "Dashboard",
       "unprintedOrders": "Unprinted orders",

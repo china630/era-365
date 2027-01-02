@@ -1717,6 +1717,7 @@
     "online": "Onlayn",
     "allZones": "Bütün zonalar",
     "searchTable": "Masa və ya çek axtar",
+    "searchTableMiss": "Masa və ya çek tapılmadı",
     "newTable": "+ Yeni masa",
     "addingTable": "Əlavə olunur…",
     "newTableDenied": "Yeni masa yalnız menyu menecerinə açıqdır",
@@ -1779,6 +1780,7 @@
       "siparisFire": "Göndər ({count})"
     },
     "search": {
+      "searchAction": "Axtar",
       "placeholder": "Yemək və ya PLU axtar",
       "empty": "Yemək tapılmadı",
       "stop": "Stop"
@@ -1821,6 +1823,10 @@
       "groupLists": "Siyahılar və hesabatlar",
       "groupSettings": "Parametrlər",
       "groupSystem": "Sistem",
+      "subTableOps": "Masa əməliyyatları",
+      "subPosOps": "POS əməliyyatları",
+      "subKitchen": "Ofisiant və mətbəx",
+      "subDirectories": "Kataloqlar",
       "moveTable": "Masanı köçür",
       "mergeTables": "Masaları birləşdir",
       "moveLines": "Mövqeləri köçür",
@@ -1844,6 +1850,7 @@
       "printers": "Printerlər",
       "settings": "Parametrlər",
       "footerDate": "Bu gün {date}",
+      "footerVersion": "ERA F&B POS v{version}",
       "periodChecks": "Dövr çek siyahısı",
       "dashboard": "İdarə paneli",
       "unprintedOrders": "Çap olunmamış",
