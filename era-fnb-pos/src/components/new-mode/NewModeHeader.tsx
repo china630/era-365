@@ -43,7 +43,7 @@ type Props = {
 };
 
 const HEADER_SEARCH_WRAP =
-  "pointer-events-auto w-full max-w-[17.5rem] min-w-[10rem] px-2 sm:max-w-[19rem]";
+  "w-full max-w-[17.5rem] min-w-[8rem] justify-self-center px-1 sm:max-w-[19rem]";
 
 export default function NewModeHeader({
   staffName,
@@ -74,8 +74,8 @@ export default function NewModeHeader({
   const canOpenShiftPanel = mayCloseShift || maySales;
 
   return (
-    <header className="relative flex h-14 shrink-0 items-center gap-1 border-b border-[#D5DADF] bg-white px-2 sm:px-3">
-      <div className="z-10 flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+    <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-b border-[#D5DADF] bg-white px-2 sm:px-3">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         {screen === "order" && onBackHall ? (
           <button
             type="button"
@@ -86,15 +86,6 @@ export default function NewModeHeader({
           </button>
         ) : null}
         <span className="shrink-0 text-sm font-semibold text-[#2980B9] sm:text-base">{t("brand")}</span>
-        {staffName ? (
-          <span
-            className="inline-flex max-w-[7rem] shrink-0 items-center gap-1 truncate rounded-full bg-[#F4F6F7] px-2 py-1 text-[0.6875rem] font-semibold text-[#34495E] sm:max-w-[9rem] sm:text-xs"
-            title={staffName}
-          >
-            <User className="h-3.5 w-3.5 shrink-0 text-[#7F8C8D]" aria-hidden />
-            <span className="truncate">{staffName}</span>
-          </span>
-        ) : null}
         {pinSession ? (
           <PinOutletSwitch
             id="era-fnb-header-outlet-slot"
@@ -114,11 +105,7 @@ export default function NewModeHeader({
         )}
       </div>
 
-      <div
-        className="pointer-events-none absolute inset-0 flex items-center justify-center"
-        aria-hidden={false}
-      >
-        <div className={HEADER_SEARCH_WRAP}>
+      <div className={HEADER_SEARCH_WRAP}>
           {screen === "hall" ? (
             <input
               className={`${MODAL_INPUT_CLASS} h-9 w-full text-sm`}
@@ -137,10 +124,9 @@ export default function NewModeHeader({
               onPick={onDishPick}
             />
           )}
-        </div>
       </div>
 
-      <div className="z-10 ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+      <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
         <NewModeShiftBar
           canOpenShiftPanel={canOpenShiftPanel}
           mayClose={mayCloseShift}
@@ -171,6 +157,15 @@ export default function NewModeHeader({
             {t("siparisFire", { count: newLinesCount })}
           </button>
         )}
+        {staffName ? (
+          <span
+            className="inline-flex max-w-[7rem] shrink-0 items-center gap-1 truncate rounded-full bg-[#F4F6F7] px-2 py-1 text-[0.6875rem] font-semibold text-[#34495E] sm:max-w-[9rem] sm:text-xs"
+            title={staffName}
+          >
+            <User className="h-3.5 w-3.5 shrink-0 text-[#7F8C8D]" aria-hidden />
+            <span className="truncate">{staffName}</span>
+          </span>
+        ) : null}
         <NewModeNotificationBell outletId={outletId} onNavigate={onNotificationNavigate} />
         <NewModePrinterStatus me={me} onOpenQueue={() => onMenuAction("printQueue")} />
         <NewModeLocaleButton ariaLabel={t("language")} />

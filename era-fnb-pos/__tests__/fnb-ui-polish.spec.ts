@@ -18,9 +18,18 @@ describe("FNB POS UI polish (floor / PIN / nav)", () => {
     expect(pin).not.toMatch(/MODAL_FOOTER_PRIMARY_CLASS} w-full justify-start/);
   });
 
+  it("New-mode header shows waiter chip before bell on the right", () => {
+    const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
+    const bellIdx = header.indexOf("<NewModeNotificationBell");
+    const waiterIdx = header.lastIndexOf("staffName ?");
+    expect(waiterIdx).toBeGreaterThan(-1);
+    expect(waiterIdx).toBeLessThan(bellIdx);
+    expect(header).not.toMatch(/brand[\s\S]{0,400}staffName \?[\s\S]{0,200}PinOutletSwitch/);
+  });
+
   it("New-mode header centers one search field (hall table vs order dish) and groups hall toolbar", () => {
     const header = fs.readFileSync(path.join(root, "src/components/new-mode/NewModeHeader.tsx"), "utf8");
-    expect(header).toMatch(/absolute inset-0 flex items-center justify-center/);
+    expect(header).toMatch(/grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\]/);
     expect(header).toMatch(/hallSearchQuery/);
     expect(header).toMatch(/screen === "hall" \?/);
     expect(header).toMatch(/NewModeDishSearch/);
